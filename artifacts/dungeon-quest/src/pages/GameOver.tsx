@@ -1,8 +1,16 @@
+import { useEffect, useState } from 'react';
 import { useGame } from '@/game/GameContext';
 import { ZONES } from '@/game/data';
 
 export function GameOver() {
   const { state, dispatch, handleRespawn } = useGame();
+  const [countdown, setCountdown] = useState(20);
+
+  useEffect(() => {
+    if (countdown <= 0) { handleRespawn(); return; }
+    const t = setTimeout(() => setCountdown(c => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [countdown]);
   const { player } = state;
   const zoneName = ZONES[state.zone.zoneId]?.name ?? 'Unknown';
 
@@ -57,7 +65,8 @@ export function GameOver() {
               hover:brightness-110 active:scale-95
               transition-all duration-150 shadow-lg shadow-primary/30"
           >
-            ⚔ Rise Again
+              ⚔ Rise Again
+            <span className="ml-2 text-xs opacity-70 font-normal tabular-nums">({countdown}s)</span>
           </button>
           <p className="text-xs text-muted-foreground">
             You keep your level, gold, and gear — only HP is restored.
