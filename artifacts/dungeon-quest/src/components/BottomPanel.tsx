@@ -193,11 +193,6 @@ export function BottomPanel() {
             </div>
           </div>
 
-          {/* XP — level+xp only (zone progress lives in header, potions on combat button) */}
-          <div className="flex items-center gap-3 text-xs text-muted-foreground/70">
-            <span>Lv <span className="text-foreground font-bold">{player.level}</span></span>
-            <span>XP <span className="text-violet-400 font-bold">{player.xp}/{player.xpToNext}</span></span>
-          </div>
         </div>
 
       </div>

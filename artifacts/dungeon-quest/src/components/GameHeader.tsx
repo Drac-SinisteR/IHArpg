@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useGame } from '@/game/GameContext';
 import { ZONES } from '@/game/data';
+import { HpBar } from './HpBar';
 
 export function GameHeader() {
   const { state, saveGame, resetGame } = useGame();
@@ -49,13 +50,22 @@ export function GameHeader() {
         </div>
 
         <div className="grid grid-cols-3 gap-4 items-center">
-          {/* Player — name, level, gold only */}
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-foreground">{player.name}</span>
-            <span className="text-xs px-2 py-0.5 bg-primary/20 text-primary rounded-full border border-primary/30">
-              Lv. {player.level}
-            </span>
-            <span className="text-xs text-amber-400 font-bold">💰 {player.gold}</span>
+          {/* Player — name, level, gold + XP bar */}
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-foreground">{player.name}</span>
+              <span className="text-xs px-2 py-0.5 bg-primary/20 text-primary rounded-full border border-primary/30">
+                Lv. {player.level}
+              </span>
+              <span className="text-xs text-amber-400 font-bold">💰 {player.gold}</span>
+            </div>
+            <div>
+              <div className="flex justify-between text-xs text-muted-foreground mb-0.5">
+                <span>✨ XP</span>
+                <span className="font-mono">{player.xp}/{player.xpToNext}</span>
+              </div>
+              <HpBar current={player.xp} max={player.xpToNext} color="xp" showText={false} size="sm" />
+            </div>
           </div>
 
           {/* Zone — name, difficulty, progress */}

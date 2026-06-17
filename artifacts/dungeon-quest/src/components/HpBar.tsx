@@ -1,7 +1,7 @@
 interface HpBarProps {
   current: number;
   max: number;
-  color?: 'green' | 'red' | 'blue';
+  color?: 'green' | 'red' | 'blue' | 'xp';
   showText?: boolean;
   size?: 'sm' | 'md' | 'lg';
 }
@@ -16,6 +16,8 @@ export function HpBar({ current, max, color = 'green', showText = true, size = '
       ? 'bg-red-500'
       : color === 'blue'
       ? 'bg-blue-500'
+      : color === 'xp'
+      ? 'bg-violet-500'
       : isLow
       ? 'bg-red-500'
       : isMid
@@ -32,7 +34,7 @@ export function HpBar({ current, max, color = 'green', showText = true, size = '
           className={`hp-bar-fill absolute left-0 top-0 h-full rounded-full ${barColor}`}
           style={{ width: `${pct}%` }}
         />
-        {isLow && (
+        {color === 'green' && isLow && (
           <div
             className="absolute left-0 top-0 h-full w-full rounded-full opacity-40"
             style={{
