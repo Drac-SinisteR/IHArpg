@@ -36,12 +36,11 @@ const PLAYER_BODY_BY_TIER = [
   'text-purple-400',
 ];
 
-export function PlayerSprite({ weaponTier, phase, isDead = false }: PlayerSpriteProps) {
-  const spriteClass = getSpriteClass(phase, isDead, false);
+export function PlayerSprite({ weaponTier, isDead = false }: Omit<PlayerSpriteProps, 'phase'> & { phase?: string }) {
   const bodyColor = PLAYER_BODY_BY_TIER[Math.min(weaponTier, PLAYER_BODY_BY_TIER.length - 1)];
 
   return (
-    <div className={`relative flex flex-col items-center gap-1 ${spriteClass}`}>
+    <div className="relative flex flex-col items-center gap-1">
       <div className="relative">
         <div className="text-[72px] leading-none select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
           🧙‍♂️
