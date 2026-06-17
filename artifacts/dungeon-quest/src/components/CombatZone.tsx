@@ -13,21 +13,6 @@ const ZONE_BG_CLASSES = [
   'zone-void','zone-celestial','zone-chaos','zone-infernal',
 ];
 
-async function resizeImage(file: File, maxPx = 200): Promise<string> {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.onload = () => {
-      const scale = Math.min(maxPx / img.width, maxPx / img.height, 1);
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.round(img.width * scale);
-      canvas.height = Math.round(img.height * scale);
-      canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(img.src);
-      resolve(canvas.toDataURL('image/jpeg', 0.85));
-    };
-    img.src = URL.createObjectURL(file);
-  });
-}
 
 interface CombatZoneProps {
   autoAttack: boolean;
@@ -35,7 +20,7 @@ interface CombatZoneProps {
 }
 
 export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
-  const { state, handleAttack, handlePotion, locked, setHeroImage } = useGame();
+  const { state, handleAttack, handlePotion, locked } = useGame();
   const { player, enemy, zone, phase } = state;
 
   const playerDead = phase === 'player-dead';
@@ -60,9 +45,6 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
     prevLockedRef.current = locked;
   }, [locked, playerDead]);
 
-  async function handleImageUpload(file: File) {
-    setHeroImage(await resizeImage(file));
-  }
 
   return (
     <div className={`flex-1 flex flex-col overflow-hidden min-h-0 relative ${zoneBg}`}>
@@ -91,27 +73,17 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             weaponTier={player.equipment.weaponTier}
             isDead={playerDead}
             heroImage={player.heroImage}
-            onUpload={handleImageUpload}
           />
         </div>
 
         {/* Data */}
         <div className="flex-1 flex flex-col justify-center gap-3 px-5 py-4 bg-black/25 backdrop-blur-sm">
 
-          {/* Level + image upload */}
-          <div className="flex items-center gap-2 flex-wrap">
+          {/* Level */}
+          <div className="flex items-center gap-2">
             <span className="text-xs px-1.5 py-0.5 bg-primary/20 text-primary rounded border border-primary/30">
               Lv.{player.level}
             </span>
-            <label className="cursor-pointer flex items-center gap-1 text-xs px-2 py-0.5 rounded border border-slate-600/60 bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 hover:text-slate-100 transition-colors flex-shrink-0">
-              {player.heroImage ? '🖼 Change Image' : '📷 Set Image'}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={e => e.target.files?.[0] && handleImageUpload(e.target.files[0])}
-              />
-            </label>
           </div>
 
           {/* HP */}

@@ -106,53 +106,68 @@ export function BottomPanel() {
 
         {/* ── Zones & Enemies ─────────────────────────────── */}
         {activeTab === '🗺 Zones' && (
-          <div className="flex flex-col gap-2.5">
-            {/* Current gear summary */}
-            <div className="flex items-center gap-2 text-xs text-muted-foreground/70">
-              <span>Gear:</span>
-              <span className="text-amber-300/80">{weapon.emoji} {weapon.name}</span>
-              <span className="text-muted-foreground/40">·</span>
-              <span className="text-blue-300/80">{armor.emoji} {armor.name}</span>
-              <span className="text-muted-foreground/40">·</span>
-              <span className="text-violet-300/80">{accessory.emoji} {accessory.name}</span>
-              <span className="ml-2">ATK <span className="text-amber-400">{player.baseAttack + weapon.attackBonus}</span></span>
-              <span>DEF <span className="text-blue-400">{player.baseDefense + armor.defenseBonus}</span></span>
-              <span>HP <span className="text-violet-400">{player.maxHp}</span></span>
-            </div>
+          <div className="flex gap-3 h-full">
 
-            {/* Zone travel */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground/50 flex-shrink-0">🗺 Zone</span>
+            {/* Zone cards */}
+            <div className="flex-1 flex flex-col gap-1.5 min-w-0">
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground/50 font-semibold">Travel</div>
               {unlockedZones.length > 1 ? (
-                <div className="flex gap-1 overflow-x-auto scrollbar-none">
+                <div className="flex flex-wrap gap-1.5 overflow-y-auto scrollbar-none content-start">
                   {unlockedZones.map(z => (
-                    <Chip key={z.id} active={zone.zoneId === z.id} onClick={() => travelTo(z.id)} title={z.name}>
-                      {z.name.split(' ')[0]}
-                    </Chip>
+                    <button
+                      key={z.id}
+                      onClick={() => travelTo(z.id)}
+                      className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-left transition-all whitespace-nowrap active:scale-95 ${
+                        zone.zoneId === z.id
+                          ? 'bg-cyan-800/60 border-cyan-500/70 text-cyan-100 shadow-[0_0_8px_rgba(6,182,212,0.25)]'
+                          : 'bg-slate-800/50 border-slate-600/30 text-slate-300 hover:bg-slate-700/60 hover:border-slate-500/50'
+                      }`}
+                    >
+                      <span className="text-sm">🗺</span>
+                      <span className="text-xs font-semibold">{z.name}</span>
+                      {zone.zoneId === z.id && <span className="text-[10px] text-cyan-400/70 ml-0.5">▶</span>}
+                    </button>
                   ))}
                 </div>
               ) : (
-                <span className="text-xs text-muted-foreground/40 italic">Defeat enemies to unlock zones</span>
+                <p className="text-xs text-muted-foreground/40 italic">Clear enemies to unlock zones</p>
               )}
             </div>
 
             {/* Enemy targeting */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-muted-foreground/50 flex-shrink-0">🎯 Hunt</span>
-              <div className="flex gap-1 overflow-x-auto scrollbar-none">
-                <Chip active={targetEnemyName === null} onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}>
-                  Any
-                </Chip>
+            <div className="w-36 flex-shrink-0 flex flex-col gap-1.5">
+              <div className="text-[10px] uppercase tracking-widest text-muted-foreground/50 font-semibold">Hunt</div>
+              <div className="flex flex-col gap-1 overflow-y-auto scrollbar-none">
+                <button
+                  onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all active:scale-95 ${
+                    !targetEnemyName
+                      ? 'bg-slate-600/60 border-slate-400/50 text-slate-100'
+                      : 'bg-slate-800/40 border-slate-600/30 text-slate-400 hover:bg-slate-700/40'
+                  }`}
+                >
+                  ⚔ Any Enemy
+                </button>
                 {defeatedTemplates.map(t => (
-                  <Chip key={t.name} active={targetEnemyName === t.name} onClick={() => toggleTarget(t.name)} title={t.name}>
-                    {t.emoji} {t.name}
-                  </Chip>
+                  <button
+                    key={t.name}
+                    onClick={() => toggleTarget(t.name)}
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all active:scale-95 ${
+                      targetEnemyName === t.name
+                        ? 'bg-red-900/60 border-red-500/60 text-red-100 shadow-[0_0_8px_rgba(239,68,68,0.2)]'
+                        : 'bg-slate-800/40 border-slate-600/30 text-slate-300 hover:bg-slate-700/50'
+                    }`}
+                  >
+                    <span>{t.emoji}</span>
+                    <span className="truncate">{t.name}</span>
+                  </button>
                 ))}
+                {defeatedTemplates.length === 0 && (
+                  <p className="text-[10px] text-muted-foreground/40 italic leading-tight">Defeat enemies to unlock targeting</p>
+                )}
               </div>
-              {defeatedTemplates.length === 0 && (
-                <span className="text-xs text-muted-foreground/40 italic">Defeat enemies to unlock targeting</span>
-              )}
             </div>
+
           </div>
         )}
 
