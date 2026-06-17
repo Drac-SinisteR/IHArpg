@@ -96,12 +96,11 @@ export function BottomPanel() {
             <span className="font-semibold text-violet-300/80">{accessory.emoji}</span>
           </div>
 
-          {/* Stats row */}
+          {/* Stats row — ATK/DEF/MaxHP only (gold lives in header) */}
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span>ATK <span className="text-amber-400 font-bold">{player.baseAttack + weapon.attackBonus}</span></span>
             <span>DEF <span className="text-blue-400 font-bold">{player.baseDefense + armor.defenseBonus}</span></span>
             <span>HP <span className="text-violet-400 font-bold">{player.maxHp}</span></span>
-            <span>💰 <span className="text-amber-300 font-bold">{player.gold}</span></span>
           </div>
 
           {/* Divider */}
@@ -194,27 +193,10 @@ export function BottomPanel() {
             </div>
           </div>
 
-          {/* Zone progress bar */}
-          {ktaFinite && (
-            <div>
-              <div className="flex justify-between text-xs text-muted-foreground/50 mb-0.5">
-                <span>{zoneData.name}</span>
-                <span>{zone.killsInZone}/{zoneData.killsToAdvance} to advance</span>
-              </div>
-              <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700/50">
-                <div
-                  className="h-full bg-cyan-500 rounded-full transition-all duration-300"
-                  style={{ width: `${Math.min(100, (zone.killsInZone / zoneData.killsToAdvance) * 100)}%` }}
-                />
-              </div>
-            </div>
-          )}
-
-          {/* Level + XP */}
+          {/* XP — level+xp only (zone progress lives in header, potions on combat button) */}
           <div className="flex items-center gap-3 text-xs text-muted-foreground/70">
             <span>Lv <span className="text-foreground font-bold">{player.level}</span></span>
             <span>XP <span className="text-violet-400 font-bold">{player.xp}/{player.xpToNext}</span></span>
-            <span>🧪 ×{player.potions}</span>
           </div>
         </div>
 

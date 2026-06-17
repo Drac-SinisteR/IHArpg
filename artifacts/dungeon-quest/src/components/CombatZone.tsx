@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useGame } from '@/game/GameContext';
-import { ZONES, WEAPONS, ARMORS } from '@/game/data';
+import { ZONES } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { PlayerSprite } from './CharacterSprite';
@@ -18,8 +18,6 @@ const ZONE_BG_CLASSES = [
 export function CombatZone() {
   const { state, handleAttack, handlePotion, locked } = useGame();
   const { player, enemy, zone, phase } = state;
-  const weapon = WEAPONS[player.equipment.weaponTier];
-  const armor = ARMORS[player.equipment.armorTier];
 
   const playerDead = phase === 'player-dead';
   const enemyDead = phase === 'enemy-dead';
@@ -30,7 +28,6 @@ export function CombatZone() {
   const autoRef = useRef(autoAttack);
   autoRef.current = autoAttack;
 
-  // Fire automatically when the turn clears and auto-attack is on
   useEffect(() => {
     if (!autoAttack || locked || playerDead) return;
     const timer = setTimeout(() => {
@@ -39,7 +36,6 @@ export function CombatZone() {
     return () => clearTimeout(timer);
   }, [autoAttack, locked, playerDead, handleAttack]);
 
-  // Turn off auto-attack on death
   useEffect(() => {
     if (playerDead) setAutoAttack(false);
   }, [playerDead]);
@@ -83,21 +79,14 @@ export function CombatZone() {
             </div>
             <HpBar current={player.hp} max={player.maxHp} size="sm" showText={false} />
           </div>
-
-          <div className="flex flex-col gap-1 text-xs text-muted-foreground text-center">
-            <span>{weapon.emoji} {weapon.name}</span>
-            <span>{armor.emoji} {armor.name}</span>
-          </div>
         </div>
 
         {/* Center: Combat Log + Actions */}
         <div className="flex-1 flex flex-col gap-2 max-w-xs min-h-0">
-          {/* Log — fixed height, scrolls internally */}
           <div className="bg-card/60 backdrop-blur-sm rounded-lg border border-border p-3 overflow-y-auto" style={{ height: '140px' }}>
             <CombatLog />
           </div>
 
-          {/* Action buttons — always visible, never pushed off screen */}
           {!playerDead && (
             <div className="flex flex-col gap-2 flex-shrink-0">
               <button
@@ -162,9 +151,8 @@ export function CombatZone() {
             <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
           </div>
 
-          <div className="text-xs text-muted-foreground text-center">
-            <div>Lv. {enemy.level}</div>
-            <div className="capitalize text-slate-500">{enemy.category}</div>
+          <div className="text-xs text-muted-foreground text-center capitalize text-slate-500">
+            {enemy.category}
           </div>
         </div>
       </div>
