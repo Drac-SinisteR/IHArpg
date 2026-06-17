@@ -228,10 +228,24 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const saved = loadSave();
   const [state, dispatch] = useReducer(gameReducer, saved ?? createInitialState());
   const lockedRef = useRef(false);
+  const stateRef = useRef(state);
+  stateRef.current = state;
 
   useEffect(() => {
-    saveState(state);
-  }, [state]);
+    const THIRTY_MINUTES = 30 * 60 * 1000;
+
+    // Save on tab/window close
+    const handleUnload = () => saveState(stateRef.current);
+    window.addEventListener('beforeunload', handleUnload);
+
+    // Save every 30 minutes
+    const interval = setInterval(() => saveState(stateRef.current), THIRTY_MINUTES);
+
+    return () => {
+      window.removeEventListener('beforeunload', handleUnload);
+      clearInterval(interval);
+    };
+  }, []);
 
   const handleAttack = useCallback(() => {
     if (lockedRef.current || state.phase !== 'idle') return;
