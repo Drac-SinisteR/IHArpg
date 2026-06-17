@@ -44,6 +44,15 @@ export function CombatZone() {
   const autoRef = useRef(autoAttack);
   autoRef.current = autoAttack;
 
+  const [chargeKey, setChargeKey] = useState(0);
+  const prevLockedRef = useRef(locked);
+  useEffect(() => {
+    if (prevLockedRef.current && !locked && !playerDead) {
+      setChargeKey(k => k + 1);
+    }
+    prevLockedRef.current = locked;
+  }, [locked, playerDead]);
+
   useEffect(() => {
     if (!autoAttack || locked || playerDead) return;
     const timer = setTimeout(() => {
@@ -102,6 +111,22 @@ export function CombatZone() {
             </div>
             <HpBar current={player.hp} max={player.maxHp} size="sm" showText={false} />
           </div>
+
+          {/* Attack charge bar */}
+          {!playerDead && (
+            <div className="w-full">
+              <div className="flex justify-between text-[10px] text-muted-foreground/50 mb-0.5">
+                <span>⚔ ATK</span>
+                <span>{locked ? 'charging…' : 'READY'}</span>
+              </div>
+              <div className="w-full h-2 bg-slate-800/80 rounded-full overflow-hidden border border-slate-700/50">
+                <div
+                  key={chargeKey}
+                  className={`h-full rounded-full attack-charge-bar ${locked ? 'bg-amber-500/70' : 'bg-amber-400'}`}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Center: Combat Log + Actions */}

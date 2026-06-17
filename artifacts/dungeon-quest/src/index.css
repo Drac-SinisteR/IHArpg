@@ -241,6 +241,14 @@
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
 
+@keyframes attack-charge {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+.attack-charge-bar {
+  animation: attack-charge 1.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
 .sprite-idle {
   animation: sprite-idle 2.5s ease-in-out infinite;
 }
