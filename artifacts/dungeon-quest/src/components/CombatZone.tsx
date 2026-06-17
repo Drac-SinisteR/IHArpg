@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from 'react';
 import { useGame } from '@/game/GameContext';
 import { ZONES, WEAPONS, ARMORS } from '@/game/data';
 import { HpBar } from './HpBar';
@@ -17,8 +18,25 @@ export function CombatZone() {
   const playerDead = phase === 'player-dead';
   const enemyDead = phase === 'enemy-dead';
   const zoneBg = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
-
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
+
+  const [autoAttack, setAutoAttack] = useState(false);
+  const autoRef = useRef(autoAttack);
+  autoRef.current = autoAttack;
+
+  // Fire automatically when the turn clears and auto-attack is on
+  useEffect(() => {
+    if (!autoAttack || locked || playerDead) return;
+    const timer = setTimeout(() => {
+      if (autoRef.current) handleAttack();
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [autoAttack, locked, playerDead, handleAttack]);
+
+  // Turn off auto-attack on death
+  useEffect(() => {
+    if (playerDead) setAutoAttack(false);
+  }, [playerDead]);
 
   return (
     <div className={`flex-1 relative flex flex-col items-stretch ${zoneBg} overflow-hidden`}>
@@ -39,7 +57,7 @@ export function CombatZone() {
       )}
 
       {/* Main combat layout */}
-      <div className="flex-1 flex items-center justify-between px-6 gap-4 py-4">
+      <div className="flex-1 flex items-center justify-between px-6 gap-4 py-4 min-h-0">
         {/* Player Side */}
         <div className="flex flex-col items-center gap-3 w-40 flex-shrink-0">
           <div className="text-sm font-bold text-foreground">{player.name}</div>
@@ -67,17 +85,18 @@ export function CombatZone() {
         </div>
 
         {/* Center: Combat Log + Actions */}
-        <div className="flex-1 flex flex-col gap-3 max-w-xs h-full min-h-0">
-          <div className="flex-1 bg-card/60 backdrop-blur-sm rounded-lg border border-border p-3 min-h-0" style={{ maxHeight: '280px' }}>
+        <div className="flex-1 flex flex-col gap-2 max-w-xs min-h-0">
+          {/* Log — fixed height, scrolls internally */}
+          <div className="bg-card/60 backdrop-blur-sm rounded-lg border border-border p-3 overflow-y-auto" style={{ height: '140px' }}>
             <CombatLog />
           </div>
 
-          {/* Action buttons */}
+          {/* Action buttons — always visible, never pushed off screen */}
           {!playerDead && (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 flex-shrink-0">
               <button
                 onClick={handleAttack}
-                disabled={locked || playerDead}
+                disabled={locked || playerDead || autoAttack}
                 className="w-full py-3 px-6 rounded-lg font-bold text-sm uppercase tracking-widest
                   bg-primary text-primary-foreground border border-primary/50
                   hover:brightness-110 active:scale-95
@@ -87,17 +106,31 @@ export function CombatZone() {
                 {locked ? '⚡ ...' : '⚔ Attack'}
               </button>
 
-              <button
-                onClick={handlePotion}
-                disabled={player.potions <= 0 || player.hp >= player.maxHp || locked}
-                className="w-full py-2 px-4 rounded-lg font-bold text-xs uppercase tracking-widest
-                  bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
-                  hover:brightness-110 active:scale-95
-                  disabled:opacity-30 disabled:cursor-not-allowed
-                  transition-all duration-150"
-              >
-                🧪 Use Potion ({player.potions})
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={handlePotion}
+                  disabled={player.potions <= 0 || player.hp >= player.maxHp || locked}
+                  className="flex-1 py-2 px-3 rounded-lg font-bold text-xs uppercase tracking-widest
+                    bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
+                    hover:brightness-110 active:scale-95
+                    disabled:opacity-30 disabled:cursor-not-allowed
+                    transition-all duration-150"
+                >
+                  🧪 Potion ({player.potions})
+                </button>
+
+                <button
+                  onClick={() => setAutoAttack(a => !a)}
+                  className={`flex-1 py-2 px-3 rounded-lg font-bold text-xs uppercase tracking-widest
+                    border transition-all duration-150 active:scale-95
+                    ${autoAttack
+                      ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
+                      : 'bg-slate-700/60 text-slate-300 border-slate-600/50 hover:brightness-110'
+                    }`}
+                >
+                  {autoAttack ? '⚡ Auto ON' : '💤 Auto'}
+                </button>
+              </div>
             </div>
           )}
         </div>
