@@ -111,7 +111,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ? state.defeatedEnemyNames
         : [...state.defeatedEnemyNames, state.enemy.name];
 
+      const potionDrop = Math.random() < 1 / 30 && Math.random() < 0.5;
+      if (potionDrop) p.potions += 1;
+
       let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
+      if (potionDrop) s = addLog(s, `🧪 A potion dropped!`, 'heal');
       const levelResult = applyLevelUp(p);
       p = levelResult.player;
       let justLeveledUp = false;
