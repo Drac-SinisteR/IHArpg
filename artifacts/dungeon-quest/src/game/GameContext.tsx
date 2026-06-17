@@ -205,6 +205,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
       return s;
     }
+    case 'RENAME_PLAYER':
+      return { ...state, player: { ...state.player, name: action.payload.name } };
+    case 'SET_HERO_IMAGE':
+      return { ...state, player: { ...state.player, heroImage: action.payload.image } };
     case 'RESTART':
       localStorage.removeItem(SAVE_KEY);
       return createInitialState();
@@ -221,6 +225,8 @@ interface GameContextValue {
   handleRespawn: () => void;
   saveGame: () => void;
   resetGame: () => void;
+  renamePlayer: (name: string) => void;
+  setHeroImage: (image: string | null) => void;
   locked: boolean;
 }
 
@@ -328,8 +334,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'RESTART' });
   }, []);
 
+  const renamePlayer = useCallback((name: string) => {
+    dispatch({ type: 'RENAME_PLAYER', payload: { name: name.trim() || 'Hero' } });
+  }, []);
+
+  const setHeroImage = useCallback((image: string | null) => {
+    dispatch({ type: 'SET_HERO_IMAGE', payload: { image } });
+  }, []);
+
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, locked }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, setHeroImage, locked }}>
       {children}
     </GameContext.Provider>
   );

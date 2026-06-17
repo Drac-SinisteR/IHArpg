@@ -3,11 +3,12 @@ import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawn
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 
 /* ── tiny chip button ─────────────────────────────────────────────── */
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({ active, onClick, children, title }: { active: boolean; onClick: () => void; children: React.ReactNode; title?: string }) {
   return (
     <button
       onClick={onClick}
-      className={`px-2 py-0.5 rounded text-xs font-semibold border transition-all duration-100 active:scale-95 whitespace-nowrap
+      title={title}
+      className={`px-1.5 py-0.5 rounded text-[11px] font-semibold border transition-all duration-100 active:scale-95 whitespace-nowrap flex-shrink-0
         ${active
           ? 'bg-cyan-700/60 text-cyan-100 border-cyan-500/70'
           : 'bg-slate-800/60 text-slate-400 border-slate-600/40 hover:text-slate-200 hover:bg-slate-700/50'
@@ -58,14 +59,12 @@ export function BottomPanel() {
   const { state, dispatch } = useGame();
   const { player, zone, maxZoneReached, defeatedEnemyNames, targetEnemyName } = state;
 
-  const weapon     = WEAPONS[player.equipment.weaponTier];
-  const armor      = ARMORS[player.equipment.armorTier];
-  const accessory  = ACCESSORIES[player.equipment.accessoryTier];
+  const weapon      = WEAPONS[player.equipment.weaponTier];
+  const armor       = ARMORS[player.equipment.armorTier];
+  const accessory   = ACCESSORIES[player.equipment.accessoryTier];
   const nextWeapon    = WEAPONS[player.equipment.weaponTier + 1];
   const nextArmor     = ARMORS[player.equipment.armorTier + 1];
   const nextAccessory = ACCESSORIES[player.equipment.accessoryTier + 1];
-  const zoneData   = ZONES[zone.zoneId] ?? ZONES[0];
-  const ktaFinite  = zoneData.killsToAdvance < Infinity;
 
   const unlockedZones = ZONES.filter(z => z.id <= maxZoneReached);
   const defeatedTemplates = defeatedEnemyNames
@@ -84,51 +83,56 @@ export function BottomPanel() {
     <div className="border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0">
       <div className="max-w-6xl mx-auto px-4 py-2 grid grid-cols-3 gap-5">
 
-        {/* ── LEFT: gear + targeting ─────────────────────────── */}
+        {/* ── LEFT: gear + travel + targeting ───────────────── */}
         <div className="flex flex-col gap-1.5">
           {/* Gear row */}
           <div className="flex items-center gap-1.5 text-xs">
             <span className="text-muted-foreground/60 flex-shrink-0">⚔ Gear</span>
-            <span className="font-semibold text-amber-300/80">{weapon.emoji}{weapon.name}</span>
+            <span className="font-semibold text-amber-300/80 truncate">{weapon.emoji}{weapon.name}</span>
             <span className="text-muted-foreground/40">·</span>
-            <span className="font-semibold text-blue-300/80">{armor.emoji}{armor.name}</span>
+            <span className="font-semibold text-blue-300/80 truncate">{armor.emoji}{armor.name}</span>
             <span className="text-muted-foreground/40">·</span>
             <span className="font-semibold text-violet-300/80">{accessory.emoji}</span>
           </div>
 
-          {/* Stats row — ATK/DEF/MaxHP only (gold lives in header) */}
+          {/* Stats row */}
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span>ATK <span className="text-amber-400 font-bold">{player.baseAttack + weapon.attackBonus}</span></span>
             <span>DEF <span className="text-blue-400 font-bold">{player.baseDefense + armor.defenseBonus}</span></span>
             <span>HP <span className="text-violet-400 font-bold">{player.maxHp}</span></span>
           </div>
 
-          {/* Divider */}
           <div className="border-t border-border/40" />
 
-          {/* Zone chips */}
-          <div className="flex items-center gap-1 flex-wrap">
+          {/* Zone travel — single scrollable row */}
+          <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-xs text-muted-foreground/50 flex-shrink-0">🗺</span>
-            {unlockedZones.length > 1 ? unlockedZones.map(z => (
-              <Chip key={z.id} active={zone.zoneId === z.id} onClick={() => travelTo(z.id)}>
-                {z.name.split(' ')[0]}
-              </Chip>
-            )) : (
+            {unlockedZones.length > 1 ? (
+              <div className="flex gap-1 overflow-x-auto scrollbar-none">
+                {unlockedZones.map(z => (
+                  <Chip key={z.id} active={zone.zoneId === z.id} onClick={() => travelTo(z.id)} title={z.name}>
+                    {z.name.split(' ')[0]}
+                  </Chip>
+                ))}
+              </div>
+            ) : (
               <span className="text-xs text-muted-foreground/40 italic">Clear zones to unlock travel</span>
             )}
           </div>
 
-          {/* Lock chips */}
-          <div className="flex items-center gap-1 flex-wrap">
+          {/* Enemy targeting — emoji chips */}
+          <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-xs text-muted-foreground/50 flex-shrink-0">🎯</span>
-            <Chip active={targetEnemyName === null} onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}>
-              Any
-            </Chip>
-            {defeatedTemplates.map(t => (
-              <Chip key={t.name} active={targetEnemyName === t.name} onClick={() => toggleTarget(t.name)}>
-                {t.emoji} {t.name}
+            <div className="flex gap-1 overflow-x-auto scrollbar-none">
+              <Chip active={targetEnemyName === null} onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}>
+                Any
               </Chip>
-            ))}
+              {defeatedTemplates.map(t => (
+                <Chip key={t.name} active={targetEnemyName === t.name} onClick={() => toggleTarget(t.name)} title={t.name}>
+                  {t.emoji}
+                </Chip>
+              ))}
+            </div>
             {defeatedTemplates.length === 0 && (
               <span className="text-xs text-muted-foreground/40 italic">Defeat enemies to unlock</span>
             )}
@@ -178,10 +182,9 @@ export function BottomPanel() {
           </div>
         </div>
 
-        {/* ── RIGHT: kill tracker + progress ─────────────────── */}
+        {/* ── RIGHT: kill tracker ─────────────────────────────── */}
         <div className="flex flex-col gap-1.5">
           <div className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest">💀 Progress</div>
-
           <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
             <div className="flex flex-col">
               <span className="text-muted-foreground/60">Total kills</span>
@@ -192,7 +195,6 @@ export function BottomPanel() {
               <span className="text-2xl font-bold text-cyan-400 leading-tight">{zone.killsInZone}</span>
             </div>
           </div>
-
         </div>
 
       </div>

@@ -10,6 +10,7 @@ export interface Equipment {
 
 export interface PlayerStats {
   name: string;
+  heroImage?: string | null;
   level: number;
   xp: number;
   xpToNext: number;
@@ -104,4 +105,6 @@ export type GameAction =
   | { type: 'SET_PHASE'; payload: GamePhase }
   | { type: 'SET_TARGET_ENEMY'; payload: { name: string | null } }
   | { type: 'TRAVEL_TO_ZONE'; payload: { zoneId: number; enemy: EnemyStats } }
+  | { type: 'RENAME_PLAYER'; payload: { name: string } }
+  | { type: 'SET_HERO_IMAGE'; payload: { image: string | null } }
   | { type: 'RESTART' };

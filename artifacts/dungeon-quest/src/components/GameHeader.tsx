@@ -1,12 +1,15 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useGame } from '@/game/GameContext';
 import { ZONES } from '@/game/data';
 import { HpBar } from './HpBar';
 
 export function GameHeader() {
-  const { state, saveGame, resetGame } = useGame();
+  const { state, saveGame, resetGame, renamePlayer } = useGame();
   const [savedFlash, setSavedFlash] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState('');
+  const nameInputRef = useRef<HTMLInputElement>(null);
 
   function handleSave() {
     saveGame();
@@ -18,6 +21,17 @@ export function GameHeader() {
     if (!confirmReset) { setConfirmReset(true); return; }
     setConfirmReset(false);
     resetGame();
+  }
+
+  function startEditName() {
+    setNameInput(state.player.name);
+    setEditingName(true);
+    setTimeout(() => nameInputRef.current?.select(), 10);
+  }
+
+  function commitName() {
+    renamePlayer(nameInput);
+    setEditingName(false);
   }
 
   const { player, enemy, zone } = state;
@@ -49,11 +63,30 @@ export function GameHeader() {
           </button>
         </div>
 
-        <div className="grid grid-cols-3 gap-4 items-center">
-          {/* Player — name, level, gold + XP bar */}
+        <div className="grid grid-cols-3 gap-4 items-start">
+          {/* Player — name (editable), level, gold + XP bar */}
           <div className="flex flex-col gap-1">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-foreground">{player.name}</span>
+              {editingName ? (
+                <input
+                  ref={nameInputRef}
+                  value={nameInput}
+                  onChange={e => setNameInput(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') commitName(); }}
+                  onBlur={commitName}
+                  maxLength={20}
+                  className="text-sm font-bold bg-transparent border-b border-primary text-foreground outline-none w-24"
+                />
+              ) : (
+                <button
+                  onClick={startEditName}
+                  className="text-sm font-bold text-foreground hover:text-primary transition-colors flex items-center gap-1 group"
+                  title="Click to rename"
+                >
+                  {player.name}
+                  <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground transition-colors">✏️</span>
+                </button>
+              )}
               <span className="text-xs px-2 py-0.5 bg-primary/20 text-primary rounded-full border border-primary/30">
                 Lv. {player.level}
               </span>
@@ -91,7 +124,7 @@ export function GameHeader() {
             )}
           </div>
 
-          {/* Enemy — level, name, ATK, DEF (HP bar lives in combat zone) */}
+          {/* Enemy — level, name, ATK, DEF */}
           <div className="flex flex-col gap-1 items-end">
             <div className="flex items-center gap-2">
               <span className="text-xs px-2 py-0.5 bg-red-900/30 text-red-300 rounded-full border border-red-700/40">

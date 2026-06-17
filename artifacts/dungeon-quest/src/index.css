@@ -238,6 +238,9 @@
   100% { opacity: 1; transform: scale(1); }
 }
 
+.scrollbar-none::-webkit-scrollbar { display: none; }
+.scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
+
 .sprite-idle {
   animation: sprite-idle 2.5s ease-in-out infinite;
 }
