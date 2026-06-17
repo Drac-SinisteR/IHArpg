@@ -219,6 +219,8 @@ interface GameContextValue {
   handleAttack: () => void;
   handlePotion: () => void;
   handleRespawn: () => void;
+  saveGame: () => void;
+  resetGame: () => void;
   locked: boolean;
 }
 
@@ -318,8 +320,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const locked = lockedRef.current || state.phase !== 'idle';
 
+  const saveGame = useCallback(() => {
+    saveState(stateRef.current);
+  }, []);
+
+  const resetGame = useCallback(() => {
+    dispatch({ type: 'RESTART' });
+  }, []);
+
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, locked }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, locked }}>
       {children}
     </GameContext.Provider>
   );

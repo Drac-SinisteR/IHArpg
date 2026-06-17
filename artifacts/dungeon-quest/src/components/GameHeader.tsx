@@ -1,9 +1,24 @@
+import { useState } from 'react';
 import { useGame } from '@/game/GameContext';
 import { ZONES, WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
 import { HpBar } from './HpBar';
 
 export function GameHeader() {
-  const { state } = useGame();
+  const { state, saveGame, resetGame } = useGame();
+  const [savedFlash, setSavedFlash] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  function handleSave() {
+    saveGame();
+    setSavedFlash(true);
+    setTimeout(() => setSavedFlash(false), 1500);
+  }
+
+  function handleReset() {
+    if (!confirmReset) { setConfirmReset(true); return; }
+    setConfirmReset(false);
+    resetGame();
+  }
   const { player, enemy, zone } = state;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
   const killsToAdvance = zoneData.killsToAdvance;
@@ -17,9 +32,26 @@ export function GameHeader() {
   return (
     <header className="w-full border-b border-border bg-card/95 backdrop-blur-sm z-20">
       <div className="max-w-6xl mx-auto px-4 py-3">
-        {/* Title */}
-        <div className="text-center mb-2">
+        {/* Title + Save/Reset */}
+        <div className="flex items-center justify-center gap-3 mb-2">
           <span className="text-xs uppercase tracking-widest text-muted-foreground">⚔ Dungeon Quest ⚔</span>
+          <button
+            onClick={handleSave}
+            className="text-xs px-2 py-0.5 rounded border border-emerald-700/50 bg-emerald-900/30 text-emerald-400 hover:bg-emerald-800/50 transition-colors"
+          >
+            {savedFlash ? '✓ Saved!' : '💾 Save'}
+          </button>
+          <button
+            onClick={handleReset}
+            onBlur={() => setConfirmReset(false)}
+            className={`text-xs px-2 py-0.5 rounded border transition-colors ${
+              confirmReset
+                ? 'border-red-500 bg-red-900/60 text-red-300 animate-pulse'
+                : 'border-red-800/50 bg-red-900/20 text-red-500 hover:bg-red-900/40'
+            }`}
+          >
+            {confirmReset ? '⚠ Confirm Reset?' : '🗑 Reset'}
+          </button>
         </div>
 
         <div className="grid grid-cols-3 gap-4 items-start">
