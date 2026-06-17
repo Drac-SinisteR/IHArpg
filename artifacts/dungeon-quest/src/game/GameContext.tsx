@@ -148,8 +148,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'RESPAWN': {
       const { enemy } = action.payload;
       const p = { ...state.player, hp: state.player.maxHp };
-      let s: GameState = { ...state, player: p, enemy, phase: 'idle', justLeveledUp: false };
-      s = addLog(s, 'You rise again, gear intact. The battle continues...', 'system');
+      let s: GameState = { ...state, player: p, enemy, phase: 'idle', justLeveledUp: false, zone: { zoneId: 0, killsInZone: 0 } };
+      s = addLog(s, 'You rise again in the starting zone. The battle continues...', 'system');
       s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) awaits!`, 'system');
       return s;
     }
@@ -324,9 +324,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const handleRespawn = useCallback(() => {
     const enemy = state.targetEnemyName
       ? spawnEnemyByName(state.targetEnemyName)
-      : spawnEnemy(state.zone.zoneId, state.zone.killsInZone);
+      : spawnEnemy(0, 0);
     dispatch({ type: 'RESPAWN', payload: { enemy } });
-  }, [state.zone.zoneId, state.zone.killsInZone, state.targetEnemyName]);
+  }, [state.targetEnemyName]);
 
   const locked = lockedRef.current || state.phase !== 'idle';
 
