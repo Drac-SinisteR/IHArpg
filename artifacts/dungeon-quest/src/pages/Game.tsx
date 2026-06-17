@@ -16,9 +16,7 @@ function GameContent() {
     <div className="flex flex-col h-screen overflow-hidden">
       <GameHeader />
       <CombatZone />
-      <div className="flex-shrink-0 overflow-y-auto" style={{ maxHeight: '38vh' }}>
-        <BottomPanel />
-      </div>
+      <BottomPanel />
     </div>
   );
 }
