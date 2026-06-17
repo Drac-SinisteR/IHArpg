@@ -1,5 +1,5 @@
 import { useGame } from '@/game/GameContext';
-import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, MAX_POTIONS, ZONES } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 
 function ShopSection() {
@@ -12,7 +12,7 @@ function ShopSection() {
   const nextWeapon = WEAPONS[currentWeaponTier + 1];
   const nextArmor = ARMORS[currentArmorTier + 1];
   const nextAccessory = ACCESSORIES[currentAccessoryTier + 1];
-  const canBuyPotion = player.gold >= POTION_COST && player.potions < MAX_POTIONS;
+  const canBuyPotion = player.gold >= POTION_COST && player.hp < player.maxHp;
 
   return (
     <div className="flex flex-col gap-2">
@@ -114,7 +114,7 @@ function ShopSection() {
             <span className="text-base">🧪</span>
             <div>
               <div className="text-xs font-bold text-emerald-300 group-hover:text-emerald-200">Health Potion</div>
-              <div className="text-xs text-muted-foreground">+40 HP ({player.potions}/{MAX_POTIONS})</div>
+              <div className="text-xs text-muted-foreground">Instantly restores +{POTION_RESTORE} HP</div>
             </div>
           </div>
           <div className={`text-xs font-bold ${canBuyPotion ? 'text-amber-400' : 'text-muted-foreground'}`}>

@@ -43,14 +43,21 @@ function createInitialState(): GameState {
   };
 }
 
+const TRANSIENT_PHASES = new Set(['player-attacking', 'enemy-attacking', 'enemy-dead']);
+
 function loadSave(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw) as GameState;
-    // Ensure accessoryTier exists on loaded saves
+    // Ensure accessoryTier exists on loaded saves (backwards-compat)
     if (!saved.player.equipment.accessoryTier) {
       saved.player.equipment.accessoryTier = 0;
+    }
+    // Transient combat phases have no pending setTimeout on reload — normalize to idle
+    // so controls are never permanently locked after a hard refresh.
+    if (TRANSIENT_PHASES.has(saved.phase)) {
+      saved.phase = 'idle';
     }
     return saved;
   } catch {
@@ -209,10 +216,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'BUY_POTION': {
       const { cost } = action.payload;
-      if (state.player.gold < cost || state.player.potions >= MAX_POTIONS) return state;
-      const p = { ...state.player, gold: state.player.gold - cost, potions: state.player.potions + 1 };
+      if (state.player.gold < cost) return state;
+      // Shop potions are immediate heals — consumed on purchase
+      const heal = Math.min(POTION_RESTORE, state.player.maxHp - state.player.hp);
+      const p = {
+        ...state.player,
+        gold: state.player.gold - cost,
+        hp: state.player.hp + heal,
+      };
       let s: GameState = { ...state, player: p };
-      s = addLog(s, 'Purchased a Health Potion!', 'system');
+      s = addLog(s, `Drank a Health Potion! Restored ${heal} HP.`, 'heal');
       return s;
     }
     case 'DISMISS_FLOAT': {
