@@ -78,7 +78,14 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
       <div className="flex-1 flex border-b border-white/10 overflow-hidden">
 
         {/* Image */}
-        <div className="w-40 sm:w-56 flex-shrink-0 relative flex items-center justify-center bg-black/10">
+        <div className="w-52 sm:w-72 flex-shrink-0 relative flex items-center justify-center bg-black/10 self-stretch overflow-hidden">
+          {player.heroImage && (
+            <img
+              src={player.heroImage}
+              alt="Hero"
+              className="absolute inset-0 w-full h-full object-cover select-none"
+            />
+          )}
           <FloatingNumbers isPlayer={true} />
           <PlayerSprite
             weaponTier={player.equipment.weaponTier}

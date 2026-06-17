@@ -34,13 +34,7 @@ export function PlayerSprite({ weaponTier, isDead = false, heroImage, onUpload }
   return (
     <div className="relative flex flex-col items-center gap-1">
       <div className="relative">
-        {heroImage ? (
-          <img
-            src={heroImage}
-            alt="Hero"
-            className="w-[144px] h-[144px] rounded-lg object-cover select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]"
-          />
-        ) : (
+        {!heroImage && (
           <div className="text-[144px] leading-none select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
             🧙‍♂️
           </div>
