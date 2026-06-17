@@ -241,6 +241,23 @@
 .scrollbar-none::-webkit-scrollbar { display: none; }
 .scrollbar-none { -ms-overflow-style: none; scrollbar-width: none; }
 
+/* Disable all animations when parent has .animations-off */
+.animations-off .sprite-idle,
+.animations-off .sprite-attacking,
+.animations-off .sprite-attacking-left,
+.animations-off .sprite-hurting,
+.animations-off .sprite-dying,
+.animations-off .attack-charge-bar,
+.animations-off .level-up-glow,
+.animations-off .float-number {
+  animation: none !important;
+}
+.animations-off .hp-bar-fill,
+.animations-off .attack-charge-bar {
+  transition: none !important;
+  width: 100% !important;
+}
+
 @keyframes attack-charge {
   from { width: 0%; }
   to   { width: 100%; }

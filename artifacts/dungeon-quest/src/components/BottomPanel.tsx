@@ -1,14 +1,19 @@
+import { useState } from 'react';
 import { useGame } from '@/game/GameContext';
 import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
+import { CombatLog } from './CombatLog';
 
-/* ── tiny chip button ─────────────────────────────────────────────── */
+const TABS = ['🗺 Zones', '🏪 Shop', '📜 Log'] as const;
+type Tab = typeof TABS[number];
+
+/* ── chip ─────────────────────────────────────────────────────────── */
 function Chip({ active, onClick, children, title }: { active: boolean; onClick: () => void; children: React.ReactNode; title?: string }) {
   return (
     <button
       onClick={onClick}
       title={title}
-      className={`px-1.5 py-0.5 rounded text-[11px] font-semibold border transition-all duration-100 active:scale-95 whitespace-nowrap flex-shrink-0
+      className={`px-2 py-0.5 rounded text-[11px] font-semibold border transition-all duration-100 active:scale-95 whitespace-nowrap flex-shrink-0
         ${active
           ? 'bg-cyan-700/60 text-cyan-100 border-cyan-500/70'
           : 'bg-slate-800/60 text-slate-400 border-slate-600/40 hover:text-slate-200 hover:bg-slate-700/50'
@@ -19,45 +24,37 @@ function Chip({ active, onClick, children, title }: { active: boolean; onClick: 
   );
 }
 
-/* ── shop buy button ──────────────────────────────────────────────── */
-function BuyBtn({
-  label, sub, cost, canAfford, maxed, maxLabel, onClick,
-}: {
-  label: string; sub: string; cost: number; canAfford: boolean; maxed: boolean; maxLabel: string; onClick: () => void;
+/* ── shop item ────────────────────────────────────────────────────── */
+function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
+  emoji: string; name: string; sub: string; cost: number; canAfford: boolean; maxed: boolean; onClick: () => void;
 }) {
-  if (maxed) {
-    return (
-      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/30 border border-slate-700/30 opacity-50">
-        <span className="text-sm leading-none">{maxLabel}</span>
-        <span className="text-xs text-muted-foreground">Max</span>
-      </div>
-    );
-  }
+  if (maxed) return (
+    <div className="flex flex-col items-center gap-1 p-2 rounded-lg bg-slate-800/20 border border-slate-700/20 opacity-40">
+      <span className="text-2xl">{emoji}</span>
+      <span className="text-[10px] text-muted-foreground">MAX</span>
+    </div>
+  );
   return (
     <button
       onClick={onClick}
       disabled={!canAfford}
-      className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border
-        bg-slate-800/50 border-slate-600/40
-        hover:bg-slate-700/60 hover:border-slate-500/50
-        disabled:opacity-35 disabled:cursor-not-allowed
-        transition-all duration-100 active:scale-95 text-left w-full"
+      className="flex flex-col items-center gap-1 p-2 rounded-lg border bg-slate-800/50 border-slate-600/40
+        hover:bg-slate-700/60 hover:border-slate-500/50 disabled:opacity-30 disabled:cursor-not-allowed
+        transition-all duration-100 active:scale-95"
     >
-      <div className="min-w-0">
-        <div className="text-xs font-semibold text-slate-200 leading-tight truncate">{label}</div>
-        <div className="text-xs text-muted-foreground leading-tight">{sub}</div>
-      </div>
-      <div className={`text-xs font-bold flex-shrink-0 ${canAfford ? 'text-amber-400' : 'text-slate-500'}`}>
-        {cost}💰
-      </div>
+      <span className="text-2xl">{emoji}</span>
+      <span className="text-[10px] font-semibold text-slate-200 leading-tight text-center">{name}</span>
+      <span className="text-[10px] text-muted-foreground">{sub}</span>
+      <span className={`text-[10px] font-bold ${canAfford ? 'text-amber-400' : 'text-slate-500'}`}>{cost}💰</span>
     </button>
   );
 }
 
-/* ── main panel ───────────────────────────────────────────────────── */
+/* ── tabs ─────────────────────────────────────────────────────────── */
 export function BottomPanel() {
   const { state, dispatch } = useGame();
   const { player, zone, maxZoneReached, defeatedEnemyNames, targetEnemyName } = state;
+  const [activeTab, setActiveTab] = useState<Tab>('🗺 Zones');
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
@@ -80,122 +77,134 @@ export function BottomPanel() {
   }
 
   return (
-    <div className="border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0">
-      <div className="max-w-6xl mx-auto px-4 py-2 grid grid-cols-3 gap-5">
+    <div className="border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col" style={{ height: '196px' }}>
 
-        {/* ── LEFT: gear + travel + targeting ───────────────── */}
-        <div className="flex flex-col gap-1.5">
-          {/* Gear row */}
-          <div className="flex items-center gap-1.5 text-xs">
-            <span className="text-muted-foreground/60 flex-shrink-0">⚔ Gear</span>
-            <span className="font-semibold text-amber-300/80 truncate">{weapon.emoji}{weapon.name}</span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="font-semibold text-blue-300/80 truncate">{armor.emoji}{armor.name}</span>
-            <span className="text-muted-foreground/40">·</span>
-            <span className="font-semibold text-violet-300/80">{accessory.emoji}</span>
-          </div>
+      {/* Tab bar */}
+      <div className="flex border-b border-border flex-shrink-0">
+        {TABS.map(tab => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`px-5 py-2 text-xs font-semibold transition-colors border-b-2 -mb-px ${
+              activeTab === tab
+                ? 'text-foreground border-primary'
+                : 'text-muted-foreground border-transparent hover:text-foreground'
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
+        {/* Kill tracker — always visible far right */}
+        <div className="ml-auto flex items-center gap-5 px-4 text-xs text-muted-foreground">
+          <span>💀 Kills <span className="text-amber-400 font-bold">{player.totalKills}</span></span>
+          <span>📍 Zone <span className="text-cyan-400 font-bold">{zone.killsInZone}</span></span>
+        </div>
+      </div>
 
-          {/* Stats row */}
-          <div className="flex items-center gap-3 text-xs text-muted-foreground">
-            <span>ATK <span className="text-amber-400 font-bold">{player.baseAttack + weapon.attackBonus}</span></span>
-            <span>DEF <span className="text-blue-400 font-bold">{player.baseDefense + armor.defenseBonus}</span></span>
-            <span>HP <span className="text-violet-400 font-bold">{player.maxHp}</span></span>
-          </div>
+      {/* Tab content */}
+      <div className="flex-1 overflow-y-auto px-4 py-2.5">
 
-          <div className="border-t border-border/40" />
+        {/* ── Zones & Enemies ─────────────────────────────── */}
+        {activeTab === '🗺 Zones' && (
+          <div className="flex flex-col gap-2.5">
+            {/* Current gear summary */}
+            <div className="flex items-center gap-2 text-xs text-muted-foreground/70">
+              <span>Gear:</span>
+              <span className="text-amber-300/80">{weapon.emoji} {weapon.name}</span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-blue-300/80">{armor.emoji} {armor.name}</span>
+              <span className="text-muted-foreground/40">·</span>
+              <span className="text-violet-300/80">{accessory.emoji} {accessory.name}</span>
+              <span className="ml-2">ATK <span className="text-amber-400">{player.baseAttack + weapon.attackBonus}</span></span>
+              <span>DEF <span className="text-blue-400">{player.baseDefense + armor.defenseBonus}</span></span>
+              <span>HP <span className="text-violet-400">{player.maxHp}</span></span>
+            </div>
 
-          {/* Zone travel — single scrollable row */}
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-xs text-muted-foreground/50 flex-shrink-0">🗺</span>
-            {unlockedZones.length > 1 ? (
+            {/* Zone travel */}
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground/50 flex-shrink-0">🗺 Zone</span>
+              {unlockedZones.length > 1 ? (
+                <div className="flex gap-1 overflow-x-auto scrollbar-none">
+                  {unlockedZones.map(z => (
+                    <Chip key={z.id} active={zone.zoneId === z.id} onClick={() => travelTo(z.id)} title={z.name}>
+                      {z.name.split(' ')[0]}
+                    </Chip>
+                  ))}
+                </div>
+              ) : (
+                <span className="text-xs text-muted-foreground/40 italic">Defeat enemies to unlock zones</span>
+              )}
+            </div>
+
+            {/* Enemy targeting */}
+            <div className="flex items-center gap-2">
+              <span className="text-xs text-muted-foreground/50 flex-shrink-0">🎯 Hunt</span>
               <div className="flex gap-1 overflow-x-auto scrollbar-none">
-                {unlockedZones.map(z => (
-                  <Chip key={z.id} active={zone.zoneId === z.id} onClick={() => travelTo(z.id)} title={z.name}>
-                    {z.name.split(' ')[0]}
+                <Chip active={targetEnemyName === null} onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}>
+                  Any
+                </Chip>
+                {defeatedTemplates.map(t => (
+                  <Chip key={t.name} active={targetEnemyName === t.name} onClick={() => toggleTarget(t.name)} title={t.name}>
+                    {t.emoji} {t.name}
                   </Chip>
                 ))}
               </div>
-            ) : (
-              <span className="text-xs text-muted-foreground/40 italic">Clear zones to unlock travel</span>
-            )}
-          </div>
-
-          {/* Enemy targeting — emoji chips */}
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-xs text-muted-foreground/50 flex-shrink-0">🎯</span>
-            <div className="flex gap-1 overflow-x-auto scrollbar-none">
-              <Chip active={targetEnemyName === null} onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}>
-                Any
-              </Chip>
-              {defeatedTemplates.map(t => (
-                <Chip key={t.name} active={targetEnemyName === t.name} onClick={() => toggleTarget(t.name)} title={t.name}>
-                  {t.emoji}
-                </Chip>
-              ))}
-            </div>
-            {defeatedTemplates.length === 0 && (
-              <span className="text-xs text-muted-foreground/40 italic">Defeat enemies to unlock</span>
-            )}
-          </div>
-        </div>
-
-        {/* ── CENTER: shop 2×2 ───────────────────────────────── */}
-        <div className="flex flex-col gap-1.5">
-          <div className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest">🏪 Shop</div>
-          <div className="grid grid-cols-2 gap-1.5">
-            <BuyBtn
-              label={nextWeapon ? nextWeapon.name : weapon.name}
-              sub={nextWeapon ? `+${nextWeapon.attackBonus} ATK` : `+${weapon.attackBonus} ATK`}
-              cost={nextWeapon?.cost ?? 0}
-              canAfford={!!nextWeapon && player.gold >= nextWeapon.cost}
-              maxed={!nextWeapon}
-              maxLabel="✨"
-              onClick={() => nextWeapon && dispatch({ type: 'BUY_WEAPON', payload: { tier: (player.equipment.weaponTier + 1) as WeaponTier, cost: nextWeapon.cost } })}
-            />
-            <BuyBtn
-              label={nextArmor ? nextArmor.name : armor.name}
-              sub={nextArmor ? `+${nextArmor.defenseBonus} DEF` : `+${armor.defenseBonus} DEF`}
-              cost={nextArmor?.cost ?? 0}
-              canAfford={!!nextArmor && player.gold >= nextArmor.cost}
-              maxed={!nextArmor}
-              maxLabel="🐲"
-              onClick={() => nextArmor && dispatch({ type: 'BUY_ARMOR', payload: { tier: (player.equipment.armorTier + 1) as ArmorTier, cost: nextArmor.cost } })}
-            />
-            <BuyBtn
-              label={nextAccessory ? nextAccessory.name : accessory.name}
-              sub={nextAccessory ? `+${nextAccessory.hpBonus} MaxHP` : `+${accessory.hpBonus} MaxHP`}
-              cost={nextAccessory?.cost ?? 0}
-              canAfford={!!nextAccessory && player.gold >= nextAccessory.cost}
-              maxed={!nextAccessory}
-              maxLabel="🏮"
-              onClick={() => nextAccessory && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: (player.equipment.accessoryTier + 1) as AccessoryTier, cost: nextAccessory.cost } })}
-            />
-            <BuyBtn
-              label="Health Potion"
-              sub={`+${POTION_RESTORE} HP instantly`}
-              cost={POTION_COST}
-              canAfford={player.gold >= POTION_COST && player.hp < player.maxHp}
-              maxed={false}
-              maxLabel=""
-              onClick={() => dispatch({ type: 'BUY_POTION', payload: { cost: POTION_COST } })}
-            />
-          </div>
-        </div>
-
-        {/* ── RIGHT: kill tracker ─────────────────────────────── */}
-        <div className="flex flex-col gap-1.5">
-          <div className="text-xs font-bold text-muted-foreground/60 uppercase tracking-widest">💀 Progress</div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
-            <div className="flex flex-col">
-              <span className="text-muted-foreground/60">Total kills</span>
-              <span className="text-2xl font-bold text-amber-400 leading-tight">{player.totalKills}</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="text-muted-foreground/60">Zone kills</span>
-              <span className="text-2xl font-bold text-cyan-400 leading-tight">{zone.killsInZone}</span>
+              {defeatedTemplates.length === 0 && (
+                <span className="text-xs text-muted-foreground/40 italic">Defeat enemies to unlock targeting</span>
+              )}
             </div>
           </div>
-        </div>
+        )}
+
+        {/* ── Shop ────────────────────────────────────────── */}
+        {activeTab === '🏪 Shop' && (
+          <div className="flex items-start gap-3">
+            <div className="grid grid-cols-4 gap-2 flex-1">
+              <ShopItem
+                emoji={nextWeapon?.emoji ?? weapon.emoji}
+                name={nextWeapon?.name ?? weapon.name}
+                sub={nextWeapon ? `+${nextWeapon.attackBonus} ATK` : `+${weapon.attackBonus} ATK`}
+                cost={nextWeapon?.cost ?? 0}
+                canAfford={!!nextWeapon && player.gold >= nextWeapon.cost}
+                maxed={!nextWeapon}
+                onClick={() => nextWeapon && dispatch({ type: 'BUY_WEAPON', payload: { tier: (player.equipment.weaponTier + 1) as WeaponTier, cost: nextWeapon.cost } })}
+              />
+              <ShopItem
+                emoji={nextArmor?.emoji ?? armor.emoji}
+                name={nextArmor?.name ?? armor.name}
+                sub={nextArmor ? `+${nextArmor.defenseBonus} DEF` : `+${armor.defenseBonus} DEF`}
+                cost={nextArmor?.cost ?? 0}
+                canAfford={!!nextArmor && player.gold >= nextArmor.cost}
+                maxed={!nextArmor}
+                onClick={() => nextArmor && dispatch({ type: 'BUY_ARMOR', payload: { tier: (player.equipment.armorTier + 1) as ArmorTier, cost: nextArmor.cost } })}
+              />
+              <ShopItem
+                emoji={nextAccessory?.emoji ?? accessory.emoji}
+                name={nextAccessory?.name ?? accessory.name}
+                sub={nextAccessory ? `+${nextAccessory.hpBonus} MaxHP` : `+${accessory.hpBonus} MaxHP`}
+                cost={nextAccessory?.cost ?? 0}
+                canAfford={!!nextAccessory && player.gold >= nextAccessory.cost}
+                maxed={!nextAccessory}
+                onClick={() => nextAccessory && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: (player.equipment.accessoryTier + 1) as AccessoryTier, cost: nextAccessory.cost } })}
+              />
+              <ShopItem
+                emoji="🧪"
+                name="Potion"
+                sub={`+${POTION_RESTORE} HP`}
+                cost={POTION_COST}
+                canAfford={player.gold >= POTION_COST}
+                maxed={false}
+                onClick={() => dispatch({ type: 'BUY_POTION', payload: { cost: POTION_COST } })}
+              />
+            </div>
+            <div className="text-xs text-muted-foreground flex flex-col gap-1 pt-2 flex-shrink-0">
+              <span>💰 Gold: <span className="text-amber-400 font-bold">{player.gold}</span></span>
+            </div>
+          </div>
+        )}
+
+        {/* ── Combat Log ──────────────────────────────────── */}
+        {activeTab === '📜 Log' && <CombatLog />}
 
       </div>
     </div>
