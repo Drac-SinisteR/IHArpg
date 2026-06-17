@@ -1,9 +1,11 @@
 export type WeaponTier = 0 | 1 | 2 | 3 | 4;
 export type ArmorTier = 0 | 1 | 2 | 3 | 4;
+export type AccessoryTier = 0 | 1 | 2 | 3 | 4;
 
 export interface Equipment {
   weaponTier: WeaponTier;
   armorTier: ArmorTier;
+  accessoryTier: AccessoryTier;
 }
 
 export interface PlayerStats {
@@ -89,9 +91,11 @@ export type GameAction =
   | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number } }
   | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean } }
   | { type: 'PLAYER_DIED' }
+  | { type: 'RESPAWN'; payload: { enemy: EnemyStats } }
   | { type: 'USE_POTION' }
   | { type: 'BUY_WEAPON'; payload: { tier: WeaponTier; cost: number } }
   | { type: 'BUY_ARMOR'; payload: { tier: ArmorTier; cost: number } }
+  | { type: 'BUY_ACCESSORY'; payload: { tier: AccessoryTier; cost: number } }
   | { type: 'BUY_POTION'; payload: { cost: number } }
   | { type: 'DISMISS_FLOAT'; payload: { id: number } }
   | { type: 'SET_PHASE'; payload: GamePhase }

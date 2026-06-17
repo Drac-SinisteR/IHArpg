@@ -1,15 +1,17 @@
 import { useGame } from '@/game/GameContext';
-import { WEAPONS, ARMORS, POTION_COST, MAX_POTIONS } from '@/game/data';
-import type { WeaponTier, ArmorTier } from '@/game/types';
+import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, MAX_POTIONS, ZONES } from '@/game/data';
+import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 
 function ShopSection() {
   const { state, dispatch } = useGame();
   const { player } = state;
   const currentWeaponTier = player.equipment.weaponTier;
   const currentArmorTier = player.equipment.armorTier;
+  const currentAccessoryTier = player.equipment.accessoryTier;
 
   const nextWeapon = WEAPONS[currentWeaponTier + 1];
   const nextArmor = ARMORS[currentArmorTier + 1];
+  const nextAccessory = ACCESSORIES[currentAccessoryTier + 1];
   const canBuyPotion = player.gold >= POTION_COST && player.potions < MAX_POTIONS;
 
   return (
@@ -73,6 +75,33 @@ function ShopSection() {
           </div>
         )}
 
+        {/* Next Accessory */}
+        {nextAccessory ? (
+          <button
+            onClick={() => dispatch({ type: 'BUY_ACCESSORY', payload: { tier: (currentAccessoryTier + 1) as AccessoryTier, cost: nextAccessory.cost } })}
+            disabled={player.gold < nextAccessory.cost}
+            className="flex items-center justify-between px-3 py-2 rounded-lg bg-violet-900/20 border border-violet-700/30
+              hover:bg-violet-900/40 disabled:opacity-40 disabled:cursor-not-allowed
+              transition-all text-left group"
+          >
+            <div className="flex items-center gap-2">
+              <span className="text-base">{nextAccessory.emoji}</span>
+              <div>
+                <div className="text-xs font-bold text-violet-300 group-hover:text-violet-200">{nextAccessory.name}</div>
+                <div className="text-xs text-muted-foreground">+{nextAccessory.hpBonus} Max HP</div>
+              </div>
+            </div>
+            <div className={`text-xs font-bold ${player.gold >= nextAccessory.cost ? 'text-amber-400' : 'text-muted-foreground'}`}>
+              💰 {nextAccessory.cost}
+            </div>
+          </button>
+        ) : (
+          <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-violet-900/10 border border-violet-700/20">
+            <span className="text-base">🏮</span>
+            <div className="text-xs text-violet-300/60">Max accessory tier reached</div>
+          </div>
+        )}
+
         {/* Health Potion */}
         <button
           onClick={() => dispatch({ type: 'BUY_POTION', payload: { cost: POTION_COST } })}
@@ -102,6 +131,7 @@ function GearSection() {
   const { player } = state;
   const weapon = WEAPONS[player.equipment.weaponTier];
   const armor = ARMORS[player.equipment.armorTier];
+  const accessory = ACCESSORIES[player.equipment.accessoryTier];
   const totalAttack = player.baseAttack + weapon.attackBonus;
   const totalDefense = player.baseDefense + armor.defenseBonus;
 
@@ -111,26 +141,34 @@ function GearSection() {
         ⚔ Equipped Gear
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5">
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-card border border-border">
+      <div className="grid grid-cols-3 gap-1.5">
+        <div className="flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-card border border-border">
           <span className="text-xl">{weapon.emoji}</span>
-          <div>
-            <div className="text-xs font-bold text-foreground">{weapon.name}</div>
-            <div className="text-xs text-amber-400">ATK +{weapon.attackBonus}</div>
+          <div className="text-center">
+            <div className="text-xs font-bold text-foreground leading-tight">{weapon.name}</div>
+            <div className="text-xs text-amber-400">+{weapon.attackBonus} ATK</div>
           </div>
         </div>
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-card border border-border">
+        <div className="flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-card border border-border">
           <span className="text-xl">{armor.emoji}</span>
-          <div>
-            <div className="text-xs font-bold text-foreground">{armor.name}</div>
-            <div className="text-xs text-blue-400">DEF +{armor.defenseBonus}</div>
+          <div className="text-center">
+            <div className="text-xs font-bold text-foreground leading-tight">{armor.name}</div>
+            <div className="text-xs text-blue-400">+{armor.defenseBonus} DEF</div>
+          </div>
+        </div>
+        <div className="flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-card border border-border">
+          <span className="text-xl">{accessory.emoji}</span>
+          <div className="text-center">
+            <div className="text-xs font-bold text-foreground leading-tight">{accessory.name}</div>
+            <div className="text-xs text-violet-400">+{accessory.hpBonus} HP</div>
           </div>
         </div>
       </div>
 
       <div className="flex gap-4 justify-center text-xs text-muted-foreground">
-        <span>Total ATK: <span className="text-amber-400 font-bold">{totalAttack}</span></span>
-        <span>Total DEF: <span className="text-blue-400 font-bold">{totalDefense}</span></span>
+        <span>ATK: <span className="text-amber-400 font-bold">{totalAttack}</span></span>
+        <span>DEF: <span className="text-blue-400 font-bold">{totalDefense}</span></span>
+        <span>MaxHP: <span className="text-violet-400 font-bold">{player.maxHp}</span></span>
       </div>
     </div>
   );
@@ -139,7 +177,8 @@ function GearSection() {
 function KillsSection() {
   const { state } = useGame();
   const { player, zone } = state;
-  const zoneKillsToAdvance = zone.killsToAdvance;
+  const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
+  const killsToAdvance = zoneData.killsToAdvance;
 
   return (
     <div className="flex flex-col gap-2">
@@ -155,7 +194,7 @@ function KillsSection() {
         <div className="flex flex-col items-center justify-center px-3 py-2 rounded-lg bg-card border border-border">
           <div className="text-xl font-bold text-cyan-400">{zone.killsInZone}</div>
           <div className="text-xs text-muted-foreground">
-            {zoneKillsToAdvance < Infinity ? `Zone (${zoneKillsToAdvance} to clear)` : 'Zone Kills'}
+            {killsToAdvance < Infinity ? `Zone (${killsToAdvance} to clear)` : 'Zone Kills'}
           </div>
         </div>
       </div>

@@ -1,13 +1,15 @@
 import { useGame } from '@/game/GameContext';
-import { ZONES, WEAPONS, ARMORS } from '@/game/data';
+import { ZONES, WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
 import { HpBar } from './HpBar';
 
 export function GameHeader() {
   const { state } = useGame();
   const { player, enemy, zone } = state;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
+  const killsToAdvance = zoneData.killsToAdvance;
   const weapon = WEAPONS[player.equipment.weaponTier];
   const armor = ARMORS[player.equipment.armorTier];
+  const accessory = ACCESSORIES[player.equipment.accessoryTier];
   const totalAttack = player.baseAttack + weapon.attackBonus;
   const totalDefense = player.baseDefense + armor.defenseBonus;
   const xpPct = Math.min(100, (player.xp / player.xpToNext) * 100);
@@ -58,6 +60,7 @@ export function GameHeader() {
             <div className="flex gap-3 text-xs text-muted-foreground">
               <span>⚔ ATK {totalAttack}</span>
               <span>🛡 DEF {totalDefense}</span>
+              <span>{accessory.emoji} +{accessory.hpBonus} HP</span>
               <span>🧪 ×{player.potions}</span>
             </div>
           </div>
@@ -69,17 +72,17 @@ export function GameHeader() {
               <span className="text-xs px-2 py-0.5 bg-cyan-900/30 text-cyan-300 rounded-full border border-cyan-700/40">
                 {zoneData.difficulty}
               </span>
-              {zone.killsToAdvance < Infinity && (
+              {killsToAdvance < Infinity && (
                 <span className="text-xs text-muted-foreground">
-                  Zone: {zone.killsInZone}/{zoneData.killsToAdvance}
+                  Zone: {zone.killsInZone}/{killsToAdvance}
                 </span>
               )}
             </div>
-            {zone.killsToAdvance < Infinity && (
+            {killsToAdvance < Infinity && (
               <div className="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
                 <div
                   className="h-full hp-bar-fill bg-cyan-500 rounded-full"
-                  style={{ width: `${Math.min(100, (zone.killsInZone / zoneData.killsToAdvance) * 100)}%` }}
+                  style={{ width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%` }}
                 />
               </div>
             )}

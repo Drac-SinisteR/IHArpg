@@ -132,6 +132,22 @@ export const ARMORS: ArmorInfo[] = [
   { tier: 4, name: 'Dragon Scale', emoji: '🐲', defenseBonus: 20, cost: 450 },
 ];
 
+export interface AccessoryInfo {
+  tier: number;
+  name: string;
+  emoji: string;
+  hpBonus: number;
+  cost: number;
+}
+
+export const ACCESSORIES: AccessoryInfo[] = [
+  { tier: 0, name: 'None', emoji: '○', hpBonus: 0, cost: 0 },
+  { tier: 1, name: 'Health Charm', emoji: '🔴', hpBonus: 15, cost: 25 },
+  { tier: 2, name: 'Iron Amulet', emoji: '🪬', hpBonus: 30, cost: 70 },
+  { tier: 3, name: 'Mystic Pendant', emoji: '💎', hpBonus: 50, cost: 180 },
+  { tier: 4, name: 'Dragon Talisman', emoji: '🏮', hpBonus: 80, cost: 450 },
+];
+
 export const POTION_COST = 30;
 export const MAX_POTIONS = 3;
 export const POTION_RESTORE = 40;

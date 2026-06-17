@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect } from 'react';
-import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier } from './types';
-import { spawnEnemy, WEAPONS, ARMORS, POTION_COST, MAX_POTIONS, POTION_RESTORE, ZONES } from './data';
+import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
+import { spawnEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, MAX_POTIONS, POTION_RESTORE, ZONES } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 
 const SAVE_KEY = 'dungeon-quest-save';
@@ -17,7 +17,7 @@ function createInitialPlayer(): PlayerStats {
     baseDefense: 2,
     gold: 0,
     potions: 1,
-    equipment: { weaponTier: 0, armorTier: 0 },
+    equipment: { weaponTier: 0, armorTier: 0, accessoryTier: 0 },
     totalKills: 0,
   };
 }
@@ -47,7 +47,12 @@ function loadSave(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
-    return JSON.parse(raw) as GameState;
+    const saved = JSON.parse(raw) as GameState;
+    // Ensure accessoryTier exists on loaded saves
+    if (!saved.player.equipment.accessoryTier) {
+      saved.player.equipment.accessoryTier = 0;
+    }
+    return saved;
   } catch {
     return null;
   }
@@ -76,7 +81,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'PLAYER_ATTACK': {
       const { damage, newEnemyHp, isCrit } = action.payload;
-      let s = { ...state, enemy: { ...state.enemy, hp: newEnemyHp } };
+      let s: GameState = { ...state, enemy: { ...state.enemy, hp: newEnemyHp } };
       const critText = isCrit ? ' [CRITICAL!]' : '';
       s = addLog(s, `You strike ${state.enemy.name} for ${damage} damage!${critText}`, 'player-hit');
       s = addFloat(s, damage, false, isCrit);
@@ -85,7 +90,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'ENEMY_ATTACK': {
       const { damage, newPlayerHp, isCrit } = action.payload;
-      let s = { ...state, player: { ...state.player, hp: newPlayerHp } };
+      let s: GameState = { ...state, player: { ...state.player, hp: newPlayerHp } };
       const critText = isCrit ? ' [CRITICAL!]' : '';
       s = addLog(s, `${state.enemy.name} hits you for ${damage} damage!${critText}`, 'enemy-hit');
       s = addFloat(s, damage, true, isCrit);
@@ -98,7 +103,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       p.xp += xpGain;
       p.gold += goldGain;
       p.totalKills += 1;
-      let s = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
+      let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
 
       const levelResult = applyLevelUp(p);
       p = levelResult.player;
@@ -121,7 +126,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       } else {
         zone = { ...zone, killsInZone: zone.killsInZone + 1 };
       }
-      let s = { ...state, enemy, zone, phase: 'idle' as const, justLeveledUp: false };
+      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false };
       const zoneName = ZONES[zone.zoneId]?.name ?? 'Unknown';
       if (advanceZone) {
         s = addLog(s, `You advance to ${zoneName}!`, 'zone');
@@ -130,15 +135,31 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return s;
     }
     case 'PLAYER_DIED': {
-      let s = addLog(state, 'You have been slain... but your legend lives on.', 'player-death');
+      let s: GameState = addLog(state, 'You have been slain... but your legend lives on.', 'player-death');
       s = { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 } };
+      return s;
+    }
+    case 'RESPAWN': {
+      // Keep all progression (level, gear, gold, xp) — only restore HP and spawn fresh enemy
+      const { enemy } = action.payload;
+      const p = { ...state.player, hp: state.player.maxHp };
+      let s: GameState = {
+        ...state,
+        player: p,
+        enemy,
+        phase: 'idle',
+        justLeveledUp: false,
+        combatLog: state.combatLog,
+      };
+      s = addLog(s, 'You rise again, gear intact. The battle continues...', 'system');
+      s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) awaits!`, 'system');
       return s;
     }
     case 'USE_POTION': {
       if (state.player.potions <= 0 || state.player.hp >= state.player.maxHp) return state;
       const heal = Math.min(POTION_RESTORE, state.player.maxHp - state.player.hp);
       const p = { ...state.player, hp: state.player.hp + heal, potions: state.player.potions - 1 };
-      let s = { ...state, player: p };
+      let s: GameState = { ...state, player: p };
       s = addLog(s, `You drink a Health Potion and recover ${heal} HP!`, 'heal');
       return s;
     }
@@ -151,7 +172,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         equipment: { ...state.player.equipment, weaponTier: tier as WeaponTier },
       };
       const weapon = WEAPONS[tier];
-      let s = { ...state, player: p };
+      let s: GameState = { ...state, player: p };
       s = addLog(s, `Equipped ${weapon.name}!`, 'system');
       return s;
     }
@@ -164,15 +185,33 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         equipment: { ...state.player.equipment, armorTier: tier as ArmorTier },
       };
       const armor = ARMORS[tier];
-      let s = { ...state, player: p };
+      let s: GameState = { ...state, player: p };
       s = addLog(s, `Equipped ${armor.name}!`, 'system');
+      return s;
+    }
+    case 'BUY_ACCESSORY': {
+      const { tier, cost } = action.payload;
+      if (state.player.gold < cost) return state;
+      const accessory = ACCESSORIES[tier];
+      // Apply HP bonus (increase maxHp, also heal by that amount)
+      const prevAccessory = ACCESSORIES[state.player.equipment.accessoryTier];
+      const hpDiff = accessory.hpBonus - prevAccessory.hpBonus;
+      const p = {
+        ...state.player,
+        gold: state.player.gold - cost,
+        maxHp: state.player.maxHp + hpDiff,
+        hp: Math.min(state.player.maxHp + hpDiff, state.player.hp + hpDiff),
+        equipment: { ...state.player.equipment, accessoryTier: tier as AccessoryTier },
+      };
+      let s: GameState = { ...state, player: p };
+      s = addLog(s, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system');
       return s;
     }
     case 'BUY_POTION': {
       const { cost } = action.payload;
       if (state.player.gold < cost || state.player.potions >= MAX_POTIONS) return state;
       const p = { ...state.player, gold: state.player.gold - cost, potions: state.player.potions + 1 };
-      let s = { ...state, player: p };
+      let s: GameState = { ...state, player: p };
       s = addLog(s, 'Purchased a Health Potion!', 'system');
       return s;
     }
@@ -186,6 +225,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, phase: action.payload };
     }
     case 'RESTART': {
+      localStorage.removeItem(SAVE_KEY);
       return createInitialState();
     }
     default:
@@ -198,6 +238,7 @@ interface GameContextValue {
   dispatch: React.Dispatch<GameAction>;
   handleAttack: () => void;
   handlePotion: () => void;
+  handleRespawn: () => void;
   locked: boolean;
 }
 
@@ -205,7 +246,7 @@ const GameContext = createContext<GameContextValue | null>(null);
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const saved = loadSave();
-  const [state, dispatch] = useReducer(gameReducer, saved && saved.phase !== 'player-dead' ? saved : createInitialState());
+  const [state, dispatch] = useReducer(gameReducer, saved ?? createInitialState());
   const lockedRef = useRef(false);
 
   useEffect(() => {
@@ -267,10 +308,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'USE_POTION' });
   }, [state.player.potions, state.player.hp, state.player.maxHp]);
 
+  const handleRespawn = useCallback(() => {
+    // Keep all progression — spawn fresh enemy in current zone
+    const enemy = spawnEnemy(state.zone.zoneId, state.zone.killsInZone);
+    dispatch({ type: 'RESPAWN', payload: { enemy } });
+  }, [state.zone.zoneId, state.zone.killsInZone]);
+
   const locked = lockedRef.current || state.phase !== 'idle';
 
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, locked }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, locked }}>
       {children}
     </GameContext.Provider>
   );

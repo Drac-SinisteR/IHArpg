@@ -1,8 +1,10 @@
 import { useGame } from '@/game/GameContext';
+import { ZONES } from '@/game/data';
 
 export function GameOver() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch, handleRespawn } = useGame();
   const { player } = state;
+  const zoneName = ZONES[state.zone.zoneId]?.name ?? 'Unknown';
 
   return (
     <div className="flex flex-col items-center justify-center h-screen bg-background relative overflow-hidden">
@@ -14,7 +16,7 @@ export function GameOver() {
 
       <div className="relative z-10 flex flex-col items-center gap-8 max-w-md text-center px-8">
         {/* Death icon */}
-        <div className="text-8xl animate-bounce" style={{ animationDuration: '2s' }}>💀</div>
+        <div className="text-8xl" style={{ animation: 'sprite-idle 2.5s ease-in-out infinite' }}>💀</div>
 
         <div className="flex flex-col gap-2">
           <h1 className="text-4xl font-bold text-red-400 tracking-wide">You Fell in Battle</h1>
@@ -40,17 +42,16 @@ export function GameOver() {
               <div className="text-xs text-muted-foreground">Gold Collected</div>
             </div>
             <div className="flex flex-col items-center">
-              <div className="text-2xl font-bold text-violet-400">
-                {['Forest', 'Cave', 'Castle', 'Demon Realm'][state.zone.zoneId] ?? 'Unknown'}
-              </div>
+              <div className="text-2xl font-bold text-violet-400">{zoneName}</div>
               <div className="text-xs text-muted-foreground">Last Zone</div>
             </div>
           </div>
         </div>
 
         <div className="flex flex-col gap-3 w-full">
+          {/* RESPAWN — keeps level, gear, gold */}
           <button
-            onClick={() => dispatch({ type: 'RESTART' })}
+            onClick={handleRespawn}
             className="w-full py-3 px-6 rounded-xl font-bold text-sm uppercase tracking-widest
               bg-primary text-primary-foreground border border-primary/50
               hover:brightness-110 active:scale-95
@@ -59,8 +60,19 @@ export function GameOver() {
             ⚔ Rise Again
           </button>
           <p className="text-xs text-muted-foreground">
-            Your progress resets, but your spirit is unbroken.
+            You keep your level, gold, and gear — only HP is restored.
           </p>
+
+          {/* Full restart */}
+          <button
+            onClick={() => dispatch({ type: 'RESTART' })}
+            className="w-full py-2 px-6 rounded-xl font-bold text-xs uppercase tracking-widest
+              bg-transparent text-muted-foreground border border-border
+              hover:bg-muted/30 active:scale-95
+              transition-all duration-150"
+          >
+            Start Fresh (Reset All)
+          </button>
         </div>
       </div>
     </div>
