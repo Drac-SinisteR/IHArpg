@@ -65,7 +65,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
   }
 
   return (
-    <div className={`flex-1 flex overflow-hidden min-h-0 relative ${zoneBg}`}>
+    <div className={`flex-1 flex flex-col md:flex-row overflow-hidden min-h-0 relative ${zoneBg}`}>
 
       {/* Level-up banner */}
       {state.justLeveledUp && (
@@ -75,10 +75,10 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
       )}
 
       {/* ── Player panel (left half) ─────────────────────────────────── */}
-      <div className="flex-1 flex border-r border-white/10 overflow-hidden">
+      <div className="flex-1 flex border-b md:border-b-0 md:border-r border-white/10 overflow-hidden">
 
         {/* Image */}
-        <div className="w-44 flex-shrink-0 relative flex items-center justify-center bg-black/10">
+        <div className="w-32 md:w-44 flex-shrink-0 relative flex items-center justify-center bg-black/10">
           <FloatingNumbers isPlayer={true} />
           <PlayerSprite
             weaponTier={player.equipment.weaponTier}
@@ -211,7 +211,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         </div>
 
         {/* Image */}
-        <div className="w-44 flex-shrink-0 relative flex items-center justify-center bg-black/10">
+        <div className="w-32 md:w-44 flex-shrink-0 relative flex items-center justify-center bg-black/10">
           <FloatingNumbers isPlayer={false} />
           <EnemySprite
             emoji={enemy.emoji}

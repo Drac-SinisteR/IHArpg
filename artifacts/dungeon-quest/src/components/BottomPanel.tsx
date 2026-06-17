@@ -77,7 +77,7 @@ export function BottomPanel() {
   }
 
   return (
-    <div className="border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col" style={{ height: '196px' }}>
+    <div className="border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col md:h-[196px]">
 
       {/* Tab bar */}
       <div className="flex border-b border-border flex-shrink-0">
