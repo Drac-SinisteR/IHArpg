@@ -38,10 +38,10 @@ export function PlayerSprite({ weaponTier, isDead = false, heroImage, onUpload }
           <img
             src={heroImage}
             alt="Hero"
-            className="w-[72px] h-[72px] rounded-lg object-cover select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]"
+            className="w-[144px] h-[144px] rounded-lg object-cover select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]"
           />
         ) : (
-          <div className="text-[72px] leading-none select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
+          <div className="text-[144px] leading-none select-none drop-shadow-[0_4px_8px_rgba(0,0,0,0.8)]">
             🧙‍♂️
           </div>
         )}
