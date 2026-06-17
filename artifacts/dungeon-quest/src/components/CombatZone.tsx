@@ -31,7 +31,12 @@ async function resizeImage(file: File, maxPx = 200): Promise<string> {
   });
 }
 
-export function CombatZone() {
+interface CombatZoneProps {
+  autoAttack: boolean;
+  setAutoAttack: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
   const { state, handleAttack, handlePotion, locked, setHeroImage } = useGame();
   const { player, enemy, zone, phase } = state;
 
@@ -40,7 +45,6 @@ export function CombatZone() {
   const zoneBg = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
 
-  const [autoAttack, setAutoAttack] = useState(false);
   const autoRef = useRef(autoAttack);
   autoRef.current = autoAttack;
 
