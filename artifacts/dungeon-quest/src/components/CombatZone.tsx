@@ -98,13 +98,12 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         {/* Data */}
         <div className="flex-1 flex flex-col justify-center gap-3 px-5 py-4 bg-black/25 backdrop-blur-sm">
 
-          {/* Name + level + image upload */}
+          {/* Level + image upload */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold text-foreground text-base leading-tight">{player.name}</span>
             <span className="text-xs px-1.5 py-0.5 bg-primary/20 text-primary rounded border border-primary/30">
               Lv.{player.level}
             </span>
-            <label className="ml-auto cursor-pointer flex items-center gap-1 text-xs px-2 py-0.5 rounded border border-slate-600/60 bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 hover:text-slate-100 transition-colors flex-shrink-0">
+            <label className="cursor-pointer flex items-center gap-1 text-xs px-2 py-0.5 rounded border border-slate-600/60 bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 hover:text-slate-100 transition-colors flex-shrink-0">
               {player.heroImage ? '🖼 Change Image' : '📷 Set Image'}
               <input
                 type="file"
