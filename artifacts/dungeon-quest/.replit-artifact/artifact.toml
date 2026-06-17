@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Dungeon Quest"
+version = "1.0.0"
+id = "artifacts/dungeon-quest"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18461
+
+[services.development]
+run = "pnpm --filter @workspace/dungeon-quest run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/dungeon-quest", "run", "build" ]
+publicDir = "artifacts/dungeon-quest/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18461"
+BASE_PATH = "/"

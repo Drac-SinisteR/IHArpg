@@ -1,0 +1,98 @@
+export type WeaponTier = 0 | 1 | 2 | 3 | 4;
+export type ArmorTier = 0 | 1 | 2 | 3 | 4;
+
+export interface Equipment {
+  weaponTier: WeaponTier;
+  armorTier: ArmorTier;
+}
+
+export interface PlayerStats {
+  name: string;
+  level: number;
+  xp: number;
+  xpToNext: number;
+  hp: number;
+  maxHp: number;
+  baseAttack: number;
+  baseDefense: number;
+  gold: number;
+  potions: number;
+  equipment: Equipment;
+  totalKills: number;
+}
+
+export type EnemyCategory = 'beast' | 'humanoid' | 'undead' | 'demon';
+
+export interface EnemyStats {
+  name: string;
+  level: number;
+  hp: number;
+  maxHp: number;
+  attack: number;
+  defense: number;
+  emoji: string;
+  category: EnemyCategory;
+}
+
+export interface ZoneData {
+  id: number;
+  name: string;
+  difficulty: string;
+  killsToAdvance: number;
+  bgGradient: string;
+  borderColor: string;
+}
+
+export interface ActiveZone {
+  zoneId: number;
+  killsInZone: number;
+}
+
+export type GamePhase =
+  | 'idle'
+  | 'player-attacking'
+  | 'enemy-attacking'
+  | 'enemy-dead'
+  | 'player-dead'
+  | 'zone-advance';
+
+export interface CombatLogEntry {
+  id: number;
+  text: string;
+  type: 'player-hit' | 'enemy-hit' | 'player-death' | 'enemy-death' | 'level-up' | 'zone' | 'system' | 'heal';
+}
+
+export interface FloatingNumber {
+  id: number;
+  value: number;
+  isPlayer: boolean;
+  isCrit: boolean;
+  x: number;
+}
+
+export interface GameState {
+  player: PlayerStats;
+  enemy: EnemyStats;
+  zone: ActiveZone;
+  phase: GamePhase;
+  combatLog: CombatLogEntry[];
+  floatingNumbers: FloatingNumber[];
+  logIdCounter: number;
+  floatIdCounter: number;
+  justLeveledUp: boolean;
+  newLevel: number;
+}
+
+export type GameAction =
+  | { type: 'PLAYER_ATTACK'; payload: { damage: number; newEnemyHp: number; isCrit: boolean } }
+  | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean } }
+  | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number } }
+  | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean } }
+  | { type: 'PLAYER_DIED' }
+  | { type: 'USE_POTION' }
+  | { type: 'BUY_WEAPON'; payload: { tier: WeaponTier; cost: number } }
+  | { type: 'BUY_ARMOR'; payload: { tier: ArmorTier; cost: number } }
+  | { type: 'BUY_POTION'; payload: { cost: number } }
+  | { type: 'DISMISS_FLOAT'; payload: { id: number } }
+  | { type: 'SET_PHASE'; payload: GamePhase }
+  | { type: 'RESTART' };
