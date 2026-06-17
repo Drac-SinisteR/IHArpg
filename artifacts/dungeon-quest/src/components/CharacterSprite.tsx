@@ -53,7 +53,7 @@ export function PlayerSprite({ weaponTier, isDead = false, heroImage, onUpload }
         {isDead && (
           <div className="absolute inset-0 flex items-center justify-center text-4xl">💀</div>
         )}
-        {onUpload && (
+        {onUpload && !heroImage && (
           <label
             className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-slate-700/90 border border-slate-500/60
               flex items-center justify-center cursor-pointer hover:bg-slate-600/90 transition-colors text-xs"
