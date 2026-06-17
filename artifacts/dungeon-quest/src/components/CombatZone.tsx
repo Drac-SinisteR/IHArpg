@@ -7,7 +7,13 @@ import { PlayerSprite } from './CharacterSprite';
 import { EnemySprite } from './CharacterSprite';
 import { CombatLog } from './CombatLog';
 
-const ZONE_BG_CLASSES = ['zone-forest', 'zone-cave', 'zone-castle', 'zone-demon'];
+const ZONE_BG_CLASSES = [
+  'zone-forest','zone-cave','zone-castle','zone-demon',
+  'zone-tundra','zone-volcanic','zone-sunken','zone-swamp',
+  'zone-shadow','zone-crystal','zone-sky','zone-crypt',
+  'zone-dragon','zone-abyss','zone-plague','zone-temple',
+  'zone-void','zone-celestial','zone-chaos','zone-infernal',
+];
 
 export function CombatZone() {
   const { state, handleAttack, handlePotion, locked } = useGame();

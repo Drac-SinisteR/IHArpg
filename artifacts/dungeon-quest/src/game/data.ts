@@ -1,76 +1,297 @@
 import type { ZoneData, EnemyStats, EnemyCategory } from './types';
 
+/* ── Zones ────────────────────────────────────────────────────────── */
 export const ZONES: ZoneData[] = [
-  {
-    id: 0,
-    name: 'Enchanted Forest',
-    difficulty: 'Novice',
-    killsToAdvance: 6,
-    bgGradient: 'from-emerald-950 via-green-950 to-slate-950',
-    borderColor: 'border-emerald-700',
-  },
-  {
-    id: 1,
-    name: 'Dark Cave',
-    difficulty: 'Apprentice',
-    killsToAdvance: 8,
-    bgGradient: 'from-stone-950 via-zinc-950 to-slate-950',
-    borderColor: 'border-stone-600',
-  },
-  {
-    id: 2,
-    name: 'Haunted Castle',
-    difficulty: 'Veteran',
-    killsToAdvance: 10,
-    bgGradient: 'from-violet-950 via-purple-950 to-slate-950',
-    borderColor: 'border-violet-700',
-  },
-  {
-    id: 3,
-    name: 'Demon Realm',
-    difficulty: 'Nightmare',
-    killsToAdvance: Infinity,
-    bgGradient: 'from-red-950 via-rose-950 to-slate-950',
-    borderColor: 'border-red-700',
-  },
+  { id:  0, name: 'Enchanted Forest',  difficulty: 'Novice',         killsToAdvance:  6, bgGradient: '', borderColor: 'border-emerald-700' },
+  { id:  1, name: 'Dark Cave',         difficulty: 'Apprentice',     killsToAdvance:  6, bgGradient: '', borderColor: 'border-stone-600' },
+  { id:  2, name: 'Haunted Castle',    difficulty: 'Veteran',        killsToAdvance:  7, bgGradient: '', borderColor: 'border-violet-700' },
+  { id:  3, name: 'Demon Realm',       difficulty: 'Nightmare',      killsToAdvance:  7, bgGradient: '', borderColor: 'border-red-700' },
+  { id:  4, name: 'Frozen Tundra',     difficulty: 'Perilous',       killsToAdvance:  8, bgGradient: '', borderColor: 'border-cyan-700' },
+  { id:  5, name: 'Volcanic Crater',   difficulty: 'Infernal',       killsToAdvance:  8, bgGradient: '', borderColor: 'border-orange-700' },
+  { id:  6, name: 'Sunken Ruins',      difficulty: 'Treacherous',    killsToAdvance:  8, bgGradient: '', borderColor: 'border-blue-700' },
+  { id:  7, name: 'Cursed Swamp',      difficulty: 'Blighted',       killsToAdvance:  9, bgGradient: '', borderColor: 'border-lime-700' },
+  { id:  8, name: 'Shadow Realm',      difficulty: 'Obscure',        killsToAdvance:  9, bgGradient: '', borderColor: 'border-slate-600' },
+  { id:  9, name: 'Crystal Cavern',    difficulty: 'Prismatic',      killsToAdvance: 10, bgGradient: '', borderColor: 'border-teal-600' },
+  { id: 10, name: 'Sky Fortress',      difficulty: 'Aerial',         killsToAdvance: 10, bgGradient: '', borderColor: 'border-sky-600' },
+  { id: 11, name: 'Undead Crypt',      difficulty: 'Deathly',        killsToAdvance: 10, bgGradient: '', borderColor: 'border-zinc-600' },
+  { id: 12, name: "Dragon's Lair",     difficulty: 'Draconic',       killsToAdvance: 11, bgGradient: '', borderColor: 'border-rose-700' },
+  { id: 13, name: 'Abyssal Depths',    difficulty: 'Abyssal',        killsToAdvance: 11, bgGradient: '', borderColor: 'border-indigo-800' },
+  { id: 14, name: 'Plague Wastes',     difficulty: 'Pestilent',      killsToAdvance: 12, bgGradient: '', borderColor: 'border-green-800' },
+  { id: 15, name: 'Ancient Temple',    difficulty: 'Sacred',         killsToAdvance: 12, bgGradient: '', borderColor: 'border-yellow-700' },
+  { id: 16, name: 'Void Rift',         difficulty: 'Dimensional',    killsToAdvance: 13, bgGradient: '', borderColor: 'border-purple-800' },
+  { id: 17, name: 'Celestial Spire',   difficulty: 'Transcendent',   killsToAdvance: 13, bgGradient: '', borderColor: 'border-amber-500' },
+  { id: 18, name: 'Chaos Realm',       difficulty: 'Chaotic',        killsToAdvance: 14, bgGradient: '', borderColor: 'border-fuchsia-700' },
+  { id: 19, name: 'Infernal Core',     difficulty: 'Catastrophic',   killsToAdvance: Infinity, bgGradient: '', borderColor: 'border-red-900' },
 ];
 
+/* ── Enemy templates ─────────────────────────────────────────────── */
 interface EnemyTemplate {
-  name: string;
-  emoji: string;
-  category: EnemyCategory;
-  baseLevel: number;
-  levelVariance: number;
+  name: string; emoji: string; category: EnemyCategory; baseLevel: number; levelVariance: number;
 }
 
 const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
-  0: [
-    { name: 'Goblin', emoji: '👺', category: 'humanoid', baseLevel: 1, levelVariance: 1 },
-    { name: 'Forest Wolf', emoji: '🐺', category: 'beast', baseLevel: 1, levelVariance: 2 },
-    { name: 'Giant Spider', emoji: '🕷️', category: 'beast', baseLevel: 2, levelVariance: 2 },
-    { name: 'Bandit', emoji: '🧌', category: 'humanoid', baseLevel: 3, levelVariance: 2 },
-    { name: 'Forest Troll', emoji: '🧌', category: 'humanoid', baseLevel: 4, levelVariance: 2 },
+  0: [ // Enchanted Forest (lv 1–6)
+    { name: 'Goblin',           emoji: '👺', category: 'humanoid', baseLevel:  1, levelVariance: 1 },
+    { name: 'Forest Wolf',      emoji: '🐺', category: 'beast',    baseLevel:  1, levelVariance: 2 },
+    { name: 'Giant Spider',     emoji: '🕷️', category: 'beast',    baseLevel:  2, levelVariance: 1 },
+    { name: 'Pixie Rogue',      emoji: '🧚', category: 'humanoid', baseLevel:  2, levelVariance: 1 },
+    { name: 'Bandit',           emoji: '🗡️', category: 'humanoid', baseLevel:  3, levelVariance: 2 },
+    { name: 'Thornback',        emoji: '🦔', category: 'beast',    baseLevel:  3, levelVariance: 1 },
+    { name: 'Wood Sprite',      emoji: '🌿', category: 'humanoid', baseLevel:  4, levelVariance: 1 },
+    { name: 'Feral Bear',       emoji: '🐻', category: 'beast',    baseLevel:  4, levelVariance: 2 },
+    { name: 'Forest Troll',     emoji: '🧌', category: 'humanoid', baseLevel:  5, levelVariance: 1 },
+    { name: 'Vine Elemental',   emoji: '🌱', category: 'beast',    baseLevel:  5, levelVariance: 2 },
   ],
-  1: [
-    { name: 'Cave Bat', emoji: '🦇', category: 'beast', baseLevel: 5, levelVariance: 2 },
-    { name: 'Rock Golem', emoji: '🗿', category: 'beast', baseLevel: 6, levelVariance: 2 },
-    { name: 'Dark Elf', emoji: '🧝', category: 'humanoid', baseLevel: 7, levelVariance: 2 },
-    { name: 'Cave Wyvern', emoji: '🐲', category: 'beast', baseLevel: 8, levelVariance: 2 },
-    { name: 'Venomspitter', emoji: '🐍', category: 'beast', baseLevel: 9, levelVariance: 2 },
+  1: [ // Dark Cave (lv 5–14)
+    { name: 'Cave Bat',         emoji: '🦇', category: 'beast',    baseLevel:  5, levelVariance: 2 },
+    { name: 'Shadow Rat',       emoji: '🐀', category: 'beast',    baseLevel:  6, levelVariance: 1 },
+    { name: 'Rock Golem',       emoji: '🗿', category: 'beast',    baseLevel:  7, levelVariance: 2 },
+    { name: 'Crystal Beetle',   emoji: '🪲', category: 'beast',    baseLevel:  7, levelVariance: 1 },
+    { name: 'Cave Troll',       emoji: '🧌', category: 'humanoid', baseLevel:  8, levelVariance: 2 },
+    { name: 'Dark Elf',         emoji: '🧝', category: 'humanoid', baseLevel:  9, levelVariance: 2 },
+    { name: 'Stoneback Crab',   emoji: '🦀', category: 'beast',    baseLevel:  9, levelVariance: 2 },
+    { name: 'Gloom Stalker',    emoji: '👁️', category: 'beast',    baseLevel: 10, levelVariance: 2 },
+    { name: 'Cave Wyvern',      emoji: '🐲', category: 'beast',    baseLevel: 11, levelVariance: 2 },
+    { name: 'Venomspitter',     emoji: '🐍', category: 'beast',    baseLevel: 12, levelVariance: 2 },
+    { name: 'Echo Wraith',      emoji: '👻', category: 'undead',   baseLevel: 13, levelVariance: 1 },
   ],
-  2: [
-    { name: 'Skeleton', emoji: '💀', category: 'undead', baseLevel: 10, levelVariance: 2 },
-    { name: 'Ghost', emoji: '👻', category: 'undead', baseLevel: 11, levelVariance: 2 },
-    { name: 'Vampire', emoji: '🧛', category: 'undead', baseLevel: 12, levelVariance: 2 },
-    { name: 'Wraith', emoji: '🌑', category: 'undead', baseLevel: 13, levelVariance: 2 },
-    { name: 'Lich', emoji: '🧙', category: 'undead', baseLevel: 14, levelVariance: 2 },
+  2: [ // Haunted Castle (lv 12–22)
+    { name: 'Cursed Soldier',   emoji: '💀', category: 'undead',   baseLevel: 12, levelVariance: 2 },
+    { name: 'Skeleton Archer',  emoji: '🏹', category: 'undead',   baseLevel: 13, levelVariance: 2 },
+    { name: 'Ghost',            emoji: '👻', category: 'undead',   baseLevel: 13, levelVariance: 2 },
+    { name: 'Gargoyle',         emoji: '🦇', category: 'beast',    baseLevel: 14, levelVariance: 2 },
+    { name: 'Vampire Thrall',   emoji: '🧛', category: 'undead',   baseLevel: 15, levelVariance: 2 },
+    { name: 'Banshee',          emoji: '😱', category: 'undead',   baseLevel: 15, levelVariance: 2 },
+    { name: 'Wraith',           emoji: '🌑', category: 'undead',   baseLevel: 16, levelVariance: 2 },
+    { name: 'Phantom Knight',   emoji: '🛡️', category: 'undead',   baseLevel: 17, levelVariance: 2 },
+    { name: 'Vampire Lord',     emoji: '🧛', category: 'undead',   baseLevel: 18, levelVariance: 2 },
+    { name: 'Bone Dragon',      emoji: '🦴', category: 'undead',   baseLevel: 19, levelVariance: 2 },
+    { name: 'Death Knight',     emoji: '⚔️', category: 'undead',   baseLevel: 20, levelVariance: 2 },
+    { name: 'Lich',             emoji: '🧙', category: 'undead',   baseLevel: 22, levelVariance: 2 },
   ],
-  3: [
-    { name: 'Fire Imp', emoji: '😈', category: 'demon', baseLevel: 15, levelVariance: 3 },
-    { name: 'Shadow Fiend', emoji: '👿', category: 'demon', baseLevel: 18, levelVariance: 3 },
-    { name: 'Chaos Spawn', emoji: '🔮', category: 'demon', baseLevel: 20, levelVariance: 3 },
-    { name: 'Hell Wyvern', emoji: '🐉', category: 'demon', baseLevel: 22, levelVariance: 3 },
-    { name: 'Demon Lord', emoji: '👹', category: 'demon', baseLevel: 25, levelVariance: 3 },
+  3: [ // Demon Realm (lv 22–36)
+    { name: 'Fire Imp',         emoji: '😈', category: 'demon',    baseLevel: 22, levelVariance: 3 },
+    { name: 'Hellhound',        emoji: '🐕', category: 'demon',    baseLevel: 24, levelVariance: 3 },
+    { name: 'Shadow Fiend',     emoji: '👿', category: 'demon',    baseLevel: 25, levelVariance: 3 },
+    { name: 'Lava Golem',       emoji: '🌋', category: 'demon',    baseLevel: 26, levelVariance: 3 },
+    { name: 'Succubus',         emoji: '🌹', category: 'demon',    baseLevel: 27, levelVariance: 3 },
+    { name: 'Chaos Spawn',      emoji: '🔮', category: 'demon',    baseLevel: 28, levelVariance: 3 },
+    { name: 'Infernal Drake',   emoji: '🐉', category: 'demon',    baseLevel: 29, levelVariance: 3 },
+    { name: 'Flame Warden',     emoji: '🔥', category: 'demon',    baseLevel: 30, levelVariance: 3 },
+    { name: 'Hell Wyvern',      emoji: '🐉', category: 'demon',    baseLevel: 32, levelVariance: 3 },
+    { name: 'Pit Fiend',        emoji: '👹', category: 'demon',    baseLevel: 34, levelVariance: 3 },
+    { name: 'Demon Lord',       emoji: '👹', category: 'demon',    baseLevel: 36, levelVariance: 3 },
+  ],
+  4: [ // Frozen Tundra (lv 36–52)
+    { name: 'Frost Wolf',       emoji: '🐺', category: 'beast',    baseLevel: 36, levelVariance: 3 },
+    { name: 'Ice Sprite',       emoji: '❄️', category: 'beast',    baseLevel: 38, levelVariance: 3 },
+    { name: 'Snow Troll',       emoji: '🧌', category: 'humanoid', baseLevel: 39, levelVariance: 3 },
+    { name: 'Frost Giant',      emoji: '🏔️', category: 'humanoid', baseLevel: 40, levelVariance: 4 },
+    { name: 'Blizzard Imp',     emoji: '🌨️', category: 'demon',    baseLevel: 41, levelVariance: 3 },
+    { name: 'Frozen Golem',     emoji: '🗿', category: 'beast',    baseLevel: 42, levelVariance: 3 },
+    { name: 'Glacial Drake',    emoji: '🐲', category: 'beast',    baseLevel: 44, levelVariance: 4 },
+    { name: 'Wendigo',          emoji: '👹', category: 'humanoid', baseLevel: 46, levelVariance: 4 },
+    { name: 'Ice Lich',         emoji: '🧊', category: 'undead',   baseLevel: 48, levelVariance: 3 },
+    { name: 'Permafrost Wyrm',  emoji: '🐍', category: 'beast',    baseLevel: 50, levelVariance: 4 },
+    { name: 'Yeti',             emoji: '🦣', category: 'beast',    baseLevel: 51, levelVariance: 3 },
+    { name: 'Polar Revenant',   emoji: '💀', category: 'undead',   baseLevel: 52, levelVariance: 4 },
+  ],
+  5: [ // Volcanic Crater (lv 52–72)
+    { name: 'Magma Crab',       emoji: '🦀', category: 'beast',    baseLevel: 52, levelVariance: 4 },
+    { name: 'Ember Imp',        emoji: '😈', category: 'demon',    baseLevel: 54, levelVariance: 4 },
+    { name: 'Lava Serpent',     emoji: '🐍', category: 'beast',    baseLevel: 56, levelVariance: 4 },
+    { name: 'Flame Drake',      emoji: '🔥', category: 'beast',    baseLevel: 58, levelVariance: 4 },
+    { name: 'Molten Golem',     emoji: '🌋', category: 'beast',    baseLevel: 59, levelVariance: 4 },
+    { name: 'Fire Elemental',   emoji: '🔥', category: 'demon',    baseLevel: 61, levelVariance: 4 },
+    { name: 'Inferno Hawk',     emoji: '🦅', category: 'beast',    baseLevel: 62, levelVariance: 4 },
+    { name: 'Volcanic Hydra',   emoji: '🐉', category: 'beast',    baseLevel: 64, levelVariance: 5 },
+    { name: 'Ash Wraith',       emoji: '👻', category: 'undead',   baseLevel: 66, levelVariance: 4 },
+    { name: 'Magma Titan',      emoji: '🌋', category: 'beast',    baseLevel: 68, levelVariance: 5 },
+    { name: 'Cinder Fiend',     emoji: '👿', category: 'demon',    baseLevel: 70, levelVariance: 4 },
+  ],
+  6: [ // Sunken Ruins (lv 72–94)
+    { name: 'Sea Serpent',      emoji: '🐍', category: 'beast',    baseLevel: 72, levelVariance: 4 },
+    { name: 'Drowned Sailor',   emoji: '💀', category: 'undead',   baseLevel: 74, levelVariance: 4 },
+    { name: 'Coral Golem',      emoji: '🪸', category: 'beast',    baseLevel: 75, levelVariance: 5 },
+    { name: 'Kraken Spawn',     emoji: '🐙', category: 'beast',    baseLevel: 77, levelVariance: 5 },
+    { name: 'Saltwater Witch',  emoji: '🧙', category: 'humanoid', baseLevel: 79, levelVariance: 5 },
+    { name: 'Deep One',         emoji: '🦑', category: 'beast',    baseLevel: 81, levelVariance: 5 },
+    { name: 'Ruins Guardian',   emoji: '🗿', category: 'beast',    baseLevel: 83, levelVariance: 5 },
+    { name: 'Abyssal Eel',      emoji: '🐠', category: 'beast',    baseLevel: 85, levelVariance: 5 },
+    { name: 'Tide Wraith',      emoji: '🌊', category: 'undead',   baseLevel: 88, levelVariance: 5 },
+    { name: 'Ancient Leviathan',emoji: '🐋', category: 'beast',    baseLevel: 90, levelVariance: 5 },
+    { name: 'Sunken Lich',      emoji: '🧙', category: 'undead',   baseLevel: 93, levelVariance: 4 },
+  ],
+  7: [ // Cursed Swamp (lv 94–122)
+    { name: 'Bog Witch',        emoji: '🧙', category: 'humanoid', baseLevel:  94, levelVariance: 5 },
+    { name: 'Swamp Troll',      emoji: '🧌', category: 'humanoid', baseLevel:  97, levelVariance: 5 },
+    { name: 'Plague Rat',       emoji: '🐀', category: 'beast',    baseLevel:  99, levelVariance: 5 },
+    { name: 'Venom Hydra',      emoji: '🐍', category: 'beast',    baseLevel: 101, levelVariance: 5 },
+    { name: 'Cursed Mage',      emoji: '🧙', category: 'humanoid', baseLevel: 103, levelVariance: 5 },
+    { name: 'Pestilent Zombie', emoji: '🧟', category: 'undead',   baseLevel: 106, levelVariance: 5 },
+    { name: 'Marsh Wraith',     emoji: '👻', category: 'undead',   baseLevel: 108, levelVariance: 5 },
+    { name: 'Fetid Giant',      emoji: '🧌', category: 'humanoid', baseLevel: 111, levelVariance: 6 },
+    { name: 'Blighted Drake',   emoji: '🐉', category: 'beast',    baseLevel: 114, levelVariance: 6 },
+    { name: 'Swamp Hag',        emoji: '🧙', category: 'humanoid', baseLevel: 117, levelVariance: 6 },
+    { name: 'Mire Leviathan',   emoji: '🐋', category: 'beast',    baseLevel: 120, levelVariance: 6 },
+  ],
+  8: [ // Shadow Realm (lv 122–158)
+    { name: 'Shadow Walker',    emoji: '🌑', category: 'demon',    baseLevel: 122, levelVariance: 6 },
+    { name: 'Nightmare Shade',  emoji: '👁️', category: 'demon',    baseLevel: 126, levelVariance: 6 },
+    { name: 'Dark Specter',     emoji: '👻', category: 'undead',   baseLevel: 129, levelVariance: 6 },
+    { name: 'Void Stalker',     emoji: '🌑', category: 'demon',    baseLevel: 132, levelVariance: 7 },
+    { name: 'Soul Eater',       emoji: '👁️', category: 'demon',    baseLevel: 136, levelVariance: 7 },
+    { name: 'Eclipse Golem',    emoji: '🗿', category: 'demon',    baseLevel: 139, levelVariance: 7 },
+    { name: 'Night Terror',     emoji: '😱', category: 'demon',    baseLevel: 142, levelVariance: 7 },
+    { name: 'Shadow Tyrant',    emoji: '👿', category: 'demon',    baseLevel: 146, levelVariance: 7 },
+    { name: 'Oblivion Fiend',   emoji: '👹', category: 'demon',    baseLevel: 150, levelVariance: 7 },
+    { name: 'Umbra Dragon',     emoji: '🐉', category: 'demon',    baseLevel: 154, levelVariance: 7 },
+    { name: 'Shade Colossus',   emoji: '🌑', category: 'demon',    baseLevel: 157, levelVariance: 6 },
+    { name: 'Dark God-Spawn',   emoji: '👹', category: 'demon',    baseLevel: 158, levelVariance: 6 },
+  ],
+  9: [ // Crystal Cavern (lv 158–200)
+    { name: 'Crystal Scorpion', emoji: '🦂', category: 'beast',    baseLevel: 158, levelVariance: 7 },
+    { name: 'Prism Drake',      emoji: '🐲', category: 'beast',    baseLevel: 162, levelVariance: 7 },
+    { name: 'Gem Golem',        emoji: '💎', category: 'beast',    baseLevel: 166, levelVariance: 7 },
+    { name: 'Shard Wraith',     emoji: '💎', category: 'undead',   baseLevel: 169, levelVariance: 7 },
+    { name: 'Sapphire Basilisk',emoji: '🦎', category: 'beast',    baseLevel: 173, levelVariance: 8 },
+    { name: 'Crystal Lich',     emoji: '🧙', category: 'undead',   baseLevel: 177, levelVariance: 8 },
+    { name: 'Opal Fiend',       emoji: '👿', category: 'demon',    baseLevel: 180, levelVariance: 8 },
+    { name: 'Amethyst Elemental',emoji:'💜', category: 'beast',    baseLevel: 184, levelVariance: 8 },
+    { name: 'Diamond Titan',    emoji: '💎', category: 'beast',    baseLevel: 188, levelVariance: 8 },
+    { name: 'Quartz Dragon',    emoji: '🐉', category: 'beast',    baseLevel: 194, levelVariance: 8 },
+    { name: 'Ruby Colossus',    emoji: '🔴', category: 'beast',    baseLevel: 199, levelVariance: 7 },
+  ],
+  10: [ // Sky Fortress (lv 200–248)
+    { name: 'Storm Eagle',      emoji: '🦅', category: 'beast',    baseLevel: 200, levelVariance: 8 },
+    { name: 'Cloud Sentinel',   emoji: '🛡️', category: 'humanoid', baseLevel: 205, levelVariance: 8 },
+    { name: 'Thunder Drake',    emoji: '🐲', category: 'beast',    baseLevel: 210, levelVariance: 9 },
+    { name: 'Wind Elemental',   emoji: '🌪️', category: 'beast',    baseLevel: 215, levelVariance: 9 },
+    { name: 'Sky Knight',       emoji: '⚔️', category: 'humanoid', baseLevel: 219, levelVariance: 9 },
+    { name: 'Lightning Djinn',  emoji: '⚡', category: 'demon',    baseLevel: 223, levelVariance: 9 },
+    { name: 'Storm Giant',      emoji: '🏔️', category: 'humanoid', baseLevel: 228, levelVariance: 9 },
+    { name: 'Tempest Wyvern',   emoji: '🌪️', category: 'beast',    baseLevel: 233, levelVariance: 9 },
+    { name: 'Celestial Golem',  emoji: '🗿', category: 'beast',    baseLevel: 238, levelVariance: 9 },
+    { name: 'Gale Titan',       emoji: '💨', category: 'beast',    baseLevel: 243, levelVariance: 9 },
+    { name: 'Sky Dragon',       emoji: '🐉', category: 'beast',    baseLevel: 248, levelVariance: 9 },
+  ],
+  11: [ // Undead Crypt (lv 248–305)
+    { name: 'Ancient Zombie',   emoji: '🧟', category: 'undead',   baseLevel: 248, levelVariance:  9 },
+    { name: 'Plague Knight',    emoji: '🛡️', category: 'undead',   baseLevel: 253, levelVariance:  9 },
+    { name: 'Wailing Spirit',   emoji: '👻', category: 'undead',   baseLevel: 258, levelVariance: 10 },
+    { name: 'Bone Golem',       emoji: '🦴', category: 'undead',   baseLevel: 263, levelVariance: 10 },
+    { name: 'Tomb Guardian',    emoji: '💀', category: 'undead',   baseLevel: 268, levelVariance: 10 },
+    { name: 'Revenant',         emoji: '🧟', category: 'undead',   baseLevel: 273, levelVariance: 10 },
+    { name: 'Dread Lich',       emoji: '🧙', category: 'undead',   baseLevel: 278, levelVariance: 10 },
+    { name: 'Crypt Horror',     emoji: '😱', category: 'undead',   baseLevel: 284, levelVariance: 10 },
+    { name: 'Soul Ripper',      emoji: '💀', category: 'undead',   baseLevel: 290, levelVariance: 10 },
+    { name: 'Undead Titan',     emoji: '🧟', category: 'undead',   baseLevel: 296, levelVariance: 10 },
+    { name: 'Archlich',         emoji: '🧙', category: 'undead',   baseLevel: 302, levelVariance: 10 },
+    { name: 'Death God-Spawn',  emoji: '💀', category: 'undead',   baseLevel: 305, levelVariance:  9 },
+  ],
+  12: [ // Dragon's Lair (lv 305–370)
+    { name: 'Whelpling',        emoji: '🐲', category: 'beast',    baseLevel: 305, levelVariance: 10 },
+    { name: 'Dragonkin',        emoji: '🐲', category: 'humanoid', baseLevel: 313, levelVariance: 10 },
+    { name: 'Drake Guard',      emoji: '🐉', category: 'beast',    baseLevel: 320, levelVariance: 10 },
+    { name: 'Fire Drake',       emoji: '🔥', category: 'beast',    baseLevel: 328, levelVariance: 10 },
+    { name: 'Frost Drake',      emoji: '❄️', category: 'beast',    baseLevel: 334, levelVariance: 10 },
+    { name: 'Acid Drake',       emoji: '☠️', category: 'beast',    baseLevel: 340, levelVariance: 11 },
+    { name: 'Chaos Drake',      emoji: '🔮', category: 'beast',    baseLevel: 346, levelVariance: 11 },
+    { name: 'Dragon Cultist',   emoji: '🧙', category: 'humanoid', baseLevel: 352, levelVariance: 11 },
+    { name: 'Dragon Champion',  emoji: '🛡️', category: 'humanoid', baseLevel: 358, levelVariance: 11 },
+    { name: 'Ancient Drake',    emoji: '🐉', category: 'beast',    baseLevel: 364, levelVariance: 11 },
+    { name: 'Elder Dragon',     emoji: '🐉', category: 'beast',    baseLevel: 370, levelVariance: 11 },
+  ],
+  13: [ // Abyssal Depths (lv 370–440)
+    { name: 'Abyssal Crab',     emoji: '🦀', category: 'beast',    baseLevel: 370, levelVariance: 11 },
+    { name: 'Deep Horror',      emoji: '🦑', category: 'beast',    baseLevel: 381, levelVariance: 11 },
+    { name: 'Leviathan Spawn',  emoji: '🌊', category: 'beast',    baseLevel: 390, levelVariance: 11 },
+    { name: 'Void Kraken',      emoji: '🐙', category: 'beast',    baseLevel: 398, levelVariance: 12 },
+    { name: 'Abyssal Specter',  emoji: '👻', category: 'undead',   baseLevel: 406, levelVariance: 12 },
+    { name: 'Titan Cephalopod', emoji: '🦑', category: 'beast',    baseLevel: 413, levelVariance: 12 },
+    { name: 'Depth Fiend',      emoji: '👿', category: 'demon',    baseLevel: 420, levelVariance: 12 },
+    { name: 'Abyss Walker',     emoji: '🌑', category: 'demon',    baseLevel: 427, levelVariance: 12 },
+    { name: 'Void Titan',       emoji: '👹', category: 'demon',    baseLevel: 434, levelVariance: 12 },
+    { name: 'Abyssal Dragon',   emoji: '🐉', category: 'demon',    baseLevel: 440, levelVariance: 12 },
+  ],
+  14: [ // Plague Wastes (lv 440–525)
+    { name: 'Plague Zombie',    emoji: '🧟', category: 'undead',   baseLevel: 440, levelVariance: 12 },
+    { name: 'Pestilent Fiend',  emoji: '👿', category: 'demon',    baseLevel: 450, levelVariance: 12 },
+    { name: 'Blighted Golem',   emoji: '🗿', category: 'beast',    baseLevel: 460, levelVariance: 12 },
+    { name: 'Vile Witch',       emoji: '🧙', category: 'humanoid', baseLevel: 468, levelVariance: 12 },
+    { name: 'Corrupted Drake',  emoji: '🐉', category: 'beast',    baseLevel: 476, levelVariance: 13 },
+    { name: 'Plague Bearer',    emoji: '😷', category: 'humanoid', baseLevel: 484, levelVariance: 13 },
+    { name: 'Necrotic Horror',  emoji: '💀', category: 'undead',   baseLevel: 492, levelVariance: 13 },
+    { name: 'Contagion Spawn',  emoji: '☠️', category: 'demon',    baseLevel: 500, levelVariance: 13 },
+    { name: 'Pestilence Rider', emoji: '🐴', category: 'humanoid', baseLevel: 510, levelVariance: 13 },
+    { name: 'Plague Titan',     emoji: '🧟', category: 'undead',   baseLevel: 518, levelVariance: 13 },
+    { name: 'Corruption God',   emoji: '👹', category: 'demon',    baseLevel: 525, levelVariance: 12 },
+  ],
+  15: [ // Ancient Temple (lv 525–620)
+    { name: 'Temple Guardian',  emoji: '🗿', category: 'beast',    baseLevel: 525, levelVariance: 13 },
+    { name: 'Cursed Monk',      emoji: '🧘', category: 'humanoid', baseLevel: 536, levelVariance: 13 },
+    { name: 'Stone Serpent',    emoji: '🐍', category: 'beast',    baseLevel: 547, levelVariance: 13 },
+    { name: 'Sacred Golem',     emoji: '🗿', category: 'beast',    baseLevel: 557, levelVariance: 13 },
+    { name: 'Ruin Specter',     emoji: '👻', category: 'undead',   baseLevel: 566, levelVariance: 14 },
+    { name: 'Fallen Priest',    emoji: '🧙', category: 'humanoid', baseLevel: 575, levelVariance: 14 },
+    { name: 'Ancient Warden',   emoji: '⚔️', category: 'humanoid', baseLevel: 584, levelVariance: 14 },
+    { name: 'Divine Gargoyle',  emoji: '🦇', category: 'beast',    baseLevel: 593, levelVariance: 14 },
+    { name: 'Temple Titan',     emoji: '🗿', category: 'beast',    baseLevel: 602, levelVariance: 14 },
+    { name: 'Temple Dragon',    emoji: '🐉', category: 'beast',    baseLevel: 611, levelVariance: 14 },
+    { name: 'Arch-Priest',      emoji: '🧙', category: 'humanoid', baseLevel: 618, levelVariance: 13 },
+    { name: 'Temple God',       emoji: '🌟', category: 'humanoid', baseLevel: 620, levelVariance: 13 },
+  ],
+  16: [ // Void Rift (lv 620–720)
+    { name: 'Void Sprite',       emoji: '🌑', category: 'demon',   baseLevel: 620, levelVariance: 14 },
+    { name: 'Rift Stalker',      emoji: '👁️', category: 'demon',   baseLevel: 632, levelVariance: 14 },
+    { name: 'Entropy Golem',     emoji: '🗿', category: 'demon',   baseLevel: 643, levelVariance: 14 },
+    { name: 'Dimensional Fiend', emoji: '🔮', category: 'demon',   baseLevel: 654, levelVariance: 15 },
+    { name: 'Void Reaper',       emoji: '💀', category: 'demon',   baseLevel: 664, levelVariance: 15 },
+    { name: 'Null Fiend',        emoji: '👿', category: 'demon',   baseLevel: 674, levelVariance: 15 },
+    { name: 'Reality Shredder',  emoji: '🔮', category: 'demon',   baseLevel: 683, levelVariance: 15 },
+    { name: 'Rift Dragon',       emoji: '🐉', category: 'demon',   baseLevel: 693, levelVariance: 15 },
+    { name: 'Void Colossus',     emoji: '👹', category: 'demon',   baseLevel: 703, levelVariance: 15 },
+    { name: 'Oblivion Drake',    emoji: '🐉', category: 'demon',   baseLevel: 713, levelVariance: 15 },
+    { name: 'Null God',          emoji: '👹', category: 'demon',   baseLevel: 720, levelVariance: 14 },
+  ],
+  17: [ // Celestial Spire (lv 720–830)
+    { name: 'Fallen Angel',      emoji: '👼', category: 'humanoid', baseLevel: 720, levelVariance: 15 },
+    { name: 'Seraph Guard',      emoji: '🌟', category: 'humanoid', baseLevel: 732, levelVariance: 15 },
+    { name: 'Star Serpent',      emoji: '⭐', category: 'beast',    baseLevel: 744, levelVariance: 15 },
+    { name: 'Cosmic Wraith',     emoji: '💫', category: 'undead',   baseLevel: 756, levelVariance: 15 },
+    { name: 'Holy Tyrant',       emoji: '🌟', category: 'humanoid', baseLevel: 766, levelVariance: 15 },
+    { name: 'Astral Horror',     emoji: '👁️', category: 'demon',    baseLevel: 776, levelVariance: 15 },
+    { name: 'Nebula Fiend',      emoji: '🌌', category: 'demon',    baseLevel: 786, levelVariance: 16 },
+    { name: 'Solar Drake',       emoji: '☀️', category: 'beast',    baseLevel: 796, levelVariance: 16 },
+    { name: 'Celestial Dragon',  emoji: '🐉', category: 'beast',    baseLevel: 807, levelVariance: 16 },
+    { name: 'Empyrean Titan',    emoji: '🌟', category: 'humanoid', baseLevel: 818, levelVariance: 16 },
+    { name: 'Celestial God',     emoji: '✨', category: 'humanoid', baseLevel: 828, levelVariance: 15 },
+  ],
+  18: [ // Chaos Realm (lv 830–960)
+    { name: 'Chaos Sprite',      emoji: '🔮', category: 'demon',    baseLevel: 830, levelVariance: 16 },
+    { name: 'Anarchy Golem',     emoji: '🗿', category: 'demon',    baseLevel: 843, levelVariance: 16 },
+    { name: 'Discord Fiend',     emoji: '👿', category: 'demon',    baseLevel: 856, levelVariance: 16 },
+    { name: 'Pandemonium Drake', emoji: '🐉', category: 'demon',    baseLevel: 868, levelVariance: 16 },
+    { name: 'Entropy Wraith',    emoji: '👻', category: 'demon',    baseLevel: 880, levelVariance: 17 },
+    { name: 'Chaos Knight',      emoji: '⚔️', category: 'demon',    baseLevel: 892, levelVariance: 17 },
+    { name: 'Bedlam Titan',      emoji: '👹', category: 'demon',    baseLevel: 905, levelVariance: 17 },
+    { name: 'Maelstrom Hydra',   emoji: '🐉', category: 'demon',    baseLevel: 918, levelVariance: 17 },
+    { name: 'Chaos Dragon',      emoji: '🐉', category: 'demon',    baseLevel: 932, levelVariance: 17 },
+    { name: 'Primordial Horror', emoji: '👹', category: 'demon',    baseLevel: 948, levelVariance: 17 },
+    { name: 'Chaos God',         emoji: '🔮', category: 'demon',    baseLevel: 960, levelVariance: 16 },
+  ],
+  19: [ // Infernal Core (lv 960+, infinite)
+    { name: 'Core Imp',          emoji: '😈', category: 'demon',    baseLevel:  960, levelVariance: 18 },
+    { name: 'Hellfire Golem',    emoji: '🔥', category: 'demon',    baseLevel:  980, levelVariance: 18 },
+    { name: 'Infernal Stalker',  emoji: '👿', category: 'demon',    baseLevel: 1000, levelVariance: 18 },
+    { name: 'Brimstone Serpent', emoji: '🐍', category: 'demon',    baseLevel: 1020, levelVariance: 18 },
+    { name: 'Soul Furnace',      emoji: '🔥', category: 'demon',    baseLevel: 1040, levelVariance: 18 },
+    { name: 'Eternal Fiend',     emoji: '👹', category: 'demon',    baseLevel: 1060, levelVariance: 20 },
+    { name: 'Inferno Drake',     emoji: '🐉', category: 'demon',    baseLevel: 1080, levelVariance: 20 },
+    { name: 'Core Titan',        emoji: '🌋', category: 'demon',    baseLevel: 1100, levelVariance: 20 },
+    { name: 'Hell Sovereign',    emoji: '👿', category: 'demon',    baseLevel: 1130, levelVariance: 20 },
+    { name: 'Infernal God',      emoji: '👹', category: 'demon',    baseLevel: 1160, levelVariance: 22 },
+    { name: 'Absolute Evil',     emoji: '😈', category: 'demon',    baseLevel: 1200, levelVariance: 24 },
   ],
 };
 
@@ -82,91 +303,87 @@ export function spawnEnemyByName(name: string): EnemyStats {
   const level = template.baseLevel + variance;
   const hp = Math.round(15 + level * 5 + Math.random() * 5);
   return {
-    name: template.name,
-    emoji: template.emoji,
-    category: template.category,
-    level,
-    hp,
-    maxHp: hp,
+    name: template.name, emoji: template.emoji, category: template.category, level,
+    hp, maxHp: hp,
     attack: Math.round(3 + level * 1.5),
     defense: Math.round(1 + level * 0.7),
   };
 }
 
 export function spawnEnemy(zoneId: number, killsInZone: number): EnemyStats {
-  const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[3];
-  const idx = Math.min(
-    Math.floor(killsInZone / 2) % templates.length,
-    templates.length - 1,
-  );
+  const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[19];
+  const idx = Math.min(Math.floor(killsInZone / 2) % templates.length, templates.length - 1);
   const template = templates[idx];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const level = template.baseLevel + variance;
-
   const hp = Math.round(15 + level * 5 + Math.random() * 5);
-  const attack = Math.round(3 + level * 1.5);
-  const defense = Math.round(1 + level * 0.7);
-
   return {
-    name: template.name,
-    emoji: template.emoji,
-    category: template.category,
-    level,
-    hp,
-    maxHp: hp,
-    attack,
-    defense,
+    name: template.name, emoji: template.emoji, category: template.category, level,
+    hp, maxHp: hp,
+    attack: Math.round(3 + level * 1.5),
+    defense: Math.round(1 + level * 0.7),
   };
 }
 
-export interface WeaponInfo {
-  tier: number;
-  name: string;
-  emoji: string;
-  attackBonus: number;
-  cost: number;
+/* ── Gear tiers (0–100) ─────────────────────────────────────────── */
+export interface WeaponInfo  { tier: number; name: string; emoji: string; attackBonus: number; cost: number; }
+export interface ArmorInfo   { tier: number; name: string; emoji: string; defenseBonus: number; cost: number; }
+export interface AccessoryInfo { tier: number; name: string; emoji: string; hpBonus: number; cost: number; }
+
+const WPN_PFX  = ['Wooden','Stone','Iron','Steel','Silver','Enchanted','Mithril','Eldritch','Flame','Frost','Thunder','Dragon','Ancient','Legendary','Celestial','Divine','Transcendent','Omnipotent','Void','Omega'];
+const WPN_SFX  = ['Club','Blade','Sword','Axe','Lance','Dagger','Scimitar','Mace','Halberd','Spear'];
+const WPN_EMO  = ['🪵','🗡️','⚔️','🪓','✨','🔥','❄️','⚡','🌑','🏆'];
+
+const ARM_PFX  = ['Tattered','Rough','Leather','Chain','Scale','Silver','Mithril','Shadow','Flame','Frost','Thunder','Dragon','Ancient','Legendary','Celestial','Divine','Transcendent','Omnipotent','Void','Omega'];
+const ARM_SFX  = ['Vest','Mail','Armor','Plate','Scale','Coat','Hide','Robe','Shell','Mantle'];
+const ARM_EMO  = ['🧶','🦺','🔗','🛡️','🐲','❄️','🔥','💫','🌑','⭐'];
+
+const ACC_PFX  = ['Health','Iron','Silver','Mithril','Gold','Enchanted','Ancient','Shadow','Flame','Frost','Thunder','Dragon','Legendary','Celestial','Divine','Transcendent','Void','Chaos','Omega','Absolute'];
+const ACC_SFX  = ['Charm','Amulet','Pendant','Talisman','Stone','Crystal','Orb','Ring','Gem','Core'];
+const ACC_EMO  = ['○','🔴','🪬','💎','🏮','⭐','🌟','💫','🔮','🌈'];
+
+function itemCost(t: number): number { return Math.round(25 * t + 5 * t * t); }
+
+function genWeapon(t: number): WeaponInfo {
+  if (t === 0) return { tier: 0, name: 'Bare Hands', emoji: '✊', attackBonus: 0, cost: 0 };
+  const i = t - 1;
+  return {
+    tier: t,
+    name: `${WPN_PFX[Math.floor(i / 5)]} ${WPN_SFX[i % 10]}`,
+    emoji: WPN_EMO[Math.floor(i / 10) % 10],
+    attackBonus: Math.round(t * 4 + Math.pow(t, 1.6) * 0.5),
+    cost: itemCost(t),
+  };
 }
 
-export interface ArmorInfo {
-  tier: number;
-  name: string;
-  emoji: string;
-  defenseBonus: number;
-  cost: number;
+function genArmor(t: number): ArmorInfo {
+  if (t === 0) return { tier: 0, name: 'Rags', emoji: '🧶', defenseBonus: 0, cost: 0 };
+  const i = t - 1;
+  return {
+    tier: t,
+    name: `${ARM_PFX[Math.floor(i / 5)]} ${ARM_SFX[i % 10]}`,
+    emoji: ARM_EMO[Math.floor(i / 10) % 10],
+    defenseBonus: Math.round(t * 3 + Math.pow(t, 1.6) * 0.3),
+    cost: itemCost(t),
+  };
 }
 
-export const WEAPONS: WeaponInfo[] = [
-  { tier: 0, name: 'Bare Hands', emoji: '✊', attackBonus: 0, cost: 0 },
-  { tier: 1, name: 'Wooden Club', emoji: '🪵', attackBonus: 3, cost: 25 },
-  { tier: 2, name: 'Iron Sword', emoji: '🗡️', attackBonus: 7, cost: 70 },
-  { tier: 3, name: 'Steel Blade', emoji: '⚔️', attackBonus: 13, cost: 180 },
-  { tier: 4, name: 'Enchanted Blade', emoji: '✨', attackBonus: 20, cost: 450 },
-];
-
-export const ARMORS: ArmorInfo[] = [
-  { tier: 0, name: 'Rags', emoji: '🧶', defenseBonus: 0, cost: 0 },
-  { tier: 1, name: 'Leather Vest', emoji: '🦺', defenseBonus: 3, cost: 25 },
-  { tier: 2, name: 'Chain Mail', emoji: '🔗', defenseBonus: 7, cost: 70 },
-  { tier: 3, name: 'Plate Armor', emoji: '🛡️', defenseBonus: 13, cost: 180 },
-  { tier: 4, name: 'Dragon Scale', emoji: '🐲', defenseBonus: 20, cost: 450 },
-];
-
-export interface AccessoryInfo {
-  tier: number;
-  name: string;
-  emoji: string;
-  hpBonus: number;
-  cost: number;
+function genAccessory(t: number): AccessoryInfo {
+  if (t === 0) return { tier: 0, name: 'None', emoji: '○', hpBonus: 0, cost: 0 };
+  const i = t - 1;
+  return {
+    tier: t,
+    name: `${ACC_PFX[Math.floor(i / 5)]} ${ACC_SFX[i % 10]}`,
+    emoji: ACC_EMO[Math.floor(i / 10) % 10],
+    hpBonus: Math.round(t * 12 + Math.pow(t, 1.5) * 1.5),
+    cost: itemCost(t),
+  };
 }
 
-export const ACCESSORIES: AccessoryInfo[] = [
-  { tier: 0, name: 'None', emoji: '○', hpBonus: 0, cost: 0 },
-  { tier: 1, name: 'Health Charm', emoji: '🔴', hpBonus: 15, cost: 25 },
-  { tier: 2, name: 'Iron Amulet', emoji: '🪬', hpBonus: 30, cost: 70 },
-  { tier: 3, name: 'Mystic Pendant', emoji: '💎', hpBonus: 50, cost: 180 },
-  { tier: 4, name: 'Dragon Talisman', emoji: '🏮', hpBonus: 80, cost: 450 },
-];
+export const WEAPONS:     WeaponInfo[]    = Array.from({ length: 101 }, (_, i) => genWeapon(i));
+export const ARMORS:      ArmorInfo[]     = Array.from({ length: 101 }, (_, i) => genArmor(i));
+export const ACCESSORIES: AccessoryInfo[] = Array.from({ length: 101 }, (_, i) => genAccessory(i));
 
-export const POTION_COST = 30;
-export const MAX_POTIONS = 3;
+export const POTION_COST    = 30;
+export const MAX_POTIONS    = 3;
 export const POTION_RESTORE = 40;

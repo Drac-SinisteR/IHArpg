@@ -303,6 +303,54 @@
 .zone-demon {
   background: radial-gradient(ellipse at center, hsl(0 40% 7%) 0%, hsl(222 45% 8%) 100%);
 }
+.zone-tundra {
+  background: radial-gradient(ellipse at center, hsl(196 60% 7%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-volcanic {
+  background: radial-gradient(ellipse at center, hsl(22 55% 8%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-sunken {
+  background: radial-gradient(ellipse at center, hsl(210 55% 7%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-swamp {
+  background: radial-gradient(ellipse at center, hsl(110 35% 6%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-shadow {
+  background: radial-gradient(ellipse at center, hsl(270 30% 5%) 0%, hsl(240 40% 7%) 100%);
+}
+.zone-crystal {
+  background: radial-gradient(ellipse at center, hsl(180 45% 6%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-sky {
+  background: radial-gradient(ellipse at center, hsl(205 50% 7%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-crypt {
+  background: radial-gradient(ellipse at center, hsl(220 10% 5%) 0%, hsl(222 20% 7%) 100%);
+}
+.zone-dragon {
+  background: radial-gradient(ellipse at center, hsl(15 50% 7%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-abyss {
+  background: radial-gradient(ellipse at center, hsl(240 60% 5%) 0%, hsl(230 50% 7%) 100%);
+}
+.zone-plague {
+  background: radial-gradient(ellipse at center, hsl(85 40% 5%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-temple {
+  background: radial-gradient(ellipse at center, hsl(45 45% 6%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-void {
+  background: radial-gradient(ellipse at center, hsl(280 50% 4%) 0%, hsl(260 40% 6%) 100%);
+}
+.zone-celestial {
+  background: radial-gradient(ellipse at center, hsl(50 40% 6%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-chaos {
+  background: radial-gradient(ellipse at center, hsl(300 45% 6%) 0%, hsl(222 45% 8%) 100%);
+}
+.zone-infernal {
+  background: radial-gradient(ellipse at center, hsl(355 55% 6%) 0%, hsl(222 45% 8%) 100%);
+}
 
 /* Screen flash on hit */
 @keyframes screen-flash-red {

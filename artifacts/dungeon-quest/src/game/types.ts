@@ -1,6 +1,6 @@
-export type WeaponTier = 0 | 1 | 2 | 3 | 4;
-export type ArmorTier = 0 | 1 | 2 | 3 | 4;
-export type AccessoryTier = 0 | 1 | 2 | 3 | 4;
+export type WeaponTier = number;
+export type ArmorTier = number;
+export type AccessoryTier = number;
 
 export interface Equipment {
   weaponTier: WeaponTier;
