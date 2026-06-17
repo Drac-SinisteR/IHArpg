@@ -83,7 +83,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             <img
               src={player.heroImage}
               alt="Hero"
-              className="absolute inset-0 w-full h-full object-cover select-none"
+              className="absolute inset-0 w-full h-full object-contain select-none"
             />
           )}
           <FloatingNumbers isPlayer={true} />
