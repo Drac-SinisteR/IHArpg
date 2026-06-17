@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect } from 'react';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, MAX_POTIONS, POTION_RESTORE, ZONES } from './data';
+import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 
 const SAVE_KEY = 'dungeon-quest-save';
@@ -40,6 +40,9 @@ function createInitialState(): GameState {
     floatIdCounter: 0,
     justLeveledUp: false,
     newLevel: 1,
+    defeatedEnemyNames: [],
+    maxZoneReached: 0,
+    targetEnemyName: null,
   };
 }
 
@@ -50,15 +53,11 @@ function loadSave(): GameState | null {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw) as GameState;
-    // Ensure accessoryTier exists on loaded saves (backwards-compat)
-    if (!saved.player.equipment.accessoryTier) {
-      saved.player.equipment.accessoryTier = 0;
-    }
-    // Transient combat phases have no pending setTimeout on reload — normalize to idle
-    // so controls are never permanently locked after a hard refresh.
-    if (TRANSIENT_PHASES.has(saved.phase)) {
-      saved.phase = 'idle';
-    }
+    if (!saved.player.equipment.accessoryTier) saved.player.equipment.accessoryTier = 0;
+    if (!saved.defeatedEnemyNames) saved.defeatedEnemyNames = [];
+    if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
+    if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
+    if (TRANSIENT_PHASES.has(saved.phase)) saved.phase = 'idle';
     return saved;
   } catch {
     return null;
@@ -89,20 +88,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'PLAYER_ATTACK': {
       const { damage, newEnemyHp, isCrit } = action.payload;
       let s: GameState = { ...state, enemy: { ...state.enemy, hp: newEnemyHp } };
-      const critText = isCrit ? ' [CRITICAL!]' : '';
-      s = addLog(s, `You strike ${state.enemy.name} for ${damage} damage!${critText}`, 'player-hit');
+      s = addLog(s, `You strike ${state.enemy.name} for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}`, 'player-hit');
       s = addFloat(s, damage, false, isCrit);
-      s = { ...s, phase: 'player-attacking' };
-      return s;
+      return { ...s, phase: 'player-attacking' };
     }
     case 'ENEMY_ATTACK': {
       const { damage, newPlayerHp, isCrit } = action.payload;
       let s: GameState = { ...state, player: { ...state.player, hp: newPlayerHp } };
-      const critText = isCrit ? ' [CRITICAL!]' : '';
-      s = addLog(s, `${state.enemy.name} hits you for ${damage} damage!${critText}`, 'enemy-hit');
+      s = addLog(s, `${state.enemy.name} hits you for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}`, 'enemy-hit');
       s = addFloat(s, damage, true, isCrit);
-      s = { ...s, phase: 'enemy-attacking' };
-      return s;
+      return { ...s, phase: 'enemy-attacking' };
     }
     case 'ENEMY_DIED': {
       const { xpGain, goldGain } = action.payload;
@@ -110,20 +105,23 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       p.xp += xpGain;
       p.gold += goldGain;
       p.totalKills += 1;
-      let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
 
+      // Track defeated enemy names
+      const defeatedEnemyNames = state.defeatedEnemyNames.includes(state.enemy.name)
+        ? state.defeatedEnemyNames
+        : [...state.defeatedEnemyNames, state.enemy.name];
+
+      let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
       const levelResult = applyLevelUp(p);
       p = levelResult.player;
       let justLeveledUp = false;
       let newLevel = state.player.level;
-
       if (levelResult.leveled) {
         justLeveledUp = true;
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-
-      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel };
+      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, defeatedEnemyNames };
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -133,31 +131,20 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       } else {
         zone = { ...zone, killsInZone: zone.killsInZone + 1 };
       }
-      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false };
-      const zoneName = ZONES[zone.zoneId]?.name ?? 'Unknown';
-      if (advanceZone) {
-        s = addLog(s, `You advance to ${zoneName}!`, 'zone');
-      }
+      const maxZoneReached = Math.max(state.maxZoneReached, zone.zoneId);
+      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached };
+      if (advanceZone) s = addLog(s, `You advance to ${ZONES[zone.zoneId]?.name ?? 'Unknown'}!`, 'zone');
       s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
       return s;
     }
     case 'PLAYER_DIED': {
       let s: GameState = addLog(state, 'You have been slain... but your legend lives on.', 'player-death');
-      s = { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 } };
-      return s;
+      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 } };
     }
     case 'RESPAWN': {
-      // Keep all progression (level, gear, gold, xp) — only restore HP and spawn fresh enemy
       const { enemy } = action.payload;
       const p = { ...state.player, hp: state.player.maxHp };
-      let s: GameState = {
-        ...state,
-        player: p,
-        enemy,
-        phase: 'idle',
-        justLeveledUp: false,
-        combatLog: state.combatLog,
-      };
+      let s: GameState = { ...state, player: p, enemy, phase: 'idle', justLeveledUp: false };
       s = addLog(s, 'You rise again, gear intact. The battle continues...', 'system');
       s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) awaits!`, 'system');
       return s;
@@ -167,42 +154,26 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const heal = Math.min(POTION_RESTORE, state.player.maxHp - state.player.hp);
       const p = { ...state.player, hp: state.player.hp + heal, potions: state.player.potions - 1 };
       let s: GameState = { ...state, player: p };
-      s = addLog(s, `You drink a Health Potion and recover ${heal} HP!`, 'heal');
-      return s;
+      return addLog(s, `You drink a Health Potion and recover ${heal} HP!`, 'heal');
     }
     case 'BUY_WEAPON': {
       const { tier, cost } = action.payload;
       if (state.player.gold < cost) return state;
-      const p = {
-        ...state.player,
-        gold: state.player.gold - cost,
-        equipment: { ...state.player.equipment, weaponTier: tier as WeaponTier },
-      };
-      const weapon = WEAPONS[tier];
-      let s: GameState = { ...state, player: p };
-      s = addLog(s, `Equipped ${weapon.name}!`, 'system');
-      return s;
+      const p = { ...state.player, gold: state.player.gold - cost, equipment: { ...state.player.equipment, weaponTier: tier as WeaponTier } };
+      return addLog({ ...state, player: p }, `Equipped ${WEAPONS[tier].name}!`, 'system');
     }
     case 'BUY_ARMOR': {
       const { tier, cost } = action.payload;
       if (state.player.gold < cost) return state;
-      const p = {
-        ...state.player,
-        gold: state.player.gold - cost,
-        equipment: { ...state.player.equipment, armorTier: tier as ArmorTier },
-      };
-      const armor = ARMORS[tier];
-      let s: GameState = { ...state, player: p };
-      s = addLog(s, `Equipped ${armor.name}!`, 'system');
-      return s;
+      const p = { ...state.player, gold: state.player.gold - cost, equipment: { ...state.player.equipment, armorTier: tier as ArmorTier } };
+      return addLog({ ...state, player: p }, `Equipped ${ARMORS[tier].name}!`, 'system');
     }
     case 'BUY_ACCESSORY': {
       const { tier, cost } = action.payload;
       if (state.player.gold < cost) return state;
       const accessory = ACCESSORIES[tier];
-      // Apply HP bonus (increase maxHp, also heal by that amount)
-      const prevAccessory = ACCESSORIES[state.player.equipment.accessoryTier];
-      const hpDiff = accessory.hpBonus - prevAccessory.hpBonus;
+      const prev = ACCESSORIES[state.player.equipment.accessoryTier];
+      const hpDiff = accessory.hpBonus - prev.hpBonus;
       const p = {
         ...state.player,
         gold: state.player.gold - cost,
@@ -210,37 +181,33 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         hp: Math.min(state.player.maxHp + hpDiff, state.player.hp + hpDiff),
         equipment: { ...state.player.equipment, accessoryTier: tier as AccessoryTier },
       };
-      let s: GameState = { ...state, player: p };
-      s = addLog(s, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system');
-      return s;
+      return addLog({ ...state, player: p }, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system');
     }
     case 'BUY_POTION': {
       const { cost } = action.payload;
       if (state.player.gold < cost) return state;
-      // Shop potions are immediate heals — consumed on purchase
       const heal = Math.min(POTION_RESTORE, state.player.maxHp - state.player.hp);
-      const p = {
-        ...state.player,
-        gold: state.player.gold - cost,
-        hp: state.player.hp + heal,
-      };
-      let s: GameState = { ...state, player: p };
-      s = addLog(s, `Drank a Health Potion! Restored ${heal} HP.`, 'heal');
+      const p = { ...state.player, gold: state.player.gold - cost, hp: state.player.hp + heal };
+      return addLog({ ...state, player: p }, `Drank a Health Potion! Restored ${heal} HP.`, 'heal');
+    }
+    case 'DISMISS_FLOAT':
+      return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };
+    case 'SET_PHASE':
+      return { ...state, phase: action.payload };
+    case 'SET_TARGET_ENEMY':
+      return { ...state, targetEnemyName: action.payload.name };
+    case 'TRAVEL_TO_ZONE': {
+      const { zoneId, enemy } = action.payload;
+      const zone = { zoneId, killsInZone: 0 };
+      const maxZoneReached = Math.max(state.maxZoneReached, zoneId);
+      let s: GameState = { ...state, zone, enemy, phase: 'idle', justLeveledUp: false, maxZoneReached };
+      s = addLog(s, `You travel to ${ZONES[zoneId]?.name ?? 'Unknown'}...`, 'zone');
+      s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
       return s;
     }
-    case 'DISMISS_FLOAT': {
-      return {
-        ...state,
-        floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id),
-      };
-    }
-    case 'SET_PHASE': {
-      return { ...state, phase: action.payload };
-    }
-    case 'RESTART': {
+    case 'RESTART':
       localStorage.removeItem(SAVE_KEY);
       return createInitialState();
-    }
     default:
       return state;
   }
@@ -288,10 +255,17 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         setTimeout(() => {
           const zoneData = ZONES[state.zone.zoneId];
           const newKillsInZone = state.zone.killsInZone + 1;
-          const advanceZone = zoneData && newKillsInZone >= zoneData.killsToAdvance && state.zone.zoneId < ZONES.length - 1;
+          const advanceZone =
+            !state.targetEnemyName &&
+            zoneData &&
+            newKillsInZone >= zoneData.killsToAdvance &&
+            state.zone.zoneId < ZONES.length - 1;
           const nextZoneId = advanceZone ? state.zone.zoneId + 1 : state.zone.zoneId;
           const nextKillsInZone = advanceZone ? 0 : newKillsInZone;
-          const nextEnemy = spawnEnemy(nextZoneId, nextKillsInZone);
+          // Use target enemy if locked, otherwise random from zone
+          const nextEnemy = state.targetEnemyName
+            ? spawnEnemyByName(state.targetEnemyName)
+            : spawnEnemy(nextZoneId, nextKillsInZone);
           dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone } });
           lockedRef.current = false;
         }, 1200);
@@ -322,10 +296,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, [state.player.potions, state.player.hp, state.player.maxHp]);
 
   const handleRespawn = useCallback(() => {
-    // Keep all progression — spawn fresh enemy in current zone
-    const enemy = spawnEnemy(state.zone.zoneId, state.zone.killsInZone);
+    const enemy = state.targetEnemyName
+      ? spawnEnemyByName(state.targetEnemyName)
+      : spawnEnemy(state.zone.zoneId, state.zone.killsInZone);
     dispatch({ type: 'RESPAWN', payload: { enemy } });
-  }, [state.zone.zoneId, state.zone.killsInZone]);
+  }, [state.zone.zoneId, state.zone.killsInZone, state.targetEnemyName]);
 
   const locked = lockedRef.current || state.phase !== 'idle';
 

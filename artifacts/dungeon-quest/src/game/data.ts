@@ -74,6 +74,25 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
   ],
 };
 
+export const ALL_ENEMY_TEMPLATES = Object.values(ZONE_ENEMIES).flat();
+
+export function spawnEnemyByName(name: string): EnemyStats {
+  const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
+  const variance = Math.floor(Math.random() * (template.levelVariance + 1));
+  const level = template.baseLevel + variance;
+  const hp = Math.round(15 + level * 5 + Math.random() * 5);
+  return {
+    name: template.name,
+    emoji: template.emoji,
+    category: template.category,
+    level,
+    hp,
+    maxHp: hp,
+    attack: Math.round(3 + level * 1.5),
+    defense: Math.round(1 + level * 0.7),
+  };
+}
+
 export function spawnEnemy(zoneId: number, killsInZone: number): EnemyStats {
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[3];
   const idx = Math.min(

@@ -83,6 +83,9 @@ export interface GameState {
   floatIdCounter: number;
   justLeveledUp: boolean;
   newLevel: number;
+  defeatedEnemyNames: string[];
+  maxZoneReached: number;
+  targetEnemyName: string | null;
 }
 
 export type GameAction =
@@ -99,4 +102,6 @@ export type GameAction =
   | { type: 'BUY_POTION'; payload: { cost: number } }
   | { type: 'DISMISS_FLOAT'; payload: { id: number } }
   | { type: 'SET_PHASE'; payload: GamePhase }
+  | { type: 'SET_TARGET_ENEMY'; payload: { name: string | null } }
+  | { type: 'TRAVEL_TO_ZONE'; payload: { zoneId: number; enemy: EnemyStats } }
   | { type: 'RESTART' };
