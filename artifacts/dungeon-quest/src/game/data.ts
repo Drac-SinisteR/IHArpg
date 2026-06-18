@@ -324,7 +324,7 @@ export function spawnEnemyByName(name: string): EnemyStats {
   return {
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
-    attack: Math.round((3 + level * 1.5) * 1.05),
+    attack: Math.round((3 + level * 1.5) * 2.2),
     defense: Math.round((1 + level * 0.7) * 1.05),
   };
 }
@@ -339,7 +339,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number): EnemyStats {
   return {
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
-    attack: Math.round((3 + level * 1.5) * 1.05),
+    attack: Math.round((3 + level * 1.5) * 2.2),
     defense: Math.round((1 + level * 0.7) * 1.05),
   };
 }
