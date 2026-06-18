@@ -72,22 +72,33 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
 
         {/* Center — zone */}
         <div className="flex flex-col items-center gap-1 text-center">
-          <div className="text-sm font-bold text-cyan-400">{zoneData.name}</div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs px-2 py-0.5 bg-cyan-900/30 text-cyan-300 rounded-full border border-cyan-700/40">
+          <div
+            className="text-xl font-extrabold text-cyan-300 tracking-wide leading-tight"
+            style={{ textShadow: '0 0 12px rgba(34,211,238,0.5), 0 1px 3px rgba(0,0,0,0.8)' }}
+          >
+            {zoneData.name}
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm px-2 py-0.5 bg-cyan-900/40 text-cyan-200 rounded-full border border-cyan-600/50 font-semibold">
               {zoneData.difficulty}
             </span>
             {killsToAdvance < Infinity && (
-              <span className="text-xs text-slate-200 font-mono">
-                {zone.killsInZone}/{killsToAdvance}
+              <span className="text-sm font-bold text-slate-100 font-mono tabular-nums">
+                <span className="text-amber-400">{zone.killsInZone}</span>
+                <span className="text-slate-400 mx-0.5">/</span>
+                <span className="text-slate-300">{killsToAdvance}</span>
               </span>
             )}
           </div>
           {killsToAdvance < Infinity && (
-            <div className="header-zone-bar w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div className="header-zone-bar w-36 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.15)' }}>
               <div
-                className="h-full hp-bar-fill bg-cyan-500 rounded-full"
-                style={{ width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%` }}
+                className="h-full rounded-full transition-all duration-500"
+                style={{
+                  width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%`,
+                  background: 'linear-gradient(90deg, #0e7490, #06b6d4, #67e8f9)',
+                  boxShadow: '0 0 6px rgba(6,182,212,0.6)',
+                }}
               />
             </div>
           )}
