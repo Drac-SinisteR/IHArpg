@@ -169,43 +169,6 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             </div>
           )}
 
-          {/* Row 7: action buttons */}
-          {!playerDead && (
-            <div className="flex gap-1.5">
-              <button
-                onClick={handleAttack}
-                disabled={locked || autoAttack}
-                className="flex-1 py-1.5 px-2 rounded-lg font-bold text-sm uppercase tracking-wide
-                  bg-primary text-primary-foreground border border-primary/50
-                  hover:brightness-110 active:scale-95
-                  disabled:opacity-40 disabled:cursor-not-allowed
-                  transition-all duration-150 shadow-md shadow-primary/20"
-              >
-                {locked ? '⚡…' : '⚔ ATK'}
-              </button>
-              <button
-                onClick={handlePotion}
-                disabled={player.potions <= 0 || player.hp >= player.maxHp || locked}
-                className="flex-1 py-1.5 px-2 rounded-lg font-bold text-sm uppercase tracking-wide
-                  bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
-                  hover:brightness-110 active:scale-95
-                  disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
-              >
-                🧪 {player.potions}
-              </button>
-              <button
-                onClick={() => setAutoAttack(a => !a)}
-                className={`flex-1 py-1.5 px-2 rounded-lg font-bold text-sm uppercase tracking-wide
-                  border transition-all duration-150 active:scale-95
-                  ${autoAttack
-                    ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
-                    : 'bg-slate-700/60 text-slate-300 border-slate-600/50 hover:brightness-110'
-                  }`}
-              >
-                {autoAttack ? '⚡ ON' : '💤 AUTO'}
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -249,6 +212,44 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
               {enemy.category}
             </span>
           </div>
+
+          {/* Action buttons */}
+          {!playerDead && (
+            <div className="flex gap-1.5 mt-1">
+              <button
+                onClick={handleAttack}
+                disabled={locked || autoAttack}
+                className="flex-1 py-1 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
+                  bg-primary text-primary-foreground border border-primary/50
+                  hover:brightness-110 active:scale-95
+                  disabled:opacity-40 disabled:cursor-not-allowed
+                  transition-all duration-150 shadow-md shadow-primary/20"
+              >
+                {locked ? '⚡…' : '⚔ ATK'}
+              </button>
+              <button
+                onClick={handlePotion}
+                disabled={player.potions <= 0 || player.hp >= player.maxHp || locked}
+                className="flex-1 py-1 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
+                  bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
+                  hover:brightness-110 active:scale-95
+                  disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
+              >
+                🧪 {player.potions}
+              </button>
+              <button
+                onClick={() => setAutoAttack(a => !a)}
+                className={`flex-1 py-1 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
+                  border transition-all duration-150 active:scale-95
+                  ${autoAttack
+                    ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
+                    : 'bg-slate-700/60 text-slate-300 border-slate-600/50 hover:brightness-110'
+                  }`}
+              >
+                {autoAttack ? '⚡ ON' : '💤 AUTO'}
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Image */}
