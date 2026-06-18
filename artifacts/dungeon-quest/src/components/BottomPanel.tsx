@@ -195,19 +195,6 @@ export function BottomPanel() {
                     <div className="text-base font-bold text-cyan-400 tabular-nums">{zone.killsInZone}</div>
                   </div>
                 </div>
-                {Object.keys(state.enemyKillCounts ?? {}).length > 0 && (
-                  <div className="flex flex-col gap-0.5 overflow-y-auto scrollbar-none">
-                    {Object.entries(state.enemyKillCounts ?? {})
-                      .sort(([, a], [, b]) => b - a)
-                      .slice(0, 4)
-                      .map(([name, count]) => (
-                        <div key={name} className="flex justify-between items-center text-xs text-slate-300 px-1">
-                          <span className="truncate">{name}</span>
-                          <span className="text-slate-400 tabular-nums font-mono ml-2">×{count}</span>
-                        </div>
-                      ))}
-                  </div>
-                )}
               </div>
             </div>
 
