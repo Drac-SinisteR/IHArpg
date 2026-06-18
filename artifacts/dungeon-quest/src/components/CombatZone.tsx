@@ -127,9 +127,9 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* Row 3: XP bar */}
           <div>
-            <div className="flex justify-between text-sm text-slate-300 mb-0.5">
+            <div className="flex justify-between text-base text-slate-300 mb-0.5">
               <span className="font-semibold">✨ XP</span>
-              <span className="font-mono tabular-nums">{player.xp}/{player.xpToNext}</span>
+              <span className="font-mono tabular-nums font-bold">{player.xp}/{player.xpToNext}</span>
             </div>
             <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
           </div>
