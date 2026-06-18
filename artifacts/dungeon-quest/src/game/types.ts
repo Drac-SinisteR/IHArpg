@@ -39,6 +39,8 @@ export interface EnemyStats {
   defense: number;
   emoji: string;
   category: EnemyCategory;
+  rarityTier?: number;
+  rewardMult?: number;
 }
 
 export interface ZoneData {

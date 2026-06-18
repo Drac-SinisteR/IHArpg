@@ -316,17 +316,70 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // 'Orc Warrior':  '/enemies/orc-warrior.png',
 };
 
+/* ── Rarity tiers ────────────────────────────────────────────────── */
+export interface RarityTier {
+  name: string;
+  hpMult: number;
+  atkMult: number;
+  defMult: number;
+  rewardMult: number;
+  textColor: string;
+  bgColor: string;
+  borderColor: string;
+  glowColor: string;
+  emoji: string;
+}
+
+export const RARITY_TIERS: RarityTier[] = [
+  { name: 'Uncommon',     hpMult:  1.3,  atkMult:  1.3,  defMult:  1.1,  rewardMult:   1.5, textColor: 'text-slate-200',   bgColor: 'bg-slate-600/70',   borderColor: 'border-slate-400',   glowColor: 'rgba(148,163,184,0.5)', emoji: '✦'  },
+  { name: 'Rare',         hpMult:  1.6,  atkMult:  1.5,  defMult:  1.2,  rewardMult:   2,   textColor: 'text-blue-300',    bgColor: 'bg-blue-800/70',    borderColor: 'border-blue-400',    glowColor: 'rgba(96,165,250,0.6)',  emoji: '✦'  },
+  { name: 'Elite',        hpMult:  2.0,  atkMult:  1.8,  defMult:  1.3,  rewardMult:   2.5, textColor: 'text-green-300',   bgColor: 'bg-green-800/70',   borderColor: 'border-green-400',   glowColor: 'rgba(74,222,128,0.6)',  emoji: '⬟'  },
+  { name: 'Champion',     hpMult:  2.5,  atkMult:  2.2,  defMult:  1.5,  rewardMult:   3,   textColor: 'text-teal-300',    bgColor: 'bg-teal-800/70',    borderColor: 'border-teal-400',    glowColor: 'rgba(45,212,191,0.6)',  emoji: '⬟'  },
+  { name: 'Heroic',       hpMult:  3.0,  atkMult:  2.7,  defMult:  1.7,  rewardMult:   4,   textColor: 'text-cyan-300',    bgColor: 'bg-cyan-800/70',    borderColor: 'border-cyan-400',    glowColor: 'rgba(34,211,238,0.6)',  emoji: '★'  },
+  { name: 'Epic',         hpMult:  4.0,  atkMult:  3.5,  defMult:  2.0,  rewardMult:   5,   textColor: 'text-purple-300',  bgColor: 'bg-purple-800/70',  borderColor: 'border-purple-400',  glowColor: 'rgba(192,132,252,0.6)', emoji: '★'  },
+  { name: 'Legendary',    hpMult:  5.5,  atkMult:  4.8,  defMult:  2.4,  rewardMult:   7,   textColor: 'text-orange-300',  bgColor: 'bg-orange-800/70',  borderColor: 'border-orange-400',  glowColor: 'rgba(251,146,60,0.7)',  emoji: '★'  },
+  { name: 'Mythic',       hpMult:  7.0,  atkMult:  6.2,  defMult:  2.8,  rewardMult:   9,   textColor: 'text-pink-300',    bgColor: 'bg-pink-800/70',    borderColor: 'border-pink-400',    glowColor: 'rgba(244,114,182,0.7)', emoji: '⬡'  },
+  { name: 'Ancient',      hpMult:  9.0,  atkMult:  8.0,  defMult:  3.3,  rewardMult:  12,   textColor: 'text-amber-300',   bgColor: 'bg-amber-800/70',   borderColor: 'border-amber-400',   glowColor: 'rgba(251,191,36,0.7)',  emoji: '⬡'  },
+  { name: 'Celestial',    hpMult: 11.0,  atkMult: 10.0,  defMult:  4.0,  rewardMult:  15,   textColor: 'text-yellow-200',  bgColor: 'bg-yellow-800/70',  borderColor: 'border-yellow-300',  glowColor: 'rgba(253,224,71,0.8)',  emoji: '✸'  },
+  { name: 'Infernal',     hpMult: 14.0,  atkMult: 13.0,  defMult:  5.0,  rewardMult:  18,   textColor: 'text-red-300',     bgColor: 'bg-red-800/70',     borderColor: 'border-red-400',     glowColor: 'rgba(248,113,113,0.8)', emoji: '✸'  },
+  { name: 'Abyssal',      hpMult: 17.0,  atkMult: 16.0,  defMult:  6.0,  rewardMult:  22,   textColor: 'text-indigo-300',  bgColor: 'bg-indigo-800/70',  borderColor: 'border-indigo-400',  glowColor: 'rgba(129,140,248,0.8)', emoji: '✸'  },
+  { name: 'Eternal',      hpMult: 21.0,  atkMult: 20.0,  defMult:  7.5,  rewardMult:  28,   textColor: 'text-emerald-300', bgColor: 'bg-emerald-800/70', borderColor: 'border-emerald-400', glowColor: 'rgba(52,211,153,0.8)',  emoji: '✺'  },
+  { name: 'Divine',       hpMult: 26.0,  atkMult: 25.0,  defMult:  9.0,  rewardMult:  35,   textColor: 'text-yellow-100',  bgColor: 'bg-yellow-700/70',  borderColor: 'border-yellow-200',  glowColor: 'rgba(254,249,195,0.9)', emoji: '✺'  },
+  { name: 'Cosmic',       hpMult: 32.0,  atkMult: 30.0,  defMult: 11.0,  rewardMult:  45,   textColor: 'text-violet-200',  bgColor: 'bg-violet-800/70',  borderColor: 'border-violet-300',  glowColor: 'rgba(167,139,250,0.9)', emoji: '✺'  },
+  { name: 'Primordial',   hpMult: 40.0,  atkMult: 38.0,  defMult: 13.0,  rewardMult:  55,   textColor: 'text-rose-200',    bgColor: 'bg-rose-800/70',    borderColor: 'border-rose-300',    glowColor: 'rgba(253,164,175,0.9)', emoji: '⚝'  },
+  { name: 'Transcendent', hpMult: 50.0,  atkMult: 47.0,  defMult: 16.0,  rewardMult:  70,   textColor: 'text-sky-200',     bgColor: 'bg-sky-700/70',     borderColor: 'border-sky-300',     glowColor: 'rgba(125,211,252,0.9)', emoji: '⚝'  },
+  { name: 'Godlike',      hpMult: 62.0,  atkMult: 58.0,  defMult: 20.0,  rewardMult:  90,   textColor: 'text-lime-200',    bgColor: 'bg-lime-700/70',    borderColor: 'border-lime-300',    glowColor: 'rgba(163,230,53,0.9)',  emoji: '⚝'  },
+  { name: 'Omnipotent',   hpMult: 78.0,  atkMult: 73.0,  defMult: 25.0,  rewardMult: 120,   textColor: 'text-fuchsia-200', bgColor: 'bg-fuchsia-800/70', borderColor: 'border-fuchsia-300', glowColor: 'rgba(240,171,252,1.0)', emoji: '◈'  },
+  { name: 'Apocalyptic',  hpMult: 100.0, atkMult: 95.0,  defMult: 30.0,  rewardMult: 200,   textColor: 'text-red-200',     bgColor: 'bg-red-950/90',     borderColor: 'border-red-300',     glowColor: 'rgba(254,202,202,1.0)', emoji: '◈'  },
+];
+
+function applyRarity(enemy: EnemyStats): EnemyStats {
+  if (Math.random() >= 0.01) return enemy;
+  const tierIdx = Math.floor(Math.random() * RARITY_TIERS.length);
+  const tier = RARITY_TIERS[tierIdx];
+  const hp = Math.round(enemy.maxHp * tier.hpMult);
+  return {
+    ...enemy,
+    hp,
+    maxHp: hp,
+    attack:  Math.round(enemy.attack  * tier.atkMult),
+    defense: Math.round(enemy.defense * tier.defMult),
+    rarityTier: tierIdx,
+    rewardMult: tier.rewardMult,
+  };
+}
+
 export function spawnEnemyByName(name: string): EnemyStats {
   const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const level = template.baseLevel + variance;
   const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
-  return {
+  return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
     attack: Math.round((3 + level * 1.5) * 2.2),
     defense: Math.round((1 + level * 0.7) * 1.05),
-  };
+  });
 }
 
 export function spawnEnemy(zoneId: number, killsInZone: number): EnemyStats {
@@ -336,12 +389,12 @@ export function spawnEnemy(zoneId: number, killsInZone: number): EnemyStats {
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const level = template.baseLevel + variance;
   const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
-  return {
+  return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
     attack: Math.round((3 + level * 1.5) * 2.2),
     defense: Math.round((1 + level * 0.7) * 1.05),
-  };
+  });
 }
 
 /* ── Gear tiers (0–100) ─────────────────────────────────────────── */

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES } from './data';
+import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, RARITY_TIERS } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 
 const SAVE_KEY = 'dungeon-quest-save';
@@ -168,7 +168,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const maxZoneReached = Math.max(state.maxZoneReached, zone.zoneId);
       let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, playerJustCritted: false };
       if (advanceZone) s = addLog(s, `You advance to ${ZONES[zone.zoneId]?.name ?? 'Unknown'}!`, 'zone');
-      s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
+      if (enemy.rarityTier !== undefined) {
+        const tier = RARITY_TIERS[enemy.rarityTier];
+        s = addLog(s, `⚠ ${tier.emoji} ${tier.name.toUpperCase()} ${enemy.name} appears! (×${tier.rewardMult} rewards)`, 'system');
+      } else {
+        s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
+      }
       return s;
     }
     case 'PLAYER_DIED': {
@@ -336,8 +341,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (newEnemyHp <= 0) {
-      const xpGain = calculateXpGain(state.enemy.level);
-      const goldGain = calculateGoldGain(state.enemy.level);
+      const rewardMult = state.enemy.rewardMult ?? 1;
+      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult);
+      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult);
       setTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain } });
         setTimeout(() => {

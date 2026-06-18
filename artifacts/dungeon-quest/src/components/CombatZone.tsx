@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useGame } from '@/game/GameContext';
-import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES } from '@/game/data';
+import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES, RARITY_TIERS } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { PlayerSprite, EnemySprite } from './CharacterSprite';
@@ -186,11 +186,31 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
       <div className="flex-1 flex overflow-hidden">
 
         {/* Data */}
-        <div className="combat-enemy-data flex-1 flex flex-col justify-center gap-3 px-5 py-4 bg-black/25 backdrop-blur-sm">
+        {(() => {
+          const rarity = enemy.rarityTier !== undefined ? RARITY_TIERS[enemy.rarityTier] : null;
+          return (
+        <div
+          className="combat-enemy-data flex-1 flex flex-col justify-center gap-3 px-5 py-4 bg-black/25 backdrop-blur-sm"
+          style={rarity ? { boxShadow: `inset 0 0 30px ${rarity.glowColor}, inset 0 0 0 1px ${rarity.glowColor}` } : undefined}
+        >
+
+          {/* Rarity badge */}
+          {rarity && (
+            <div className={`inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor} animate-pulse`}
+              style={{ textShadow: `0 0 8px ${rarity.glowColor}` }}
+            >
+              {rarity.emoji} {rarity.name} <span className="opacity-70">×{rarity.rewardMult} rewards</span>
+            </div>
+          )}
 
           {/* Name + level */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold text-foreground text-base leading-tight">{enemy.name}</span>
+            <span
+              className={`font-bold text-base leading-tight ${rarity ? rarity.textColor : 'text-foreground'}`}
+              style={rarity ? { textShadow: `0 0 10px ${rarity.glowColor}` } : undefined}
+            >
+              {enemy.name}
+            </span>
             <span className="text-xs px-1.5 py-0.5 bg-red-900/40 text-red-300 rounded border border-red-700/40">
               Lv.{enemy.level}
             </span>
@@ -261,6 +281,8 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             </div>
           )}
         </div>
+          );
+        })()}
 
         {/* Image */}
         <div className="combat-enemy-img w-64 sm:w-[352px] flex-shrink-0 relative flex items-center justify-center bg-black/10 overflow-hidden">
