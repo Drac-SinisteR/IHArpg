@@ -168,8 +168,12 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
               <div className="w-full h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.28)' }}>
                 <div
                   key={chargeKey}
-                  className="h-full rounded-full attack-charge-bar bar-shimmer"
-                  style={{ background: locked ? 'linear-gradient(90deg,#92400e,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#065f46,#10b981,#34d399)', boxShadow: locked ? '0 0 6px rgba(245,158,11,0.6)' : '0 0 6px rgba(16,185,129,0.6)' }}
+                  className={`h-full rounded-full ${locked ? 'attack-charge-bar' : 'bar-shimmer'}`}
+                  style={{
+                    width: locked ? undefined : '100%',
+                    background: locked ? 'linear-gradient(90deg,#92400e,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#065f46,#10b981,#34d399)',
+                    boxShadow: locked ? '0 0 8px rgba(245,158,11,0.7)' : '0 0 6px rgba(16,185,129,0.6)',
+                  }}
                 />
               </div>
             </div>
