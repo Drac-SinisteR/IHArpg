@@ -308,6 +308,8 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Goblin':      '/enemies/goblin.jpg',
   'Forest Wolf':  '/enemies/forest wolf.jpg',
   'Giant Spider': '/enemies/giant spider.jpg',
+  'Cave Bat':     '/enemies/cave bat.jpg',
+  'Shadow Rat':   '/enemies/shadow rat.jpg',
   // 'Orc Warrior':  '/enemies/orc-warrior.png',
 };
 
