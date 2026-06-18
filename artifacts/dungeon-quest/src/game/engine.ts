@@ -39,12 +39,12 @@ export function applyLevelUp(player: PlayerStats): { player: PlayerStats; levele
     const hpGain = 10 + Math.floor(p.level / 3) * 2;
     p.maxHp += hpGain;
     p.hp = Math.min(p.maxHp, p.hp + Math.floor(hpGain / 2));
-    p.baseAttack  += 2 + Math.floor(p.level / 5);
-    p.baseDefense += 2 + Math.floor(p.level / 5);
-    p.agility     += 2 + Math.floor(p.level / 8);
-    p.critChance   = Math.min(0.75, p.critChance + 0.012);
-    p.critDamage   = Math.min(4.5,  p.critDamage + 0.035);
-    p.dodge        = Math.min(0.55, p.dodge      + 0.010);
+    p.baseAttack  += 1 + Math.floor(p.level / 5);
+    p.baseDefense += 1 + Math.floor(p.level / 6);
+    p.agility     += 1 + (p.level % 5 === 0 ? 1 : 0);
+    p.critChance   = Math.min(0.60, p.critChance + 0.004);
+    p.critDamage   = Math.min(3.0,  p.critDamage + 0.012);
+    p.dodge        = Math.min(0.40, p.dodge      + 0.003);
     leveled = true;
   }
 
