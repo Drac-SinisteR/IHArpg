@@ -92,6 +92,7 @@ export interface GameState {
   newLevel: number;
   defeatedEnemyNames: string[];
   enemyKillCounts: Record<string, number>;
+  rarityKillCounts: Record<string, Record<number, number>>;
   maxZoneReached: number;
   targetEnemyName: string | null;
   atkBonusExpiry: number | null;

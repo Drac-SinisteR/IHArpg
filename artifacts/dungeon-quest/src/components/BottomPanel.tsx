@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useGame } from '@/game/GameContext';
-import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES, RARITY_TIERS } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 
-const TABS = ['🗺 Zones', '🏪 Shop', '📜 Log'] as const;
+const TABS = ['🗺 Zones', '🏪 Shop', '📖 Bestiary', '📜 Log'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -242,6 +242,60 @@ export function BottomPanel() {
             </div>
           </div>
         )}
+
+        {/* ── Bestiary ────────────────────────────────────── */}
+        {activeTab === '📖 Bestiary' && (() => {
+          const { enemyKillCounts, rarityKillCounts } = state;
+          const encountered = ALL_ENEMY_TEMPLATES.filter(t => (enemyKillCounts[t.name] ?? 0) > 0)
+            .sort((a, b) => (enemyKillCounts[b.name] ?? 0) - (enemyKillCounts[a.name] ?? 0));
+          if (encountered.length === 0) {
+            return <p className="text-sm text-slate-400 italic">Defeat enemies to fill the Bestiary.</p>;
+          }
+          return (
+            <div className="flex flex-col gap-2 overflow-y-auto scrollbar-none">
+              {encountered.map(t => {
+                const total = enemyKillCounts[t.name] ?? 0;
+                const rarityByTier = rarityKillCounts[t.name] ?? {};
+                const rarityTotal = Object.values(rarityByTier).reduce((s, n) => s + n, 0);
+                const normalKills = total - rarityTotal;
+                const killedTiers = (Object.entries(rarityByTier) as [string, number][])
+                  .sort((a, b) => Number(a[0]) - Number(b[0]));
+                return (
+                  <div key={t.name} className="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-600/30">
+                    <span className="text-xl flex-shrink-0 mt-0.5">{t.emoji}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-bold text-slate-100">{t.name}</span>
+                        <span className="text-xs text-slate-400">{t.category}</span>
+                        <span className="ml-auto text-xs font-bold text-amber-400 tabular-nums flex-shrink-0">💀 ×{total}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1 mt-1">
+                        {normalKills > 0 && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">
+                            Normal ×{normalKills}
+                          </span>
+                        )}
+                        {killedTiers.map(([tierIdx, count]) => {
+                          const tier = RARITY_TIERS[Number(tierIdx)];
+                          if (!tier) return null;
+                          return (
+                            <span
+                              key={tierIdx}
+                              className={`text-[10px] px-1.5 py-0.5 rounded border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
+                              style={{ textShadow: `0 0 6px ${tier.glowColor}` }}
+                            >
+                              {tier.emoji} {tier.name} ×{count}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {/* ── Combat Log ──────────────────────────────────── */}
         {activeTab === '📜 Log' && <CombatLog />}

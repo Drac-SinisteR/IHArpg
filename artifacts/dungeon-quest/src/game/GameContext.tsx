@@ -48,6 +48,7 @@ function createInitialState(): GameState {
     newLevel: 1,
     defeatedEnemyNames: [],
     enemyKillCounts: {},
+    rarityKillCounts: {},
     maxZoneReached: 0,
     targetEnemyName: null,
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
@@ -67,6 +68,7 @@ function loadSave(): GameState | null {
     if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
     if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
     if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
+    if (!saved.rarityKillCounts) saved.rarityKillCounts = {};
     if (TRANSIENT_PHASES.has(saved.phase)) saved.phase = 'idle';
     if (saved.player.agility    == null) saved.player.agility    = 3;
     if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
@@ -139,6 +141,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ...prevCounts,
         [state.enemy.name]: (prevCounts[state.enemy.name] ?? 0) + 1,
       };
+      const prevRarity = state.rarityKillCounts ?? {};
+      let rarityKillCounts = prevRarity;
+      if (state.enemy.rarityTier !== undefined) {
+        const tier = state.enemy.rarityTier;
+        const byEnemy = prevRarity[state.enemy.name] ?? {};
+        rarityKillCounts = {
+          ...prevRarity,
+          [state.enemy.name]: { ...byEnemy, [tier]: (byEnemy[tier] ?? 0) + 1 },
+        };
+      }
 
       const potionDrop = Math.random() < 1 / 30 && Math.random() < 0.5;
       if (potionDrop) p.potions += 1;
@@ -155,7 +167,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, defeatedEnemyNames, enemyKillCounts };
+      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, defeatedEnemyNames, enemyKillCounts, rarityKillCounts };
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
