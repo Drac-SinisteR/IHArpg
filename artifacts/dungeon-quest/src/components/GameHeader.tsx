@@ -53,7 +53,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
                 className="text-sm font-bold text-foreground hover:text-primary transition-colors flex items-center gap-1 group"
               >
                 {player.name}
-                <span className="text-[10px] text-muted-foreground/40 group-hover:text-muted-foreground transition-colors">✏️</span>
+                <span className="text-[10px] text-slate-400 group-hover:text-slate-200 transition-colors">✏️</span>
               </button>
             )}
             <span className="text-xs px-2 py-0.5 bg-primary/20 text-primary rounded-full border border-primary/30">
@@ -62,7 +62,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             <span className="text-xs text-amber-400 font-bold">💰 {player.gold}</span>
           </div>
           <div>
-            <div className="flex justify-between text-[10px] text-muted-foreground/60 mb-0.5">
+            <div className="flex justify-between text-[10px] text-slate-300 mb-0.5">
               <span>✨ XP</span>
               <span className="font-mono">{player.xp}/{player.xpToNext}</span>
             </div>
@@ -78,7 +78,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
               {zoneData.difficulty}
             </span>
             {killsToAdvance < Infinity && (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-slate-200 font-mono">
                 {zone.killsInZone}/{killsToAdvance}
               </span>
             )}
@@ -102,9 +102,9 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
               </span>
               <span className="text-sm font-bold text-foreground">{enemy.emoji} {enemy.name}</span>
             </div>
-            <div className="flex gap-3 text-xs text-muted-foreground">
-              <span>⚔ {enemy.attack}</span>
-              <span>🛡 {enemy.defense}</span>
+            <div className="flex gap-3 text-xs text-slate-200">
+              <span>⚔ <span className="text-red-400 font-bold">{enemy.attack}</span></span>
+              <span>🛡 <span className="text-slate-300 font-bold">{enemy.defense}</span></span>
             </div>
           </div>
 
@@ -113,7 +113,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             className={`p-1.5 rounded-lg border transition-colors flex-shrink-0 ${
               optionsOpen
                 ? 'bg-primary/20 border-primary/50 text-primary'
-                : 'border-border text-muted-foreground hover:text-foreground hover:border-slate-500'
+                : 'border-slate-600 text-slate-200 hover:text-white hover:border-slate-400'
             }`}
             title="Options"
           >

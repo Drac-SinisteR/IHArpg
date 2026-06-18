@@ -88,7 +88,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* HP */}
           <div>
-            <div className="flex justify-between text-xs text-muted-foreground mb-1">
+            <div className="flex justify-between text-xs text-slate-200 mb-1">
               <span>❤️ HP</span>
               <span className="font-mono tabular-nums">{player.hp}/{player.maxHp}</span>
             </div>
@@ -96,14 +96,14 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           </div>
 
           {/* Stats */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-200">
             <span>⚔ ATK <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
             <span>🛡 DEF <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
             <span>🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
           </div>
 
           {/* Combat stats */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-200">
             <span title="Agility">⚡ AGI <span className="text-emerald-400 font-bold">{player.agility ?? 3}</span></span>
             <span title="Chance to dodge enemy attacks">💨 DODGE <span className="text-cyan-400 font-bold">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
             <span title="Critical hit chance">🎯 CRIT <span className="text-yellow-400 font-bold">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
@@ -113,7 +113,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           {/* Attack charge bar */}
           {!playerDead && (
             <div>
-              <div className="flex justify-between text-[10px] text-muted-foreground/50 mb-0.5">
+              <div className="flex justify-between text-[10px] text-slate-300 mb-0.5">
                 <span>⚡ ATK</span>
                 <span>{locked ? 'charging…' : 'READY'}</span>
               </div>
@@ -179,7 +179,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
               Lv.{enemy.level}
             </span>
             {(state.enemyKillCounts?.[enemy.name] ?? 0) > 0 && (
-              <span className="text-xs px-1.5 py-0.5 bg-slate-800/60 text-slate-400 rounded border border-slate-600/40">
+              <span className="text-xs px-1.5 py-0.5 bg-slate-800/60 text-slate-200 rounded border border-slate-500/60">
                 💀 ×{state.enemyKillCounts[enemy.name]}
               </span>
             )}
@@ -187,7 +187,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* HP */}
           <div>
-            <div className="flex justify-between text-xs text-muted-foreground mb-1">
+            <div className="flex justify-between text-xs text-slate-200 mb-1">
               <span>❤️ HP</span>
               <span className="font-mono tabular-nums">{enemy.hp}/{enemy.maxHp}</span>
             </div>
@@ -195,14 +195,14 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           </div>
 
           {/* Stats */}
-          <div className="flex gap-4 text-xs text-muted-foreground">
+          <div className="flex gap-4 text-xs text-slate-200">
             <span>⚔ ATK <span className="text-red-400 font-bold">{enemy.attack}</span></span>
-            <span>🛡 DEF <span className="text-slate-400 font-bold">{enemy.defense}</span></span>
+            <span>🛡 DEF <span className="text-slate-300 font-bold">{enemy.defense}</span></span>
           </div>
 
           {/* Category */}
           <div>
-            <span className="text-xs px-2 py-0.5 bg-slate-800/60 text-slate-400 rounded border border-slate-600/40 capitalize">
+            <span className="text-xs px-2 py-0.5 bg-slate-800/60 text-slate-200 rounded border border-slate-500/60 capitalize">
               {enemy.category}
             </span>
           </div>

@@ -3,14 +3,15 @@ import { useGame } from '@/game/GameContext';
 import type { CombatLogEntry } from '@/game/types';
 
 const TYPE_COLORS: Record<CombatLogEntry['type'], string> = {
-  'player-hit': 'text-amber-400',
-  'enemy-hit': 'text-red-400',
-  'player-death': 'text-red-300 font-bold',
-  'enemy-death': 'text-emerald-400 font-bold',
-  'level-up': 'text-yellow-300 font-bold',
-  'zone': 'text-cyan-400 font-bold',
-  'system': 'text-slate-400 italic',
-  'heal': 'text-emerald-300',
+  'player-hit': 'text-amber-300',
+  'enemy-hit': 'text-red-300',
+  'player-death': 'text-red-200 font-bold',
+  'enemy-death': 'text-emerald-300 font-bold',
+  'level-up': 'text-yellow-200 font-bold',
+  'zone': 'text-cyan-300 font-bold',
+  'system': 'text-slate-300 italic',
+  'heal': 'text-emerald-200',
+  'dodge': 'text-cyan-200 italic',
 };
 
 const TYPE_ICONS: Record<CombatLogEntry['type'], string> = {
@@ -22,6 +23,7 @@ const TYPE_ICONS: Record<CombatLogEntry['type'], string> = {
   'zone': '🗺️',
   'system': '📜',
   'heal': '💊',
+  'dodge': '💨',
 };
 
 export function CombatLog() {
@@ -36,7 +38,7 @@ export function CombatLog() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="text-xs font-bold text-muted-foreground uppercase tracking-widest mb-2 px-2 border-b border-border pb-1">
+      <div className="text-xs font-bold text-slate-200 uppercase tracking-widest mb-2 px-2 border-b border-border pb-1">
         Combat Log
       </div>
       <div
@@ -47,7 +49,7 @@ export function CombatLog() {
         {state.combatLog.map((entry, i) => (
           <div
             key={entry.id}
-            className={`text-xs leading-relaxed px-2 py-0.5 rounded transition-opacity ${TYPE_COLORS[entry.type]} ${i === 0 ? 'opacity-100' : i < 5 ? 'opacity-85' : 'opacity-50'}`}
+            className={`text-xs leading-relaxed px-2 py-0.5 rounded transition-opacity ${TYPE_COLORS[entry.type] ?? 'text-slate-200'} ${i === 0 ? 'opacity-100' : i < 5 ? 'opacity-90' : 'opacity-70'}`}
           >
             <span className="mr-1.5">{TYPE_ICONS[entry.type]}</span>
             {entry.text}
