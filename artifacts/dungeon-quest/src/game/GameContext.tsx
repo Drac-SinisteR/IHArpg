@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect } from 'react';
+import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
 import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
@@ -26,6 +26,8 @@ function createInitialPlayer(): PlayerStats {
   };
 }
 
+const ATK_BONUS_DURATION = 60_000;
+
 function createInitialState(): GameState {
   const player = createInitialPlayer();
   const zone = { zoneId: 0, killsInZone: 0 };
@@ -48,6 +50,7 @@ function createInitialState(): GameState {
     enemyKillCounts: {},
     maxZoneReached: 0,
     targetEnemyName: null,
+    atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
   };
 }
 
@@ -166,7 +169,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'RESPAWN': {
       const { enemy } = action.payload;
       const p = { ...state.player, hp: state.player.maxHp };
-      let s: GameState = { ...state, player: p, enemy, phase: 'idle', justLeveledUp: false, zone: { zoneId: 0, killsInZone: 0 } };
+      let s: GameState = { ...state, player: p, enemy, phase: 'idle', justLeveledUp: false, zone: { zoneId: 0, killsInZone: 0 }, atkBonusExpiry: Date.now() + ATK_BONUS_DURATION };
       s = addLog(s, 'You rise again in the starting zone. The battle continues...', 'system');
       s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) awaits!`, 'system');
       return s;
@@ -234,6 +237,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'RESTART':
       localStorage.removeItem(SAVE_KEY);
       return createInitialState();
+    case 'CLEAR_ATK_BONUS':
+      return { ...state, atkBonusExpiry: null };
     default:
       return state;
   }
@@ -256,26 +261,37 @@ const GameContext = createContext<GameContextValue | null>(null);
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const saved = loadSave();
-  const [state, dispatch] = useReducer(gameReducer, saved ?? createInitialState());
+  const baseState = saved ?? createInitialState();
+  const [state, dispatch] = useReducer(gameReducer, {
+    ...baseState,
+    atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
+  });
   const lockedRef = useRef(false);
   const stateRef = useRef(state);
   stateRef.current = state;
 
   useEffect(() => {
     const THIRTY_MINUTES = 30 * 60 * 1000;
-
-    // Save on tab/window close
     const handleUnload = () => saveState(stateRef.current);
     window.addEventListener('beforeunload', handleUnload);
-
-    // Save every 30 minutes
     const interval = setInterval(() => saveState(stateRef.current), THIRTY_MINUTES);
-
     return () => {
       window.removeEventListener('beforeunload', handleUnload);
       clearInterval(interval);
     };
   }, []);
+
+  // Clear ATK bonus when expiry is reached
+  useEffect(() => {
+    if (!state.atkBonusExpiry) return;
+    const remaining = state.atkBonusExpiry - Date.now();
+    if (remaining <= 0) {
+      dispatch({ type: 'CLEAR_ATK_BONUS' });
+      return;
+    }
+    const t = setTimeout(() => dispatch({ type: 'CLEAR_ATK_BONUS' }), remaining);
+    return () => clearTimeout(t);
+  }, [state.atkBonusExpiry]);
 
   const handleAttack = useCallback(() => {
     if (lockedRef.current || state.phase !== 'idle') return;
@@ -283,7 +299,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     const weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
     const armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
-    const totalAttack = getTotalAttack(state.player, weaponBonus);
+    const atkBonus = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
+    const totalAttack = getTotalAttack(state.player, weaponBonus) + atkBonus;
     const totalDefense = getTotalDefense(state.player, armorBonus);
 
     const playerHit = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, state.player.critDamage);

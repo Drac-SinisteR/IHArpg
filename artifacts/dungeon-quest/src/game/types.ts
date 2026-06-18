@@ -92,6 +92,7 @@ export interface GameState {
   enemyKillCounts: Record<string, number>;
   maxZoneReached: number;
   targetEnemyName: string | null;
+  atkBonusExpiry: number | null;
 }
 
 export type GameAction =
@@ -112,4 +113,5 @@ export type GameAction =
   | { type: 'TRAVEL_TO_ZONE'; payload: { zoneId: number; enemy: EnemyStats } }
   | { type: 'RENAME_PLAYER'; payload: { name: string } }
   | { type: 'SET_HERO_IMAGE'; payload: { image: string | null } }
-  | { type: 'RESTART' };
+  | { type: 'RESTART' }
+  | { type: 'CLEAR_ATK_BONUS' };

@@ -23,6 +23,18 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
   const { state, handleAttack, handlePotion, locked } = useGame();
   const { player, enemy, zone, phase } = state;
 
+  const [atkBonusSecsLeft, setAtkBonusSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.atkBonusExpiry) { setAtkBonusSecsLeft(0); return; }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((state.atkBonusExpiry! - Date.now()) / 1000));
+      setAtkBonusSecsLeft(left);
+    };
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.atkBonusExpiry]);
+
   const playerDead = phase === 'player-dead';
   const enemyDead  = phase === 'enemy-dead';
   const zoneBg     = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
@@ -101,6 +113,15 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             <span>🛡 DEF <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
             <span>🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
           </div>
+
+          {/* ATK surge buff */}
+          {atkBonusSecsLeft > 0 && (
+            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-semibold text-amber-300 animate-pulse w-fit">
+              <span>⚡</span>
+              <span>+50 ATK SURGE</span>
+              <span className="font-mono text-amber-200">{atkBonusSecsLeft}s</span>
+            </div>
+          )}
 
           {/* Combat stats */}
           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-200">
