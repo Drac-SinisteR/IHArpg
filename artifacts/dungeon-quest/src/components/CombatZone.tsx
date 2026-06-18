@@ -96,15 +96,19 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         {/* Data */}
         <div className="combat-data flex-1 flex flex-col justify-start gap-0.5 px-4 py-1.5 bg-black/25 backdrop-blur-sm min-w-0 overflow-hidden">
 
-          {/* Row 1: level + core stats + gold */}
+          {/* Row 1: level + all stats */}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-sm px-2 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold">
               Lv.{player.level}
             </span>
-            <span className="text-base text-slate-200">⚔ <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
-            <span className="text-base text-slate-200">🛡 <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
-            <span className="text-base text-slate-200">🪙 <span className="text-yellow-400 font-bold">{player.gold}</span></span>
-            <span className="text-base text-slate-200">🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
+            <span className="text-sm text-slate-200">⚔ <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
+            <span className="text-sm text-slate-200">🛡 <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
+            <span className="text-sm text-slate-200">🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
+            <span className="text-slate-500">·</span>
+            <span className="text-sm text-slate-200" title="Agility / STR">⚡ <span className="text-emerald-400 font-bold">{player.agility ?? 3}</span></span>
+            <span className="text-sm text-slate-200" title="Dodge chance">💨 <span className="text-cyan-400 font-bold">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
+            <span className="text-sm text-slate-200" title="Crit chance">🎯 <span className="text-yellow-400 font-bold">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
+            <span className="text-sm text-slate-200" title="Crit damage">💥 ×<span className="text-orange-400 font-bold">{(player.critDamage ?? 1.5).toFixed(1)}</span></span>
             {atkBonusSecsLeft > 0 && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-300 animate-pulse">
                 ⚡+50 <span className="font-mono text-amber-200">{atkBonusSecsLeft}s</span>
@@ -130,15 +134,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
           </div>
 
-          {/* Row 4: secondary stats */}
-          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-sm text-slate-300">
-            <span title="Agility">⚡ <span className="text-emerald-400 font-bold">{player.agility ?? 3}</span></span>
-            <span title="Dodge chance">💨 <span className="text-cyan-400 font-bold">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
-            <span title="Crit chance">🎯 <span className="text-yellow-400 font-bold">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
-            <span title="Crit damage">💥 ×<span className="text-orange-400 font-bold">{(player.critDamage ?? 1.5).toFixed(1)}</span></span>
-          </div>
-
-          {/* Row 5: gear */}
+          {/* Row 4: gear */}
           <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-sm text-slate-400 leading-tight">
             {(() => {
               const weapon    = WEAPONS[player.equipment.weaponTier];
