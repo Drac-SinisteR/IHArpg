@@ -380,6 +380,33 @@
   background: radial-gradient(ellipse at center, hsl(355 55% 6%) 0%, hsl(222 45% 8%) 100%);
 }
 
+/* HP bar shimmer */
+@keyframes bar-shine {
+  0%   { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.bar-shimmer {
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255,255,255,0.18) 50%,
+    transparent 60%
+  );
+  background-size: 200% 100%;
+  animation: bar-shine 2.4s linear infinite;
+}
+
+/* Low HP danger pulse */
+@keyframes hp-danger-pulse {
+  0%, 100% { opacity: 0.15; }
+  50%       { opacity: 0.55; }
+}
+
+.hp-danger-pulse {
+  animation: hp-danger-pulse 0.9s ease-in-out infinite;
+}
+
 /* Screen flash on hit */
 @keyframes screen-flash-red {
   0% { background: transparent; }

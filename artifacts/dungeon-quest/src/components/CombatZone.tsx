@@ -89,89 +89,76 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         </div>
 
         {/* Data */}
-        <div className="flex-1 flex flex-col justify-center gap-3 px-5 py-4 bg-black/25 backdrop-blur-sm">
+        <div className="flex-1 flex flex-col justify-center gap-2 px-4 py-3 bg-black/25 backdrop-blur-sm min-w-0">
 
-          {/* Level */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs px-1.5 py-0.5 bg-primary/20 text-primary rounded border border-primary/30">
+          {/* Row 1: level + core stats */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[11px] px-1.5 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold">
               Lv.{player.level}
             </span>
+            <span className="text-xs text-slate-200">⚔ <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
+            <span className="text-xs text-slate-200">🛡 <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
+            <span className="text-xs text-slate-200">🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
+            {atkBonusSecsLeft > 0 && (
+              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-300 animate-pulse">
+                ⚡+50 <span className="font-mono text-amber-200">{atkBonusSecsLeft}s</span>
+              </span>
+            )}
           </div>
 
-          {/* HP */}
+          {/* Row 2: HP bar */}
           <div>
-            <div className="flex justify-between text-xs text-slate-200 mb-1">
-              <span>❤️ HP</span>
+            <div className="flex justify-between text-[11px] text-slate-300 mb-1">
+              <span className="font-semibold">❤ HP</span>
               <span className="font-mono tabular-nums">{player.hp}/{player.maxHp}</span>
             </div>
-            <HpBar current={player.hp} max={player.maxHp} size="sm" showText={false} />
+            <HpBar current={player.hp} max={player.maxHp} size="md" showText={false} />
           </div>
 
-          {/* Stats */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-200">
-            <span>⚔ ATK <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
-            <span>🛡 DEF <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
-            <span>🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
+          {/* Row 3: secondary stats */}
+          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-300">
+            <span title="Agility">⚡<span className="text-emerald-400 font-bold ml-0.5">{player.agility ?? 3}</span></span>
+            <span title="Dodge chance">💨<span className="text-cyan-400 font-bold ml-0.5">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
+            <span title="Crit chance">🎯<span className="text-yellow-400 font-bold ml-0.5">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
+            <span title="Crit damage">💥×<span className="text-orange-400 font-bold">{(player.critDamage ?? 1.5).toFixed(1)}</span></span>
           </div>
 
-          {/* ATK surge buff */}
-          {atkBonusSecsLeft > 0 && (
-            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-semibold text-amber-300 animate-pulse w-fit">
-              <span>⚡</span>
-              <span>+50 ATK SURGE</span>
-              <span className="font-mono text-amber-200">{atkBonusSecsLeft}s</span>
-            </div>
-          )}
-
-          {/* Combat stats */}
-          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-200">
-            <span title="Agility">⚡ AGI <span className="text-emerald-400 font-bold">{player.agility ?? 3}</span></span>
-            <span title="Chance to dodge enemy attacks">💨 DODGE <span className="text-cyan-400 font-bold">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
-            <span title="Critical hit chance">🎯 CRIT <span className="text-yellow-400 font-bold">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
-            <span title="Critical hit damage multiplier">💥 CRIT×<span className="text-orange-400 font-bold">{(player.critDamage ?? 1.5).toFixed(2)}</span></span>
-          </div>
-
-          {/* Equipped gear */}
-          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          {/* Row 4: gear */}
+          <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-slate-400 leading-tight">
             {(() => {
               const weapon    = WEAPONS[player.equipment.weaponTier];
               const armor     = ARMORS[player.equipment.armorTier];
               const accessory = ACCESSORIES[player.equipment.accessoryTier];
               return (
                 <>
-                  <span className="text-slate-200" title={`Weapon: ${weapon.name}`}>
-                    {weapon.emoji} <span className="text-slate-300">{weapon.name}</span>
-                  </span>
-                  <span className="text-slate-200" title={`Armor: ${armor.name}`}>
-                    {armor.emoji} <span className="text-slate-300">{armor.name}</span>
-                  </span>
+                  <span title={`Weapon: ${weapon.name}`}>{weapon.emoji} <span className="text-slate-300">{weapon.name}</span></span>
+                  <span title={`Armor: ${armor.name}`}>{armor.emoji} <span className="text-slate-300">{armor.name}</span></span>
                   {player.equipment.accessoryTier > 0 && (
-                    <span className="text-slate-200" title={`Accessory: ${accessory.name}`}>
-                      {accessory.emoji} <span className="text-slate-300">{accessory.name}</span>
-                    </span>
+                    <span title={`Accessory: ${accessory.name}`}>{accessory.emoji} <span className="text-slate-300">{accessory.name}</span></span>
                   )}
                 </>
               );
             })()}
           </div>
 
-          {/* Attack charge bar */}
+          {/* Row 5: charge bar */}
           {!playerDead && (
             <div>
-              <div className="flex justify-between text-[10px] text-slate-300 mb-0.5">
-                <span>⚡ ATK</span>
-                <span>{locked ? 'charging…' : 'READY'}</span>
+              <div className="flex justify-between text-[10px] text-slate-400 mb-0.5">
+                <span>⚡ Charge</span>
+                <span className={locked ? 'text-amber-400' : 'text-emerald-400 font-bold'}>{locked ? 'charging…' : 'READY'}</span>
               </div>
-              <div className="w-full h-1.5 bg-slate-800/80 rounded-full overflow-hidden border border-slate-700/50">
+              <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6)' }}>
                 <div
                   key={chargeKey}
-                  className={`h-full rounded-full attack-charge-bar ${locked ? 'bg-amber-500/70' : 'bg-amber-400'}`}
+                  className="h-full rounded-full attack-charge-bar bar-shimmer"
+                  style={{ background: locked ? 'linear-gradient(90deg,#92400e,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#065f46,#10b981,#34d399)', boxShadow: locked ? '0 0 6px rgba(245,158,11,0.6)' : '0 0 6px rgba(16,185,129,0.6)' }}
                 />
               </div>
             </div>
           )}
 
-          {/* Action buttons */}
+          {/* Row 6: action buttons */}
           {!playerDead && (
             <div className="flex gap-1.5">
               <button
