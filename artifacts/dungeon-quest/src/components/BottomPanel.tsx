@@ -95,8 +95,8 @@ export function BottomPanel() {
           </button>
         ))}
         {/* Kill tracker — always visible far right */}
-        <div className="ml-auto flex items-center gap-5 px-4 text-xs text-slate-200">
-          <span>💀 Kills <span className="text-amber-400 font-bold">{player.totalKills}</span></span>
+        <div className="ml-auto flex items-center gap-4 px-4 text-sm text-slate-200">
+          <span>💀 <span className="text-amber-400 font-bold">{player.totalKills}</span> kills</span>
           <span>📍 Zone <span className="text-cyan-400 font-bold">{zone.killsInZone}</span></span>
         </div>
       </div>
@@ -110,7 +110,7 @@ export function BottomPanel() {
 
             {/* Zone cards */}
             <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-              <div className="text-[10px] uppercase tracking-widest text-slate-300 font-semibold">Travel</div>
+              <div className="text-xs uppercase tracking-widest text-slate-300 font-semibold">Travel</div>
               {unlockedZones.length > 1 ? (
                 <div className="flex flex-wrap gap-1.5 overflow-y-auto scrollbar-none content-start">
                   {unlockedZones.map(z => (
@@ -124,23 +124,26 @@ export function BottomPanel() {
                       }`}
                     >
                       <span className="text-sm">🗺</span>
-                      <span className="text-xs font-semibold">{z.name}</span>
-                      {zone.zoneId === z.id && <span className="text-[10px] text-cyan-400/70 ml-0.5">▶</span>}
+                      <span className="text-sm font-semibold">{z.name}</span>
+                      {zone.zoneId === z.id && <span className="text-xs text-cyan-400/70 ml-0.5">▶</span>}
                     </button>
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 italic">Clear enemies to unlock zones</p>
+                <p className="text-sm text-slate-400 italic">Clear enemies to unlock zones</p>
               )}
             </div>
 
+            {/* Divider */}
+            <div className="w-px bg-white/10 flex-shrink-0" />
+
             {/* Enemy targeting */}
-            <div className="w-36 flex-shrink-0 flex flex-col gap-1.5">
-              <div className="text-[10px] uppercase tracking-widest text-slate-300 font-semibold">Hunt</div>
+            <div className="flex-1 flex flex-col gap-1.5 min-w-0">
+              <div className="text-xs uppercase tracking-widest text-slate-300 font-semibold">Hunt</div>
               <div className="flex flex-col gap-1 overflow-y-auto scrollbar-none">
                 <button
                   onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all active:scale-95 ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-all active:scale-95 ${
                     !targetEnemyName
                       ? 'bg-slate-600/60 border-slate-400/50 text-white'
                       : 'bg-slate-800/40 border-slate-500/40 text-slate-200 hover:bg-slate-700/40'
@@ -152,7 +155,7 @@ export function BottomPanel() {
                   <button
                     key={t.name}
                     onClick={() => toggleTarget(t.name)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-all active:scale-95 ${
+                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-all active:scale-95 ${
                       targetEnemyName === t.name
                         ? 'bg-red-900/60 border-red-500/60 text-red-100 shadow-[0_0_8px_rgba(239,68,68,0.2)]'
                         : 'bg-slate-800/40 border-slate-600/30 text-slate-300 hover:bg-slate-700/50'
@@ -160,10 +163,50 @@ export function BottomPanel() {
                   >
                     <span>{t.emoji}</span>
                     <span className="truncate">{t.name}</span>
+                    {(state.enemyKillCounts?.[t.name] ?? 0) > 0 && (
+                      <span className="ml-auto text-xs text-slate-400 font-normal tabular-nums">×{state.enemyKillCounts[t.name]}</span>
+                    )}
                   </button>
                 ))}
                 {defeatedTemplates.length === 0 && (
-                  <p className="text-[10px] text-slate-400 italic leading-tight">Defeat enemies to unlock targeting</p>
+                  <p className="text-sm text-slate-400 italic leading-tight">Defeat enemies to unlock targeting</p>
+                )}
+              </div>
+            </div>
+
+            {/* Divider */}
+            <div className="w-px bg-white/10 flex-shrink-0" />
+
+            {/* Kill stats */}
+            <div className="flex-1 flex flex-col gap-1.5 min-w-0">
+              <div className="text-xs uppercase tracking-widest text-slate-300 font-semibold">Kill Stats</div>
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-600/30">
+                  <span className="text-lg">💀</span>
+                  <div>
+                    <div className="text-xs text-slate-400">Total Kills</div>
+                    <div className="text-base font-bold text-amber-400 tabular-nums">{player.totalKills}</div>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-600/30">
+                  <span className="text-lg">📍</span>
+                  <div>
+                    <div className="text-xs text-slate-400">Zone Kills</div>
+                    <div className="text-base font-bold text-cyan-400 tabular-nums">{zone.killsInZone}</div>
+                  </div>
+                </div>
+                {Object.keys(state.enemyKillCounts ?? {}).length > 0 && (
+                  <div className="flex flex-col gap-0.5 overflow-y-auto scrollbar-none">
+                    {Object.entries(state.enemyKillCounts ?? {})
+                      .sort(([, a], [, b]) => b - a)
+                      .slice(0, 4)
+                      .map(([name, count]) => (
+                        <div key={name} className="flex justify-between items-center text-xs text-slate-300 px-1">
+                          <span className="truncate">{name}</span>
+                          <span className="text-slate-400 tabular-nums font-mono ml-2">×{count}</span>
+                        </div>
+                      ))}
+                  </div>
                 )}
               </div>
             </div>
