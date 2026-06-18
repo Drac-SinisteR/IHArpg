@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useGame } from '@/game/GameContext';
-import { ZONES } from '@/game/data';
+import { ZONES, WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { PlayerSprite, EnemySprite } from './CharacterSprite';
@@ -108,6 +108,30 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             <span title="Chance to dodge enemy attacks">💨 DODGE <span className="text-cyan-400 font-bold">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
             <span title="Critical hit chance">🎯 CRIT <span className="text-yellow-400 font-bold">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
             <span title="Critical hit damage multiplier">💥 CRIT×<span className="text-orange-400 font-bold">{(player.critDamage ?? 1.5).toFixed(2)}</span></span>
+          </div>
+
+          {/* Equipped gear */}
+          <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            {(() => {
+              const weapon    = WEAPONS[player.equipment.weaponTier];
+              const armor     = ARMORS[player.equipment.armorTier];
+              const accessory = ACCESSORIES[player.equipment.accessoryTier];
+              return (
+                <>
+                  <span className="text-slate-200" title={`Weapon: ${weapon.name}`}>
+                    {weapon.emoji} <span className="text-slate-300">{weapon.name}</span>
+                  </span>
+                  <span className="text-slate-200" title={`Armor: ${armor.name}`}>
+                    {armor.emoji} <span className="text-slate-300">{armor.name}</span>
+                  </span>
+                  {player.equipment.accessoryTier > 0 && (
+                    <span className="text-slate-200" title={`Accessory: ${accessory.name}`}>
+                      {accessory.emoji} <span className="text-slate-300">{accessory.name}</span>
+                    </span>
+                  )}
+                </>
+              );
+            })()}
           </div>
 
           {/* Attack charge bar */}
