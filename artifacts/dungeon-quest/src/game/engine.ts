@@ -19,11 +19,11 @@ export function xpToNextLevel(level: number): number {
 }
 
 export function calculateXpGain(enemyLevel: number): number {
-  return Math.round(10 + enemyLevel * 5 + Math.random() * 5);
+  return Math.round((10 + enemyLevel * 5 + Math.random() * 5) * 0.5);
 }
 
 export function calculateGoldGain(enemyLevel: number): number {
-  return Math.round(5 + enemyLevel * 3 + Math.random() * 8);
+  return Math.round((5 + enemyLevel * 3 + Math.random() * 8) * 0.5);
 }
 
 export function applyLevelUp(player: PlayerStats): { player: PlayerStats; leveled: boolean; newLevel: number } {

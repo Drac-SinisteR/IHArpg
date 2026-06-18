@@ -2,25 +2,25 @@ import type { ZoneData, EnemyStats, EnemyCategory } from './types';
 
 /* ── Zones ────────────────────────────────────────────────────────── */
 export const ZONES: ZoneData[] = [
-  { id:  0, name: 'Enchanted Forest',  difficulty: 'Novice',         killsToAdvance:  6, bgGradient: '', borderColor: 'border-emerald-700' },
-  { id:  1, name: 'Dark Cave',         difficulty: 'Apprentice',     killsToAdvance:  6, bgGradient: '', borderColor: 'border-stone-600' },
-  { id:  2, name: 'Haunted Castle',    difficulty: 'Veteran',        killsToAdvance:  7, bgGradient: '', borderColor: 'border-violet-700' },
-  { id:  3, name: 'Demon Realm',       difficulty: 'Nightmare',      killsToAdvance:  7, bgGradient: '', borderColor: 'border-red-700' },
-  { id:  4, name: 'Frozen Tundra',     difficulty: 'Perilous',       killsToAdvance:  8, bgGradient: '', borderColor: 'border-cyan-700' },
-  { id:  5, name: 'Volcanic Crater',   difficulty: 'Infernal',       killsToAdvance:  8, bgGradient: '', borderColor: 'border-orange-700' },
-  { id:  6, name: 'Sunken Ruins',      difficulty: 'Treacherous',    killsToAdvance:  8, bgGradient: '', borderColor: 'border-blue-700' },
-  { id:  7, name: 'Cursed Swamp',      difficulty: 'Blighted',       killsToAdvance:  9, bgGradient: '', borderColor: 'border-lime-700' },
-  { id:  8, name: 'Shadow Realm',      difficulty: 'Obscure',        killsToAdvance:  9, bgGradient: '', borderColor: 'border-slate-600' },
-  { id:  9, name: 'Crystal Cavern',    difficulty: 'Prismatic',      killsToAdvance: 10, bgGradient: '', borderColor: 'border-teal-600' },
-  { id: 10, name: 'Sky Fortress',      difficulty: 'Aerial',         killsToAdvance: 10, bgGradient: '', borderColor: 'border-sky-600' },
-  { id: 11, name: 'Undead Crypt',      difficulty: 'Deathly',        killsToAdvance: 10, bgGradient: '', borderColor: 'border-zinc-600' },
-  { id: 12, name: "Dragon's Lair",     difficulty: 'Draconic',       killsToAdvance: 11, bgGradient: '', borderColor: 'border-rose-700' },
-  { id: 13, name: 'Abyssal Depths',    difficulty: 'Abyssal',        killsToAdvance: 11, bgGradient: '', borderColor: 'border-indigo-800' },
-  { id: 14, name: 'Plague Wastes',     difficulty: 'Pestilent',      killsToAdvance: 12, bgGradient: '', borderColor: 'border-green-800' },
-  { id: 15, name: 'Ancient Temple',    difficulty: 'Sacred',         killsToAdvance: 12, bgGradient: '', borderColor: 'border-yellow-700' },
-  { id: 16, name: 'Void Rift',         difficulty: 'Dimensional',    killsToAdvance: 13, bgGradient: '', borderColor: 'border-purple-800' },
-  { id: 17, name: 'Celestial Spire',   difficulty: 'Transcendent',   killsToAdvance: 13, bgGradient: '', borderColor: 'border-amber-500' },
-  { id: 18, name: 'Chaos Realm',       difficulty: 'Chaotic',        killsToAdvance: 14, bgGradient: '', borderColor: 'border-fuchsia-700' },
+  { id:  0, name: 'Enchanted Forest',  difficulty: 'Novice',         killsToAdvance:   6000, bgGradient: '', borderColor: 'border-emerald-700' },
+  { id:  1, name: 'Dark Cave',         difficulty: 'Apprentice',     killsToAdvance:   6000, bgGradient: '', borderColor: 'border-stone-600' },
+  { id:  2, name: 'Haunted Castle',    difficulty: 'Veteran',        killsToAdvance:   7000, bgGradient: '', borderColor: 'border-violet-700' },
+  { id:  3, name: 'Demon Realm',       difficulty: 'Nightmare',      killsToAdvance:   7000, bgGradient: '', borderColor: 'border-red-700' },
+  { id:  4, name: 'Frozen Tundra',     difficulty: 'Perilous',       killsToAdvance:   8000, bgGradient: '', borderColor: 'border-cyan-700' },
+  { id:  5, name: 'Volcanic Crater',   difficulty: 'Infernal',       killsToAdvance:   8000, bgGradient: '', borderColor: 'border-orange-700' },
+  { id:  6, name: 'Sunken Ruins',      difficulty: 'Treacherous',    killsToAdvance:   8000, bgGradient: '', borderColor: 'border-blue-700' },
+  { id:  7, name: 'Cursed Swamp',      difficulty: 'Blighted',       killsToAdvance:   9000, bgGradient: '', borderColor: 'border-lime-700' },
+  { id:  8, name: 'Shadow Realm',      difficulty: 'Obscure',        killsToAdvance:   9000, bgGradient: '', borderColor: 'border-slate-600' },
+  { id:  9, name: 'Crystal Cavern',    difficulty: 'Prismatic',      killsToAdvance:  10000, bgGradient: '', borderColor: 'border-teal-600' },
+  { id: 10, name: 'Sky Fortress',      difficulty: 'Aerial',         killsToAdvance:  10000, bgGradient: '', borderColor: 'border-sky-600' },
+  { id: 11, name: 'Undead Crypt',      difficulty: 'Deathly',        killsToAdvance:  10000, bgGradient: '', borderColor: 'border-zinc-600' },
+  { id: 12, name: "Dragon's Lair",     difficulty: 'Draconic',       killsToAdvance:  11000, bgGradient: '', borderColor: 'border-rose-700' },
+  { id: 13, name: 'Abyssal Depths',    difficulty: 'Abyssal',        killsToAdvance:  11000, bgGradient: '', borderColor: 'border-indigo-800' },
+  { id: 14, name: 'Plague Wastes',     difficulty: 'Pestilent',      killsToAdvance:  12000, bgGradient: '', borderColor: 'border-green-800' },
+  { id: 15, name: 'Ancient Temple',    difficulty: 'Sacred',         killsToAdvance:  12000, bgGradient: '', borderColor: 'border-yellow-700' },
+  { id: 16, name: 'Void Rift',         difficulty: 'Dimensional',    killsToAdvance:  13000, bgGradient: '', borderColor: 'border-purple-800' },
+  { id: 17, name: 'Celestial Spire',   difficulty: 'Transcendent',   killsToAdvance:  13000, bgGradient: '', borderColor: 'border-amber-500' },
+  { id: 18, name: 'Chaos Realm',       difficulty: 'Chaotic',        killsToAdvance:  14000, bgGradient: '', borderColor: 'border-fuchsia-700' },
   { id: 19, name: 'Infernal Core',     difficulty: 'Catastrophic',   killsToAdvance: Infinity, bgGradient: '', borderColor: 'border-red-900' },
 ];
 
@@ -320,7 +320,7 @@ export function spawnEnemyByName(name: string): EnemyStats {
   const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const level = template.baseLevel + variance;
-  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05);
+  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
   return {
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
@@ -335,7 +335,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number): EnemyStats {
   const template = templates[idx];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const level = template.baseLevel + variance;
-  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05);
+  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
   return {
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
