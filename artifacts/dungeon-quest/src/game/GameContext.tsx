@@ -123,9 +123,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const defeatedEnemyNames = state.defeatedEnemyNames.includes(state.enemy.name)
         ? state.defeatedEnemyNames
         : [...state.defeatedEnemyNames, state.enemy.name];
+      const prevCounts = state.enemyKillCounts ?? {};
       const enemyKillCounts = {
-        ...state.enemyKillCounts,
-        [state.enemy.name]: (state.enemyKillCounts[state.enemy.name] ?? 0) + 1,
+        ...prevCounts,
+        [state.enemy.name]: (prevCounts[state.enemy.name] ?? 0) + 1,
       };
 
       const potionDrop = Math.random() < 1 / 30 && Math.random() < 0.5;
