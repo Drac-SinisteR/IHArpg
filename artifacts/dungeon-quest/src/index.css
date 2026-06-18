@@ -259,12 +259,11 @@
 }
 
 @keyframes attack-charge {
-  0%   { width: 0%; opacity: 1; }
-  85%  { width: 100%; opacity: 1; }
-  100% { width: 100%; opacity: 0.6; }
+  from { width: 0%; }
+  to   { width: 100%; }
 }
 .attack-charge-bar {
-  animation: attack-charge 1.1s cubic-bezier(0.3, 0, 0.5, 1) infinite;
+  animation: attack-charge 1.4s cubic-bezier(0.25, 0, 0.5, 1) forwards;
 }
 
 .sprite-idle {
