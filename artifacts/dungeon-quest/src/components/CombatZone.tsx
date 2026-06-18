@@ -229,7 +229,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
               </button>
               <button
                 onClick={handlePotion}
-                disabled={player.potions <= 0 || player.hp >= player.maxHp || locked}
+                disabled={player.potions <= 0 || player.hp >= player.maxHp}
                 className="flex-1 py-1 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
                   bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
                   hover:brightness-110 active:scale-95
