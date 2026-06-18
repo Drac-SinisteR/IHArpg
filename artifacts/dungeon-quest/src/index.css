@@ -401,6 +401,30 @@
   .bottom-panel-tabs     { padding: 3px 8px !important; }
 }
 
+/* ── Crit effects ─────────────────────────────────────────────── */
+@keyframes float-crit {
+  0%   { transform: translateY(0)    scale(1.1); opacity: 1; }
+  30%  { transform: translateY(-20px) scale(1.25); opacity: 1; }
+  100% { transform: translateY(-55px) scale(0.9); opacity: 0; }
+}
+
+@keyframes float-normal {
+  0%   { transform: translateY(0);    opacity: 1; }
+  100% { transform: translateY(-40px); opacity: 0; }
+}
+
+.float-number-crit { animation: float-crit 1.6s ease-out forwards; }
+.float-number      { animation: float-normal 1.2s ease-out forwards; }
+
+@keyframes crit-flash {
+  0%   { background: rgba(253,224,71,0); }
+  15%  { background: rgba(253,224,71,0.18); }
+  40%  { background: rgba(253,224,71,0.08); }
+  100% { background: rgba(253,224,71,0); }
+}
+
+.crit-screen-flash { animation: crit-flash 0.55s ease-out forwards; }
+
 /* HP bar shimmer */
 @keyframes bar-shine {
   0%   { background-position: -200% center; }

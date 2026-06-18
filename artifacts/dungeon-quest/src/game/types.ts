@@ -93,6 +93,7 @@ export interface GameState {
   maxZoneReached: number;
   targetEnemyName: string | null;
   atkBonusExpiry: number | null;
+  playerJustCritted: boolean;
 }
 
 export type GameAction =
@@ -114,4 +115,5 @@ export type GameAction =
   | { type: 'RENAME_PLAYER'; payload: { name: string } }
   | { type: 'SET_HERO_IMAGE'; payload: { image: string | null } }
   | { type: 'RESTART' }
-  | { type: 'CLEAR_ATK_BONUS' };
+  | { type: 'CLEAR_ATK_BONUS' }
+  | { type: 'CRIT_BONUS'; payload: { xp: number; gold: number } };

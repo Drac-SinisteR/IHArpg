@@ -68,6 +68,11 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         </div>
       )}
 
+      {/* CRITICAL! screen flash */}
+      {state.playerJustCritted && (
+        <div className="absolute inset-0 z-10 pointer-events-none crit-screen-flash" />
+      )}
+
       {/* ── Player panel (left half) ─────────────────────────────────── */}
       <div className="combat-player-panel flex-1 flex border-b border-white/10 overflow-hidden">
 

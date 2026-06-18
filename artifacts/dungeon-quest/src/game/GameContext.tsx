@@ -51,6 +51,7 @@ function createInitialState(): GameState {
     maxZoneReached: 0,
     targetEnemyName: null,
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
+    playerJustCritted: false,
   };
 }
 
@@ -71,6 +72,7 @@ function loadSave(): GameState | null {
     if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
     if (saved.player.critChance == null) saved.player.critChance = 0.05;
     if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
+    if (saved.playerJustCritted == null) saved.playerJustCritted = false;
     return saved;
   } catch {
     return null;
@@ -100,7 +102,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'PLAYER_ATTACK': {
       const { damage, newEnemyHp, isCrit } = action.payload;
-      let s: GameState = { ...state, enemy: { ...state.enemy, hp: newEnemyHp } };
+      let s: GameState = { ...state, enemy: { ...state.enemy, hp: newEnemyHp }, playerJustCritted: isCrit };
       s = addLog(s, `You strike ${state.enemy.name} for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}`, 'player-hit');
       s = addFloat(s, damage, false, isCrit);
       return { ...s, phase: 'player-attacking' };
@@ -122,6 +124,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       p.gold += goldGain;
       p.totalKills += 1;
 
+      // Post-battle heal: 1–30% of max HP
+      const healPct = 0.01 + Math.random() * 0.29;
+      const healAmt = Math.max(1, Math.round(p.maxHp * healPct));
+      const actualHeal = Math.min(healAmt, p.maxHp - p.hp);
+      if (actualHeal > 0) p.hp = Math.min(p.maxHp, p.hp + healAmt);
+
       // Track defeated enemy names
       const defeatedEnemyNames = state.defeatedEnemyNames.includes(state.enemy.name)
         ? state.defeatedEnemyNames
@@ -136,6 +144,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (potionDrop) p.potions += 1;
 
       let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
+      if (actualHeal > 0) s = addLog(s, `💚 You recover ${actualHeal} HP after battle!`, 'heal');
       if (potionDrop) s = addLog(s, `🧪 A potion dropped!`, 'heal');
       const levelResult = applyLevelUp(p);
       p = levelResult.player;
@@ -157,7 +166,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         zone = { ...zone, killsInZone: zone.killsInZone + 1 };
       }
       const maxZoneReached = Math.max(state.maxZoneReached, zone.zoneId);
-      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached };
+      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, playerJustCritted: false };
       if (advanceZone) s = addLog(s, `You advance to ${ZONES[zone.zoneId]?.name ?? 'Unknown'}!`, 'zone');
       s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
       return s;
@@ -239,6 +248,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return createInitialState();
     case 'CLEAR_ATK_BONUS':
       return { ...state, atkBonusExpiry: null };
+    case 'CRIT_BONUS': {
+      const { xp, gold } = action.payload;
+      let p = { ...state.player, xp: state.player.xp + xp, gold: state.player.gold + gold };
+      let s: GameState = addLog(state, `⚡ CRITICAL! +${xp} XP, +${gold} gold!`, 'player-hit');
+      const levelResult = applyLevelUp(p);
+      p = levelResult.player;
+      if (levelResult.leveled) {
+        s = addLog(s, `LEVEL UP! You reached level ${levelResult.newLevel}! Stats increased!`, 'level-up');
+      }
+      return { ...s, player: p, justLeveledUp: levelResult.leveled || state.justLeveledUp, newLevel: levelResult.leveled ? levelResult.newLevel : state.newLevel };
+    }
     default:
       return state;
   }
@@ -307,6 +327,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const newEnemyHp = Math.max(0, state.enemy.hp - playerHit.damage);
 
     dispatch({ type: 'PLAYER_ATTACK', payload: { damage: playerHit.damage, newEnemyHp, isCrit: playerHit.isCrit } });
+
+    // Instant XP + gold bonus on crit
+    if (playerHit.isCrit) {
+      const critXp   = Math.max(1, Math.round(calculateXpGain(state.enemy.level)  * 0.3));
+      const critGold = Math.max(1, Math.round(calculateGoldGain(state.enemy.level) * 0.3));
+      setTimeout(() => dispatch({ type: 'CRIT_BONUS', payload: { xp: critXp, gold: critGold } }), 200);
+    }
 
     if (newEnemyHp <= 0) {
       const xpGain = calculateXpGain(state.enemy.level);
