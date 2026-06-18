@@ -305,7 +305,7 @@ export const ALL_ENEMY_TEMPLATES = Object.values(ZONE_ENEMIES).flat();
  * Supported formats: png, jpg, webp, gif
  * ──────────────────────────────────────────────────────────────────── */
 export const ENEMY_IMAGES: Record<string, string> = {
-  // 'Goblin':       '/enemies/goblin.png',
+  'Goblin': '/enemies/goblin.jpg',
   // 'Forest Wolf':  '/enemies/forest-wolf.png',
   // 'Orc Warrior':  '/enemies/orc-warrior.png',
 };
