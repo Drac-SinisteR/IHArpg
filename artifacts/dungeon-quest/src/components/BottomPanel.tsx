@@ -94,11 +94,6 @@ export function BottomPanel() {
             {tab}
           </button>
         ))}
-        {/* Kill tracker — always visible far right */}
-        <div className="ml-auto flex items-center gap-4 px-4 text-sm text-slate-200">
-          <span>💀 <span className="text-amber-400 font-bold">{player.totalKills}</span> kills</span>
-          <span>📍 Zone <span className="text-cyan-400 font-bold">{zone.killsInZone}</span></span>
-        </div>
       </div>
 
       {/* Tab content */}
