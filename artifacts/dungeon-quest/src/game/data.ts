@@ -342,7 +342,7 @@ const ACC_PFX  = ['Health','Iron','Silver','Mithril','Gold','Enchanted','Ancient
 const ACC_SFX  = ['Charm','Amulet','Pendant','Talisman','Stone','Crystal','Orb','Ring','Gem','Core'];
 const ACC_EMO  = ['○','🔴','🪬','💎','🏮','⭐','🌟','💫','🔮','🌈'];
 
-function itemCost(t: number): number { return Math.round(25 * t + 5 * t * t); }
+function itemCost(t: number): number { return Math.round((25 * t + 5 * t * t) * 100); }
 
 function genWeapon(t: number): WeaponInfo {
   if (t === 0) return { tier: 0, name: 'Bare Hands', emoji: '✊', attackBonus: 0, cost: 0 };
