@@ -237,9 +237,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'BUY_POTION': {
       const { cost } = action.payload;
       if (state.player.gold < cost) return state;
-      const heal = Math.min(POTION_RESTORE, state.player.maxHp - state.player.hp);
-      const p = { ...state.player, gold: state.player.gold - cost, hp: state.player.hp + heal };
-      return addLog({ ...state, player: p }, `Drank a Health Potion! Restored ${heal} HP.`, 'heal');
+      const p = { ...state.player, gold: state.player.gold - cost, potions: state.player.potions + 1 };
+      return addLog({ ...state, player: p }, `Purchased a Health Potion! (${p.potions} in stock)`, 'heal');
     }
     case 'DISMISS_FLOAT':
       return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };
@@ -294,7 +293,7 @@ interface GameContextValue {
   locked: boolean;
 }
 
-const GameContext = createContext<GameContextValue | null>(null);
+export const GameContext = createContext<GameContextValue | null>(null);
 
 export function GameProvider({ children }: { children: React.ReactNode }) {
   const saved = loadSave();
@@ -434,8 +433,4 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function useGame() {
-  const ctx = useContext(GameContext);
-  if (!ctx) throw new Error('useGame must be used inside GameProvider');
-  return ctx;
-}
+export type { GameContextValue };

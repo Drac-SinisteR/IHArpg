@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useGame } from '@/game/GameContext';
+import { useGame } from '@/game/useGame';
 import type { CombatLogEntry } from '@/game/types';
 
 const TYPE_COLORS: Record<CombatLogEntry['type'], string> = {

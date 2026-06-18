@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useGame } from '@/game/GameContext';
+import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES, RARITY_TIERS } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
@@ -159,7 +159,7 @@ export function BottomPanel() {
                     <span>{t.emoji}</span>
                     <span className="truncate">{t.name}</span>
                     {(state.enemyKillCounts?.[t.name] ?? 0) > 0 && (
-                      <span className="ml-auto text-xs text-slate-400 font-normal tabular-nums">×{state.enemyKillCounts[t.name]}</span>
+                      <span className="ml-auto text-xs text-slate-400 font-normal tabular-nums">×{state.enemyKillCounts?.[t.name] ?? 0}</span>
                     )}
                   </button>
                 ))}
@@ -245,7 +245,8 @@ export function BottomPanel() {
 
         {/* ── Bestiary ────────────────────────────────────── */}
         {activeTab === '📖 Bestiary' && (() => {
-          const { enemyKillCounts, rarityKillCounts } = state;
+          const enemyKillCounts = state.enemyKillCounts ?? {};
+          const rarityKillCounts = state.rarityKillCounts ?? {};
           const encountered = ALL_ENEMY_TEMPLATES.filter(t => (enemyKillCounts[t.name] ?? 0) > 0)
             .sort((a, b) => (enemyKillCounts[b.name] ?? 0) - (enemyKillCounts[a.name] ?? 0));
           if (encountered.length === 0) {

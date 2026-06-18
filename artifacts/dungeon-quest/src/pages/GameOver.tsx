@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useGame } from '@/game/GameContext';
+import { useGame } from '@/game/useGame';
 import { ZONES } from '@/game/data';
 
 export function GameOver() {

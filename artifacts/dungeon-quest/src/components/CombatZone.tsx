@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { useGame } from '@/game/GameContext';
+import { useGame } from '@/game/useGame';
 import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES, RARITY_TIERS } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
@@ -216,7 +216,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             </span>
             {(state.enemyKillCounts?.[enemy.name] ?? 0) > 0 && (
               <span className="text-xs px-1.5 py-0.5 bg-slate-800/60 text-slate-200 rounded border border-slate-500/60">
-                💀 ×{state.enemyKillCounts[enemy.name]}
+                💀 ×{state.enemyKillCounts?.[enemy.name] ?? 0}
               </span>
             )}
           </div>

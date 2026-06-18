@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { useGame } from '@/game/GameContext';
+import { useGame } from '@/game/useGame';
 import { ZONES } from '@/game/data';
 import { HpBar } from './HpBar';
 

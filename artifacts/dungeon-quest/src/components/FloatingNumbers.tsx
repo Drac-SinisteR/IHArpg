@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useGame } from '@/game/GameContext';
+import { useGame } from '@/game/useGame';
 import type { FloatingNumber } from '@/game/types';
 
 function FloatingNumberItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number) => void }) {

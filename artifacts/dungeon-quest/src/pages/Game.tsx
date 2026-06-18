@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
-import { GameProvider, useGame } from '@/game/GameContext';
+import { GameProvider } from '@/game/GameContext';
+import { useGame } from '@/game/useGame';
 import { GameHeader } from '@/components/GameHeader';
 import { CombatZone } from '@/components/CombatZone';
 import { BottomPanel } from '@/components/BottomPanel';
