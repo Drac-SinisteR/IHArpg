@@ -45,6 +45,7 @@ function createInitialState(): GameState {
     justLeveledUp: false,
     newLevel: 1,
     defeatedEnemyNames: [],
+    enemyKillCounts: {},
     maxZoneReached: 0,
     targetEnemyName: null,
   };
@@ -61,6 +62,7 @@ function loadSave(): GameState | null {
     if (!saved.defeatedEnemyNames) saved.defeatedEnemyNames = [];
     if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
     if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
+    if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
     if (TRANSIENT_PHASES.has(saved.phase)) saved.phase = 'idle';
     if (saved.player.agility    == null) saved.player.agility    = 3;
     if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
@@ -121,6 +123,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const defeatedEnemyNames = state.defeatedEnemyNames.includes(state.enemy.name)
         ? state.defeatedEnemyNames
         : [...state.defeatedEnemyNames, state.enemy.name];
+      const enemyKillCounts = {
+        ...state.enemyKillCounts,
+        [state.enemy.name]: (state.enemyKillCounts[state.enemy.name] ?? 0) + 1,
+      };
 
       const potionDrop = Math.random() < 1 / 30 && Math.random() < 0.5;
       if (potionDrop) p.potions += 1;
@@ -136,7 +142,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, defeatedEnemyNames };
+      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, defeatedEnemyNames, enemyKillCounts };
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;

@@ -89,6 +89,7 @@ export interface GameState {
   justLeveledUp: boolean;
   newLevel: number;
   defeatedEnemyNames: string[];
+  enemyKillCounts: Record<string, number>;
   maxZoneReached: number;
   targetEnemyName: string | null;
 }

@@ -173,11 +173,16 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         <div className="flex-1 flex flex-col justify-center gap-3 px-5 py-4 bg-black/25 backdrop-blur-sm">
 
           {/* Name + level */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="font-bold text-foreground text-base leading-tight">{enemy.name}</span>
             <span className="text-xs px-1.5 py-0.5 bg-red-900/40 text-red-300 rounded border border-red-700/40">
               Lv.{enemy.level}
             </span>
+            {(state.enemyKillCounts?.[enemy.name] ?? 0) > 0 && (
+              <span className="text-xs px-1.5 py-0.5 bg-slate-800/60 text-slate-400 rounded border border-slate-600/40">
+                💀 ×{state.enemyKillCounts[enemy.name]}
+              </span>
+            )}
           </div>
 
           {/* HP */}
