@@ -96,24 +96,30 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         {/* Data */}
         <div className="combat-data flex-1 flex flex-col justify-start gap-0.5 px-4 py-1.5 bg-black/25 backdrop-blur-sm min-w-0 overflow-hidden">
 
-          {/* Row 1: level + all stats */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-sm px-2 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold">
+          {/* Row 1: level + stat grid */}
+          <div className="flex items-start gap-2">
+            <span className="text-sm px-2 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold flex-shrink-0 mt-0.5">
               Lv.{player.level}
             </span>
-            <span className="text-sm text-slate-200">⚔ <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
-            <span className="text-sm text-slate-200">🛡 <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
-            <span className="text-sm text-slate-200">🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
-            <span className="text-slate-500">·</span>
-            <span className="text-sm text-slate-200" title="Agility / STR">⚡ <span className="text-emerald-400 font-bold">{player.agility ?? 3}</span></span>
-            <span className="text-sm text-slate-200" title="Dodge chance">💨 <span className="text-cyan-400 font-bold">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
-            <span className="text-sm text-slate-200" title="Crit chance">🎯 <span className="text-yellow-400 font-bold">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
-            <span className="text-sm text-slate-200" title="Crit damage">💥 ×<span className="text-orange-400 font-bold">{(player.critDamage ?? 1.5).toFixed(1)}</span></span>
-            {atkBonusSecsLeft > 0 && (
-              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-xs font-bold text-amber-300 animate-pulse">
-                ⚡+50 <span className="font-mono text-amber-200">{atkBonusSecsLeft}s</span>
-              </span>
-            )}
+            <div className="grid grid-cols-4 gap-x-3 gap-y-0.5 flex-1 min-w-0">
+              {[
+                { label: '⚔ Attack',    value: player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0), color: 'text-amber-400' },
+                { label: '🛡 Defense',  value: player.baseDefense + Math.floor(player.equipment.armorTier * 1.5), color: 'text-blue-400' },
+                { label: '🧪 Potions',  value: player.potions, color: 'text-emerald-400' },
+                { label: '⚡ Agility',  value: player.agility ?? 3, color: 'text-emerald-300' },
+                { label: '💨 Dodge',    value: `${Math.round((player.dodge ?? 0.03) * 100)}%`, color: 'text-cyan-400' },
+                { label: '🎯 Crit',     value: `${Math.round((player.critChance ?? 0.05) * 100)}%`, color: 'text-yellow-400' },
+                { label: '💥 Crit Dmg', value: `×${(player.critDamage ?? 1.5).toFixed(1)}`, color: 'text-orange-400' },
+                atkBonusSecsLeft > 0
+                  ? { label: '⚡ ATK Surge', value: `+50 (${atkBonusSecsLeft}s)`, color: 'text-amber-300 animate-pulse' }
+                  : null,
+              ].filter(Boolean).map(stat => (
+                <div key={stat!.label} className="flex flex-col leading-none">
+                  <span className="text-[10px] text-slate-500 uppercase tracking-wide">{stat!.label}</span>
+                  <span className={`text-sm font-bold ${stat!.color}`}>{stat!.value}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
           {/* Row 2: HP bar */}
