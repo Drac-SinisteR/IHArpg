@@ -98,12 +98,12 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* Row 1: level + core stats */}
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[11px] px-1.5 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold">
+            <span className="text-xs px-1.5 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold">
               Lv.{player.level}
             </span>
-            <span className="text-xs text-slate-200">⚔ <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
-            <span className="text-xs text-slate-200">🛡 <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
-            <span className="text-xs text-slate-200">🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
+            <span className="text-sm text-slate-200">⚔ <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
+            <span className="text-sm text-slate-200">🛡 <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
+            <span className="text-sm text-slate-200">🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
             {atkBonusSecsLeft > 0 && (
               <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-300 animate-pulse">
                 ⚡+50 <span className="font-mono text-amber-200">{atkBonusSecsLeft}s</span>
@@ -113,7 +113,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* Row 2: HP bar */}
           <div>
-            <div className="flex justify-between text-[11px] text-slate-300 mb-1">
+            <div className="flex justify-between text-xs text-slate-300 mb-1">
               <span className="font-semibold">❤ HP</span>
               <span className="font-mono tabular-nums">{player.hp}/{player.maxHp}</span>
             </div>
@@ -121,7 +121,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           </div>
 
           {/* Row 3: secondary stats */}
-          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-slate-300">
+          <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-slate-300">
             <span title="Agility">⚡<span className="text-emerald-400 font-bold ml-0.5">{player.agility ?? 3}</span></span>
             <span title="Dodge chance">💨<span className="text-cyan-400 font-bold ml-0.5">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
             <span title="Crit chance">🎯<span className="text-yellow-400 font-bold ml-0.5">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
@@ -129,7 +129,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           </div>
 
           {/* Row 4: gear */}
-          <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-[11px] text-slate-400 leading-tight">
+          <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-xs text-slate-400 leading-tight">
             {(() => {
               const weapon    = WEAPONS[player.equipment.weaponTier];
               const armor     = ARMORS[player.equipment.armorTier];
@@ -149,11 +149,11 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           {/* Row 5: charge bar */}
           {!playerDead && (
             <div>
-              <div className="flex justify-between text-[10px] text-slate-400 mb-0.5">
+              <div className="flex justify-between text-xs text-slate-400 mb-0.5">
                 <span>⚡ Charge</span>
                 <span className={locked ? 'text-amber-400' : 'text-emerald-400 font-bold'}>{locked ? 'charging…' : 'READY'}</span>
               </div>
-              <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6)' }}>
+              <div className="w-full h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.28)' }}>
                 <div
                   key={chargeKey}
                   className="h-full rounded-full attack-charge-bar bar-shimmer"
@@ -224,7 +224,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* HP */}
           <div>
-            <div className="flex justify-between text-xs text-slate-200 mb-1">
+            <div className="flex justify-between text-sm text-slate-200 mb-1">
               <span>❤️ HP</span>
               <span className="font-mono tabular-nums">{enemy.hp}/{enemy.maxHp}</span>
             </div>
@@ -232,7 +232,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           </div>
 
           {/* Stats */}
-          <div className="flex gap-4 text-xs text-slate-200">
+          <div className="flex gap-4 text-sm text-slate-200">
             <span>⚔ ATK <span className="text-red-400 font-bold">{enemy.attack}</span></span>
             <span>🛡 DEF <span className="text-slate-300 font-bold">{enemy.defense}</span></span>
           </div>

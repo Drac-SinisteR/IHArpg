@@ -11,8 +11,8 @@ export function HpBar({ current, max, color = 'green', showText = true, size = '
   const isLow = pct <= 25;
   const isMid = pct <= 50 && pct > 25;
 
-  const trackH = size === 'sm' ? 'h-3' : size === 'lg' ? 'h-5' : 'h-4';
-  const textSz = size === 'sm' ? 'text-xs' : 'text-sm';
+  const trackH = size === 'sm' ? 'h-3.5' : size === 'lg' ? 'h-5' : 'h-4';
+  const textSz = 'text-sm';
 
   let gradient: string;
   let glowColor: string;
@@ -41,7 +41,7 @@ export function HpBar({ current, max, color = 'green', showText = true, size = '
     <div className="w-full">
       <div
         className={`relative w-full ${trackH} rounded-full overflow-hidden`}
-        style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.06)' }}
+        style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.28)' }}
       >
         <div
           className="hp-bar-fill absolute left-0 top-0 h-full rounded-full transition-all duration-300"
