@@ -128,41 +128,39 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* Action buttons */}
           {!playerDead && (
-            <div className="flex flex-col gap-2">
+            <div className="flex gap-1.5">
               <button
                 onClick={handleAttack}
                 disabled={locked || autoAttack}
-                className="w-full py-2.5 px-4 rounded-lg font-bold text-sm uppercase tracking-widest
+                className="flex-1 py-1.5 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
                   bg-primary text-primary-foreground border border-primary/50
                   hover:brightness-110 active:scale-95
                   disabled:opacity-40 disabled:cursor-not-allowed
-                  transition-all duration-150 shadow-lg shadow-primary/20"
+                  transition-all duration-150 shadow-md shadow-primary/20"
               >
-                {locked ? '⚡ …' : '⚔ Attack'}
+                {locked ? '⚡…' : '⚔ Atk'}
               </button>
-              <div className="flex gap-2">
-                <button
-                  onClick={handlePotion}
-                  disabled={player.potions <= 0 || player.hp >= player.maxHp || locked}
-                  className="flex-1 py-1.5 px-2 rounded-lg font-bold text-xs uppercase tracking-widest
-                    bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
-                    hover:brightness-110 active:scale-95
-                    disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
-                >
-                  🧪 Potion ({player.potions})
-                </button>
-                <button
-                  onClick={() => setAutoAttack(a => !a)}
-                  className={`flex-1 py-1.5 px-2 rounded-lg font-bold text-xs uppercase tracking-widest
-                    border transition-all duration-150 active:scale-95
-                    ${autoAttack
-                      ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
-                      : 'bg-slate-700/60 text-slate-300 border-slate-600/50 hover:brightness-110'
-                    }`}
-                >
-                  {autoAttack ? '⚡ Auto ON' : '💤 Auto'}
-                </button>
-              </div>
+              <button
+                onClick={handlePotion}
+                disabled={player.potions <= 0 || player.hp >= player.maxHp || locked}
+                className="flex-1 py-1.5 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
+                  bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
+                  hover:brightness-110 active:scale-95
+                  disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
+              >
+                🧪 {player.potions}
+              </button>
+              <button
+                onClick={() => setAutoAttack(a => !a)}
+                className={`flex-1 py-1.5 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
+                  border transition-all duration-150 active:scale-95
+                  ${autoAttack
+                    ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
+                    : 'bg-slate-700/60 text-slate-300 border-slate-600/50 hover:brightness-110'
+                  }`}
+              >
+                {autoAttack ? '⚡ ON' : '💤 Auto'}
+              </button>
             </div>
           )}
         </div>
