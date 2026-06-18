@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useGame } from '@/game/GameContext';
-import { ZONES, WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
+import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { PlayerSprite, EnemySprite } from './CharacterSprite';
@@ -20,7 +20,7 @@ interface CombatZoneProps {
 }
 
 export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
-  const { state, handleAttack, handlePotion, locked, setEnemyImage } = useGame();
+  const { state, handleAttack, handlePotion, locked } = useGame();
   const { player, enemy, zone, phase } = state;
 
   const playerDead = phase === 'player-dead';
@@ -233,10 +233,10 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         </div>
 
         {/* Image */}
-        <div className="w-32 sm:w-44 flex-shrink-0 relative flex items-center justify-center bg-black/10 group overflow-hidden">
-          {state.enemyImages?.[enemy.name] ? (
+        <div className="w-32 sm:w-44 flex-shrink-0 relative flex items-center justify-center bg-black/10 overflow-hidden">
+          {ENEMY_IMAGES[enemy.name] ? (
             <img
-              src={state.enemyImages[enemy.name]}
+              src={ENEMY_IMAGES[enemy.name]}
               alt={enemy.name}
               className="absolute inset-0 w-full h-full object-contain select-none"
             />
@@ -249,43 +249,6 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             />
           )}
           <FloatingNumbers isPlayer={false} />
-
-          {/* Upload overlay — visible on hover */}
-          <div className="absolute inset-0 flex flex-col items-center justify-end pb-2 gap-1 opacity-0 group-hover:opacity-100 transition-opacity bg-black/30">
-            <label className="px-2 py-1 rounded text-[10px] font-semibold bg-slate-800/90 text-slate-200 border border-slate-500/60 cursor-pointer hover:bg-slate-700/90 transition-colors">
-              {state.enemyImages?.[enemy.name] ? '🖼 Change' : '📷 Upload'}
-              <input
-                type="file"
-                accept="image/*"
-                className="hidden"
-                onChange={async e => {
-                  const file = e.target.files?.[0];
-                  if (!file) return;
-                  const img = new Image();
-                  img.onload = () => {
-                    const maxPx = 400;
-                    const scale = Math.min(maxPx / img.width, maxPx / img.height, 1);
-                    const canvas = document.createElement('canvas');
-                    canvas.width = Math.round(img.width * scale);
-                    canvas.height = Math.round(img.height * scale);
-                    canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    URL.revokeObjectURL(img.src);
-                    setEnemyImage(enemy.name, canvas.toDataURL('image/jpeg', 0.9));
-                  };
-                  img.src = URL.createObjectURL(file);
-                  e.target.value = '';
-                }}
-              />
-            </label>
-            {state.enemyImages?.[enemy.name] && (
-              <button
-                onClick={() => setEnemyImage(enemy.name, null)}
-                className="px-2 py-0.5 rounded text-[10px] text-red-400/80 hover:text-red-300 bg-black/60 transition-colors"
-              >
-                ✕ Remove
-              </button>
-            )}
-          </div>
         </div>
       </div>
 

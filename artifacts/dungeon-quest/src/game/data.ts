@@ -297,6 +297,19 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
 
 export const ALL_ENEMY_TEMPLATES = Object.values(ZONE_ENEMIES).flat();
 
+/* ── Enemy images ────────────────────────────────────────────────────
+ * To add an image for an enemy, drop the file into:
+ *   public/enemies/<filename>
+ * then add the enemy name and path here, e.g.:
+ *   'Goblin': '/enemies/goblin.png',
+ * Supported formats: png, jpg, webp, gif
+ * ──────────────────────────────────────────────────────────────────── */
+export const ENEMY_IMAGES: Record<string, string> = {
+  // 'Goblin':       '/enemies/goblin.png',
+  // 'Forest Wolf':  '/enemies/forest-wolf.png',
+  // 'Orc Warrior':  '/enemies/orc-warrior.png',
+};
+
 export function spawnEnemyByName(name: string): EnemyStats {
   const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
