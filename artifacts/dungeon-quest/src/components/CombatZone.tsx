@@ -59,7 +59,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
 
   return (
-    <div className={`flex-1 flex flex-col overflow-hidden min-h-0 relative ${zoneBg}`}>
+    <div className={`combat-outer flex-1 flex flex-col overflow-hidden min-h-0 relative ${zoneBg}`}>
 
       {/* Level-up banner */}
       {state.justLeveledUp && (
@@ -69,10 +69,10 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
       )}
 
       {/* ── Player panel (left half) ─────────────────────────────────── */}
-      <div className="flex-1 flex border-b border-white/10 overflow-hidden">
+      <div className="combat-player-panel flex-1 flex border-b border-white/10 overflow-hidden">
 
         {/* Image */}
-        <div className="w-52 sm:w-72 flex-shrink-0 relative flex items-center justify-center bg-black/10 self-stretch overflow-hidden">
+        <div className="combat-hero-img w-52 sm:w-72 flex-shrink-0 relative flex items-center justify-center bg-black/10 self-stretch overflow-hidden">
           {player.heroImage && (
             <img
               src={player.heroImage}
@@ -89,7 +89,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         </div>
 
         {/* Data */}
-        <div className="flex-1 flex flex-col justify-center gap-2 px-4 py-3 bg-black/25 backdrop-blur-sm min-w-0">
+        <div className="combat-data flex-1 flex flex-col justify-center gap-2 px-4 py-3 bg-black/25 backdrop-blur-sm min-w-0">
 
           {/* Row 1: level + core stats */}
           <div className="flex items-center gap-2 flex-wrap">
@@ -202,7 +202,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
       <div className="flex-1 flex overflow-hidden">
 
         {/* Data */}
-        <div className="flex-1 flex flex-col justify-center gap-3 px-5 py-4 bg-black/25 backdrop-blur-sm">
+        <div className="combat-enemy-data flex-1 flex flex-col justify-center gap-3 px-5 py-4 bg-black/25 backdrop-blur-sm">
 
           {/* Name + level */}
           <div className="flex items-center gap-2 flex-wrap">
@@ -241,7 +241,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         </div>
 
         {/* Image */}
-        <div className="w-64 sm:w-[352px] flex-shrink-0 relative flex items-center justify-center bg-black/10 overflow-hidden">
+        <div className="combat-enemy-img w-64 sm:w-[352px] flex-shrink-0 relative flex items-center justify-center bg-black/10 overflow-hidden">
           {ENEMY_IMAGES[enemy.name] ? (
             <img
               src={ENEMY_IMAGES[enemy.name]}

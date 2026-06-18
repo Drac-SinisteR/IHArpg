@@ -31,7 +31,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
 
   return (
     <header className="w-full border-b border-border bg-card/95 backdrop-blur-sm z-20 flex-shrink-0">
-      <div className="px-4 py-2 grid grid-cols-3 gap-4 items-center">
+      <div className="header-inner px-4 py-2 grid grid-cols-3 gap-4 items-center">
 
         {/* Left — player */}
         <div className="flex flex-col gap-1">
@@ -61,7 +61,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             </span>
             <span className="text-xs text-amber-400 font-bold">💰 {player.gold}</span>
           </div>
-          <div>
+          <div className="header-xp-row">
             <div className="flex justify-between text-[10px] text-slate-300 mb-0.5">
               <span>✨ XP</span>
               <span className="font-mono">{player.xp}/{player.xpToNext}</span>
@@ -84,7 +84,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             )}
           </div>
           {killsToAdvance < Infinity && (
-            <div className="w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div className="header-zone-bar w-24 h-1.5 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
               <div
                 className="h-full hp-bar-fill bg-cyan-500 rounded-full"
                 style={{ width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%` }}

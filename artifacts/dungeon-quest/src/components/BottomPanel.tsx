@@ -77,10 +77,10 @@ export function BottomPanel() {
   }
 
   return (
-    <div className="border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col md:h-[196px]">
+    <div className="bottom-panel-outer border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col md:h-[196px]">
 
       {/* Tab bar */}
-      <div className="flex border-b border-border flex-shrink-0">
+      <div className="bottom-panel-tabs flex border-b border-border flex-shrink-0">
         {TABS.map(tab => (
           <button
             key={tab}
@@ -102,7 +102,7 @@ export function BottomPanel() {
       </div>
 
       {/* Tab content */}
-      <div className="flex-1 overflow-y-auto px-4 py-2.5">
+      <div className="bottom-panel-content flex-1 overflow-y-auto px-4 py-2.5">
 
         {/* ── Zones & Enemies ─────────────────────────────── */}
         {activeTab === '🗺 Zones' && (
