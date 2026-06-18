@@ -90,6 +90,7 @@ export interface GameState {
   newLevel: number;
   defeatedEnemyNames: string[];
   enemyKillCounts: Record<string, number>;
+  enemyImages: Record<string, string>;
   maxZoneReached: number;
   targetEnemyName: string | null;
 }
@@ -112,4 +113,5 @@ export type GameAction =
   | { type: 'TRAVEL_TO_ZONE'; payload: { zoneId: number; enemy: EnemyStats } }
   | { type: 'RENAME_PLAYER'; payload: { name: string } }
   | { type: 'SET_HERO_IMAGE'; payload: { image: string | null } }
+  | { type: 'SET_ENEMY_IMAGE'; payload: { name: string; image: string | null } }
   | { type: 'RESTART' };

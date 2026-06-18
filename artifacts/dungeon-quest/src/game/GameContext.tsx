@@ -46,6 +46,7 @@ function createInitialState(): GameState {
     newLevel: 1,
     defeatedEnemyNames: [],
     enemyKillCounts: {},
+    enemyImages: {},
     maxZoneReached: 0,
     targetEnemyName: null,
   };
@@ -63,6 +64,7 @@ function loadSave(): GameState | null {
     if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
     if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
     if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
+    if (!saved.enemyImages) saved.enemyImages = {};
     if (TRANSIENT_PHASES.has(saved.phase)) saved.phase = 'idle';
     if (saved.player.agility    == null) saved.player.agility    = 3;
     if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
@@ -231,6 +233,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, player: { ...state.player, name: action.payload.name } };
     case 'SET_HERO_IMAGE':
       return { ...state, player: { ...state.player, heroImage: action.payload.image } };
+    case 'SET_ENEMY_IMAGE': {
+      const imgs = { ...state.enemyImages };
+      if (action.payload.image === null) delete imgs[action.payload.name];
+      else imgs[action.payload.name] = action.payload.image;
+      return { ...state, enemyImages: imgs };
+    }
     case 'RESTART':
       localStorage.removeItem(SAVE_KEY);
       return createInitialState();
@@ -249,6 +257,7 @@ interface GameContextValue {
   resetGame: () => void;
   renamePlayer: (name: string) => void;
   setHeroImage: (image: string | null) => void;
+  setEnemyImage: (name: string, image: string | null) => void;
   locked: boolean;
 }
 
@@ -365,8 +374,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'SET_HERO_IMAGE', payload: { image } });
   }, []);
 
+  const setEnemyImage = useCallback((name: string, image: string | null) => {
+    dispatch({ type: 'SET_ENEMY_IMAGE', payload: { name, image } });
+  }, []);
+
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, setHeroImage, locked }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, setHeroImage, setEnemyImage, locked }}>
       {children}
     </GameContext.Provider>
   );
