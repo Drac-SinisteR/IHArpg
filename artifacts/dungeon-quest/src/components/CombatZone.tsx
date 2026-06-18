@@ -233,7 +233,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         </div>
 
         {/* Image */}
-        <div className="w-32 sm:w-44 flex-shrink-0 relative flex items-center justify-center bg-black/10 overflow-hidden">
+        <div className="w-64 sm:w-[352px] flex-shrink-0 relative flex items-center justify-center bg-black/10 overflow-hidden">
           {ENEMY_IMAGES[enemy.name] ? (
             <img
               src={ENEMY_IMAGES[enemy.name]}

@@ -84,7 +84,7 @@ export function EnemySprite({ emoji, category, phase, isDead = false }: EnemySpr
   const scale = useMemo(() => 0.9 + Math.random() * 0.2, [emoji]);
 
   return (
-    <div className={`relative flex flex-col items-center gap-1 ${spriteClass}`}>
+    <div className="relative flex flex-col items-center gap-1">
       <div className="relative">
         <div
           className={`text-[72px] leading-none select-none ${glow}`}
