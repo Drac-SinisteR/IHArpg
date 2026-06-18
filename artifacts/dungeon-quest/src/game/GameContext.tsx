@@ -15,6 +15,10 @@ function createInitialPlayer(): PlayerStats {
     maxHp: 30,
     baseAttack: 5,
     baseDefense: 2,
+    agility: 3,
+    dodge: 0.03,
+    critChance: 0.05,
+    critDamage: 1.5,
     gold: 0,
     potions: 1,
     equipment: { weaponTier: 0, armorTier: 0, accessoryTier: 0 },
@@ -58,6 +62,10 @@ function loadSave(): GameState | null {
     if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
     if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
     if (TRANSIENT_PHASES.has(saved.phase)) saved.phase = 'idle';
+    if (saved.player.agility    == null) saved.player.agility    = 3;
+    if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
+    if (saved.player.critChance == null) saved.player.critChance = 0.05;
+    if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
     return saved;
   } catch {
     return null;
@@ -93,7 +101,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...s, phase: 'player-attacking' };
     }
     case 'ENEMY_ATTACK': {
-      const { damage, newPlayerHp, isCrit } = action.payload;
+      const { damage, newPlayerHp, isCrit, isDodge } = action.payload;
+      if (isDodge) {
+        return addLog({ ...state, phase: 'enemy-attacking' }, `You dodge ${state.enemy.name}'s attack!`, 'dodge');
+      }
       let s: GameState = { ...state, player: { ...state.player, hp: newPlayerHp } };
       s = addLog(s, `${state.enemy.name} hits you for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}`, 'enemy-hit');
       s = addFloat(s, damage, true, isCrit);
@@ -268,7 +279,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const totalAttack = getTotalAttack(state.player, weaponBonus);
     const totalDefense = getTotalDefense(state.player, armorBonus);
 
-    const playerHit = calculateDamage(totalAttack, state.enemy.defense);
+    const playerHit = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, state.player.critDamage);
     const newEnemyHp = Math.max(0, state.enemy.hp - playerHit.damage);
 
     dispatch({ type: 'PLAYER_ATTACK', payload: { damage: playerHit.damage, newEnemyHp, isCrit: playerHit.isCrit } });
@@ -298,9 +309,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       }, 600);
     } else {
       setTimeout(() => {
-        const enemyHit = calculateDamage(state.enemy.attack, totalDefense);
-        const newPlayerHp = Math.max(0, state.player.hp - enemyHit.damage);
-        dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit } });
+        const dodged = Math.random() < state.player.dodge;
+        const enemyHit = dodged ? { damage: 0, isCrit: false } : calculateDamage(state.enemy.attack, totalDefense);
+        const newPlayerHp = dodged ? state.player.hp : Math.max(0, state.player.hp - enemyHit.damage);
+        dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged } });
         if (newPlayerHp <= 0) {
           setTimeout(() => {
             dispatch({ type: 'PLAYER_DIED' });

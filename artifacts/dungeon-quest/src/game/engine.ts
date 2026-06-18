@@ -1,11 +1,16 @@
 import { ZONES } from './data';
 import type { PlayerStats } from './types';
 
-export function calculateDamage(attack: number, defense: number): { damage: number; isCrit: boolean } {
-  const isCrit = Math.random() < 0.12;
+export function calculateDamage(
+  attack: number,
+  defense: number,
+  critChance = 0.12,
+  critDamage = 1.8,
+): { damage: number; isCrit: boolean } {
+  const isCrit = Math.random() < critChance;
   const variance = Math.floor(Math.random() * 5) - 2;
   const base = Math.max(1, attack - defense + variance);
-  const damage = isCrit ? Math.floor(base * 1.8) : base;
+  const damage = isCrit ? Math.floor(base * critDamage) : base;
   return { damage: Math.max(1, damage), isCrit };
 }
 
@@ -34,8 +39,12 @@ export function applyLevelUp(player: PlayerStats): { player: PlayerStats; levele
     const hpGain = 10 + Math.floor(p.level / 3) * 2;
     p.maxHp += hpGain;
     p.hp = Math.min(p.maxHp, p.hp + Math.floor(hpGain / 2));
-    p.baseAttack += 1 + Math.floor(p.level / 5);
+    p.baseAttack  += 1 + Math.floor(p.level / 5);
     p.baseDefense += 1 + Math.floor(p.level / 6);
+    p.agility     += 1 + (p.level % 5 === 0 ? 1 : 0);
+    p.critChance   = Math.min(0.60, p.critChance + 0.004);
+    p.critDamage   = Math.min(3.0,  p.critDamage + 0.012);
+    p.dodge        = Math.min(0.40, p.dodge      + 0.003);
     leveled = true;
   }
 

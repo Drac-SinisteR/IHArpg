@@ -18,6 +18,10 @@ export interface PlayerStats {
   maxHp: number;
   baseAttack: number;
   baseDefense: number;
+  agility: number;
+  dodge: number;
+  critChance: number;
+  critDamage: number;
   gold: number;
   potions: number;
   equipment: Equipment;
@@ -62,7 +66,7 @@ export type GamePhase =
 export interface CombatLogEntry {
   id: number;
   text: string;
-  type: 'player-hit' | 'enemy-hit' | 'player-death' | 'enemy-death' | 'level-up' | 'zone' | 'system' | 'heal';
+  type: 'player-hit' | 'enemy-hit' | 'player-death' | 'enemy-death' | 'level-up' | 'zone' | 'system' | 'heal' | 'dodge';
 }
 
 export interface FloatingNumber {
@@ -91,7 +95,7 @@ export interface GameState {
 
 export type GameAction =
   | { type: 'PLAYER_ATTACK'; payload: { damage: number; newEnemyHp: number; isCrit: boolean } }
-  | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean } }
+  | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean; isDodge?: boolean } }
   | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number } }
   | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean } }
   | { type: 'PLAYER_DIED' }

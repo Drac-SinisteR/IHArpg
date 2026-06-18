@@ -96,10 +96,18 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           </div>
 
           {/* Stats */}
-          <div className="flex gap-4 text-xs text-muted-foreground">
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
             <span>⚔ ATK <span className="text-amber-400 font-bold">{player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0)}</span></span>
             <span>🛡 DEF <span className="text-blue-400 font-bold">{player.baseDefense + Math.floor(player.equipment.armorTier * 1.5)}</span></span>
             <span>🧪 <span className="text-emerald-400 font-bold">{player.potions}</span></span>
+          </div>
+
+          {/* Combat stats */}
+          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+            <span title="Agility">⚡ AGI <span className="text-emerald-400 font-bold">{player.agility ?? 3}</span></span>
+            <span title="Chance to dodge enemy attacks">💨 DODGE <span className="text-cyan-400 font-bold">{Math.round((player.dodge ?? 0.03) * 100)}%</span></span>
+            <span title="Critical hit chance">🎯 CRIT <span className="text-yellow-400 font-bold">{Math.round((player.critChance ?? 0.05) * 100)}%</span></span>
+            <span title="Critical hit damage multiplier">💥 CRIT×<span className="text-orange-400 font-bold">{(player.critDamage ?? 1.5).toFixed(2)}</span></span>
           </div>
 
           {/* Attack charge bar */}
