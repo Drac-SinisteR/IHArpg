@@ -306,7 +306,8 @@ export const ALL_ENEMY_TEMPLATES = Object.values(ZONE_ENEMIES).flat();
  * ──────────────────────────────────────────────────────────────────── */
 export const ENEMY_IMAGES: Record<string, string> = {
   'Goblin':      '/enemies/goblin.jpg',
-  'Forest Wolf': '/enemies/forest wolf.jpg',
+  'Forest Wolf':  '/enemies/forest wolf.jpg',
+  'Giant Spider': '/enemies/giant spider.jpg',
   // 'Orc Warrior':  '/enemies/orc-warrior.png',
 };
 
