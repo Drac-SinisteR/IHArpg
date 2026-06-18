@@ -53,7 +53,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
   const [chargeKey, setChargeKey] = useState(0);
   const prevLockedRef = useRef(locked);
   useEffect(() => {
-    if (prevLockedRef.current && !locked && !playerDead) setChargeKey(k => k + 1);
+    if (!prevLockedRef.current && locked && !playerDead) setChargeKey(k => k + 1);
     prevLockedRef.current = locked;
   }, [locked, playerDead]);
 
