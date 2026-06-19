@@ -203,6 +203,15 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             </div>
           )}
 
+          {/* Boss badge */}
+          {enemy.isBoss && (
+            <div className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border bg-red-950/90 text-red-200 border-red-500 animate-pulse"
+              style={{ textShadow: '0 0 10px rgba(248,113,113,0.9)' }}
+            >
+              {enemy.bossLabel}
+            </div>
+          )}
+
           {/* Name + level */}
           <div className="flex items-center gap-2 flex-wrap">
             <span

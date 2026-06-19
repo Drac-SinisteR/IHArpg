@@ -66,7 +66,7 @@ export function BottomPanel() {
   const unlockedZones = ZONES.filter(z => z.id <= maxZoneReached);
   const defeatedTemplates = defeatedEnemyNames
     .map(n => ALL_ENEMY_TEMPLATES.find(t => t.name === n))
-    .filter(Boolean) as typeof ALL_ENEMY_TEMPLATES;
+    .filter((t): t is (typeof ALL_ENEMY_TEMPLATES)[number] => !!t && !t.isBoss);
 
   function travelTo(zoneId: number) {
     const enemy = targetEnemyName ? spawnEnemyByName(targetEnemyName) : spawnEnemy(zoneId, 0);

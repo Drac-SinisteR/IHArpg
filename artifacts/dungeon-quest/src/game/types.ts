@@ -41,6 +41,8 @@ export interface EnemyStats {
   category: EnemyCategory;
   rarityTier?: number;
   rewardMult?: number;
+  isBoss?: boolean;
+  bossLabel?: string;
 }
 
 export interface ZoneData {

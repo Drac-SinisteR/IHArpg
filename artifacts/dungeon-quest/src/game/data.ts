@@ -2,7 +2,7 @@ import type { ZoneData, EnemyStats, EnemyCategory } from './types';
 
 /* ── Zones ────────────────────────────────────────────────────────── */
 export const ZONES: ZoneData[] = [
-  { id:  0, name: 'Enchanted Forest',  difficulty: 'Novice',         killsToAdvance:   1000, bgGradient: '', borderColor: 'border-emerald-700' },
+  { id:  0, name: 'Dark Woods',         difficulty: 'Novice',         killsToAdvance:   1000, bgGradient: '', borderColor: 'border-emerald-700' },
   { id:  1, name: 'Dark Cave',         difficulty: 'Apprentice',     killsToAdvance:   2000, bgGradient: '', borderColor: 'border-stone-600' },
   { id:  2, name: 'Haunted Castle',    difficulty: 'Veteran',        killsToAdvance:   3000, bgGradient: '', borderColor: 'border-violet-700' },
   { id:  3, name: 'Demon Realm',       difficulty: 'Nightmare',      killsToAdvance:   4000, bgGradient: '', borderColor: 'border-red-700' },
@@ -27,20 +27,13 @@ export const ZONES: ZoneData[] = [
 /* ── Enemy templates ─────────────────────────────────────────────── */
 interface EnemyTemplate {
   name: string; emoji: string; category: EnemyCategory; baseLevel: number; levelVariance: number;
+  isBoss?: boolean;
 }
 
 const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
-  0: [ // Enchanted Forest (lv 1–6)
-    { name: 'Goblin',           emoji: '👺', category: 'humanoid', baseLevel:  1, levelVariance: 1 },
-    { name: 'Forest Wolf',      emoji: '🐺', category: 'beast',    baseLevel:  1, levelVariance: 2 },
-    { name: 'Giant Spider',     emoji: '🕷️', category: 'beast',    baseLevel:  2, levelVariance: 1 },
-    { name: 'Pixie Rogue',      emoji: '🧚', category: 'humanoid', baseLevel:  2, levelVariance: 1 },
-    { name: 'Bandit',           emoji: '🗡️', category: 'humanoid', baseLevel:  3, levelVariance: 2 },
-    { name: 'Thornback',        emoji: '🦔', category: 'beast',    baseLevel:  3, levelVariance: 1 },
-    { name: 'Wood Sprite',      emoji: '🌿', category: 'humanoid', baseLevel:  4, levelVariance: 1 },
-    { name: 'Feral Bear',       emoji: '🐻', category: 'beast',    baseLevel:  4, levelVariance: 2 },
-    { name: 'Forest Troll',     emoji: '🧌', category: 'humanoid', baseLevel:  5, levelVariance: 1 },
-    { name: 'Vine Elemental',   emoji: '🌱', category: 'beast',    baseLevel:  5, levelVariance: 2 },
+  0: [ // Dark Woods (lv 1–3) — only Goblin & Forest Wolf; bosses handled separately
+    { name: 'Goblin',      emoji: '👺', category: 'humanoid', baseLevel: 1, levelVariance: 2 },
+    { name: 'Forest Wolf', emoji: '🐺', category: 'beast',    baseLevel: 1, levelVariance: 2 },
   ],
   1: [ // Dark Cave (lv 5–14)
     { name: 'Cave Bat',         emoji: '🦇', category: 'beast',    baseLevel:  5, levelVariance: 2 },
@@ -295,7 +288,13 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
   ],
 };
 
-export const ALL_ENEMY_TEMPLATES = Object.values(ZONE_ENEMIES).flat();
+const DARK_WOODS_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Goblin Wolf Rider Mid',   emoji: '🐺', category: 'humanoid', baseLevel: 3, levelVariance: 0, isBoss: true },
+  { name: 'Goblin Wolf Rider Mid 2', emoji: '🐺', category: 'humanoid', baseLevel: 3, levelVariance: 0, isBoss: true },
+  { name: 'Goblin Wolf Rider Boss',  emoji: '🐺', category: 'humanoid', baseLevel: 5, levelVariance: 0, isBoss: true },
+];
+
+export const ALL_ENEMY_TEMPLATES = [...Object.values(ZONE_ENEMIES).flat(), ...DARK_WOODS_BOSS_TEMPLATES];
 
 /* ── Enemy images ────────────────────────────────────────────────────
  * To add an image for an enemy, drop the file into:
@@ -305,15 +304,17 @@ export const ALL_ENEMY_TEMPLATES = Object.values(ZONE_ENEMIES).flat();
  * Supported formats: png, jpg, webp, gif
  * ──────────────────────────────────────────────────────────────────── */
 export const ENEMY_IMAGES: Record<string, string> = {
-  'Goblin':      '/enemies/goblin.jpg',
-  'Forest Wolf':  '/enemies/forest wolf.jpg',
-  'Giant Spider': '/enemies/giant spider.jpg',
-  'Cave Bat':     '/enemies/cave bat.jpg',
-  'Shadow Rat':     '/enemies/shadow rat.jpg',
-  'Rock Golem':     '/enemies/stone golem.jpg',
-  'Cursed Soldier': '/enemies/cursed soldier.jpg',
-  'Skeleton Archer':'/enemies/skeleton archer.jpg',
-  // 'Orc Warrior':  '/enemies/orc-warrior.png',
+  'Goblin':                  '/enemies/goblin.jpg',
+  'Forest Wolf':             '/enemies/forest wolf.jpg',
+  'Giant Spider':            '/enemies/giant spider.jpg',
+  'Cave Bat':                '/enemies/cave bat.jpg',
+  'Shadow Rat':              '/enemies/shadow rat.jpg',
+  'Rock Golem':              '/enemies/stone golem.jpg',
+  'Cursed Soldier':          '/enemies/cursed soldier.jpg',
+  'Skeleton Archer':         '/enemies/skeleton archer.jpg',
+  'Goblin Wolf Rider Mid':   '/enemies/goblin wolf rider mid boss.webp',
+  'Goblin Wolf Rider Mid 2': '/enemies/goblin wolf rider mid 2 boss.webp',
+  'Goblin Wolf Rider Boss':  '/enemies/goblin wolf rider boss.jpg',
 };
 
 /* ── Rarity tiers ────────────────────────────────────────────────── */
@@ -382,7 +383,56 @@ export function spawnEnemyByName(name: string): EnemyStats {
   });
 }
 
-export function spawnEnemy(zoneId: number, killsInZone: number): EnemyStats {
+function spawnDarkWoodsMidBoss(name: 'Goblin Wolf Rider Mid' | 'Goblin Wolf Rider Mid 2'): EnemyStats {
+  const level = 3;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name, emoji: '🐺', category: 'humanoid', level,
+    hp, maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnDarkWoodsFinalBoss(): EnemyStats {
+  const level = 5;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 500;
+  return {
+    name: 'Goblin Wolf Rider Boss', emoji: '🐺', category: 'humanoid', level,
+    hp, maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
+export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Record<string, number> = {}): EnemyStats {
+  if (zoneId === 0) {
+    if (killsInZone >= 999) {
+      const mid1Done = (killCounts['Goblin Wolf Rider Mid']   ?? 0) > 0;
+      const mid2Done = (killCounts['Goblin Wolf Rider Mid 2'] ?? 0) > 0;
+      if (mid1Done && mid2Done) return spawnDarkWoodsFinalBoss();
+      if (!mid1Done) return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid');
+      return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid 2');
+    }
+    if (Math.random() < 0.05) {
+      return spawnDarkWoodsMidBoss(
+        Math.random() < 0.5 ? 'Goblin Wolf Rider Mid' : 'Goblin Wolf Rider Mid 2'
+      );
+    }
+    const template = ZONE_ENEMIES[0][Math.random() < 0.5 ? 0 : 1];
+    const level = template.baseLevel + Math.floor(Math.random() * (template.levelVariance + 1));
+    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+    return applyRarity({
+      name: template.name, emoji: template.emoji, category: template.category, level,
+      hp, maxHp: hp,
+      attack: Math.round((3 + level * 1.5) * 2.2),
+      defense: Math.round((1 + level * 0.7) * 1.05),
+    });
+  }
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[19];
   const idx = Math.min(Math.floor(killsInZone / 2) % templates.length, templates.length - 1);
   const template = templates[idx];
