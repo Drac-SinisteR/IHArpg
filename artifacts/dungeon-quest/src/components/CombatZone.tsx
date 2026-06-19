@@ -253,19 +253,35 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           </div>
 
           {/* HP */}
-          <div>
-            <div className="flex justify-between text-sm text-slate-200 mb-1">
-              <span>❤️ HP</span>
-              <span className="font-mono tabular-nums">{enemy.hp}/{enemy.maxHp}</span>
-            </div>
-            <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
-          </div>
+          {(() => {
+            const kills = state.enemyKillCounts?.[enemy.name] ?? 0;
+            const killBonus = Math.floor(kills / 500);
+            const baseLevel = enemy.level - killBonus;
+            const deltaHP   = killBonus > 0 ? Math.round(killBonus * 5 * 1.05 * 3) : 0;
+            const deltaATK  = killBonus > 0 ? enemy.attack  - Math.round((3 + baseLevel * 1.5) * 2.2)   : 0;
+            const deltaDEF  = killBonus > 0 ? enemy.defense - Math.round((1 + baseLevel * 0.7) * 1.05)  : 0;
+            return (
+              <>
+                <div>
+                  <div className="flex justify-between text-sm text-slate-200 mb-1">
+                    <span>❤️ HP{deltaHP > 0 && <span className="ml-1 text-[10px] text-green-400 font-bold">+~{deltaHP}</span>}</span>
+                    <span className="font-mono tabular-nums">{enemy.hp}/{enemy.maxHp}</span>
+                  </div>
+                  <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
+                </div>
 
-          {/* Stats */}
-          <div className="flex gap-4 text-sm text-slate-200">
-            <span>⚔ ATK <span className="text-red-400 font-bold">{enemy.attack}</span></span>
-            <span>🛡 DEF <span className="text-slate-300 font-bold">{enemy.defense}</span></span>
-          </div>
+                {/* Stats */}
+                <div className="flex gap-4 text-sm text-slate-200">
+                  <span>⚔ ATK <span className="text-red-400 font-bold">{enemy.attack}</span>
+                    {deltaATK > 0 && <span className="ml-1 text-[10px] text-green-400 font-bold">+{deltaATK}</span>}
+                  </span>
+                  <span>🛡 DEF <span className="text-slate-300 font-bold">{enemy.defense}</span>
+                    {deltaDEF > 0 && <span className="ml-1 text-[10px] text-green-400 font-bold">+{deltaDEF}</span>}
+                  </span>
+                </div>
+              </>
+            );
+          })()}
 
           {/* Category */}
           <div>
