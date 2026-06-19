@@ -223,6 +223,28 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             <span className="text-xs px-1.5 py-0.5 bg-red-900/40 text-red-300 rounded border border-red-700/40">
               Lv.{enemy.level}
             </span>
+            {(() => {
+              const kills = state.enemyKillCounts?.[enemy.name] ?? 0;
+              const killBonus = Math.floor(kills / 500);
+              const nextAt = (killBonus + 1) * 500;
+              if (killBonus > 0) {
+                return (
+                  <span className="text-xs px-1.5 py-0.5 bg-green-900/50 text-green-300 rounded border border-green-600/60 font-bold"
+                    title={`+${killBonus} level from ${kills} kills — next bonus at ${nextAt} kills`}>
+                    +{killBonus} lvl
+                  </span>
+                );
+              }
+              if (kills > 0) {
+                return (
+                  <span className="text-xs px-1.5 py-0.5 bg-slate-800/50 text-slate-400 rounded border border-slate-600/40 tabular-nums"
+                    title={`${nextAt - kills} more kills for +1 level bonus`}>
+                    {kills}/{nextAt}
+                  </span>
+                );
+              }
+              return null;
+            })()}
             {(state.enemyKillCounts?.[enemy.name] ?? 0) > 0 && (
               <span className="text-xs px-1.5 py-0.5 bg-slate-800/60 text-slate-200 rounded border border-slate-500/60">
                 💀 ×{state.enemyKillCounts?.[enemy.name] ?? 0}
