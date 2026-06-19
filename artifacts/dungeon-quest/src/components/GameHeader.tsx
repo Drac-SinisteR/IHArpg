@@ -25,9 +25,11 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
     setEditingName(false);
   }
 
-  const { player, enemy, zone } = state;
+  const { player, enemy, zone, maxZoneReached } = state;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
   const killsToAdvance = zoneData.killsToAdvance;
+  const recordZone = ZONES[maxZoneReached] ?? ZONES[0];
+  const fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n/1_000).toFixed(1)}k` : String(n);
 
   return (
     <header className="w-full border-b border-border bg-card/95 backdrop-blur-sm z-20 flex-shrink-0">
@@ -104,8 +106,48 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
           )}
         </div>
 
-        {/* Right — enemy + options */}
-        <div className="flex items-start justify-end gap-3">
+        {/* Right — record + enemy + options */}
+        <div className="flex items-center justify-end gap-3">
+
+          {/* Record block */}
+          <div
+            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
+            style={{
+              background: 'linear-gradient(135deg, rgba(120,53,15,0.55) 0%, rgba(161,98,7,0.45) 100%)',
+              borderColor: 'rgba(251,191,36,0.55)',
+              boxShadow: '0 0 14px rgba(251,191,36,0.25), inset 0 1px 0 rgba(255,255,255,0.06)',
+            }}
+            title={`Best zone reached: ${recordZone.name} · ${fmt(player.totalKills)} total kills`}
+          >
+            <div className="flex items-center gap-1 mb-0.5">
+              <span className="text-amber-400 text-[11px] leading-none">🏆</span>
+              <span
+                className="text-[9px] uppercase tracking-widest font-extrabold text-amber-400"
+                style={{ textShadow: '0 0 8px rgba(251,191,36,0.7)' }}
+              >
+                Record
+              </span>
+            </div>
+            <span
+              className="text-[11px] font-extrabold text-amber-200 leading-tight whitespace-nowrap"
+              style={{ textShadow: '0 0 10px rgba(251,191,36,0.6)' }}
+            >
+              {recordZone.name}
+            </span>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="text-[9px] text-amber-500 tabular-nums font-mono">
+                {recordZone.killsToAdvance === Infinity ? '∞ kills' : `${fmt(recordZone.killsToAdvance)} to clear`}
+              </span>
+            </div>
+            <div
+              className="text-[9px] text-amber-400/80 tabular-nums font-mono mt-0.5"
+              style={{ textShadow: '0 0 6px rgba(251,191,36,0.4)' }}
+            >
+              ☠ {fmt(player.totalKills)} kills
+            </div>
+          </div>
+
+          {/* Enemy info */}
           <div className="flex flex-col gap-1 items-end">
             <div className="flex items-center gap-2">
               <span className="text-xs px-2 py-0.5 bg-red-900/30 text-red-300 rounded-full border border-red-700/40">
