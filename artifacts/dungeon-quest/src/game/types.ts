@@ -81,6 +81,13 @@ export interface FloatingNumber {
   x: number;
 }
 
+export interface DeathLogEntry {
+  enemyName: string;
+  damage: number;
+  zoneName: string;
+  timestamp: number;
+}
+
 export interface GameState {
   player: PlayerStats;
   enemy: EnemyStats;
@@ -95,6 +102,7 @@ export interface GameState {
   defeatedEnemyNames: string[];
   enemyKillCounts: Record<string, number>;
   rarityKillCounts: Record<string, Record<number, number>>;
+  deathLog: DeathLogEntry[];
   maxZoneReached: number;
   targetEnemyName: string | null;
   atkBonusExpiry: number | null;
@@ -106,7 +114,7 @@ export type GameAction =
   | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean; isDodge?: boolean } }
   | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number } }
   | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean } }
-  | { type: 'PLAYER_DIED' }
+  | { type: 'PLAYER_DIED'; payload: { damage: number } }
   | { type: 'RESPAWN'; payload: { enemy: EnemyStats } }
   | { type: 'USE_POTION' }
   | { type: 'BUY_WEAPON'; payload: { tier: WeaponTier; cost: number } }

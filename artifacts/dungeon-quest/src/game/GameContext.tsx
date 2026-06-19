@@ -49,6 +49,7 @@ function createInitialState(): GameState {
     defeatedEnemyNames: [],
     enemyKillCounts: {},
     rarityKillCounts: {},
+    deathLog: [],
     maxZoneReached: 0,
     targetEnemyName: null,
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
@@ -69,6 +70,7 @@ function loadSave(): GameState | null {
     if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
     if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
     if (!saved.rarityKillCounts) saved.rarityKillCounts = {};
+    if (!saved.deathLog) saved.deathLog = [];
     if (TRANSIENT_PHASES.has(saved.phase)) saved.phase = 'idle';
     if (saved.player.agility    == null) saved.player.agility    = 3;
     if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
@@ -189,8 +191,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return s;
     }
     case 'PLAYER_DIED': {
-      let s: GameState = addLog(state, 'You have been slain... but your legend lives on.', 'player-death');
-      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 } };
+      const entry = {
+        enemyName: state.enemy.name,
+        damage: action.payload.damage,
+        zoneName: ZONES[state.zone.zoneId]?.name ?? 'Unknown',
+        timestamp: Date.now(),
+      };
+      const deathLog = [...(state.deathLog ?? []), entry].slice(-100);
+      let s: GameState = addLog(state, `You have been slain by ${state.enemy.name} for ${action.payload.damage} damage... but your legend lives on.`, 'player-death');
+      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, deathLog };
     }
     case 'RESPAWN': {
       const { enemy } = action.payload;
@@ -383,7 +392,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged } });
         if (newPlayerHp <= 0) {
           setTimeout(() => {
-            dispatch({ type: 'PLAYER_DIED' });
+            dispatch({ type: 'PLAYER_DIED', payload: { damage: enemyHit.damage } });
             lockedRef.current = false;
           }, 400);
         } else {

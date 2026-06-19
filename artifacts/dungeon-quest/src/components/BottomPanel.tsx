@@ -4,7 +4,7 @@ import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawn
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 
-const TABS = ['🗺 Zones', '🏪 Shop', '📖 Bestiary', '📜 Log'] as const;
+const TABS = ['🗺 Zones', '🏪 Shop', '📖 Bestiary', '☠ Kill Log', '📜 Log'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -291,6 +291,68 @@ export function BottomPanel() {
                         })}
                       </div>
                     </div>
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
+
+        {/* ── Kill Log ────────────────────────────────────── */}
+        {activeTab === '☠ Kill Log' && (() => {
+          const deathLog = state.deathLog ?? [];
+          const enemyKillCounts = state.enemyKillCounts ?? {};
+          if (deathLog.length === 0) {
+            return <p className="text-sm text-slate-400 italic">You haven't died yet. Stay alive!</p>;
+          }
+          const last = deathLog[deathLog.length - 1];
+          const deathCounts: Record<string, number> = {};
+          const lastDamage: Record<string, number> = {};
+          const lastZone: Record<string, string> = {};
+          for (const e of deathLog) {
+            deathCounts[e.enemyName] = (deathCounts[e.enemyName] ?? 0) + 1;
+            lastDamage[e.enemyName] = e.damage;
+            lastZone[e.enemyName] = e.zoneName;
+          }
+          const sorted = Object.entries(deathCounts).sort((a, b) => b[1] - a[1]);
+          const template = (name: string) => ALL_ENEMY_TEMPLATES.find(t => t.name === name);
+          return (
+            <div className="flex flex-col gap-3 overflow-y-auto scrollbar-none">
+              {/* Last killed by */}
+              <div className="px-3 py-2 rounded-lg bg-red-950/50 border border-red-700/50">
+                <p className="text-[10px] uppercase tracking-widest text-red-400 font-bold mb-1">Last killed by</p>
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">{template(last.enemyName)?.emoji ?? '👹'}</span>
+                  <div>
+                    <span className="text-sm font-bold text-red-200">{last.enemyName}</span>
+                    <span className="text-xs text-red-400 ml-2">— {last.damage} dmg</span>
+                  </div>
+                  <span className="ml-auto text-[10px] text-slate-500">{last.zoneName}</span>
+                </div>
+              </div>
+              {/* Death leaderboard */}
+              <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold px-1">Deaths by enemy ({deathLog.length} total)</p>
+              {sorted.map(([name, count]) => {
+                const t = template(name);
+                const killBonus = Math.floor((enemyKillCounts[name] ?? 0) / 500);
+                return (
+                  <div key={name} className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-600/30">
+                    <span className="text-lg flex-shrink-0">{t?.emoji ?? '👹'}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-sm font-bold text-slate-100">{name}</span>
+                        {killBonus > 0 && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded border bg-green-900/50 text-green-300 border-green-600/60 font-bold tabular-nums">
+                            +{killBonus} lvl bonus
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 mt-0.5">
+                        <span className="text-xs text-slate-400">Last dmg: <span className="text-red-300 font-semibold tabular-nums">{lastDamage[name]}</span></span>
+                        <span className="text-xs text-slate-400">{lastZone[name]}</span>
+                      </div>
+                    </div>
+                    <span className="text-sm font-extrabold text-red-400 tabular-nums flex-shrink-0">☠ ×{count}</span>
                   </div>
                 );
               })}
