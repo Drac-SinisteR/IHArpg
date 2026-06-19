@@ -402,10 +402,11 @@ function applyRarity(enemy: EnemyStats): EnemyStats {
   };
 }
 
-export function spawnEnemyByName(name: string): EnemyStats {
+export function spawnEnemyByName(name: string, killCounts: Record<string, number> = {}): EnemyStats {
   const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
-  const level = template.baseLevel + variance;
+  const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
+  const level = template.baseLevel + variance + killBonus;
   const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
@@ -457,7 +458,8 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     }
     const pool = ZONE_ENEMIES[0];
     const template = pool[Math.floor(Math.random() * pool.length)];
-    const level = template.baseLevel + Math.floor(Math.random() * (template.levelVariance + 1));
+    const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
+    const level = template.baseLevel + Math.floor(Math.random() * (template.levelVariance + 1)) + killBonus;
     const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
     return applyRarity({
       name: template.name, emoji: template.emoji, category: template.category, level,
@@ -470,7 +472,8 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   const idx = Math.min(Math.floor(killsInZone / 2) % templates.length, templates.length - 1);
   const template = templates[idx];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
-  const level = template.baseLevel + variance;
+  const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
+  const level = template.baseLevel + variance + killBonus;
   const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
