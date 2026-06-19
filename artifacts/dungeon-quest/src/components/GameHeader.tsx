@@ -136,7 +136,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             </span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-[9px] text-amber-500 tabular-nums font-mono">
-                {recordZone.killsToAdvance === Infinity ? '∞ kills' : `${fmt(recordZone.killsToAdvance)} to clear`}
+                ☠ {fmt(player.totalKills)} kills
               </span>
             </div>
           </div>
