@@ -4,7 +4,7 @@ import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawn
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 
-const TABS = ['🗺 Zones', '🏪 Shop', '📖 Bestiary', '☠ Kill Log', '📜 Log'] as const;
+const TABS = ['🗺 Zones', '🏪 Shop', '📖 Bestiary', '☠ Kill Log', '📘 Guide', '📜 Log'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -395,6 +395,103 @@ export function BottomPanel() {
                   </div>
                 );
               })}
+            </div>
+          );
+        })()}
+
+        {/* ── Guide ───────────────────────────────────────── */}
+        {activeTab === '📘 Guide' && (() => {
+          const G = ({ children }: { children: React.ReactNode }) => (
+            <span className="inline-block text-[10px] px-1.5 py-0.5 rounded border bg-slate-700/60 text-slate-300 border-slate-500/50 font-semibold">{children}</span>
+          );
+          const H = ({ children }: { children: React.ReactNode }) => (
+            <p className="text-[10px] uppercase tracking-widest font-extrabold text-slate-500 mt-3 mb-1 first:mt-0">{children}</p>
+          );
+          const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
+            <div className="flex gap-2 items-start text-xs leading-relaxed">
+              <span className="text-slate-500 flex-shrink-0 w-24">{label}</span>
+              <span className="text-slate-300">{children}</span>
+            </div>
+          );
+          return (
+            <div className="flex flex-col gap-0.5 overflow-y-auto scrollbar-none pb-2 text-xs">
+
+              <H>🎮 Core Loop</H>
+              <Row label="Goal">Kill enemies to earn XP &amp; gold → level up → buy gear → push deeper zones.</Row>
+              <Row label="Turn order">You attack → enemy attacks. Each click = one exchange. Use <G>AUTO</G> to repeat automatically.</Row>
+              <Row label="Death">You respawn at Dark Woods with full HP. Gold &amp; XP are kept. A death is logged in ☠ Kill Log.</Row>
+
+              <H>⚔ Combat buttons</H>
+              <Row label="ATK">Deal damage based on your Attack vs enemy Defense. Can crit for bonus XP &amp; gold.</Row>
+              <Row label="🧪 Potions">Restores 40 HP. Buy more in the Shop for 30 gold each. Greyed out at full HP.</Row>
+              <Row label="AUTO">Toggles auto-attack — fires every combat tick hands-free. Toggle off to regain manual control.</Row>
+
+              <H>⚡ Charge / ATK Surge</H>
+              <Row label="What it does">Grants +50 flat ATK for 60 seconds. Timer shown in the header as <G>ATK SURGE +50 (60s)</G>.</Row>
+              <Row label="When ready">Available at game start and resets on every respawn. Use it on tough rare enemies or bosses.</Row>
+
+              <H>📊 Stats &amp; Leveling</H>
+              <Row label="Crit Chance">Starts 5% → gains +0.2% per level (cap 60%). A crit hit awards bonus XP &amp; gold.</Row>
+              <Row label="Crit Damage">Starts 1.5× → gains +0.005× per level (cap 3.0×).</Row>
+              <Row label="Dodge">Starts 3% → gains +0.1% per level (cap 40%). A dodge nullifies the enemy hit entirely.</Row>
+              <Row label="Agility">Starts 3 → +1 every 8 levels. Reduces incoming damage.</Row>
+
+              <H>🌟 Rarity System</H>
+              <Row label="Spawn chance">1% of enemies spawn as a rare variant — Uncommon up to Apocalyptic (19 tiers).</Row>
+              <Row label="Scaling">Rarer tiers have massive HP/ATK/DEF multipliers but give proportionally higher XP &amp; gold rewards.</Row>
+              <Row label="Bestiary">The 📖 Bestiary shows how many of each rarity tier you've killed per enemy type.</Row>
+              <Row label="Kill Log">The ☠ Kill Log shows the rarity tier of the enemy that last killed you (your nemesis).</Row>
+
+              <H>🏹 Hunt targeting</H>
+              <Row label="How">In the 🗺 Zones tab, click an enemy name to pin it as your Hunt target. A gold border marks it.</Row>
+              <Row label="Effect">Only that enemy spawns until you deselect. Great for grinding a specific type for kill bonuses.</Row>
+
+              <H>☠ Kill Bonuses</H>
+              <Row label="Formula">Every 500 kills of the same enemy → that enemy gains +1 level bonus permanently.</Row>
+              <Row label="What scales">HP, ATK, DEF, XP reward, and gold reward all increase with each bonus level.</Row>
+              <Row label="In combat">A green <G>+N lvl</G> badge appears next to the enemy name and green deltas show next to ATK &amp; DEF.</Row>
+              <Row label="Progress">Under 500 kills a grey <G>X/500</G> chip tracks your progress toward the first bonus.</Row>
+
+              <H>🗺 Zones</H>
+              <Row label="Unlock">Clear the kill quota for the current zone to unlock the next one. Quota shown in zone header.</Row>
+              <Row label="Travel">Click a zone name in the 🗺 Zones tab to travel there instantly.</Row>
+              <Row label="All zones">Dark Woods (1k) → Dark Cave (2k) → Haunted Castle (3k) → Demon Realm (4k) → … → Infernal Core (∞).</Row>
+
+              <H>💀 Dark Woods Bosses</H>
+              <Row label="Mid-bosses">Two mid-bosses have a 0.5% spawn chance each (after being unlocked). Massive HP and ATK.</Row>
+              <Row label="Final boss">Unlocks at kill 999 once both mid-bosses are slain. 500× base HP — the ultimate challenge.</Row>
+              <Row label="Boss badge">A pulsing red <G>BOSS</G> badge replaces the rarity chip. Bosses never get rarity variants.</Row>
+
+              <H>🏪 Shop</H>
+              <Row label="Weapon">101 upgrade tiers. Each tier boosts flat ATK. Buy with gold earned from kills.</Row>
+              <Row label="Armor">101 upgrade tiers. Each tier reduces incoming damage (flat DEF bonus).</Row>
+              <Row label="Accessory">101 upgrade tiers. Provides bonus HP and combined stat boosts.</Row>
+              <Row label="Potions">30 gold each, restore 40 HP. Stock up before taking on bosses or deep zones.</Row>
+
+              <H>📖 Bestiary</H>
+              <Row label="Unlock">Entries appear after you kill an enemy type for the first time.</Row>
+              <Row label="Kill tiers">Shows Normal kills + each rarity tier count in colour-coded chips.</Row>
+              <Row label="Level badge">Green <G>+N lvl</G> badge shows current kill bonus; grey chip shows progress to next bonus.</Row>
+
+              <H>📜 Changelog</H>
+              <div className="flex flex-col gap-0.5 pl-1 border-l-2 border-slate-700 mt-1">
+                {[
+                  ['Zone system', '20 zones with escalating kill quotas and difficulty ratings.'],
+                  ['Dark Woods boss tier', '18-enemy pool with 0.5% mid-boss spawns and a kill-999 final boss.'],
+                  ['Kill scaling', 'Every 500 kills of one enemy permanently boosts that enemy\'s level (+HP/ATK/DEF/XP/gold).'],
+                  ['Kill Log tab (☠)', 'Tracks every death — enemy, damage, zone, and rarity of the killer.'],
+                  ['Bestiary rarity kills', 'Per-enemy rarity breakdown chips with kill counts per tier.'],
+                  ['Combat zone badges', 'Live green +N lvl badge and stat deltas (ATK/DEF/HP) shown during combat.'],
+                  ['Nemesis rarity badge', 'Kill Log shows the rarity tier of the enemy that last killed you.'],
+                  ['Guide tab', 'This tab — full feature walkthrough and changelog.'],
+                ].map(([title, desc]) => (
+                  <div key={title} className="py-0.5">
+                    <span className="text-slate-200 font-semibold">{title}: </span>
+                    <span className="text-slate-400">{desc}</span>
+                  </div>
+                ))}
+              </div>
+
             </div>
           );
         })()}
