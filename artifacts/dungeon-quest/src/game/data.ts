@@ -31,9 +31,25 @@ interface EnemyTemplate {
 }
 
 const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
-  0: [ // Dark Woods (lv 1–3) — only Goblin & Forest Wolf; bosses handled separately
-    { name: 'Goblin',      emoji: '👺', category: 'humanoid', baseLevel: 1, levelVariance: 2 },
-    { name: 'Forest Wolf', emoji: '🐺', category: 'beast',    baseLevel: 1, levelVariance: 2 },
+  0: [ // Dark Woods (lv 1–6) — all goblin & wolf variants; bosses handled separately
+    { name: 'Goblin Scout',    emoji: '👺', category: 'humanoid', baseLevel: 1, levelVariance: 1 },
+    { name: 'Goblin',          emoji: '👺', category: 'humanoid', baseLevel: 1, levelVariance: 2 },
+    { name: 'Forest Wolf',     emoji: '🐺', category: 'beast',    baseLevel: 1, levelVariance: 2 },
+    { name: 'Crazed Goblin',   emoji: '👺', category: 'humanoid', baseLevel: 2, levelVariance: 1 },
+    { name: 'Goblin Miner',    emoji: '👺', category: 'humanoid', baseLevel: 2, levelVariance: 1 },
+    { name: 'Rabid Wolf',      emoji: '🐺', category: 'beast',    baseLevel: 2, levelVariance: 1 },
+    { name: 'Lone Wolf',       emoji: '🐺', category: 'beast',    baseLevel: 2, levelVariance: 2 },
+    { name: 'Goblin Rogue',    emoji: '👺', category: 'humanoid', baseLevel: 3, levelVariance: 1 },
+    { name: 'Goblin Thief',    emoji: '👺', category: 'humanoid', baseLevel: 3, levelVariance: 1 },
+    { name: 'Angry Wolf',      emoji: '🐺', category: 'beast',    baseLevel: 3, levelVariance: 1 },
+    { name: 'Goblin Hunter',   emoji: '👺', category: 'humanoid', baseLevel: 3, levelVariance: 2 },
+    { name: 'Goblin Warrior',  emoji: '👺', category: 'humanoid', baseLevel: 4, levelVariance: 1 },
+    { name: 'Amber Wolf',      emoji: '🐺', category: 'beast',    baseLevel: 4, levelVariance: 1 },
+    { name: 'Goblin Zerker',   emoji: '👺', category: 'humanoid', baseLevel: 4, levelVariance: 2 },
+    { name: 'Mystical Wolf',   emoji: '🐺', category: 'beast',    baseLevel: 4, levelVariance: 1 },
+    { name: 'Goblin Elder',    emoji: '👺', category: 'humanoid', baseLevel: 5, levelVariance: 1 },
+    { name: 'Fiery Wolf',      emoji: '🐺', category: 'beast',    baseLevel: 5, levelVariance: 1 },
+    { name: 'Dire Wolf',       emoji: '🐺', category: 'beast',    baseLevel: 5, levelVariance: 2 },
   ],
   1: [ // Dark Cave (lv 5–14)
     { name: 'Cave Bat',         emoji: '🦇', category: 'beast',    baseLevel:  5, levelVariance: 2 },
@@ -312,6 +328,22 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Rock Golem':              '/enemies/stone golem.jpg',
   'Cursed Soldier':          '/enemies/cursed soldier.jpg',
   'Skeleton Archer':         '/enemies/skeleton archer.jpg',
+  'Goblin Scout':            '/enemies/goblin_scout.webp',
+  'Crazed Goblin':           '/enemies/crazed_goblin.webp',
+  'Goblin Miner':            '/enemies/goblin_miner.webp',
+  'Rabid Wolf':              '/enemies/rabid wolf.jpg',
+  'Lone Wolf':               '/enemies/lone wolf.webp',
+  'Goblin Rogue':            '/enemies/goblin_rogue.webp',
+  'Goblin Thief':            '/enemies/goblin_thief.webp',
+  'Angry Wolf':              '/enemies/angry wolf.jpg',
+  'Goblin Hunter':           '/enemies/goblin_hunter.webp',
+  'Goblin Warrior':          '/enemies/goblin_warrior_spear.webp',
+  'Amber Wolf':              '/enemies/amber wolf.jpg',
+  'Goblin Zerker':           '/enemies/goblin_zerker.webp',
+  'Mystical Wolf':           '/enemies/mystical wolf.webp',
+  'Goblin Elder':            '/enemies/goblin_elder.webp',
+  'Fiery Wolf':              '/enemies/fiery wolf.jpg',
+  'Dire Wolf':               '/enemies/dire wolf.jpg',
   'Goblin Wolf Rider Mid':   '/enemies/goblin wolf rider mid boss.webp',
   'Goblin Wolf Rider Mid 2': '/enemies/goblin wolf rider mid 2 boss.webp',
   'Goblin Wolf Rider Boss':  '/enemies/goblin wolf rider boss.jpg',
@@ -423,7 +455,8 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
         Math.random() < 0.5 ? 'Goblin Wolf Rider Mid' : 'Goblin Wolf Rider Mid 2'
       );
     }
-    const template = ZONE_ENEMIES[0][Math.random() < 0.5 ? 0 : 1];
+    const pool = ZONE_ENEMIES[0];
+    const template = pool[Math.floor(Math.random() * pool.length)];
     const level = template.baseLevel + Math.floor(Math.random() * (template.levelVariance + 1));
     const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
     return applyRarity({
