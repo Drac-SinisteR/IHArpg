@@ -451,7 +451,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       if (!mid1Done) return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid');
       return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid 2');
     }
-    if (Math.random() < 0.025) {
+    if (Math.random() < 0.005) {
       return spawnDarkWoodsMidBoss(
         Math.random() < 0.5 ? 'Goblin Wolf Rider Mid' : 'Goblin Wolf Rider Mid 2'
       );
