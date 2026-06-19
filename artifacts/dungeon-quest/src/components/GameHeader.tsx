@@ -25,7 +25,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
     setEditingName(false);
   }
 
-  const { player, enemy, zone, maxZoneReached } = state;
+  const { player, enemy, zone, maxZoneReached, recordKillsInZone } = state;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
   const killsToAdvance = zoneData.killsToAdvance;
   const recordZone = ZONES[maxZoneReached] ?? ZONES[0];
@@ -136,7 +136,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             </span>
             <div className="flex items-center gap-1.5 mt-0.5">
               <span className="text-[9px] text-amber-500 tabular-nums font-mono">
-                ☠ {fmt(player.totalKills)} kills
+                ☠ {fmt(recordKillsInZone)} kills
               </span>
             </div>
           </div>

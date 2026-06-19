@@ -105,6 +105,7 @@ export interface GameState {
   rarityKillCounts: Record<string, Record<number, number>>;
   deathLog: DeathLogEntry[];
   maxZoneReached: number;
+  recordKillsInZone: number;
   targetEnemyName: string | null;
   atkBonusExpiry: number | null;
   playerJustCritted: boolean;
