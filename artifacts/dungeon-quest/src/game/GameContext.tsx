@@ -196,6 +196,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         damage: action.payload.damage,
         zoneName: ZONES[state.zone.zoneId]?.name ?? 'Unknown',
         timestamp: Date.now(),
+        rarityTier: state.enemy.rarityTier,
       };
       const deathLog = [...(state.deathLog ?? []), entry].slice(-100);
       let s: GameState = addLog(state, `You have been slain by ${state.enemy.name} for ${action.payload.damage} damage... but your legend lives on.`, 'player-death');

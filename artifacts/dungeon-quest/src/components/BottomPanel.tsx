@@ -322,23 +322,39 @@ export function BottomPanel() {
           const deathCounts: Record<string, number> = {};
           const lastDamage: Record<string, number> = {};
           const lastZone: Record<string, string> = {};
+          const lastRarityTier: Record<string, number | undefined> = {};
           for (const e of deathLog) {
             deathCounts[e.enemyName] = (deathCounts[e.enemyName] ?? 0) + 1;
             lastDamage[e.enemyName] = e.damage;
             lastZone[e.enemyName] = e.zoneName;
+            lastRarityTier[e.enemyName] = e.rarityTier;
           }
           const sorted = Object.entries(deathCounts).sort((a, b) => b[1] - a[1]);
           const template = (name: string) => ALL_ENEMY_TEMPLATES.find(t => t.name === name);
+          const rarityBadge = (tierIdx: number | undefined) => {
+            if (tierIdx == null) return null;
+            const tier = RARITY_TIERS[tierIdx];
+            if (!tier) return null;
+            return (
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded border font-bold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
+                style={{ textShadow: `0 0 6px ${tier.glowColor}` }}
+              >
+                {tier.emoji} {tier.name}
+              </span>
+            );
+          };
           return (
             <div className="flex flex-col gap-3 overflow-y-auto scrollbar-none">
               {/* Last killed by */}
               <div className="px-3 py-2 rounded-lg bg-red-950/50 border border-red-700/50">
                 <p className="text-[10px] uppercase tracking-widest text-red-400 font-bold mb-1">Last killed by</p>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xl">{template(last.enemyName)?.emoji ?? '👹'}</span>
-                  <div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="text-sm font-bold text-red-200">{last.enemyName}</span>
-                    <span className="text-xs text-red-400 ml-2">— {last.damage} dmg</span>
+                    {rarityBadge(last.rarityTier)}
+                    <span className="text-xs text-red-400">— {last.damage} dmg</span>
                   </div>
                   <span className="ml-auto text-[10px] text-slate-500">{last.zoneName}</span>
                 </div>
@@ -348,12 +364,14 @@ export function BottomPanel() {
               {sorted.map(([name, count]) => {
                 const t = template(name);
                 const killBonus = Math.floor((enemyKillCounts[name] ?? 0) / 500);
+                const tierIdx = lastRarityTier[name];
                 return (
                   <div key={name} className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-600/30">
                     <span className="text-lg flex-shrink-0">{t?.emoji ?? '👹'}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-sm font-bold text-slate-100">{name}</span>
+                        {rarityBadge(tierIdx)}
                         {(() => {
                           const kills = enemyKillCounts[name] ?? 0;
                           const nextAt = (killBonus + 1) * 500;

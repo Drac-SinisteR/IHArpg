@@ -86,6 +86,7 @@ export interface DeathLogEntry {
   damage: number;
   zoneName: string;
   timestamp: number;
+  rarityTier?: number;
 }
 
 export interface GameState {
