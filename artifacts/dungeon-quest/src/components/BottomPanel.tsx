@@ -268,6 +268,19 @@ export function BottomPanel() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-bold text-slate-100">{t.name}</span>
                         <span className="text-xs text-slate-400">{t.category}</span>
+                        {(() => {
+                          const bonus = Math.floor(total / 500);
+                          const nextAt = (bonus + 1) * 500;
+                          return bonus > 0 ? (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-green-900/50 text-green-300 border-green-600/60 font-bold tabular-nums">
+                              +{bonus} lvl · next at {nextAt}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-slate-800/60 text-slate-500 border-slate-600/40 tabular-nums">
+                              {total}/500 to +1 lvl
+                            </span>
+                          );
+                        })()}
                         <span className="ml-auto text-xs font-bold text-amber-400 tabular-nums flex-shrink-0">💀 ×{total}</span>
                       </div>
                       <div className="flex flex-wrap gap-1 mt-1">
@@ -341,11 +354,19 @@ export function BottomPanel() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-sm font-bold text-slate-100">{name}</span>
-                        {killBonus > 0 && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded border bg-green-900/50 text-green-300 border-green-600/60 font-bold tabular-nums">
-                            +{killBonus} lvl bonus
-                          </span>
-                        )}
+                        {(() => {
+                          const kills = enemyKillCounts[name] ?? 0;
+                          const nextAt = (killBonus + 1) * 500;
+                          return killBonus > 0 ? (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-green-900/50 text-green-300 border-green-600/60 font-bold tabular-nums">
+                              +{killBonus} lvl · {kills} kills · next at {nextAt}
+                            </span>
+                          ) : kills > 0 ? (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-slate-800/60 text-slate-400 border-slate-600/40 tabular-nums">
+                              {kills}/500 kills to +1 lvl
+                            </span>
+                          ) : null;
+                        })()}
                       </div>
                       <div className="flex items-center gap-3 mt-0.5">
                         <span className="text-xs text-slate-400">Last dmg: <span className="text-red-300 font-semibold tabular-nums">{lastDamage[name]}</span></span>
