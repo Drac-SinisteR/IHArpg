@@ -139,12 +139,6 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
                 {recordZone.killsToAdvance === Infinity ? '∞ kills' : `${fmt(recordZone.killsToAdvance)} to clear`}
               </span>
             </div>
-            <div
-              className="text-[9px] text-amber-400/80 tabular-nums font-mono mt-0.5"
-              style={{ textShadow: '0 0 6px rgba(251,191,36,0.4)' }}
-            >
-              ☠ {fmt(player.totalKills)} kills
-            </div>
           </div>
 
           {/* Enemy info */}
