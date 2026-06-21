@@ -51,18 +51,18 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Fiery Wolf',      emoji: '🐺', category: 'beast',    baseLevel: 5, levelVariance: 1 },
     { name: 'Dire Wolf',       emoji: '🐺', category: 'beast',    baseLevel: 5, levelVariance: 2 },
   ],
-  1: [ // Dark Cave (lv 5–14)
-    { name: 'Cave Bat',         emoji: '🦇', category: 'beast',    baseLevel:  5, levelVariance: 2 },
-    { name: 'Shadow Rat',       emoji: '🐀', category: 'beast',    baseLevel:  6, levelVariance: 1 },
-    { name: 'Rock Golem',       emoji: '🗿', category: 'beast',    baseLevel:  7, levelVariance: 2 },
-    { name: 'Crystal Beetle',   emoji: '🪲', category: 'beast',    baseLevel:  7, levelVariance: 1 },
-    { name: 'Cave Troll',       emoji: '🧌', category: 'humanoid', baseLevel:  8, levelVariance: 2 },
-    { name: 'Dark Elf',         emoji: '🧝', category: 'humanoid', baseLevel:  9, levelVariance: 2 },
-    { name: 'Stoneback Crab',   emoji: '🦀', category: 'beast',    baseLevel:  9, levelVariance: 2 },
-    { name: 'Gloom Stalker',    emoji: '👁️', category: 'beast',    baseLevel: 10, levelVariance: 2 },
-    { name: 'Cave Wyvern',      emoji: '🐲', category: 'beast',    baseLevel: 11, levelVariance: 2 },
-    { name: 'Venomspitter',     emoji: '🐍', category: 'beast',    baseLevel: 12, levelVariance: 2 },
-    { name: 'Echo Wraith',      emoji: '👻', category: 'undead',   baseLevel: 13, levelVariance: 1 },
+  1: [ // Dark Cave (bat-themed, lv 5–14)
+    { name: 'Bat Swarm',          emoji: '🦇', category: 'beast',  baseLevel:  5, levelVariance: 2 },
+    { name: 'Cave Bat',           emoji: '🦇', category: 'beast',  baseLevel:  5, levelVariance: 2 },
+    { name: 'Chubby Bat',         emoji: '🦇', category: 'beast',  baseLevel:  6, levelVariance: 1 },
+    { name: 'Fox Bat',            emoji: '🦇', category: 'beast',  baseLevel:  7, levelVariance: 2 },
+    { name: 'Dark Bat',           emoji: '🦇', category: 'beast',  baseLevel:  7, levelVariance: 1 },
+    { name: 'Giant Bat',          emoji: '🦇', category: 'beast',  baseLevel:  8, levelVariance: 2 },
+    { name: 'Crimson Bat',        emoji: '🦇', category: 'beast',  baseLevel:  9, levelVariance: 2 },
+    { name: 'Zombie Bat',         emoji: '🦇', category: 'undead', baseLevel: 10, levelVariance: 2 },
+    { name: 'Frenzied Bat Swarm', emoji: '🦇', category: 'beast',  baseLevel: 11, levelVariance: 2 },
+    { name: 'Were-Bat',           emoji: '🦇', category: 'beast',  baseLevel: 12, levelVariance: 2 },
+    { name: 'Vampire Bat',        emoji: '🦇', category: 'undead', baseLevel: 13, levelVariance: 1 },
   ],
   2: [ // Haunted Castle (lv 12–22)
     { name: 'Cursed Soldier',   emoji: '💀', category: 'undead',   baseLevel: 12, levelVariance: 2 },
@@ -347,6 +347,17 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Goblin Wolf Rider Mid':   '/enemies/goblin wolf rider mid boss.webp',
   'Goblin Wolf Rider Mid 2': '/enemies/goblin wolf rider mid 2 boss.webp',
   'Goblin Wolf Rider Boss':  '/enemies/goblin wolf rider boss.jpg',
+  // Dark Cave — bats
+  'Bat Swarm':               '/enemies/bat swarm.webp',
+  'Chubby Bat':              '/enemies/chuby bat.webp',
+  'Fox Bat':                 '/enemies/fox bat.webp',
+  'Dark Bat':                '/enemies/dark bat.png',
+  'Giant Bat':               '/enemies/giant bat.jpg',
+  'Crimson Bat':             '/enemies/crimson bat.webp',
+  'Zombie Bat':              '/enemies/zombie bat.png',
+  'Frenzied Bat Swarm':      '/enemies/bat swarm2.jpg',
+  'Were-Bat':                '/enemies/were-bat.jpg',
+  'Vampire Bat':             '/enemies/crimson bat.webp',
 };
 
 /* ── Rarity tiers ────────────────────────────────────────────────── */
