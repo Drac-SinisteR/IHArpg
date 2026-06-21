@@ -4,7 +4,7 @@ import type { ZoneData, EnemyStats, EnemyCategory } from './types';
 export const ZONES: ZoneData[] = [
   { id:  0, name: 'Dark Woods',         difficulty: 'Novice',         killsToAdvance:   1000, bgGradient: '', borderColor: 'border-emerald-700' },
   { id:  1, name: 'Dark Cave',         difficulty: 'Apprentice',     killsToAdvance:   2000, bgGradient: '', borderColor: 'border-stone-600' },
-  { id:  2, name: 'Haunted Castle',    difficulty: 'Veteran',        killsToAdvance:   3000, bgGradient: '', borderColor: 'border-violet-700' },
+  { id:  2, name: 'Graveyard',         difficulty: 'Veteran',        killsToAdvance:   3000, bgGradient: '', borderColor: 'border-violet-700' },
   { id:  3, name: 'Demon Realm',       difficulty: 'Nightmare',      killsToAdvance:   4000, bgGradient: '', borderColor: 'border-red-700' },
   { id:  4, name: 'Frozen Tundra',     difficulty: 'Perilous',       killsToAdvance:   5000, bgGradient: '', borderColor: 'border-cyan-700' },
   { id:  5, name: 'Volcanic Crater',   difficulty: 'Infernal',       killsToAdvance:   6000, bgGradient: '', borderColor: 'border-orange-700' },
@@ -64,19 +64,19 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Were-Bat',           emoji: '🦇', category: 'beast',  baseLevel: 12, levelVariance: 2 },
     { name: 'Vampire Bat',        emoji: '🦇', category: 'undead', baseLevel: 13, levelVariance: 1 },
   ],
-  2: [ // Haunted Castle (lv 12–22)
-    { name: 'Cursed Soldier',   emoji: '💀', category: 'undead',   baseLevel: 12, levelVariance: 2 },
-    { name: 'Skeleton Archer',  emoji: '🏹', category: 'undead',   baseLevel: 13, levelVariance: 2 },
-    { name: 'Ghost',            emoji: '👻', category: 'undead',   baseLevel: 13, levelVariance: 2 },
-    { name: 'Gargoyle',         emoji: '🦇', category: 'beast',    baseLevel: 14, levelVariance: 2 },
-    { name: 'Vampire Thrall',   emoji: '🧛', category: 'undead',   baseLevel: 15, levelVariance: 2 },
-    { name: 'Banshee',          emoji: '😱', category: 'undead',   baseLevel: 15, levelVariance: 2 },
-    { name: 'Wraith',           emoji: '🌑', category: 'undead',   baseLevel: 16, levelVariance: 2 },
-    { name: 'Phantom Knight',   emoji: '🛡️', category: 'undead',   baseLevel: 17, levelVariance: 2 },
-    { name: 'Vampire Lord',     emoji: '🧛', category: 'undead',   baseLevel: 18, levelVariance: 2 },
-    { name: 'Bone Dragon',      emoji: '🦴', category: 'undead',   baseLevel: 19, levelVariance: 2 },
-    { name: 'Death Knight',     emoji: '⚔️', category: 'undead',   baseLevel: 20, levelVariance: 2 },
-    { name: 'Lich',             emoji: '🧙', category: 'undead',   baseLevel: 22, levelVariance: 2 },
+  2: [ // Graveyard (lv 12–22)
+    { name: 'Skeleton',           emoji: '💀', category: 'undead', baseLevel: 12, levelVariance: 2 },
+    { name: 'Cursed Soldier',     emoji: '💀', category: 'undead', baseLevel: 12, levelVariance: 2 },
+    { name: 'Skeleton Archer',    emoji: '🏹', category: 'undead', baseLevel: 13, levelVariance: 2 },
+    { name: 'Crawler',            emoji: '🕷️', category: 'beast',  baseLevel: 13, levelVariance: 2 },
+    { name: 'Shadow Thief',       emoji: '🌑', category: 'undead', baseLevel: 14, levelVariance: 2 },
+    { name: 'Bone Treant',        emoji: '🌳', category: 'undead', baseLevel: 14, levelVariance: 2 },
+    { name: 'Courtyard Gargoyle', emoji: '🗿', category: 'beast',  baseLevel: 15, levelVariance: 2 },
+    { name: 'Shadow Wrath',       emoji: '👻', category: 'undead', baseLevel: 16, levelVariance: 2 },
+    { name: 'Demonic Gargoyle',   emoji: '😈', category: 'beast',  baseLevel: 17, levelVariance: 2 },
+    { name: 'Lesser Reaper',      emoji: '☠️', category: 'undead', baseLevel: 18, levelVariance: 2 },
+    { name: 'Crimson Reaper',     emoji: '🩸', category: 'undead', baseLevel: 19, levelVariance: 2 },
+    { name: 'Necro Reaper',       emoji: '🧙', category: 'undead', baseLevel: 20, levelVariance: 2 },
   ],
   3: [ // Demon Realm (lv 22–36)
     { name: 'Fire Imp',         emoji: '😈', category: 'demon',    baseLevel: 22, levelVariance: 3 },
@@ -316,10 +316,17 @@ const DARK_CAVE_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Bat Goddess Boss', emoji: '🦇', category: 'beast',  baseLevel: 13, levelVariance: 0, isBoss: true },
 ];
 
+const GRAVEYARD_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Bone Priest Mid',    emoji: '💀', category: 'undead', baseLevel: 18, levelVariance: 0, isBoss: true },
+  { name: 'Reaper Mid',         emoji: '☠️', category: 'undead', baseLevel: 18, levelVariance: 0, isBoss: true },
+  { name: 'Skeletal Mage Boss', emoji: '🧙', category: 'undead', baseLevel: 22, levelVariance: 0, isBoss: true },
+];
+
 export const ALL_ENEMY_TEMPLATES = [
   ...Object.values(ZONE_ENEMIES).flat(),
   ...DARK_WOODS_BOSS_TEMPLATES,
   ...DARK_CAVE_BOSS_TEMPLATES,
+  ...GRAVEYARD_BOSS_TEMPLATES,
 ];
 
 /* ── Enemy images ────────────────────────────────────────────────────
@@ -368,6 +375,21 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Frenzied Bat Swarm':      '/enemies/bat swarm2.jpg',
   'Were-Bat':                '/enemies/were-bat.jpg',
   'Vampire Bat':             '/enemies/crimson bat.webp',
+  // Graveyard — regular
+  'Skeleton':                '/enemies/skeleton.jpg',
+  'Crawler':                 '/enemies/crawler.jpg',
+  'Shadow Thief':            '/enemies/shadow thief.webp',
+  'Bone Treant':             '/enemies/bone tree-o.jpg',
+  'Courtyard Gargoyle':      '/enemies/courtyard gargoyle.jpg',
+  'Shadow Wrath':            '/enemies/shadow wrath.jpg',
+  'Demonic Gargoyle':        '/enemies/demonic gargoyle.jpg',
+  'Lesser Reaper':           '/enemies/lessor reaper.jpg',
+  'Crimson Reaper':          '/enemies/crimson reaper.jpg',
+  'Necro Reaper':            '/enemies/necro reaper.jpg',
+  // Graveyard — bosses
+  'Bone Priest Mid':         '/enemies/bone priest mid boss.jpg',
+  'Reaper Mid':              '/enemies/reaper mid boss.jpg',
+  'Skeletal Mage Boss':      '/enemies/skeltal mage boss.jpg',
   // Dark Cave — bosses
   'Crimson Bat Mid':         '/enemies/crimson bat mid boss.webp',
   'Bat Goddess Mid':         '/enemies/bat goddess mid boss.webp',
@@ -443,6 +465,32 @@ export function spawnEnemyByName(name: string, killCounts: Record<string, number
     attack: Math.round((3 + level * 1.5) * 2.2),
     defense: Math.round((1 + level * 0.7) * 1.05),
   });
+}
+
+function spawnGraveyardMidBoss(name: 'Bone Priest Mid' | 'Reaper Mid'): EnemyStats {
+  const level = 18;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name, emoji: name === 'Bone Priest Mid' ? '💀' : '☠️', category: 'undead', level,
+    hp, maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnGraveyardBoss(): EnemyStats {
+  const level = 22;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 500;
+  return {
+    name: 'Skeletal Mage Boss', emoji: '🧙', category: 'undead', level,
+    hp, maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
 }
 
 function spawnDarkCaveMidBoss(name: 'Crimson Bat Mid' | 'Bat Goddess Mid'): EnemyStats {
@@ -534,6 +582,20 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (Math.random() < 0.005) {
       return spawnDarkCaveMidBoss(
         Math.random() < 0.5 ? 'Crimson Bat Mid' : 'Bat Goddess Mid'
+      );
+    }
+  }
+  if (zoneId === 2) {
+    if (killsInZone >= 999) {
+      const mid1Done = (killCounts['Bone Priest Mid'] ?? 0) > 0;
+      const mid2Done = (killCounts['Reaper Mid']      ?? 0) > 0;
+      if (mid1Done && mid2Done) return spawnGraveyardBoss();
+      if (!mid1Done) return spawnGraveyardMidBoss('Bone Priest Mid');
+      return spawnGraveyardMidBoss('Reaper Mid');
+    }
+    if (Math.random() < 0.005) {
+      return spawnGraveyardMidBoss(
+        Math.random() < 0.5 ? 'Bone Priest Mid' : 'Reaper Mid'
       );
     }
   }
