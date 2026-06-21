@@ -310,7 +310,17 @@ const DARK_WOODS_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Goblin Wolf Rider Boss',  emoji: '🐺', category: 'humanoid', baseLevel: 5, levelVariance: 0, isBoss: true },
 ];
 
-export const ALL_ENEMY_TEMPLATES = [...Object.values(ZONE_ENEMIES).flat(), ...DARK_WOODS_BOSS_TEMPLATES];
+const DARK_CAVE_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Crimson Bat Mid',  emoji: '🦇', category: 'beast',  baseLevel: 10, levelVariance: 0, isBoss: true },
+  { name: 'Bat Goddess Mid',  emoji: '🦇', category: 'beast',  baseLevel: 10, levelVariance: 0, isBoss: true },
+  { name: 'Bat Goddess Boss', emoji: '🦇', category: 'beast',  baseLevel: 13, levelVariance: 0, isBoss: true },
+];
+
+export const ALL_ENEMY_TEMPLATES = [
+  ...Object.values(ZONE_ENEMIES).flat(),
+  ...DARK_WOODS_BOSS_TEMPLATES,
+  ...DARK_CAVE_BOSS_TEMPLATES,
+];
 
 /* ── Enemy images ────────────────────────────────────────────────────
  * To add an image for an enemy, drop the file into:
@@ -358,6 +368,10 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Frenzied Bat Swarm':      '/enemies/bat swarm2.jpg',
   'Were-Bat':                '/enemies/were-bat.jpg',
   'Vampire Bat':             '/enemies/crimson bat.webp',
+  // Dark Cave — bosses
+  'Crimson Bat Mid':         '/enemies/crimson bat mid boss.webp',
+  'Bat Goddess Mid':         '/enemies/bat goddess mid boss.webp',
+  'Bat Goddess Boss':        '/enemies/bat goddess mid boss.webp',
 };
 
 /* ── Rarity tiers ────────────────────────────────────────────────── */
@@ -431,6 +445,32 @@ export function spawnEnemyByName(name: string, killCounts: Record<string, number
   });
 }
 
+function spawnDarkCaveMidBoss(name: 'Crimson Bat Mid' | 'Bat Goddess Mid'): EnemyStats {
+  const level = 10;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name, emoji: '🦇', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnDarkCaveBoss(): EnemyStats {
+  const level = 13;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 500;
+  return {
+    name: 'Bat Goddess Boss', emoji: '🦇', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnDarkWoodsMidBoss(name: 'Goblin Wolf Rider Mid' | 'Goblin Wolf Rider Mid 2'): EnemyStats {
   const level = 3;
   const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
@@ -482,6 +522,20 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       attack: Math.round((3 + level * 1.5) * 2.2),
       defense: Math.round((1 + level * 0.7) * 1.05),
     });
+  }
+  if (zoneId === 1) {
+    if (killsInZone >= 999) {
+      const mid1Done = (killCounts['Crimson Bat Mid']  ?? 0) > 0;
+      const mid2Done = (killCounts['Bat Goddess Mid']  ?? 0) > 0;
+      if (mid1Done && mid2Done) return spawnDarkCaveBoss();
+      if (!mid1Done) return spawnDarkCaveMidBoss('Crimson Bat Mid');
+      return spawnDarkCaveMidBoss('Bat Goddess Mid');
+    }
+    if (Math.random() < 0.005) {
+      return spawnDarkCaveMidBoss(
+        Math.random() < 0.5 ? 'Crimson Bat Mid' : 'Bat Goddess Mid'
+      );
+    }
   }
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[19];
   const idx = Math.min(Math.floor(killsInZone / 2) % templates.length, templates.length - 1);
