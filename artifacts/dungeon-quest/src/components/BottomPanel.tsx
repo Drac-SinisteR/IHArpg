@@ -69,7 +69,7 @@ export function BottomPanel() {
     .filter((t): t is (typeof ALL_ENEMY_TEMPLATES)[number] => !!t && !t.isBoss);
 
   function travelTo(zoneId: number) {
-    const enemy = targetEnemyName ? spawnEnemyByName(targetEnemyName, state.enemyKillCounts) : spawnEnemy(zoneId, 0, state.enemyKillCounts);
+    const enemy = targetEnemyName ? spawnEnemyByName(targetEnemyName, state.enemyKillCounts, zoneId) : spawnEnemy(zoneId, 0, state.enemyKillCounts);
     dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId, enemy } });
   }
   function toggleTarget(name: string) {

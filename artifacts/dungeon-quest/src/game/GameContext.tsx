@@ -386,7 +386,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           const nextKillsInZone = advanceZone ? 0 : newKillsInZone;
           // Use target enemy if locked, otherwise random from zone
           const nextEnemy = state.targetEnemyName
-            ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts)
+            ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
             : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts);
           dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone } });
           lockedRef.current = false;
@@ -420,7 +420,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   const handleRespawn = useCallback(() => {
     const enemy = state.targetEnemyName
-      ? spawnEnemyByName(state.targetEnemyName)
+      ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, 0)
       : spawnEnemy(0, 0);
     dispatch({ type: 'RESPAWN', payload: { enemy } });
   }, [state.targetEnemyName]);
