@@ -371,7 +371,7 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // Dark Cave — bosses
   'Crimson Bat Mid':         '/enemies/crimson bat mid boss.webp',
   'Bat Goddess Mid':         '/enemies/bat goddess mid boss.webp',
-  'Bat Goddess Boss':        '/enemies/bat goddess mid boss.webp',
+  'Bat Goddess Boss':        '/enemies/bat goddess boss.jpg',
 };
 
 /* ── Rarity tiers ────────────────────────────────────────────────── */
