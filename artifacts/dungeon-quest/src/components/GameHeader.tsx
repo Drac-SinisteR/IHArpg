@@ -61,7 +61,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
   const onlinePlayers = makeOnlinePlayers(seed);
 
   useEffect(() => {
-    const interval = setInterval(() => setSeed(s => s + Math.floor(Math.random() * 5) + 1), 30000);
+    const interval = setInterval(() => setSeed(() => Math.floor(Math.random() * 1_000_000)), 120000);
     return () => clearInterval(interval);
   }, []);
 
