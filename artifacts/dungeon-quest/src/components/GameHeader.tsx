@@ -36,11 +36,7 @@ interface GameHeaderProps {
 }
 
 export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
-  const { state, renamePlayer } = useGame();
-  const [editingName, setEditingName] = useState(false);
-  const [nameInput, setNameInput] = useState('');
-  const nameInputRef = useRef<HTMLInputElement>(null);
-
+  const { state } = useGame();
   const [showOnline, setShowOnline] = useState(false);
   const [globalStats, setGlobalStats] = useState<GlobalStats>({ topPlayer: null, totalDeaths: 0, onlinePlayers: [] });
   const popupRef = useRef<HTMLDivElement>(null);
@@ -72,17 +68,6 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
     document.addEventListener('mousedown', handleClick);
     return () => document.removeEventListener('mousedown', handleClick);
   }, [showOnline]);
-
-  function startEdit() {
-    setNameInput(state.player.name);
-    setEditingName(true);
-    setTimeout(() => nameInputRef.current?.select(), 10);
-  }
-
-  function commitName() {
-    renamePlayer(nameInput);
-    setEditingName(false);
-  }
 
   const { player, zone, maxZoneReached, recordKillsInZone } = state;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
@@ -118,27 +103,12 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             </span>
           </div>
           <div className="flex items-center gap-2">
-            {editingName ? (
-              <input
-                ref={nameInputRef}
-                value={nameInput}
-                onChange={e => setNameInput(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') commitName(); }}
-                onBlur={commitName}
-                maxLength={20}
-                className="text-base font-black bg-transparent border-b-2 border-primary text-white outline-none w-28"
-              />
-            ) : (
-              <button
-                onClick={startEdit}
-                title="Click to rename"
-                className="text-base font-black text-white hover:text-primary transition-colors flex items-center gap-1.5 group"
-                style={{ textShadow: '0 0 12px rgba(255,255,255,0.3)' }}
-              >
-                {player.name}
-                <span className="text-[11px] text-slate-500 group-hover:text-slate-300 transition-colors">✏️</span>
-              </button>
-            )}
+            <span
+              className="text-base font-black text-white"
+              style={{ textShadow: '0 0 12px rgba(255,255,255,0.3)' }}
+            >
+              {player.name}
+            </span>
             <span
               className="text-xs font-black px-2 py-0.5 rounded-full border"
               style={{
