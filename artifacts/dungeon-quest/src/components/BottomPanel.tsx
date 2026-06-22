@@ -401,97 +401,243 @@ export function BottomPanel() {
 
         {/* ── Guide ───────────────────────────────────────── */}
         {activeTab === '📘 Guide' && (() => {
-          const G = ({ children }: { children: React.ReactNode }) => (
-            <span className="inline-block text-[10px] px-1.5 py-0.5 rounded border bg-slate-700/60 text-slate-300 border-slate-500/50 font-semibold">{children}</span>
+          const Kbd = ({ children }: { children: React.ReactNode }) => (
+            <span className="inline-block text-[10px] px-1.5 py-0.5 rounded border bg-slate-900 text-amber-300 border-amber-600/50 font-bold tracking-wide">{children}</span>
           );
-          const H = ({ children }: { children: React.ReactNode }) => (
-            <p className="text-[10px] uppercase tracking-widest font-extrabold text-slate-500 mt-3 mb-1 first:mt-0">{children}</p>
-          );
-          const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
-            <div className="flex gap-2 items-start text-xs leading-relaxed">
-              <span className="text-slate-500 flex-shrink-0 w-24">{label}</span>
-              <span className="text-slate-300">{children}</span>
+          const SectionTitle = ({ icon, children, color = 'text-slate-200' }: { icon: string; children: React.ReactNode; color?: string }) => (
+            <div className="flex items-center gap-2 mt-4 mb-2 first:mt-0">
+              <span className="text-base">{icon}</span>
+              <h3 className={`text-xs font-black uppercase tracking-widest ${color}`}>{children}</h3>
+              <div className="flex-1 h-px bg-white/10" />
             </div>
           );
+          const Tip = ({ children }: { children: React.ReactNode }) => (
+            <div className="flex gap-2 items-start px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/8 mb-1">
+              <span className="text-amber-400 flex-shrink-0 mt-0.5">💡</span>
+              <p className="text-[11px] text-amber-200 leading-relaxed">{children}</p>
+            </div>
+          );
+          const Warn = ({ children }: { children: React.ReactNode }) => (
+            <div className="flex gap-2 items-start px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/8 mb-1">
+              <span className="text-red-400 flex-shrink-0 mt-0.5">⚠</span>
+              <p className="text-[11px] text-red-200 leading-relaxed">{children}</p>
+            </div>
+          );
+          const StatRow = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
+            <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/50 border border-slate-700/40">
+              <span className="text-[11px] text-slate-400 w-28 flex-shrink-0">{label}</span>
+              <span className="text-[11px] font-bold text-white">{value}</span>
+              {sub && <span className="text-[10px] text-slate-500 ml-auto">{sub}</span>}
+            </div>
+          );
+
+          const zones = [
+            { name: 'Dark Woods',      diff: 'Novice',        quota: '1,000',  color: 'text-emerald-400' },
+            { name: 'Dark Cave',       diff: 'Apprentice',    quota: '2,000',  color: 'text-stone-300' },
+            { name: 'Graveyard',       diff: 'Veteran',       quota: '3,000',  color: 'text-violet-400' },
+            { name: 'Haunted Castle',  diff: 'Sinister',      quota: '4,000',  color: 'text-purple-400' },
+            { name: 'Demon Realm',     diff: 'Nightmare',     quota: '5,000',  color: 'text-red-400' },
+            { name: 'Frozen Tundra',   diff: 'Perilous',      quota: '6,000',  color: 'text-cyan-400' },
+            { name: 'Volcanic Crater', diff: 'Infernal',      quota: '7,000',  color: 'text-orange-400' },
+            { name: 'Sunken Ruins',    diff: 'Treacherous',   quota: '8,000',  color: 'text-blue-400' },
+            { name: 'Cursed Swamp',    diff: 'Blighted',      quota: '9,000',  color: 'text-lime-400' },
+            { name: 'Shadow Realm',    diff: 'Obscure',       quota: '10,000', color: 'text-slate-300' },
+            { name: 'Crystal Cavern',  diff: 'Prismatic',     quota: '11,000', color: 'text-teal-400' },
+            { name: 'Sky Fortress',    diff: 'Aerial',        quota: '12,000', color: 'text-sky-400' },
+            { name: 'Undead Crypt',    diff: 'Deathly',       quota: '13,000', color: 'text-zinc-300' },
+            { name: "Dragon's Lair",   diff: 'Draconic',      quota: '14,000', color: 'text-rose-400' },
+            { name: 'Abyssal Depths',  diff: 'Abyssal',       quota: '15,000', color: 'text-indigo-400' },
+            { name: 'Plague Wastes',   diff: 'Pestilent',     quota: '16,000', color: 'text-green-400' },
+            { name: 'Ancient Temple',  diff: 'Sacred',        quota: '17,000', color: 'text-yellow-400' },
+            { name: 'Void Rift',       diff: 'Dimensional',   quota: '18,000', color: 'text-purple-300' },
+            { name: 'Celestial Spire', diff: 'Transcendent',  quota: '19,000', color: 'text-amber-300' },
+            { name: 'Chaos Realm',     diff: 'Chaotic',       quota: '20,000', color: 'text-fuchsia-400' },
+            { name: 'Infernal Core',   diff: 'Catastrophic',  quota: '∞',      color: 'text-red-300' },
+          ];
+
+          const rarities = [
+            { name: 'Uncommon',     mult: '1.5×',   color: 'text-slate-200',   bg: 'bg-slate-600/60',   border: 'border-slate-400' },
+            { name: 'Rare',         mult: '2×',     color: 'text-blue-300',    bg: 'bg-blue-800/60',    border: 'border-blue-400' },
+            { name: 'Elite',        mult: '2.5×',   color: 'text-green-300',   bg: 'bg-green-800/60',   border: 'border-green-400' },
+            { name: 'Champion',     mult: '3×',     color: 'text-teal-300',    bg: 'bg-teal-800/60',    border: 'border-teal-400' },
+            { name: 'Heroic',       mult: '4×',     color: 'text-cyan-300',    bg: 'bg-cyan-800/60',    border: 'border-cyan-400' },
+            { name: 'Epic',         mult: '5×',     color: 'text-purple-300',  bg: 'bg-purple-800/60',  border: 'border-purple-400' },
+            { name: 'Legendary',    mult: '7×',     color: 'text-orange-300',  bg: 'bg-orange-800/60',  border: 'border-orange-400' },
+            { name: 'Mythic',       mult: '9×',     color: 'text-pink-300',    bg: 'bg-pink-800/60',    border: 'border-pink-400' },
+            { name: 'Ancient',      mult: '12×',    color: 'text-amber-300',   bg: 'bg-amber-800/60',   border: 'border-amber-400' },
+            { name: 'Celestial',    mult: '15×',    color: 'text-yellow-200',  bg: 'bg-yellow-800/60',  border: 'border-yellow-300' },
+            { name: 'Infernal',     mult: '18×',    color: 'text-red-300',     bg: 'bg-red-800/60',     border: 'border-red-400' },
+            { name: 'Abyssal',      mult: '22×',    color: 'text-indigo-300',  bg: 'bg-indigo-800/60',  border: 'border-indigo-400' },
+            { name: 'Eternal',      mult: '28×',    color: 'text-emerald-300', bg: 'bg-emerald-800/60', border: 'border-emerald-400' },
+            { name: 'Divine',       mult: '35×',    color: 'text-yellow-100',  bg: 'bg-yellow-700/60',  border: 'border-yellow-200' },
+            { name: 'Cosmic',       mult: '45×',    color: 'text-violet-200',  bg: 'bg-violet-800/60',  border: 'border-violet-300' },
+            { name: 'Primordial',   mult: '55×',    color: 'text-rose-200',    bg: 'bg-rose-800/60',    border: 'border-rose-300' },
+            { name: 'Transcendent', mult: '70×',    color: 'text-sky-200',     bg: 'bg-sky-700/60',     border: 'border-sky-300' },
+            { name: 'Godlike',      mult: '90×',    color: 'text-lime-200',    bg: 'bg-lime-700/60',    border: 'border-lime-300' },
+            { name: 'Omnipotent',   mult: '120×',   color: 'text-fuchsia-200', bg: 'bg-fuchsia-800/60', border: 'border-fuchsia-300' },
+            { name: 'Apocalyptic',  mult: '200×',   color: 'text-red-200',     bg: 'bg-red-950/90',     border: 'border-red-300' },
+          ];
+
           return (
-            <div className="flex flex-col gap-0.5 overflow-y-auto scrollbar-none pb-2 text-xs">
+            <div className="overflow-y-auto scrollbar-none pb-4" style={{ fontFamily: 'Georgia, serif' }}>
 
-              <H>🎮 Core Loop</H>
-              <Row label="Goal">Kill enemies to earn XP &amp; gold → level up → buy gear → push deeper zones.</Row>
-              <Row label="Turn order">You attack → enemy attacks. Each click = one exchange. Use <G>AUTO</G> to repeat automatically.</Row>
-              <Row label="Death">You respawn at Dark Woods with full HP. Gold &amp; XP are kept. A death is logged in ☠ Kill Log.</Row>
-
-              <H>⚔ Combat buttons</H>
-              <Row label="ATK">Deal damage based on your Attack vs enemy Defense. Can crit for bonus XP &amp; gold.</Row>
-              <Row label="🧪 Potions">Restores 40 HP. Buy more in the Shop for 30 gold each. Greyed out at full HP.</Row>
-              <Row label="AUTO">Toggles auto-attack — fires every combat tick hands-free. Toggle off to regain manual control.</Row>
-
-              <H>⚡ Charge / ATK Surge</H>
-              <Row label="What it does">Grants +50 flat ATK for 60 seconds. Timer shown in the header as <G>ATK SURGE +50 (60s)</G>.</Row>
-              <Row label="When ready">Available at game start and resets on every respawn. Use it on tough rare enemies or bosses.</Row>
-
-              <H>📊 Stats &amp; Leveling</H>
-              <Row label="Crit Chance">Starts 5% → gains +0.2% per level (cap 60%). A crit hit awards bonus XP &amp; gold.</Row>
-              <Row label="Crit Damage">Starts 1.5× → gains +0.005× per level (cap 3.0×).</Row>
-              <Row label="Dodge">Starts 3% → gains +0.1% per level (cap 40%). A dodge nullifies the enemy hit entirely.</Row>
-              <Row label="Agility">Starts 3 → +1 every 8 levels. Reduces incoming damage.</Row>
-
-              <H>🌟 Rarity System</H>
-              <Row label="Spawn chance">1% of enemies spawn as a rare variant — Uncommon up to Apocalyptic (19 tiers).</Row>
-              <Row label="Scaling">Rarer tiers have massive HP/ATK/DEF multipliers but give proportionally higher XP &amp; gold rewards.</Row>
-              <Row label="Bestiary">The 📖 Bestiary shows how many of each rarity tier you've killed per enemy type.</Row>
-              <Row label="Kill Log">The ☠ Kill Log shows the rarity tier of the enemy that last killed you (your nemesis).</Row>
-
-              <H>🏹 Hunt targeting</H>
-              <Row label="How">In the 🗺 Zones tab, click an enemy name to pin it as your Hunt target. A gold border marks it.</Row>
-              <Row label="Effect">Only that enemy spawns until you deselect. Great for grinding a specific type for kill bonuses.</Row>
-
-              <H>☠ Kill Bonuses</H>
-              <Row label="Formula">Every 500 kills of the same enemy → that enemy gains +1 level bonus permanently.</Row>
-              <Row label="What scales">HP, ATK, DEF, XP reward, and gold reward all increase with each bonus level.</Row>
-              <Row label="In combat">A green <G>+N lvl</G> badge appears next to the enemy name and green deltas show next to ATK &amp; DEF.</Row>
-              <Row label="Progress">Under 500 kills a grey <G>X/500</G> chip tracks your progress toward the first bonus.</Row>
-
-              <H>🗺 Zones</H>
-              <Row label="Unlock">Clear the kill quota for the current zone to unlock the next one. Quota shown in zone header.</Row>
-              <Row label="Travel">Click a zone name in the 🗺 Zones tab to travel there instantly.</Row>
-              <Row label="All zones">Dark Woods (1k) → Dark Cave (2k) → Haunted Castle (3k) → Demon Realm (4k) → … → Infernal Core (∞).</Row>
-
-              <H>💀 Dark Woods Bosses</H>
-              <Row label="Mid-bosses">Two mid-bosses have a 0.5% spawn chance each (after being unlocked). Massive HP and ATK.</Row>
-              <Row label="Final boss">Unlocks at kill 999 once both mid-bosses are slain. 500× base HP — the ultimate challenge.</Row>
-              <Row label="Boss badge">A pulsing red <G>BOSS</G> badge replaces the rarity chip. Bosses never get rarity variants.</Row>
-
-              <H>🏪 Shop</H>
-              <Row label="Weapon">101 upgrade tiers. Each tier boosts flat ATK. Buy with gold earned from kills.</Row>
-              <Row label="Armor">101 upgrade tiers. Each tier reduces incoming damage (flat DEF bonus).</Row>
-              <Row label="Accessory">101 upgrade tiers. Provides bonus HP and combined stat boosts.</Row>
-              <Row label="Potions">30 gold each, restore 40 HP. Stock up before taking on bosses or deep zones.</Row>
-
-              <H>📖 Bestiary</H>
-              <Row label="Unlock">Entries appear after you kill an enemy type for the first time.</Row>
-              <Row label="Kill tiers">Shows Normal kills + each rarity tier count in colour-coded chips.</Row>
-              <Row label="Level badge">Green <G>+N lvl</G> badge shows current kill bonus; grey chip shows progress to next bonus.</Row>
-
-              <H>📜 Changelog</H>
-              <div className="flex flex-col gap-0.5 pl-1 border-l-2 border-slate-700 mt-1">
-                {[
-                  ['Zone system', '20 zones with escalating kill quotas and difficulty ratings.'],
-                  ['Dark Woods boss tier', '18-enemy pool with 0.5% mid-boss spawns and a kill-999 final boss.'],
-                  ['Kill scaling', 'Every 500 kills of one enemy permanently boosts that enemy\'s level (+HP/ATK/DEF/XP/gold).'],
-                  ['Kill Log tab (☠)', 'Tracks every death — enemy, damage, zone, and rarity of the killer.'],
-                  ['Bestiary rarity kills', 'Per-enemy rarity breakdown chips with kill counts per tier.'],
-                  ['Combat zone badges', 'Live green +N lvl badge and stat deltas (ATK/DEF/HP) shown during combat.'],
-                  ['Nemesis rarity badge', 'Kill Log shows the rarity tier of the enemy that last killed you.'],
-                  ['Guide tab', 'This tab — full feature walkthrough and changelog.'],
-                ].map(([title, desc]) => (
-                  <div key={title} className="py-0.5">
-                    <span className="text-slate-200 font-semibold">{title}: </span>
-                    <span className="text-slate-400">{desc}</span>
+              {/* Wiki header */}
+              <div className="sticky top-0 z-10 pb-2 pt-0.5" style={{ background: 'var(--color-card, #1e2030)' }}>
+                <div className="flex items-center gap-3 px-1 py-2 border-b-2 border-amber-500/40">
+                  <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-6 h-6 opacity-90" />
+                  <div>
+                    <h2 className="text-sm font-black tracking-wide" style={{ color: '#c9a227' }}>IHAsolo Wiki</h2>
+                    <p className="text-[10px] text-slate-500 font-sans" style={{ fontFamily: 'sans-serif' }}>Official Game Guide · All Mechanics Explained</p>
                   </div>
-                ))}
+                  <div className="ml-auto flex flex-wrap gap-1 font-sans" style={{ fontFamily: 'sans-serif' }}>
+                    {['Combat','Zones','Rarities','Stats','Bosses','Shop'].map(s => (
+                      <a key={s} href={`#guide-${s.toLowerCase()}`}
+                        className="text-[9px] px-2 py-0.5 rounded border border-slate-600/50 text-slate-400 hover:text-white hover:border-slate-400 transition-colors bg-slate-800/60">
+                        {s}
+                      </a>
+                    ))}
+                  </div>
+                </div>
               </div>
 
+              <div className="px-1 font-sans" style={{ fontFamily: 'system-ui, sans-serif' }}>
+
+                {/* ── Quick Start ── */}
+                <SectionTitle icon="🎮" color="text-amber-300">Quick Start</SectionTitle>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  {[
+                    { icon: '⚔', title: 'Fight', desc: 'Click ATK to battle enemies. Earn XP & gold.' },
+                    { icon: '📈', title: 'Level Up', desc: 'Gain stats every level. Buy gear in the Shop.' },
+                    { icon: '🗺', title: 'Explore', desc: 'Hit kill quotas to unlock the next zone.' },
+                  ].map(c => (
+                    <div key={c.title} className="flex flex-col gap-1 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/40">
+                      <span className="text-xl">{c.icon}</span>
+                      <span className="text-xs font-bold text-white">{c.title}</span>
+                      <span className="text-[10px] text-slate-400 leading-relaxed">{c.desc}</span>
+                    </div>
+                  ))}
+                </div>
+                <Tip>On death you respawn at Dark Woods with full HP — gold, XP and progress are never lost.</Tip>
+
+                {/* ── Combat ── */}
+                <div id="guide-combat"><SectionTitle icon="⚔" color="text-red-300">Combat</SectionTitle></div>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="flex flex-col gap-1">
+                    <StatRow label="ATK button" value="One exchange per click" sub="You hit → enemy hits" />
+                    <StatRow label="AUTO toggle" value="Hands-free auto-attack" sub="Repeats every tick" />
+                    <StatRow label="🧪 Potion" value="Restores 40 HP" sub="30 gold each" />
+                    <StatRow label="⚡ ATK Surge" value="+50 flat ATK, 60 sec" sub="Resets on respawn" />
+                  </div>
+                  <div className="flex flex-col gap-1.5 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
+                    <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Damage Formula</p>
+                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                      <span className="text-amber-300 font-bold">DMG</span> = (Your ATK − Enemy DEF) × level scaling<br/>
+                      <span className="text-amber-300 font-bold">Crit</span>: multiplies by your Crit Damage<br/>
+                      <span className="text-cyan-300 font-bold">Dodge</span>: nullifies the enemy hit entirely
+                    </p>
+                    <div className="h-px bg-white/10 my-1" />
+                    <p className="text-[10px] text-slate-400 leading-relaxed">
+                      Use <Kbd>AUTO</Kbd> + <Kbd>HUNT</Kbd> target for maximum efficiency while grinding kill bonuses.
+                    </p>
+                  </div>
+                </div>
+
+                {/* ── Zones ── */}
+                <div id="guide-zones"><SectionTitle icon="🗺" color="text-cyan-300">Zone Progression</SectionTitle></div>
+                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">Reach each zone's kill quota to permanently unlock the next. Travel freely between all unlocked zones.</p>
+                <div className="rounded-xl border border-slate-700/50 overflow-hidden mb-2">
+                  <table className="w-full text-[10px]">
+                    <thead>
+                      <tr className="border-b border-slate-700/50" style={{ background: 'rgba(30,32,50,0.8)' }}>
+                        <th className="text-left px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider">#</th>
+                        <th className="text-left px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider">Zone</th>
+                        <th className="text-left px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider">Difficulty</th>
+                        <th className="text-right px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider">Kill Quota</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {zones.map((z, i) => (
+                        <tr key={z.name} className={`border-b border-slate-800/60 ${i % 2 === 0 ? 'bg-slate-800/20' : 'bg-slate-900/20'} hover:bg-slate-700/20 transition-colors`}>
+                          <td className="px-2.5 py-1 text-slate-600 tabular-nums">{i + 1}</td>
+                          <td className={`px-2.5 py-1 font-semibold ${z.color}`}>{z.name}</td>
+                          <td className="px-2.5 py-1 text-slate-400">{z.diff}</td>
+                          <td className="px-2.5 py-1 text-right text-amber-400 font-bold tabular-nums">{z.quota}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* ── Rarity ── */}
+                <div id="guide-rarities"><SectionTitle icon="✦" color="text-purple-300">Rarity System</SectionTitle></div>
+                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
+                  <span className="text-white font-semibold">1%</span> of enemies spawn as a rare variant. Rarer variants have massively boosted HP, ATK, and DEF — but drop proportionally higher rewards.
+                </p>
+                <div className="flex flex-wrap gap-1.5 mb-2">
+                  {rarities.map(r => (
+                    <div key={r.name} className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border ${r.bg} ${r.border} ${r.color}`}>
+                      <span className="text-[10px] font-bold">{r.name}</span>
+                      <span className="text-[9px] opacity-70">·</span>
+                      <span className="text-[10px] font-black tabular-nums">{r.mult}</span>
+                    </div>
+                  ))}
+                </div>
+                <Tip>Rare enemies give proportionally more XP & gold. Don't retreat — rare kills accelerate your progression.</Tip>
+
+                {/* ── Stats ── */}
+                <div id="guide-stats"><SectionTitle icon="📊" color="text-green-300">Stats &amp; Scaling</SectionTitle></div>
+                <div className="grid grid-cols-2 gap-1.5 mb-2">
+                  <StatRow label="Crit Chance" value="5% + 0.2% / level" sub="Cap: 60%" />
+                  <StatRow label="Crit Damage" value="1.5× + 0.005× / level" sub="Cap: 3.0×" />
+                  <StatRow label="Dodge" value="3% + 0.1% / level" sub="Cap: 40%" />
+                  <StatRow label="Agility" value="Starts 3, +1 / 8 lvls" sub="Reduces incoming dmg" />
+                </div>
+                <div className="p-3 rounded-xl border border-indigo-500/25 bg-indigo-500/8 mb-2">
+                  <p className="text-[10px] font-bold text-indigo-300 mb-1">☠ Kill Bonus System</p>
+                  <p className="text-[11px] text-slate-300 leading-relaxed">
+                    Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Track progress in the 📖 Bestiary.
+                  </p>
+                </div>
+
+                {/* ── Bosses ── */}
+                <div id="guide-bosses"><SectionTitle icon="💀" color="text-red-400">Dark Woods Bosses</SectionTitle></div>
+                <Warn>Bosses spawn only in Dark Woods. They never get rarity variants — a pulsing red BOSS badge marks them.</Warn>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/15">
+                    <p className="text-[10px] font-black text-orange-300 mb-1">⚡ Mid-Boss 1 &amp; 2</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">0.5% spawn chance each after unlocking. Massive HP &amp; ATK. Defeat both to unlock the final boss.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-red-700/40 bg-red-900/15">
+                    <p className="text-[10px] font-black text-red-300 mb-1">💀 Final Boss</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Unlocks at kill 999 after both mid-bosses are slain. 500× base HP — the ultimate test of power.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
+                    <p className="text-[10px] font-black text-amber-300 mb-1">💡 Strategy</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Use ⚡ ATK Surge, stock potions, and grind gear upgrades before attempting bosses.</p>
+                  </div>
+                </div>
+
+                {/* ── Shop ── */}
+                <div id="guide-shop"><SectionTitle icon="🏪" color="text-amber-300">Shop &amp; Gear</SectionTitle></div>
+                <div className="grid grid-cols-2 gap-1.5 mb-2">
+                  <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
+                    <p className="text-[10px] font-black text-slate-200 mb-1.5">⚔ Weapon / 🛡 Armor / 💍 Accessory</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed"><span className="text-white font-semibold">101 tiers</span> each — purchased sequentially with gold.<br/>Weapon adds flat ATK · Armor adds flat DEF · Accessory adds max HP.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
+                    <p className="text-[10px] font-black text-slate-200 mb-1.5">🧪 Potions</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Restore <span className="text-green-300 font-semibold">40 HP</span> for <span className="text-amber-300 font-semibold">30 gold</span>. No cap on stock. Buy extras before boss attempts or deep zone pushes.</p>
+                  </div>
+                </div>
+                <Tip>Hunt target a high-gold enemy while using AUTO to rapidly farm gear upgrades — then push the next zone.</Tip>
+
+                {/* ── Footer ── */}
+                <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2">
+                  <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="w-4 h-4 opacity-40" />
+                  <span className="text-[9px] text-slate-600">IHAsolo Wiki · All content subject to change with game updates.</span>
+                </div>
+
+              </div>
             </div>
           );
         })()}
