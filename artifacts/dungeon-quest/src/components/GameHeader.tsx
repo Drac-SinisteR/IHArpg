@@ -34,12 +34,11 @@ function makeLivesLost(seed: number): number {
   return base + drift + ((seed * 31337) & 0x3ff);
 }
 
-function makeGlobalBest(seed: number): { name: string; zone: string } {
-  const rng = (seed * 1103515245 + 99999) & 0x7fffffff;
-  const topZones = ZONE_NAMES.slice(-6);
+function makeGlobalBest(): { name: string; zone: string } {
+  const stableRng = (1103515245 * 7 + 12345) & 0x7fffffff;
   return {
-    name: FANTASY_NAMES[rng % FANTASY_NAMES.length],
-    zone: topZones[((rng >> 4) + seed) % topZones.length],
+    name: FANTASY_NAMES[stableRng % FANTASY_NAMES.length],
+    zone: ZONE_NAMES[ZONE_NAMES.length - 1],
   };
 }
 
@@ -97,7 +96,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
   const recordZone = ZONES[maxZoneReached] ?? ZONES[0];
   const fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n/1_000).toFixed(1)}k` : String(n);
   const livesLost = makeLivesLost(seed);
-  const globalBest = makeGlobalBest(seed);
+  const globalBest = makeGlobalBest();
 
   return (
     <header className="w-full border-b border-border bg-card/95 backdrop-blur-sm z-20 flex-shrink-0">
