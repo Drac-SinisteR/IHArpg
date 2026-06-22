@@ -58,7 +58,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
 
   return (
-    <div className={`combat-outer flex-1 flex flex-col overflow-hidden min-h-0 relative ${zoneBg}`}>
+    <div className={`combat-outer flex flex-col relative ${zoneBg}`}>
 
       {/* Level-up banner */}
       {state.justLeveledUp && (
@@ -73,7 +73,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
       )}
 
       {/* ── Player panel (left half) ─────────────────────────────────── */}
-      <div className="combat-player-panel flex-1 flex border-b border-white/10 overflow-hidden">
+      <div className="combat-player-panel flex border-b border-white/10">
 
         {/* Image */}
         <div className="combat-hero-img w-52 sm:w-72 flex-shrink-0 relative flex items-center justify-center bg-black/10 self-stretch overflow-hidden">

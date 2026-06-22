@@ -147,7 +147,7 @@ function GameContent() {
   if (state.phase === 'player-dead') return <GameOver />;
 
   return (
-    <div className={`flex flex-col min-h-screen md:h-screen md:overflow-hidden relative ${!animationsEnabled ? 'animations-off' : ''}`}>
+    <div className={`flex flex-col min-h-screen relative ${!animationsEnabled ? 'animations-off' : ''}`}>
       <GameHeader onOptions={() => setOptionsOpen(o => !o)} optionsOpen={optionsOpen} />
 
       {optionsOpen && (
