@@ -77,8 +77,8 @@ export function Landing() {
       {/* ── Header ──────────────────────────────────────────── */}
       <header className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/5">
         <div className="flex items-center gap-3">
-          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Dungeon Quest" className="w-10 h-10" />
-          <span className="font-bold text-amber-400 tracking-widest text-sm uppercase">Dungeon Quest</span>
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-10 h-10" />
+          <span className="font-bold text-amber-400 tracking-widest text-sm uppercase">IHAsolo</span>
         </div>
         <button
           onClick={() => setLocation("/sign-in")}
@@ -101,9 +101,9 @@ export function Landing() {
           className="text-6xl sm:text-8xl font-black tracking-tight uppercase mb-4"
           style={{ fontFamily: "Georgia, serif", color: "#c9a227" }}
         >
-          Dungeon
+          IHA
           <br />
-          Quest
+          solo
         </h1>
 
         <p className="text-lg sm:text-xl text-slate-400 max-w-lg mb-3 leading-relaxed">
@@ -196,7 +196,7 @@ export function Landing() {
 
       {/* ── Footer ──────────────────────────────────────────── */}
       <footer className="relative z-10 border-t border-white/5 py-6 text-center text-slate-700 text-xs">
-        © 2026 Dungeon Quest · Forge your legend
+        © 2026 IHAsolo · Forge your legend
       </footer>
 
       {/* ── Keyframes injected inline ───────────────────────── */}

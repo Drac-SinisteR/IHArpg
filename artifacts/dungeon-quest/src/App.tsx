@@ -115,13 +115,13 @@ function ClerkProviderWithRoutes() {
         signIn: {
           start: {
             title: "Welcome Back, Hero",
-            subtitle: "Sign in to continue your quest",
+            subtitle: "Sign in to continue grinding IHAsolo",
           },
         },
         signUp: {
           start: {
             title: "Forge Your Legend",
-            subtitle: "Create your account and enter the dungeon",
+            subtitle: "Create your IHAsolo account and start grinding",
           },
         },
       }}

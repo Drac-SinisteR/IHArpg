@@ -1,10 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" fill="none">
-  <circle cx="40" cy="40" r="38" fill="#0d1528" stroke="#c9a227" stroke-width="2.5"/>
-  <path d="M40 12 L44 28 L58 28 L47 37 L51 53 L40 44 L29 53 L33 37 L22 28 L36 28 Z" fill="#c9a227" opacity="0.9"/>
-  <circle cx="40" cy="40" r="10" fill="#0d1528" stroke="#c9a227" stroke-width="1.5"/>
-  <circle cx="37" cy="38" r="2.5" fill="#c9a227"/>
-  <circle cx="43" cy="38" r="2.5" fill="#c9a227"/>
-  <path d="M36 43 Q40 46 44 43" stroke="#c9a227" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-  <line x1="40" y1="52" x2="40" y2="68" stroke="#c9a227" stroke-width="2.5" stroke-linecap="round"/>
-  <line x1="32" y1="60" x2="48" y2="60" stroke="#c9a227" stroke-width="2.5" stroke-linecap="round"/>
+  <circle cx="40" cy="40" r="38" fill="#0d1528" stroke="#c9a227" stroke-width="2"/>
+  <!-- outer ring ticks -->
+  <circle cx="40" cy="40" r="33" stroke="#c9a227" stroke-width="0.5" stroke-dasharray="4 6" opacity="0.4"/>
+  <!-- crossed swords -->
+  <line x1="20" y1="20" x2="60" y2="60" stroke="#c9a227" stroke-width="2.5" stroke-linecap="round"/>
+  <line x1="60" y1="20" x2="20" y2="60" stroke="#c9a227" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- sword guards -->
+  <line x1="30" y1="30" x2="22" y2="38" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
+  <line x1="30" y1="30" x2="38" y2="22" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
+  <line x1="50" y1="50" x2="58" y2="42" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
+  <line x1="50" y1="50" x2="42" y2="58" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
+  <!-- center gem -->
+  <circle cx="40" cy="40" r="6" fill="#0d1528" stroke="#c9a227" stroke-width="1.5"/>
+  <circle cx="40" cy="40" r="3" fill="#c9a227" opacity="0.9"/>
 </svg>

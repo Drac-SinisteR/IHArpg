@@ -25,8 +25,8 @@ export function SignInPage() {
 
       {/* Logo */}
       <div className="mb-8 flex flex-col items-center gap-3 z-10">
-        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="Dungeon Quest" className="w-16 h-16" />
-        <span className="text-amber-400 font-black tracking-widest text-xs uppercase">Dungeon Quest</span>
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-16 h-16" />
+        <span className="text-amber-400 font-black tracking-widest text-xs uppercase">IHAsolo</span>
       </div>
 
       <div className="z-10 w-full max-w-[440px]">
