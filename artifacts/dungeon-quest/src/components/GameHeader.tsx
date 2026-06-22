@@ -12,10 +12,7 @@ const FANTASY_NAMES = [
   'TwilightBard','GhostRider','CosmicWarden','AbyssLord','InfernoKnight',
 ];
 
-const ZONE_NAMES = [
-  'Dark Woods','Dark Cave','Graveyard','Haunted Castle','Demon Realm',
-  'Frozen Tundra','Volcanic Crater','Sunken Ruins','Cursed Swamp','Shadow Realm',
-];
+const ZONE_NAMES = ZONES.map(z => z.name);
 
 function makeOnlinePlayers(seed: number) {
   const rng = (n: number) => (seed * 1103515245 + 12345 + n * 7) & 0x7fffffff;
