@@ -48,9 +48,12 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Amber Wolf',      emoji: '🐺', category: 'beast',    baseLevel: 4, levelVariance: 1 },
     { name: 'Goblin Zerker',   emoji: '👺', category: 'humanoid', baseLevel: 4, levelVariance: 2 },
     { name: 'Mystical Wolf',   emoji: '🐺', category: 'beast',    baseLevel: 4, levelVariance: 1 },
-    { name: 'Goblin Elder',    emoji: '👺', category: 'humanoid', baseLevel: 5, levelVariance: 1 },
-    { name: 'Fiery Wolf',      emoji: '🐺', category: 'beast',    baseLevel: 5, levelVariance: 1 },
-    { name: 'Dire Wolf',       emoji: '🐺', category: 'beast',    baseLevel: 5, levelVariance: 2 },
+    { name: 'Goblin Elder',       emoji: '👺', category: 'humanoid', baseLevel: 5, levelVariance: 1 },
+    { name: 'Fiery Wolf',         emoji: '🐺', category: 'beast',    baseLevel: 5, levelVariance: 1 },
+    { name: 'Dire Wolf',          emoji: '🐺', category: 'beast',    baseLevel: 5, levelVariance: 2 },
+    { name: 'Dark Goblin',        emoji: '👺', category: 'humanoid', baseLevel: 4, levelVariance: 2 },
+    { name: 'Goblin Warg Rider',  emoji: '👺', category: 'humanoid', baseLevel: 5, levelVariance: 1 },
+    { name: 'Goblin Wolf Tamer',  emoji: '👺', category: 'humanoid', baseLevel: 4, levelVariance: 1 },
   ],
   1: [ // Dark Cave (bat-themed, lv 5–14)
     { name: 'Bat Swarm',          emoji: '🦇', category: 'beast',  baseLevel:  5, levelVariance: 2 },
@@ -358,6 +361,9 @@ export const ALL_ENEMY_TEMPLATES = [
  * ──────────────────────────────────────────────────────────────────── */
 export const ENEMY_IMAGES: Record<string, string> = {
   'Goblin':                  '/enemies/goblin.jpg',
+  'Dark Goblin':             '/enemies/goblin dark.jpg',
+  'Goblin Warg Rider':       '/enemies/goblin dark warg mount.jpg',
+  'Goblin Wolf Tamer':       '/enemies/goblin dark w wolf pet.jpg',
   'Forest Wolf':             '/enemies/forest wolf.jpg',
   'Giant Spider':            '/enemies/giant spider.jpg',
   'Cave Bat':                '/enemies/cave bat.jpg',
