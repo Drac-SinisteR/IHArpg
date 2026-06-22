@@ -101,7 +101,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
 
   return (
     <header className="w-full border-b border-border bg-card/95 backdrop-blur-sm z-20 flex-shrink-0">
-      <div className="header-inner px-4 py-2 grid grid-cols-3 gap-4 items-center">
+      <div className="header-inner px-4 py-2 grid gap-3 items-center" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.8fr)' }}>
 
         {/* Left — player */}
         <div className="flex flex-col gap-1">
@@ -175,72 +175,63 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
         </div>
 
         {/* Right — my record + global best + lives lost + online + options */}
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-1.5 min-w-0">
 
           {/* My record */}
           <div
-            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
+            className="flex-shrink-0 flex flex-col items-center px-2 py-1 rounded-lg border cursor-default select-none"
             style={{
               background: 'linear-gradient(135deg, rgba(120,53,15,0.55) 0%, rgba(161,98,7,0.45) 100%)',
               borderColor: 'rgba(251,191,36,0.55)',
-              boxShadow: '0 0 14px rgba(251,191,36,0.25), inset 0 1px 0 rgba(255,255,255,0.06)',
+              boxShadow: '0 0 10px rgba(251,191,36,0.2)',
             }}
-            title={`Your best zone: ${recordZone.name} · ${fmt(player.totalKills)} total kills`}
+            title={`Your best zone: ${recordZone.name} · ☠ ${fmt(recordKillsInZone)} kills`}
           >
-            <div className="flex items-center gap-1 mb-0.5">
-              <span className="text-amber-400 text-[11px] leading-none">🏆</span>
-              <span className="text-[9px] uppercase tracking-widest font-extrabold text-amber-400" style={{ textShadow: '0 0 8px rgba(251,191,36,0.7)' }}>
-                My Best
-              </span>
+            <div className="flex items-center gap-0.5">
+              <span className="text-amber-400 text-[10px] leading-none">🏆</span>
+              <span className="text-[8px] uppercase tracking-wider font-extrabold text-amber-400">My Best</span>
             </div>
-            <span className="text-[11px] font-extrabold text-amber-200 leading-tight whitespace-nowrap" style={{ textShadow: '0 0 10px rgba(251,191,36,0.6)' }}>
+            <span className="text-[10px] font-extrabold text-amber-200 whitespace-nowrap max-w-[72px] truncate" style={{ textShadow: '0 0 8px rgba(251,191,36,0.5)' }}>
               {recordZone.name}
             </span>
-            <span className="text-[9px] text-amber-500 tabular-nums font-mono mt-0.5">☠ {fmt(recordKillsInZone)} kills</span>
           </div>
 
           {/* Global best record */}
           <div
-            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
+            className="flex-shrink-0 flex flex-col items-center px-2 py-1 rounded-lg border cursor-default select-none"
             style={{
               background: 'linear-gradient(135deg, rgba(49,10,80,0.6) 0%, rgba(88,28,135,0.45) 100%)',
               borderColor: 'rgba(192,132,252,0.5)',
-              boxShadow: '0 0 12px rgba(168,85,247,0.2), inset 0 1px 0 rgba(255,255,255,0.06)',
+              boxShadow: '0 0 10px rgba(168,85,247,0.18)',
             }}
             title={`Server #1 — ${globalBest.name} reached ${globalBest.zone}`}
           >
-            <div className="flex items-center gap-1 mb-0.5">
-              <span className="text-violet-300 text-[11px] leading-none">👑</span>
-              <span className="text-[9px] uppercase tracking-widest font-extrabold text-violet-400" style={{ textShadow: '0 0 8px rgba(192,132,252,0.7)' }}>
-                #1 Player
-              </span>
+            <div className="flex items-center gap-0.5">
+              <span className="text-violet-300 text-[10px] leading-none">👑</span>
+              <span className="text-[8px] uppercase tracking-wider font-extrabold text-violet-400">#1 Player</span>
             </div>
-            <span className="text-[11px] font-extrabold text-violet-200 leading-tight whitespace-nowrap" style={{ textShadow: '0 0 10px rgba(192,132,252,0.5)' }}>
+            <span className="text-[10px] font-extrabold text-violet-200 whitespace-nowrap max-w-[72px] truncate" style={{ textShadow: '0 0 8px rgba(192,132,252,0.4)' }}>
               {globalBest.name}
             </span>
-            <span className="text-[9px] text-violet-400 truncate max-w-[90px] mt-0.5">{globalBest.zone}</span>
           </div>
 
           {/* Lives lost */}
           <div
-            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
+            className="flex-shrink-0 flex flex-col items-center px-2 py-1 rounded-lg border cursor-default select-none"
             style={{
               background: 'linear-gradient(135deg, rgba(60,10,10,0.6) 0%, rgba(127,29,29,0.4) 100%)',
               borderColor: 'rgba(248,113,113,0.4)',
-              boxShadow: '0 0 10px rgba(239,68,68,0.15), inset 0 1px 0 rgba(255,255,255,0.05)',
+              boxShadow: '0 0 8px rgba(239,68,68,0.12)',
             }}
             title="Total lives lost across all players since launch"
           >
-            <div className="flex items-center gap-1 mb-0.5">
-              <span className="text-red-400 text-[11px] leading-none">💀</span>
-              <span className="text-[9px] uppercase tracking-widest font-extrabold text-red-400" style={{ textShadow: '0 0 8px rgba(248,113,113,0.7)' }}>
-                Lives Lost
-              </span>
+            <div className="flex items-center gap-0.5">
+              <span className="text-red-400 text-[10px] leading-none">💀</span>
+              <span className="text-[8px] uppercase tracking-wider font-extrabold text-red-400">Deaths</span>
             </div>
-            <span className="text-[11px] font-extrabold text-red-200 leading-tight tabular-nums font-mono" style={{ textShadow: '0 0 8px rgba(239,68,68,0.5)' }}>
+            <span className="text-[10px] font-extrabold text-red-200 tabular-nums font-mono whitespace-nowrap" style={{ textShadow: '0 0 6px rgba(239,68,68,0.4)' }}>
               {livesLost.toLocaleString()}
             </span>
-            <span className="text-[9px] text-red-500 mt-0.5">all players</span>
           </div>
 
           {/* Online players button */}
