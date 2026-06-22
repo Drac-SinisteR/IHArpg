@@ -99,11 +99,18 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
   const globalBest = makeGlobalBest();
 
   return (
-    <header className="w-full border-b border-border bg-card/95 backdrop-blur-sm z-20 flex-shrink-0">
-      <div className="header-inner px-4 py-2 grid gap-3 items-center" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.8fr)' }}>
+    <header
+      className="w-full z-20 flex-shrink-0"
+      style={{
+        background: 'linear-gradient(180deg, rgba(10,12,28,0.98) 0%, rgba(15,17,38,0.97) 100%)',
+        borderBottom: '1px solid rgba(99,102,241,0.35)',
+        boxShadow: '0 2px 20px rgba(0,0,0,0.6), 0 1px 0 rgba(99,102,241,0.2)',
+      }}
+    >
+      <div className="header-inner px-5 py-2.5 grid gap-4 items-center" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.8fr)' }}>
 
         {/* Left — player */}
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <div className="flex items-center gap-2">
             {editingName ? (
               <input
@@ -113,27 +120,39 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === 'Escape') commitName(); }}
                 onBlur={commitName}
                 maxLength={20}
-                className="text-sm font-bold bg-transparent border-b border-primary text-foreground outline-none w-24"
+                className="text-base font-black bg-transparent border-b-2 border-primary text-white outline-none w-28"
               />
             ) : (
               <button
                 onClick={startEdit}
                 title="Click to rename"
-                className="text-sm font-bold text-foreground hover:text-primary transition-colors flex items-center gap-1 group"
+                className="text-base font-black text-white hover:text-primary transition-colors flex items-center gap-1.5 group"
+                style={{ textShadow: '0 0 12px rgba(255,255,255,0.3)' }}
               >
                 {player.name}
-                <span className="text-[10px] text-slate-400 group-hover:text-slate-200 transition-colors">✏️</span>
+                <span className="text-[11px] text-slate-500 group-hover:text-slate-300 transition-colors">✏️</span>
               </button>
             )}
-            <span className="text-xs px-2 py-0.5 bg-primary/20 text-primary rounded-full border border-primary/30">
+            <span
+              className="text-xs font-black px-2 py-0.5 rounded-full border"
+              style={{
+                background: 'rgba(99,102,241,0.25)',
+                borderColor: 'rgba(129,140,248,0.6)',
+                color: '#a5b4fc',
+                textShadow: '0 0 8px rgba(129,140,248,0.8)',
+                boxShadow: '0 0 8px rgba(99,102,241,0.3)',
+              }}
+            >
               Lv.{player.level}
             </span>
-            <span className="text-xs text-amber-400 font-bold">💰 {player.gold}</span>
+            <span className="text-sm font-black text-amber-300" style={{ textShadow: '0 0 10px rgba(251,191,36,0.7)' }}>
+              💰 {player.gold}
+            </span>
           </div>
           <div className="header-xp-row">
-            <div className="flex justify-between text-[10px] text-slate-300 mb-0.5">
-              <span>✨ XP</span>
-              <span className="font-mono">{player.xp}/{player.xpToNext}</span>
+            <div className="flex justify-between text-[11px] font-semibold mb-0.5">
+              <span className="text-indigo-300">✨ XP</span>
+              <span className="font-mono text-slate-200">{player.xp}<span className="text-slate-500">/</span>{player.xpToNext}</span>
             </div>
             <HpBar current={player.xp} max={player.xpToNext} color="xp" showText={false} size="sm" />
           </div>
@@ -142,31 +161,43 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
         {/* Center — zone */}
         <div className="flex flex-col items-center gap-1 text-center">
           <div
-            className="text-xl font-extrabold text-cyan-300 tracking-wide leading-tight"
-            style={{ textShadow: '0 0 12px rgba(34,211,238,0.5), 0 1px 3px rgba(0,0,0,0.8)' }}
+            className="text-2xl font-black tracking-wide leading-tight"
+            style={{ color: '#7dd3fc', textShadow: '0 0 20px rgba(56,189,248,0.8), 0 0 40px rgba(56,189,248,0.3), 0 2px 4px rgba(0,0,0,0.9)' }}
           >
             {zoneData.name}
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-sm px-2 py-0.5 bg-cyan-900/40 text-cyan-200 rounded-full border border-cyan-600/50 font-semibold">
+            <span
+              className="text-xs font-bold px-2.5 py-0.5 rounded-full border"
+              style={{
+                background: 'rgba(8,145,178,0.3)',
+                borderColor: 'rgba(34,211,238,0.5)',
+                color: '#67e8f9',
+                textShadow: '0 0 8px rgba(34,211,238,0.6)',
+                boxShadow: '0 0 8px rgba(8,145,178,0.3)',
+              }}
+            >
               {zoneData.difficulty}
             </span>
             {killsToAdvance < Infinity && (
-              <span className="text-sm font-bold text-slate-100 font-mono tabular-nums">
-                <span className="text-amber-400">{zone.killsInZone}</span>
-                <span className="text-slate-400 mx-0.5">/</span>
-                <span className="text-slate-300">{killsToAdvance}</span>
+              <span className="text-sm font-black font-mono tabular-nums">
+                <span style={{ color: '#fbbf24', textShadow: '0 0 8px rgba(251,191,36,0.7)' }}>{zone.killsInZone}</span>
+                <span className="text-slate-500 mx-0.5">/</span>
+                <span className="text-slate-200">{killsToAdvance}</span>
               </span>
             )}
           </div>
           {killsToAdvance < Infinity && (
-            <div className="header-zone-bar w-36 h-2 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6), inset 0 0 0 1px rgba(255,255,255,0.15)' }}>
+            <div
+              className="header-zone-bar w-40 h-2 rounded-full overflow-hidden"
+              style={{ background: 'rgba(8,12,30,0.9)', boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.8), 0 0 0 1px rgba(34,211,238,0.15)' }}
+            >
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
                   width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%`,
-                  background: 'linear-gradient(90deg, #0e7490, #06b6d4, #67e8f9)',
-                  boxShadow: '0 0 6px rgba(6,182,212,0.6)',
+                  background: 'linear-gradient(90deg, #0e7490, #06b6d4, #7dd3fc)',
+                  boxShadow: '0 0 10px rgba(6,182,212,0.8)',
                 }}
               />
             </div>
@@ -174,66 +205,66 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
         </div>
 
         {/* Right — my record + global best + lives lost + online + options */}
-        <div className="flex items-center justify-end gap-1.5 min-w-0">
+        <div className="flex items-center justify-end gap-2 min-w-0">
 
           {/* My record */}
           <div
-            className="flex-shrink-0 flex flex-col items-center px-2 py-1 rounded-lg border cursor-default select-none"
+            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
             style={{
-              background: 'linear-gradient(135deg, rgba(120,53,15,0.55) 0%, rgba(161,98,7,0.45) 100%)',
-              borderColor: 'rgba(251,191,36,0.55)',
-              boxShadow: '0 0 10px rgba(251,191,36,0.2)',
+              background: 'linear-gradient(135deg, rgba(120,53,15,0.7) 0%, rgba(161,98,7,0.55) 100%)',
+              borderColor: 'rgba(251,191,36,0.7)',
+              boxShadow: '0 0 16px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.08)',
             }}
             title={`Your best zone: ${recordZone.name} · ☠ ${fmt(recordKillsInZone)} kills`}
           >
-            <div className="flex items-center gap-0.5">
-              <span className="text-amber-400 text-[10px] leading-none">🏆</span>
-              <span className="text-[8px] uppercase tracking-wider font-extrabold text-amber-400">My Best</span>
+            <div className="flex items-center gap-0.5 mb-0.5">
+              <span className="text-[11px] leading-none">🏆</span>
+              <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#fde68a', textShadow: '0 0 8px rgba(251,191,36,0.9)' }}>My Best</span>
             </div>
-            <span className="text-[10px] font-extrabold text-amber-200 whitespace-nowrap max-w-[76px] truncate" style={{ textShadow: '0 0 8px rgba(251,191,36,0.5)' }}>
+            <span className="text-[11px] font-black whitespace-nowrap max-w-[80px] truncate" style={{ color: '#fef3c7', textShadow: '0 0 12px rgba(251,191,36,0.7)' }}>
               {recordZone.name}
             </span>
-            <span className="text-[9px] text-amber-500 tabular-nums font-mono">☠ {fmt(recordKillsInZone)} kills</span>
+            <span className="text-[9px] font-semibold tabular-nums font-mono" style={{ color: '#f59e0b' }}>☠ {fmt(recordKillsInZone)} kills</span>
           </div>
 
           {/* Global best record */}
           <div
-            className="flex-shrink-0 flex flex-col items-center px-2 py-1 rounded-lg border cursor-default select-none"
+            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
             style={{
-              background: 'linear-gradient(135deg, rgba(49,10,80,0.6) 0%, rgba(88,28,135,0.45) 100%)',
-              borderColor: 'rgba(192,132,252,0.5)',
-              boxShadow: '0 0 10px rgba(168,85,247,0.18)',
+              background: 'linear-gradient(135deg, rgba(59,7,100,0.75) 0%, rgba(109,40,217,0.5) 100%)',
+              borderColor: 'rgba(196,181,253,0.65)',
+              boxShadow: '0 0 16px rgba(168,85,247,0.4), inset 0 1px 0 rgba(255,255,255,0.08)',
             }}
             title={`Server #1 — ${globalBest.name} reached ${globalBest.zone}`}
           >
-            <div className="flex items-center gap-0.5">
-              <span className="text-violet-300 text-[10px] leading-none">👑</span>
-              <span className="text-[8px] uppercase tracking-wider font-extrabold text-violet-400">#1 Player</span>
+            <div className="flex items-center gap-0.5 mb-0.5">
+              <span className="text-[11px] leading-none">👑</span>
+              <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#ddd6fe', textShadow: '0 0 8px rgba(196,181,253,0.9)' }}>#1 Player</span>
             </div>
-            <span className="text-[10px] font-extrabold text-violet-200 whitespace-nowrap max-w-[76px] truncate" style={{ textShadow: '0 0 8px rgba(192,132,252,0.4)' }}>
+            <span className="text-[11px] font-black whitespace-nowrap max-w-[80px] truncate" style={{ color: '#ede9fe', textShadow: '0 0 12px rgba(196,181,253,0.7)' }}>
               {globalBest.name}
             </span>
-            <span className="text-[9px] text-violet-400 whitespace-nowrap max-w-[76px] truncate">{globalBest.zone}</span>
+            <span className="text-[9px] font-semibold whitespace-nowrap max-w-[80px] truncate" style={{ color: '#a78bfa' }}>{globalBest.zone}</span>
           </div>
 
           {/* Lives lost */}
           <div
-            className="flex-shrink-0 flex flex-col items-center px-2 py-1 rounded-lg border cursor-default select-none"
+            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
             style={{
-              background: 'linear-gradient(135deg, rgba(60,10,10,0.6) 0%, rgba(127,29,29,0.4) 100%)',
-              borderColor: 'rgba(248,113,113,0.4)',
-              boxShadow: '0 0 8px rgba(239,68,68,0.12)',
+              background: 'linear-gradient(135deg, rgba(69,10,10,0.75) 0%, rgba(153,27,27,0.5) 100%)',
+              borderColor: 'rgba(252,165,165,0.55)',
+              boxShadow: '0 0 14px rgba(239,68,68,0.3), inset 0 1px 0 rgba(255,255,255,0.06)',
             }}
             title="Total lives lost across all players since launch"
           >
-            <div className="flex items-center gap-0.5">
-              <span className="text-red-400 text-[10px] leading-none">💀</span>
-              <span className="text-[8px] uppercase tracking-wider font-extrabold text-red-400">Deaths</span>
+            <div className="flex items-center gap-0.5 mb-0.5">
+              <span className="text-[11px] leading-none">💀</span>
+              <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#fca5a5', textShadow: '0 0 8px rgba(252,165,165,0.9)' }}>Deaths</span>
             </div>
-            <span className="text-[10px] font-extrabold text-red-200 tabular-nums font-mono whitespace-nowrap" style={{ textShadow: '0 0 6px rgba(239,68,68,0.4)' }}>
+            <span className="text-[11px] font-black tabular-nums font-mono whitespace-nowrap" style={{ color: '#fee2e2', textShadow: '0 0 10px rgba(239,68,68,0.7)' }}>
               {livesLost.toLocaleString()}
             </span>
-            <span className="text-[9px] text-red-500">all players</span>
+            <span className="text-[9px] font-semibold" style={{ color: '#f87171' }}>all players</span>
           </div>
 
           {/* Online players button */}
@@ -241,34 +272,44 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             <button
               ref={btnRef}
               onClick={() => setShowOnline(v => !v)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-black transition-all ${
                 showOnline
-                  ? 'bg-emerald-900/40 border-emerald-500/60 text-emerald-300'
-                  : 'bg-emerald-950/30 border-emerald-700/40 text-emerald-400 hover:border-emerald-500/60 hover:text-emerald-300'
+                  ? 'border-emerald-400/70 text-emerald-200'
+                  : 'border-emerald-600/60 text-emerald-300 hover:border-emerald-400/70 hover:text-emerald-200'
               }`}
+              style={{
+                background: showOnline ? 'rgba(6,78,59,0.5)' : 'rgba(6,78,59,0.3)',
+                boxShadow: showOnline ? '0 0 14px rgba(52,211,153,0.35)' : '0 0 8px rgba(52,211,153,0.15)',
+                textShadow: '0 0 8px rgba(52,211,153,0.6)',
+              }}
               title="Online players"
             >
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] animate-pulse" />
+              <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,1)] animate-pulse" />
               {onlinePlayers.length} online
             </button>
 
             {showOnline && (
               <div
                 ref={popupRef}
-                className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-emerald-700/50 shadow-2xl z-50 overflow-hidden"
-                style={{ background: 'rgba(10,20,15,0.97)', backdropFilter: 'blur(12px)' }}
+                className="absolute right-0 top-full mt-2 w-60 rounded-xl border shadow-2xl z-50 overflow-hidden"
+                style={{
+                  background: 'rgba(5,15,10,0.98)',
+                  borderColor: 'rgba(52,211,153,0.3)',
+                  backdropFilter: 'blur(16px)',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.8), 0 0 0 1px rgba(52,211,153,0.15)',
+                }}
               >
-                <div className="px-3 py-2 border-b border-emerald-900/60 flex items-center gap-2">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]" />
-                  <span className="text-xs font-bold text-emerald-300 uppercase tracking-widest">
+                <div className="px-3 py-2 border-b flex items-center gap-2" style={{ borderColor: 'rgba(52,211,153,0.2)' }}>
+                  <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,1)]" />
+                  <span className="text-xs font-black text-emerald-300 uppercase tracking-widest" style={{ textShadow: '0 0 8px rgba(52,211,153,0.6)' }}>
                     {onlinePlayers.length} Online
                   </span>
                 </div>
                 <ul className="max-h-64 overflow-y-auto py-1 custom-scrollbar">
                   {onlinePlayers.map((p, i) => (
-                    <li key={i} className="flex items-center justify-between px-3 py-1.5 hover:bg-emerald-900/20 transition-colors">
-                      <span className="text-xs font-semibold text-slate-200 truncate max-w-[120px]">{p.name}</span>
-                      <span className="text-[10px] text-emerald-600 truncate ml-2">{p.zone}</span>
+                    <li key={i} className="flex items-center justify-between px-3 py-1.5 hover:bg-emerald-950/40 transition-colors">
+                      <span className="text-xs font-bold text-slate-100 truncate max-w-[120px]">{p.name}</span>
+                      <span className="text-[10px] font-semibold text-emerald-500 truncate ml-2">{p.zone}</span>
                     </li>
                   ))}
                 </ul>
@@ -278,11 +319,15 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
 
           <button
             onClick={onOptions}
-            className={`p-1.5 rounded-lg border transition-colors flex-shrink-0 ${
+            className={`p-1.5 rounded-xl border transition-all flex-shrink-0 text-base ${
               optionsOpen
-                ? 'bg-primary/20 border-primary/50 text-primary'
-                : 'border-slate-600 text-slate-200 hover:text-white hover:border-slate-400'
+                ? 'border-indigo-400/60 text-indigo-200'
+                : 'border-slate-600/60 text-slate-300 hover:text-white hover:border-slate-400/60'
             }`}
+            style={{
+              background: optionsOpen ? 'rgba(99,102,241,0.2)' : 'rgba(30,30,50,0.4)',
+              boxShadow: optionsOpen ? '0 0 10px rgba(99,102,241,0.3)' : 'none',
+            }}
             title="Options"
           >
             ⚙️
