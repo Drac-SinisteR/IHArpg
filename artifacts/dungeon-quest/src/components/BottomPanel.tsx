@@ -77,7 +77,7 @@ export function BottomPanel() {
   }
 
   return (
-    <div className="bottom-panel-outer border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col md:h-[196px]">
+    <div className="bottom-panel-outer border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col">
 
       {/* Tab bar */}
       <div className="bottom-panel-tabs flex border-b border-border flex-shrink-0">
@@ -97,17 +97,17 @@ export function BottomPanel() {
       </div>
 
       {/* Tab content */}
-      <div className="bottom-panel-content flex-1 overflow-y-auto px-4 py-2.5">
+      <div className="bottom-panel-content px-4 py-2.5">
 
         {/* ── Zones & Enemies ─────────────────────────────── */}
         {activeTab === '🗺 Zones' && (
-          <div className="flex gap-3 h-full">
+          <div className="flex gap-3">
 
             {/* Zone cards */}
             <div className="flex-1 flex flex-col gap-1.5 min-w-0">
               <div className="text-xs uppercase tracking-widest text-slate-300 font-semibold">Travel</div>
               {unlockedZones.length > 1 ? (
-                <div className="flex flex-wrap gap-1.5 overflow-y-auto scrollbar-none content-start">
+                <div className="flex flex-wrap gap-1.5 content-start">
                   {unlockedZones.map(z => (
                     <button
                       key={z.id}
@@ -135,7 +135,7 @@ export function BottomPanel() {
             {/* Enemy targeting */}
             <div className="flex-1 flex flex-col gap-1.5 min-w-0">
               <div className="text-xs uppercase tracking-widest text-slate-300 font-semibold">Hunt</div>
-              <div className="flex flex-col gap-1 overflow-y-auto scrollbar-none">
+              <div className="flex flex-col gap-1">
                 <button
                   onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-all active:scale-95 ${
@@ -253,7 +253,7 @@ export function BottomPanel() {
             return <p className="text-sm text-slate-400 italic">Defeat enemies to fill the Bestiary.</p>;
           }
           return (
-            <div className="flex flex-col gap-2 overflow-y-auto scrollbar-none">
+            <div className="flex flex-col gap-2">
               {encountered.map(t => {
                 const total = enemyKillCounts[t.name] ?? 0;
                 const rarityByTier = rarityKillCounts[t.name] ?? {};
@@ -345,7 +345,7 @@ export function BottomPanel() {
             );
           };
           return (
-            <div className="flex flex-col gap-3 overflow-y-auto scrollbar-none">
+            <div className="flex flex-col gap-3">
               {/* Last killed by */}
               <div className="px-3 py-2 rounded-lg bg-red-950/50 border border-red-700/50">
                 <p className="text-[10px] uppercase tracking-widest text-red-400 font-bold mb-1">Last killed by</p>
@@ -479,7 +479,7 @@ export function BottomPanel() {
           ];
 
           return (
-            <div className="overflow-y-auto scrollbar-none pb-4" style={{ fontFamily: 'Georgia, serif' }}>
+            <div className="pb-4" style={{ fontFamily: 'Georgia, serif' }}>
 
               {/* Wiki header */}
               <div className="sticky top-0 z-10 pb-2 pt-0.5" style={{ background: 'var(--color-card, #1e2030)' }}>

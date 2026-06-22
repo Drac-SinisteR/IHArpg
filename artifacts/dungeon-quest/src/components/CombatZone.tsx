@@ -182,7 +182,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
       </div>
 
       {/* ── Enemy panel (right half) ─────────────────────────────────── */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex">
 
         {/* Data */}
         {(() => {
