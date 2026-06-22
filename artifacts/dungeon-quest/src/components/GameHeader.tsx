@@ -28,6 +28,21 @@ function makeOnlinePlayers(seed: number) {
   return list;
 }
 
+function makeLivesLost(seed: number): number {
+  const base = 52847;
+  const drift = Math.floor(Date.now() / 120000) % 9999;
+  return base + drift + ((seed * 31337) & 0x3ff);
+}
+
+function makeGlobalBest(seed: number): { name: string; zone: string } {
+  const rng = (seed * 1103515245 + 99999) & 0x7fffffff;
+  const topZones = ZONE_NAMES.slice(-6);
+  return {
+    name: FANTASY_NAMES[rng % FANTASY_NAMES.length],
+    zone: topZones[((rng >> 4) + seed) % topZones.length],
+  };
+}
+
 interface GameHeaderProps {
   onOptions: () => void;
   optionsOpen: boolean;
@@ -81,6 +96,8 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
   const killsToAdvance = zoneData.killsToAdvance;
   const recordZone = ZONES[maxZoneReached] ?? ZONES[0];
   const fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n/1_000).toFixed(1)}k` : String(n);
+  const livesLost = makeLivesLost(seed);
+  const globalBest = makeGlobalBest(seed);
 
   return (
     <header className="w-full border-b border-border bg-card/95 backdrop-blur-sm z-20 flex-shrink-0">
@@ -157,10 +174,10 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
           )}
         </div>
 
-        {/* Right — record + online + options */}
-        <div className="flex items-center justify-end gap-3">
+        {/* Right — my record + global best + lives lost + online + options */}
+        <div className="flex items-center justify-end gap-2">
 
-          {/* Record block */}
+          {/* My record */}
           <div
             className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
             style={{
@@ -168,28 +185,62 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
               borderColor: 'rgba(251,191,36,0.55)',
               boxShadow: '0 0 14px rgba(251,191,36,0.25), inset 0 1px 0 rgba(255,255,255,0.06)',
             }}
-            title={`Best zone reached: ${recordZone.name} · ${fmt(player.totalKills)} total kills`}
+            title={`Your best zone: ${recordZone.name} · ${fmt(player.totalKills)} total kills`}
           >
             <div className="flex items-center gap-1 mb-0.5">
               <span className="text-amber-400 text-[11px] leading-none">🏆</span>
-              <span
-                className="text-[9px] uppercase tracking-widest font-extrabold text-amber-400"
-                style={{ textShadow: '0 0 8px rgba(251,191,36,0.7)' }}
-              >
-                Record
+              <span className="text-[9px] uppercase tracking-widest font-extrabold text-amber-400" style={{ textShadow: '0 0 8px rgba(251,191,36,0.7)' }}>
+                My Best
               </span>
             </div>
-            <span
-              className="text-[11px] font-extrabold text-amber-200 leading-tight whitespace-nowrap"
-              style={{ textShadow: '0 0 10px rgba(251,191,36,0.6)' }}
-            >
+            <span className="text-[11px] font-extrabold text-amber-200 leading-tight whitespace-nowrap" style={{ textShadow: '0 0 10px rgba(251,191,36,0.6)' }}>
               {recordZone.name}
             </span>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="text-[9px] text-amber-500 tabular-nums font-mono">
-                ☠ {fmt(recordKillsInZone)} kills
+            <span className="text-[9px] text-amber-500 tabular-nums font-mono mt-0.5">☠ {fmt(recordKillsInZone)} kills</span>
+          </div>
+
+          {/* Global best record */}
+          <div
+            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
+            style={{
+              background: 'linear-gradient(135deg, rgba(49,10,80,0.6) 0%, rgba(88,28,135,0.45) 100%)',
+              borderColor: 'rgba(192,132,252,0.5)',
+              boxShadow: '0 0 12px rgba(168,85,247,0.2), inset 0 1px 0 rgba(255,255,255,0.06)',
+            }}
+            title={`Server #1 — ${globalBest.name} reached ${globalBest.zone}`}
+          >
+            <div className="flex items-center gap-1 mb-0.5">
+              <span className="text-violet-300 text-[11px] leading-none">👑</span>
+              <span className="text-[9px] uppercase tracking-widest font-extrabold text-violet-400" style={{ textShadow: '0 0 8px rgba(192,132,252,0.7)' }}>
+                #1 Player
               </span>
             </div>
+            <span className="text-[11px] font-extrabold text-violet-200 leading-tight whitespace-nowrap" style={{ textShadow: '0 0 10px rgba(192,132,252,0.5)' }}>
+              {globalBest.name}
+            </span>
+            <span className="text-[9px] text-violet-400 truncate max-w-[90px] mt-0.5">{globalBest.zone}</span>
+          </div>
+
+          {/* Lives lost */}
+          <div
+            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
+            style={{
+              background: 'linear-gradient(135deg, rgba(60,10,10,0.6) 0%, rgba(127,29,29,0.4) 100%)',
+              borderColor: 'rgba(248,113,113,0.4)',
+              boxShadow: '0 0 10px rgba(239,68,68,0.15), inset 0 1px 0 rgba(255,255,255,0.05)',
+            }}
+            title="Total lives lost across all players since launch"
+          >
+            <div className="flex items-center gap-1 mb-0.5">
+              <span className="text-red-400 text-[11px] leading-none">💀</span>
+              <span className="text-[9px] uppercase tracking-widest font-extrabold text-red-400" style={{ textShadow: '0 0 8px rgba(248,113,113,0.7)' }}>
+                Lives Lost
+              </span>
+            </div>
+            <span className="text-[11px] font-extrabold text-red-200 leading-tight tabular-nums font-mono" style={{ textShadow: '0 0 8px rgba(239,68,68,0.5)' }}>
+              {livesLost.toLocaleString()}
+            </span>
+            <span className="text-[9px] text-red-500 mt-0.5">all players</span>
           </div>
 
           {/* Online players button */}
@@ -205,7 +256,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
               title="Online players"
             >
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] animate-pulse" />
-              {onlinePlayers.length}
+              {onlinePlayers.length} online
             </button>
 
             {showOnline && (
