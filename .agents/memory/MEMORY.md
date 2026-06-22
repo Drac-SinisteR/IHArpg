@@ -1,0 +1,2 @@
+- [Clerk Auth Setup](clerk-auth-setup.md) — Replit-managed Clerk is provisioned and wired; Tailwind v4 requires `optimize: false` + `@layer` order fix.
+- [Routing Structure](routing-structure.md) — Wouter + Clerk routes: `/` landing/redirect, `/game` protected, `/sign-in/*?` and `/sign-up/*?` for auth.
