@@ -3,43 +3,31 @@ import { useGame } from '@/game/useGame';
 import { ZONES } from '@/game/data';
 import { HpBar } from './HpBar';
 
-const FANTASY_NAMES = [
-  'DragonSlayer99','ShadowMage','IronKnight','VoidWalker','StormBringer',
-  'CrimsonBlade','NightReaper','GoldSeeker','RuneWarden','AshPhoenix',
-  'DarkArcher','FrostLich','BoneCrusher','FlameHeart','SilverFang',
-  'GrimReaper','MysticRogue','BloodHunter','ThunderAxe','CursedSoul',
-  'StarPaladin','VenomStrike','SteelClaw','EmberMage','SoulForge',
-  'TwilightBard','GhostRider','CosmicWarden','AbyssLord','InfernoKnight',
-];
-
-const ZONE_NAMES = ZONES.map(z => z.name);
-
-function makeOnlinePlayers(seed: number) {
-  const rng = (n: number) => (seed * 1103515245 + 12345 + n * 7) & 0x7fffffff;
-  const count = 14 + (rng(0) % 12);
-  const used = new Set<string>();
-  const list: { name: string; zone: string }[] = [];
-  for (let i = 0; i < count; i++) {
-    let name = FANTASY_NAMES[rng(i * 3) % FANTASY_NAMES.length];
-    if (used.has(name)) name = name + (rng(i) % 99 + 1);
-    used.add(name);
-    list.push({ name, zone: ZONE_NAMES[rng(i * 7) % ZONE_NAMES.length] });
-  }
-  return list;
+interface OnlinePlayer {
+  username: string;
+  total_kills: number;
+  furthest_zone_id: number;
 }
 
-function makeLivesLost(seed: number): number {
-  const base = 52847;
-  const drift = Math.floor(Date.now() / 120000) % 9999;
-  return base + drift + ((seed * 31337) & 0x3ff);
+interface GlobalStats {
+  topPlayer: { username: string; total_kills: number; furthest_zone_id: number } | null;
+  totalDeaths: number;
+  onlinePlayers: OnlinePlayer[];
 }
 
-function makeGlobalBest(): { name: string; zone: string } {
-  const stableRng = (1103515245 * 7 + 12345) & 0x7fffffff;
-  return {
-    name: FANTASY_NAMES[stableRng % FANTASY_NAMES.length],
-    zone: ZONE_NAMES[ZONE_NAMES.length - 1],
-  };
+function zoneLabel(zoneId: number): string {
+  return ZONES[zoneId]?.name ?? `Zone ${zoneId + 1}`;
+}
+
+const fmt = (n: number) =>
+  n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M`
+  : n >= 1_000   ? `${(n / 1_000).toFixed(1)}k`
+  : String(n);
+
+async function fetchGlobalStats(): Promise<GlobalStats> {
+  const res = await fetch('/api/stats/global');
+  if (!res.ok) throw new Error('stats fetch failed');
+  return res.json();
 }
 
 interface GameHeaderProps {
@@ -54,15 +42,21 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
   const nameInputRef = useRef<HTMLInputElement>(null);
 
   const [showOnline, setShowOnline] = useState(false);
-  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 100000));
+  const [globalStats, setGlobalStats] = useState<GlobalStats>({ topPlayer: null, totalDeaths: 0, onlinePlayers: [] });
   const popupRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
-  const onlinePlayers = makeOnlinePlayers(seed);
-
   useEffect(() => {
-    const interval = setInterval(() => setSeed(() => Math.floor(Math.random() * 1_000_000)), 120000);
-    return () => clearInterval(interval);
+    let cancelled = false;
+    async function load() {
+      try {
+        const data = await fetchGlobalStats();
+        if (!cancelled) setGlobalStats(data);
+      } catch { /* non-critical */ }
+    }
+    load();
+    const interval = setInterval(load, 30_000);
+    return () => { cancelled = true; clearInterval(interval); };
   }, []);
 
   useEffect(() => {
@@ -94,9 +88,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
   const killsToAdvance = zoneData.killsToAdvance;
   const recordZone = ZONES[maxZoneReached] ?? ZONES[0];
-  const fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(1)}M` : n >= 1_000 ? `${(n/1_000).toFixed(1)}k` : String(n);
-  const livesLost = makeLivesLost(seed);
-  const globalBest = makeGlobalBest();
+  const { topPlayer, totalDeaths, onlinePlayers } = globalStats;
 
   return (
     <header
@@ -235,19 +227,21 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
               borderColor: 'rgba(196,181,253,0.65)',
               boxShadow: '0 0 16px rgba(168,85,247,0.4), inset 0 1px 0 rgba(255,255,255,0.08)',
             }}
-            title={`Server #1 — ${globalBest.name} reached ${globalBest.zone}`}
+            title={topPlayer ? `Server #1 — ${topPlayer.username} · ${fmt(topPlayer.total_kills)} kills · ${zoneLabel(topPlayer.furthest_zone_id)}` : 'No champion yet (active last 24h)'}
           >
             <div className="flex items-center gap-0.5 mb-0.5">
               <span className="text-[11px] leading-none">👑</span>
               <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#ddd6fe', textShadow: '0 0 8px rgba(196,181,253,0.9)' }}>#1 Player</span>
             </div>
             <span className="text-[11px] font-black whitespace-nowrap max-w-[80px] truncate" style={{ color: '#ede9fe', textShadow: '0 0 12px rgba(196,181,253,0.7)' }}>
-              {globalBest.name}
+              {topPlayer?.username ?? '—'}
             </span>
-            <span className="text-[9px] font-semibold whitespace-nowrap max-w-[80px] truncate" style={{ color: '#a78bfa' }}>{globalBest.zone}</span>
+            <span className="text-[9px] font-semibold whitespace-nowrap max-w-[80px] truncate" style={{ color: '#a78bfa' }}>
+              {topPlayer ? zoneLabel(topPlayer.furthest_zone_id) : 'No data yet'}
+            </span>
           </div>
 
-          {/* Lives lost */}
+          {/* Deaths — real total from DB */}
           <div
             className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
             style={{
@@ -255,19 +249,19 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
               borderColor: 'rgba(252,165,165,0.55)',
               boxShadow: '0 0 14px rgba(239,68,68,0.3), inset 0 1px 0 rgba(255,255,255,0.06)',
             }}
-            title="Total lives lost across all players since launch"
+            title="Total deaths across all players since login system launched"
           >
             <div className="flex items-center gap-0.5 mb-0.5">
               <span className="text-[11px] leading-none">💀</span>
               <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#fca5a5', textShadow: '0 0 8px rgba(252,165,165,0.9)' }}>Deaths</span>
             </div>
             <span className="text-[11px] font-black tabular-nums font-mono whitespace-nowrap" style={{ color: '#fee2e2', textShadow: '0 0 10px rgba(239,68,68,0.7)' }}>
-              {livesLost.toLocaleString()}
+              {totalDeaths.toLocaleString()}
             </span>
             <span className="text-[9px] font-semibold" style={{ color: '#f87171' }}>all players</span>
           </div>
 
-          {/* Online players button */}
+          {/* Online players — real count, click for details */}
           <div className="relative flex-shrink-0">
             <button
               ref={btnRef}
@@ -282,7 +276,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
                 boxShadow: showOnline ? '0 0 14px rgba(52,211,153,0.35)' : '0 0 8px rgba(52,211,153,0.15)',
                 textShadow: '0 0 8px rgba(52,211,153,0.6)',
               }}
-              title="Online players"
+              title="Online players (active last 2 min)"
             >
               <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,1)] animate-pulse" />
               {onlinePlayers.length} online
@@ -291,7 +285,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             {showOnline && (
               <div
                 ref={popupRef}
-                className="absolute right-0 top-full mt-2 w-60 rounded-xl border shadow-2xl z-50 overflow-hidden"
+                className="absolute right-0 top-full mt-2 w-72 rounded-xl border shadow-2xl z-50 overflow-hidden"
                 style={{
                   background: 'rgba(5,15,10,0.98)',
                   borderColor: 'rgba(52,211,153,0.3)',
@@ -302,17 +296,29 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
                 <div className="px-3 py-2 border-b flex items-center gap-2" style={{ borderColor: 'rgba(52,211,153,0.2)' }}>
                   <span className="inline-block w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,1)]" />
                   <span className="text-xs font-black text-emerald-300 uppercase tracking-widest" style={{ textShadow: '0 0 8px rgba(52,211,153,0.6)' }}>
-                    {onlinePlayers.length} Online
+                    {onlinePlayers.length} Online Now
                   </span>
                 </div>
-                <ul className="max-h-64 overflow-y-auto py-1 custom-scrollbar">
-                  {onlinePlayers.map((p, i) => (
-                    <li key={i} className="flex items-center justify-between px-3 py-1.5 hover:bg-emerald-950/40 transition-colors">
-                      <span className="text-xs font-bold text-slate-100 truncate max-w-[120px]">{p.name}</span>
-                      <span className="text-[10px] font-semibold text-emerald-500 truncate ml-2">{p.zone}</span>
-                    </li>
-                  ))}
-                </ul>
+                {onlinePlayers.length === 0 ? (
+                  <div className="px-3 py-4 text-center text-xs text-slate-600">No one online right now</div>
+                ) : (
+                  <>
+                    <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-[9px] uppercase tracking-widest font-bold text-slate-600 border-b" style={{ borderColor: 'rgba(52,211,153,0.08)' }}>
+                      <span>Player</span>
+                      <span className="text-center">Kills</span>
+                      <span className="text-right">Furthest Zone</span>
+                    </div>
+                    <ul className="max-h-64 overflow-y-auto py-1">
+                      {onlinePlayers.map((p, i) => (
+                        <li key={i} className="grid grid-cols-3 items-center px-3 py-1.5 hover:bg-emerald-950/40 transition-colors gap-1">
+                          <span className="text-xs font-bold text-slate-100 truncate">{p.username}</span>
+                          <span className="text-[10px] font-mono font-semibold text-amber-400 text-center">{fmt(p.total_kills)}</span>
+                          <span className="text-[10px] font-semibold text-emerald-500 text-right truncate">{zoneLabel(p.furthest_zone_id)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </div>
             )}
           </div>

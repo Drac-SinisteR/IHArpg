@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { GameProvider } from '@/game/GameContext';
+import { useStatsSync } from '@/hooks/useStatsSync';
 import { useGame } from '@/game/useGame';
 import { GameHeader } from '@/components/GameHeader';
 import { CombatZone } from '@/components/CombatZone';
@@ -127,6 +128,7 @@ function Toggle({ label, enabled, onToggle, note }: { label: string; enabled: bo
 }
 
 function GameContent() {
+  useStatsSync();
   const { state } = useGame();
   const [autoAttack, setAutoAttack] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
