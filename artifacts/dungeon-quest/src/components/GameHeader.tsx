@@ -1,7 +1,35 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
 import { ZONES } from '@/game/data';
 import { HpBar } from './HpBar';
+
+const FANTASY_NAMES = [
+  'DragonSlayer99','ShadowMage','IronKnight','VoidWalker','StormBringer',
+  'CrimsonBlade','NightReaper','GoldSeeker','RuneWarden','AshPhoenix',
+  'DarkArcher','FrostLich','BoneCrusher','FlameHeart','SilverFang',
+  'GrimReaper','MysticRogue','BloodHunter','ThunderAxe','CursedSoul',
+  'StarPaladin','VenomStrike','SteelClaw','EmberMage','SoulForge',
+  'TwilightBard','GhostRider','CosmicWarden','AbyssLord','InfernoKnight',
+];
+
+const ZONE_NAMES = [
+  'Dark Woods','Dark Cave','Graveyard','Haunted Castle','Demon Realm',
+  'Frozen Tundra','Volcanic Crater','Sunken Ruins','Cursed Swamp','Shadow Realm',
+];
+
+function makeOnlinePlayers(seed: number) {
+  const rng = (n: number) => (seed * 1103515245 + 12345 + n * 7) & 0x7fffffff;
+  const count = 14 + (rng(0) % 12);
+  const used = new Set<string>();
+  const list: { name: string; zone: string }[] = [];
+  for (let i = 0; i < count; i++) {
+    let name = FANTASY_NAMES[rng(i * 3) % FANTASY_NAMES.length];
+    if (used.has(name)) name = name + (rng(i) % 99 + 1);
+    used.add(name);
+    list.push({ name, zone: ZONE_NAMES[rng(i * 7) % ZONE_NAMES.length] });
+  }
+  return list;
+}
 
 interface GameHeaderProps {
   onOptions: () => void;
@@ -14,6 +42,32 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
   const [nameInput, setNameInput] = useState('');
   const nameInputRef = useRef<HTMLInputElement>(null);
 
+  const [showOnline, setShowOnline] = useState(false);
+  const [seed, setSeed] = useState(() => Math.floor(Math.random() * 100000));
+  const popupRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  const onlinePlayers = makeOnlinePlayers(seed);
+
+  useEffect(() => {
+    const interval = setInterval(() => setSeed(s => s + Math.floor(Math.random() * 5) + 1), 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    if (!showOnline) return;
+    function handleClick(e: MouseEvent) {
+      if (
+        popupRef.current && !popupRef.current.contains(e.target as Node) &&
+        btnRef.current && !btnRef.current.contains(e.target as Node)
+      ) {
+        setShowOnline(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showOnline]);
+
   function startEdit() {
     setNameInput(state.player.name);
     setEditingName(true);
@@ -25,7 +79,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
     setEditingName(false);
   }
 
-  const { player, enemy, zone, maxZoneReached, recordKillsInZone } = state;
+  const { player, zone, maxZoneReached, recordKillsInZone } = state;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
   const killsToAdvance = zoneData.killsToAdvance;
   const recordZone = ZONES[maxZoneReached] ?? ZONES[0];
@@ -106,7 +160,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
           )}
         </div>
 
-        {/* Right — record + enemy + options */}
+        {/* Right — record + online + options */}
         <div className="flex items-center justify-end gap-3">
 
           {/* Record block */}
@@ -141,18 +195,44 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             </div>
           </div>
 
-          {/* Enemy info */}
-          <div className="flex flex-col gap-1 items-end">
-            <div className="flex items-center gap-2">
-              <span className="text-xs px-2 py-0.5 bg-red-900/30 text-red-300 rounded-full border border-red-700/40">
-                Lv.{enemy.level}
-              </span>
-              <span className="text-sm font-bold text-foreground">{enemy.emoji} {enemy.name}</span>
-            </div>
-            <div className="flex gap-3 text-xs text-slate-200">
-              <span>⚔ <span className="text-red-400 font-bold">{enemy.attack}</span></span>
-              <span>🛡 <span className="text-slate-300 font-bold">{enemy.defense}</span></span>
-            </div>
+          {/* Online players button */}
+          <div className="relative flex-shrink-0">
+            <button
+              ref={btnRef}
+              onClick={() => setShowOnline(v => !v)}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                showOnline
+                  ? 'bg-emerald-900/40 border-emerald-500/60 text-emerald-300'
+                  : 'bg-emerald-950/30 border-emerald-700/40 text-emerald-400 hover:border-emerald-500/60 hover:text-emerald-300'
+              }`}
+              title="Online players"
+            >
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)] animate-pulse" />
+              {onlinePlayers.length}
+            </button>
+
+            {showOnline && (
+              <div
+                ref={popupRef}
+                className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-emerald-700/50 shadow-2xl z-50 overflow-hidden"
+                style={{ background: 'rgba(10,20,15,0.97)', backdropFilter: 'blur(12px)' }}
+              >
+                <div className="px-3 py-2 border-b border-emerald-900/60 flex items-center gap-2">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]" />
+                  <span className="text-xs font-bold text-emerald-300 uppercase tracking-widest">
+                    {onlinePlayers.length} Online
+                  </span>
+                </div>
+                <ul className="max-h-64 overflow-y-auto py-1 custom-scrollbar">
+                  {onlinePlayers.map((p, i) => (
+                    <li key={i} className="flex items-center justify-between px-3 py-1.5 hover:bg-emerald-900/20 transition-colors">
+                      <span className="text-xs font-semibold text-slate-200 truncate max-w-[120px]">{p.name}</span>
+                      <span className="text-[10px] text-emerald-600 truncate ml-2">{p.zone}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           <button
