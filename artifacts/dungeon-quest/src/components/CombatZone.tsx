@@ -48,7 +48,6 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
     return () => clearTimeout(timer);
   }, [autoAttack, locked, playerDead, handleAttack]);
 
-  useEffect(() => { if (playerDead) setAutoAttack(false); }, [playerDead]);
 
   const [chargeKey, setChargeKey] = useState(0);
   const prevLockedRef = useRef(locked);

@@ -681,8 +681,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     }
   }
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
-  const idx = Math.min(Math.floor(killsInZone / 2) % templates.length, templates.length - 1);
-  const template = templates[idx];
+  const template = templates[Math.floor(Math.random() * templates.length)];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
   const level = zoneBaseLevel(zoneId) + template.baseLevel + variance + killBonus;
