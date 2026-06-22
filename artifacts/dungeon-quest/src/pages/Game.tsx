@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { GameProvider } from '@/game/GameContext';
 import { useStatsSync } from '@/hooks/useStatsSync';
 import { useGame } from '@/game/useGame';
@@ -6,6 +6,7 @@ import { GameHeader } from '@/components/GameHeader';
 import { CombatZone } from '@/components/CombatZone';
 import { BottomPanel } from '@/components/BottomPanel';
 import { GameOver } from './GameOver';
+import { AnimatePresence, motion } from 'framer-motion';
 
 async function resizeImage(file: File, maxPx = 400): Promise<string> {
   return new Promise((resolve) => {
@@ -127,6 +128,96 @@ function Toggle({ label, enabled, onToggle, note }: { label: string; enabled: bo
   );
 }
 
+function UsernameModal() {
+  const { state, renamePlayer } = useGame();
+  const [input, setInput] = useState('');
+  const [error, setError] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => { inputRef.current?.focus(); }, []);
+
+  if (state.player.name !== 'Hero') return null;
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const trimmed = input.trim();
+    if (trimmed.length < 2) { setError('Name must be at least 2 characters.'); return; }
+    if (trimmed.length > 20) { setError('Name must be 20 characters or fewer.'); return; }
+    renamePlayer(trimmed);
+  }
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-[100] flex items-center justify-center"
+      style={{ background: 'rgba(5,8,20,0.96)', backdropFilter: 'blur(8px)' }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+    >
+      <motion.div
+        className="w-full max-w-sm mx-4 rounded-2xl border p-8 flex flex-col items-center gap-6"
+        style={{
+          background: 'linear-gradient(160deg, #0d1528 0%, #111827 100%)',
+          borderColor: 'rgba(201,162,39,0.4)',
+          boxShadow: '0 0 60px rgba(201,162,39,0.15), 0 20px 60px rgba(0,0,0,0.8)',
+        }}
+        initial={{ scale: 0.9, y: 20, opacity: 0 }}
+        animate={{ scale: 1, y: 0, opacity: 1 }}
+        transition={{ delay: 0.05, type: 'spring', stiffness: 260, damping: 22 }}
+      >
+        <img
+          src={`${import.meta.env.BASE_URL}logo.svg`}
+          alt="IHAsolo"
+          className="w-16 h-16"
+        />
+
+        <div className="text-center">
+          <h2
+            className="text-2xl font-black mb-1"
+            style={{ color: '#c9a227', fontFamily: 'Georgia, serif', textShadow: '0 0 20px rgba(201,162,39,0.5)' }}
+          >
+            Choose Your Name
+          </h2>
+          <p className="text-sm text-slate-400">
+            This is how all other players will see you.<br />
+            You can't change it later, so choose wisely.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3">
+          <input
+            ref={inputRef}
+            value={input}
+            onChange={e => { setInput(e.target.value); setError(''); }}
+            maxLength={20}
+            placeholder="Enter your hero name..."
+            className="w-full px-4 py-3 rounded-xl text-white font-semibold text-center text-lg outline-none border transition-all"
+            style={{
+              background: 'rgba(255,255,255,0.05)',
+              borderColor: error ? 'rgba(239,68,68,0.6)' : 'rgba(201,162,39,0.4)',
+              caretColor: '#c9a227',
+            }}
+            onFocus={e => (e.target.style.borderColor = '#c9a227')}
+            onBlur={e => (e.target.style.borderColor = error ? 'rgba(239,68,68,0.6)' : 'rgba(201,162,39,0.4)')}
+          />
+          {error && <p className="text-xs text-red-400 text-center -mt-1">{error}</p>}
+          <button
+            type="submit"
+            disabled={!input.trim()}
+            className="w-full py-3 rounded-xl font-black text-base uppercase tracking-widest transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{
+              background: input.trim() ? 'linear-gradient(135deg, #c9a227 0%, #a07c1a 100%)' : 'rgba(201,162,39,0.2)',
+              color: input.trim() ? '#0d1528' : '#c9a227',
+              boxShadow: input.trim() ? '0 0 20px rgba(201,162,39,0.4)' : 'none',
+            }}
+          >
+            Enter the Dungeon ⚔
+          </button>
+        </form>
+      </motion.div>
+    </motion.div>
+  );
+}
+
 function GameContent() {
   useStatsSync();
   const { state } = useGame();
@@ -150,6 +241,7 @@ function GameContent() {
 
   return (
     <div className={`flex flex-col min-h-screen relative ${!animationsEnabled ? 'animations-off' : ''}`}>
+      <UsernameModal />
       <GameHeader onOptions={() => setOptionsOpen(o => !o)} optionsOpen={optionsOpen} />
 
       {optionsOpen && (

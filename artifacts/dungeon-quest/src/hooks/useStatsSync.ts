@@ -31,7 +31,7 @@ export function useStatsSync() {
     if (!isLoaded || !user) return;
     syncStats(
       user.id,
-      user.username ?? user.firstName ?? user.emailAddresses?.[0]?.emailAddress?.split("@")[0] ?? "Hero",
+      state.player.name,
       state.player.totalKills,
       state.deathLog?.length ?? 0,
       state.maxZoneReached,
