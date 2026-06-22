@@ -5,23 +5,24 @@ export const ZONES: ZoneData[] = [
   { id:  0, name: 'Dark Woods',         difficulty: 'Novice',         killsToAdvance:   1000, bgGradient: '', borderColor: 'border-emerald-700' },
   { id:  1, name: 'Dark Cave',         difficulty: 'Apprentice',     killsToAdvance:   2000, bgGradient: '', borderColor: 'border-stone-600' },
   { id:  2, name: 'Graveyard',         difficulty: 'Veteran',        killsToAdvance:   3000, bgGradient: '', borderColor: 'border-violet-700' },
-  { id:  3, name: 'Demon Realm',       difficulty: 'Nightmare',      killsToAdvance:   4000, bgGradient: '', borderColor: 'border-red-700' },
-  { id:  4, name: 'Frozen Tundra',     difficulty: 'Perilous',       killsToAdvance:   5000, bgGradient: '', borderColor: 'border-cyan-700' },
-  { id:  5, name: 'Volcanic Crater',   difficulty: 'Infernal',       killsToAdvance:   6000, bgGradient: '', borderColor: 'border-orange-700' },
-  { id:  6, name: 'Sunken Ruins',      difficulty: 'Treacherous',    killsToAdvance:   7000, bgGradient: '', borderColor: 'border-blue-700' },
-  { id:  7, name: 'Cursed Swamp',      difficulty: 'Blighted',       killsToAdvance:   8000, bgGradient: '', borderColor: 'border-lime-700' },
-  { id:  8, name: 'Shadow Realm',      difficulty: 'Obscure',        killsToAdvance:   9000, bgGradient: '', borderColor: 'border-slate-600' },
-  { id:  9, name: 'Crystal Cavern',    difficulty: 'Prismatic',      killsToAdvance:  10000, bgGradient: '', borderColor: 'border-teal-600' },
-  { id: 10, name: 'Sky Fortress',      difficulty: 'Aerial',         killsToAdvance:  11000, bgGradient: '', borderColor: 'border-sky-600' },
-  { id: 11, name: 'Undead Crypt',      difficulty: 'Deathly',        killsToAdvance:  12000, bgGradient: '', borderColor: 'border-zinc-600' },
-  { id: 12, name: "Dragon's Lair",     difficulty: 'Draconic',       killsToAdvance:  13000, bgGradient: '', borderColor: 'border-rose-700' },
-  { id: 13, name: 'Abyssal Depths',    difficulty: 'Abyssal',        killsToAdvance:  14000, bgGradient: '', borderColor: 'border-indigo-800' },
-  { id: 14, name: 'Plague Wastes',     difficulty: 'Pestilent',      killsToAdvance:  15000, bgGradient: '', borderColor: 'border-green-800' },
-  { id: 15, name: 'Ancient Temple',    difficulty: 'Sacred',         killsToAdvance:  16000, bgGradient: '', borderColor: 'border-yellow-700' },
-  { id: 16, name: 'Void Rift',         difficulty: 'Dimensional',    killsToAdvance:  17000, bgGradient: '', borderColor: 'border-purple-800' },
-  { id: 17, name: 'Celestial Spire',   difficulty: 'Transcendent',   killsToAdvance:  18000, bgGradient: '', borderColor: 'border-amber-500' },
-  { id: 18, name: 'Chaos Realm',       difficulty: 'Chaotic',        killsToAdvance:  19000, bgGradient: '', borderColor: 'border-fuchsia-700' },
-  { id: 19, name: 'Infernal Core',     difficulty: 'Catastrophic',   killsToAdvance: Infinity, bgGradient: '', borderColor: 'border-red-900' },
+  { id:  3, name: 'Haunted Castle',    difficulty: 'Sinister',       killsToAdvance:   4000, bgGradient: '', borderColor: 'border-purple-600' },
+  { id:  4, name: 'Demon Realm',       difficulty: 'Nightmare',      killsToAdvance:   5000, bgGradient: '', borderColor: 'border-red-700' },
+  { id:  5, name: 'Frozen Tundra',     difficulty: 'Perilous',       killsToAdvance:   6000, bgGradient: '', borderColor: 'border-cyan-700' },
+  { id:  6, name: 'Volcanic Crater',   difficulty: 'Infernal',       killsToAdvance:   7000, bgGradient: '', borderColor: 'border-orange-700' },
+  { id:  7, name: 'Sunken Ruins',      difficulty: 'Treacherous',    killsToAdvance:   8000, bgGradient: '', borderColor: 'border-blue-700' },
+  { id:  8, name: 'Cursed Swamp',      difficulty: 'Blighted',       killsToAdvance:   9000, bgGradient: '', borderColor: 'border-lime-700' },
+  { id:  9, name: 'Shadow Realm',      difficulty: 'Obscure',        killsToAdvance:  10000, bgGradient: '', borderColor: 'border-slate-600' },
+  { id: 10, name: 'Crystal Cavern',    difficulty: 'Prismatic',      killsToAdvance:  11000, bgGradient: '', borderColor: 'border-teal-600' },
+  { id: 11, name: 'Sky Fortress',      difficulty: 'Aerial',         killsToAdvance:  12000, bgGradient: '', borderColor: 'border-sky-600' },
+  { id: 12, name: 'Undead Crypt',      difficulty: 'Deathly',        killsToAdvance:  13000, bgGradient: '', borderColor: 'border-zinc-600' },
+  { id: 13, name: "Dragon's Lair",     difficulty: 'Draconic',       killsToAdvance:  14000, bgGradient: '', borderColor: 'border-rose-700' },
+  { id: 14, name: 'Abyssal Depths',    difficulty: 'Abyssal',        killsToAdvance:  15000, bgGradient: '', borderColor: 'border-indigo-800' },
+  { id: 15, name: 'Plague Wastes',     difficulty: 'Pestilent',      killsToAdvance:  16000, bgGradient: '', borderColor: 'border-green-800' },
+  { id: 16, name: 'Ancient Temple',    difficulty: 'Sacred',         killsToAdvance:  17000, bgGradient: '', borderColor: 'border-yellow-700' },
+  { id: 17, name: 'Void Rift',         difficulty: 'Dimensional',    killsToAdvance:  18000, bgGradient: '', borderColor: 'border-purple-800' },
+  { id: 18, name: 'Celestial Spire',   difficulty: 'Transcendent',   killsToAdvance:  19000, bgGradient: '', borderColor: 'border-amber-500' },
+  { id: 19, name: 'Chaos Realm',       difficulty: 'Chaotic',        killsToAdvance:  20000, bgGradient: '', borderColor: 'border-fuchsia-700' },
+  { id: 20, name: 'Infernal Core',     difficulty: 'Catastrophic',   killsToAdvance: Infinity, bgGradient: '', borderColor: 'border-red-900' },
 ];
 
 /* ── Enemy templates ─────────────────────────────────────────────── */
@@ -78,7 +79,19 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Crimson Reaper',     emoji: '🩸', category: 'undead', baseLevel: 19, levelVariance: 2 },
     { name: 'Necro Reaper',       emoji: '🧙', category: 'undead', baseLevel: 20, levelVariance: 2 },
   ],
-  3: [ // Demon Realm (lv 22–36)
+  3: [ // Haunted Castle (lv 22–36)
+    { name: 'Summoner',             emoji: '🔮', category: 'humanoid', baseLevel: 22, levelVariance: 2 },
+    { name: 'Dark Magi',            emoji: '🧙', category: 'humanoid', baseLevel: 24, levelVariance: 2 },
+    { name: 'Stone Knight',         emoji: '🛡️', category: 'humanoid', baseLevel: 25, levelVariance: 2 },
+    { name: 'Fire Summoner',        emoji: '🔥', category: 'humanoid', baseLevel: 26, levelVariance: 2 },
+    { name: 'Water Knight',         emoji: '💧', category: 'humanoid', baseLevel: 27, levelVariance: 2 },
+    { name: 'Light Summoner',       emoji: '✨', category: 'humanoid', baseLevel: 28, levelVariance: 2 },
+    { name: 'Dark Magic Sorceress', emoji: '🌑', category: 'humanoid', baseLevel: 29, levelVariance: 2 },
+    { name: 'Rune Magi',            emoji: '🔮', category: 'humanoid', baseLevel: 30, levelVariance: 2 },
+    { name: 'Dragon Knight',        emoji: '🐉', category: 'humanoid', baseLevel: 32, levelVariance: 3 },
+    { name: 'Rune Knight Lord',     emoji: '⚔️', category: 'humanoid', baseLevel: 34, levelVariance: 2 },
+  ],
+  4: [ // Demon Realm (lv 22–36)
     { name: 'Fire Imp',         emoji: '😈', category: 'demon',    baseLevel: 22, levelVariance: 3 },
     { name: 'Hellhound',        emoji: '🐕', category: 'demon',    baseLevel: 24, levelVariance: 3 },
     { name: 'Shadow Fiend',     emoji: '👿', category: 'demon',    baseLevel: 25, levelVariance: 3 },
@@ -91,7 +104,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Pit Fiend',        emoji: '👹', category: 'demon',    baseLevel: 34, levelVariance: 3 },
     { name: 'Demon Lord',       emoji: '👹', category: 'demon',    baseLevel: 36, levelVariance: 3 },
   ],
-  4: [ // Frozen Tundra (lv 36–52)
+  5: [ // Frozen Tundra (lv 36–52)
     { name: 'Frost Wolf',       emoji: '🐺', category: 'beast',    baseLevel: 36, levelVariance: 3 },
     { name: 'Ice Sprite',       emoji: '❄️', category: 'beast',    baseLevel: 38, levelVariance: 3 },
     { name: 'Snow Troll',       emoji: '🧌', category: 'humanoid', baseLevel: 39, levelVariance: 3 },
@@ -105,7 +118,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Yeti',             emoji: '🦣', category: 'beast',    baseLevel: 51, levelVariance: 3 },
     { name: 'Polar Revenant',   emoji: '💀', category: 'undead',   baseLevel: 52, levelVariance: 4 },
   ],
-  5: [ // Volcanic Crater (lv 52–72)
+  6: [ // Volcanic Crater (lv 52–72)
     { name: 'Magma Crab',       emoji: '🦀', category: 'beast',    baseLevel: 52, levelVariance: 4 },
     { name: 'Ember Imp',        emoji: '😈', category: 'demon',    baseLevel: 54, levelVariance: 4 },
     { name: 'Lava Serpent',     emoji: '🐍', category: 'beast',    baseLevel: 56, levelVariance: 4 },
@@ -118,7 +131,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Magma Titan',      emoji: '🌋', category: 'beast',    baseLevel: 68, levelVariance: 5 },
     { name: 'Cinder Fiend',     emoji: '👿', category: 'demon',    baseLevel: 70, levelVariance: 4 },
   ],
-  6: [ // Sunken Ruins (lv 72–94)
+  7: [ // Sunken Ruins (lv 72–94)
     { name: 'Sea Serpent',      emoji: '🐍', category: 'beast',    baseLevel: 72, levelVariance: 4 },
     { name: 'Drowned Sailor',   emoji: '💀', category: 'undead',   baseLevel: 74, levelVariance: 4 },
     { name: 'Coral Golem',      emoji: '🪸', category: 'beast',    baseLevel: 75, levelVariance: 5 },
@@ -131,7 +144,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Ancient Leviathan',emoji: '🐋', category: 'beast',    baseLevel: 90, levelVariance: 5 },
     { name: 'Sunken Lich',      emoji: '🧙', category: 'undead',   baseLevel: 93, levelVariance: 4 },
   ],
-  7: [ // Cursed Swamp (lv 94–122)
+  8: [ // Cursed Swamp (lv 94–122)
     { name: 'Bog Witch',        emoji: '🧙', category: 'humanoid', baseLevel:  94, levelVariance: 5 },
     { name: 'Swamp Troll',      emoji: '🧌', category: 'humanoid', baseLevel:  97, levelVariance: 5 },
     { name: 'Plague Rat',       emoji: '🐀', category: 'beast',    baseLevel:  99, levelVariance: 5 },
@@ -144,7 +157,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Swamp Hag',        emoji: '🧙', category: 'humanoid', baseLevel: 117, levelVariance: 6 },
     { name: 'Mire Leviathan',   emoji: '🐋', category: 'beast',    baseLevel: 120, levelVariance: 6 },
   ],
-  8: [ // Shadow Realm (lv 122–158)
+  9: [ // Shadow Realm (lv 122–158)
     { name: 'Shadow Walker',    emoji: '🌑', category: 'demon',    baseLevel: 122, levelVariance: 6 },
     { name: 'Nightmare Shade',  emoji: '👁️', category: 'demon',    baseLevel: 126, levelVariance: 6 },
     { name: 'Dark Specter',     emoji: '👻', category: 'undead',   baseLevel: 129, levelVariance: 6 },
@@ -158,7 +171,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Shade Colossus',   emoji: '🌑', category: 'demon',    baseLevel: 157, levelVariance: 6 },
     { name: 'Dark God-Spawn',   emoji: '👹', category: 'demon',    baseLevel: 158, levelVariance: 6 },
   ],
-  9: [ // Crystal Cavern (lv 158–200)
+  10: [ // Crystal Cavern (lv 158–200)
     { name: 'Crystal Scorpion', emoji: '🦂', category: 'beast',    baseLevel: 158, levelVariance: 7 },
     { name: 'Prism Drake',      emoji: '🐲', category: 'beast',    baseLevel: 162, levelVariance: 7 },
     { name: 'Gem Golem',        emoji: '💎', category: 'beast',    baseLevel: 166, levelVariance: 7 },
@@ -171,7 +184,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Quartz Dragon',    emoji: '🐉', category: 'beast',    baseLevel: 194, levelVariance: 8 },
     { name: 'Ruby Colossus',    emoji: '🔴', category: 'beast',    baseLevel: 199, levelVariance: 7 },
   ],
-  10: [ // Sky Fortress (lv 200–248)
+  11: [ // Sky Fortress (lv 200–248)
     { name: 'Storm Eagle',      emoji: '🦅', category: 'beast',    baseLevel: 200, levelVariance: 8 },
     { name: 'Cloud Sentinel',   emoji: '🛡️', category: 'humanoid', baseLevel: 205, levelVariance: 8 },
     { name: 'Thunder Drake',    emoji: '🐲', category: 'beast',    baseLevel: 210, levelVariance: 9 },
@@ -184,7 +197,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Gale Titan',       emoji: '💨', category: 'beast',    baseLevel: 243, levelVariance: 9 },
     { name: 'Sky Dragon',       emoji: '🐉', category: 'beast',    baseLevel: 248, levelVariance: 9 },
   ],
-  11: [ // Undead Crypt (lv 248–305)
+  12: [ // Undead Crypt (lv 248–305)
     { name: 'Ancient Zombie',   emoji: '🧟', category: 'undead',   baseLevel: 248, levelVariance:  9 },
     { name: 'Plague Knight',    emoji: '🛡️', category: 'undead',   baseLevel: 253, levelVariance:  9 },
     { name: 'Wailing Spirit',   emoji: '👻', category: 'undead',   baseLevel: 258, levelVariance: 10 },
@@ -198,7 +211,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Archlich',         emoji: '🧙', category: 'undead',   baseLevel: 302, levelVariance: 10 },
     { name: 'Death God-Spawn',  emoji: '💀', category: 'undead',   baseLevel: 305, levelVariance:  9 },
   ],
-  12: [ // Dragon's Lair (lv 305–370)
+  13: [ // Dragon's Lair (lv 305–370)
     { name: 'Whelpling',        emoji: '🐲', category: 'beast',    baseLevel: 305, levelVariance: 10 },
     { name: 'Dragonkin',        emoji: '🐲', category: 'humanoid', baseLevel: 313, levelVariance: 10 },
     { name: 'Drake Guard',      emoji: '🐉', category: 'beast',    baseLevel: 320, levelVariance: 10 },
@@ -211,7 +224,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Ancient Drake',    emoji: '🐉', category: 'beast',    baseLevel: 364, levelVariance: 11 },
     { name: 'Elder Dragon',     emoji: '🐉', category: 'beast',    baseLevel: 370, levelVariance: 11 },
   ],
-  13: [ // Abyssal Depths (lv 370–440)
+  14: [ // Abyssal Depths (lv 370–440)
     { name: 'Abyssal Crab',     emoji: '🦀', category: 'beast',    baseLevel: 370, levelVariance: 11 },
     { name: 'Deep Horror',      emoji: '🦑', category: 'beast',    baseLevel: 381, levelVariance: 11 },
     { name: 'Leviathan Spawn',  emoji: '🌊', category: 'beast',    baseLevel: 390, levelVariance: 11 },
@@ -223,7 +236,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Void Titan',       emoji: '👹', category: 'demon',    baseLevel: 434, levelVariance: 12 },
     { name: 'Abyssal Dragon',   emoji: '🐉', category: 'demon',    baseLevel: 440, levelVariance: 12 },
   ],
-  14: [ // Plague Wastes (lv 440–525)
+  15: [ // Plague Wastes (lv 440–525)
     { name: 'Plague Zombie',    emoji: '🧟', category: 'undead',   baseLevel: 440, levelVariance: 12 },
     { name: 'Pestilent Fiend',  emoji: '👿', category: 'demon',    baseLevel: 450, levelVariance: 12 },
     { name: 'Blighted Golem',   emoji: '🗿', category: 'beast',    baseLevel: 460, levelVariance: 12 },
@@ -236,7 +249,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Plague Titan',     emoji: '🧟', category: 'undead',   baseLevel: 518, levelVariance: 13 },
     { name: 'Corruption God',   emoji: '👹', category: 'demon',    baseLevel: 525, levelVariance: 12 },
   ],
-  15: [ // Ancient Temple (lv 525–620)
+  16: [ // Ancient Temple (lv 525–620)
     { name: 'Temple Guardian',  emoji: '🗿', category: 'beast',    baseLevel: 525, levelVariance: 13 },
     { name: 'Cursed Monk',      emoji: '🧘', category: 'humanoid', baseLevel: 536, levelVariance: 13 },
     { name: 'Stone Serpent',    emoji: '🐍', category: 'beast',    baseLevel: 547, levelVariance: 13 },
@@ -250,7 +263,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Arch-Priest',      emoji: '🧙', category: 'humanoid', baseLevel: 618, levelVariance: 13 },
     { name: 'Temple God',       emoji: '🌟', category: 'humanoid', baseLevel: 620, levelVariance: 13 },
   ],
-  16: [ // Void Rift (lv 620–720)
+  17: [ // Void Rift (lv 620–720)
     { name: 'Void Sprite',       emoji: '🌑', category: 'demon',   baseLevel: 620, levelVariance: 14 },
     { name: 'Rift Stalker',      emoji: '👁️', category: 'demon',   baseLevel: 632, levelVariance: 14 },
     { name: 'Entropy Golem',     emoji: '🗿', category: 'demon',   baseLevel: 643, levelVariance: 14 },
@@ -263,7 +276,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Oblivion Drake',    emoji: '🐉', category: 'demon',   baseLevel: 713, levelVariance: 15 },
     { name: 'Null God',          emoji: '👹', category: 'demon',   baseLevel: 720, levelVariance: 14 },
   ],
-  17: [ // Celestial Spire (lv 720–830)
+  18: [ // Celestial Spire (lv 720–830)
     { name: 'Fallen Angel',      emoji: '👼', category: 'humanoid', baseLevel: 720, levelVariance: 15 },
     { name: 'Seraph Guard',      emoji: '🌟', category: 'humanoid', baseLevel: 732, levelVariance: 15 },
     { name: 'Star Serpent',      emoji: '⭐', category: 'beast',    baseLevel: 744, levelVariance: 15 },
@@ -276,7 +289,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Empyrean Titan',    emoji: '🌟', category: 'humanoid', baseLevel: 818, levelVariance: 16 },
     { name: 'Celestial God',     emoji: '✨', category: 'humanoid', baseLevel: 828, levelVariance: 15 },
   ],
-  18: [ // Chaos Realm (lv 830–960)
+  19: [ // Chaos Realm (lv 830–960)
     { name: 'Chaos Sprite',      emoji: '🔮', category: 'demon',    baseLevel: 830, levelVariance: 16 },
     { name: 'Anarchy Golem',     emoji: '🗿', category: 'demon',    baseLevel: 843, levelVariance: 16 },
     { name: 'Discord Fiend',     emoji: '👿', category: 'demon',    baseLevel: 856, levelVariance: 16 },
@@ -289,7 +302,7 @@ const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Primordial Horror', emoji: '👹', category: 'demon',    baseLevel: 948, levelVariance: 17 },
     { name: 'Chaos God',         emoji: '🔮', category: 'demon',    baseLevel: 960, levelVariance: 16 },
   ],
-  19: [ // Infernal Core (lv 960+, infinite)
+  20: [ // Infernal Core (lv 960+, infinite)
     { name: 'Core Imp',          emoji: '😈', category: 'demon',    baseLevel:  960, levelVariance: 18 },
     { name: 'Hellfire Golem',    emoji: '🔥', category: 'demon',    baseLevel:  980, levelVariance: 18 },
     { name: 'Infernal Stalker',  emoji: '👿', category: 'demon',    baseLevel: 1000, levelVariance: 18 },
@@ -316,6 +329,12 @@ const DARK_CAVE_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Bat Goddess Boss', emoji: '🦇', category: 'beast',  baseLevel: 13, levelVariance: 0, isBoss: true },
 ];
 
+const HAUNTED_CASTLE_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Lightning Master Mid', emoji: '⚡', category: 'humanoid', baseLevel: 30, levelVariance: 0, isBoss: true },
+  { name: 'Water Summoner Mid',   emoji: '💧', category: 'humanoid', baseLevel: 30, levelVariance: 0, isBoss: true },
+  { name: 'Dragon Lord Boss',     emoji: '🐉', category: 'humanoid', baseLevel: 36, levelVariance: 0, isBoss: true },
+];
+
 const GRAVEYARD_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Bone Priest Mid',    emoji: '💀', category: 'undead', baseLevel: 18, levelVariance: 0, isBoss: true },
   { name: 'Reaper Mid',         emoji: '☠️', category: 'undead', baseLevel: 18, levelVariance: 0, isBoss: true },
@@ -327,6 +346,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...DARK_WOODS_BOSS_TEMPLATES,
   ...DARK_CAVE_BOSS_TEMPLATES,
   ...GRAVEYARD_BOSS_TEMPLATES,
+  ...HAUNTED_CASTLE_BOSS_TEMPLATES,
 ];
 
 /* ── Enemy images ────────────────────────────────────────────────────
@@ -375,6 +395,21 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Frenzied Bat Swarm':      '/enemies/bat swarm2.jpg',
   'Were-Bat':                '/enemies/were-bat.jpg',
   'Vampire Bat':             '/enemies/crimson bat.webp',
+  // Haunted Castle — regular
+  'Summoner':               '/enemies/summoner.jpg',
+  'Dark Magi':              '/enemies/dark magi.jpg',
+  'Stone Knight':           '/enemies/stone knight.jpg',
+  'Fire Summoner':          '/enemies/fire summoner.jpg',
+  'Water Knight':           '/enemies/water knight.jpg',
+  'Light Summoner':         '/enemies/light summoner.jpg',
+  'Dark Magic Sorceress':   '/enemies/dark magic sorceress.jpg',
+  'Rune Magi':              '/enemies/rune magi.jpg',
+  'Dragon Knight':          '/enemies/dragon knight.jpg',
+  'Rune Knight Lord':       '/enemies/rune knight lord.jpg',
+  // Haunted Castle — bosses
+  'Lightning Master Mid':   '/enemies/lightning master mid boss.jpg',
+  'Water Summoner Mid':     '/enemies/water summoner mid boss.jpg',
+  'Dragon Lord Boss':       '/enemies/dragon lord boss.jpg',
   // Graveyard — regular
   'Skeleton':                '/enemies/skeleton.jpg',
   'Crawler':                 '/enemies/crawler.jpg',
@@ -465,6 +500,32 @@ export function spawnEnemyByName(name: string, killCounts: Record<string, number
     attack: Math.round((3 + level * 1.5) * 2.2),
     defense: Math.round((1 + level * 0.7) * 1.05),
   });
+}
+
+function spawnHauntedCastleMidBoss(name: 'Lightning Master Mid' | 'Water Summoner Mid'): EnemyStats {
+  const level = 30;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name, emoji: name === 'Lightning Master Mid' ? '⚡' : '💧', category: 'humanoid', level,
+    hp, maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnHauntedCastleBoss(): EnemyStats {
+  const level = 36;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 500;
+  return {
+    name: 'Dragon Lord Boss', emoji: '🐉', category: 'humanoid', level,
+    hp, maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
 }
 
 function spawnGraveyardMidBoss(name: 'Bone Priest Mid' | 'Reaper Mid'): EnemyStats {
@@ -599,7 +660,21 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       );
     }
   }
-  const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[19];
+  if (zoneId === 3) {
+    if (killsInZone >= 999) {
+      const mid1Done = (killCounts['Lightning Master Mid'] ?? 0) > 0;
+      const mid2Done = (killCounts['Water Summoner Mid']   ?? 0) > 0;
+      if (mid1Done && mid2Done) return spawnHauntedCastleBoss();
+      if (!mid1Done) return spawnHauntedCastleMidBoss('Lightning Master Mid');
+      return spawnHauntedCastleMidBoss('Water Summoner Mid');
+    }
+    if (Math.random() < 0.005) {
+      return spawnHauntedCastleMidBoss(
+        Math.random() < 0.5 ? 'Lightning Master Mid' : 'Water Summoner Mid'
+      );
+    }
+  }
+  const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const idx = Math.min(Math.floor(killsInZone / 2) % templates.length, templates.length - 1);
   const template = templates[idx];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
