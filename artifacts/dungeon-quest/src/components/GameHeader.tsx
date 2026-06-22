@@ -190,9 +190,10 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
               <span className="text-amber-400 text-[10px] leading-none">🏆</span>
               <span className="text-[8px] uppercase tracking-wider font-extrabold text-amber-400">My Best</span>
             </div>
-            <span className="text-[10px] font-extrabold text-amber-200 whitespace-nowrap max-w-[72px] truncate" style={{ textShadow: '0 0 8px rgba(251,191,36,0.5)' }}>
+            <span className="text-[10px] font-extrabold text-amber-200 whitespace-nowrap max-w-[76px] truncate" style={{ textShadow: '0 0 8px rgba(251,191,36,0.5)' }}>
               {recordZone.name}
             </span>
+            <span className="text-[9px] text-amber-500 tabular-nums font-mono">☠ {fmt(recordKillsInZone)} kills</span>
           </div>
 
           {/* Global best record */}
@@ -209,9 +210,10 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
               <span className="text-violet-300 text-[10px] leading-none">👑</span>
               <span className="text-[8px] uppercase tracking-wider font-extrabold text-violet-400">#1 Player</span>
             </div>
-            <span className="text-[10px] font-extrabold text-violet-200 whitespace-nowrap max-w-[72px] truncate" style={{ textShadow: '0 0 8px rgba(192,132,252,0.4)' }}>
+            <span className="text-[10px] font-extrabold text-violet-200 whitespace-nowrap max-w-[76px] truncate" style={{ textShadow: '0 0 8px rgba(192,132,252,0.4)' }}>
               {globalBest.name}
             </span>
+            <span className="text-[9px] text-violet-400 whitespace-nowrap max-w-[76px] truncate">{globalBest.zone}</span>
           </div>
 
           {/* Lives lost */}
@@ -231,6 +233,7 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
             <span className="text-[10px] font-extrabold text-red-200 tabular-nums font-mono whitespace-nowrap" style={{ textShadow: '0 0 6px rgba(239,68,68,0.4)' }}>
               {livesLost.toLocaleString()}
             </span>
+            <span className="text-[9px] text-red-500">all players</span>
           </div>
 
           {/* Online players button */}
