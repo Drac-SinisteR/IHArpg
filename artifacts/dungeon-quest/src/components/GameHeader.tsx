@@ -88,19 +88,31 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
 
         {/* Left — logo + player */}
         <div className="flex flex-col gap-1.5">
-          {/* IHAsolo brand */}
-          <div className="flex items-center gap-1.5 mb-0.5">
-            <img
-              src={`${import.meta.env.BASE_URL}logo.svg`}
-              alt="IHAsolo"
-              className="w-5 h-5 opacity-90"
-            />
+          {/* Brand logos */}
+          <div className="flex items-center gap-2 mb-0.5">
+            <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-4 h-4 opacity-90" />
             <span
               className="text-[10px] font-black tracking-widest uppercase"
               style={{ color: '#c9a227', textShadow: '0 0 8px rgba(201,162,39,0.6)' }}
             >
               IHAsolo
             </span>
+            <span className="text-slate-700 text-[10px] mx-0.5">|</span>
+            <a
+              href="https://incremental-tower-siege.replit.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 opacity-60 hover:opacity-100 transition-opacity"
+              title="Play IHAMMO"
+            >
+              <img src={`${import.meta.env.BASE_URL}ihammo-logo.svg`} alt="IHAMMO" className="w-4 h-4" />
+              <span
+                className="text-[10px] font-black tracking-widest uppercase"
+                style={{ color: '#a78bfa' }}
+              >
+                IHAMMO
+              </span>
+            </a>
           </div>
           <div className="flex items-center gap-2">
             <span
