@@ -622,7 +622,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       if (!mid1Done) return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid');
       return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid 2');
     }
-    if (Math.random() < 0.05) {
+    if (Math.random() < 0.001) {
       return spawnDarkWoodsMidBoss(
         Math.random() < 0.5 ? 'Goblin Wolf Rider Mid' : 'Goblin Wolf Rider Mid 2'
       );
@@ -648,7 +648,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       if (!mid1Done) return spawnDarkCaveMidBoss('Crimson Bat Mid');
       return spawnDarkCaveMidBoss('Bat Goddess Mid');
     }
-    if (Math.random() < 0.05) {
+    if (Math.random() < 0.001) {
       return spawnDarkCaveMidBoss(
         Math.random() < 0.5 ? 'Crimson Bat Mid' : 'Bat Goddess Mid'
       );
@@ -663,7 +663,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       if (!mid1Done) return spawnGraveyardMidBoss('Bone Priest Mid');
       return spawnGraveyardMidBoss('Reaper Mid');
     }
-    if (Math.random() < 0.05) {
+    if (Math.random() < 0.001) {
       return spawnGraveyardMidBoss(
         Math.random() < 0.5 ? 'Bone Priest Mid' : 'Reaper Mid'
       );
@@ -678,7 +678,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       if (!mid1Done) return spawnHauntedCastleMidBoss('Lightning Master Mid');
       return spawnHauntedCastleMidBoss('Water Summoner Mid');
     }
-    if (Math.random() < 0.05) {
+    if (Math.random() < 0.001) {
       return spawnHauntedCastleMidBoss(
         Math.random() < 0.5 ? 'Lightning Master Mid' : 'Water Summoner Mid'
       );
