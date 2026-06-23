@@ -217,9 +217,11 @@ export function BottomPanel() {
                   >
                     <span className="text-lg leading-none mb-1">{t.emoji}</span>
                     <span className="truncate w-full leading-tight font-bold">{t.name}</span>
-                    <span className="text-[11px] text-white/70 font-normal tabular-nums">
+                    <span className="text-sm text-white font-bold tabular-nums">
                       Lv {t.baseLevel}
-                      {(state.enemyKillCounts?.[t.name] ?? 0) > 0 && ` · ×${state.enemyKillCounts[t.name]}`}
+                      {(state.enemyKillCounts?.[t.name] ?? 0) > 0 && (
+                        <span className="text-amber-300"> ×{state.enemyKillCounts[t.name]}</span>
+                      )}
                     </span>
                   </button>
                 ))}
