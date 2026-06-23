@@ -673,6 +673,19 @@ export const ALL_ENEMY_TEMPLATES = [
   ...HAUNTED_CASTLE_BOSS_TEMPLATES,
 ];
 
+export const ENEMY_REWARD_BONUS: Record<string, { mult: number; label: string; color: string }> = (() => {
+  const map: Record<string, { mult: number; label: string; color: string }> = {};
+  Object.values(ZONE_ENEMIES).forEach(enemies => {
+    const nonBoss = enemies.filter(e => !e.isBoss);
+    nonBoss.forEach((e, i) => {
+      if (i < 3)       map[e.name] = { mult: 1.00, label: '+0%',  color: 'text-slate-300' };
+      else if (i < 6)  map[e.name] = { mult: 1.09, label: '+9%',  color: 'text-yellow-300' };
+      else             map[e.name] = { mult: 1.19, label: '+19%', color: 'text-amber-400' };
+    });
+  });
+  return map;
+})();
+
 /* ── Enemy images ────────────────────────────────────────────────────
  * To add an image for an enemy, drop the file into:
  *   public/enemies/<filename>

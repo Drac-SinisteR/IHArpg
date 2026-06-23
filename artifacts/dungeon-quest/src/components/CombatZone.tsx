@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useGame } from '@/game/useGame';
-import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES, RARITY_TIERS } from '@/game/data';
+import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { PlayerSprite, EnemySprite } from './CharacterSprite';
@@ -268,26 +268,35 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
           </div>
 
-          {/* Stat totals row — all values include kill-level bonuses & rarity mult */}
+          {/* Stat totals row — all values include kill-level bonuses, rarity mult & reward bonus */}
           {(() => {
             const rewardMult = enemy.rewardMult ?? 1;
-            const approxGold = Math.round((5 + enemy.level * 3) * 0.5 * rewardMult);
-            const approxXp   = Math.round((10 + enemy.level * 5) * 0.5 * rewardMult);
+            const bonus      = ENEMY_REWARD_BONUS[enemy.name];
+            const bonusMult  = bonus?.mult ?? 1;
+            const approxGold = Math.round((5 + enemy.level * 3) * 0.5 * rewardMult * bonusMult);
+            const approxXp   = Math.round((10 + enemy.level * 5) * 0.5 * rewardMult * bonusMult);
             const stats = [
-              { icon: '❤', label: 'HP',   value: enemy.maxHp },
-              { icon: '⚔', label: 'ATK',  value: enemy.attack },
-              { icon: '🛡', label: 'DEF',  value: enemy.defense },
-              { icon: '💰', label: '~Gold', value: approxGold },
-              { icon: '✨', label: '~XP',   value: approxXp },
+              { label: 'HP',    value: enemy.maxHp },
+              { label: 'ATK',   value: enemy.attack },
+              { label: 'DEF',   value: enemy.defense },
+              { label: '~Gold', value: approxGold },
+              { label: '~XP',   value: approxXp },
             ];
             return (
-              <div className="grid grid-cols-5 gap-1">
-                {stats.map(s => (
-                  <div key={s.label} className="flex flex-col items-center py-1.5 rounded-lg border border-green-700/40 bg-green-900/20">
-                    <span className="text-[10px] text-green-400/70 uppercase tracking-wide font-semibold leading-none mb-0.5">{s.label}</span>
-                    <span className="text-sm font-black text-green-300 tabular-nums leading-none">{s.value}</span>
+              <div className="flex flex-col gap-1">
+                {bonus && bonus.mult > 1 && (
+                  <div className={`self-start text-[10px] font-bold px-2 py-0.5 rounded border border-amber-600/50 bg-amber-900/30 ${bonus.color}`}>
+                    💰 {bonus.label} Gold &amp; XP
                   </div>
-                ))}
+                )}
+                <div className="grid grid-cols-5 gap-1">
+                  {stats.map(s => (
+                    <div key={s.label} className="flex flex-col items-center py-1.5 rounded-lg border border-green-700/40 bg-green-900/20">
+                      <span className="text-[10px] text-green-400/70 uppercase tracking-wide font-semibold leading-none mb-0.5">{s.label}</span>
+                      <span className="text-sm font-black text-green-300 tabular-nums leading-none">{s.value}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
             );
           })()}

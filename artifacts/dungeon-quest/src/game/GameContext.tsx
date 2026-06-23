@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier } from './data';
+import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 
 const SAVE_KEY = 'dungeon-quest-save';
@@ -371,8 +371,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     if (newEnemyHp <= 0) {
       const rewardMult = state.enemy.rewardMult ?? 1;
-      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult);
-      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult);
+      const bonusMult  = ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1;
+      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult);
+      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult);
       setTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain } });
         setTimeout(() => {
