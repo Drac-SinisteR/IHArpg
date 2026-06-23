@@ -4,7 +4,7 @@ import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawn
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 
-const TABS = ['🗺 Zones', '🏪 Shop', '📖 Bestiary', '☠ Kill Log', '📘 Guide', '📜 Log'] as const;
+const TABS = ['🗺 Zones', '⚔ Hunt', '📖 Bestiary', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -99,7 +99,7 @@ export function BottomPanel() {
       {/* Tab content */}
       <div className="bottom-panel-content px-4 py-2.5">
 
-        {/* ── Zones & Enemies ─────────────────────────────── */}
+        {/* ── Zones ────────────────────────────────────────── */}
         {activeTab === '🗺 Zones' && (
           <div className="flex gap-3">
 
@@ -132,46 +132,6 @@ export function BottomPanel() {
             {/* Divider */}
             <div className="w-px bg-white/10 flex-shrink-0" />
 
-            {/* Enemy targeting */}
-            <div className="flex-1 flex flex-col gap-1.5 min-w-0">
-              <div className="text-xs uppercase tracking-widest text-slate-300 font-semibold">Hunt</div>
-              <div className="flex flex-col gap-1">
-                <button
-                  onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-all active:scale-95 ${
-                    !targetEnemyName
-                      ? 'bg-slate-600/60 border-slate-400/50 text-white'
-                      : 'bg-slate-800/40 border-slate-500/40 text-slate-200 hover:bg-slate-700/40'
-                  }`}
-                >
-                  ⚔ Any Enemy
-                </button>
-                {defeatedTemplates.map(t => (
-                  <button
-                    key={t.name}
-                    onClick={() => toggleTarget(t.name)}
-                    className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-all active:scale-95 ${
-                      targetEnemyName === t.name
-                        ? 'bg-red-900/60 border-red-500/60 text-red-100 shadow-[0_0_8px_rgba(239,68,68,0.2)]'
-                        : 'bg-slate-800/40 border-slate-600/30 text-slate-300 hover:bg-slate-700/50'
-                    }`}
-                  >
-                    <span>{t.emoji}</span>
-                    <span className="truncate">{t.name}</span>
-                    {(state.enemyKillCounts?.[t.name] ?? 0) > 0 && (
-                      <span className="ml-auto text-xs text-slate-400 font-normal tabular-nums">×{state.enemyKillCounts?.[t.name] ?? 0}</span>
-                    )}
-                  </button>
-                ))}
-                {defeatedTemplates.length === 0 && (
-                  <p className="text-sm text-slate-400 italic leading-tight">Defeat enemies to unlock targeting</p>
-                )}
-              </div>
-            </div>
-
-            {/* Divider */}
-            <div className="w-px bg-white/10 flex-shrink-0" />
-
             {/* Kill stats */}
             <div className="flex-1 flex flex-col gap-1.5 min-w-0">
               <div className="text-xs uppercase tracking-widest text-slate-300 font-semibold">Kill Stats</div>
@@ -193,6 +153,42 @@ export function BottomPanel() {
               </div>
             </div>
 
+          </div>
+        )}
+
+        {/* ── Hunt ─────────────────────────────────────────── */}
+        {activeTab === '⚔ Hunt' && (
+          <div className="flex flex-col gap-1">
+            <button
+              onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-all active:scale-95 ${
+                !targetEnemyName
+                  ? 'bg-slate-600/60 border-slate-400/50 text-white'
+                  : 'bg-slate-800/40 border-slate-500/40 text-slate-200 hover:bg-slate-700/40'
+              }`}
+            >
+              ⚔ Any Enemy
+            </button>
+            {defeatedTemplates.map(t => (
+              <button
+                key={t.name}
+                onClick={() => toggleTarget(t.name)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-sm font-semibold transition-all active:scale-95 ${
+                  targetEnemyName === t.name
+                    ? 'bg-red-900/60 border-red-500/60 text-red-100 shadow-[0_0_8px_rgba(239,68,68,0.2)]'
+                    : 'bg-slate-800/40 border-slate-600/30 text-slate-300 hover:bg-slate-700/50'
+                }`}
+              >
+                <span>{t.emoji}</span>
+                <span className="truncate">{t.name}</span>
+                {(state.enemyKillCounts?.[t.name] ?? 0) > 0 && (
+                  <span className="ml-auto text-xs text-slate-400 font-normal tabular-nums">×{state.enemyKillCounts?.[t.name] ?? 0}</span>
+                )}
+              </button>
+            ))}
+            {defeatedTemplates.length === 0 && (
+              <p className="text-sm text-slate-400 italic leading-tight">Defeat enemies to unlock targeting</p>
+            )}
           </div>
         )}
 
