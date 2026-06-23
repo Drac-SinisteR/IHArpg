@@ -11,6 +11,14 @@ const ZONE_BG_CLASSES = [
   'zone-shadow','zone-crystal','zone-sky','zone-crypt',
   'zone-dragon','zone-abyss','zone-plague','zone-temple',
   'zone-void','zone-celestial','zone-chaos','zone-infernal',
+  'zone-astral','zone-blood','zone-nexus','zone-iron',
+  'zone-purgatory','zone-eternalfrost','zone-ghostrealm','zone-necropolis',
+  'zone-lavathrone','zone-stormcitadel','zone-jungle','zone-dread',
+  'zone-shattered','zone-twilightabyss','zone-underworldgate','zone-empire',
+  'zone-warprift','zone-titans','zone-godsdomain','zone-omegawaste',
+  'zone-soulforge','zone-demonlord','zone-voidlord','zone-dimbreak',
+  'zone-eternity','zone-absvoid','zone-creation','zone-finalabyss',
+  'zone-singular','zone-origin',
 ];
 
 
