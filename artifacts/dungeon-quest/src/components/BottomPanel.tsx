@@ -177,10 +177,10 @@ export function BottomPanel() {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
-                  className={`flex items-center gap-1 px-2.5 py-1 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
+                  className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
                     !targetEnemyName
                       ? 'bg-slate-600/60 border-slate-400/50 text-white'
-                      : 'bg-slate-800/40 border-slate-500/40 text-slate-300 hover:bg-slate-700/40'
+                      : 'bg-slate-800/40 border-slate-500/40 text-white hover:bg-slate-700/40'
                   }`}
                 >
                   ⚔ Any
@@ -190,10 +190,10 @@ export function BottomPanel() {
                     <button
                       key={o.key}
                       onClick={() => setHuntSort(o.key)}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all ${
+                      className={`px-2.5 py-1 rounded text-xs font-bold border transition-all ${
                         huntSort === o.key
                           ? 'bg-violet-700/70 border-violet-500/60 text-white'
-                          : 'bg-slate-800/50 border-slate-600/40 text-slate-400 hover:text-slate-200'
+                          : 'bg-slate-800/50 border-slate-600/40 text-white hover:bg-slate-700/50'
                       }`}
                     >
                       {o.label}
@@ -202,22 +202,22 @@ export function BottomPanel() {
                 </div>
               </div>
               {defeatedTemplates.length === 0 && (
-                <p className="text-sm text-slate-400 italic leading-tight">Defeat enemies to unlock targeting</p>
+                <p className="text-sm text-white italic leading-tight">Defeat enemies to unlock targeting</p>
               )}
-              <div className="grid grid-cols-3 gap-1">
+              <div className="grid grid-cols-3 gap-1.5">
                 {sorted.map(t => (
                   <button
                     key={t.name}
                     onClick={() => toggleTarget(t.name)}
-                    className={`flex flex-col items-start px-2 py-1.5 rounded-lg border text-[11px] font-semibold transition-all active:scale-95 ${
+                    className={`flex flex-col items-start px-2.5 py-2 rounded-lg border text-xs font-semibold transition-all active:scale-95 ${
                       targetEnemyName === t.name
-                        ? 'bg-red-900/60 border-red-500/60 text-red-100 shadow-[0_0_8px_rgba(239,68,68,0.2)]'
-                        : 'bg-slate-800/40 border-slate-600/30 text-slate-300 hover:bg-slate-700/50'
+                        ? 'bg-red-900/60 border-red-500/60 text-white shadow-[0_0_8px_rgba(239,68,68,0.2)]'
+                        : 'bg-slate-800/40 border-slate-600/30 text-white hover:bg-slate-700/50'
                     }`}
                   >
-                    <span className="text-base leading-none mb-0.5">{t.emoji}</span>
-                    <span className="truncate w-full leading-tight">{t.name}</span>
-                    <span className="text-[9px] text-slate-500 font-normal tabular-nums">
+                    <span className="text-lg leading-none mb-1">{t.emoji}</span>
+                    <span className="truncate w-full leading-tight font-bold">{t.name}</span>
+                    <span className="text-[11px] text-white/70 font-normal tabular-nums">
                       Lv {t.baseLevel}
                       {(state.enemyKillCounts?.[t.name] ?? 0) > 0 && ` · ×${state.enemyKillCounts[t.name]}`}
                     </span>
