@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES, RARITY_TIERS } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 
@@ -224,15 +224,20 @@ export function BottomPanel() {
                 maxed={!nextAccessory}
                 onClick={() => nextAccessory && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: (player.equipment.accessoryTier + 1) as AccessoryTier, cost: nextAccessory.cost } })}
               />
-              <ShopItem
-                emoji="🧪"
-                name="Potion"
-                sub={`+${POTION_RESTORE} HP`}
-                cost={POTION_COST}
-                canAfford={player.gold >= POTION_COST}
-                maxed={false}
-                onClick={() => dispatch({ type: 'BUY_POTION', payload: { cost: POTION_COST } })}
-              />
+              {(() => {
+                const pt = getPotionTier(player.level);
+                return (
+                  <ShopItem
+                    emoji="🧪"
+                    name={pt.label}
+                    sub={`+${pt.restore} HP`}
+                    cost={pt.cost}
+                    canAfford={player.gold >= pt.cost}
+                    maxed={false}
+                    onClick={() => dispatch({ type: 'BUY_POTION', payload: { cost: pt.cost } })}
+                  />
+                );
+              })()}
             </div>
             <div className="text-xs text-slate-200 flex flex-col gap-1 pt-2 flex-shrink-0">
               <span>💰 Gold: <span className="text-amber-400 font-bold">{player.gold}</span></span>

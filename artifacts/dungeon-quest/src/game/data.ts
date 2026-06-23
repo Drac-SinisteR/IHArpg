@@ -757,6 +757,14 @@ export const WEAPONS:     WeaponInfo[]    = Array.from({ length: 101 }, (_, i) =
 export const ARMORS:      ArmorInfo[]     = Array.from({ length: 101 }, (_, i) => genArmor(i));
 export const ACCESSORIES: AccessoryInfo[] = Array.from({ length: 101 }, (_, i) => genAccessory(i));
 
+export const MAX_POTIONS = 3;
+
+export interface PotionTier { restore: number; cost: number; label: string; }
+export function getPotionTier(playerLevel: number): PotionTier {
+  if (playerLevel >= 1000) return { restore: 1500, cost: 2000, label: 'Grand Potion' };
+  if (playerLevel >= 300)  return { restore:  250, cost:  500, label: 'Super Potion' };
+  return                          { restore:   40, cost:   30, label: 'Potion'       };
+}
+
 export const POTION_COST    = 30;
-export const MAX_POTIONS    = 3;
 export const POTION_RESTORE = 40;

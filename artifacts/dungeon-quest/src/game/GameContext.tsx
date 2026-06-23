@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, RARITY_TIERS } from './data';
+import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 
 const SAVE_KEY = 'dungeon-quest-save';
@@ -218,10 +218,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'USE_POTION': {
       if (state.player.potions <= 0 || state.player.hp >= state.player.maxHp) return state;
-      const heal = Math.min(POTION_RESTORE, state.player.maxHp - state.player.hp);
+      const potionTier = getPotionTier(state.player.level);
+      const heal = Math.min(potionTier.restore, state.player.maxHp - state.player.hp);
       const p = { ...state.player, hp: state.player.hp + heal, potions: state.player.potions - 1 };
       let s: GameState = { ...state, player: p };
-      return addLog(s, `You drink a Health Potion and recover ${heal} HP!`, 'heal');
+      return addLog(s, `You drink a ${potionTier.label} and recover ${heal} HP!`, 'heal');
     }
     case 'BUY_WEAPON': {
       const { tier, cost } = action.payload;
