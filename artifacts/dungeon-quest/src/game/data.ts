@@ -947,19 +947,16 @@ function spawnDarkWoodsFinalBoss(): EnemyStats {
 }
 
 export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Record<string, number> = {}): EnemyStats {
+  // Boss sequence: last 3 enemies of the zone are always mid1 → mid2 → zone boss
+  // killsToAdvance: zone 0=5000, zone 1=10000, zone 2=15000, zone 3=20000
+  // Threshold = killsToAdvance - 3 so kills [T, T+1, T+2] are the three bosses
   if (zoneId === 0) {
-    // Zone 0: killsToAdvance = 1000 → boss threshold = 999 (boss is kill #1000)
-    if (killsInZone >= 999) {
+    if (killsInZone >= 4997) {
       const mid1Done = (killCounts['Goblin Wolf Rider Mid']   ?? 0) > 0;
       const mid2Done = (killCounts['Goblin Wolf Rider Mid 2'] ?? 0) > 0;
       if (mid1Done && mid2Done) return spawnDarkWoodsFinalBoss();
       if (!mid1Done) return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid');
       return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid 2');
-    }
-    if (Math.random() < 0.001) {
-      return spawnDarkWoodsMidBoss(
-        Math.random() < 0.5 ? 'Goblin Wolf Rider Mid' : 'Goblin Wolf Rider Mid 2'
-      );
     }
     const pool = ZONE_ENEMIES[0];
     const template = pool[Math.floor(Math.random() * pool.length)];
@@ -974,48 +971,30 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     });
   }
   if (zoneId === 1) {
-    // Zone 1: killsToAdvance = 2000 → boss threshold = 1999 (boss is kill #2000)
-    if (killsInZone >= 1999) {
+    if (killsInZone >= 9997) {
       const mid1Done = (killCounts['Crimson Bat Mid']  ?? 0) > 0;
       const mid2Done = (killCounts['Bat Goddess Mid']  ?? 0) > 0;
       if (mid1Done && mid2Done) return spawnDarkCaveBoss();
       if (!mid1Done) return spawnDarkCaveMidBoss('Crimson Bat Mid');
       return spawnDarkCaveMidBoss('Bat Goddess Mid');
     }
-    if (Math.random() < 0.001) {
-      return spawnDarkCaveMidBoss(
-        Math.random() < 0.5 ? 'Crimson Bat Mid' : 'Bat Goddess Mid'
-      );
-    }
   }
   if (zoneId === 2) {
-    // Zone 2: killsToAdvance = 3000 → boss threshold = 2999 (boss is kill #3000)
-    if (killsInZone >= 2999) {
+    if (killsInZone >= 14997) {
       const mid1Done = (killCounts['Bone Priest Mid'] ?? 0) > 0;
       const mid2Done = (killCounts['Reaper Mid']      ?? 0) > 0;
       if (mid1Done && mid2Done) return spawnGraveyardBoss();
       if (!mid1Done) return spawnGraveyardMidBoss('Bone Priest Mid');
       return spawnGraveyardMidBoss('Reaper Mid');
     }
-    if (Math.random() < 0.001) {
-      return spawnGraveyardMidBoss(
-        Math.random() < 0.5 ? 'Bone Priest Mid' : 'Reaper Mid'
-      );
-    }
   }
   if (zoneId === 3) {
-    // Zone 3: killsToAdvance = 4000 → boss threshold = 3999 (boss is kill #4000)
-    if (killsInZone >= 3999) {
+    if (killsInZone >= 19997) {
       const mid1Done = (killCounts['Lightning Master Mid'] ?? 0) > 0;
       const mid2Done = (killCounts['Water Summoner Mid']   ?? 0) > 0;
       if (mid1Done && mid2Done) return spawnHauntedCastleBoss();
       if (!mid1Done) return spawnHauntedCastleMidBoss('Lightning Master Mid');
       return spawnHauntedCastleMidBoss('Water Summoner Mid');
-    }
-    if (Math.random() < 0.001) {
-      return spawnHauntedCastleMidBoss(
-        Math.random() < 0.5 ? 'Lightning Master Mid' : 'Water Summoner Mid'
-      );
     }
   }
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];

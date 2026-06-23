@@ -687,11 +687,11 @@ export function BottomPanel() {
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/15">
                     <p className="text-[10px] font-black text-orange-300 mb-1">⚡ Mid-Boss 1 &amp; 2</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">0.5% spawn chance each after unlocking. Massive HP &amp; ATK. Defeat both to unlock the final boss.</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Forced as the 2nd and 3rd-to-last enemies of the zone. Massive HP &amp; ATK. Both must be slain to unlock the final boss.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-red-700/40 bg-red-900/15">
                     <p className="text-[10px] font-black text-red-300 mb-1">💀 Final Boss</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Unlocks at kill 999 after both mid-bosses are slain. 500× base HP — the ultimate test of power.</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Always the very last enemy of the zone — defeat it to advance. Enormous HP — the ultimate test of power.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
                     <p className="text-[10px] font-black text-amber-300 mb-1">💡 Strategy</p>
