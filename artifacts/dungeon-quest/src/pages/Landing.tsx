@@ -2,12 +2,12 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 
 const FEATURES = [
-  { icon: "⚔️", title: "Turn-Based Combat", desc: "Strategic battles against 100+ unique monsters across 20 deadly zones." },
+  { icon: "⚔️", title: "Turn-Based Combat", desc: "Strategic battles against 450+ unique monsters across 51 deadly zones." },
   { icon: "🏆", title: "Global Leaderboard", desc: "Rise to #1 Player. Compete live against warriors around the world." },
   { icon: "⚡", title: "Auto-Attack Mode", desc: "Set it and grind. Auto-attack while you strategize your next power-up." },
   { icon: "🧙", title: "Custom Hero", desc: "Upload your own avatar and forge a legend that's uniquely yours." },
   { icon: "💀", title: "Death & Rebirth", desc: "Fall in battle. Rise again. Each death makes you stronger." },
-  { icon: "🌑", title: "20 Dark Zones", desc: "From the Dark Woods to Infernal Core — survival gets brutal fast." },
+  { icon: "🌑", title: "51 Dark Zones", desc: "From the Dark Woods to the Origin of All — survival gets brutal fast." },
 ];
 
 const EMBERS = Array.from({ length: 30 }, (_, i) => ({
@@ -121,7 +121,8 @@ export function Landing() {
 
         <p className="text-lg sm:text-xl text-slate-400 max-w-lg mb-3 leading-relaxed">
           A solo dark-fantasy RPG. Battle your way through{" "}
-          <span className="text-amber-400 font-semibold">20 cursed zones</span>, climb the{" "}
+          <span className="text-amber-400 font-semibold">51 cursed zones</span>, hunt{" "}
+          <span className="text-red-400 font-semibold">450+ unique monsters</span>, climb the{" "}
           <span className="text-purple-400 font-semibold">global leaderboard</span>, and grind until your name echoes in legend.
         </p>
 
@@ -158,8 +159,8 @@ export function Landing() {
       <section className="relative z-10 px-6 pb-16">
         <div className="max-w-4xl mx-auto grid grid-cols-3 gap-4">
           {[
-            { num: "20", label: "Danger Zones", color: "text-red-400" },
-            { num: "100+", label: "Monsters", color: "text-purple-400" },
+            { num: "51", label: "Danger Zones", color: "text-red-400" },
+            { num: "450+", label: "Huntable Monsters", color: "text-purple-400" },
             { num: "∞", label: "Glory to Earn", color: "text-amber-400" },
           ].map((s) => (
             <div key={s.label} className="flex flex-col items-center justify-center py-6 rounded-2xl border border-white/5 bg-white/[0.03]">

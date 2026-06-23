@@ -469,27 +469,57 @@ export function BottomPanel() {
           );
 
           const zones = [
-            { name: 'Dark Woods',      diff: 'Novice',        quota: '1,000',  color: 'text-emerald-400' },
-            { name: 'Dark Cave',       diff: 'Apprentice',    quota: '2,000',  color: 'text-stone-300' },
-            { name: 'Graveyard',       diff: 'Veteran',       quota: '3,000',  color: 'text-violet-400' },
-            { name: 'Haunted Castle',  diff: 'Sinister',      quota: '4,000',  color: 'text-purple-400' },
-            { name: 'Demon Realm',     diff: 'Nightmare',     quota: '5,000',  color: 'text-red-400' },
-            { name: 'Frozen Tundra',   diff: 'Perilous',      quota: '6,000',  color: 'text-cyan-400' },
-            { name: 'Volcanic Crater', diff: 'Infernal',      quota: '7,000',  color: 'text-orange-400' },
-            { name: 'Sunken Ruins',    diff: 'Treacherous',   quota: '8,000',  color: 'text-blue-400' },
-            { name: 'Cursed Swamp',    diff: 'Blighted',      quota: '9,000',  color: 'text-lime-400' },
-            { name: 'Shadow Realm',    diff: 'Obscure',       quota: '10,000', color: 'text-slate-300' },
-            { name: 'Crystal Cavern',  diff: 'Prismatic',     quota: '11,000', color: 'text-teal-400' },
-            { name: 'Sky Fortress',    diff: 'Aerial',        quota: '12,000', color: 'text-sky-400' },
-            { name: 'Undead Crypt',    diff: 'Deathly',       quota: '13,000', color: 'text-zinc-300' },
-            { name: "Dragon's Lair",   diff: 'Draconic',      quota: '14,000', color: 'text-rose-400' },
-            { name: 'Abyssal Depths',  diff: 'Abyssal',       quota: '15,000', color: 'text-indigo-400' },
-            { name: 'Plague Wastes',   diff: 'Pestilent',     quota: '16,000', color: 'text-green-400' },
-            { name: 'Ancient Temple',  diff: 'Sacred',        quota: '17,000', color: 'text-yellow-400' },
-            { name: 'Void Rift',       diff: 'Dimensional',   quota: '18,000', color: 'text-purple-300' },
-            { name: 'Celestial Spire', diff: 'Transcendent',  quota: '19,000', color: 'text-amber-300' },
-            { name: 'Chaos Realm',     diff: 'Chaotic',       quota: '20,000', color: 'text-fuchsia-400' },
-            { name: 'Infernal Core',   diff: 'Catastrophic',  quota: '∞',      color: 'text-red-300' },
+            { name: 'Dark Woods',             diff: 'Novice',         quota: '5,000',    color: 'text-emerald-400' },
+            { name: 'Dark Cave',              diff: 'Apprentice',     quota: '10,000',   color: 'text-stone-300' },
+            { name: 'Graveyard',              diff: 'Veteran',        quota: '15,000',   color: 'text-violet-400' },
+            { name: 'Haunted Castle',         diff: 'Sinister',       quota: '20,000',   color: 'text-purple-400' },
+            { name: 'Demon Realm',            diff: 'Nightmare',      quota: '25,000',   color: 'text-red-400' },
+            { name: 'Frozen Tundra',          diff: 'Perilous',       quota: '30,000',   color: 'text-cyan-400' },
+            { name: 'Volcanic Crater',        diff: 'Infernal',       quota: '35,000',   color: 'text-orange-400' },
+            { name: 'Sunken Ruins',           diff: 'Treacherous',    quota: '40,000',   color: 'text-blue-400' },
+            { name: 'Cursed Swamp',           diff: 'Blighted',       quota: '45,000',   color: 'text-lime-400' },
+            { name: 'Shadow Realm',           diff: 'Obscure',        quota: '50,000',   color: 'text-slate-300' },
+            { name: 'Crystal Cavern',         diff: 'Prismatic',      quota: '55,000',   color: 'text-teal-400' },
+            { name: 'Sky Fortress',           diff: 'Aerial',         quota: '60,000',   color: 'text-sky-400' },
+            { name: 'Undead Crypt',           diff: 'Deathly',        quota: '65,000',   color: 'text-zinc-300' },
+            { name: "Dragon's Lair",          diff: 'Draconic',       quota: '70,000',   color: 'text-rose-400' },
+            { name: 'Abyssal Depths',         diff: 'Abyssal',        quota: '75,000',   color: 'text-indigo-400' },
+            { name: 'Plague Wastes',          diff: 'Pestilent',      quota: '80,000',   color: 'text-green-400' },
+            { name: 'Ancient Temple',         diff: 'Sacred',         quota: '85,000',   color: 'text-yellow-400' },
+            { name: 'Void Rift',              diff: 'Dimensional',    quota: '90,000',   color: 'text-purple-300' },
+            { name: 'Celestial Spire',        diff: 'Transcendent',   quota: '95,000',   color: 'text-amber-300' },
+            { name: 'Chaos Realm',            diff: 'Chaotic',        quota: '100,000',  color: 'text-fuchsia-400' },
+            { name: 'Infernal Core',          diff: 'Catastrophic',   quota: '105,000',  color: 'text-red-300' },
+            { name: 'Astral Wastes',          diff: 'Ethereal',       quota: '110,000',  color: 'text-violet-300' },
+            { name: 'Blood Ocean',            diff: 'Crimson',        quota: '115,000',  color: 'text-red-500' },
+            { name: 'Forsaken Nexus',         diff: 'Forsaken',       quota: '120,000',  color: 'text-slate-400' },
+            { name: 'Iron Kingdom',           diff: 'Iron',           quota: '125,000',  color: 'text-stone-400' },
+            { name: 'Burning Purgatory',      diff: 'Purgatorial',    quota: '130,000',  color: 'text-orange-300' },
+            { name: 'Eternal Frost',          diff: 'Ancient',        quota: '135,000',  color: 'text-cyan-300' },
+            { name: 'Ghost Realm',            diff: 'Spectral',       quota: '140,000',  color: 'text-white' },
+            { name: 'Necropolis',             diff: 'Deathbound',     quota: '145,000',  color: 'text-purple-300' },
+            { name: 'Lava Throne',            diff: 'Volcanic',       quota: '150,000',  color: 'text-amber-400' },
+            { name: 'Storm Citadel',          diff: 'Tempestuous',    quota: '155,000',  color: 'text-blue-300' },
+            { name: 'Jungle Ruins',           diff: 'Primal',         quota: '160,000',  color: 'text-green-300' },
+            { name: 'Kingdom of Dread',       diff: 'Dreadful',       quota: '165,000',  color: 'text-rose-500' },
+            { name: 'Shattered World',        diff: 'Fractured',      quota: '170,000',  color: 'text-pink-300' },
+            { name: 'Twilight Abyss',         diff: 'Twilight',       quota: '175,000',  color: 'text-indigo-300' },
+            { name: 'Underworld Gate',        diff: 'Hellbound',      quota: '180,000',  color: 'text-emerald-300' },
+            { name: 'Volcanic Empire',        diff: 'Imperial',       quota: '185,000',  color: 'text-orange-400' },
+            { name: 'Warp Rift',              diff: 'Warped',         quota: '190,000',  color: 'text-violet-400' },
+            { name: "Titan's Throne",         diff: 'Titanic',        quota: '195,000',  color: 'text-blue-400' },
+            { name: "God's Domain",           diff: 'Divine',         quota: '200,000',  color: 'text-yellow-200' },
+            { name: 'Omega Wasteland',        diff: 'Omega',          quota: '205,000',  color: 'text-red-400' },
+            { name: 'Soul Forges',            diff: 'Soulbound',      quota: '210,000',  color: 'text-emerald-400' },
+            { name: "Demon Emperor's Keep",   diff: 'Emperial',       quota: '215,000',  color: 'text-red-600' },
+            { name: "Void Emperor's Domain",  diff: 'Voidbound',      quota: '220,000',  color: 'text-purple-400' },
+            { name: 'Dimension Break',        diff: 'Shattering',     quota: '225,000',  color: 'text-pink-400' },
+            { name: "Eternity's End",         diff: 'Eternal',        quota: '230,000',  color: 'text-amber-200' },
+            { name: 'Absolute Void',          diff: 'Absolute',       quota: '235,000',  color: 'text-slate-200' },
+            { name: "Creation's Edge",        diff: 'Primordial',     quota: '240,000',  color: 'text-sky-300' },
+            { name: 'Final Abyss',            diff: 'Ultimate',       quota: '245,000',  color: 'text-indigo-300' },
+            { name: 'The Singularity',        diff: 'Singular',       quota: '250,000',  color: 'text-teal-300' },
+            { name: 'Origin of All',          diff: 'Omnipotent',     quota: '∞',        color: 'text-amber-300' },
           ];
 
           const rarities = [
@@ -562,7 +592,7 @@ export function BottomPanel() {
                   <div className="flex flex-col gap-1">
                     <StatRow label="ATK button" value="One exchange per click" sub="You hit → enemy hits" />
                     <StatRow label="AUTO toggle" value="Hands-free auto-attack" sub="Repeats every tick" />
-                    <StatRow label="🧪 Potion" value="Restores 40 HP" sub="30 gold each" />
+                    <StatRow label="🧪 Potion" value="Tiered HP restore" sub="30g / 500g / 2,000g" />
                     <StatRow label="⚡ ATK Surge" value="+50 flat ATK, 60 sec" sub="Resets on respawn" />
                   </div>
                   <div className="flex flex-col gap-1.5 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
@@ -637,8 +667,8 @@ export function BottomPanel() {
                 </div>
 
                 {/* ── Bosses ── */}
-                <div id="guide-bosses"><SectionTitle icon="💀" color="text-red-400">Dark Woods Bosses</SectionTitle></div>
-                <Warn>Bosses spawn only in Dark Woods. They never get rarity variants — a pulsing red BOSS badge marks them.</Warn>
+                <div id="guide-bosses"><SectionTitle icon="💀" color="text-red-400">Zone Bosses</SectionTitle></div>
+                <Warn>Bosses spawn in zones 1–4 (Dark Woods → Haunted Castle). They never get rarity variants — a pulsing red BOSS badge marks them.</Warn>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/15">
                     <p className="text-[10px] font-black text-orange-300 mb-1">⚡ Mid-Boss 1 &amp; 2</p>
