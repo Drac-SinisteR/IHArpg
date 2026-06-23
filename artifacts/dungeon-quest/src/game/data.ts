@@ -61,7 +61,7 @@ interface EnemyTemplate {
   isBoss?: boolean;
 }
 
-const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
+export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
   0: [ // Dark Woods (lv 1–6) — all goblin & wolf variants; bosses handled separately
     { name: 'Goblin Scout',    emoji: '👺', category: 'humanoid', baseLevel: 1, levelVariance: 1 },
     { name: 'Goblin',          emoji: '👺', category: 'humanoid', baseLevel: 1, levelVariance: 2 },

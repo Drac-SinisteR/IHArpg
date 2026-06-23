@@ -1,8 +1,16 @@
 import { useState } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
+
+const ENEMY_ZONE_MAP: Record<string, number> = (() => {
+  const map: Record<string, number> = {};
+  Object.entries(ZONE_ENEMIES).forEach(([zoneId, enemies]) => {
+    enemies.forEach(e => { if (!(e.name in map)) map[e.name] = Number(zoneId); });
+  });
+  return map;
+})();
 
 const TABS = ['🗺 Zones', '⚔ Hunt', '📖 Bestiary', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log'] as const;
 type Tab = typeof TABS[number];
@@ -56,7 +64,8 @@ export function BottomPanel() {
   const { player, zone, maxZoneReached, defeatedEnemyNames, targetEnemyName } = state;
 
   const [activeTab, setActiveTab] = useState<Tab>('🗺 Zones');
-  const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321'>('abc');
+  const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone'>('abc');
+
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
@@ -160,17 +169,21 @@ export function BottomPanel() {
 
         {/* ── Hunt ─────────────────────────────────────────── */}
         {activeTab === '⚔ Hunt' && (() => {
-          const SORT_OPTS: { key: 'abc' | 'type' | '123' | '321'; label: string }[] = [
-            { key: 'abc', label: 'ABC' },
+          const SORT_OPTS: { key: 'abc' | 'type' | '123' | '321' | 'zone'; label: string }[] = [
+            { key: 'abc',  label: 'ABC' },
             { key: 'type', label: 'Type' },
-            { key: '123', label: '123' },
-            { key: '321', label: '321' },
+            { key: '123',  label: '123' },
+            { key: '321',  label: '321' },
+            { key: 'zone', label: 'Zone' },
           ];
           const sorted = [...defeatedTemplates].sort((a, b) => {
             if (huntSort === 'abc')  return a.name.localeCompare(b.name);
             if (huntSort === 'type') return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
             if (huntSort === '123')  return a.baseLevel - b.baseLevel;
-            return b.baseLevel - a.baseLevel;
+            if (huntSort === '321')  return b.baseLevel - a.baseLevel;
+            const zA = ENEMY_ZONE_MAP[a.name] ?? 99;
+            const zB = ENEMY_ZONE_MAP[b.name] ?? 99;
+            return zA - zB || a.name.localeCompare(b.name);
           });
           return (
             <div className="flex flex-col gap-2">
