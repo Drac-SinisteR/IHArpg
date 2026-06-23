@@ -1,34 +1,11 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, POTION_COST, POTION_RESTORE, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES, RARITY_TIERS } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 
-const ALL_TABS = ['🗺 Zones', '⚔ Hunt', '📖 Bestiary', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log'];
-type Tab = string;
-
-const TAB_PREFS_KEY = 'ihasolo-tab-prefs';
-function loadTabPrefs(): { order: string[]; hidden: string[] } {
-  try {
-    const raw = localStorage.getItem(TAB_PREFS_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      const order = ALL_TABS.slice().sort((a, b) => {
-        const ai = p.order?.indexOf(a) ?? -1;
-        const bi = p.order?.indexOf(b) ?? -1;
-        if (ai === -1 && bi === -1) return 0;
-        if (ai === -1) return 1;
-        if (bi === -1) return -1;
-        return ai - bi;
-      });
-      return { order, hidden: Array.isArray(p.hidden) ? p.hidden.filter((h: string) => ALL_TABS.includes(h)) : [] };
-    }
-  } catch {}
-  return { order: ALL_TABS.slice(), hidden: [] };
-}
-function saveTabPrefs(order: string[], hidden: string[]) {
-  try { localStorage.setItem(TAB_PREFS_KEY, JSON.stringify({ order, hidden })); } catch {}
-}
+const TABS = ['🗺 Zones', '⚔ Hunt', '📖 Bestiary', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log'] as const;
+type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
 function Chip({ active, onClick, children, title }: { active: boolean; onClick: () => void; children: React.ReactNode; title?: string }) {
@@ -78,61 +55,7 @@ export function BottomPanel() {
   const { state, dispatch } = useGame();
   const { player, zone, maxZoneReached, defeatedEnemyNames, targetEnemyName } = state;
 
-  const [tabPrefs, setTabPrefs] = useState(() => loadTabPrefs());
-  const [customizing, setCustomizing] = useState(false);
-  const customizeRef = useRef<HTMLDivElement>(null);
-  const dragIdx = useRef<number | null>(null);
-
-  const visibleTabs = tabPrefs.order.filter(t => !tabPrefs.hidden.includes(t));
-  const [activeTab, setActiveTab] = useState<Tab>(() => {
-    const prefs = loadTabPrefs();
-    const visible = prefs.order.filter(t => !prefs.hidden.includes(t));
-    return visible[0] ?? ALL_TABS[0];
-  });
-
-  useEffect(() => {
-    if (!visibleTabs.includes(activeTab)) {
-      setActiveTab(visibleTabs[0] ?? ALL_TABS[0]);
-    }
-  }, [visibleTabs.join(',')]);
-
-  useEffect(() => {
-    function onClickOutside(e: MouseEvent) {
-      if (customizeRef.current && !customizeRef.current.contains(e.target as Node)) {
-        setCustomizing(false);
-      }
-    }
-    if (customizing) document.addEventListener('mousedown', onClickOutside);
-    return () => document.removeEventListener('mousedown', onClickOutside);
-  }, [customizing]);
-
-  function updatePrefs(order: string[], hidden: string[]) {
-    setTabPrefs({ order, hidden });
-    saveTabPrefs(order, hidden);
-  }
-
-  function toggleHidden(tab: string) {
-    const isHidden = tabPrefs.hidden.includes(tab);
-    const newHidden = isHidden ? tabPrefs.hidden.filter(h => h !== tab) : [...tabPrefs.hidden, tab];
-    updatePrefs(tabPrefs.order, newHidden);
-  }
-
-  function onDragStart(e: React.DragEvent, idx: number) {
-    dragIdx.current = idx;
-    e.dataTransfer.effectAllowed = 'move';
-  }
-
-  function onDragOver(e: React.DragEvent, idx: number) {
-    e.preventDefault();
-    if (dragIdx.current === null || dragIdx.current === idx) return;
-    const newOrder = tabPrefs.order.slice();
-    const [moved] = newOrder.splice(dragIdx.current, 1);
-    newOrder.splice(idx, 0, moved);
-    dragIdx.current = idx;
-    updatePrefs(newOrder, tabPrefs.hidden);
-  }
-
-  function onDragEnd() { dragIdx.current = null; }
+  const [activeTab, setActiveTab] = useState<Tab>('🗺 Zones');
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
@@ -158,73 +81,20 @@ export function BottomPanel() {
     <div className="bottom-panel-outer border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col">
 
       {/* Tab bar */}
-      <div className="bottom-panel-tabs flex border-b border-border flex-shrink-0 relative" ref={customizeRef}>
-        <div className="flex flex-1 overflow-x-auto scrollbar-none">
-          {visibleTabs.map(tab => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-5 py-2 text-xs font-semibold transition-colors border-b-2 -mb-px whitespace-nowrap flex-shrink-0 ${
-                activeTab === tab
-                  ? 'text-white border-primary'
-                  : 'text-slate-300 border-transparent hover:text-white'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-
-        {/* Customize button */}
-        <button
-          onClick={() => setCustomizing(c => !c)}
-          title="Customize tabs"
-          className={`flex-shrink-0 px-3 py-2 text-sm border-b-2 -mb-px transition-colors ${
-            customizing ? 'text-amber-400 border-amber-500/70' : 'text-slate-500 border-transparent hover:text-slate-300'
-          }`}
-        >
-          ⚙
-        </button>
-
-        {/* Customize popover */}
-        {customizing && (
-          <div className="absolute top-full right-0 z-50 mt-1 w-56 rounded-xl border border-border bg-card shadow-2xl shadow-black/60 p-2 flex flex-col gap-0.5">
-            <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold px-2 pb-1">Drag to reorder · click eye to toggle</div>
-            {tabPrefs.order.map((tab, idx) => {
-              const hidden = tabPrefs.hidden.includes(tab);
-              return (
-                <div
-                  key={tab}
-                  draggable
-                  onDragStart={e => onDragStart(e, idx)}
-                  onDragOver={e => onDragOver(e, idx)}
-                  onDragEnd={onDragEnd}
-                  className={`flex items-center gap-2 px-2 py-1.5 rounded-lg cursor-grab active:cursor-grabbing select-none transition-colors ${
-                    hidden ? 'opacity-40 hover:opacity-60' : 'hover:bg-slate-700/50'
-                  }`}
-                >
-                  <span className="text-slate-500 text-sm">☰</span>
-                  <span className="flex-1 text-xs font-semibold text-slate-200">{tab}</span>
-                  <button
-                    onClick={() => toggleHidden(tab)}
-                    title={hidden ? 'Show tab' : 'Hide tab'}
-                    className="text-sm transition-colors hover:scale-110"
-                  >
-                    {hidden ? '🙈' : '👁'}
-                  </button>
-                </div>
-              );
-            })}
-            <div className="border-t border-border mt-1 pt-1">
-              <button
-                onClick={() => updatePrefs(ALL_TABS.slice(), [])}
-                className="w-full text-[10px] text-slate-400 hover:text-slate-200 py-1 transition-colors"
-              >
-                Reset to default
-              </button>
-            </div>
-          </div>
-        )}
+      <div className="bottom-panel-tabs flex border-b border-border flex-shrink-0">
+        {TABS.map(tab => (
+          <button
+            key={tab}
+            onClick={() => setActiveTab(tab)}
+            className={`px-5 py-2 text-xs font-semibold transition-colors border-b-2 -mb-px ${
+              activeTab === tab
+                ? 'text-white border-primary'
+                : 'text-slate-300 border-transparent hover:text-white'
+            }`}
+          >
+            {tab}
+          </button>
+        ))}
       </div>
 
       {/* Tab content */}
