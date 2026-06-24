@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { GameProvider } from '@/game/GameContext';
 import { useStatsSync } from '@/hooks/useStatsSync';
 import { useGame } from '@/game/useGame';
@@ -236,12 +236,32 @@ function GameContent() {
     setSoundsEnabled(v => { const next = !v; localStorage.setItem('dq-sounds', String(next)); return next; });
   }, []);
 
+  const headerPlayer = useMemo(() => ({
+    name: state.player.name,
+    level: state.player.level,
+    xp: state.player.xp,
+    xpToNext: state.player.xpToNext,
+    gold: state.player.gold,
+  }), [state.player.name, state.player.level, state.player.xp, state.player.xpToNext, state.player.gold]);
+
+  const headerZone = useMemo(() => ({
+    zoneId: state.zone.zoneId,
+    killsInZone: state.zone.killsInZone,
+  }), [state.zone.zoneId, state.zone.killsInZone]);
+
   if (state.phase === 'player-dead') return <GameOver />;
 
   return (
     <div className={`flex flex-col min-h-screen relative ${!animationsEnabled ? 'animations-off' : ''}`}>
       <UsernameModal />
-      <GameHeader onOptions={() => setOptionsOpen(o => !o)} optionsOpen={optionsOpen} />
+      <GameHeader
+        onOptions={() => setOptionsOpen(o => !o)}
+        optionsOpen={optionsOpen}
+        player={headerPlayer}
+        zone={headerZone}
+        maxZoneReached={state.maxZoneReached}
+        recordKillsInZone={state.recordKillsInZone}
+      />
 
       {optionsOpen && (
         <OptionsPanel

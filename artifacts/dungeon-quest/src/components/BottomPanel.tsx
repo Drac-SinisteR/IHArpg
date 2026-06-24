@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
@@ -61,11 +61,10 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
 /* ── tabs ─────────────────────────────────────────────────────────── */
 export function BottomPanel() {
   const { state, dispatch } = useGame();
-  const { player, zone, maxZoneReached, defeatedEnemyNames, targetEnemyName } = state;
+  const { player, zone, maxZoneReached, targetEnemyName } = state;
 
   const [activeTab, setActiveTab] = useState<Tab>('🗺 Zones');
   const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone'>('abc');
-
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
@@ -74,10 +73,19 @@ export function BottomPanel() {
   const nextArmor     = ARMORS[player.equipment.armorTier + 1];
   const nextAccessory = ACCESSORIES[player.equipment.accessoryTier + 1];
 
-  const unlockedZones = ZONES.filter(z => z.id <= maxZoneReached);
-  const defeatedTemplates = defeatedEnemyNames
-    .map(n => ALL_ENEMY_TEMPLATES.find(t => t.name === n))
-    .filter((t): t is (typeof ALL_ENEMY_TEMPLATES)[number] => !!t && !t.isBoss);
+  const unlockedZones = useMemo(() => ZONES.filter(z => z.id <= maxZoneReached), [maxZoneReached]);
+
+  const defeatedEnemyNames = useMemo(
+    () => Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0),
+    [state.enemyKillCounts],
+  );
+
+  const defeatedTemplates = useMemo(
+    () => defeatedEnemyNames
+      .map(n => ALL_ENEMY_TEMPLATES.find(t => t.name === n))
+      .filter((t): t is (typeof ALL_ENEMY_TEMPLATES)[number] => !!t && !t.isBoss),
+    [defeatedEnemyNames],
+  );
 
   function travelTo(zoneId: number) {
     const enemy = targetEnemyName ? spawnEnemyByName(targetEnemyName, state.enemyKillCounts, zoneId) : spawnEnemy(zoneId, 0, state.enemyKillCounts);

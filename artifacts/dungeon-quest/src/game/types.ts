@@ -108,7 +108,6 @@ export interface GameState {
   floatIdCounter: number;
   justLeveledUp: boolean;
   newLevel: number;
-  defeatedEnemyNames: string[];
   enemyKillCounts: Record<string, number>;
   rarityKillCounts: Record<string, Record<number, number>>;
   deathLog: DeathLogEntry[];

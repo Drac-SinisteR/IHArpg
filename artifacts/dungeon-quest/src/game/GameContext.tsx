@@ -47,7 +47,6 @@ function createInitialState(): GameState {
     floatIdCounter: 0,
     justLeveledUp: false,
     newLevel: 1,
-    defeatedEnemyNames: [],
     enemyKillCounts: {},
     rarityKillCounts: {},
     deathLog: [],
@@ -77,7 +76,6 @@ function loadSave(): GameState | null {
     if (!raw) return null;
     const saved = JSON.parse(raw) as GameState;
     if (!saved.player.equipment.accessoryTier) saved.player.equipment.accessoryTier = 0;
-    if (!saved.defeatedEnemyNames) saved.defeatedEnemyNames = [];
     if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
     if (saved.recordKillsInZone == null) saved.recordKillsInZone = 0;
     if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
@@ -163,10 +161,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const actualHeal = Math.min(healAmt, p.maxHp - p.hp);
       if (actualHeal > 0) p.hp = Math.min(p.maxHp, p.hp + healAmt);
 
-      // Track defeated enemy names
-      const defeatedEnemyNames = state.defeatedEnemyNames.includes(state.enemy.name)
-        ? state.defeatedEnemyNames
-        : [...state.defeatedEnemyNames, state.enemy.name];
       const prevCounts = state.enemyKillCounts ?? {};
       const enemyKillCounts = {
         ...prevCounts,
@@ -198,7 +192,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, defeatedEnemyNames, enemyKillCounts, rarityKillCounts };
+      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts };
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;

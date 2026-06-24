@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
-import { useGame } from '@/game/useGame';
+import React, { useState, useRef, useEffect } from 'react';
 import { ZONES } from '@/game/data';
 import { HpBar } from './HpBar';
 
@@ -33,10 +32,13 @@ async function fetchGlobalStats(): Promise<GlobalStats> {
 interface GameHeaderProps {
   onOptions: () => void;
   optionsOpen: boolean;
+  player: { name: string; level: number; xp: number; xpToNext: number; gold: number };
+  zone: { zoneId: number; killsInZone: number };
+  maxZoneReached: number;
+  recordKillsInZone: number;
 }
 
-export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
-  const { state } = useGame();
+export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
   const [globalStats, setGlobalStats] = useState<GlobalStats>({ topPlayer: null, totalDeaths: 0, onlinePlayers: [] });
   const popupRef = useRef<HTMLDivElement>(null);
@@ -69,7 +71,6 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
     return () => document.removeEventListener('mousedown', handleClick);
   }, [showOnline]);
 
-  const { player, zone, maxZoneReached, recordKillsInZone } = state;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
   const killsToAdvance = zoneData.killsToAdvance;
   const recordZone = ZONES[maxZoneReached] ?? ZONES[0];
@@ -357,4 +358,4 @@ export function GameHeader({ onOptions, optionsOpen }: GameHeaderProps) {
       </div>
     </header>
   );
-}
+});
