@@ -841,7 +841,7 @@ export function spawnPitEnemy(wave: number, killedEnemyNames: string[]): EnemySt
     level,
     hp,
     maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
   };
 }
@@ -855,7 +855,7 @@ export function spawnEnemyByName(name: string, killCounts: Record<string, number
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
   });
 }
@@ -867,7 +867,7 @@ function spawnHauntedCastleMidBoss(name: 'Lightning Master Mid' | 'Water Summone
   return {
     name, emoji: name === 'Lightning Master Mid' ? '⚡' : '💧', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
@@ -880,7 +880,7 @@ function spawnHauntedCastleBoss(): EnemyStats {
   return {
     name: 'Dragon Lord Boss', emoji: '🐉', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
@@ -893,7 +893,7 @@ function spawnGraveyardMidBoss(name: 'Bone Priest Mid' | 'Reaper Mid'): EnemySta
   return {
     name, emoji: name === 'Bone Priest Mid' ? '💀' : '☠️', category: 'undead', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
@@ -906,7 +906,7 @@ function spawnGraveyardBoss(): EnemyStats {
   return {
     name: 'Skeletal Mage Boss', emoji: '🧙', category: 'undead', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
@@ -919,7 +919,7 @@ function spawnDarkCaveMidBoss(name: 'Crimson Bat Mid' | 'Bat Goddess Mid'): Enem
   return {
     name, emoji: '🦇', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
@@ -932,7 +932,7 @@ function spawnDarkCaveBoss(): EnemyStats {
   return {
     name: 'Bat Goddess Boss', emoji: '🦇', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
@@ -945,7 +945,7 @@ function spawnDarkWoodsMidBoss(name: 'Goblin Wolf Rider Mid' | 'Goblin Wolf Ride
   return {
     name, emoji: '🐺', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
@@ -958,7 +958,7 @@ function spawnDarkWoodsFinalBoss(): EnemyStats {
   return {
     name: 'Goblin Wolf Rider Boss', emoji: '🐺', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
@@ -984,7 +984,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     return applyRarity({
       name: template.name, emoji: template.emoji, category: template.category, level,
       hp, maxHp: hp,
-      attack: Math.round((6 + level * 3) * 8.8),
+      attack: Math.round((6 + level * 3) * 6.0),
       defense: Math.round((2 + level * 1.4) * 1.05),
     });
   }
@@ -1024,7 +1024,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 8.8),
+    attack: Math.round((6 + level * 3) * 6.0),
     defense: Math.round((2 + level * 1.4) * 1.05),
   });
 }
