@@ -828,6 +828,24 @@ export function zoneBaseLevel(zoneId: number): number {
   return zoneId === 0 ? 0 : Math.round(25 * Math.pow(2, zoneId - 1));
 }
 
+export function spawnPitEnemy(wave: number, killedEnemyNames: string[]): EnemyStats {
+  const pool = killedEnemyNames.length > 0 ? killedEnemyNames : [ALL_ENEMY_TEMPLATES[0].name];
+  const name = pool[Math.floor(Math.random() * pool.length)];
+  const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
+  const level = Math.max(1, wave);
+  const hp = Math.round((15 + level * 5) * 1.05 * 3);
+  return {
+    name: template.name,
+    emoji: template.emoji,
+    category: template.category,
+    level,
+    hp,
+    maxHp: hp,
+    attack: Math.round((3 + level * 1.5) * 2.2),
+    defense: Math.round((1 + level * 0.7) * 1.05),
+  };
+}
+
 export function spawnEnemyByName(name: string, killCounts: Record<string, number> = {}, zoneId = 0): EnemyStats {
   const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));

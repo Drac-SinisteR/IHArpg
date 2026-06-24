@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 
 const SAVE_KEY = 'dungeon-quest-save';
@@ -55,6 +55,13 @@ function createInitialState(): GameState {
     targetEnemyName: null,
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
     playerJustCritted: false,
+    souls: 0,
+    pitUsesToday: 0,
+    pitLastResetDate: '',
+    pitBestWave: 0,
+    pitMode: false,
+    pitWave: 0,
+    pitSoulsThisRun: 0,
   };
 }
 
@@ -79,6 +86,14 @@ function loadSave(): GameState | null {
     if (saved.player.critChance == null) saved.player.critChance = 0.05;
     if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
     if (saved.playerJustCritted == null) saved.playerJustCritted = false;
+    if (saved.souls          == null) saved.souls          = 0;
+    if (saved.pitUsesToday   == null) saved.pitUsesToday   = 0;
+    if (!saved.pitLastResetDate)      saved.pitLastResetDate = '';
+    if (saved.pitBestWave    == null) saved.pitBestWave    = 0;
+    if (saved.pitMode        == null) saved.pitMode        = false;
+    if (saved.pitWave        == null) saved.pitWave        = 0;
+    if (saved.pitSoulsThisRun == null) saved.pitSoulsThisRun = 0;
+    if (saved.pitMode) { saved.pitMode = false; saved.pitWave = 0; saved.pitSoulsThisRun = 0; }
     return saved;
   } catch {
     return null;
@@ -293,6 +308,30 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       }
       return { ...s, player: p, justLeveledUp: levelResult.leveled || state.justLeveledUp, newLevel: levelResult.leveled ? levelResult.newLevel : state.newLevel };
     }
+    case 'PIT_START': {
+      const { enemy, today } = action.payload;
+      const resetDay = today !== state.pitLastResetDate;
+      const pitUsesToday = resetDay ? 1 : state.pitUsesToday + 1;
+      let s = addLog(state, '⚔ You descend into the Pit! Face enemies until you fall...', 'zone');
+      s = addLog(s, `Wave 1 — ${enemy.name} (Lv.1) emerges from the darkness!`, 'system');
+      return { ...s, enemy, phase: 'idle', pitMode: true, pitWave: 1, pitSoulsThisRun: 0, pitUsesToday, pitLastResetDate: today, justLeveledUp: false, playerJustCritted: false };
+    }
+    case 'PIT_NEXT_WAVE': {
+      const { nextEnemy } = action.payload;
+      const pitWave = state.pitWave + 1;
+      const pitSoulsThisRun = state.pitSoulsThisRun + 1;
+      let s = addLog(state, `Wave ${pitWave} — ${nextEnemy.name} (Lv.${pitWave}) rises!`, 'system');
+      return { ...s, enemy: nextEnemy, phase: 'idle', pitWave, pitSoulsThisRun, justLeveledUp: false, playerJustCritted: false };
+    }
+    case 'PIT_PLAYER_DIED': {
+      const soulsEarned = state.pitSoulsThisRun;
+      const pitBestWave = Math.max(state.pitBestWave, state.pitWave);
+      const souls = state.souls + soulsEarned;
+      const entry = { enemyName: state.enemy.name, damage: action.payload.damage, zoneName: `The Pit — Wave ${state.pitWave}`, timestamp: Date.now() };
+      const deathLog = [...(state.deathLog ?? []), entry].slice(-100);
+      let s = addLog(state, `💀 Slain in the Pit at wave ${state.pitWave}! +${soulsEarned} soul${soulsEarned !== 1 ? 's' : ''} collected.`, 'player-death');
+      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitBestWave, souls, deathLog };
+    }
     default:
       return state;
   }
@@ -371,26 +410,34 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
     if (newEnemyHp <= 0) {
       const rewardMult = state.enemy.rewardMult ?? 1;
-      const bonusMult  = ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1;
+      // No reward bonus multiplier in pit mode
+      const bonusMult  = state.pitMode ? 1 : (ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1);
       const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult);
       const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult);
       setTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain } });
         setTimeout(() => {
-          const zoneData = ZONES[state.zone.zoneId];
-          const newKillsInZone = state.zone.killsInZone + 1;
-          const advanceZone =
-            !state.targetEnemyName &&
-            zoneData &&
-            newKillsInZone >= zoneData.killsToAdvance &&
-            state.zone.zoneId < ZONES.length - 1;
-          const nextZoneId = advanceZone ? state.zone.zoneId + 1 : state.zone.zoneId;
-          const nextKillsInZone = advanceZone ? 0 : newKillsInZone;
-          // Use target enemy if locked, otherwise random from zone
-          const nextEnemy = state.targetEnemyName
-            ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
-            : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts);
-          dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone } });
+          if (state.pitMode) {
+            // Pit: advance wave, pick next enemy from previously killed enemies
+            const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0);
+            const nextWave = state.pitWave + 1;
+            const nextEnemy = spawnPitEnemy(nextWave, killedNames);
+            dispatch({ type: 'PIT_NEXT_WAVE', payload: { nextEnemy } });
+          } else {
+            const zoneData = ZONES[state.zone.zoneId];
+            const newKillsInZone = state.zone.killsInZone + 1;
+            const advanceZone =
+              !state.targetEnemyName &&
+              zoneData &&
+              newKillsInZone >= zoneData.killsToAdvance &&
+              state.zone.zoneId < ZONES.length - 1;
+            const nextZoneId = advanceZone ? state.zone.zoneId + 1 : state.zone.zoneId;
+            const nextKillsInZone = advanceZone ? 0 : newKillsInZone;
+            const nextEnemy = state.targetEnemyName
+              ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
+              : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts);
+            dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone } });
+          }
           lockedRef.current = false;
         }, 1200);
       }, 600);
@@ -402,7 +449,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged } });
         if (newPlayerHp <= 0) {
           setTimeout(() => {
-            dispatch({ type: 'PLAYER_DIED', payload: { damage: enemyHit.damage } });
+            // In pit mode, award souls and end the run
+            if (state.pitMode) {
+              dispatch({ type: 'PIT_PLAYER_DIED', payload: { damage: enemyHit.damage } });
+            } else {
+              dispatch({ type: 'PLAYER_DIED', payload: { damage: enemyHit.damage } });
+            }
             lockedRef.current = false;
           }, 400);
         } else {

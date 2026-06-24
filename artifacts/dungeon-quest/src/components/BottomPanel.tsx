@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 
@@ -12,7 +12,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🗺 Zones', '⚔ Hunt', '📖 Bestiary', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log'] as const;
+const TABS = ['🗺 Zones', '⚔ Hunt', '📖 Bestiary', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -92,19 +92,22 @@ export function BottomPanel() {
 
       {/* Tab bar */}
       <div className="bottom-panel-tabs flex border-b border-border flex-shrink-0">
-        {TABS.map(tab => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`px-5 py-2 text-xs font-semibold transition-colors border-b-2 -mb-px ${
-              activeTab === tab
-                ? 'text-white border-primary'
-                : 'text-slate-300 border-transparent hover:text-white'
-            }`}
-          >
-            {tab}
-          </button>
-        ))}
+        {TABS.map(tab => {
+          if (tab === '💀 Souls' && maxZoneReached < 2) return null;
+          return (
+            <button
+              key={tab}
+              onClick={() => setActiveTab(tab)}
+              className={`px-5 py-2 text-xs font-semibold transition-colors border-b-2 -mb-px ${
+                activeTab === tab
+                  ? 'text-white border-primary'
+                  : 'text-slate-300 border-transparent hover:text-white'
+              }`}
+            >
+              {tab}
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab content */}
@@ -726,6 +729,83 @@ export function BottomPanel() {
 
         {/* ── Combat Log ──────────────────────────────────── */}
         {activeTab === '📜 Log' && <CombatLog />}
+
+        {/* ── Souls / Pit ─────────────────────────────────── */}
+        {activeTab === '💀 Souls' && (() => {
+          const { souls, pitUsesToday, pitLastResetDate, pitBestWave, pitMode, pitWave, pitSoulsThisRun } = state;
+          const today = new Date().toISOString().split('T')[0];
+          const runsLeft = today !== pitLastResetDate ? 3 : Math.max(0, 3 - pitUsesToday);
+          const canEnter = !pitMode && runsLeft > 0 && state.phase === 'idle';
+          const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0);
+
+          function handleEnterPit() {
+            if (!canEnter || killedNames.length === 0) return;
+            const firstEnemy = spawnPitEnemy(1, killedNames);
+            dispatch({ type: 'PIT_START', payload: { enemy: firstEnemy, today } });
+          }
+
+          return (
+            <div className="flex flex-col gap-3 max-w-lg">
+
+              {/* Header stats row */}
+              <div className="flex items-center gap-4">
+                <div className="flex flex-col items-center justify-center w-20 h-20 rounded-2xl border border-purple-500/40 bg-purple-900/20 shadow-[0_0_16px_rgba(168,85,247,0.12)]">
+                  <span className="text-3xl leading-none">💀</span>
+                  <span className="text-xl font-black text-purple-200 mt-0.5">{souls}</span>
+                  <span className="text-[9px] text-purple-400 uppercase tracking-widest">Souls</span>
+                </div>
+
+                <div className="flex flex-col gap-1.5 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-slate-400 w-20">Runs today</span>
+                    <div className="flex gap-1">
+                      {[0,1,2].map(i => (
+                        <div key={i} className={`w-4 h-4 rounded-sm border ${i < (3 - runsLeft) ? 'bg-purple-600/60 border-purple-500/50' : 'border-slate-600/40 bg-slate-800/30'}`} />
+                      ))}
+                    </div>
+                    <span className="text-[10px] text-slate-300">{runsLeft} left</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-slate-400 w-20">Best wave</span>
+                    <span className="text-[10px] font-bold text-amber-300">{pitBestWave > 0 ? `Wave ${pitBestWave}` : '—'}</span>
+                  </div>
+                  {pitMode && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-slate-400 w-20">Current run</span>
+                      <span className="text-[10px] font-bold text-green-300">Wave {pitWave} · {pitSoulsThisRun} 💀</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Description */}
+              <div className="text-[10px] text-slate-400 leading-relaxed border border-slate-700/30 rounded-xl p-2.5 bg-slate-800/20">
+                <span className="text-purple-300 font-semibold">The Pit</span> — an endless gauntlet drawn from enemies you have already slain. Each wave you survive earns <span className="text-purple-300 font-semibold">1 Soul 💀</span>. Die and the run ends. No zone bonuses apply. <span className="text-amber-300 font-semibold">3 runs per day.</span>
+              </div>
+
+              {/* Enter button */}
+              {pitMode ? (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-green-500/40 bg-green-900/20 text-[10px] text-green-300">
+                  ⚔ Pit run in progress — Wave {pitWave}. Fight in the battle area above.
+                </div>
+              ) : (
+                <button
+                  onClick={handleEnterPit}
+                  disabled={!canEnter || killedNames.length === 0}
+                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-xs transition-all active:scale-95
+                    disabled:opacity-30 disabled:cursor-not-allowed
+                    border-purple-500/50 bg-purple-900/30 text-purple-200 hover:bg-purple-800/40 hover:border-purple-400/60
+                    shadow-[0_0_12px_rgba(168,85,247,0.15)]"
+                >
+                  💀 Enter the Pit
+                  {runsLeft === 0 && <span className="text-[9px] text-purple-400 ml-1">(resets tomorrow)</span>}
+                  {killedNames.length === 0 && <span className="text-[9px] text-purple-400 ml-1">(defeat enemies first)</span>}
+                </button>
+              )}
+
+            </div>
+          );
+        })()}
 
       </div>
     </div>

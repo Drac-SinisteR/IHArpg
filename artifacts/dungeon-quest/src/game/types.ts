@@ -109,6 +109,13 @@ export interface GameState {
   targetEnemyName: string | null;
   atkBonusExpiry: number | null;
   playerJustCritted: boolean;
+  souls: number;
+  pitUsesToday: number;
+  pitLastResetDate: string;
+  pitBestWave: number;
+  pitMode: boolean;
+  pitWave: number;
+  pitSoulsThisRun: number;
 }
 
 export type GameAction =
@@ -131,4 +138,7 @@ export type GameAction =
   | { type: 'SET_HERO_IMAGE'; payload: { image: string | null } }
   | { type: 'RESTART' }
   | { type: 'CLEAR_ATK_BONUS' }
-  | { type: 'CRIT_BONUS'; payload: { xp: number; gold: number } };
+  | { type: 'CRIT_BONUS'; payload: { xp: number; gold: number } }
+  | { type: 'PIT_START'; payload: { enemy: EnemyStats; today: string } }
+  | { type: 'PIT_NEXT_WAVE'; payload: { nextEnemy: EnemyStats } }
+  | { type: 'PIT_PLAYER_DIED'; payload: { damage: number } };
