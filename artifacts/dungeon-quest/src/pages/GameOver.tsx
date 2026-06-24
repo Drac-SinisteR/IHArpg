@@ -72,16 +72,6 @@ export function GameOver() {
             You keep your level, gold, and gear — only HP is restored.
           </p>
 
-          {/* Full restart */}
-          <button
-            onClick={() => dispatch({ type: 'RESTART' })}
-            className="w-full py-2 px-6 rounded-xl font-bold text-xs uppercase tracking-widest
-              bg-transparent text-muted-foreground border border-border
-              hover:bg-muted/30 active:scale-95
-              transition-all duration-150"
-          >
-            Start Fresh (Reset All)
-          </button>
         </div>
       </div>
     </div>
