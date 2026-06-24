@@ -25,7 +25,7 @@ export function useStatsSync() {
   const { user, isLoaded } = useUser();
   const { state } = useGame();
   const lastKillsRef = useRef(state.player.totalKills);
-  const lastDeathsRef = useRef(state.deathLog?.length ?? 0);
+  const lastDeathsRef = useRef(state.totalDeaths ?? 0);
 
   const doSync = () => {
     if (!isLoaded || !user) return;
@@ -33,7 +33,7 @@ export function useStatsSync() {
       user.id,
       state.player.name,
       state.player.totalKills,
-      state.deathLog?.length ?? 0,
+      state.totalDeaths ?? 0,
       state.maxZoneReached,
     );
   };
@@ -58,10 +58,10 @@ export function useStatsSync() {
   // Sync immediately on death
   useEffect(() => {
     if (!isLoaded || !user) return;
-    const deaths = state.deathLog?.length ?? 0;
+    const deaths = state.totalDeaths ?? 0;
     if (deaths !== lastDeathsRef.current) {
       lastDeathsRef.current = deaths;
       doSync();
     }
-  }, [state.deathLog?.length]);
+  }, [state.totalDeaths]);
 }

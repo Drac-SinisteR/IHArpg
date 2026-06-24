@@ -118,6 +118,7 @@ export interface GameState {
   targetEnemyName: string | null;
   atkBonusExpiry: number | null;
   playerJustCritted: boolean;
+  totalDeaths: number;
   souls: number;
   pitUsesToday: number;
   pitLastResetDate: string;

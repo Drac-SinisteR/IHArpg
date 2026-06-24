@@ -55,6 +55,7 @@ function createInitialState(): GameState {
     targetEnemyName: null,
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
     playerJustCritted: false,
+    totalDeaths: 0,
     souls: 0,
     pitUsesToday: 0,
     pitLastResetDate: '',
@@ -88,6 +89,7 @@ function loadSave(): GameState | null {
     if (saved.player.critChance == null) saved.player.critChance = 0.05;
     if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
     if (saved.playerJustCritted == null) saved.playerJustCritted = false;
+    if (saved.totalDeaths    == null) saved.totalDeaths    = saved.deathLog?.length ?? 0;
     if (saved.souls          == null) saved.souls          = 0;
     if (saved.pitUsesToday   == null) saved.pitUsesToday   = 0;
     if (!saved.pitLastResetDate)      saved.pitLastResetDate = '';
@@ -226,7 +228,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ? Math.max(state.recordKillsInZone ?? 0, state.zone.killsInZone)
         : (state.recordKillsInZone ?? 0);
       let s: GameState = addLog(state, `You have been slain by ${state.enemy.name} for ${action.payload.damage} damage... but your legend lives on.`, 'player-death');
-      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, deathLog, recordKillsInZone };
+      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, deathLog, recordKillsInZone, totalDeaths: (state.totalDeaths ?? 0) + 1 };
     }
     case 'RESPAWN': {
       const { enemy } = action.payload;
@@ -344,7 +346,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       };
       const pitRunHistory = [runRecord, ...state.pitRunHistory].slice(0, 10);
       let s = addLog(state, `💀 Slain in the Pit at wave ${state.pitWave}! +${soulsEarned} soul${soulsEarned !== 1 ? 's' : ''} collected.`, 'player-death');
-      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitMaxDamage: 0, pitBestWave, souls, deathLog, pitRunHistory };
+      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitMaxDamage: 0, pitBestWave, souls, deathLog, pitRunHistory, totalDeaths: (state.totalDeaths ?? 0) + 1 };
     }
     default:
       return state;
