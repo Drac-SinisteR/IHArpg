@@ -28,7 +28,7 @@ interface CombatZoneProps {
 }
 
 export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
-  const { state, handleAttack, handlePotion, locked } = useGame();
+  const { state, handleAttack, handlePotion, locked, heroImage } = useGame();
   const { player, enemy, zone, phase } = state;
 
   const [atkBonusSecsLeft, setAtkBonusSecsLeft] = useState(0);
@@ -85,9 +85,9 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
         {/* Image */}
         <div className="combat-hero-img w-52 sm:w-72 flex-shrink-0 relative flex items-center justify-center bg-black/10 self-stretch overflow-hidden">
-          {player.heroImage && (
+          {heroImage && (
             <img
-              src={player.heroImage}
+              src={heroImage}
               alt="Hero"
               className="absolute inset-0 w-full h-full object-contain select-none"
             />
@@ -96,7 +96,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           <PlayerSprite
             weaponTier={player.equipment.weaponTier}
             isDead={playerDead}
-            heroImage={player.heroImage}
+            heroImage={heroImage}
           />
         </div>
 

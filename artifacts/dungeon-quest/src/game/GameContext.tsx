@@ -4,6 +4,7 @@ import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORI
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 
 const SAVE_KEY = 'dungeon-quest-save';
+const HERO_IMAGE_KEY = 'dq-hero-image';
 
 function createInitialPlayer(): PlayerStats {
   return {
@@ -88,6 +89,10 @@ function loadSave(): GameState | null {
     if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
     if (saved.player.critChance == null) saved.player.critChance = 0.05;
     if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
+    if (saved.player.heroImage) {
+      localStorage.setItem(HERO_IMAGE_KEY, saved.player.heroImage);
+      delete saved.player.heroImage;
+    }
     if (saved.playerJustCritted == null) saved.playerJustCritted = false;
     if (saved.totalDeaths    == null) saved.totalDeaths    = saved.deathLog?.length ?? 0;
     if (saved.souls          == null) saved.souls          = 0;
@@ -121,7 +126,7 @@ function addLog(state: GameState, text: string, type: GameState['combatLog'][num
 function addFloat(state: GameState, value: number, isPlayer: boolean, isCrit: boolean): GameState {
   const id = state.floatIdCounter;
   const x = 30 + Math.random() * 40;
-  const nums = [...state.floatingNumbers, { id, value, isPlayer, isCrit, x }];
+  const nums = [...state.floatingNumbers, { id, value, isPlayer, isCrit, x }].slice(-8);
   return { ...state, floatingNumbers: nums, floatIdCounter: id + 1 };
 }
 
@@ -297,8 +302,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'RENAME_PLAYER':
       return { ...state, player: { ...state.player, name: action.payload.name } };
-    case 'SET_HERO_IMAGE':
-      return { ...state, player: { ...state.player, heroImage: action.payload.image } };
     case 'RESTART':
       localStorage.removeItem(SAVE_KEY);
       return createInitialState();
@@ -362,6 +365,7 @@ interface GameContextValue {
   saveGame: () => void;
   resetGame: () => void;
   renamePlayer: (name: string) => void;
+  heroImage: string | null;
   setHeroImage: (image: string | null) => void;
   locked: boolean;
 }
@@ -509,12 +513,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     dispatch({ type: 'RENAME_PLAYER', payload: { name: name.trim() || 'Hero' } });
   }, []);
 
+  const [heroImage, setHeroImageState] = useState<string | null>(() => localStorage.getItem(HERO_IMAGE_KEY));
+
   const setHeroImage = useCallback((image: string | null) => {
-    dispatch({ type: 'SET_HERO_IMAGE', payload: { image } });
+    if (image) localStorage.setItem(HERO_IMAGE_KEY, image);
+    else localStorage.removeItem(HERO_IMAGE_KEY);
+    setHeroImageState(image);
   }, []);
 
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, setHeroImage, locked }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked }}>
       {children}
     </GameContext.Provider>
   );

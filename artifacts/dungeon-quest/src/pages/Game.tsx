@@ -31,10 +31,9 @@ function OptionsPanel({
   animationsEnabled: boolean; soundsEnabled: boolean;
   onToggleAnimations: () => void; onToggleSounds: () => void; onClose: () => void;
 }) {
-  const { saveGame, resetGame, setHeroImage, state } = useGame();
+  const { saveGame, resetGame, setHeroImage, heroImage } = useGame();
   const [confirmReset, setConfirmReset] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
-  const heroImage = state.player.heroImage ?? null;
 
   function handleSave() {
     saveGame();
