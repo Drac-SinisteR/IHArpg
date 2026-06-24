@@ -81,6 +81,15 @@ export interface FloatingNumber {
   x: number;
 }
 
+export interface PitRunRecord {
+  wave: number;
+  soulsEarned: number;
+  killedBy: string;
+  killedByEmoji: string;
+  maxDamage: number;
+  date: string;
+}
+
 export interface DeathLogEntry {
   enemyName: string;
   damage: number;
@@ -116,6 +125,8 @@ export interface GameState {
   pitMode: boolean;
   pitWave: number;
   pitSoulsThisRun: number;
+  pitMaxDamage: number;
+  pitRunHistory: PitRunRecord[];
 }
 
 export type GameAction =

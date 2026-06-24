@@ -803,6 +803,41 @@ export function BottomPanel() {
                 </button>
               )}
 
+              {/* Run history */}
+              {state.pitRunHistory.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <div className="text-[9px] uppercase tracking-widest text-slate-500 font-semibold mt-1">Recent Runs</div>
+                  <div className="flex flex-col gap-1">
+                    {state.pitRunHistory.map((run, i) => (
+                      <div
+                        key={i}
+                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-[10px] ${
+                          i === 0
+                            ? 'border-purple-500/30 bg-purple-900/15'
+                            : 'border-slate-700/30 bg-slate-800/20'
+                        }`}
+                      >
+                        {/* rank badge */}
+                        <span className={`text-[9px] font-black w-4 text-center ${i === 0 ? 'text-purple-400' : 'text-slate-600'}`}>
+                          #{i + 1}
+                        </span>
+                        {/* killed by */}
+                        <span className="text-base leading-none">{run.killedByEmoji}</span>
+                        <span className="text-slate-300 flex-1 truncate">{run.killedBy}</span>
+                        {/* wave */}
+                        <span className="text-amber-300 font-bold whitespace-nowrap">W{run.wave}</span>
+                        {/* souls */}
+                        <span className="text-purple-300 whitespace-nowrap">+{run.soulsEarned}💀</span>
+                        {/* max hit */}
+                        <span className="text-red-400 whitespace-nowrap">⚔{run.maxDamage}</span>
+                        {/* date */}
+                        <span className="text-slate-600 whitespace-nowrap text-[9px]">{run.date.slice(5)}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
             </div>
           );
         })()}

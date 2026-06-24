@@ -62,6 +62,8 @@ function createInitialState(): GameState {
     pitMode: false,
     pitWave: 0,
     pitSoulsThisRun: 0,
+    pitMaxDamage: 0,
+    pitRunHistory: [],
   };
 }
 
@@ -94,6 +96,8 @@ function loadSave(): GameState | null {
     if (saved.pitWave        == null) saved.pitWave        = 0;
     if (saved.pitSoulsThisRun == null) saved.pitSoulsThisRun = 0;
     if (saved.pitMode) { saved.pitMode = false; saved.pitWave = 0; saved.pitSoulsThisRun = 0; }
+    if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
+    if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     return saved;
   } catch {
     return null;
@@ -133,7 +137,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (isDodge) {
         return addLog({ ...state, phase: 'enemy-attacking' }, `You dodge ${state.enemy.name}'s attack!`, 'dodge');
       }
-      let s: GameState = { ...state, player: { ...state.player, hp: newPlayerHp } };
+      const pitMaxDamage = state.pitMode ? Math.max(state.pitMaxDamage, damage) : state.pitMaxDamage;
+      let s: GameState = { ...state, player: { ...state.player, hp: newPlayerHp }, pitMaxDamage };
       s = addLog(s, `${state.enemy.name} hits you for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}`, 'enemy-hit');
       s = addFloat(s, damage, true, isCrit);
       return { ...s, phase: 'enemy-attacking' };
@@ -314,7 +319,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pitUsesToday = resetDay ? 1 : state.pitUsesToday + 1;
       let s = addLog(state, '⚔ You descend into the Pit! Face enemies until you fall...', 'zone');
       s = addLog(s, `Wave 1 — ${enemy.name} (Lv.1) emerges from the darkness!`, 'system');
-      return { ...s, enemy, phase: 'idle', pitMode: true, pitWave: 1, pitSoulsThisRun: 0, pitUsesToday, pitLastResetDate: today, justLeveledUp: false, playerJustCritted: false };
+      return { ...s, enemy, phase: 'idle', pitMode: true, pitWave: 1, pitSoulsThisRun: 0, pitMaxDamage: 0, pitUsesToday, pitLastResetDate: today, justLeveledUp: false, playerJustCritted: false };
     }
     case 'PIT_NEXT_WAVE': {
       const { nextEnemy } = action.payload;
@@ -329,8 +334,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const souls = state.souls + soulsEarned;
       const entry = { enemyName: state.enemy.name, damage: action.payload.damage, zoneName: `The Pit — Wave ${state.pitWave}`, timestamp: Date.now() };
       const deathLog = [...(state.deathLog ?? []), entry].slice(-100);
+      const runRecord = {
+        wave: state.pitWave,
+        soulsEarned,
+        killedBy: state.enemy.name,
+        killedByEmoji: state.enemy.emoji ?? '👹',
+        maxDamage: Math.max(state.pitMaxDamage, action.payload.damage),
+        date: new Date().toISOString().split('T')[0],
+      };
+      const pitRunHistory = [runRecord, ...state.pitRunHistory].slice(0, 10);
       let s = addLog(state, `💀 Slain in the Pit at wave ${state.pitWave}! +${soulsEarned} soul${soulsEarned !== 1 ? 's' : ''} collected.`, 'player-death');
-      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitBestWave, souls, deathLog };
+      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitMaxDamage: 0, pitBestWave, souls, deathLog, pitRunHistory };
     }
     default:
       return state;
