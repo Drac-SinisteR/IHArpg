@@ -945,7 +945,7 @@ function spawnDarkWoodsMidBoss(name: 'Goblin Wolf Rider Mid' | 'Goblin Wolf Ride
   return {
     name, emoji: '🐺', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
+    attack: Math.round((6 + level * 3) * 2.5),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
@@ -958,7 +958,7 @@ function spawnDarkWoodsFinalBoss(): EnemyStats {
   return {
     name: 'Goblin Wolf Rider Boss', emoji: '🐺', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
+    attack: Math.round((6 + level * 3) * 2.5),
     defense: Math.round((2 + level * 1.4) * 1.05),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
@@ -984,7 +984,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     return applyRarity({
       name: template.name, emoji: template.emoji, category: template.category, level,
       hp, maxHp: hp,
-      attack: Math.round((6 + level * 3) * 5.0),
+      attack: Math.round((6 + level * 3) * 2.5),
       defense: Math.round((2 + level * 1.4) * 1.05),
     });
   }
