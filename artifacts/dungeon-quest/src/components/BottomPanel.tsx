@@ -382,11 +382,12 @@ export function BottomPanel() {
             return <p className="text-sm text-slate-400 italic">You haven't died yet. Stay alive!</p>;
           }
           const last = deathLog[deathLog.length - 1];
+          const recent = deathLog.slice(-10);
           const deathCounts: Record<string, number> = {};
           const lastDamage: Record<string, number> = {};
           const lastZone: Record<string, string> = {};
           const lastRarityTier: Record<string, number | undefined> = {};
-          for (const e of deathLog) {
+          for (const e of recent) {
             deathCounts[e.enemyName] = (deathCounts[e.enemyName] ?? 0) + 1;
             lastDamage[e.enemyName] = e.damage;
             lastZone[e.enemyName] = e.zoneName;
@@ -423,7 +424,7 @@ export function BottomPanel() {
                 </div>
               </div>
               {/* Death leaderboard */}
-              <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold px-1">Deaths by enemy ({deathLog.length} total)</p>
+              <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold px-1">Deaths by enemy — last 10 ({state.totalDeaths ?? deathLog.length} total)</p>
               {sorted.map(([name, count]) => {
                 const t = template(name);
                 const killBonus = Math.floor((enemyKillCounts[name] ?? 0) / 500);
