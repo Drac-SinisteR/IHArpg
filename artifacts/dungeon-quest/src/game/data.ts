@@ -2,56 +2,56 @@ import type { ZoneData, EnemyStats, EnemyCategory } from './types';
 
 /* ── Zones ────────────────────────────────────────────────────────── */
 export const ZONES: ZoneData[] = [
-  { id:  0, name: 'Dark Woods',            difficulty: 'Novice',         killsToAdvance:   5000, bgGradient: '', borderColor: 'border-emerald-700' },
-  { id:  1, name: 'Dark Cave',             difficulty: 'Apprentice',     killsToAdvance:  10000, bgGradient: '', borderColor: 'border-stone-600' },
-  { id:  2, name: 'Graveyard',             difficulty: 'Veteran',        killsToAdvance:  15000, bgGradient: '', borderColor: 'border-violet-700' },
-  { id:  3, name: 'Haunted Castle',        difficulty: 'Sinister',       killsToAdvance:  20000, bgGradient: '', borderColor: 'border-purple-600' },
-  { id:  4, name: 'Demon Realm',           difficulty: 'Nightmare',      killsToAdvance:  25000, bgGradient: '', borderColor: 'border-red-700' },
-  { id:  5, name: 'Frozen Tundra',         difficulty: 'Perilous',       killsToAdvance:  30000, bgGradient: '', borderColor: 'border-cyan-700' },
-  { id:  6, name: 'Volcanic Crater',       difficulty: 'Infernal',       killsToAdvance:  35000, bgGradient: '', borderColor: 'border-orange-700' },
-  { id:  7, name: 'Sunken Ruins',          difficulty: 'Treacherous',    killsToAdvance:  40000, bgGradient: '', borderColor: 'border-blue-700' },
-  { id:  8, name: 'Cursed Swamp',          difficulty: 'Blighted',       killsToAdvance:  45000, bgGradient: '', borderColor: 'border-lime-700' },
-  { id:  9, name: 'Shadow Realm',          difficulty: 'Obscure',        killsToAdvance:  50000, bgGradient: '', borderColor: 'border-slate-600' },
-  { id: 10, name: 'Crystal Cavern',        difficulty: 'Prismatic',      killsToAdvance:  55000, bgGradient: '', borderColor: 'border-teal-600' },
-  { id: 11, name: 'Sky Fortress',          difficulty: 'Aerial',         killsToAdvance:  60000, bgGradient: '', borderColor: 'border-sky-600' },
-  { id: 12, name: 'Undead Crypt',          difficulty: 'Deathly',        killsToAdvance:  65000, bgGradient: '', borderColor: 'border-zinc-600' },
-  { id: 13, name: "Dragon's Lair",         difficulty: 'Draconic',       killsToAdvance:  70000, bgGradient: '', borderColor: 'border-rose-700' },
-  { id: 14, name: 'Abyssal Depths',        difficulty: 'Abyssal',        killsToAdvance:  75000, bgGradient: '', borderColor: 'border-indigo-800' },
-  { id: 15, name: 'Plague Wastes',         difficulty: 'Pestilent',      killsToAdvance:  80000, bgGradient: '', borderColor: 'border-green-800' },
-  { id: 16, name: 'Ancient Temple',        difficulty: 'Sacred',         killsToAdvance:  85000, bgGradient: '', borderColor: 'border-yellow-700' },
-  { id: 17, name: 'Void Rift',             difficulty: 'Dimensional',    killsToAdvance:  90000, bgGradient: '', borderColor: 'border-purple-800' },
-  { id: 18, name: 'Celestial Spire',       difficulty: 'Transcendent',   killsToAdvance:  95000, bgGradient: '', borderColor: 'border-amber-500' },
-  { id: 19, name: 'Chaos Realm',           difficulty: 'Chaotic',        killsToAdvance: 100000, bgGradient: '', borderColor: 'border-fuchsia-700' },
-  { id: 20, name: 'Infernal Core',         difficulty: 'Catastrophic',   killsToAdvance: 105000, bgGradient: '', borderColor: 'border-red-900' },
-  { id: 21, name: 'Astral Wastes',         difficulty: 'Ethereal',       killsToAdvance: 110000, bgGradient: '', borderColor: 'border-violet-500' },
-  { id: 22, name: 'Blood Ocean',           difficulty: 'Crimson',        killsToAdvance: 115000, bgGradient: '', borderColor: 'border-red-800' },
-  { id: 23, name: 'Forsaken Nexus',        difficulty: 'Forsaken',       killsToAdvance: 120000, bgGradient: '', borderColor: 'border-cyan-600' },
-  { id: 24, name: 'Iron Kingdom',          difficulty: 'Iron',           killsToAdvance: 125000, bgGradient: '', borderColor: 'border-gray-500' },
-  { id: 25, name: 'Burning Purgatory',     difficulty: 'Purgatorial',    killsToAdvance: 130000, bgGradient: '', borderColor: 'border-orange-800' },
-  { id: 26, name: 'Eternal Frost',         difficulty: 'Ancient',        killsToAdvance: 135000, bgGradient: '', borderColor: 'border-blue-400' },
-  { id: 27, name: 'Ghost Realm',           difficulty: 'Spectral',       killsToAdvance: 140000, bgGradient: '', borderColor: 'border-slate-400' },
-  { id: 28, name: 'Necropolis',            difficulty: 'Deathbound',     killsToAdvance: 145000, bgGradient: '', borderColor: 'border-stone-700' },
-  { id: 29, name: 'Lava Throne',           difficulty: 'Volcanic',       killsToAdvance: 150000, bgGradient: '', borderColor: 'border-orange-900' },
-  { id: 30, name: 'Storm Citadel',         difficulty: 'Tempestuous',    killsToAdvance: 155000, bgGradient: '', borderColor: 'border-sky-500' },
-  { id: 31, name: 'Jungle Ruins',          difficulty: 'Primal',         killsToAdvance: 160000, bgGradient: '', borderColor: 'border-green-600' },
-  { id: 32, name: 'Kingdom of Dread',      difficulty: 'Dreadful',       killsToAdvance: 165000, bgGradient: '', borderColor: 'border-red-900' },
-  { id: 33, name: 'Shattered World',       difficulty: 'Fractured',      killsToAdvance: 170000, bgGradient: '', borderColor: 'border-fuchsia-600' },
-  { id: 34, name: 'Twilight Abyss',        difficulty: 'Twilight',       killsToAdvance: 175000, bgGradient: '', borderColor: 'border-purple-400' },
-  { id: 35, name: 'Underworld Gate',       difficulty: 'Hellbound',      killsToAdvance: 180000, bgGradient: '', borderColor: 'border-yellow-600' },
-  { id: 36, name: 'Volcanic Empire',       difficulty: 'Imperial',       killsToAdvance: 185000, bgGradient: '', borderColor: 'border-orange-600' },
-  { id: 37, name: 'Warp Rift',             difficulty: 'Warped',         killsToAdvance: 190000, bgGradient: '', borderColor: 'border-pink-600' },
-  { id: 38, name: "Titan's Throne",        difficulty: 'Titanic',        killsToAdvance: 195000, bgGradient: '', borderColor: 'border-amber-700' },
-  { id: 39, name: "God's Domain",          difficulty: 'Divine',         killsToAdvance: 200000, bgGradient: '', borderColor: 'border-yellow-400' },
-  { id: 40, name: 'Omega Wasteland',       difficulty: 'Omega',          killsToAdvance: 205000, bgGradient: '', borderColor: 'border-violet-900' },
-  { id: 41, name: 'Soul Forges',           difficulty: 'Soulbound',      killsToAdvance: 210000, bgGradient: '', borderColor: 'border-amber-600' },
-  { id: 42, name: "Demon Emperor's Keep",  difficulty: 'Emperial',       killsToAdvance: 215000, bgGradient: '', borderColor: 'border-red-700' },
-  { id: 43, name: "Void Emperor's Domain", difficulty: 'Voidbound',      killsToAdvance: 220000, bgGradient: '', borderColor: 'border-purple-900' },
-  { id: 44, name: 'Dimension Break',       difficulty: 'Shattering',     killsToAdvance: 225000, bgGradient: '', borderColor: 'border-teal-500' },
-  { id: 45, name: "Eternity's End",        difficulty: 'Eternal',        killsToAdvance: 230000, bgGradient: '', borderColor: 'border-blue-300' },
-  { id: 46, name: 'Absolute Void',         difficulty: 'Absolute',       killsToAdvance: 235000, bgGradient: '', borderColor: 'border-violet-950' },
-  { id: 47, name: "Creation's Edge",       difficulty: 'Primordial',     killsToAdvance: 240000, bgGradient: '', borderColor: 'border-yellow-300' },
-  { id: 48, name: 'Final Abyss',           difficulty: 'Ultimate',       killsToAdvance: 245000, bgGradient: '', borderColor: 'border-indigo-900' },
-  { id: 49, name: 'The Singularity',       difficulty: 'Singular',       killsToAdvance: 250000, bgGradient: '', borderColor: 'border-white' },
+  { id:  0, name: 'Dark Woods',            difficulty: 'Novice',         killsToAdvance:    1000, bgGradient: '', borderColor: 'border-emerald-700' },
+  { id:  1, name: 'Dark Cave',             difficulty: 'Apprentice',     killsToAdvance:    2000, bgGradient: '', borderColor: 'border-stone-600' },
+  { id:  2, name: 'Graveyard',             difficulty: 'Veteran',        killsToAdvance:    3000, bgGradient: '', borderColor: 'border-violet-700' },
+  { id:  3, name: 'Haunted Castle',        difficulty: 'Sinister',       killsToAdvance:    4000, bgGradient: '', borderColor: 'border-purple-600' },
+  { id:  4, name: 'Demon Realm',           difficulty: 'Nightmare',      killsToAdvance:    6000, bgGradient: '', borderColor: 'border-red-700' },
+  { id:  5, name: 'Frozen Tundra',         difficulty: 'Perilous',       killsToAdvance:    8000, bgGradient: '', borderColor: 'border-cyan-700' },
+  { id:  6, name: 'Volcanic Crater',       difficulty: 'Infernal',       killsToAdvance:   10000, bgGradient: '', borderColor: 'border-orange-700' },
+  { id:  7, name: 'Sunken Ruins',          difficulty: 'Treacherous',    killsToAdvance:   15000, bgGradient: '', borderColor: 'border-blue-700' },
+  { id:  8, name: 'Cursed Swamp',          difficulty: 'Blighted',       killsToAdvance:   20000, bgGradient: '', borderColor: 'border-lime-700' },
+  { id:  9, name: 'Shadow Realm',          difficulty: 'Obscure',        killsToAdvance:   25000, bgGradient: '', borderColor: 'border-slate-600' },
+  { id: 10, name: 'Crystal Cavern',        difficulty: 'Prismatic',      killsToAdvance:   30000, bgGradient: '', borderColor: 'border-teal-600' },
+  { id: 11, name: 'Sky Fortress',          difficulty: 'Aerial',         killsToAdvance:   35000, bgGradient: '', borderColor: 'border-sky-600' },
+  { id: 12, name: 'Undead Crypt',          difficulty: 'Deathly',        killsToAdvance:   40000, bgGradient: '', borderColor: 'border-zinc-600' },
+  { id: 13, name: "Dragon's Lair",         difficulty: 'Draconic',       killsToAdvance:   45000, bgGradient: '', borderColor: 'border-rose-700' },
+  { id: 14, name: 'Abyssal Depths',        difficulty: 'Abyssal',        killsToAdvance:   50000, bgGradient: '', borderColor: 'border-indigo-800' },
+  { id: 15, name: 'Plague Wastes',         difficulty: 'Pestilent',      killsToAdvance:   55000, bgGradient: '', borderColor: 'border-green-800' },
+  { id: 16, name: 'Ancient Temple',        difficulty: 'Sacred',         killsToAdvance:   60000, bgGradient: '', borderColor: 'border-yellow-700' },
+  { id: 17, name: 'Void Rift',             difficulty: 'Dimensional',    killsToAdvance:   65000, bgGradient: '', borderColor: 'border-purple-800' },
+  { id: 18, name: 'Celestial Spire',       difficulty: 'Transcendent',   killsToAdvance:   70000, bgGradient: '', borderColor: 'border-amber-500' },
+  { id: 19, name: 'Chaos Realm',           difficulty: 'Chaotic',        killsToAdvance:   75000, bgGradient: '', borderColor: 'border-fuchsia-700' },
+  { id: 20, name: 'Infernal Core',         difficulty: 'Catastrophic',   killsToAdvance:   80000, bgGradient: '', borderColor: 'border-red-900' },
+  { id: 21, name: 'Astral Wastes',         difficulty: 'Ethereal',       killsToAdvance:   85000, bgGradient: '', borderColor: 'border-violet-500' },
+  { id: 22, name: 'Blood Ocean',           difficulty: 'Crimson',        killsToAdvance:   90000, bgGradient: '', borderColor: 'border-red-800' },
+  { id: 23, name: 'Forsaken Nexus',        difficulty: 'Forsaken',       killsToAdvance:   95000, bgGradient: '', borderColor: 'border-cyan-600' },
+  { id: 24, name: 'Iron Kingdom',          difficulty: 'Iron',           killsToAdvance:  100000, bgGradient: '', borderColor: 'border-gray-500' },
+  { id: 25, name: 'Burning Purgatory',     difficulty: 'Purgatorial',    killsToAdvance:  105000, bgGradient: '', borderColor: 'border-orange-800' },
+  { id: 26, name: 'Eternal Frost',         difficulty: 'Ancient',        killsToAdvance:  110000, bgGradient: '', borderColor: 'border-blue-400' },
+  { id: 27, name: 'Ghost Realm',           difficulty: 'Spectral',       killsToAdvance:  115000, bgGradient: '', borderColor: 'border-slate-400' },
+  { id: 28, name: 'Necropolis',            difficulty: 'Deathbound',     killsToAdvance:  120000, bgGradient: '', borderColor: 'border-stone-700' },
+  { id: 29, name: 'Lava Throne',           difficulty: 'Volcanic',       killsToAdvance:  125000, bgGradient: '', borderColor: 'border-orange-900' },
+  { id: 30, name: 'Storm Citadel',         difficulty: 'Tempestuous',    killsToAdvance:  130000, bgGradient: '', borderColor: 'border-sky-500' },
+  { id: 31, name: 'Jungle Ruins',          difficulty: 'Primal',         killsToAdvance:  135000, bgGradient: '', borderColor: 'border-green-600' },
+  { id: 32, name: 'Kingdom of Dread',      difficulty: 'Dreadful',       killsToAdvance:  140000, bgGradient: '', borderColor: 'border-red-900' },
+  { id: 33, name: 'Shattered World',       difficulty: 'Fractured',      killsToAdvance:  145000, bgGradient: '', borderColor: 'border-fuchsia-600' },
+  { id: 34, name: 'Twilight Abyss',        difficulty: 'Twilight',       killsToAdvance:  150000, bgGradient: '', borderColor: 'border-purple-400' },
+  { id: 35, name: 'Underworld Gate',       difficulty: 'Hellbound',      killsToAdvance:  155000, bgGradient: '', borderColor: 'border-yellow-600' },
+  { id: 36, name: 'Volcanic Empire',       difficulty: 'Imperial',       killsToAdvance:  160000, bgGradient: '', borderColor: 'border-orange-600' },
+  { id: 37, name: 'Warp Rift',             difficulty: 'Warped',         killsToAdvance:  165000, bgGradient: '', borderColor: 'border-pink-600' },
+  { id: 38, name: "Titan's Throne",        difficulty: 'Titanic',        killsToAdvance:  170000, bgGradient: '', borderColor: 'border-amber-700' },
+  { id: 39, name: "God's Domain",          difficulty: 'Divine',         killsToAdvance:  175000, bgGradient: '', borderColor: 'border-yellow-400' },
+  { id: 40, name: 'Omega Wasteland',       difficulty: 'Omega',          killsToAdvance:  180000, bgGradient: '', borderColor: 'border-violet-900' },
+  { id: 41, name: 'Soul Forges',           difficulty: 'Soulbound',      killsToAdvance:  185000, bgGradient: '', borderColor: 'border-amber-600' },
+  { id: 42, name: "Demon Emperor's Keep",  difficulty: 'Emperial',       killsToAdvance:  190000, bgGradient: '', borderColor: 'border-red-700' },
+  { id: 43, name: "Void Emperor's Domain", difficulty: 'Voidbound',      killsToAdvance:  195000, bgGradient: '', borderColor: 'border-purple-900' },
+  { id: 44, name: 'Dimension Break',       difficulty: 'Shattering',     killsToAdvance:  200000, bgGradient: '', borderColor: 'border-teal-500' },
+  { id: 45, name: "Eternity's End",        difficulty: 'Eternal',        killsToAdvance:  205000, bgGradient: '', borderColor: 'border-blue-300' },
+  { id: 46, name: 'Absolute Void',         difficulty: 'Absolute',       killsToAdvance:  210000, bgGradient: '', borderColor: 'border-violet-950' },
+  { id: 47, name: "Creation's Edge",       difficulty: 'Primordial',     killsToAdvance:  215000, bgGradient: '', borderColor: 'border-yellow-300' },
+  { id: 48, name: 'Final Abyss',           difficulty: 'Ultimate',       killsToAdvance:  220000, bgGradient: '', borderColor: 'border-indigo-900' },
+  { id: 49, name: 'The Singularity',       difficulty: 'Singular',       killsToAdvance:  225000, bgGradient: '', borderColor: 'border-white' },
   { id: 50, name: 'Origin of All',         difficulty: 'Omnipotent',     killsToAdvance: Infinity, bgGradient: '', borderColor: 'border-red-950' },
 ];
 
@@ -966,10 +966,10 @@ function spawnDarkWoodsFinalBoss(): EnemyStats {
 
 export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Record<string, number> = {}): EnemyStats {
   // Boss sequence: last 3 enemies of the zone are always mid1 → mid2 → zone boss
-  // killsToAdvance: zone 0=5000, zone 1=10000, zone 2=15000, zone 3=20000
+  // killsToAdvance: zone 0=1000, zone 1=2000, zone 2=3000, zone 3=4000
   // Threshold = killsToAdvance - 3 so kills [T, T+1, T+2] are the three bosses
   if (zoneId === 0) {
-    if (killsInZone >= 4997) {
+    if (killsInZone >= 997) {
       const mid1Done = (killCounts['Goblin Wolf Rider Mid']   ?? 0) > 0;
       const mid2Done = (killCounts['Goblin Wolf Rider Mid 2'] ?? 0) > 0;
       if (mid1Done && mid2Done) return spawnDarkWoodsFinalBoss();
@@ -989,7 +989,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     });
   }
   if (zoneId === 1) {
-    if (killsInZone >= 9997) {
+    if (killsInZone >= 1997) {
       const mid1Done = (killCounts['Crimson Bat Mid']  ?? 0) > 0;
       const mid2Done = (killCounts['Bat Goddess Mid']  ?? 0) > 0;
       if (mid1Done && mid2Done) return spawnDarkCaveBoss();
@@ -998,7 +998,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     }
   }
   if (zoneId === 2) {
-    if (killsInZone >= 14997) {
+    if (killsInZone >= 2997) {
       const mid1Done = (killCounts['Bone Priest Mid'] ?? 0) > 0;
       const mid2Done = (killCounts['Reaper Mid']      ?? 0) > 0;
       if (mid1Done && mid2Done) return spawnGraveyardBoss();
@@ -1007,7 +1007,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     }
   }
   if (zoneId === 3) {
-    if (killsInZone >= 19997) {
+    if (killsInZone >= 3997) {
       const mid1Done = (killCounts['Lightning Master Mid'] ?? 0) > 0;
       const mid2Done = (killCounts['Water Summoner Mid']   ?? 0) > 0;
       if (mid1Done && mid2Done) return spawnHauntedCastleBoss();
