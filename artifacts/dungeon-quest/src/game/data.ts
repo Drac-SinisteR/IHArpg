@@ -964,18 +964,59 @@ function spawnDarkWoodsFinalBoss(): EnemyStats {
   };
 }
 
+function spawnGenericZoneBoss(zoneId: number): EnemyStats {
+  const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
+  const template = templates[Math.floor(Math.random() * templates.length)];
+  const level = zoneBaseLevel(zoneId) + template.baseLevel + 5;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 500;
+  return {
+    name: `${template.name} Lord`, emoji: template.emoji, category: template.category, level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
+function spawnGenericMidBoss(zoneId: number): EnemyStats {
+  const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
+  const template = templates[Math.floor(Math.random() * templates.length)];
+  const level = zoneBaseLevel(zoneId) + template.baseLevel + 2;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name: `${template.name} Champion`, emoji: template.emoji, category: template.category, level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
 export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Record<string, number> = {}): EnemyStats {
-  // Boss sequence: last 3 enemies of the zone are always mid1 → mid2 → zone boss
-  // killsToAdvance: zone 0=1000, zone 1=2000, zone 2=3000, zone 3=4000
-  // Threshold = killsToAdvance - 3 so kills [T, T+1, T+2] are the three bosses
+  const killsToAdvance = ZONES[zoneId]?.killsToAdvance ?? Infinity;
+
+  // Zone boss: always the very last enemy of the zone (must be defeated to advance)
+  if (isFinite(killsToAdvance) && killsInZone >= killsToAdvance - 1) {
+    if (zoneId === 0) return spawnDarkWoodsFinalBoss();
+    if (zoneId === 1) return spawnDarkCaveBoss();
+    if (zoneId === 2) return spawnGraveyardBoss();
+    if (zoneId === 3) return spawnHauntedCastleBoss();
+    return spawnGenericZoneBoss(zoneId);
+  }
+
+  // Mid-boss: 0.01% chance on any normal kill
+  if (Math.random() < 0.0001) {
+    if (zoneId === 0) return spawnDarkWoodsMidBoss(Math.random() < 0.5 ? 'Goblin Wolf Rider Mid' : 'Goblin Wolf Rider Mid 2');
+    if (zoneId === 1) return spawnDarkCaveMidBoss(Math.random() < 0.5 ? 'Crimson Bat Mid' : 'Bat Goddess Mid');
+    if (zoneId === 2) return spawnGraveyardMidBoss(Math.random() < 0.5 ? 'Bone Priest Mid' : 'Reaper Mid');
+    if (zoneId === 3) return spawnHauntedCastleMidBoss(Math.random() < 0.5 ? 'Lightning Master Mid' : 'Water Summoner Mid');
+    return spawnGenericMidBoss(zoneId);
+  }
+
+  // Normal enemy
   if (zoneId === 0) {
-    if (killsInZone >= 997) {
-      const mid1Done = (killCounts['Goblin Wolf Rider Mid']   ?? 0) > 0;
-      const mid2Done = (killCounts['Goblin Wolf Rider Mid 2'] ?? 0) > 0;
-      if (mid1Done && mid2Done) return spawnDarkWoodsFinalBoss();
-      if (!mid1Done) return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid');
-      return spawnDarkWoodsMidBoss('Goblin Wolf Rider Mid 2');
-    }
     const pool = ZONE_ENEMIES[0];
     const template = pool[Math.floor(Math.random() * pool.length)];
     const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
@@ -987,33 +1028,6 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       attack: Math.round((6 + level * 3) * 2.5),
       defense: Math.round((2 + level * 1.4) * 1.05),
     });
-  }
-  if (zoneId === 1) {
-    if (killsInZone >= 1997) {
-      const mid1Done = (killCounts['Crimson Bat Mid']  ?? 0) > 0;
-      const mid2Done = (killCounts['Bat Goddess Mid']  ?? 0) > 0;
-      if (mid1Done && mid2Done) return spawnDarkCaveBoss();
-      if (!mid1Done) return spawnDarkCaveMidBoss('Crimson Bat Mid');
-      return spawnDarkCaveMidBoss('Bat Goddess Mid');
-    }
-  }
-  if (zoneId === 2) {
-    if (killsInZone >= 2997) {
-      const mid1Done = (killCounts['Bone Priest Mid'] ?? 0) > 0;
-      const mid2Done = (killCounts['Reaper Mid']      ?? 0) > 0;
-      if (mid1Done && mid2Done) return spawnGraveyardBoss();
-      if (!mid1Done) return spawnGraveyardMidBoss('Bone Priest Mid');
-      return spawnGraveyardMidBoss('Reaper Mid');
-    }
-  }
-  if (zoneId === 3) {
-    if (killsInZone >= 3997) {
-      const mid1Done = (killCounts['Lightning Master Mid'] ?? 0) > 0;
-      const mid2Done = (killCounts['Water Summoner Mid']   ?? 0) > 0;
-      if (mid1Done && mid2Done) return spawnHauntedCastleBoss();
-      if (!mid1Done) return spawnHauntedCastleMidBoss('Lightning Master Mid');
-      return spawnHauntedCastleMidBoss('Water Summoner Mid');
-    }
   }
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const template = templates[Math.floor(Math.random() * templates.length)];
