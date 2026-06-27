@@ -12,7 +12,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🗺 Zones', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls'] as const;
+const TABS = ['🗺 Zones', '🏹 Hunter\'s DB', '📋 Atlas', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -65,6 +65,7 @@ export function BottomPanel() {
 
   const [activeTab, setActiveTab] = useState<Tab>('🗺 Zones');
   const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills'>('kills');
+  const [expandedZone, setExpandedZone] = useState<number | null>(null);
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
@@ -397,6 +398,76 @@ export function BottomPanel() {
             </div>
           </div>
         )}
+
+        {/* ── Atlas ───────────────────────────────────────── */}
+        {activeTab === '📋 Atlas' && (() => {
+          const fmt = (n: number) => n === Infinity ? '∞' : n >= 1000 ? `${(n / 1000).toFixed(0)}k` : String(n);
+          return (
+            <div className="flex flex-col gap-1">
+              {/* Header */}
+              <div className="grid grid-cols-[2rem_1fr_5rem_4rem_6rem] gap-x-2 px-2 pb-1 border-b border-slate-700/60">
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">#</span>
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Zone</span>
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Difficulty</span>
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">Kills</span>
+                <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Enemy Lvls</span>
+              </div>
+
+              {/* Zone rows */}
+              {ZONES.map(z => {
+                const enemies = ZONE_ENEMIES[z.id] ?? [];
+                const levels = enemies.map(e => zoneBaseLevel(z.id) + e.baseLevel);
+                const levelsMax = enemies.map(e => zoneBaseLevel(z.id) + e.baseLevel + e.levelVariance);
+                const minLv = levels.length ? Math.min(...levels) : 0;
+                const maxLv = levelsMax.length ? Math.max(...levelsMax) : 0;
+                const isExpanded = expandedZone === z.id;
+                const isCurrent = zone.zoneId === z.id;
+                const isUnlocked = z.id <= maxZoneReached;
+                return (
+                  <div key={z.id}>
+                    <button
+                      onClick={() => setExpandedZone(isExpanded ? null : z.id)}
+                      className={`w-full grid grid-cols-[2rem_1fr_5rem_4rem_6rem] gap-x-2 px-2 py-1.5 rounded-lg text-left transition-all ${
+                        isCurrent
+                          ? 'bg-cyan-900/40 border border-cyan-600/40'
+                          : isExpanded
+                          ? 'bg-slate-700/50 border border-slate-500/40'
+                          : 'hover:bg-slate-800/60 border border-transparent'
+                      }`}
+                    >
+                      <span className={`text-xs tabular-nums text-right font-mono ${isCurrent ? 'text-cyan-400 font-bold' : 'text-slate-500'}`}>{z.id}</span>
+                      <span className={`text-xs font-semibold truncate ${isCurrent ? 'text-cyan-200' : isUnlocked ? 'text-slate-200' : 'text-slate-500'}`}>
+                        {isCurrent && <span className="text-cyan-400 mr-1">▶</span>}{z.name}
+                      </span>
+                      <span className={`text-[10px] truncate ${isCurrent ? 'text-cyan-300/80' : 'text-slate-400'}`}>{z.difficulty}</span>
+                      <span className={`text-xs tabular-nums text-right font-bold ${isCurrent ? 'text-amber-300' : isUnlocked ? 'text-amber-400/80' : 'text-slate-500'}`}>{fmt(z.killsToAdvance)}</span>
+                      <span className={`text-xs tabular-nums ${enemies.length ? (isCurrent ? 'text-green-300' : 'text-slate-400') : 'text-slate-600'}`}>
+                        {enemies.length ? `Lv ${minLv}–${maxLv}` : '—'}
+                        <span className="text-slate-600 ml-1">·{enemies.length}</span>
+                      </span>
+                    </button>
+
+                    {isExpanded && enemies.length > 0 && (
+                      <div className="ml-4 mr-1 mb-1 flex flex-wrap gap-1 px-2 py-1.5 rounded-lg bg-slate-900/50 border border-slate-700/40">
+                        {enemies.map((e, i) => {
+                          const lvMin = zoneBaseLevel(z.id) + e.baseLevel;
+                          const lvMax = lvMin + e.levelVariance;
+                          return (
+                            <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-800/70 border border-slate-600/40 text-xs text-slate-300">
+                              <span>{e.emoji}</span>
+                              <span className="font-medium">{e.name}</span>
+                              <span className="text-slate-500 tabular-nums">Lv {lvMin}–{lvMax}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })()}
 
         {/* ── Kill Log ────────────────────────────────────── */}
         {activeTab === '☠ Kill Log' && (() => {
