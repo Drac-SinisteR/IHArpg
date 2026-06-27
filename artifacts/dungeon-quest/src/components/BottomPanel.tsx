@@ -62,7 +62,7 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
 /* ── tabs ─────────────────────────────────────────────────────────── */
 export function BottomPanel() {
   const { state, dispatch } = useGame();
-  const { player, zone, maxZoneReached, targetEnemyName } = state;
+  const { player, zone, maxZoneReached, targetEnemyName, masteryShields } = state;
 
   const [activeTab, setActiveTab] = useState<Tab>('🗺 Atlas');
   const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills'>('kills');
@@ -395,6 +395,43 @@ export function BottomPanel() {
                             })}
                           </div>
                         )}
+
+                        {/* Mastery Marks row */}
+                        {(() => {
+                          const marks = Math.floor(total / 100_000);
+                          const shields = masteryShields?.[t.name] ?? 0;
+                          const toNext = 100_000 - (total % 100_000);
+                          const pct = Math.min(100, ((total % 100_000) / 100_000) * 100);
+                          if (total === 0) return null;
+                          return (
+                            <div className="flex flex-col gap-0.5 pt-0.5">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="text-[10px] text-slate-500 uppercase tracking-wide font-bold">⚜ Mastery</span>
+                                {marks > 0 ? (
+                                  <>
+                                    <span className="text-[10px] text-amber-400 font-bold">{marks}× mark{marks !== 1 ? 's' : ''}</span>
+                                    {shields > 0 ? (
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-900/60 border border-amber-500/50 text-amber-300 font-bold">
+                                        🛡 {shields} shield{shields !== 1 ? 's' : ''}
+                                      </span>
+                                    ) : (
+                                      <span className="text-[10px] text-slate-600">no shields</span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <span className="text-[10px] text-slate-600 tabular-nums">{fmtN(100_000 - (total % 100_000))} to mark</span>
+                                )}
+                                {marks > 0 && <span className="ml-auto text-[10px] text-slate-600 tabular-nums">next: {fmtN(toNext)}</span>}
+                              </div>
+                              <div className="h-1 w-full rounded-full bg-slate-700/60 overflow-hidden">
+                                <div
+                                  className="h-full rounded-full bg-amber-500/70 transition-all"
+                                  style={{ width: `${pct}%` }}
+                                />
+                              </div>
+                            </div>
+                          );
+                        })()}
                       </div>
                     </button>
                   );
@@ -1061,6 +1098,46 @@ export function BottomPanel() {
                   </div>
                 </div>
               </div>
+
+              {/* ── Active Mastery Shields ── */}
+              {(() => {
+                const active = Object.entries(masteryShields ?? {}).filter(([, n]) => n > 0);
+                const allMarked = Object.entries(state.enemyKillCounts ?? {})
+                  .filter(([, k]) => k >= 100_000)
+                  .map(([name]) => name);
+                if (allMarked.length === 0) return null;
+                return (
+                  <div>
+                    <div className="text-[10px] uppercase tracking-widest text-amber-500 font-bold mb-1.5">⚜ Mastery Shields</div>
+                    <div className="flex flex-col gap-1">
+                      {allMarked.map(name => {
+                        const kills = state.enemyKillCounts[name] ?? 0;
+                        const marks = Math.floor(kills / 100_000);
+                        const shields = masteryShields?.[name] ?? 0;
+                        const pct = Math.min(100, ((kills % 100_000) / 100_000) * 100);
+                        return (
+                          <div key={name} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-950/30 border border-amber-700/30">
+                            <span className="text-amber-400 text-sm flex-shrink-0">⚜</span>
+                            <span className="text-xs font-semibold text-slate-200 flex-1 truncate">{name}</span>
+                            <span className="text-[10px] text-amber-500 tabular-nums flex-shrink-0">{marks}× mark{marks !== 1 ? 's' : ''}</span>
+                            {shields > 0 ? (
+                              <span className="text-xs font-black text-amber-300 bg-amber-900/60 border border-amber-500/50 px-2 py-0.5 rounded-full flex-shrink-0">🛡 {shields}</span>
+                            ) : (
+                              <span className="text-xs text-slate-600 flex-shrink-0">spent</span>
+                            )}
+                            <div className="w-12 h-1 rounded-full bg-slate-700/60 overflow-hidden flex-shrink-0">
+                              <div className="h-full rounded-full bg-amber-500/60" style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    {active.length === 0 && (
+                      <p className="text-[10px] text-slate-600 mt-1">All shields spent — keep grinding to earn more at the next 100,000 mark.</p>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* ── Integrity Checks ── */}
               <div>

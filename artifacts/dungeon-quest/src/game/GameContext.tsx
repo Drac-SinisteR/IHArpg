@@ -65,6 +65,7 @@ function createInitialState(): GameState {
     pitSoulsThisRun: 0,
     pitMaxDamage: 0,
     pitRunHistory: [],
+    masteryShields: {},
   };
 }
 
@@ -103,6 +104,7 @@ function loadSave(): GameState | null {
     if (saved.pitMode) { saved.pitMode = false; saved.pitWave = 0; saved.pitSoulsThisRun = 0; }
     if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
+    if (!saved.masteryShields)       saved.masteryShields = {};
     return saved;
   } catch {
     return null;
@@ -162,10 +164,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (actualHeal > 0) p.hp = Math.min(p.maxHp, p.hp + healAmt);
 
       const prevCounts = state.enemyKillCounts ?? {};
-      const enemyKillCounts = {
-        ...prevCounts,
-        [state.enemy.name]: (prevCounts[state.enemy.name] ?? 0) + 1,
-      };
+      const oldKills = prevCounts[state.enemy.name] ?? 0;
+      const newKills = oldKills + 1;
+      const enemyKillCounts = { ...prevCounts, [state.enemy.name]: newKills };
+
+      // Mastery shield: grant 1 shield per 100,000 kills of the same enemy
+      const marksGranted = Math.floor(newKills / 100_000) - Math.floor(oldKills / 100_000);
+      let masteryShields = state.masteryShields ?? {};
+      if (marksGranted > 0) {
+        masteryShields = { ...masteryShields, [state.enemy.name]: (masteryShields[state.enemy.name] ?? 0) + marksGranted };
+        s = addLog(s, `⚜ MASTERY MARK! ${Math.floor(newKills / 100_000)}× mastery of ${state.enemy.name} — a death shield has been forged!`, 'level-up');
+      }
       const prevRarity = state.rarityKillCounts ?? {};
       let rarityKillCounts = prevRarity;
       if (state.enemy.rarityTier !== undefined) {
@@ -192,7 +201,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts };
+      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields };
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -212,6 +221,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       } else {
         s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
       }
+      return s;
+    }
+    case 'MASTERY_SHIELD_BLOCK': {
+      const { enemyName } = action.payload;
+      const shields = state.masteryShields ?? {};
+      const remaining = Math.max(0, (shields[enemyName] ?? 1) - 1);
+      const masteryShields = { ...shields, [enemyName]: remaining };
+      let s = addLog(state, `⚜ MASTERY SHIELD! Your mastery of ${enemyName} absorbs the killing blow! (${remaining} shield${remaining !== 1 ? 's' : ''} remaining)`, 'system');
+      s = { ...s, player: { ...s.player, hp: 1 }, masteryShields, phase: 'enemy-attacking' };
       return s;
     }
     case 'PLAYER_DIED': {
@@ -462,14 +480,22 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         const newPlayerHp = dodged ? state.player.hp : Math.max(0, state.player.hp - enemyHit.damage);
         dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged } });
         if (newPlayerHp <= 0) {
+          const isRareEnough = state.enemy.rarityTier !== undefined || state.enemy.isBoss;
+          const hasShield = isRareEnough && (state.masteryShields?.[state.enemy.name] ?? 0) > 0;
           setTimeout(() => {
-            // In pit mode, award souls and end the run
-            if (state.pitMode) {
+            if (hasShield) {
+              dispatch({ type: 'MASTERY_SHIELD_BLOCK', payload: { enemyName: state.enemy.name } });
+              setTimeout(() => {
+                dispatch({ type: 'SET_PHASE', payload: 'idle' });
+                lockedRef.current = false;
+              }, 700);
+            } else if (state.pitMode) {
               dispatch({ type: 'PIT_PLAYER_DIED', payload: { damage: enemyHit.damage } });
+              lockedRef.current = false;
             } else {
               dispatch({ type: 'PLAYER_DIED', payload: { damage: enemyHit.damage } });
+              lockedRef.current = false;
             }
-            lockedRef.current = false;
           }, 400);
         } else {
           setTimeout(() => {

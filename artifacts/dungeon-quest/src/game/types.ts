@@ -126,6 +126,7 @@ export interface GameState {
   pitSoulsThisRun: number;
   pitMaxDamage: number;
   pitRunHistory: PitRunRecord[];
+  masteryShields: Record<string, number>;
 }
 
 export type GameAction =
@@ -150,4 +151,5 @@ export type GameAction =
   | { type: 'CRIT_BONUS'; payload: { xp: number; gold: number } }
   | { type: 'PIT_START'; payload: { enemy: EnemyStats; today: string } }
   | { type: 'PIT_NEXT_WAVE'; payload: { nextEnemy: EnemyStats } }
-  | { type: 'PIT_PLAYER_DIED'; payload: { damage: number } };
+  | { type: 'PIT_PLAYER_DIED'; payload: { damage: number } }
+  | { type: 'MASTERY_SHIELD_BLOCK'; payload: { enemyName: string } };
