@@ -12,7 +12,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🗺 Zones', '⚔ Hunt', '📖 Bestiary', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls'] as const;
+const TABS = ['🗺 Zones', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -64,7 +64,7 @@ export function BottomPanel() {
   const { player, zone, maxZoneReached, targetEnemyName } = state;
 
   const [activeTab, setActiveTab] = useState<Tab>('🗺 Zones');
-  const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone'>('abc');
+  const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills'>('kills');
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
@@ -178,46 +178,54 @@ export function BottomPanel() {
           </div>
         )}
 
-        {/* ── Hunt ─────────────────────────────────────────── */}
-        {activeTab === '⚔ Hunt' && (() => {
-          const SORT_OPTS: { key: 'abc' | 'type' | '123' | '321' | 'zone'; label: string }[] = [
-            { key: 'abc',  label: 'ABC' },
-            { key: 'type', label: 'Type' },
-            { key: '123',  label: '123' },
-            { key: '321',  label: '321' },
-            { key: 'zone', label: 'Zone' },
+        {/* ── Hunter's Database ─────────────────────────────── */}
+        {activeTab === '🏹 Hunter\'s DB' && (() => {
+          const enemyKillCounts = state.enemyKillCounts ?? {};
+          const rarityKillCounts = state.rarityKillCounts ?? {};
+          const SORT_OPTS: { key: 'abc' | 'type' | '123' | '321' | 'zone' | 'kills'; label: string }[] = [
+            { key: 'kills', label: '💀' },
+            { key: 'abc',   label: 'A-Z' },
+            { key: 'type',  label: 'Type' },
+            { key: '123',   label: 'Lv↑' },
+            { key: '321',   label: 'Lv↓' },
+            { key: 'zone',  label: 'Zone' },
           ];
           const sorted = [...defeatedTemplates].sort((a, b) => {
-            if (huntSort === 'abc')  return a.name.localeCompare(b.name);
-            if (huntSort === 'type') return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
-            if (huntSort === '123')  return a.baseLevel - b.baseLevel;
-            if (huntSort === '321')  return b.baseLevel - a.baseLevel;
+            if (huntSort === 'kills') return (enemyKillCounts[b.name] ?? 0) - (enemyKillCounts[a.name] ?? 0);
+            if (huntSort === 'abc')   return a.name.localeCompare(b.name);
+            if (huntSort === 'type')  return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
+            if (huntSort === '123')   return a.baseLevel - b.baseLevel;
+            if (huntSort === '321')   return b.baseLevel - a.baseLevel;
             const zA = ENEMY_ZONE_MAP[a.name] ?? 99;
             const zB = ENEMY_ZONE_MAP[b.name] ?? 99;
             return zA - zB || a.name.localeCompare(b.name);
           });
           return (
             <div className="flex flex-col gap-2">
+              {/* Controls */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 <button
                   onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
-                  className={`flex items-center gap-1 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
+                  className={`flex items-center gap-1 px-3 py-1 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
                     !targetEnemyName
                       ? 'bg-slate-600/60 border-slate-400/50 text-white'
-                      : 'bg-slate-800/40 border-slate-500/40 text-white hover:bg-slate-700/40'
+                      : 'bg-slate-800/40 border-slate-500/40 text-slate-300 hover:bg-slate-700/40'
                   }`}
                 >
                   ⚔ Any
                 </button>
+                <span className="text-[10px] text-slate-500 tabular-nums">
+                  {sorted.length}/{ALL_ENEMY_TEMPLATES.length} discovered
+                </span>
                 <div className="ml-auto flex items-center gap-1">
                   {SORT_OPTS.map(o => (
                     <button
                       key={o.key}
                       onClick={() => setHuntSort(o.key)}
-                      className={`px-2.5 py-1 rounded text-xs font-bold border transition-all ${
+                      className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all ${
                         huntSort === o.key
                           ? 'bg-violet-700/70 border-violet-500/60 text-white'
-                          : 'bg-slate-800/50 border-slate-600/40 text-white hover:bg-slate-700/50'
+                          : 'bg-slate-800/50 border-slate-600/40 text-slate-300 hover:bg-slate-700/50'
                       }`}
                     >
                       {o.label}
@@ -225,30 +233,89 @@ export function BottomPanel() {
                   ))}
                 </div>
               </div>
-              {defeatedTemplates.length === 0 && (
-                <p className="text-sm text-white italic leading-tight">Defeat enemies to unlock targeting</p>
+
+              {sorted.length === 0 && (
+                <p className="text-sm text-slate-400 italic">Defeat enemies to build your Hunter's Database.</p>
               )}
-              <div className="grid grid-cols-3 gap-1.5">
-                {sorted.map(t => (
-                  <button
-                    key={t.name}
-                    onClick={() => toggleTarget(t.name)}
-                    className={`flex flex-col items-start px-2.5 py-2 rounded-lg border text-xs font-semibold transition-all active:scale-95 ${
-                      targetEnemyName === t.name
-                        ? 'bg-red-900/60 border-red-500/60 text-white shadow-[0_0_8px_rgba(239,68,68,0.2)]'
-                        : 'bg-slate-800/40 border-slate-600/30 text-white hover:bg-slate-700/50'
-                    }`}
-                  >
-                    <span className="text-lg leading-none mb-1">{t.emoji}</span>
-                    <span className="truncate w-full leading-tight font-bold">{t.name}</span>
-                    <span className="text-sm text-white font-bold tabular-nums">
-                      Lv {t.baseLevel}
-                      {(state.enemyKillCounts?.[t.name] ?? 0) > 0 && (
-                        <span className="text-amber-300"> ×{state.enemyKillCounts[t.name]}</span>
-                      )}
-                    </span>
-                  </button>
-                ))}
+
+              {/* Enemy rows */}
+              <div className="flex flex-col gap-1.5">
+                {sorted.map(t => {
+                  const total = enemyKillCounts[t.name] ?? 0;
+                  const rarityByTier = rarityKillCounts[t.name] ?? {};
+                  const rarityTotal = Object.values(rarityByTier).reduce((s, n) => s + n, 0);
+                  const normalKills = total - rarityTotal;
+                  const killedTiers = (Object.entries(rarityByTier) as [string, number][])
+                    .sort((a, b) => Number(a[0]) - Number(b[0]));
+                  const killBonus = Math.floor(total / 500);
+                  const nextAt = (killBonus + 1) * 500;
+                  const zoneId = ENEMY_ZONE_MAP[t.name];
+                  const zoneName = zoneId != null ? ZONES[zoneId]?.name : null;
+                  const isTargeted = targetEnemyName === t.name;
+                  return (
+                    <button
+                      key={t.name}
+                      onClick={() => toggleTarget(t.name)}
+                      className={`w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg border text-left transition-all active:scale-95 ${
+                        isTargeted
+                          ? 'bg-red-900/50 border-red-500/60 shadow-[0_0_8px_rgba(239,68,68,0.15)]'
+                          : 'bg-slate-800/40 border-slate-600/30 hover:bg-slate-700/50'
+                      }`}
+                    >
+                      <span className="text-xl flex-shrink-0 mt-0.5">{t.emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        {/* Row 1: name + hunt badge + kills */}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-bold text-slate-100">{t.name}</span>
+                          {isTargeted && (
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-red-700/60 border border-red-500/50 text-red-200 font-bold tracking-wide">🎯 HUNTING</span>
+                          )}
+                          <span className="text-[10px] text-slate-500 capitalize">{t.category}</span>
+                          {zoneName && (
+                            <span className="text-[9px] px-1 py-0.5 rounded bg-slate-700/60 border border-slate-500/30 text-slate-400">{zoneName}</span>
+                          )}
+                          <span className="ml-auto text-xs font-bold text-amber-400 tabular-nums flex-shrink-0">💀 ×{total}</span>
+                        </div>
+                        {/* Row 2: level + mastery progress */}
+                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                          <span className="text-[10px] text-slate-500">Base Lv {t.baseLevel}</span>
+                          {killBonus > 0 ? (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-green-900/50 text-green-300 border-green-600/60 font-bold tabular-nums">
+                              +{killBonus} lvl · next @{nextAt}
+                            </span>
+                          ) : (
+                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-slate-800/60 text-slate-500 border-slate-600/40 tabular-nums">
+                              {total}/500 → +1 lvl
+                            </span>
+                          )}
+                        </div>
+                        {/* Row 3: rarity breakdown */}
+                        {(normalKills > 0 || killedTiers.length > 0) && (
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {normalKills > 0 && (
+                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">
+                                Normal ×{normalKills}
+                              </span>
+                            )}
+                            {killedTiers.map(([tierIdx, count]) => {
+                              const tier = RARITY_TIERS[Number(tierIdx)];
+                              if (!tier) return null;
+                              return (
+                                <span
+                                  key={tierIdx}
+                                  className={`text-[9px] px-1.5 py-0.5 rounded border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
+                                  style={{ textShadow: `0 0 6px ${tier.glowColor}` }}
+                                >
+                                  {tier.emoji} {tier.name} ×{count}
+                                </span>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           );
@@ -305,74 +372,6 @@ export function BottomPanel() {
             </div>
           </div>
         )}
-
-        {/* ── Bestiary ────────────────────────────────────── */}
-        {activeTab === '📖 Bestiary' && (() => {
-          const enemyKillCounts = state.enemyKillCounts ?? {};
-          const rarityKillCounts = state.rarityKillCounts ?? {};
-          const encountered = ALL_ENEMY_TEMPLATES.filter(t => (enemyKillCounts[t.name] ?? 0) > 0)
-            .sort((a, b) => (enemyKillCounts[b.name] ?? 0) - (enemyKillCounts[a.name] ?? 0));
-          if (encountered.length === 0) {
-            return <p className="text-sm text-slate-400 italic">Defeat enemies to fill the Bestiary.</p>;
-          }
-          return (
-            <div className="flex flex-col gap-2">
-              {encountered.map(t => {
-                const total = enemyKillCounts[t.name] ?? 0;
-                const rarityByTier = rarityKillCounts[t.name] ?? {};
-                const rarityTotal = Object.values(rarityByTier).reduce((s, n) => s + n, 0);
-                const normalKills = total - rarityTotal;
-                const killedTiers = (Object.entries(rarityByTier) as [string, number][])
-                  .sort((a, b) => Number(a[0]) - Number(b[0]));
-                return (
-                  <div key={t.name} className="flex items-start gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-600/30">
-                    <span className="text-xl flex-shrink-0 mt-0.5">{t.emoji}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-bold text-slate-100">{t.name}</span>
-                        <span className="text-xs text-slate-400">{t.category}</span>
-                        {(() => {
-                          const bonus = Math.floor(total / 500);
-                          const nextAt = (bonus + 1) * 500;
-                          return bonus > 0 ? (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-green-900/50 text-green-300 border-green-600/60 font-bold tabular-nums">
-                              +{bonus} lvl · next at {nextAt}
-                            </span>
-                          ) : (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-slate-800/60 text-slate-500 border-slate-600/40 tabular-nums">
-                              {total}/500 to +1 lvl
-                            </span>
-                          );
-                        })()}
-                        <span className="ml-auto text-xs font-bold text-amber-400 tabular-nums flex-shrink-0">💀 ×{total}</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1 mt-1">
-                        {normalKills > 0 && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">
-                            Normal ×{normalKills}
-                          </span>
-                        )}
-                        {killedTiers.map(([tierIdx, count]) => {
-                          const tier = RARITY_TIERS[Number(tierIdx)];
-                          if (!tier) return null;
-                          return (
-                            <span
-                              key={tierIdx}
-                              className={`text-[10px] px-1.5 py-0.5 rounded border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
-                              style={{ textShadow: `0 0 6px ${tier.glowColor}` }}
-                            >
-                              {tier.emoji} {tier.name} ×{count}
-                            </span>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          );
-        })()}
 
         {/* ── Kill Log ────────────────────────────────────── */}
         {activeTab === '☠ Kill Log' && (() => {
@@ -689,7 +688,7 @@ export function BottomPanel() {
                 <div className="p-3 rounded-xl border border-indigo-500/25 bg-indigo-500/8 mb-2">
                   <p className="text-[10px] font-bold text-indigo-300 mb-1">☠ Kill Bonus System</p>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
-                    Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Track progress in the 📖 Bestiary.
+                    Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Track progress in the 🏹 Hunter's DB.
                   </p>
                 </div>
 
