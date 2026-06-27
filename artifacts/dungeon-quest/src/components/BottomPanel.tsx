@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 
@@ -252,6 +252,11 @@ export function BottomPanel() {
                   const progressPct = Math.min(100, ((total % 500) / 500) * 100);
                   const zoneId = ENEMY_ZONE_MAP[t.name];
                   const zoneName = zoneId != null ? ZONES[zoneId]?.name : null;
+                  const effLevel = zoneBaseLevel(zoneId ?? 0) + t.baseLevel + killBonus;
+                  const xpMin  = Math.round((10 + effLevel * 5) * 0.5);
+                  const xpMax  = Math.round((10 + effLevel * 5 + 5) * 0.5);
+                  const gMin   = Math.round((5 + effLevel * 3) * 0.5);
+                  const gMax   = Math.round((5 + effLevel * 3 + 8) * 0.5);
                   const isTargeted = targetEnemyName === t.name;
                   return (
                     <button
@@ -285,7 +290,13 @@ export function BottomPanel() {
                           <span className="text-xs text-slate-500">Lv {t.baseLevel}{killBonus > 0 ? <span className="text-green-400 font-bold"> +{killBonus}</span> : ''}</span>
                         </div>
 
-                        {/* Row 3: mastery progress bar */}
+                        {/* Row 3: rewards */}
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs text-cyan-300 font-semibold tabular-nums">✨ {xpMin}–{xpMax} XP</span>
+                          <span className="text-xs text-yellow-400 font-semibold tabular-nums">💰 {gMin}–{gMax} g</span>
+                        </div>
+
+                        {/* Row 4: mastery progress bar */}
                         <div className="flex flex-col gap-0.5">
                           <div className="flex items-center justify-between">
                             <span className="text-xs text-slate-400">Mastery</span>
