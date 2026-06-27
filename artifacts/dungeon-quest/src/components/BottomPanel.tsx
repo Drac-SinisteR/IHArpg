@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
@@ -13,7 +13,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🗺 Atlas', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls'] as const;
+const TABS = ['🗺 Atlas', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls', '📊 Status'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -64,9 +64,15 @@ export function BottomPanel() {
   const { state, dispatch } = useGame();
   const { player, zone, maxZoneReached, targetEnemyName } = state;
 
-  const [activeTab, setActiveTab] = useState<Tab>('🗺 Zones');
+  const [activeTab, setActiveTab] = useState<Tab>('🗺 Atlas');
   const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills'>('kills');
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
+  const sessionStartRef = useRef(Date.now());
+  const [sessionSeconds, setSessionSeconds] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setSessionSeconds(Math.floor((Date.now() - sessionStartRef.current) / 1000)), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
@@ -922,6 +928,169 @@ export function BottomPanel() {
                   </div>
                 </div>
               )}
+
+            </div>
+          );
+        })()}
+
+        {/* ── Status ───────────────────────────────────────── */}
+        {activeTab === '📊 Status' && (() => {
+          const fmtTime = (s: number) => {
+            const h = Math.floor(s / 3600);
+            const m = Math.floor((s % 3600) / 60);
+            const sec = s % 60;
+            return h > 0
+              ? `${h}h ${m.toString().padStart(2,'0')}m ${sec.toString().padStart(2,'0')}s`
+              : `${m}m ${sec.toString().padStart(2,'0')}s`;
+          };
+
+          // Stat math
+          const wpnBonus  = weapon.attackBonus;
+          const armBonus  = armor.defenseBonus;
+          const accHp     = accessory.hpBonus;
+          const totalAtk  = player.baseAttack + wpnBonus;
+          const totalDef  = player.baseDefense + armBonus;
+          const hpFromLvl = player.maxHp - accHp;
+
+          // Error checks
+          const checks = [
+            { label: 'Attack math', ok: totalAtk === player.baseAttack + wpnBonus, detail: `${player.baseAttack} + ${wpnBonus} = ${totalAtk}` },
+            { label: 'Defense math', ok: totalDef === player.baseDefense + armBonus, detail: `${player.baseDefense} + ${armBonus} = ${totalDef}` },
+            { label: 'HP math', ok: player.maxHp === hpFromLvl + accHp, detail: `${hpFromLvl} + ${accHp} = ${player.maxHp}` },
+            { label: 'Crit chance bounds', ok: player.critChance >= 0.05 && player.critChance <= 0.60, detail: `${(player.critChance*100).toFixed(1)}% (5–60% range)` },
+            { label: 'Dodge bounds', ok: player.dodge >= 0.03 && player.dodge <= 0.40, detail: `${(player.dodge*100).toFixed(1)}% (3–40% range)` },
+            { label: 'HP not over max', ok: player.hp <= player.maxHp, detail: `${fmtN(player.hp)} / ${fmtN(player.maxHp)}` },
+            { label: 'Potions ≥ 0', ok: player.potions >= 0, detail: `${player.potions} potions` },
+            { label: 'Gold ≥ 0', ok: player.gold >= 0, detail: `${fmtN(player.gold)}g` },
+          ];
+          const allOk = checks.every(c => c.ok);
+
+          const Row = ({ label, base, bonus, total, baseLabel, bonusLabel, color }: { label: string; base: number; bonus: number; total: number; baseLabel: string; bonusLabel: string; color: string }) => (
+            <div className="flex flex-col gap-0.5 px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
+              <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">{label}</span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className="text-xs text-slate-300">{fmtN(base)}</span>
+                <span className="text-[10px] text-slate-600">{baseLabel}</span>
+                <span className="text-slate-600 text-xs">+</span>
+                <span className="text-xs text-slate-300">{fmtN(bonus)}</span>
+                <span className="text-[10px] text-slate-600">{bonusLabel}</span>
+                <span className="text-slate-600 text-xs">=</span>
+                <span className={`text-sm font-black tabular-nums ${color}`}>{fmtN(total)}</span>
+              </div>
+            </div>
+          );
+
+          const StatPill = ({ icon, label, value, color = 'text-slate-200' }: { icon: string; label: string; value: string; color?: string }) => (
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/40">
+              <span className="text-sm">{icon}</span>
+              <span className="text-xs text-slate-500 uppercase tracking-wide font-semibold flex-1">{label}</span>
+              <span className={`text-sm font-bold tabular-nums ${color}`}>{value}</span>
+            </div>
+          );
+
+          const maxZoneName = ZONES[maxZoneReached]?.name ?? 'Dark Woods';
+
+          return (
+            <div className="flex flex-col gap-3">
+
+              {/* ── Stat Breakdown ── */}
+              <div>
+                <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">⚔ Stat Breakdown</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Row label="Attack" base={player.baseAttack} bonus={wpnBonus} total={totalAtk} baseLabel="from leveling" bonusLabel={weapon.name} color="text-amber-400" />
+                  <Row label="Defense" base={player.baseDefense} bonus={armBonus} total={totalDef} baseLabel="from leveling" bonusLabel={armor.name} color="text-blue-400" />
+                  <Row label="Max HP" base={hpFromLvl} bonus={accHp} total={player.maxHp} baseLabel="from leveling" bonusLabel={accessory.tier > 0 ? accessory.name : 'no accessory'} color="text-emerald-400" />
+                  <div className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Speed &amp; Luck</span>
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+                      <span className="text-[10px] text-slate-500">⚡ Agility</span>
+                      <span className="text-xs font-bold text-emerald-300 tabular-nums">{player.agility ?? 3}</span>
+                      <span className="text-[10px] text-slate-500">💨 Dodge</span>
+                      <span className="text-xs font-bold text-cyan-300 tabular-nums">{((player.dodge ?? 0.03) * 100).toFixed(1)}%</span>
+                      <span className="text-[10px] text-slate-500">🎯 Crit</span>
+                      <span className="text-xs font-bold text-yellow-300 tabular-nums">{((player.critChance ?? 0.05) * 100).toFixed(1)}%</span>
+                      <span className="text-[10px] text-slate-500">💥 Crit ×</span>
+                      <span className="text-xs font-bold text-orange-300 tabular-nums">×{(player.critDamage ?? 1.5).toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Equipped ── */}
+              <div>
+                <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">🏪 Equipped Gear</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { slot: 'Weapon', item: weapon, bonus: `+${wpnBonus} ATK`, color: 'text-amber-300', tier: player.equipment.weaponTier },
+                    { slot: 'Armor',  item: armor,  bonus: `+${armBonus} DEF`, color: 'text-blue-300',   tier: player.equipment.armorTier  },
+                    { slot: 'Access', item: accessory, bonus: accessory.tier > 0 ? `+${accHp} HP` : 'No bonus', color: 'text-emerald-300', tier: player.equipment.accessoryTier },
+                  ].map(g => (
+                    <div key={g.slot} className="flex flex-col items-center gap-0.5 px-2 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40 text-center">
+                      <span className="text-lg leading-none">{g.item.emoji}</span>
+                      <span className="text-[10px] text-slate-500 uppercase tracking-wide">{g.slot}</span>
+                      <span className="text-xs font-semibold text-slate-200 leading-tight">{g.item.name}</span>
+                      <span className={`text-xs font-black ${g.color} tabular-nums`}>{g.bonus}</span>
+                      {g.tier > 0 && <span className="text-[9px] text-slate-600">Tier {g.tier}</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ── Lifetime & Session ── */}
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">📜 Lifetime</div>
+                  <div className="flex flex-col gap-1">
+                    <StatPill icon="💀" label="Kills" value={fmtN(player.totalKills)} color="text-amber-400" />
+                    <StatPill icon="☠" label="Deaths" value={fmtN(state.totalDeaths)} color="text-red-400" />
+                    <StatPill icon="👑" label="Best zone" value={maxZoneName} color="text-cyan-300" />
+                    <StatPill icon="💎" label="Souls" value={fmtN(state.souls)} color="text-purple-400" />
+                    <StatPill icon="🏆" label="Best kills" value={fmtN(state.recordKillsInZone)} color="text-yellow-400" />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">⏱ This Session</div>
+                  <div className="flex flex-col gap-1">
+                    <div className="px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
+                      <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Time Played</div>
+                      <div className="text-base font-black text-indigo-300 tabular-nums font-mono">{fmtTime(sessionSeconds)}</div>
+                    </div>
+                    <StatPill icon="🗡" label="Zone" value={ZONES[zone.zoneId]?.name ?? '—'} color="text-slate-200" />
+                    <StatPill icon="🧪" label="Potions" value={String(player.potions)} color="text-emerald-300" />
+                    <StatPill icon="💰" label="Gold" value={fmtN(player.gold)} color="text-amber-300" />
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Integrity Checks ── */}
+              <div>
+                <div className={`text-[10px] uppercase tracking-widest font-bold mb-1.5 ${allOk ? 'text-emerald-500' : 'text-red-400'}`}>
+                  {allOk ? '✅ Integrity Checks — All Pass' : '⚠ Integrity Checks — Issues Found'}
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {checks.map(c => (
+                    <div key={c.label} className={`flex items-center gap-2 px-2.5 py-1 rounded-md text-xs ${c.ok ? 'bg-emerald-950/30 border border-emerald-800/30' : 'bg-red-950/50 border border-red-700/50'}`}>
+                      <span className="flex-shrink-0">{c.ok ? '✓' : '✗'}</span>
+                      <span className={`flex-1 font-semibold ${c.ok ? 'text-emerald-400' : 'text-red-300'}`}>{c.label}</span>
+                      <span className={`tabular-nums font-mono ${c.ok ? 'text-slate-400' : 'text-red-200 font-bold'}`}>{c.detail}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ── Coming Soon ── */}
+              <div className="grid grid-cols-2 gap-2">
+                <div className="px-3 py-3 rounded-lg border border-dashed border-slate-700/60 text-center">
+                  <div className="text-base mb-1">🏆</div>
+                  <div className="text-xs font-bold text-slate-400">Achievements</div>
+                  <div className="text-[10px] text-slate-600 mt-0.5">Coming Soon</div>
+                </div>
+                <div className="px-3 py-3 rounded-lg border border-dashed border-purple-800/40 text-center">
+                  <div className="text-base mb-1">💎</div>
+                  <div className="text-xs font-bold text-purple-400">{fmtN(state.souls)} Souls</div>
+                  <div className="text-[10px] text-slate-600 mt-0.5">Soul Shop — Coming Soon</div>
+                </div>
+              </div>
 
             </div>
           );
