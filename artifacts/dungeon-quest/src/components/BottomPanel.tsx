@@ -201,12 +201,12 @@ export function BottomPanel() {
             return zA - zB || a.name.localeCompare(b.name);
           });
           return (
-            <div className="flex flex-col gap-2">
-              {/* Controls */}
-              <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex flex-col gap-3">
+              {/* Controls bar */}
+              <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
-                  className={`flex items-center gap-1 px-3 py-1 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
                     !targetEnemyName
                       ? 'bg-slate-600/60 border-slate-400/50 text-white'
                       : 'bg-slate-800/40 border-slate-500/40 text-slate-300 hover:bg-slate-700/40'
@@ -214,15 +214,15 @@ export function BottomPanel() {
                 >
                   ⚔ Any
                 </button>
-                <span className="text-[10px] text-slate-500 tabular-nums">
-                  {sorted.length}/{ALL_ENEMY_TEMPLATES.length} discovered
+                <span className="text-xs text-slate-500 tabular-nums">
+                  {sorted.length} / {ALL_ENEMY_TEMPLATES.length} discovered
                 </span>
                 <div className="ml-auto flex items-center gap-1">
                   {SORT_OPTS.map(o => (
                     <button
                       key={o.key}
                       onClick={() => setHuntSort(o.key)}
-                      className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all ${
+                      className={`px-2.5 py-1 rounded text-xs font-bold border transition-all ${
                         huntSort === o.key
                           ? 'bg-violet-700/70 border-violet-500/60 text-white'
                           : 'bg-slate-800/50 border-slate-600/40 text-slate-300 hover:bg-slate-700/50'
@@ -238,8 +238,8 @@ export function BottomPanel() {
                 <p className="text-sm text-slate-400 italic">Defeat enemies to build your Hunter's Database.</p>
               )}
 
-              {/* Enemy rows */}
-              <div className="flex flex-col gap-1.5">
+              {/* Enemy cards */}
+              <div className="flex flex-col gap-2">
                 {sorted.map(t => {
                   const total = enemyKillCounts[t.name] ?? 0;
                   const rarityByTier = rarityKillCounts[t.name] ?? {};
@@ -249,6 +249,7 @@ export function BottomPanel() {
                     .sort((a, b) => Number(a[0]) - Number(b[0]));
                   const killBonus = Math.floor(total / 500);
                   const nextAt = (killBonus + 1) * 500;
+                  const progressPct = Math.min(100, ((total % 500) / 500) * 100);
                   const zoneId = ENEMY_ZONE_MAP[t.name];
                   const zoneName = zoneId != null ? ZONES[zoneId]?.name : null;
                   const isTargeted = targetEnemyName === t.name;
@@ -256,44 +257,57 @@ export function BottomPanel() {
                     <button
                       key={t.name}
                       onClick={() => toggleTarget(t.name)}
-                      className={`w-full flex items-start gap-2.5 px-2.5 py-2 rounded-lg border text-left transition-all active:scale-95 ${
+                      className={`w-full flex items-start gap-3 px-3 py-2.5 rounded-xl border text-left transition-all active:scale-95 ${
                         isTargeted
-                          ? 'bg-red-900/50 border-red-500/60 shadow-[0_0_8px_rgba(239,68,68,0.15)]'
-                          : 'bg-slate-800/40 border-slate-600/30 hover:bg-slate-700/50'
+                          ? 'bg-red-900/40 border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.15)]'
+                          : 'bg-slate-800/50 border-slate-600/30 hover:bg-slate-700/50 hover:border-slate-500/40'
                       }`}
                     >
-                      <span className="text-xl flex-shrink-0 mt-0.5">{t.emoji}</span>
-                      <div className="flex-1 min-w-0">
-                        {/* Row 1: name + hunt badge + kills */}
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm font-bold text-slate-100">{t.name}</span>
+                      {/* Emoji */}
+                      <span className="text-2xl flex-shrink-0 leading-none mt-0.5">{t.emoji}</span>
+
+                      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                        {/* Row 1: name + kill count */}
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-bold text-white leading-tight truncate">{t.name}</span>
                           {isTargeted && (
-                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-red-700/60 border border-red-500/50 text-red-200 font-bold tracking-wide">🎯 HUNTING</span>
+                            <span className="flex-shrink-0 text-xs px-2 py-0.5 rounded-full bg-red-700/70 border border-red-500/60 text-red-200 font-bold">🎯 Hunting</span>
                           )}
-                          <span className="text-[10px] text-slate-500 capitalize">{t.category}</span>
+                          <span className="ml-auto flex-shrink-0 text-sm font-bold text-amber-400 tabular-nums">×{total}</span>
+                        </div>
+
+                        {/* Row 2: tags */}
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-xs text-slate-400 capitalize font-medium">{t.category}</span>
                           {zoneName && (
-                            <span className="text-[9px] px-1 py-0.5 rounded bg-slate-700/60 border border-slate-500/30 text-slate-400">{zoneName}</span>
+                            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/30 text-slate-300">{zoneName}</span>
                           )}
-                          <span className="ml-auto text-xs font-bold text-amber-400 tabular-nums flex-shrink-0">💀 ×{total}</span>
+                          <span className="text-xs text-slate-500">Lv {t.baseLevel}{killBonus > 0 ? <span className="text-green-400 font-bold"> +{killBonus}</span> : ''}</span>
                         </div>
-                        {/* Row 2: level + mastery progress */}
-                        <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-                          <span className="text-[10px] text-slate-500">Base Lv {t.baseLevel}</span>
-                          {killBonus > 0 ? (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-green-900/50 text-green-300 border-green-600/60 font-bold tabular-nums">
-                              +{killBonus} lvl · next @{nextAt}
-                            </span>
-                          ) : (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded border bg-slate-800/60 text-slate-500 border-slate-600/40 tabular-nums">
-                              {total}/500 → +1 lvl
-                            </span>
-                          )}
+
+                        {/* Row 3: mastery progress bar */}
+                        <div className="flex flex-col gap-0.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-slate-400">Mastery</span>
+                            {killBonus > 0 ? (
+                              <span className="text-xs text-green-400 font-bold">+{killBonus} lvl · next {nextAt}</span>
+                            ) : (
+                              <span className="text-xs text-slate-500 tabular-nums">{total % 500} / 500</span>
+                            )}
+                          </div>
+                          <div className="h-1.5 w-full rounded-full bg-slate-700/60 overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all ${killBonus > 0 ? 'bg-green-500' : 'bg-violet-500'}`}
+                              style={{ width: `${progressPct}%` }}
+                            />
+                          </div>
                         </div>
-                        {/* Row 3: rarity breakdown */}
+
+                        {/* Row 4: rarity breakdown */}
                         {(normalKills > 0 || killedTiers.length > 0) && (
-                          <div className="flex flex-wrap gap-1 mt-1">
+                          <div className="flex flex-wrap gap-1 pt-0.5">
                             {normalKills > 0 && (
-                              <span className="text-[9px] px-1.5 py-0.5 rounded bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">
                                 Normal ×{normalKills}
                               </span>
                             )}
@@ -303,7 +317,7 @@ export function BottomPanel() {
                               return (
                                 <span
                                   key={tierIdx}
-                                  className={`text-[9px] px-1.5 py-0.5 rounded border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
+                                  className={`text-xs px-2 py-0.5 rounded-full border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
                                   style={{ textShadow: `0 0 6px ${tier.glowColor}` }}
                                 >
                                   {tier.emoji} {tier.name} ×{count}
