@@ -12,7 +12,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🗺 Zones', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls'] as const;
+const TABS = ['🗺 Atlas', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -123,7 +123,7 @@ export function BottomPanel() {
       <div className="bottom-panel-content px-4 py-2.5">
 
         {/* ── Zones + Atlas ────────────────────────────────── */}
-        {activeTab === '🗺 Zones' && (() => {
+        {activeTab === '🗺 Atlas' && (() => {
           const fmt = (n: number) => n === Infinity ? '∞' : n >= 1000 ? `${(n / 1000).toFixed(0)}k` : String(n);
           return (
             <div className="flex flex-col gap-2">
