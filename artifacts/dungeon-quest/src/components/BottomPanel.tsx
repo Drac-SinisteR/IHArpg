@@ -3,6 +3,7 @@ import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
+import { fmtN } from '@/lib/utils';
 
 const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   const map: Record<string, number> = {};
@@ -53,7 +54,7 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
       <span className="text-2xl">{emoji}</span>
       <span className="text-[10px] font-semibold text-slate-200 leading-tight text-center">{name}</span>
       <span className="text-[10px] text-slate-300">{sub}</span>
-      <span className={`text-[10px] font-bold ${canAfford ? 'text-amber-400' : 'text-slate-400'}`}>{cost}💰</span>
+      <span className={`text-[10px] font-bold ${canAfford ? 'text-amber-400' : 'text-slate-400'}`}>{fmtN(cost)}💰</span>
     </button>
   );
 }
@@ -133,10 +134,10 @@ export function BottomPanel() {
                 {/* Kill stat pills */}
                 <div className="flex items-center gap-1.5">
                   <span className="px-2.5 py-1 rounded-lg bg-slate-800/50 border border-slate-600/30 text-xs text-slate-300">
-                    💀 <span className="font-bold text-amber-400 tabular-nums">{player.totalKills}</span> total
+                    💀 <span className="font-bold text-amber-400 tabular-nums">{fmtN(player.totalKills)}</span> total
                   </span>
                   <span className="px-2.5 py-1 rounded-lg bg-slate-800/50 border border-slate-600/30 text-xs text-slate-300">
-                    📍 <span className="font-bold text-cyan-400 tabular-nums">{zone.killsInZone}</span> zone
+                    📍 <span className="font-bold text-cyan-400 tabular-nums">{fmtN(zone.killsInZone)}</span> zone
                   </span>
                 </div>
                 {/* Travel buttons */}
@@ -329,7 +330,7 @@ export function BottomPanel() {
                           {isTargeted && (
                             <span className="flex-shrink-0 text-xs px-2 py-0.5 rounded-full bg-red-700/70 border border-red-500/60 text-red-200 font-bold">🎯 Hunting</span>
                           )}
-                          <span className="ml-auto flex-shrink-0 text-sm font-bold text-amber-400 tabular-nums">×{total}</span>
+                          <span className="ml-auto flex-shrink-0 text-sm font-bold text-amber-400 tabular-nums">×{fmtN(total)}</span>
                         </div>
 
                         {/* Row 2: tags */}
@@ -343,8 +344,8 @@ export function BottomPanel() {
 
                         {/* Row 3: rewards */}
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-cyan-300 font-semibold tabular-nums">✨ {xpMin}–{xpMax} XP</span>
-                          <span className="text-xs text-yellow-400 font-semibold tabular-nums">💰 {gMin}–{gMax} g</span>
+                          <span className="text-xs text-cyan-300 font-semibold tabular-nums">✨ {fmtN(xpMin)}–{fmtN(xpMax)} XP</span>
+                          <span className="text-xs text-yellow-400 font-semibold tabular-nums">💰 {fmtN(gMin)}–{fmtN(gMax)} g</span>
                         </div>
 
                         {/* Row 4: mastery progress bar */}
@@ -352,9 +353,9 @@ export function BottomPanel() {
                           <div className="flex items-center justify-between">
                             <span className="text-xs text-slate-400">Mastery</span>
                             {killBonus > 0 ? (
-                              <span className="text-xs text-green-400 font-bold">+{killBonus} lvl · next {nextAt}</span>
+                              <span className="text-xs text-green-400 font-bold">+{killBonus} lvl · next {fmtN(nextAt)}</span>
                             ) : (
-                              <span className="text-xs text-slate-500 tabular-nums">{total % 500} / 500</span>
+                              <span className="text-xs text-slate-500 tabular-nums">{fmtN(total % 500)} / 500</span>
                             )}
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-slate-700/60 overflow-hidden">
@@ -370,7 +371,7 @@ export function BottomPanel() {
                           <div className="flex flex-wrap gap-1 pt-0.5">
                             {normalKills > 0 && (
                               <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">
-                                Normal ×{normalKills}
+                                Normal ×{fmtN(normalKills)}
                               </span>
                             )}
                             {killedTiers.map(([tierIdx, count]) => {
@@ -382,7 +383,7 @@ export function BottomPanel() {
                                   className={`text-xs px-2 py-0.5 rounded-full border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
                                   style={{ textShadow: `0 0 6px ${tier.glowColor}` }}
                                 >
-                                  {tier.emoji} {tier.name} ×{count}
+                                  {tier.emoji} {tier.name} ×{fmtN(count)}
                                 </span>
                               );
                             })}
@@ -444,7 +445,7 @@ export function BottomPanel() {
               })()}
             </div>
             <div className="text-xs text-slate-200 flex flex-col gap-1 pt-2 flex-shrink-0">
-              <span>💰 Gold: <span className="text-amber-400 font-bold">{player.gold}</span></span>
+              <span>💰 Gold: <span className="text-amber-400 font-bold">{fmtN(player.gold)}</span></span>
             </div>
           </div>
         )}
@@ -516,21 +517,21 @@ export function BottomPanel() {
                           const nextAt = (killBonus + 1) * 500;
                           return killBonus > 0 ? (
                             <span className="text-[10px] px-1.5 py-0.5 rounded border bg-green-900/50 text-green-300 border-green-600/60 font-bold tabular-nums">
-                              +{killBonus} lvl · {kills} kills · next at {nextAt}
+                              +{killBonus} lvl · {fmtN(kills)} kills · next at {fmtN(nextAt)}
                             </span>
                           ) : kills > 0 ? (
                             <span className="text-[10px] px-1.5 py-0.5 rounded border bg-slate-800/60 text-slate-400 border-slate-600/40 tabular-nums">
-                              {kills}/500 kills to +1 lvl
+                              {fmtN(kills)}/500 kills to +1 lvl
                             </span>
                           ) : null;
                         })()}
                       </div>
                       <div className="flex items-center gap-3 mt-0.5">
-                        <span className="text-xs text-slate-400">Last dmg: <span className="text-red-300 font-semibold tabular-nums">{lastDamage[name]}</span></span>
+                        <span className="text-xs text-slate-400">Last dmg: <span className="text-red-300 font-semibold tabular-nums">{fmtN(lastDamage[name])}</span></span>
                         <span className="text-xs text-slate-400">{lastZone[name]}</span>
                       </div>
                     </div>
-                    <span className="text-sm font-extrabold text-red-400 tabular-nums flex-shrink-0">☠ ×{count}</span>
+                    <span className="text-sm font-extrabold text-red-400 tabular-nums flex-shrink-0">☠ ×{fmtN(count)}</span>
                   </div>
                 );
               })}

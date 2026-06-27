@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ZONES } from '@/game/data';
 import { HpBar } from './HpBar';
+import { fmtN } from '@/lib/utils';
 
 interface OnlinePlayer {
   username: string;
@@ -135,13 +136,13 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               Lv.{player.level}
             </span>
             <span className="text-sm font-black text-amber-300" style={{ textShadow: '0 0 10px rgba(251,191,36,0.7)' }}>
-              💰 {player.gold}
+              💰 {fmtN(player.gold)}
             </span>
           </div>
           <div className="header-xp-row">
             <div className="flex justify-between text-[11px] font-semibold mb-0.5">
               <span className="text-indigo-300">✨ XP</span>
-              <span className="font-mono text-slate-200">{player.xp}<span className="text-slate-500">/</span>{player.xpToNext}</span>
+              <span className="font-mono text-slate-200">{fmtN(player.xp)}<span className="text-slate-500">/</span>{fmtN(player.xpToNext)}</span>
             </div>
             <HpBar current={player.xp} max={player.xpToNext} color="xp" showText={false} size="sm" />
           </div>
@@ -170,9 +171,9 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             </span>
             {killsToAdvance < Infinity && (
               <span className="text-sm font-black font-mono tabular-nums">
-                <span style={{ color: '#fbbf24', textShadow: '0 0 8px rgba(251,191,36,0.7)' }}>{zone.killsInZone}</span>
+                <span style={{ color: '#fbbf24', textShadow: '0 0 8px rgba(251,191,36,0.7)' }}>{fmtN(zone.killsInZone)}</span>
                 <span className="text-slate-500 mx-0.5">/</span>
-                <span className="text-slate-200">{killsToAdvance}</span>
+                <span className="text-slate-200">{fmtN(killsToAdvance)}</span>
               </span>
             )}
           </div>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useGame } from '@/game/useGame';
 import { ZONES } from '@/game/data';
+import { fmtN } from '@/lib/utils';
 
 export function GameOver() {
   const { state, dispatch, handleRespawn } = useGame();
@@ -42,11 +43,11 @@ export function GameOver() {
               <div className="text-xs text-muted-foreground">Level Reached</div>
             </div>
             <div className="flex flex-col items-center">
-              <div className="text-2xl font-bold text-red-400">{player.totalKills}</div>
+              <div className="text-2xl font-bold text-red-400">{fmtN(player.totalKills)}</div>
               <div className="text-xs text-muted-foreground">Enemies Slain</div>
             </div>
             <div className="flex flex-col items-center">
-              <div className="text-2xl font-bold text-emerald-400">{player.gold}</div>
+              <div className="text-2xl font-bold text-emerald-400">{fmtN(player.gold)}</div>
               <div className="text-xs text-muted-foreground">Gold Collected</div>
             </div>
             <div className="flex flex-col items-center">

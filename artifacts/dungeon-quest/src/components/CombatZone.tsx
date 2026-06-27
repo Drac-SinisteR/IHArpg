@@ -4,6 +4,7 @@ import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES, RARITY_TIERS, ENEMY_
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { PlayerSprite, EnemySprite } from './CharacterSprite';
+import { fmtN } from '@/lib/utils';
 
 const ZONE_BG_CLASSES = [
   'zone-forest','zone-cave','zone-castle','zone-demon',
@@ -133,7 +134,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           <div>
             <div className="flex justify-between text-sm text-slate-300 mb-0.5">
               <span className="font-semibold">❤ HP</span>
-              <span className="font-mono tabular-nums font-bold">{player.hp}/{player.maxHp}</span>
+              <span className="font-mono tabular-nums font-bold">{fmtN(player.hp)}/{fmtN(player.maxHp)}</span>
             </div>
             <HpBar current={player.hp} max={player.maxHp} size="sm" showText={false} />
           </div>
@@ -142,7 +143,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           <div>
             <div className="flex justify-between text-base text-slate-300 mb-0.5">
               <span className="font-semibold">✨ XP</span>
-              <span className="font-mono tabular-nums font-bold">{player.xp}/{player.xpToNext}</span>
+              <span className="font-mono tabular-nums font-bold">{fmtN(player.xp)}/{fmtN(player.xpToNext)}</span>
             </div>
             <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
           </div>
@@ -245,8 +246,8 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
               if (kills > 0) {
                 return (
                   <span className="text-xs px-1.5 py-0.5 bg-slate-800/50 text-slate-400 rounded border border-slate-600/40 tabular-nums"
-                    title={`${nextAt - kills} more kills for +1 level bonus`}>
-                    {kills}/{nextAt}
+                    title={`${fmtN(nextAt - kills)} more kills for +1 level bonus`}>
+                    {fmtN(kills)}/{fmtN(nextAt)}
                   </span>
                 );
               }
@@ -254,7 +255,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             })()}
             {(state.enemyKillCounts?.[enemy.name] ?? 0) > 0 && (
               <span className="text-xs px-1.5 py-0.5 bg-slate-800/60 text-slate-200 rounded border border-slate-500/60">
-                💀 ×{state.enemyKillCounts?.[enemy.name] ?? 0}
+                💀 ×{fmtN(state.enemyKillCounts?.[enemy.name] ?? 0)}
               </span>
             )}
           </div>
@@ -263,7 +264,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           <div>
             <div className="flex justify-between text-sm text-slate-200 mb-1">
               <span>❤️ HP</span>
-              <span className="font-mono tabular-nums">{enemy.hp}/{enemy.maxHp}</span>
+              <span className="font-mono tabular-nums">{fmtN(enemy.hp)}/{fmtN(enemy.maxHp)}</span>
             </div>
             <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
           </div>
@@ -293,7 +294,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
                   {stats.map(s => (
                     <div key={s.label} className="flex flex-col items-center py-1.5 rounded-lg border border-green-700/40 bg-green-900/20">
                       <span className="text-[10px] text-green-400/70 uppercase tracking-wide font-semibold leading-none mb-0.5">{s.label}</span>
-                      <span className="text-sm font-black text-green-300 tabular-nums leading-none">{s.value}</span>
+                      <span className="text-sm font-black text-green-300 tabular-nums leading-none">{fmtN(s.value as number)}</span>
                     </div>
                   ))}
                 </div>
