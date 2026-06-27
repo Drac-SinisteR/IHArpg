@@ -127,6 +127,7 @@ export interface GameState {
   pitMaxDamage: number;
   pitRunHistory: PitRunRecord[];
   masteryShields: Record<string, number>;
+  totalTimePlayed: number;
 }
 
 export type GameAction =

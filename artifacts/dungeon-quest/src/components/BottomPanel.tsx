@@ -1086,11 +1086,15 @@ export function BottomPanel() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">⏱ This Session</div>
+                  <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">⏱ Time</div>
                   <div className="flex flex-col gap-1">
-                    <div className="px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
-                      <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Time Played</div>
-                      <div className="text-base font-black text-indigo-300 tabular-nums font-mono">{fmtTime(sessionSeconds)}</div>
+                    <div className="px-3 py-2 rounded-lg bg-indigo-950/40 border border-indigo-700/40">
+                      <div className="text-[10px] text-indigo-400 uppercase tracking-wide font-semibold mb-0.5">Total Played</div>
+                      <div className="text-base font-black text-indigo-200 tabular-nums font-mono">{fmtTime((state.totalTimePlayed ?? 0) + sessionSeconds)}</div>
+                    </div>
+                    <div className="px-3 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/40">
+                      <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">This Session</div>
+                      <div className="text-sm font-bold text-slate-300 tabular-nums font-mono">{fmtTime(sessionSeconds)}</div>
                     </div>
                     <StatPill icon="🗡" label="Zone" value={ZONES[zone.zoneId]?.name ?? '—'} color="text-slate-200" />
                     <StatPill icon="🧪" label="Potions" value={String(player.potions)} color="text-emerald-300" />

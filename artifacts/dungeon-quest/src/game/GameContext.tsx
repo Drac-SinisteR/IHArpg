@@ -66,6 +66,7 @@ function createInitialState(): GameState {
     pitMaxDamage: 0,
     pitRunHistory: [],
     masteryShields: {},
+    totalTimePlayed: 0,
   };
 }
 
@@ -105,6 +106,7 @@ function loadSave(): GameState | null {
     if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     if (!saved.masteryShields)       saved.masteryShields = {};
+    if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     return saved;
   } catch {
     return null;
@@ -394,14 +396,19 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const lockedRef = useRef(false);
   const stateRef = useRef(state);
   stateRef.current = state;
+  const sessionStartRef = useRef(Date.now());
+
+  function saveWithTime() {
+    const elapsed = Math.floor((Date.now() - sessionStartRef.current) / 1000);
+    saveState({ ...stateRef.current, totalTimePlayed: (stateRef.current.totalTimePlayed ?? 0) + elapsed });
+  }
 
   useEffect(() => {
     const THIRTY_MINUTES = 30 * 60 * 1000;
-    const handleUnload = () => saveState(stateRef.current);
-    window.addEventListener('beforeunload', handleUnload);
-    const interval = setInterval(() => saveState(stateRef.current), THIRTY_MINUTES);
+    window.addEventListener('beforeunload', saveWithTime);
+    const interval = setInterval(saveWithTime, THIRTY_MINUTES);
     return () => {
-      window.removeEventListener('beforeunload', handleUnload);
+      window.removeEventListener('beforeunload', saveWithTime);
       clearInterval(interval);
     };
   }, []);
@@ -522,7 +529,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const locked = lockedRef.current || state.phase !== 'idle';
 
   const saveGame = useCallback(() => {
-    saveState(stateRef.current);
+    saveWithTime();
   }, []);
 
   const resetGame = useCallback(() => {
