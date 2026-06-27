@@ -239,7 +239,7 @@ export function BottomPanel() {
               )}
 
               {/* Enemy cards */}
-              <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-2 gap-2">
                 {sorted.map(t => {
                   const total = enemyKillCounts[t.name] ?? 0;
                   const rarityByTier = rarityKillCounts[t.name] ?? {};
