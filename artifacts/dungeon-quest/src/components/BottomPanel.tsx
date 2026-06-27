@@ -168,7 +168,7 @@ export function BottomPanel() {
               {/* Atlas table */}
               <div className="flex flex-col gap-1">
                 {/* Header */}
-                <div className="grid grid-cols-[2rem_1fr_4.5rem_3rem_5.5rem] gap-x-2 px-2 pb-1 border-b border-slate-700/50">
+                <div className="grid grid-cols-[2rem_2fr_1fr_0.8fr_1.5fr] gap-x-3 px-2 pb-1 border-b border-slate-700/50">
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">#</span>
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Zone</span>
                   <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">Kills</span>
@@ -186,7 +186,7 @@ export function BottomPanel() {
                     <div key={z.id}>
                       <button
                         onClick={() => setExpandedZone(isExpanded ? null : z.id)}
-                        className={`w-full grid grid-cols-[2rem_1fr_4.5rem_3rem_5.5rem] gap-x-2 items-center px-2 py-1.5 rounded-lg text-left transition-all active:scale-[0.99] ${
+                        className={`w-full grid grid-cols-[2rem_2fr_1fr_0.8fr_1.5fr] gap-x-3 items-center px-2 py-1.5 rounded-lg text-left transition-all active:scale-[0.99] ${
                           isCurrent
                             ? 'bg-cyan-900/40 border border-cyan-600/40'
                             : isExpanded
