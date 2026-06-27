@@ -825,7 +825,10 @@ function applyRarity(enemy: EnemyStats): EnemyStats {
 }
 
 export function zoneBaseLevel(zoneId: number): number {
-  return zoneId === 0 ? 0 : Math.round(25 * Math.pow(2, zoneId - 1));
+  if (zoneId === 0) return 0;
+  if (zoneId <= 7) return Math.round(25 * Math.pow(2, zoneId - 1));
+  // After zone 7 (base 1600), grow linearly by +500 per zone instead of doubling
+  return 1600 + (zoneId - 7) * 500;
 }
 
 export function spawnPitEnemy(wave: number, killedEnemyNames: string[]): EnemyStats {
