@@ -809,7 +809,7 @@ export const RARITY_TIERS: RarityTier[] = [
 ];
 
 function applyRarity(enemy: EnemyStats): EnemyStats {
-  if (Math.random() >= 0.01) return enemy;
+  if (Math.random() >= 0.001) return enemy;
   const tierIdx = Math.floor(Math.random() * RARITY_TIERS.length);
   const tier = RARITY_TIERS[tierIdx];
   const hp = Math.round(enemy.maxHp * tier.hpMult);
