@@ -99,22 +99,6 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             >
               IHAsolo
             </span>
-            <span className="text-slate-600 text-xs mx-1">|</span>
-            <a
-              href="https://incremental-tower-siege.replit.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-1.5 hover:opacity-80 transition-opacity"
-              title="Play IHAMMO"
-            >
-              <img src={`${import.meta.env.BASE_URL}ihammo-logo.svg`} alt="IHAMMO" className="w-6 h-6" />
-              <span
-                className="text-xs font-black tracking-widest uppercase"
-                style={{ color: '#c4b5fd', textShadow: '0 0 10px rgba(167,139,250,0.6)' }}
-              >
-                IHAMMO
-              </span>
-            </a>
           </div>
           <div className="flex items-center gap-2">
             <span

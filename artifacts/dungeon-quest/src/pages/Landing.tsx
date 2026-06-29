@@ -81,17 +81,6 @@ export function Landing() {
             <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-10 h-10" />
             <span className="font-bold text-amber-400 tracking-widest text-sm uppercase">IHAsolo</span>
           </div>
-          <div className="w-px h-6 bg-white/10" />
-          <a
-            href="https://incremental-tower-siege.replit.app/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-            title="Play IHAMMO"
-          >
-            <img src={`${import.meta.env.BASE_URL}ihammo-logo.svg`} alt="IHAMMO" className="w-10 h-10" />
-            <span className="font-black tracking-widest text-sm uppercase" style={{ color: '#c4b5fd', textShadow: '0 0 12px rgba(167,139,250,0.5)' }}>IHAMMO</span>
-          </a>
         </div>
         <button
           onClick={() => setLocation("/sign-in")}
