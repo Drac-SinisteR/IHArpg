@@ -307,7 +307,7 @@ export function BottomPanel() {
                     .sort((a, b) => Number(a[0]) - Number(b[0]));
                   const killBonus = Math.floor(total / 500);
                   const nextAt = (killBonus + 1) * 500;
-                  const progressPct = Math.min(100, ((total % 500) / 500) * 100);
+                  const progressPct = (total > 0 && total % 500 === 0) ? 100 : Math.min(100, ((total % 500) / 500) * 100);
                   const zoneId = ENEMY_ZONE_MAP[t.name];
                   const zoneName = zoneId != null ? ZONES[zoneId]?.name : null;
                   const effLevel = zoneBaseLevel(zoneId ?? 0) + t.baseLevel + killBonus;
@@ -400,8 +400,8 @@ export function BottomPanel() {
                         {(() => {
                           const marks = Math.floor(total / 100_000);
                           const shields = masteryShields?.[t.name] ?? 0;
-                          const toNext = 100_000 - (total % 100_000);
-                          const pct = Math.min(100, ((total % 100_000) / 100_000) * 100);
+                          const toNext = total % 100_000 === 0 && total > 0 ? 100_000 : 100_000 - (total % 100_000);
+                          const pct = (total > 0 && total % 100_000 === 0) ? 100 : Math.min(100, ((total % 100_000) / 100_000) * 100);
                           if (total === 0) return null;
                           return (
                             <div className="flex flex-col gap-0.5 pt-0.5">
@@ -1118,7 +1118,7 @@ export function BottomPanel() {
                         const kills = state.enemyKillCounts[name] ?? 0;
                         const marks = Math.floor(kills / 100_000);
                         const shields = masteryShields?.[name] ?? 0;
-                        const pct = Math.min(100, ((kills % 100_000) / 100_000) * 100);
+                        const pct = (kills > 0 && kills % 100_000 === 0) ? 100 : Math.min(100, ((kills % 100_000) / 100_000) * 100);
                         return (
                           <div key={name} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-950/30 border border-amber-700/30">
                             <span className="text-amber-400 text-sm flex-shrink-0">⚜</span>
