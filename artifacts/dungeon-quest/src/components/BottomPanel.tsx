@@ -1286,22 +1286,22 @@ export function BottomPanel() {
             <div className="flex flex-col gap-3">
 
               {/* ── Summary ── */}
-              <div className="px-3 py-2.5 rounded-xl bg-gradient-to-r from-yellow-900/30 to-amber-900/20 border border-yellow-700/40">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-xs font-bold text-yellow-300">🏆 Titles</span>
-                  <span className="text-[10px] text-yellow-600">
+              <div className="px-3 py-3 rounded-xl bg-gradient-to-r from-yellow-900/30 to-amber-900/20 border border-yellow-700/40">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-sm font-bold text-yellow-300">🏆 Titles</span>
+                  <span className="text-xs text-yellow-600">
                     <span className="text-emerald-400 font-bold">{bondedCount}</span> bonded ·{' '}
                     <span className="text-yellow-300 font-bold">{pendingCount}</span> pending ·{' '}
                     <span className="text-slate-500">{TITLES.length - unlockedCount}</span> locked
                   </span>
                 </div>
-                <div className="w-full h-1 bg-slate-800/60 rounded-full overflow-hidden mb-2 flex">
+                <div className="w-full h-1.5 bg-slate-800/60 rounded-full overflow-hidden mb-2 flex">
                   <div className="h-full bg-emerald-500 transition-all" style={{width:`${(bondedCount/200)*100}%`}} />
                   <div className="h-full bg-yellow-500/60 transition-all" style={{width:`${(pendingCount/200)*100}%`}} />
                 </div>
                 {bonusParts.length > 0
-                  ? <div className="text-[10px] text-emerald-400/80 leading-snug">Active: {bonusParts.join(' · ')}</div>
-                  : <div className="text-[10px] text-slate-500">Bond titles to unlock permanent stat bonuses.</div>
+                  ? <div className="text-xs text-emerald-400/80 leading-snug">Active: {bonusParts.join(' · ')}</div>
+                  : <div className="text-xs text-slate-500">Bond titles to unlock permanent stat bonuses.</div>
                 }
                 {equippedId && (() => {
                   const t = TITLES.find(x => x.id === equippedId);
@@ -1312,11 +1312,11 @@ export function BottomPanel() {
                   const rem = Math.max(0, req - done);
                   return (
                     <div className="mt-2 pt-2 border-t border-yellow-700/30">
-                      <div className="flex items-center justify-between mb-0.5">
-                        <span className="text-[10px] text-cyan-300 font-semibold">⚡ Bonding: {t.name}</span>
-                        <span className="text-[9px] text-slate-400">{fmtTimeRemaining(rem)} left</span>
+                      <div className="flex items-center justify-between mb-1">
+                        <span className="text-xs text-cyan-300 font-semibold">⚡ Bonding: {t.name}</span>
+                        <span className="text-xs text-slate-400">{fmtTimeRemaining(rem)} left</span>
                       </div>
-                      <div className="w-full h-1 bg-slate-700/60 rounded-full overflow-hidden">
+                      <div className="w-full h-1.5 bg-slate-700/60 rounded-full overflow-hidden">
                         <div className="h-full rounded-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all"
                              style={{width:`${pct}%`}} />
                       </div>
@@ -1326,15 +1326,15 @@ export function BottomPanel() {
               </div>
 
               {/* ── How it works hint ── */}
-              <div className="px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/40 text-[9px] text-slate-500 leading-snug">
-                <span className="text-slate-400 font-semibold">How bonding works:</span> Unlock a title by meeting its requirement → equip ONE title at a time → keep it equipped for 24–1000h (based on bonus power) → bonuses permanently applied.
+              <div className="px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40 text-xs text-slate-400 leading-relaxed">
+                <span className="text-slate-300 font-semibold">How bonding works:</span> Unlock a title → equip ONE at a time → keep it equipped for 24–1000h (based on bonus power) → bonuses permanently applied.
               </div>
 
               {/* ── Filters ── */}
               <div className="flex flex-wrap gap-1.5">
                 {(['all','earned','locked'] as const).map(f => (
                   <button key={f} onClick={() => setTitleFilter(f)}
-                    className={`px-2 py-0.5 rounded text-[11px] font-semibold border transition-all active:scale-95
+                    className={`px-2.5 py-1 rounded text-xs font-semibold border transition-all active:scale-95
                       ${titleFilter === f
                         ? 'bg-cyan-700/60 text-cyan-100 border-cyan-500/70'
                         : 'bg-slate-800/60 text-slate-300 border-slate-600/40 hover:bg-slate-700/50'}`}>
@@ -1346,7 +1346,7 @@ export function BottomPanel() {
                     const colors = tier === 'all' ? null : TIER_COLORS[tier];
                     return (
                       <button key={tier} onClick={() => setTitleTierFilter(tier as TitleTier | 'all')}
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all active:scale-95
+                        className={`px-2 py-1 rounded text-xs font-bold border transition-all active:scale-95
                           ${titleTierFilter === tier
                             ? (colors ? `${colors.bg} ${colors.text} ${colors.border}` : 'bg-slate-600/60 text-slate-100 border-slate-400/50')
                             : 'bg-slate-800/40 text-slate-500 border-slate-700/40 hover:bg-slate-700/40'}`}>
@@ -1359,7 +1359,7 @@ export function BottomPanel() {
 
               {/* ── Tier sections ── */}
               {filteredTitles.length === 0 ? (
-                <div className="text-center py-8 text-slate-600 text-sm">No titles match this filter.</div>
+                <div className="text-center py-8 text-slate-500 text-sm">No titles match this filter.</div>
               ) : (
                 TIER_ORDER.filter(tier =>
                   (titleTierFilter === 'all' || titleTierFilter === tier) &&
@@ -1371,11 +1371,11 @@ export function BottomPanel() {
                   const tierUnlocked = tierTitles.filter(t => bondedSet.has(t.id) || earnedSet.has(t.id)).length;
                   return (
                     <div key={tier}>
-                      <div className={`text-[10px] uppercase tracking-widest font-bold mb-1.5 ${c.text}`}>
+                      <div className={`text-xs uppercase tracking-widest font-bold mb-2 ${c.text}`}>
                         {TIER_LABEL[tier]} — <span className="text-emerald-400">{tierBonded}</span>/{tierTitles.length} bonded
                         {tierUnlocked > tierBonded && <span className="text-yellow-500/80"> · {tierUnlocked-tierBonded} pending</span>}
                       </div>
-                      <div className="grid grid-cols-2 gap-1.5">
+                      <div className="grid grid-cols-2 gap-2">
                         {tierTitles.map(title => {
                           const isBonded   = bondedSet.has(title.id);
                           const isPending  = earnedSet.has(title.id);
@@ -1390,7 +1390,7 @@ export function BottomPanel() {
 
                           return (
                             <div key={title.id}
-                              className={`rounded-lg border p-2 flex flex-col gap-1 transition-all ${
+                              className={`rounded-lg border p-2.5 flex flex-col gap-1.5 transition-all ${
                                 isBonded   ? `${c.bg} ${c.border}`
                                 : isEquipped ? 'bg-cyan-900/30 border-cyan-500/60'
                                 : isPending  ? 'bg-slate-800/60 border-yellow-700/50'
@@ -1399,19 +1399,19 @@ export function BottomPanel() {
 
                               {/* Name row */}
                               <div className="flex items-start justify-between gap-1">
-                                <span className={`text-[11px] font-bold leading-tight truncate ${
+                                <span className={`text-sm font-bold leading-tight ${
                                   isBonded ? c.text : isEquipped ? 'text-cyan-300' : isPending ? 'text-yellow-300' : 'text-slate-400'
                                 }`}>
                                   {isBonded ? '⚡' : isEquipped ? '🔗' : isPending ? '⭐' : '🔒'} {title.name}
                                 </span>
-                                {isBonded && <span className={`text-[9px] font-black flex-shrink-0 ${c.text}`}>✓</span>}
+                                {isBonded && <span className={`text-xs font-black flex-shrink-0 ${c.text}`}>✓</span>}
                               </div>
 
                               {/* Flavor */}
-                              <div className="text-[9px] text-slate-500 leading-tight">{title.flavor}</div>
+                              <div className="text-xs text-slate-500 leading-snug">{title.flavor}</div>
 
                               {/* Bonus */}
-                              <div className={`text-[9px] font-semibold leading-tight ${
+                              <div className={`text-xs font-semibold leading-snug ${
                                 isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : 'text-slate-600'
                               }`}>
                                 {fmtBonus(title.bonus)}
@@ -1420,31 +1420,31 @@ export function BottomPanel() {
                               {/* Locked: unlock progress */}
                               {!isPending && !isBonded && (
                                 <div>
-                                  <div className="w-full h-0.5 bg-slate-700/60 rounded-full overflow-hidden mb-0.5">
+                                  <div className="w-full h-1 bg-slate-700/60 rounded-full overflow-hidden mb-1">
                                     <div className="h-full bg-slate-500/60 transition-all" style={{width:`${reqPct}%`}} />
                                   </div>
-                                  <div className="text-[8px] text-slate-600 truncate">{reqTxt}</div>
+                                  <div className="text-xs text-slate-500 truncate">{reqTxt}</div>
                                 </div>
                               )}
 
                               {/* Pending (unequipped): show bond time + equip button */}
                               {isPending && !isEquipped && (
-                                <div className="flex flex-col gap-1 mt-0.5">
-                                  <div className="text-[8px] text-yellow-600">Bond time: {bondH}h</div>
+                                <div className="flex flex-col gap-1.5 mt-0.5">
+                                  <div className="text-xs text-yellow-600">Bond time: {bondH}h</div>
                                   {doneSec > 0 && (
                                     <div>
-                                      <div className="w-full h-0.5 bg-slate-700/60 rounded-full overflow-hidden mb-0.5">
+                                      <div className="w-full h-1 bg-slate-700/60 rounded-full overflow-hidden mb-1">
                                         <div className="h-full bg-yellow-500/50 transition-all" style={{width:`${bondPct}%`}} />
                                       </div>
-                                      <div className="text-[8px] text-slate-600">{fmtTimeRemaining(remSec)} left</div>
+                                      <div className="text-xs text-slate-500">{fmtTimeRemaining(remSec)} left</div>
                                     </div>
                                   )}
                                   <button
                                     onClick={() => dispatch({ type: 'EQUIP_TITLE', payload: { titleId: title.id } })}
                                     disabled={!!equippedId}
-                                    className={`w-full py-0.5 rounded text-[10px] font-bold border transition-all active:scale-95
+                                    className={`w-full py-1 rounded text-xs font-bold border transition-all active:scale-95
                                       ${equippedId
-                                        ? 'bg-slate-700/30 text-slate-600 border-slate-600/30 cursor-not-allowed'
+                                        ? 'bg-slate-700/30 text-slate-500 border-slate-600/30 cursor-not-allowed'
                                         : 'bg-yellow-800/50 text-yellow-200 border-yellow-600/60 hover:bg-yellow-700/60'}`}>
                                     {equippedId ? 'Slot in use' : 'Equip to Bond'}
                                   </button>
@@ -1453,28 +1453,28 @@ export function BottomPanel() {
 
                               {/* Bonding (equipped): show timer + unequip */}
                               {isEquipped && (
-                                <div className="flex flex-col gap-1 mt-0.5">
+                                <div className="flex flex-col gap-1.5 mt-0.5">
                                   <div>
-                                    <div className="flex justify-between text-[8px] mb-0.5">
-                                      <span className="text-cyan-400">Bonding…</span>
+                                    <div className="flex justify-between text-xs mb-1">
+                                      <span className="text-cyan-400 font-semibold">Bonding…</span>
                                       <span className="text-slate-400">{fmtTimeRemaining(remSec)} left</span>
                                     </div>
-                                    <div className="w-full h-1 bg-slate-700/60 rounded-full overflow-hidden">
+                                    <div className="w-full h-1.5 bg-slate-700/60 rounded-full overflow-hidden">
                                       <div className="h-full rounded-full bg-gradient-to-r from-cyan-600 to-cyan-300 transition-all"
                                            style={{width:`${bondPct}%`}} />
                                     </div>
                                   </div>
                                   <button
                                     onClick={() => dispatch({ type: 'UNEQUIP_TITLE' })}
-                                    className="w-full py-0.5 rounded text-[10px] font-bold border border-slate-600/50 bg-slate-700/40 text-slate-300 hover:bg-slate-600/50 transition-all active:scale-95">
+                                    className="w-full py-1 rounded text-xs font-bold border border-slate-600/50 bg-slate-700/40 text-slate-300 hover:bg-slate-600/50 transition-all active:scale-95">
                                     Unequip
                                   </button>
                                 </div>
                               )}
 
-                              {/* Bonded: show bond time taken */}
+                              {/* Bonded */}
                               {isBonded && (
-                                <div className="text-[8px] text-emerald-500/70 mt-0.5">⚡ Permanently bonded</div>
+                                <div className="text-xs text-emerald-500/80 mt-0.5 font-medium">⚡ Permanently bonded</div>
                               )}
                             </div>
                           );
