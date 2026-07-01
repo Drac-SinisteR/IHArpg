@@ -4,6 +4,8 @@ import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spaw
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { fmtN } from '@/lib/utils';
+import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses } from '@/game/titles';
+import type { TitleTier } from '@/game/titles';
 
 const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   const map: Record<string, number> = {};
@@ -13,7 +15,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🗺 Atlas', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls', '📊 Status'] as const;
+const TABS = ['🗺 Atlas', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls', '📊 Status', '🏆 Titles'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -67,6 +69,8 @@ export function BottomPanel() {
   const [activeTab, setActiveTab] = useState<Tab>('🗺 Atlas');
   const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills'>('kills');
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
+  const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
+  const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
   const sessionStartRef = useRef(Date.now());
   const [sessionSeconds, setSessionSeconds] = useState(0);
   useEffect(() => {
@@ -1159,20 +1163,222 @@ export function BottomPanel() {
                 </div>
               </div>
 
-              {/* ── Coming Soon ── */}
-              <div className="grid grid-cols-2 gap-2">
-                <div className="px-3 py-3 rounded-lg border border-dashed border-slate-700/60 text-center">
-                  <div className="text-base mb-1">🏆</div>
-                  <div className="text-xs font-bold text-slate-400">Achievements</div>
-                  <div className="text-[10px] text-slate-600 mt-0.5">Coming Soon</div>
+              {/* ── Titles Teaser ── */}
+              <div className="px-3 py-2 rounded-lg border border-dashed border-yellow-700/40 bg-yellow-950/20 text-center">
+                <span className="text-[10px] text-yellow-500">🏆 {(state.earnedTitles ?? []).length} / 200 Titles Earned — see the Titles tab!</span>
+              </div>
+
+            </div>
+          );
+        })()}
+
+        {/* ════════════════════════════════════════════════════════
+            🏆 TITLES TAB
+        ════════════════════════════════════════════════════════ */}
+        {activeTab === '🏆 Titles' && (() => {
+          const earned = new Set(state.earnedTitles ?? []);
+          const earnedCount = TITLES.filter(t => earned.has(t.id)).length;
+          const totalBonuses = getTotalTitleBonuses(state.earnedTitles ?? []);
+
+          const bonusParts: string[] = [];
+          if (totalBonuses.attack)     bonusParts.push(`+${fmtN(totalBonuses.attack)} ATK`);
+          if (totalBonuses.defense)    bonusParts.push(`+${fmtN(totalBonuses.defense)} DEF`);
+          if (totalBonuses.maxHp)      bonusParts.push(`+${fmtN(totalBonuses.maxHp)} HP`);
+          if (totalBonuses.critChance) bonusParts.push(`+${(totalBonuses.critChance*100).toFixed(1)}% Crit`);
+          if (totalBonuses.goldMult)   bonusParts.push(`+${(totalBonuses.goldMult*100).toFixed(0)}% Gold`);
+          if (totalBonuses.xpMult)     bonusParts.push(`+${(totalBonuses.xpMult*100).toFixed(0)}% XP`);
+
+          function getTitleProgress(req: typeof TITLES[number]['requirement']): string {
+            switch (req.type) {
+              case 'totalKills':    return `${fmtN(player.totalKills)} / ${fmtN(req.value)} kills`;
+              case 'level':         return `Lv ${player.level} / ${fmtN(req.value)}`;
+              case 'maxZone':       return `Zone ${maxZoneReached} / ${req.value}`;
+              case 'timePlayed': {
+                const h = Math.floor((state.totalTimePlayed ?? 0) / 3600);
+                const rh = Math.floor(req.value / 3600);
+                return `${h}h / ${rh}h played`;
+              }
+              case 'deaths':        return `${fmtN(state.totalDeaths ?? 0)} / ${fmtN(req.value)} deaths`;
+              case 'souls':         return `${fmtN(state.souls ?? 0)} / ${fmtN(req.value)} souls`;
+              case 'pitBestWave':   return `Wave ${state.pitBestWave ?? 0} / ${req.value}`;
+              case 'weaponTier':    return `Weapon T${player.equipment.weaponTier} / T${req.value}`;
+              case 'armorTier':     return `Armor T${player.equipment.armorTier} / T${req.value}`;
+              case 'accessoryTier': return `Acc T${player.equipment.accessoryTier} / T${req.value}`;
+              case 'gold':          return `${fmtN(player.gold)} / ${fmtN(req.value)} gold`;
+              case 'killsOfEnemy':  return `${fmtN(state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0)} / ${fmtN(req.value)} kills`;
+              case 'masteryMarks': {
+                const total = Object.values(state.enemyKillCounts ?? {}).reduce((s, k) => s + Math.floor((k as number) / 100_000), 0);
+                return `${total} / ${req.value} marks`;
+              }
+              case 'rarityKills': {
+                let total = 0;
+                for (const byTier of Object.values(state.rarityKillCounts ?? {})) {
+                  for (const c of Object.values(byTier as Record<number,number>)) total += c;
+                }
+                return `${fmtN(total)} / ${fmtN(req.value)} rare kills`;
+              }
+              default: return '';
+            }
+          }
+
+          function getTitlePct(req: typeof TITLES[number]['requirement']): number {
+            let cur = 0, max = 1;
+            switch (req.type) {
+              case 'totalKills':    cur = player.totalKills; max = req.value; break;
+              case 'level':         cur = player.level; max = req.value; break;
+              case 'maxZone':       cur = maxZoneReached; max = req.value; break;
+              case 'timePlayed':    cur = state.totalTimePlayed ?? 0; max = req.value; break;
+              case 'deaths':        cur = state.totalDeaths ?? 0; max = req.value; break;
+              case 'souls':         cur = state.souls ?? 0; max = req.value; break;
+              case 'pitBestWave':   cur = state.pitBestWave ?? 0; max = req.value; break;
+              case 'weaponTier':    cur = player.equipment.weaponTier; max = req.value; break;
+              case 'armorTier':     cur = player.equipment.armorTier; max = req.value; break;
+              case 'accessoryTier': cur = player.equipment.accessoryTier; max = req.value; break;
+              case 'gold':          cur = player.gold; max = req.value; break;
+              case 'killsOfEnemy':  cur = state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0; max = req.value; break;
+              case 'masteryMarks':  cur = Object.values(state.enemyKillCounts ?? {}).reduce((s, k) => s + Math.floor((k as number) / 100_000), 0); max = req.value; break;
+              case 'rarityKills': {
+                let total = 0;
+                for (const byTier of Object.values(state.rarityKillCounts ?? {})) {
+                  for (const c of Object.values(byTier as Record<number,number>)) total += c;
+                }
+                cur = total; max = req.value; break;
+              }
+            }
+            return Math.min(100, (cur / Math.max(1, max)) * 100);
+          }
+
+          function fmtBonus(b: typeof TITLES[number]['bonus']): string {
+            const p: string[] = [];
+            if (b.attack)     p.push(`+${b.attack} ATK`);
+            if (b.defense)    p.push(`+${b.defense} DEF`);
+            if (b.maxHp)      p.push(`+${fmtN(b.maxHp)} HP`);
+            if (b.critChance) p.push(`+${(b.critChance*100).toFixed(1)}% Crit`);
+            if (b.critDamage) p.push(`+${(b.critDamage*100).toFixed(0)}% CritDMG`);
+            if (b.dodge)      p.push(`+${(b.dodge*100).toFixed(1)}% Dodge`);
+            if (b.goldMult)   p.push(`+${(b.goldMult*100).toFixed(0)}% Gold`);
+            if (b.xpMult)     p.push(`+${(b.xpMult*100).toFixed(0)}% XP`);
+            if (b.agility)    p.push(`+${b.agility} Agi`);
+            return p.join(' · ');
+          }
+
+          const TIER_ORDER: TitleTier[] = ['bronze','silver','gold','platinum','diamond'];
+
+          const filteredTitles = TITLES.filter(t => {
+            const isEarned = earned.has(t.id);
+            if (titleFilter === 'earned' && !isEarned) return false;
+            if (titleFilter === 'locked' && isEarned) return false;
+            if (titleTierFilter !== 'all' && t.tier !== titleTierFilter) return false;
+            return true;
+          });
+
+          return (
+            <div className="flex flex-col gap-3">
+              {/* ── Summary bar ── */}
+              <div className="px-3 py-2.5 rounded-xl bg-gradient-to-r from-yellow-900/30 to-amber-900/20 border border-yellow-700/40">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xs font-bold text-yellow-300">🏆 Titles Earned</span>
+                  <span className="text-xs font-black text-yellow-200">{earnedCount} <span className="text-yellow-600 font-normal">/ 200</span></span>
                 </div>
-                <div className="px-3 py-3 rounded-lg border border-dashed border-purple-800/40 text-center">
-                  <div className="text-base mb-1">💎</div>
-                  <div className="text-xs font-bold text-purple-400">{fmtN(state.souls)} Souls</div>
-                  <div className="text-[10px] text-slate-600 mt-0.5">Soul Shop — Coming Soon</div>
+                <div className="w-full h-1.5 bg-slate-800/60 rounded-full overflow-hidden mb-2">
+                  <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all"
+                       style={{width:`${(earnedCount/200)*100}%`}} />
+                </div>
+                {bonusParts.length > 0 && (
+                  <div className="text-[10px] text-amber-300/80 leading-snug">{bonusParts.join('  ·  ')}</div>
+                )}
+                {bonusParts.length === 0 && (
+                  <div className="text-[10px] text-slate-500">Earn titles to gain permanent bonuses!</div>
+                )}
+              </div>
+
+              {/* ── Filters ── */}
+              <div className="flex flex-wrap gap-1.5">
+                {(['all','earned','locked'] as const).map(f => (
+                  <button key={f} onClick={() => setTitleFilter(f)}
+                    className={`px-2 py-0.5 rounded text-[11px] font-semibold border transition-all active:scale-95
+                      ${titleFilter === f
+                        ? 'bg-cyan-700/60 text-cyan-100 border-cyan-500/70'
+                        : 'bg-slate-800/60 text-slate-300 border-slate-600/40 hover:bg-slate-700/50'}`}>
+                    {f === 'all' ? `All (${TITLES.length})` : f === 'earned' ? `✓ Earned (${earnedCount})` : `🔒 Locked (${TITLES.length-earnedCount})`}
+                  </button>
+                ))}
+                <div className="flex gap-1 ml-auto">
+                  {(['all', ...TIER_ORDER] as const).map(tier => {
+                    const colors = tier === 'all' ? null : TIER_COLORS[tier];
+                    return (
+                      <button key={tier} onClick={() => setTitleTierFilter(tier as TitleTier | 'all')}
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold border transition-all active:scale-95
+                          ${titleTierFilter === tier
+                            ? (colors ? `${colors.bg} ${colors.text} ${colors.border}` : 'bg-slate-600/60 text-slate-100 border-slate-400/50')
+                            : 'bg-slate-800/40 text-slate-500 border-slate-700/40 hover:bg-slate-700/40'}`}>
+                        {tier === 'all' ? '◉ All' : TIER_LABEL[tier]}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
+              {/* ── Tier sections ─ 2-column grid ── */}
+              {filteredTitles.length === 0 ? (
+                <div className="text-center py-8 text-slate-600 text-sm">No titles match this filter.</div>
+              ) : (
+                TIER_ORDER.filter(tier => (titleTierFilter === 'all' || titleTierFilter === tier) && filteredTitles.some(t => t.tier === tier)).map(tier => {
+                  const tierTitles = filteredTitles.filter(t => t.tier === tier);
+                  const c = TIER_COLORS[tier];
+                  return (
+                    <div key={tier}>
+                      <div className={`text-[10px] uppercase tracking-widest font-bold mb-1.5 ${c.text}`}>
+                        {TIER_LABEL[tier]} — {tierTitles.filter(t => earned.has(t.id)).length}/{tierTitles.length}
+                      </div>
+                      <div className="grid grid-cols-2 gap-1.5">
+                        {tierTitles.map(title => {
+                          const isEarned = earned.has(title.id);
+                          const pct = isEarned ? 100 : getTitlePct(title.requirement);
+                          const progress = isEarned ? '' : getTitleProgress(title.requirement);
+                          return (
+                            <div key={title.id}
+                              className={`rounded-lg border p-2 flex flex-col gap-1 transition-all ${
+                                isEarned
+                                  ? `${c.bg} ${c.border}`
+                                  : 'bg-slate-900/40 border-slate-700/40 opacity-70'
+                              }`}>
+                              {/* Top row: tier dot + name + earned badge */}
+                              <div className="flex items-start justify-between gap-1">
+                                <div className="flex items-center gap-1 min-w-0">
+                                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isEarned ? c.text.replace('text-','bg-') : 'bg-slate-600'}`} />
+                                  <span className={`text-[11px] font-bold leading-tight truncate ${isEarned ? c.text : 'text-slate-400'}`}>
+                                    {title.name}
+                                  </span>
+                                </div>
+                                {isEarned && (
+                                  <span className={`text-[9px] font-black flex-shrink-0 ${c.text}`}>✓</span>
+                                )}
+                              </div>
+                              {/* Flavor */}
+                              <div className="text-[9px] text-slate-500 leading-tight">{title.flavor}</div>
+                              {/* Bonus */}
+                              <div className={`text-[9px] font-semibold leading-tight ${isEarned ? 'text-emerald-400' : 'text-slate-600'}`}>
+                                {fmtBonus(title.bonus)}
+                              </div>
+                              {/* Progress bar for locked */}
+                              {!isEarned && (
+                                <div>
+                                  <div className="w-full h-0.5 rounded-full bg-slate-700/60 overflow-hidden mb-0.5">
+                                    <div className="h-full rounded-full bg-slate-500/60 transition-all"
+                                         style={{width:`${pct}%`}} />
+                                  </div>
+                                  <div className="text-[8px] text-slate-600 truncate">{progress}</div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
           );
         })()}

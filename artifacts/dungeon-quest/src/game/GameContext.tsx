@@ -2,6 +2,8 @@ import React, { createContext, useContext, useReducer, useCallback, useRef, useE
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
+import { getNewlyEarnedTitles } from './titles';
+import type { TitleBonus } from './titles';
 
 const SAVE_KEY = 'dungeon-quest-save';
 const HERO_IMAGE_KEY = 'dq-hero-image';
@@ -67,6 +69,9 @@ function createInitialState(): GameState {
     pitRunHistory: [],
     masteryShields: {},
     totalTimePlayed: 0,
+    earnedTitles: [],
+    titleGoldMult: 0,
+    titleXpMult: 0,
   };
 }
 
@@ -107,6 +112,9 @@ function loadSave(): GameState | null {
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     if (!saved.masteryShields)       saved.masteryShields = {};
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
+    if (!saved.earnedTitles)         saved.earnedTitles = [];
+    if (saved.titleGoldMult == null) saved.titleGoldMult = 0;
+    if (saved.titleXpMult   == null) saved.titleXpMult   = 0;
     return saved;
   } catch {
     return null;
@@ -130,6 +138,48 @@ function addFloat(state: GameState, value: number, isPlayer: boolean, isCrit: bo
   const x = 30 + Math.random() * 40;
   const nums = [...state.floatingNumbers, { id, value, isPlayer, isCrit, x }].slice(-8);
   return { ...state, floatingNumbers: nums, floatIdCounter: id + 1 };
+}
+
+function fmtTitleBonus(b: TitleBonus): string {
+  const parts: string[] = [];
+  if (b.attack)     parts.push(`+${b.attack} ATK`);
+  if (b.defense)    parts.push(`+${b.defense} DEF`);
+  if (b.maxHp)      parts.push(`+${b.maxHp} HP`);
+  if (b.critChance) parts.push(`+${(b.critChance * 100).toFixed(1)}% Crit`);
+  if (b.critDamage) parts.push(`+${(b.critDamage * 100).toFixed(0)}% Crit DMG`);
+  if (b.dodge)      parts.push(`+${(b.dodge * 100).toFixed(1)}% Dodge`);
+  if (b.goldMult)   parts.push(`+${(b.goldMult * 100).toFixed(0)}% Gold`);
+  if (b.xpMult)     parts.push(`+${(b.xpMult * 100).toFixed(0)}% XP`);
+  if (b.agility)    parts.push(`+${b.agility} Agility`);
+  return parts.join(', ');
+}
+
+function grantNewTitles(state: GameState): GameState {
+  const newTitles = getNewlyEarnedTitles(state, state.earnedTitles ?? []);
+  if (newTitles.length === 0) return state;
+
+  let s: GameState = state;
+  let p = { ...state.player };
+  let titleGoldMult = state.titleGoldMult ?? 0;
+  let titleXpMult   = state.titleXpMult   ?? 0;
+  const earnedTitles = [...(state.earnedTitles ?? [])];
+
+  for (const title of newTitles) {
+    earnedTitles.push(title.id);
+    const b = title.bonus;
+    if (b.attack)     p.baseAttack  = (p.baseAttack  ?? 0) + b.attack;
+    if (b.defense)    p.baseDefense = (p.baseDefense ?? 0) + b.defense;
+    if (b.maxHp)      { p.maxHp += b.maxHp; p.hp = Math.min(p.maxHp, p.hp + b.maxHp); }
+    if (b.critChance) p.critChance  = Math.min(0.95, (p.critChance ?? 0.05) + b.critChance);
+    if (b.critDamage) p.critDamage  = (p.critDamage ?? 1.5) + b.critDamage;
+    if (b.dodge)      p.dodge       = Math.min(0.80, (p.dodge ?? 0.03) + b.dodge);
+    if (b.agility)    p.agility     = (p.agility ?? 3) + b.agility;
+    if (b.goldMult)   titleGoldMult += b.goldMult;
+    if (b.xpMult)     titleXpMult   += b.xpMult;
+    s = addLog(s, `🏆 Title Earned: "${title.name}"! ${fmtTitleBonus(title.bonus)}`, 'level-up');
+  }
+
+  return { ...s, player: p, earnedTitles, titleGoldMult, titleXpMult };
 }
 
 function gameReducer(state: GameState, action: GameAction): GameState {
@@ -204,7 +254,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-      return { ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields };
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -224,7 +274,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       } else {
         s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
       }
-      return s;
+      return grantNewTitles(s);
     }
     case 'MASTERY_SHIELD_BLOCK': {
       const { enemyName } = action.payload;
@@ -248,7 +298,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ? Math.max(state.recordKillsInZone ?? 0, state.zone.killsInZone)
         : (state.recordKillsInZone ?? 0);
       let s: GameState = addLog(state, `You have been slain by ${state.enemy.name} for ${action.payload.damage} damage... but your legend lives on.`, 'player-death');
-      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, deathLog, recordKillsInZone, totalDeaths: (state.totalDeaths ?? 0) + 1 };
+      return grantNewTitles({ ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, deathLog, recordKillsInZone, totalDeaths: (state.totalDeaths ?? 0) + 1 });
     }
     case 'RESPAWN': {
       const { enemy } = action.payload;
@@ -270,13 +320,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const { tier, cost } = action.payload;
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost, equipment: { ...state.player.equipment, weaponTier: tier as WeaponTier } };
-      return addLog({ ...state, player: p }, `Equipped ${WEAPONS[tier].name}!`, 'system');
+      return grantNewTitles(addLog({ ...state, player: p }, `Equipped ${WEAPONS[tier].name}!`, 'system'));
     }
     case 'BUY_ARMOR': {
       const { tier, cost } = action.payload;
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost, equipment: { ...state.player.equipment, armorTier: tier as ArmorTier } };
-      return addLog({ ...state, player: p }, `Equipped ${ARMORS[tier].name}!`, 'system');
+      return grantNewTitles(addLog({ ...state, player: p }, `Equipped ${ARMORS[tier].name}!`, 'system'));
     }
     case 'BUY_ACCESSORY': {
       const { tier, cost } = action.payload;
@@ -291,7 +341,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         hp: Math.min(state.player.maxHp + hpDiff, state.player.hp + hpDiff),
         equipment: { ...state.player.equipment, accessoryTier: tier as AccessoryTier },
       };
-      return addLog({ ...state, player: p }, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system');
+      return grantNewTitles(addLog({ ...state, player: p }, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system'));
     }
     case 'BUY_POTION': {
       const { cost } = action.payload;
@@ -364,7 +414,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       };
       const pitRunHistory = [runRecord, ...state.pitRunHistory].slice(0, 10);
       let s = addLog(state, `💀 Slain in the Pit at wave ${state.pitWave}! +${soulsEarned} soul${soulsEarned !== 1 ? 's' : ''} collected.`, 'player-death');
-      return { ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitMaxDamage: 0, pitBestWave, souls, deathLog, pitRunHistory, totalDeaths: (state.totalDeaths ?? 0) + 1 };
+      return grantNewTitles({ ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitMaxDamage: 0, pitBestWave, souls, deathLog, pitRunHistory, totalDeaths: (state.totalDeaths ?? 0) + 1 });
+    }
+    case 'CHECK_TITLES': {
+      const effective = Math.max(state.totalTimePlayed ?? 0, action.payload.effectiveTimePlayed);
+      return grantNewTitles({ ...state, totalTimePlayed: effective });
     }
     default:
       return state;
@@ -414,6 +468,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Check time-based titles every 60 seconds
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const sessionSeconds = Math.floor((Date.now() - sessionStartRef.current) / 1000);
+      const effectiveTimePlayed = (stateRef.current.totalTimePlayed ?? 0) + sessionSeconds;
+      dispatch({ type: 'CHECK_TITLES', payload: { effectiveTimePlayed } });
+    }, 60_000);
+    return () => clearInterval(interval);
+  }, []);
+
   // Clear ATK bonus when expiry is reached
   useEffect(() => {
     if (!state.atkBonusExpiry) return;
@@ -452,8 +516,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const rewardMult = state.enemy.rewardMult ?? 1;
       // No reward bonus multiplier in pit mode
       const bonusMult  = state.pitMode ? 1 : (ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1);
-      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult);
-      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult);
+      const xpMult  = 1 + (state.titleXpMult   ?? 0);
+      const goldMult = 1 + (state.titleGoldMult ?? 0);
+      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult);
+      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult);
       setTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain } });
         setTimeout(() => {

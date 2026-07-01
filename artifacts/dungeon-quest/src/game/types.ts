@@ -128,6 +128,9 @@ export interface GameState {
   pitRunHistory: PitRunRecord[];
   masteryShields: Record<string, number>;
   totalTimePlayed: number;
+  earnedTitles: string[];
+  titleGoldMult: number;
+  titleXpMult: number;
 }
 
 export type GameAction =
@@ -153,4 +156,5 @@ export type GameAction =
   | { type: 'PIT_START'; payload: { enemy: EnemyStats; today: string } }
   | { type: 'PIT_NEXT_WAVE'; payload: { nextEnemy: EnemyStats } }
   | { type: 'PIT_PLAYER_DIED'; payload: { damage: number } }
-  | { type: 'MASTERY_SHIELD_BLOCK'; payload: { enemyName: string } };
+  | { type: 'MASTERY_SHIELD_BLOCK'; payload: { enemyName: string } }
+  | { type: 'CHECK_TITLES'; payload: { effectiveTimePlayed: number } };
