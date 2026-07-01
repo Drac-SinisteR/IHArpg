@@ -342,6 +342,22 @@ export function getTotalTitleBonuses(earnedIds: string[]): TitleBonus {
   return result;
 }
 
+/** Score a bonus and map to bond hours (24–1000h). Stronger bonuses take longer to bond. */
+export function getBondHours(bonus: TitleBonus): number {
+  let score = 0;
+  score += (bonus.attack     ?? 0) * 2;
+  score += (bonus.defense    ?? 0) * 2;
+  score += (bonus.maxHp      ?? 0) * 0.01;
+  score += (bonus.critChance ?? 0) * 500;
+  score += (bonus.critDamage ?? 0) * 100;
+  score += (bonus.dodge      ?? 0) * 800;
+  score += (bonus.goldMult   ?? 0) * 300;
+  score += (bonus.xpMult     ?? 0) * 300;
+  score += (bonus.agility    ?? 0) * 2;
+  const pct = Math.min(1, score / 80);
+  return Math.round(24 + pct * 976);
+}
+
 export const TIER_COLORS: Record<TitleTier, { text: string; bg: string; border: string; glow: string }> = {
   bronze:   { text:'text-amber-600',   bg:'bg-amber-900/30',   border:'border-amber-700/50',   glow:'rgba(180,83,9,0.4)' },
   silver:   { text:'text-slate-300',   bg:'bg-slate-700/40',   border:'border-slate-400/50',   glow:'rgba(148,163,184,0.4)' },

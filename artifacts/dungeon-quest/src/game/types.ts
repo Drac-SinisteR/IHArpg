@@ -129,6 +129,9 @@ export interface GameState {
   masteryShields: Record<string, number>;
   totalTimePlayed: number;
   earnedTitles: string[];
+  equippedTitleId: string | null;
+  titleBondingSeconds: Record<string, number>;
+  bondedTitles: string[];
   titleGoldMult: number;
   titleXpMult: number;
 }
@@ -157,4 +160,7 @@ export type GameAction =
   | { type: 'PIT_NEXT_WAVE'; payload: { nextEnemy: EnemyStats } }
   | { type: 'PIT_PLAYER_DIED'; payload: { damage: number } }
   | { type: 'MASTERY_SHIELD_BLOCK'; payload: { enemyName: string } }
-  | { type: 'CHECK_TITLES'; payload: { effectiveTimePlayed: number } };
+  | { type: 'CHECK_TITLES'; payload: { effectiveTimePlayed: number } }
+  | { type: 'EQUIP_TITLE'; payload: { titleId: string } }
+  | { type: 'UNEQUIP_TITLE' }
+  | { type: 'TICK_BONDING'; payload: { seconds: number } };

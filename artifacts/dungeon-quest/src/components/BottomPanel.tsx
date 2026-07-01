@@ -4,7 +4,7 @@ import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spaw
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { fmtN } from '@/lib/utils';
-import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses } from '@/game/titles';
+import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses, getBondHours } from '@/game/titles';
 import type { TitleTier } from '@/game/titles';
 
 const ENEMY_ZONE_MAP: Record<string, number> = (() => {
@@ -1176,10 +1176,15 @@ export function BottomPanel() {
             🏆 TITLES TAB
         ════════════════════════════════════════════════════════ */}
         {activeTab === '🏆 Titles' && (() => {
-          const earned = new Set(state.earnedTitles ?? []);
-          const earnedCount = TITLES.filter(t => earned.has(t.id)).length;
-          const totalBonuses = getTotalTitleBonuses(state.earnedTitles ?? []);
+          const earnedSet  = new Set(state.earnedTitles  ?? []);
+          const bondedSet  = new Set(state.bondedTitles  ?? []);
+          const equippedId = state.equippedTitleId ?? null;
+          const bondingSeconds = state.titleBondingSeconds ?? {};
+          const bondedCount = bondedSet.size;
+          const pendingCount = earnedSet.size;
+          const unlockedCount = bondedCount + pendingCount;
 
+          const totalBonuses = getTotalTitleBonuses(state.bondedTitles ?? []);
           const bonusParts: string[] = [];
           if (totalBonuses.attack)     bonusParts.push(`+${fmtN(totalBonuses.attack)} ATK`);
           if (totalBonuses.defense)    bonusParts.push(`+${fmtN(totalBonuses.defense)} DEF`);
@@ -1195,8 +1200,7 @@ export function BottomPanel() {
               case 'maxZone':       return `Zone ${maxZoneReached} / ${req.value}`;
               case 'timePlayed': {
                 const h = Math.floor((state.totalTimePlayed ?? 0) / 3600);
-                const rh = Math.floor(req.value / 3600);
-                return `${h}h / ${rh}h played`;
+                return `${h}h / ${Math.floor(req.value/3600)}h played`;
               }
               case 'deaths':        return `${fmtN(state.totalDeaths ?? 0)} / ${fmtN(req.value)} deaths`;
               case 'souls':         return `${fmtN(state.souls ?? 0)} / ${fmtN(req.value)} souls`;
@@ -1207,14 +1211,13 @@ export function BottomPanel() {
               case 'gold':          return `${fmtN(player.gold)} / ${fmtN(req.value)} gold`;
               case 'killsOfEnemy':  return `${fmtN(state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0)} / ${fmtN(req.value)} kills`;
               case 'masteryMarks': {
-                const total = Object.values(state.enemyKillCounts ?? {}).reduce((s, k) => s + Math.floor((k as number) / 100_000), 0);
+                const total = Object.values(state.enemyKillCounts ?? {}).reduce((a, k) => a + Math.floor((k as number) / 100_000), 0);
                 return `${total} / ${req.value} marks`;
               }
               case 'rarityKills': {
                 let total = 0;
-                for (const byTier of Object.values(state.rarityKillCounts ?? {})) {
+                for (const byTier of Object.values(state.rarityKillCounts ?? {}))
                   for (const c of Object.values(byTier as Record<number,number>)) total += c;
-                }
                 return `${fmtN(total)} / ${fmtN(req.value)} rare kills`;
               }
               default: return '';
@@ -1236,12 +1239,11 @@ export function BottomPanel() {
               case 'accessoryTier': cur = player.equipment.accessoryTier; max = req.value; break;
               case 'gold':          cur = player.gold; max = req.value; break;
               case 'killsOfEnemy':  cur = state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0; max = req.value; break;
-              case 'masteryMarks':  cur = Object.values(state.enemyKillCounts ?? {}).reduce((s, k) => s + Math.floor((k as number) / 100_000), 0); max = req.value; break;
+              case 'masteryMarks':  cur = Object.values(state.enemyKillCounts ?? {}).reduce((a, k) => a + Math.floor((k as number) / 100_000), 0); max = req.value; break;
               case 'rarityKills': {
                 let total = 0;
-                for (const byTier of Object.values(state.rarityKillCounts ?? {})) {
+                for (const byTier of Object.values(state.rarityKillCounts ?? {}))
                   for (const c of Object.values(byTier as Record<number,number>)) total += c;
-                }
                 cur = total; max = req.value; break;
               }
             }
@@ -1262,34 +1264,70 @@ export function BottomPanel() {
             return p.join(' · ');
           }
 
+          function fmtTimeRemaining(seconds: number): string {
+            if (seconds < 3600)  return `${Math.ceil(seconds/60)}m`;
+            if (seconds < 86400) return `${Math.floor(seconds/3600)}h ${Math.ceil((seconds%3600)/60)}m`;
+            return `${Math.floor(seconds/86400)}d ${Math.floor((seconds%86400)/3600)}h`;
+          }
+
           const TIER_ORDER: TitleTier[] = ['bronze','silver','gold','platinum','diamond'];
 
           const filteredTitles = TITLES.filter(t => {
-            const isEarned = earned.has(t.id);
-            if (titleFilter === 'earned' && !isEarned) return false;
-            if (titleFilter === 'locked' && isEarned) return false;
+            const isBonded  = bondedSet.has(t.id);
+            const isPending = earnedSet.has(t.id);
+            const isUnlocked = isBonded || isPending;
+            if (titleFilter === 'earned'  && !isUnlocked) return false;
+            if (titleFilter === 'locked'  && isUnlocked)  return false;
             if (titleTierFilter !== 'all' && t.tier !== titleTierFilter) return false;
             return true;
           });
 
           return (
             <div className="flex flex-col gap-3">
-              {/* ── Summary bar ── */}
+
+              {/* ── Summary ── */}
               <div className="px-3 py-2.5 rounded-xl bg-gradient-to-r from-yellow-900/30 to-amber-900/20 border border-yellow-700/40">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-bold text-yellow-300">🏆 Titles Earned</span>
-                  <span className="text-xs font-black text-yellow-200">{earnedCount} <span className="text-yellow-600 font-normal">/ 200</span></span>
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-xs font-bold text-yellow-300">🏆 Titles</span>
+                  <span className="text-[10px] text-yellow-600">
+                    <span className="text-emerald-400 font-bold">{bondedCount}</span> bonded ·{' '}
+                    <span className="text-yellow-300 font-bold">{pendingCount}</span> pending ·{' '}
+                    <span className="text-slate-500">{TITLES.length - unlockedCount}</span> locked
+                  </span>
                 </div>
-                <div className="w-full h-1.5 bg-slate-800/60 rounded-full overflow-hidden mb-2">
-                  <div className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all"
-                       style={{width:`${(earnedCount/200)*100}%`}} />
+                <div className="w-full h-1 bg-slate-800/60 rounded-full overflow-hidden mb-2 flex">
+                  <div className="h-full bg-emerald-500 transition-all" style={{width:`${(bondedCount/200)*100}%`}} />
+                  <div className="h-full bg-yellow-500/60 transition-all" style={{width:`${(pendingCount/200)*100}%`}} />
                 </div>
-                {bonusParts.length > 0 && (
-                  <div className="text-[10px] text-amber-300/80 leading-snug">{bonusParts.join('  ·  ')}</div>
-                )}
-                {bonusParts.length === 0 && (
-                  <div className="text-[10px] text-slate-500">Earn titles to gain permanent bonuses!</div>
-                )}
+                {bonusParts.length > 0
+                  ? <div className="text-[10px] text-emerald-400/80 leading-snug">Active: {bonusParts.join(' · ')}</div>
+                  : <div className="text-[10px] text-slate-500">Bond titles to unlock permanent stat bonuses.</div>
+                }
+                {equippedId && (() => {
+                  const t = TITLES.find(x => x.id === equippedId);
+                  if (!t) return null;
+                  const req = getBondHours(t.bonus) * 3600;
+                  const done = bondingSeconds[equippedId] ?? 0;
+                  const pct = Math.min(100, (done / req) * 100);
+                  const rem = Math.max(0, req - done);
+                  return (
+                    <div className="mt-2 pt-2 border-t border-yellow-700/30">
+                      <div className="flex items-center justify-between mb-0.5">
+                        <span className="text-[10px] text-cyan-300 font-semibold">⚡ Bonding: {t.name}</span>
+                        <span className="text-[9px] text-slate-400">{fmtTimeRemaining(rem)} left</span>
+                      </div>
+                      <div className="w-full h-1 bg-slate-700/60 rounded-full overflow-hidden">
+                        <div className="h-full rounded-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all"
+                             style={{width:`${pct}%`}} />
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* ── How it works hint ── */}
+              <div className="px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/40 text-[9px] text-slate-500 leading-snug">
+                <span className="text-slate-400 font-semibold">How bonding works:</span> Unlock a title by meeting its requirement → equip ONE title at a time → keep it equipped for 24–1000h (based on bonus power) → bonuses permanently applied.
               </div>
 
               {/* ── Filters ── */}
@@ -1300,7 +1338,7 @@ export function BottomPanel() {
                       ${titleFilter === f
                         ? 'bg-cyan-700/60 text-cyan-100 border-cyan-500/70'
                         : 'bg-slate-800/60 text-slate-300 border-slate-600/40 hover:bg-slate-700/50'}`}>
-                    {f === 'all' ? `All (${TITLES.length})` : f === 'earned' ? `✓ Earned (${earnedCount})` : `🔒 Locked (${TITLES.length-earnedCount})`}
+                    {f === 'all' ? `All (${TITLES.length})` : f === 'earned' ? `⭐ Unlocked (${unlockedCount})` : `🔒 Locked (${TITLES.length-unlockedCount})`}
                   </button>
                 ))}
                 <div className="flex gap-1 ml-auto">
@@ -1312,64 +1350,131 @@ export function BottomPanel() {
                           ${titleTierFilter === tier
                             ? (colors ? `${colors.bg} ${colors.text} ${colors.border}` : 'bg-slate-600/60 text-slate-100 border-slate-400/50')
                             : 'bg-slate-800/40 text-slate-500 border-slate-700/40 hover:bg-slate-700/40'}`}>
-                        {tier === 'all' ? '◉ All' : TIER_LABEL[tier]}
+                        {tier === 'all' ? '◉' : TIER_LABEL[tier]}
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* ── Tier sections ─ 2-column grid ── */}
+              {/* ── Tier sections ── */}
               {filteredTitles.length === 0 ? (
                 <div className="text-center py-8 text-slate-600 text-sm">No titles match this filter.</div>
               ) : (
-                TIER_ORDER.filter(tier => (titleTierFilter === 'all' || titleTierFilter === tier) && filteredTitles.some(t => t.tier === tier)).map(tier => {
+                TIER_ORDER.filter(tier =>
+                  (titleTierFilter === 'all' || titleTierFilter === tier) &&
+                  filteredTitles.some(t => t.tier === tier)
+                ).map(tier => {
                   const tierTitles = filteredTitles.filter(t => t.tier === tier);
                   const c = TIER_COLORS[tier];
+                  const tierBonded = tierTitles.filter(t => bondedSet.has(t.id)).length;
+                  const tierUnlocked = tierTitles.filter(t => bondedSet.has(t.id) || earnedSet.has(t.id)).length;
                   return (
                     <div key={tier}>
                       <div className={`text-[10px] uppercase tracking-widest font-bold mb-1.5 ${c.text}`}>
-                        {TIER_LABEL[tier]} — {tierTitles.filter(t => earned.has(t.id)).length}/{tierTitles.length}
+                        {TIER_LABEL[tier]} — <span className="text-emerald-400">{tierBonded}</span>/{tierTitles.length} bonded
+                        {tierUnlocked > tierBonded && <span className="text-yellow-500/80"> · {tierUnlocked-tierBonded} pending</span>}
                       </div>
                       <div className="grid grid-cols-2 gap-1.5">
                         {tierTitles.map(title => {
-                          const isEarned = earned.has(title.id);
-                          const pct = isEarned ? 100 : getTitlePct(title.requirement);
-                          const progress = isEarned ? '' : getTitleProgress(title.requirement);
+                          const isBonded   = bondedSet.has(title.id);
+                          const isPending  = earnedSet.has(title.id);
+                          const isEquipped = equippedId === title.id;
+                          const bondH      = getBondHours(title.bonus);
+                          const bondSec    = bondH * 3600;
+                          const doneSec    = bondingSeconds[title.id] ?? 0;
+                          const bondPct    = isEquipped || isBonded ? Math.min(100, (doneSec / bondSec) * 100) : 0;
+                          const remSec     = Math.max(0, bondSec - doneSec);
+                          const reqPct     = isPending || isBonded ? 100 : getTitlePct(title.requirement);
+                          const reqTxt     = getTitleProgress(title.requirement);
+
                           return (
                             <div key={title.id}
                               className={`rounded-lg border p-2 flex flex-col gap-1 transition-all ${
-                                isEarned
-                                  ? `${c.bg} ${c.border}`
-                                  : 'bg-slate-900/40 border-slate-700/40 opacity-70'
+                                isBonded   ? `${c.bg} ${c.border}`
+                                : isEquipped ? 'bg-cyan-900/30 border-cyan-500/60'
+                                : isPending  ? 'bg-slate-800/60 border-yellow-700/50'
+                                :              'bg-slate-900/40 border-slate-700/40 opacity-60'
                               }`}>
-                              {/* Top row: tier dot + name + earned badge */}
+
+                              {/* Name row */}
                               <div className="flex items-start justify-between gap-1">
-                                <div className="flex items-center gap-1 min-w-0">
-                                  <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${isEarned ? c.text.replace('text-','bg-') : 'bg-slate-600'}`} />
-                                  <span className={`text-[11px] font-bold leading-tight truncate ${isEarned ? c.text : 'text-slate-400'}`}>
-                                    {title.name}
-                                  </span>
-                                </div>
-                                {isEarned && (
-                                  <span className={`text-[9px] font-black flex-shrink-0 ${c.text}`}>✓</span>
-                                )}
+                                <span className={`text-[11px] font-bold leading-tight truncate ${
+                                  isBonded ? c.text : isEquipped ? 'text-cyan-300' : isPending ? 'text-yellow-300' : 'text-slate-400'
+                                }`}>
+                                  {isBonded ? '⚡' : isEquipped ? '🔗' : isPending ? '⭐' : '🔒'} {title.name}
+                                </span>
+                                {isBonded && <span className={`text-[9px] font-black flex-shrink-0 ${c.text}`}>✓</span>}
                               </div>
+
                               {/* Flavor */}
                               <div className="text-[9px] text-slate-500 leading-tight">{title.flavor}</div>
+
                               {/* Bonus */}
-                              <div className={`text-[9px] font-semibold leading-tight ${isEarned ? 'text-emerald-400' : 'text-slate-600'}`}>
+                              <div className={`text-[9px] font-semibold leading-tight ${
+                                isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : 'text-slate-600'
+                              }`}>
                                 {fmtBonus(title.bonus)}
                               </div>
-                              {/* Progress bar for locked */}
-                              {!isEarned && (
+
+                              {/* Locked: unlock progress */}
+                              {!isPending && !isBonded && (
                                 <div>
-                                  <div className="w-full h-0.5 rounded-full bg-slate-700/60 overflow-hidden mb-0.5">
-                                    <div className="h-full rounded-full bg-slate-500/60 transition-all"
-                                         style={{width:`${pct}%`}} />
+                                  <div className="w-full h-0.5 bg-slate-700/60 rounded-full overflow-hidden mb-0.5">
+                                    <div className="h-full bg-slate-500/60 transition-all" style={{width:`${reqPct}%`}} />
                                   </div>
-                                  <div className="text-[8px] text-slate-600 truncate">{progress}</div>
+                                  <div className="text-[8px] text-slate-600 truncate">{reqTxt}</div>
                                 </div>
+                              )}
+
+                              {/* Pending (unequipped): show bond time + equip button */}
+                              {isPending && !isEquipped && (
+                                <div className="flex flex-col gap-1 mt-0.5">
+                                  <div className="text-[8px] text-yellow-600">Bond time: {bondH}h</div>
+                                  {doneSec > 0 && (
+                                    <div>
+                                      <div className="w-full h-0.5 bg-slate-700/60 rounded-full overflow-hidden mb-0.5">
+                                        <div className="h-full bg-yellow-500/50 transition-all" style={{width:`${bondPct}%`}} />
+                                      </div>
+                                      <div className="text-[8px] text-slate-600">{fmtTimeRemaining(remSec)} left</div>
+                                    </div>
+                                  )}
+                                  <button
+                                    onClick={() => dispatch({ type: 'EQUIP_TITLE', payload: { titleId: title.id } })}
+                                    disabled={!!equippedId}
+                                    className={`w-full py-0.5 rounded text-[10px] font-bold border transition-all active:scale-95
+                                      ${equippedId
+                                        ? 'bg-slate-700/30 text-slate-600 border-slate-600/30 cursor-not-allowed'
+                                        : 'bg-yellow-800/50 text-yellow-200 border-yellow-600/60 hover:bg-yellow-700/60'}`}>
+                                    {equippedId ? 'Slot in use' : 'Equip to Bond'}
+                                  </button>
+                                </div>
+                              )}
+
+                              {/* Bonding (equipped): show timer + unequip */}
+                              {isEquipped && (
+                                <div className="flex flex-col gap-1 mt-0.5">
+                                  <div>
+                                    <div className="flex justify-between text-[8px] mb-0.5">
+                                      <span className="text-cyan-400">Bonding…</span>
+                                      <span className="text-slate-400">{fmtTimeRemaining(remSec)} left</span>
+                                    </div>
+                                    <div className="w-full h-1 bg-slate-700/60 rounded-full overflow-hidden">
+                                      <div className="h-full rounded-full bg-gradient-to-r from-cyan-600 to-cyan-300 transition-all"
+                                           style={{width:`${bondPct}%`}} />
+                                    </div>
+                                  </div>
+                                  <button
+                                    onClick={() => dispatch({ type: 'UNEQUIP_TITLE' })}
+                                    className="w-full py-0.5 rounded text-[10px] font-bold border border-slate-600/50 bg-slate-700/40 text-slate-300 hover:bg-slate-600/50 transition-all active:scale-95">
+                                    Unequip
+                                  </button>
+                                </div>
+                              )}
+
+                              {/* Bonded: show bond time taken */}
+                              {isBonded && (
+                                <div className="text-[8px] text-emerald-500/70 mt-0.5">⚡ Permanently bonded</div>
                               )}
                             </div>
                           );

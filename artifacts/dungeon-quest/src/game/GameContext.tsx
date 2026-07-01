@@ -2,7 +2,7 @@ import React, { createContext, useContext, useReducer, useCallback, useRef, useE
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
-import { getNewlyEarnedTitles } from './titles';
+import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import type { TitleBonus } from './titles';
 
 const SAVE_KEY = 'dungeon-quest-save';
@@ -70,6 +70,9 @@ function createInitialState(): GameState {
     masteryShields: {},
     totalTimePlayed: 0,
     earnedTitles: [],
+    equippedTitleId: null,
+    titleBondingSeconds: {},
+    bondedTitles: [],
     titleGoldMult: 0,
     titleXpMult: 0,
   };
@@ -112,9 +115,12 @@ function loadSave(): GameState | null {
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     if (!saved.masteryShields)       saved.masteryShields = {};
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
-    if (!saved.earnedTitles)         saved.earnedTitles = [];
-    if (saved.titleGoldMult == null) saved.titleGoldMult = 0;
-    if (saved.titleXpMult   == null) saved.titleXpMult   = 0;
+    if (!saved.earnedTitles)              saved.earnedTitles = [];
+    if (saved.equippedTitleId === undefined) saved.equippedTitleId = null;
+    if (!saved.titleBondingSeconds)       saved.titleBondingSeconds = {};
+    if (!saved.bondedTitles)              saved.bondedTitles = [];
+    if (saved.titleGoldMult == null)      saved.titleGoldMult = 0;
+    if (saved.titleXpMult   == null)      saved.titleXpMult   = 0;
     return saved;
   } catch {
     return null;
@@ -154,32 +160,50 @@ function fmtTitleBonus(b: TitleBonus): string {
   return parts.join(', ');
 }
 
+/** Mark new titles as earned (no stat bonuses yet — must bond first). */
 function grantNewTitles(state: GameState): GameState {
-  const newTitles = getNewlyEarnedTitles(state, state.earnedTitles ?? []);
+  const alreadyKnown = new Set([...(state.earnedTitles ?? []), ...(state.bondedTitles ?? [])]);
+  const newTitles = getNewlyEarnedTitles(state, [...alreadyKnown]);
   if (newTitles.length === 0) return state;
 
   let s: GameState = state;
-  let p = { ...state.player };
-  let titleGoldMult = state.titleGoldMult ?? 0;
-  let titleXpMult   = state.titleXpMult   ?? 0;
   const earnedTitles = [...(state.earnedTitles ?? [])];
 
   for (const title of newTitles) {
     earnedTitles.push(title.id);
-    const b = title.bonus;
-    if (b.attack)     p.baseAttack  = (p.baseAttack  ?? 0) + b.attack;
-    if (b.defense)    p.baseDefense = (p.baseDefense ?? 0) + b.defense;
-    if (b.maxHp)      { p.maxHp += b.maxHp; p.hp = Math.min(p.maxHp, p.hp + b.maxHp); }
-    if (b.critChance) p.critChance  = Math.min(0.95, (p.critChance ?? 0.05) + b.critChance);
-    if (b.critDamage) p.critDamage  = (p.critDamage ?? 1.5) + b.critDamage;
-    if (b.dodge)      p.dodge       = Math.min(0.80, (p.dodge ?? 0.03) + b.dodge);
-    if (b.agility)    p.agility     = (p.agility ?? 3) + b.agility;
-    if (b.goldMult)   titleGoldMult += b.goldMult;
-    if (b.xpMult)     titleXpMult   += b.xpMult;
-    s = addLog(s, `🏆 Title Earned: "${title.name}"! ${fmtTitleBonus(title.bonus)}`, 'level-up');
+    const bondH = getBondHours(title.bonus);
+    s = addLog(s, `🏆 Title Unlocked: "${title.name}"! Equip it for ${bondH}h to bond its power permanently.`, 'level-up');
   }
 
-  return { ...s, player: p, earnedTitles, titleGoldMult, titleXpMult };
+  return { ...s, earnedTitles };
+}
+
+/** Apply a title's bonuses permanently to stats (called when bonding completes). */
+function bondTitle(state: GameState, titleId: string): GameState {
+  const title = TITLES.find(t => t.id === titleId);
+  if (!title) return state;
+
+  const b = title.bonus;
+  let p = { ...state.player };
+  let titleGoldMult = state.titleGoldMult ?? 0;
+  let titleXpMult   = state.titleXpMult   ?? 0;
+
+  if (b.attack)     p.baseAttack  = (p.baseAttack  ?? 0) + b.attack;
+  if (b.defense)    p.baseDefense = (p.baseDefense ?? 0) + b.defense;
+  if (b.maxHp)      { p.maxHp += b.maxHp; p.hp = Math.min(p.maxHp, p.hp + b.maxHp); }
+  if (b.critChance) p.critChance  = Math.min(0.95, (p.critChance ?? 0.05) + b.critChance);
+  if (b.critDamage) p.critDamage  = (p.critDamage ?? 1.5) + b.critDamage;
+  if (b.dodge)      p.dodge       = Math.min(0.80, (p.dodge ?? 0.03) + b.dodge);
+  if (b.agility)    p.agility     = (p.agility ?? 3) + b.agility;
+  if (b.goldMult)   titleGoldMult += b.goldMult;
+  if (b.xpMult)     titleXpMult   += b.xpMult;
+
+  const earnedTitles = (state.earnedTitles ?? []).filter(id => id !== titleId);
+  const bondedTitles = [...(state.bondedTitles ?? []), titleId];
+  const equippedTitleId = state.equippedTitleId === titleId ? null : state.equippedTitleId;
+
+  let s = addLog(state, `⚡ Title BONDED: "${title.name}"! ${fmtTitleBonus(b)} permanently applied!`, 'level-up');
+  return { ...s, player: p, titleGoldMult, titleXpMult, earnedTitles, bondedTitles, equippedTitleId };
 }
 
 function gameReducer(state: GameState, action: GameAction): GameState {
@@ -420,6 +444,29 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const effective = Math.max(state.totalTimePlayed ?? 0, action.payload.effectiveTimePlayed);
       return grantNewTitles({ ...state, totalTimePlayed: effective });
     }
+    case 'EQUIP_TITLE': {
+      const { titleId } = action.payload;
+      const isEarned = (state.earnedTitles ?? []).includes(titleId);
+      if (!isEarned) return state;
+      return { ...state, equippedTitleId: titleId };
+    }
+    case 'UNEQUIP_TITLE': {
+      return { ...state, equippedTitleId: null };
+    }
+    case 'TICK_BONDING': {
+      const id = state.equippedTitleId;
+      if (!id) return state;
+      const title = TITLES.find(t => t.id === id);
+      if (!title) return state;
+      const required = getBondHours(title.bonus) * 3600;
+      const prev = state.titleBondingSeconds?.[id] ?? 0;
+      const next = prev + action.payload.seconds;
+      const titleBondingSeconds = { ...(state.titleBondingSeconds ?? {}), [id]: next };
+      if (next >= required) {
+        return bondTitle({ ...state, titleBondingSeconds }, id);
+      }
+      return { ...state, titleBondingSeconds };
+    }
     default:
       return state;
   }
@@ -468,12 +515,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  // Check time-based titles every 60 seconds
+  // Check time-based titles + tick bonding every 60 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       const sessionSeconds = Math.floor((Date.now() - sessionStartRef.current) / 1000);
       const effectiveTimePlayed = (stateRef.current.totalTimePlayed ?? 0) + sessionSeconds;
       dispatch({ type: 'CHECK_TITLES', payload: { effectiveTimePlayed } });
+      dispatch({ type: 'TICK_BONDING', payload: { seconds: 60 } });
     }, 60_000);
     return () => clearInterval(interval);
   }, []);
