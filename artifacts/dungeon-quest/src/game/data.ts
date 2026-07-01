@@ -673,6 +673,14 @@ const DEMON_REALM_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Greater Chaos Spawn',    emoji: '🔮', category: 'demon', baseLevel: 36, levelVariance: 0, isBoss: true },
 ];
 
+const FROZEN_TUNDRA_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Zombie Polar Bear',       emoji: '🐻', category: 'undead', baseLevel: 40, levelVariance: 0, isBoss: true },
+  { name: 'Greater Ice Sprite',      emoji: '❄️', category: 'beast',  baseLevel: 44, levelVariance: 0, isBoss: true },
+  { name: 'Polar Revenant Mid',      emoji: '💀', category: 'undead', baseLevel: 48, levelVariance: 0, isBoss: true },
+  { name: 'Undead Dragon',           emoji: '🐉', category: 'undead', baseLevel: 50, levelVariance: 0, isBoss: true },
+  { name: 'Greater Permafrost Wyrm', emoji: '🐍', category: 'beast',  baseLevel: 52, levelVariance: 0, isBoss: true },
+];
+
 export const ALL_ENEMY_TEMPLATES = [
   ...Object.values(ZONE_ENEMIES).flat(),
   ...DARK_WOODS_BOSS_TEMPLATES,
@@ -680,6 +688,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...GRAVEYARD_BOSS_TEMPLATES,
   ...HAUNTED_CASTLE_BOSS_TEMPLATES,
   ...DEMON_REALM_BOSS_TEMPLATES,
+  ...FROZEN_TUNDRA_BOSS_TEMPLATES,
 ];
 
 export const ENEMY_REWARD_BONUS: Record<string, { mult: number; label: string; color: string }> = (() => {
@@ -796,6 +805,25 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Infernal Drake Enraged':  '/enemies/infernal drake enraged.jpg',
   'Succubus Coven':          '/enemies/succubus party.jpg',
   'Greater Chaos Spawn':     '/enemies/greater chaos spawn boss.jpg',
+  // Frozen Tundra — regular
+  'Frost Wolf':              '/enemies/frost wolf.jpg',
+  'Ice Sprite':              '/enemies/ice sprite.jpg',
+  'Snow Troll':              '/enemies/snow troll.jpg',
+  'Frost Giant':             '/enemies/frost giant.jpg',
+  'Blizzard Imp':            '/enemies/blizzard imp.jpg',
+  'Frozen Golem':            '/enemies/frozen golem.jpg',
+  'Glacial Drake':           '/enemies/glacial drake.jpg',
+  'Wendigo':                 '/enemies/wendigo.jpg',
+  'Ice Lich':                '/enemies/ice lich.jpg',
+  'Permafrost Wyrm':         '/enemies/permafrost wyrm.jpg',
+  'Yeti':                    '/enemies/yeti.jpg',
+  'Polar Revenant':          '/enemies/polar revenant.jpg',
+  // Frozen Tundra — bosses
+  'Zombie Polar Bear':       '/enemies/zombie polar bear mid boss.jpg',
+  'Greater Ice Sprite':      '/enemies/greater ice sprite.jpg',
+  'Polar Revenant Mid':      '/enemies/polar revenant mid boss.jpg',
+  'Undead Dragon':           '/enemies/undead dragon boss.jpg',
+  'Greater Permafrost Wyrm': '/enemies/greater permafrost wyrm boss.jpg',
 };
 
 /* ── Rarity tiers ────────────────────────────────────────────────── */
@@ -1034,6 +1062,52 @@ function spawnDemonRealmBoss(): EnemyStats {
   };
 }
 
+type FrozenTundraMidName = 'Zombie Polar Bear' | 'Greater Ice Sprite' | 'Polar Revenant Mid' | 'Undead Dragon';
+
+function spawnFrozenTundraMidBoss(name: FrozenTundraMidName): EnemyStats {
+  const levelMap: Record<FrozenTundraMidName, number> = {
+    'Zombie Polar Bear':  40,
+    'Greater Ice Sprite': 44,
+    'Polar Revenant Mid': 48,
+    'Undead Dragon':      50,
+  };
+  const emojiMap: Record<FrozenTundraMidName, string> = {
+    'Zombie Polar Bear':  '🐻',
+    'Greater Ice Sprite': '❄️',
+    'Polar Revenant Mid': '💀',
+    'Undead Dragon':      '🐉',
+  };
+  const catMap: Record<FrozenTundraMidName, string> = {
+    'Zombie Polar Bear':  'undead',
+    'Greater Ice Sprite': 'beast',
+    'Polar Revenant Mid': 'undead',
+    'Undead Dragon':      'undead',
+  };
+  const level = levelMap[name];
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name, emoji: emojiMap[name], category: catMap[name] as 'undead' | 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnFrozenTundraBoss(): EnemyStats {
+  const level = 52;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 500;
+  return {
+    name: 'Greater Permafrost Wyrm', emoji: '🐍', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnGenericZoneBoss(zoneId: number): EnemyStats {
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const template = templates[Math.floor(Math.random() * templates.length)];
@@ -1074,6 +1148,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 2) return spawnGraveyardBoss();
     if (zoneId === 3) return spawnHauntedCastleBoss();
     if (zoneId === 4) return spawnDemonRealmBoss();
+    if (zoneId === 5) return spawnFrozenTundraBoss();
     return spawnGenericZoneBoss(zoneId);
   }
 
@@ -1084,9 +1159,12 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 2) return spawnGraveyardMidBoss(Math.random() < 0.5 ? 'Bone Priest Mid' : 'Reaper Mid');
     if (zoneId === 3) return spawnHauntedCastleMidBoss(Math.random() < 0.5 ? 'Lightning Master Mid' : 'Water Summoner Mid');
     if (zoneId === 4) {
-      const midPick = Math.floor(Math.random() * 4);
       const midNames: DemonRealmMidName[] = ['Greater Hellhound', 'Greater Hell Wyvern', 'Infernal Drake Enraged', 'Succubus Coven'];
-      return spawnDemonRealmMidBoss(midNames[midPick]);
+      return spawnDemonRealmMidBoss(midNames[Math.floor(Math.random() * 4)]);
+    }
+    if (zoneId === 5) {
+      const midNames: FrozenTundraMidName[] = ['Zombie Polar Bear', 'Greater Ice Sprite', 'Polar Revenant Mid', 'Undead Dragon'];
+      return spawnFrozenTundraMidBoss(midNames[Math.floor(Math.random() * 4)]);
     }
     return spawnGenericMidBoss(zoneId);
   }
