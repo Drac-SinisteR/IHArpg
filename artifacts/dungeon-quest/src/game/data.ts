@@ -665,12 +665,21 @@ const GRAVEYARD_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Skeletal Mage Boss', emoji: '🧙', category: 'undead', baseLevel: 22, levelVariance: 0, isBoss: true },
 ];
 
+const DEMON_REALM_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Greater Hellhound',      emoji: '🐕', category: 'demon', baseLevel: 26, levelVariance: 0, isBoss: true },
+  { name: 'Greater Hell Wyvern',    emoji: '🐉', category: 'demon', baseLevel: 30, levelVariance: 0, isBoss: true },
+  { name: 'Infernal Drake Enraged', emoji: '🐉', category: 'demon', baseLevel: 32, levelVariance: 0, isBoss: true },
+  { name: 'Succubus Coven',         emoji: '🌹', category: 'demon', baseLevel: 28, levelVariance: 0, isBoss: true },
+  { name: 'Greater Chaos Spawn',    emoji: '🔮', category: 'demon', baseLevel: 36, levelVariance: 0, isBoss: true },
+];
+
 export const ALL_ENEMY_TEMPLATES = [
   ...Object.values(ZONE_ENEMIES).flat(),
   ...DARK_WOODS_BOSS_TEMPLATES,
   ...DARK_CAVE_BOSS_TEMPLATES,
   ...GRAVEYARD_BOSS_TEMPLATES,
   ...HAUNTED_CASTLE_BOSS_TEMPLATES,
+  ...DEMON_REALM_BOSS_TEMPLATES,
 ];
 
 export const ENEMY_REWARD_BONUS: Record<string, { mult: number; label: string; color: string }> = (() => {
@@ -769,6 +778,24 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Crimson Bat Mid':         '/enemies/crimson bat mid boss.webp',
   'Bat Goddess Mid':         '/enemies/bat goddess mid boss.webp',
   'Bat Goddess Boss':        '/enemies/bat goddess boss.jpg',
+  // Demon Realm — regular
+  'Fire Imp':                '/enemies/fire imp.jpg',
+  'Hellhound':               '/enemies/hellhound.jpg',
+  'Shadow Fiend':            '/enemies/shadow fiend.jpg',
+  'Lava Golem':              '/enemies/lava golem.jpg',
+  'Succubus':                '/enemies/succubus.jpg',
+  'Chaos Spawn':             '/enemies/chaos spawn.jpg',
+  'Infernal Drake':          '/enemies/infernal drake.jpg',
+  'Flame Warden':            '/enemies/flame warden.jpg',
+  'Hell Wyvern':             '/enemies/hell wyvern.jpg',
+  'Pit Fiend':               '/enemies/pit fiend.jpg',
+  'Demon Lord':              '/enemies/demon lord.jpg',
+  // Demon Realm — bosses
+  'Greater Hellhound':       '/enemies/greater hellhound mid boss.jpg',
+  'Greater Hell Wyvern':     '/enemies/greater hell wyvern mid boss.jpg',
+  'Infernal Drake Enraged':  '/enemies/infernal drake enraged.jpg',
+  'Succubus Coven':          '/enemies/succubus party.jpg',
+  'Greater Chaos Spawn':     '/enemies/greater chaos spawn boss.jpg',
 };
 
 /* ── Rarity tiers ────────────────────────────────────────────────── */
@@ -967,6 +994,46 @@ function spawnDarkWoodsFinalBoss(): EnemyStats {
   };
 }
 
+type DemonRealmMidName = 'Greater Hellhound' | 'Greater Hell Wyvern' | 'Infernal Drake Enraged' | 'Succubus Coven';
+
+function spawnDemonRealmMidBoss(name: DemonRealmMidName): EnemyStats {
+  const levelMap: Record<DemonRealmMidName, number> = {
+    'Greater Hellhound':      26,
+    'Succubus Coven':         28,
+    'Greater Hell Wyvern':    30,
+    'Infernal Drake Enraged': 32,
+  };
+  const emojiMap: Record<DemonRealmMidName, string> = {
+    'Greater Hellhound':      '🐕',
+    'Succubus Coven':         '🌹',
+    'Greater Hell Wyvern':    '🐉',
+    'Infernal Drake Enraged': '🐉',
+  };
+  const level = levelMap[name];
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name, emoji: emojiMap[name], category: 'demon', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnDemonRealmBoss(): EnemyStats {
+  const level = 36;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 500;
+  return {
+    name: 'Greater Chaos Spawn', emoji: '🔮', category: 'demon', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnGenericZoneBoss(zoneId: number): EnemyStats {
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const template = templates[Math.floor(Math.random() * templates.length)];
@@ -1006,6 +1073,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 1) return spawnDarkCaveBoss();
     if (zoneId === 2) return spawnGraveyardBoss();
     if (zoneId === 3) return spawnHauntedCastleBoss();
+    if (zoneId === 4) return spawnDemonRealmBoss();
     return spawnGenericZoneBoss(zoneId);
   }
 
@@ -1015,6 +1083,11 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 1) return spawnDarkCaveMidBoss(Math.random() < 0.5 ? 'Crimson Bat Mid' : 'Bat Goddess Mid');
     if (zoneId === 2) return spawnGraveyardMidBoss(Math.random() < 0.5 ? 'Bone Priest Mid' : 'Reaper Mid');
     if (zoneId === 3) return spawnHauntedCastleMidBoss(Math.random() < 0.5 ? 'Lightning Master Mid' : 'Water Summoner Mid');
+    if (zoneId === 4) {
+      const midPick = Math.floor(Math.random() * 4);
+      const midNames: DemonRealmMidName[] = ['Greater Hellhound', 'Greater Hell Wyvern', 'Infernal Drake Enraged', 'Succubus Coven'];
+      return spawnDemonRealmMidBoss(midNames[midPick]);
+    }
     return spawnGenericMidBoss(zoneId);
   }
 
