@@ -262,11 +262,16 @@ export function BottomPanel() {
             { key: '321',    label: 'Lv↓' },
             { key: 'zone',   label: 'Zone' },
           ];
+          const TYPE_ORDER: Record<string, number> = { beast: 0, humanoid: 1, demon: 2, undead: 3 };
+          const TYPE_LABELS: Record<string, string> = { beast: '🐾 Beast', humanoid: '⚔ Humanoid', demon: '😈 Demon', undead: '💀 Undead' };
           const sorted = [...defeatedTemplates].sort((a, b) => {
             if (huntSort === 'kills')  return (enemyKillCounts[b.name] ?? 0) - (enemyKillCounts[a.name] ?? 0);
             if (huntSort === 'fewest') return (enemyKillCounts[a.name] ?? 0) - (enemyKillCounts[b.name] ?? 0);
             if (huntSort === 'abc')   return a.name.localeCompare(b.name);
-            if (huntSort === 'type')  return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
+            if (huntSort === 'type') {
+              const diff = (TYPE_ORDER[a.category] ?? 99) - (TYPE_ORDER[b.category] ?? 99);
+              return diff !== 0 ? diff : a.name.localeCompare(b.name);
+            }
             if (huntSort === '123')   return a.baseLevel - b.baseLevel;
             if (huntSort === '321')   return b.baseLevel - a.baseLevel;
             const zA = ENEMY_ZONE_MAP[a.name] ?? 99;
@@ -312,8 +317,8 @@ export function BottomPanel() {
               )}
 
               {/* Enemy cards */}
-              <div className="grid grid-cols-2 gap-2">
-                {sorted.map(t => {
+              {(() => {
+                const renderCard = (t: typeof sorted[number]) => {
                   const total = enemyKillCounts[t.name] ?? 0;
                   const rarityByTier = rarityKillCounts[t.name] ?? {};
                   const rarityTotal = Object.values(rarityByTier).reduce((s, n) => s + n, 0);
@@ -341,11 +346,8 @@ export function BottomPanel() {
                           : 'bg-slate-800/50 border-slate-600/30 hover:bg-slate-700/50 hover:border-slate-500/40'
                       }`}
                     >
-                      {/* Emoji */}
                       <span className="text-2xl flex-shrink-0 leading-none mt-0.5">{t.emoji}</span>
-
                       <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                        {/* Row 1: name + kill count */}
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-bold text-white leading-tight truncate">{t.name}</span>
                           {isTargeted && (
@@ -353,8 +355,6 @@ export function BottomPanel() {
                           )}
                           <span className="ml-auto flex-shrink-0 text-sm font-bold text-amber-400 tabular-nums">×{fmtN(total)}</span>
                         </div>
-
-                        {/* Row 2: tags */}
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-xs text-slate-400 capitalize font-medium">{t.category}</span>
                           {zoneName && (
@@ -362,14 +362,10 @@ export function BottomPanel() {
                           )}
                           <span className="text-xs text-slate-500">Lv {t.baseLevel}{killBonus > 0 ? <span className="text-green-400 font-bold"> +{killBonus}</span> : ''}</span>
                         </div>
-
-                        {/* Row 3: rewards */}
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-cyan-300 font-semibold tabular-nums">✨ {fmtN(xpMin)}–{fmtN(xpMax)} XP</span>
                           <span className="text-xs text-yellow-400 font-semibold tabular-nums">💰 {fmtN(gMin)}–{fmtN(gMax)} g</span>
                         </div>
-
-                        {/* Row 4: mastery progress bar */}
                         <div className="flex flex-col gap-0.5">
                           <div className="flex items-center justify-between">
                             <span className="text-xs text-slate-400">Mastery</span>
@@ -380,38 +376,25 @@ export function BottomPanel() {
                             )}
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-slate-700/60 overflow-hidden">
-                            <div
-                              className={`h-full rounded-full transition-all ${killBonus > 0 ? 'bg-green-500' : 'bg-violet-500'}`}
-                              style={{ width: `${progressPct}%` }}
-                            />
+                            <div className={`h-full rounded-full transition-all ${killBonus > 0 ? 'bg-green-500' : 'bg-violet-500'}`} style={{ width: `${progressPct}%` }} />
                           </div>
                         </div>
-
-                        {/* Row 4: rarity breakdown */}
                         {(normalKills > 0 || killedTiers.length > 0) && (
                           <div className="flex flex-wrap gap-1 pt-0.5">
                             {normalKills > 0 && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">
-                                Normal ×{fmtN(normalKills)}
-                              </span>
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">Normal ×{fmtN(normalKills)}</span>
                             )}
                             {killedTiers.map(([tierIdx, count]) => {
                               const tier = RARITY_TIERS[Number(tierIdx)];
                               if (!tier) return null;
                               return (
-                                <span
-                                  key={tierIdx}
-                                  className={`text-xs px-2 py-0.5 rounded-full border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
-                                  style={{ textShadow: `0 0 6px ${tier.glowColor}` }}
-                                >
+                                <span key={tierIdx} className={`text-xs px-2 py-0.5 rounded-full border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`} style={{ textShadow: `0 0 6px ${tier.glowColor}` }}>
                                   {tier.emoji} {tier.name} ×{fmtN(count)}
                                 </span>
                               );
                             })}
                           </div>
                         )}
-
-                        {/* Mastery Marks row */}
                         {(() => {
                           const marks = Math.floor(total / 100_000);
                           const shields = masteryShields?.[t.name] ?? 0;
@@ -426,9 +409,7 @@ export function BottomPanel() {
                                   <>
                                     <span className="text-[10px] text-amber-400 font-bold">{marks}× mark{marks !== 1 ? 's' : ''}</span>
                                     {shields > 0 ? (
-                                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-900/60 border border-amber-500/50 text-amber-300 font-bold">
-                                        🛡 {shields} shield{shields !== 1 ? 's' : ''}
-                                      </span>
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-900/60 border border-amber-500/50 text-amber-300 font-bold">🛡 {shields} shield{shields !== 1 ? 's' : ''}</span>
                                     ) : (
                                       <span className="text-[10px] text-slate-600">no shields</span>
                                     )}
@@ -439,10 +420,7 @@ export function BottomPanel() {
                                 {marks > 0 && <span className="ml-auto text-[10px] text-slate-600 tabular-nums">next: {fmtN(toNext)}</span>}
                               </div>
                               <div className="h-1 w-full rounded-full bg-slate-700/60 overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-amber-500/70 transition-all"
-                                  style={{ width: `${pct}%` }}
-                                />
+                                <div className="h-full rounded-full bg-amber-500/70 transition-all" style={{ width: `${pct}%` }} />
                               </div>
                             </div>
                           );
@@ -450,8 +428,35 @@ export function BottomPanel() {
                       </div>
                     </button>
                   );
-                })}
-              </div>
+                };
+
+                if (huntSort === 'type') {
+                  return (
+                    <div className="flex flex-col gap-4">
+                      {(['beast','humanoid','demon','undead'] as const).map(cat => {
+                        const group = sorted.filter(t => t.category === cat);
+                        if (group.length === 0) return null;
+                        return (
+                          <div key={cat}>
+                            <div className="text-xs font-bold uppercase tracking-widest mb-2 text-slate-400 border-b border-slate-700/50 pb-1">
+                              {TYPE_LABELS[cat]} <span className="text-slate-600 font-normal normal-case tracking-normal">({group.length})</span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2">
+                              {group.map(renderCard)}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="grid grid-cols-2 gap-2">
+                    {sorted.map(renderCard)}
+                  </div>
+                );
+              })()}
             </div>
           );
         })()}
