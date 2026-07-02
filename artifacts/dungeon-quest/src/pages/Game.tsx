@@ -249,8 +249,6 @@ function GameContent() {
     killsInZone: state.zone.killsInZone,
   }), [state.zone.zoneId, state.zone.killsInZone]);
 
-  if (state.phase === 'player-dead') return <GameOver />;
-
   return (
     <div className={`flex flex-col min-h-screen relative ${!animationsEnabled ? 'animations-off' : ''}`}>
       <UsernameModal />
@@ -277,6 +275,7 @@ function GameContent() {
 
       <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} />
       <BottomPanel />
+      {state.phase === 'player-dead' && <GameOver />}
     </div>
   );
 }
