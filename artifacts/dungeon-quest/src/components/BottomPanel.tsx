@@ -67,7 +67,7 @@ export function BottomPanel() {
   const { player, zone, maxZoneReached, targetEnemyName, masteryShields } = state;
 
   const [activeTab, setActiveTab] = useState<Tab>('🏹 Hunter\'s DB');
-  const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills'>('kills');
+  const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills' | 'fewest'>('kills');
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
   const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
@@ -253,16 +253,18 @@ export function BottomPanel() {
         {activeTab === '🏹 Hunter\'s DB' && (() => {
           const enemyKillCounts = state.enemyKillCounts ?? {};
           const rarityKillCounts = state.rarityKillCounts ?? {};
-          const SORT_OPTS: { key: 'abc' | 'type' | '123' | '321' | 'zone' | 'kills'; label: string }[] = [
-            { key: 'kills', label: '💀' },
-            { key: 'abc',   label: 'A-Z' },
-            { key: 'type',  label: 'Type' },
-            { key: '123',   label: 'Lv↑' },
-            { key: '321',   label: 'Lv↓' },
-            { key: 'zone',  label: 'Zone' },
+          const SORT_OPTS: { key: 'abc' | 'type' | '123' | '321' | 'zone' | 'kills' | 'fewest'; label: string }[] = [
+            { key: 'kills',  label: '💀↓' },
+            { key: 'fewest', label: '💀↑' },
+            { key: 'abc',    label: 'A-Z' },
+            { key: 'type',   label: 'Type' },
+            { key: '123',    label: 'Lv↑' },
+            { key: '321',    label: 'Lv↓' },
+            { key: 'zone',   label: 'Zone' },
           ];
           const sorted = [...defeatedTemplates].sort((a, b) => {
-            if (huntSort === 'kills') return (enemyKillCounts[b.name] ?? 0) - (enemyKillCounts[a.name] ?? 0);
+            if (huntSort === 'kills')  return (enemyKillCounts[b.name] ?? 0) - (enemyKillCounts[a.name] ?? 0);
+            if (huntSort === 'fewest') return (enemyKillCounts[a.name] ?? 0) - (enemyKillCounts[b.name] ?? 0);
             if (huntSort === 'abc')   return a.name.localeCompare(b.name);
             if (huntSort === 'type')  return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
             if (huntSort === '123')   return a.baseLevel - b.baseLevel;
