@@ -22,17 +22,12 @@ export function GameOver() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      style={{ background: 'rgba(0,0,0,0.82)', backdropFilter: 'blur(6px)' }}
+      className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none"
+      style={{ background: 'transparent' }}
     >
       {/* Red radial glow */}
       <div
-        className="absolute inset-0 pointer-events-none"
-        style={{ background: 'radial-gradient(ellipse at center, rgba(220,38,38,0.18) 0%, transparent 65%)' }}
-      />
-
-      <div
-        className="relative z-10 flex flex-col items-center gap-5 max-w-sm w-full mx-4 text-center rounded-2xl px-8 py-8"
+        className="relative z-10 flex flex-col items-center gap-5 max-w-sm w-full mx-4 text-center rounded-2xl px-8 py-8 pointer-events-auto"
         style={{
           background: 'linear-gradient(180deg, rgba(20,5,5,0.97) 0%, rgba(10,5,5,0.97) 100%)',
           border: '1px solid rgba(239,68,68,0.4)',
