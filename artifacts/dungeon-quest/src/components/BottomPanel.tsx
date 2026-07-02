@@ -78,6 +78,15 @@ export function BottomPanel() {
     return () => clearInterval(id);
   }, []);
 
+  const prevDeathsRef = useRef(state.totalDeaths ?? 0);
+  useEffect(() => {
+    const deaths = state.totalDeaths ?? 0;
+    if (deaths > prevDeathsRef.current) {
+      setActiveTab('🗺 Atlas');
+    }
+    prevDeathsRef.current = deaths;
+  }, [state.totalDeaths]);
+
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
   const accessory   = ACCESSORIES[player.equipment.accessoryTier];
