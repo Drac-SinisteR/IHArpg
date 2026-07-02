@@ -75,6 +75,7 @@ function createInitialState(): GameState {
     bondedTitles: [],
     titleGoldMult: 0,
     titleXpMult: 0,
+    zoneBossKilled: {},
   };
 }
 
@@ -121,6 +122,7 @@ function loadSave(): GameState | null {
     if (!saved.bondedTitles)              saved.bondedTitles = [];
     if (saved.titleGoldMult == null)      saved.titleGoldMult = 0;
     if (saved.titleXpMult   == null)      saved.titleXpMult   = 0;
+    if (!saved.zoneBossKilled)            saved.zoneBossKilled = {};
     return saved;
   } catch {
     return null;
@@ -283,6 +285,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
       let zone = { ...state.zone };
+      const prevZoneId = state.zone.zoneId;
+      const zoneBossKilled = advanceZone
+        ? { ...state.zoneBossKilled, [prevZoneId]: true }
+        : state.zoneBossKilled;
       if (advanceZone) {
         zone = { zoneId: zone.zoneId + 1, killsInZone: 0 };
       } else {
@@ -290,7 +296,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       }
       const maxZoneReached = Math.max(state.maxZoneReached, zone.zoneId);
       const recordKillsInZone = maxZoneReached > state.maxZoneReached ? 0 : state.recordKillsInZone;
-      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, playerJustCritted: false };
+      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, playerJustCritted: false, zoneBossKilled };
       if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
       if (enemy.rarityTier !== undefined) {
         const tier = RARITY_TIERS[enemy.rarityTier];

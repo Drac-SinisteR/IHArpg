@@ -134,6 +134,7 @@ export interface GameState {
   bondedTitles: string[];
   titleGoldMult: number;
   titleXpMult: number;
+  zoneBossKilled: Record<number, boolean>;
 }
 
 export type GameAction =

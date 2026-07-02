@@ -136,7 +136,8 @@ export function BottomPanel() {
 
         {/* ── Zones + Atlas ────────────────────────────────── */}
         {activeTab === '🗺 Atlas' && (() => {
-          const completedZones = ZONES.filter(z => z.id < maxZoneReached);
+          const bossKilled = state.zoneBossKilled ?? {};
+          const completedZones = ZONES.filter(z => bossKilled[z.id] === true);
           return (
             <div className="flex flex-col gap-3">
 
@@ -158,18 +159,25 @@ export function BottomPanel() {
                   Completed Zones — {completedZones.length} / {ZONES.length}
                 </div>
                 {completedZones.length === 0 ? (
-                  <p className="text-xs text-slate-600 italic px-1">Complete your first zone to see it here.</p>
+                  <p className="text-xs text-slate-600 italic px-1">Defeat a zone boss to unlock travel back to that zone.</p>
                 ) : (
                   completedZones.map(z => (
-                    <div
+                    <button
                       key={z.id}
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-slate-800/30 border border-slate-700/30"
+                      onClick={() => travelTo(z.id)}
+                      className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border text-left transition-all active:scale-[0.99] ${
+                        zone.zoneId === z.id
+                          ? 'bg-cyan-900/40 border-cyan-600/40'
+                          : 'bg-slate-800/30 border-slate-700/30 hover:bg-slate-700/40 hover:border-slate-600/40'
+                      }`}
                     >
                       <span className="text-[10px] font-mono font-bold text-slate-500 w-5 text-center flex-shrink-0">{z.id}</span>
-                      <span className="text-xs font-semibold text-slate-200 flex-1 truncate">{z.name}</span>
+                      <span className={`text-xs font-semibold flex-1 truncate ${zone.zoneId === z.id ? 'text-cyan-100' : 'text-slate-200'}`}>
+                        {zone.zoneId === z.id && <span className="text-cyan-400 mr-1">▶</span>}{z.name}
+                      </span>
                       <span className="text-[10px] text-slate-500">{z.difficulty}</span>
                       <span className="text-[10px] text-emerald-500 font-bold flex-shrink-0">✓</span>
-                    </div>
+                    </button>
                   ))
                 )}
               </div>
