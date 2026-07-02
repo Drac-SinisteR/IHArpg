@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, getZoneName } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, getZoneName } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { fmtN } from '@/lib/utils';
@@ -622,7 +622,7 @@ export function BottomPanel() {
                       <span className="text-sm font-black uppercase tracking-widest text-violet-300">The Beyond</span>
                       <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/50 border border-emerald-600/40 text-emerald-300 font-bold">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
-                        1 zone discovered
+                        2 zones discovered
                       </span>
                     </div>
                     <p className="text-xs text-slate-400 leading-relaxed">
@@ -697,6 +697,66 @@ export function BottomPanel() {
                   </div>
                 </div>
               </div>
+
+              {/* ── Discovered: The Void ── */}
+              {(() => {
+                const voidKills = (state.enemyKillCounts ?? {})['Tarvokna, the Void Lord'] ?? 0;
+                const voidImg = '/enemies/tarvokna the void lord.png';
+                return (
+                  <div className="rounded-xl border border-violet-800/40 bg-gradient-to-br from-slate-900 via-violet-950/20 to-slate-900 overflow-hidden">
+                    {/* Header */}
+                    <div className="flex items-center gap-3 px-3 pt-3 pb-2">
+                      <div className="w-10 h-10 rounded-lg border border-violet-700/40 overflow-hidden flex-shrink-0 bg-slate-800/60">
+                        <img src={voidImg} alt="Tarvokna" className="w-full h-full object-cover object-top" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-xs font-black text-violet-300 tracking-wide">The Void</span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-900/50 border border-violet-600/40 text-violet-300 font-bold">🔓 Open</span>
+                          <span className="text-[10px] text-slate-500 italic">Beyond Difficulty: ???</span>
+                        </div>
+                        <p className="text-[11px] text-slate-500 italic mt-0.5">Something ancient tears through the veil. It has no name that mortal tongues can speak — only one that hunters whisper after surviving it.</p>
+                      </div>
+                    </div>
+
+                    {/* Tarvokna row */}
+                    <div className="px-3 py-2 border-t border-violet-800/20 bg-slate-900/30">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-md border border-violet-700/50 overflow-hidden flex-shrink-0 bg-slate-800/80">
+                          <img src={voidImg} alt="Tarvokna" className="w-full h-full object-cover object-top" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-[11px] font-bold text-slate-200">Tarvokna, the Void Lord</span>
+                            <span className="text-[10px] text-violet-400">Lv.10,000</span>
+                            <span className="text-[10px] text-slate-600">Demon</span>
+                          </div>
+                          <div className="text-[10px] text-slate-500 mt-0.5">
+                            Kills: <span className="text-violet-300 font-bold tabular-nums font-mono">{fmtN(voidKills)}</span>
+                            {voidKills >= 50_000 && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-violet-900/60 border border-violet-500/40 text-violet-300 font-bold">✦50k</span>}
+                            {voidKills >= 1 && voidKills < 50_000 && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-violet-900/40 border border-violet-700/40 text-violet-400 font-bold">Slain</span>}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Enter + titles hint */}
+                    <div className="px-3 py-2.5 border-t border-violet-800/20 bg-slate-900/40 flex items-center gap-3">
+                      <button
+                        onClick={() => travelTo(VOID_ZONE_ID)}
+                        className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
+                          zone.zoneId === VOID_ZONE_ID
+                            ? 'bg-violet-700/60 border-violet-500/70 text-violet-100'
+                            : 'bg-violet-900/40 border-violet-600/50 text-violet-300 hover:bg-violet-800/50'
+                        }`}
+                      >
+                        👁️ {zone.zoneId === VOID_ZONE_ID ? 'In The Void ▶' : 'Enter The Void'}
+                      </button>
+                      <p className="text-[10px] text-slate-600 italic leading-relaxed">Slay once → Void Witness (+20 DEF, +20% XP, 120h bond) · Slay 50k → Void Sovereign (+30 ATK, +30% XP, 120h bond)</p>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Sealed realms */}
               <div className="flex flex-col gap-2">

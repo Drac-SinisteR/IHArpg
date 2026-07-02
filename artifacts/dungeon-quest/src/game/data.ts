@@ -681,6 +681,12 @@ const FROZEN_TUNDRA_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Greater Permafrost Wyrm', emoji: '🐍', category: 'beast',  baseLevel: 52, levelVariance: 0, isBoss: true },
 ];
 
+/* ── The Void ────────────────────────────────────────────────────── */
+export const VOID_ZONE_ID = 101;
+export const VOID_BOSS: EnemyTemplate = {
+  name: 'Tarvokna, the Void Lord', emoji: '👁️', category: 'demon', baseLevel: 10_000, levelVariance: 0,
+};
+
 /* ── Beyond Arena # 3J9-H88 ─────────────────────────────────────── */
 export const BEYOND_ARENA_ID = 100;
 export const BEYOND_ARENA_FIGHTERS: EnemyTemplate[] = [
@@ -698,6 +704,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...DEMON_REALM_BOSS_TEMPLATES,
   ...FROZEN_TUNDRA_BOSS_TEMPLATES,
   ...BEYOND_ARENA_FIGHTERS,
+  VOID_BOSS,
 ];
 
 export const ENEMY_REWARD_BONUS: Record<string, { mult: number; label: string; color: string }> = (() => {
@@ -837,6 +844,8 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
   'Giest Talok, Paliden of Iserak':  '/enemies/giest talok paliden of iserak.png',
+  // Beyond — The Void
+  'Tarvokna, the Void Lord':         '/enemies/tarvokna the void lord.png',
 };
 
 /* ── Rarity tiers ────────────────────────────────────────────────── */
@@ -894,6 +903,7 @@ function applyRarity(enemy: EnemyStats): EnemyStats {
 
 export function getZoneName(zoneId: number): string {
   if (zoneId === BEYOND_ARENA_ID) return 'Combat Arena # 3J9-H88';
+  if (zoneId === VOID_ZONE_ID) return 'The Void';
   return ZONES[zoneId]?.name ?? 'Unknown';
 }
 
@@ -1202,6 +1212,18 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       defense: Math.round((2 + level * 1.4) * 1.05),
     });
   }
+  // The Void — always Tarvokna
+  if (zoneId === VOID_ZONE_ID) {
+    const level = VOID_BOSS.baseLevel;
+    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+    return applyRarity({
+      name: VOID_BOSS.name, emoji: VOID_BOSS.emoji, category: VOID_BOSS.category, level,
+      hp, maxHp: hp,
+      attack: Math.round((6 + level * 3) * 5.0),
+      defense: Math.round((2 + level * 1.4) * 1.05),
+    });
+  }
+
   // Beyond Arena — random fighter, fixed level
   if (zoneId === BEYOND_ARENA_ID) {
     const fighter = BEYOND_ARENA_FIGHTERS[Math.floor(Math.random() * BEYOND_ARENA_FIGHTERS.length)];
