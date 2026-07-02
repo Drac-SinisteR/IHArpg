@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, getZoneName } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { fmtN } from '@/lib/utils';
@@ -681,9 +681,19 @@ export function BottomPanel() {
                       );
                     })}
                   </div>
-                  {/* Arena titles hint */}
-                  <div className="px-3 py-2 border-t border-amber-800/20 bg-slate-900/40">
-                    <p className="text-[10px] text-slate-600 italic">Kill 100k of any fighter → +10 ATK title (80h bond) · Kill 500k of all three → Arena Sovereign (+100 ATK, +25% gold, 80h bond)</p>
+                  {/* Enter + titles hint */}
+                  <div className="px-3 py-2.5 border-t border-amber-800/20 bg-slate-900/40 flex items-center gap-3">
+                    <button
+                      onClick={() => travelTo(BEYOND_ARENA_ID)}
+                      className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
+                        zone.zoneId === BEYOND_ARENA_ID
+                          ? 'bg-amber-700/60 border-amber-500/70 text-amber-100'
+                          : 'bg-amber-900/40 border-amber-600/50 text-amber-300 hover:bg-amber-800/50'
+                      }`}
+                    >
+                      ⚔️ {zone.zoneId === BEYOND_ARENA_ID ? 'In Arena ▶' : 'Enter Arena'}
+                    </button>
+                    <p className="text-[10px] text-slate-600 italic leading-relaxed">Kill 100k of any fighter → +10 ATK title (80h bond) · Kill 500k of all three → Arena Sovereign (+100 ATK, +25% gold, 80h bond)</p>
                   </div>
                 </div>
               </div>
@@ -1232,7 +1242,7 @@ export function BottomPanel() {
                       <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">This Session</div>
                       <div className="text-sm font-bold text-slate-300 tabular-nums font-mono">{fmtTime(sessionSeconds)}</div>
                     </div>
-                    <StatPill icon="🗡" label="Zone" value={ZONES[zone.zoneId]?.name ?? '—'} color="text-slate-200" />
+                    <StatPill icon="🗡" label="Zone" value={getZoneName(zone.zoneId)} color="text-slate-200" />
                     <StatPill icon="🧪" label="Potions" value={String(player.potions)} color="text-emerald-300" />
                     <StatPill icon="💰" label="Gold" value={fmtN(player.gold)} color="text-amber-300" />
                   </div>

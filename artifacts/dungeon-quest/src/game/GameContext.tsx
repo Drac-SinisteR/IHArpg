@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS, getZoneName } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import type { TitleBonus } from './titles';
@@ -291,7 +291,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const maxZoneReached = Math.max(state.maxZoneReached, zone.zoneId);
       const recordKillsInZone = maxZoneReached > state.maxZoneReached ? 0 : state.recordKillsInZone;
       let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, playerJustCritted: false };
-      if (advanceZone) s = addLog(s, `You advance to ${ZONES[zone.zoneId]?.name ?? 'Unknown'}!`, 'zone');
+      if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
       if (enemy.rarityTier !== undefined) {
         const tier = RARITY_TIERS[enemy.rarityTier];
         s = addLog(s, `⚠ ${tier.emoji} ${tier.name.toUpperCase()} ${enemy.name} appears! (×${tier.rewardMult} rewards)`, 'system');
@@ -313,7 +313,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const entry = {
         enemyName: state.enemy.name,
         damage: action.payload.damage,
-        zoneName: ZONES[state.zone.zoneId]?.name ?? 'Unknown',
+        zoneName: getZoneName(state.zone.zoneId),
         timestamp: Date.now(),
         rarityTier: state.enemy.rarityTier,
       };
@@ -385,7 +385,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const maxZoneReached = Math.max(state.maxZoneReached, zoneId);
       const recordKillsInZone = zoneId > state.maxZoneReached ? 0 : state.recordKillsInZone;
       let s: GameState = { ...state, zone, enemy, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone };
-      s = addLog(s, `You travel to ${ZONES[zoneId]?.name ?? 'Unknown'}...`, 'zone');
+      s = addLog(s, `You travel to ${getZoneName(zoneId)}...`, 'zone');
       s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
       return s;
     }

@@ -892,6 +892,11 @@ function applyRarity(enemy: EnemyStats): EnemyStats {
   };
 }
 
+export function getZoneName(zoneId: number): string {
+  if (zoneId === BEYOND_ARENA_ID) return 'Combat Arena # 3J9-H88';
+  return ZONES[zoneId]?.name ?? 'Unknown';
+}
+
 export function zoneBaseLevel(zoneId: number): number {
   if (zoneId === 0) return 0;
   if (zoneId === 100) return 0; // Beyond Arena — baseLevel IS the level
@@ -1197,6 +1202,19 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       defense: Math.round((2 + level * 1.4) * 1.05),
     });
   }
+  // Beyond Arena — random fighter, fixed level
+  if (zoneId === BEYOND_ARENA_ID) {
+    const fighter = BEYOND_ARENA_FIGHTERS[Math.floor(Math.random() * BEYOND_ARENA_FIGHTERS.length)];
+    const level = fighter.baseLevel;
+    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+    return applyRarity({
+      name: fighter.name, emoji: fighter.emoji, category: fighter.category, level,
+      hp, maxHp: hp,
+      attack: Math.round((6 + level * 3) * 5.0),
+      defense: Math.round((2 + level * 1.4) * 1.05),
+    });
+  }
+
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const template = templates[Math.floor(Math.random() * templates.length)];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
