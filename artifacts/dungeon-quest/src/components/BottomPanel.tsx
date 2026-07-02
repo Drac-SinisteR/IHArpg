@@ -15,7 +15,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🏹 Hunter\'s DB', '🏆 Titles', '💀 Souls', '🏪 Shop', '📊 Status', '☠ Kill Log', '📜 Log', '🗺 Atlas', '📘 Guide'] as const;
+const TABS = ['🏹 Hunter\'s DB', '🏆 Titles', '💀 Souls', '🏪 Shop', '📊 Status', '☠ Kill Log', '📜 Log', '🗺 Atlas', '🌌 The Beyond', '📘 Guide'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -611,6 +611,69 @@ export function BottomPanel() {
         })()}
 
         {/* ── Guide ───────────────────────────────────────── */}
+        {activeTab === '🌌 The Beyond' && (
+          <div className="flex flex-col gap-4">
+            {/* Header */}
+            <div className="relative rounded-xl overflow-hidden border border-violet-800/40 bg-gradient-to-br from-slate-900/80 via-violet-950/40 to-slate-900/80 px-4 py-4">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(139,92,246,0.12),transparent_70%)] pointer-events-none" />
+              <div className="flex items-start gap-3">
+                <span className="text-3xl mt-0.5 drop-shadow-[0_0_12px_rgba(139,92,246,0.8)]">🌌</span>
+                <div className="flex flex-col gap-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-black uppercase tracking-widest text-violet-300">The Beyond</span>
+                    <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-violet-900/50 border border-violet-600/40 text-violet-300 font-bold">
+                      <span className="w-1.5 h-1.5 rounded-full bg-violet-400 animate-pulse inline-block" />
+                      0 zones discovered
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Realms that exist beyond the known world of IHA. As the world grows, new hunting grounds will tear through the veil and appear here — forever open to any hunter brave enough to enter.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Lore note */}
+            <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-slate-800/30 border border-slate-700/30">
+              <span className="text-base mt-0.5 flex-shrink-0">📜</span>
+              <p className="text-xs text-slate-400 italic leading-relaxed">
+                <span className="text-slate-300 not-italic font-semibold">Zones of The Beyond</span> are different from the 51 cursed lands — they arrive without warning, each one permanent. Once a Beyond zone opens, it never closes. Hunters who discover them early earn the right to claim their glory first.
+              </p>
+            </div>
+
+            {/* Sealed realm cards */}
+            <div className="flex flex-col gap-2">
+              <div className="text-[10px] font-bold uppercase tracking-widest text-slate-600 mb-1">Sealed Realms — Awaiting Discovery</div>
+              {[
+                { icon: '🩸', name: 'The Crimson Wastes',    hint: 'A sea of red dust that remembers every death.' },
+                { icon: '🌑', name: 'The Hollow Dark',        hint: 'Where light has never reached and nothing hungers quietly.' },
+                { icon: '⛓',  name: 'The Shattered Vault',   hint: 'Something enormous was locked here once. The locks are breaking.' },
+                { icon: '🌊', name: 'The Sunken Abyss',       hint: 'Leagues below where the ocean floor should be.' },
+                { icon: '🔥', name: 'The Ashen Spire',        hint: 'A tower that burned for a thousand years and never fell.' },
+              ].map(realm => (
+                <div
+                  key={realm.name}
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-slate-700/20 bg-slate-900/30 opacity-50 select-none"
+                >
+                  <span className="text-xl flex-shrink-0 grayscale opacity-50">{realm.icon}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-slate-500 truncate">{realm.name}</span>
+                      <span className="flex-shrink-0 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800/60 border border-slate-700/40 text-slate-600 font-bold">🔒 Sealed</span>
+                    </div>
+                    <p className="text-[11px] text-slate-600 italic mt-0.5 leading-tight">{realm.hint}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Footer tease */}
+            <div className="text-center py-2">
+              <p className="text-[11px] text-slate-600 italic">The veil grows thin. Watch this space.</p>
+            </div>
+          </div>
+        )}
+
         {activeTab === '📘 Guide' && (() => {
           const Kbd = ({ children }: { children: React.ReactNode }) => (
             <span className="inline-block text-[10px] px-1.5 py-0.5 rounded border bg-slate-900 text-amber-300 border-amber-600/50 font-bold tracking-wide">{children}</span>
