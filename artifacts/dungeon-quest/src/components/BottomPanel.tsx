@@ -15,7 +15,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🗺 Atlas', '🏹 Hunter\'s DB', '☠ Kill Log', '🏪 Shop', '📘 Guide', '📜 Log', '💀 Souls', '📊 Status', '🏆 Titles'] as const;
+const TABS = ['🏹 Hunter\'s DB', '🏆 Titles', '💀 Souls', '🏪 Shop', '📊 Status', '☠ Kill Log', '📜 Log', '🗺 Atlas', '📘 Guide'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -66,7 +66,7 @@ export function BottomPanel() {
   const { state, dispatch } = useGame();
   const { player, zone, maxZoneReached, targetEnemyName, masteryShields } = state;
 
-  const [activeTab, setActiveTab] = useState<Tab>('🗺 Atlas');
+  const [activeTab, setActiveTab] = useState<Tab>('🏹 Hunter\'s DB');
   const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills'>('kills');
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
