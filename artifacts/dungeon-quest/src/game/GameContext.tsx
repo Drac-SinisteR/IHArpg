@@ -98,9 +98,10 @@ function loadSave(): GameState | null {
     if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
     if (saved.player.critChance == null) saved.player.critChance = 0.05;
     if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
-    if (saved.player.heroImage) {
-      localStorage.setItem(HERO_IMAGE_KEY, saved.player.heroImage);
-      delete saved.player.heroImage;
+    const legacyPlayer = saved.player as typeof saved.player & { heroImage?: string };
+    if (legacyPlayer.heroImage) {
+      localStorage.setItem(HERO_IMAGE_KEY, legacyPlayer.heroImage);
+      delete legacyPlayer.heroImage;
     }
     if (saved.playerJustCritted == null) saved.playerJustCritted = false;
     if (saved.totalDeaths    == null) saved.totalDeaths    = saved.deathLog?.length ?? 0;

@@ -4,9 +4,9 @@ import { pool } from "../lib/db";
 
 const router = Router();
 
-router.post("/sync", async (req, res) => {
+router.post("/sync", async (req, res): Promise<void> => {
   const auth = getAuth(req);
-  if (!auth?.userId) return res.status(401).json({ error: "Unauthorized" });
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
   const { username, totalKills, totalDeaths, furthestZoneId } = req.body as {
     username: string;
@@ -16,7 +16,7 @@ router.post("/sync", async (req, res) => {
   };
 
   if (typeof username !== "string" || !username.trim()) {
-    return res.status(400).json({ error: "username required" });
+    res.status(400).json({ error: "username required" }); return;
   }
 
   await pool.query(

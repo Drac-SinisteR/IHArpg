@@ -853,10 +853,20 @@ export function BottomPanel() {
                     <p className="text-[10px] text-slate-500 font-sans" style={{ fontFamily: 'sans-serif' }}>Official Game Guide · All Mechanics Explained</p>
                   </div>
                   <div className="ml-auto flex flex-wrap gap-1 font-sans" style={{ fontFamily: 'sans-serif' }}>
-                    {['Combat','Zones','Rarities','Stats','Bosses','Shop'].map(s => (
-                      <a key={s} href={`#guide-${s.toLowerCase()}`}
+                    {[
+                      { label: 'Combat',  anchor: 'combat'  },
+                      { label: 'Zones',   anchor: 'zones'   },
+                      { label: 'Rarities',anchor: 'rarities'},
+                      { label: 'Stats',   anchor: 'stats'   },
+                      { label: 'Bosses',  anchor: 'bosses'  },
+                      { label: 'Shop',    anchor: 'shop'    },
+                      { label: 'The Pit', anchor: 'pit'     },
+                      { label: 'Titles',  anchor: 'titles'  },
+                      { label: 'Beyond',  anchor: 'beyond'  },
+                    ].map(s => (
+                      <a key={s.anchor} href={`#guide-${s.anchor}`}
                         className="text-[9px] px-2 py-0.5 rounded border border-slate-600/50 text-slate-400 hover:text-white hover:border-slate-400 transition-colors bg-slate-800/60">
-                        {s}
+                        {s.label}
                       </a>
                     ))}
                   </div>
@@ -869,9 +879,9 @@ export function BottomPanel() {
                 <SectionTitle icon="🎮" color="text-amber-300">Quick Start</SectionTitle>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   {[
-                    { icon: '⚔', title: 'Fight', desc: 'Click ATK to battle enemies. Earn XP & gold.' },
-                    { icon: '📈', title: 'Level Up', desc: 'Gain stats every level. Buy gear in the Shop.' },
-                    { icon: '🗺', title: 'Explore', desc: 'Hit kill quotas to unlock the next zone.' },
+                    { icon: '⚔',  title: 'Fight',    desc: 'Click ATK or enable AUTO. Each exchange: you attack, then the enemy attacks back.' },
+                    { icon: '📈', title: 'Level Up',  desc: 'Gain ATK, DEF, crit & dodge on every level. Spend gold on gear in the Shop.' },
+                    { icon: '🗺', title: 'Explore',   desc: 'Kill enough enemies to fill the zone quota, then slay the Zone Boss to advance.' },
                   ].map(c => (
                     <div key={c.title} className="flex flex-col gap-1 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/40">
                       <span className="text-xl">{c.icon}</span>
@@ -880,34 +890,52 @@ export function BottomPanel() {
                     </div>
                   ))}
                 </div>
-                <Tip>On death you respawn at Dark Woods with full HP — gold, XP and progress are never lost.</Tip>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  {[
+                    { icon: '💀', title: 'The Pit',   desc: 'Endless wave gauntlet. Each wave survived earns 1 Soul 💀. 3 runs per day.' },
+                    { icon: '🏆', title: 'Titles',    desc: 'Earn titles by meeting milestones. Bond a title to gain its permanent bonus.' },
+                    { icon: '🌌', title: 'The Beyond',desc: 'Secret zones that open after clearing all 51 lands. Extreme difficulty.' },
+                  ].map(c => (
+                    <div key={c.title} className="flex flex-col gap-1 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/40">
+                      <span className="text-xl">{c.icon}</span>
+                      <span className="text-xs font-bold text-white">{c.title}</span>
+                      <span className="text-[10px] text-slate-400 leading-relaxed">{c.desc}</span>
+                    </div>
+                  ))}
+                </div>
+                <Tip>On death you respawn at Dark Woods (Zone 1) with full HP — gold, XP, gear, and zone progress are never lost. The enemy that killed you is shown on the death screen.</Tip>
 
                 {/* ── Combat ── */}
                 <div id="guide-combat"><SectionTitle icon="⚔" color="text-red-300">Combat</SectionTitle></div>
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="flex flex-col gap-1">
-                    <StatRow label="ATK button" value="One exchange per click" sub="You hit → enemy hits" />
-                    <StatRow label="AUTO toggle" value="Hands-free auto-attack" sub="Repeats every tick" />
-                    <StatRow label="🧪 Potion" value="Tiered HP restore" sub="30g / 500g / 2,000g" />
-                    <StatRow label="⚡ ATK Surge" value="+50 flat ATK, 60 sec" sub="Resets on respawn" />
+                    <StatRow label="ATK button"   value="One exchange per click"   sub="You hit → enemy hits back" />
+                    <StatRow label="AUTO toggle"  value="Hands-free auto-attack"   sub="Repeats on a timer" />
+                    <StatRow label="🧪 Potion"    value="Tiered HP restore"        sub="Max 3 held at once" />
+                    <StatRow label="⚡ ATK Surge" value="+50 flat ATK, 60 sec"     sub="Renews each session/respawn" />
+                    <StatRow label="💚 Post-kill" value="Heal 1–30% max HP"        sub="Automatic after every kill" />
+                    <StatRow label="🧪 Drop rate" value="~1.7% per kill"           sub="Potions drop from enemies" />
                   </div>
                   <div className="flex flex-col gap-1.5 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
                     <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Damage Formula</p>
                     <p className="text-[11px] text-slate-300 leading-relaxed">
-                      <span className="text-amber-300 font-bold">DMG</span> = (Your ATK − Enemy DEF) × level scaling<br/>
-                      <span className="text-amber-300 font-bold">Crit</span>: multiplies by your Crit Damage<br/>
-                      <span className="text-cyan-300 font-bold">Dodge</span>: nullifies the enemy hit entirely
+                      <span className="text-amber-300 font-bold">DMG</span> = max(1, ATK − DEF ± variance)<br/>
+                      <span className="text-amber-300 font-bold">Crit</span>: result × your Crit Damage multiplier<br/>
+                      <span className="text-cyan-300 font-bold">Dodge</span>: nullifies the enemy hit entirely<br/>
+                      <span className="text-slate-400">Minimum damage is always 1.</span>
                     </p>
                     <div className="h-px bg-white/10 my-1" />
                     <p className="text-[10px] text-slate-400 leading-relaxed">
-                      Use <Kbd>AUTO</Kbd> + <Kbd>HUNT</Kbd> target for maximum efficiency while grinding kill bonuses.
+                      Use <Kbd>AUTO</Kbd> + <Kbd>HUNT</Kbd> target for efficient grinding. Set a HUNT target in the 🏹 Hunter's DB to always respawn on the same enemy.
                     </p>
                   </div>
                 </div>
 
                 {/* ── Zones ── */}
                 <div id="guide-zones"><SectionTitle icon="🗺" color="text-cyan-300">Zone Progression</SectionTitle></div>
-                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">Reach each zone's kill quota to permanently unlock the next. Travel freely between all unlocked zones.</p>
+                <p className="text-[10px] text-slate-400 mb-1 leading-relaxed">
+                  Fill the kill quota, then defeat the <span className="text-red-300 font-semibold">Zone Boss</span> to permanently unlock the next zone. Travel freely between all unlocked zones via the <span className="text-cyan-300 font-semibold">🗺 Atlas</span> tab — which only shows zones where you have already killed the boss.
+                </p>
                 <div className="rounded-xl border border-slate-700/50 overflow-hidden mb-2">
                   <table className="w-full text-[10px]">
                     <thead>
@@ -934,7 +962,7 @@ export function BottomPanel() {
                 {/* ── Rarity ── */}
                 <div id="guide-rarities"><SectionTitle icon="✦" color="text-purple-300">Rarity System</SectionTitle></div>
                 <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
-                  <span className="text-white font-semibold">1%</span> of enemies spawn as a rare variant. Rarer variants have massively boosted HP, ATK, and DEF — but drop proportionally higher rewards.
+                  <span className="text-white font-semibold">1%</span> of enemies spawn as a rare variant with boosted HP, ATK, and DEF — and proportionally higher XP &amp; gold. Bosses are never rare.
                 </p>
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {rarities.map(r => (
@@ -945,26 +973,26 @@ export function BottomPanel() {
                     </div>
                   ))}
                 </div>
-                <Tip>Rare enemies give proportionally more XP & gold. Don't retreat — rare kills accelerate your progression.</Tip>
+                <Tip>Never retreat from rare enemies — their rewards far outpace normal kills and accelerate your progression.</Tip>
 
                 {/* ── Stats ── */}
                 <div id="guide-stats"><SectionTitle icon="📊" color="text-green-300">Stats &amp; Scaling</SectionTitle></div>
                 <div className="grid grid-cols-2 gap-1.5 mb-2">
-                  <StatRow label="Crit Chance" value="5% + 0.2% / level" sub="Cap: 60%" />
+                  <StatRow label="Crit Chance" value="5% + 0.2% / level"    sub="Cap: 60%" />
                   <StatRow label="Crit Damage" value="1.5× + 0.005× / level" sub="Cap: 3.0×" />
-                  <StatRow label="Dodge" value="3% + 0.1% / level" sub="Cap: 40%" />
-                  <StatRow label="Agility" value="Starts 3, +1 / 8 lvls" sub="Reduces incoming dmg" />
+                  <StatRow label="Dodge"        value="3% + 0.1% / level"    sub="Cap: 40%" />
+                  <StatRow label="Agility"      value="Starts 3, +1 / 8 lvls" sub="Reduces incoming damage" />
                 </div>
                 <div className="p-3 rounded-xl border border-indigo-500/25 bg-indigo-500/8 mb-2">
                   <p className="text-[10px] font-bold text-indigo-300 mb-1">☠ Kill Bonus System</p>
                   <p className="text-[11px] text-slate-300 leading-relaxed">
-                    Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Track progress in the 🏹 Hunter's DB.
+                    Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy type → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Every <span className="text-amber-300 font-bold">100,000 kills</span> of the same enemy → gain a permanent <span className="text-amber-300 font-bold">⚜ Mastery Shield</span> (absorbs one hit). Track both in the 🏹 Hunter's DB.
                   </p>
                 </div>
 
                 {/* ── Bosses ── */}
                 <div id="guide-bosses"><SectionTitle icon="💀" color="text-red-400">Zone Bosses</SectionTitle></div>
-                <Warn>Bosses spawn in zones 1–4 (Dark Woods → Haunted Castle). They never get rarity variants — a pulsing red BOSS badge marks them.</Warn>
+                <Warn>Every one of the 51 zones has a Zone Boss. You must defeat it to advance. Bosses never get rarity variants — a pulsing red BOSS badge marks them.</Warn>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/15">
                     <p className="text-[10px] font-black text-orange-300 mb-1">⚡ Mid-Boss 1 &amp; 2</p>
@@ -972,27 +1000,87 @@ export function BottomPanel() {
                   </div>
                   <div className="p-2.5 rounded-xl border border-red-700/40 bg-red-900/15">
                     <p className="text-[10px] font-black text-red-300 mb-1">💀 Final Boss</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Always the very last enemy of the zone — defeat it to advance. Enormous HP — the ultimate test of power.</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Always the very last enemy of the zone. Defeat it to advance and record the zone in your Atlas.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
                     <p className="text-[10px] font-black text-amber-300 mb-1">💡 Strategy</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Use ⚡ ATK Surge, stock potions, and grind gear upgrades before attempting bosses.</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Stock potions, use ⚡ ATK Surge, and grind gear tiers before each boss attempt.</p>
                   </div>
                 </div>
+                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">Zones 1–6 feature hand-crafted named bosses. Zones 7–51 use powerful zone-themed Lords that scale with zone level.</p>
 
                 {/* ── Shop ── */}
                 <div id="guide-shop"><SectionTitle icon="🏪" color="text-amber-300">Shop &amp; Gear</SectionTitle></div>
                 <div className="grid grid-cols-2 gap-1.5 mb-2">
                   <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
                     <p className="text-[10px] font-black text-slate-200 mb-1.5">⚔ Weapon / 🛡 Armor / 💍 Accessory</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed"><span className="text-white font-semibold">101 tiers</span> each — purchased sequentially with gold.<br/>Weapon adds flat ATK · Armor adds flat DEF · Accessory adds max HP.</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed"><span className="text-white font-semibold">101 tiers</span> each — purchased sequentially.<br/>Weapon adds flat ATK · Armor adds flat DEF · Accessory adds max HP.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
-                    <p className="text-[10px] font-black text-slate-200 mb-1.5">🧪 Potions</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Restore <span className="text-green-300 font-semibold">40 HP</span> for <span className="text-amber-300 font-semibold">30 gold</span>. No cap on stock. Buy extras before boss attempts or deep zone pushes.</p>
+                    <p className="text-[10px] font-black text-slate-200 mb-1.5">🧪 Potions (max 3)</p>
+                    <div className="flex flex-col gap-1 mt-1">
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Potion (lv &lt;300)</span><span className="text-green-300 font-bold">40 HP · 30g</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Super Potion (lv 300+)</span><span className="text-green-300 font-bold">250 HP · 500g</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Grand Potion (lv 1000+)</span><span className="text-green-300 font-bold">1,500 HP · 2,000g</span></div>
+                    </div>
                   </div>
                 </div>
-                <Tip>Hunt target a high-gold enemy while using AUTO to rapidly farm gear upgrades — then push the next zone.</Tip>
+                <Tip>Hunt target a high-gold enemy while using AUTO to rapidly farm gear upgrades — then push the next zone boss.</Tip>
+
+                {/* ── The Pit ── */}
+                <div id="guide-pit"><SectionTitle icon="💀" color="text-purple-300">The Pit &amp; Souls</SectionTitle></div>
+                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
+                  The <span className="text-purple-300 font-semibold">Pit</span> is an endless survival gauntlet. Enemies drawn from your kill history spawn in waves — each wave is one level higher than the last. Survive as long as you can: every wave cleared earns <span className="text-purple-300 font-semibold">1 Soul 💀</span>. Die and the run ends — Souls are kept permanently.
+                </p>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/15">
+                    <p className="text-[10px] font-black text-purple-300 mb-1">💀 Souls</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Earned 1 per wave in the Pit. Never lost on death. Accumulate to show your true endurance.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-fuchsia-700/40 bg-fuchsia-900/15">
+                    <p className="text-[10px] font-black text-fuchsia-300 mb-1">⏱ 3 Runs / Day</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">You get 3 Pit entries per day. The counter resets at midnight. Use them wisely — go for your best wave.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
+                    <p className="text-[10px] font-black text-amber-300 mb-1">💡 Strategy</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Max your gear and ATK Surge before entering. The Pit scales infinitely — no zone bonuses apply inside.</p>
+                  </div>
+                </div>
+                <Tip>Unlock the 💀 Souls tab by reaching Zone 3. The Pit pulls from enemies you have already killed — a bigger Hunter's DB means tougher (and more varied) waves.</Tip>
+
+                {/* ── Titles ── */}
+                <div id="guide-titles"><SectionTitle icon="🏆" color="text-yellow-300">Titles &amp; Bonding</SectionTitle></div>
+                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
+                  There are <span className="text-yellow-300 font-semibold">200 Titles</span> to earn by meeting milestones — total kills, zone clears, deaths, rare enemy kills, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bonding</span> a title equips it and gradually unlocks its stat bonus the longer it stays bonded.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
+                    <p className="text-[10px] font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Titles unlock automatically when you meet their hidden requirements in-game. Check the Titles tab to see your progress and any newly earned titles.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-cyan-700/40 bg-cyan-900/10">
+                    <p className="text-[10px] font-black text-cyan-300 mb-1">⚡ Bonding</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Bond one title at a time. The longer it stays bonded, the stronger its stat bonus grows. Swap titles anytime — bonding progress is saved per title.</p>
+                  </div>
+                </div>
+                <Tip>Pick a title whose bonus complements your playstyle — ATK bonuses for offense, DEF for survivability in deep zones or the Pit.</Tip>
+
+                {/* ── The Beyond ── */}
+                <div id="guide-beyond"><SectionTitle icon="🌌" color="text-violet-300">The Beyond</SectionTitle></div>
+                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
+                  Beyond zones are <span className="text-violet-300 font-semibold">permanent special zones</span> that open after all 51 cursed lands are cleared. They are harder than anything in the main world and are accessible from the <span className="text-violet-300 font-semibold">🌌 The Beyond</span> tab.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-yellow-600/40 bg-yellow-900/10">
+                    <p className="text-[10px] font-black text-yellow-300 mb-1">⚔ Combat Arena # 3J9-H88</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">A gladiatorial arena featuring legendary fighters — Furjo Renki, Gojentaka, and Giest Talok, Paliden of Iserak. Enemies start at level 500+. Extreme difficulty.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-violet-600/40 bg-violet-900/10">
+                    <p className="text-[10px] font-black text-violet-300 mb-1">👁 The Void</p>
+                    <p className="text-[10px] text-slate-400 leading-relaxed">Home of <span className="text-violet-300 font-semibold">Tarvokna, the Void Lord</span> — a level 10,000 entity. The hardest challenge in the game. Prepare everything before entering.</p>
+                  </div>
+                </div>
+                <Warn>Beyond zones have no kill quota — you fight the same legendary enemies indefinitely. Only players at the peak of progression should attempt them.</Warn>
 
                 {/* ── Footer ── */}
                 <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2">
