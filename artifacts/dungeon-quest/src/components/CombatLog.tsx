@@ -9,7 +9,7 @@ const TYPE_COLORS: Record<CombatLogEntry['type'], string> = {
   'enemy-death': 'text-emerald-300 font-bold',
   'level-up': 'text-yellow-200 font-bold',
   'zone': 'text-cyan-300 font-bold',
-  'system': 'text-slate-300 italic',
+  'system': 'text-slate-100 italic',
   'heal': 'text-emerald-200',
   'dodge': 'text-cyan-200 italic',
 };
@@ -49,7 +49,7 @@ export function CombatLog() {
         {state.combatLog.map((entry, i) => (
           <div
             key={entry.id}
-            className={`text-xs leading-relaxed px-2 py-0.5 rounded transition-opacity ${TYPE_COLORS[entry.type] ?? 'text-slate-200'} ${i === 0 ? 'opacity-100' : i < 5 ? 'opacity-90' : 'opacity-70'}`}
+            className={`text-xs leading-relaxed px-2 py-0.5 rounded transition-opacity ${TYPE_COLORS[entry.type] ?? 'text-slate-200'} ${i === 0 ? 'opacity-100' : i < 5 ? 'opacity-95' : 'opacity-85'}`}
           >
             <span className="mr-1.5">{TYPE_ICONS[entry.type]}</span>
             {entry.text}

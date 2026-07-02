@@ -261,6 +261,8 @@ function GameContent() {
         zone={headerZone}
         maxZoneReached={state.maxZoneReached}
         recordKillsInZone={state.recordKillsInZone}
+        pitMode={state.pitMode}
+        pitWave={state.pitWave}
       />
 
       {optionsOpen && (

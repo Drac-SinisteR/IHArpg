@@ -121,7 +121,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
                 { label: '⚡ ATK Surge', value: atkBonusSecsLeft > 0 ? `+50 (${atkBonusSecsLeft}s)` : '+50', color: 'text-amber-300 animate-pulse', hide: atkBonusSecsLeft <= 0 },
               ].map(stat => (
                 <div key={stat.label} className={`flex flex-col leading-none ${stat.hide ? 'invisible' : ''}`}>
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wide">{stat.label}</span>
+                  <span className="text-[10px] text-slate-300 uppercase tracking-wide">{stat.label}</span>
                   <span className={`text-sm font-bold ${stat.color}`}>{stat.value}</span>
                 </div>
               ))}
@@ -130,7 +130,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* Row 2: HP bar */}
           <div>
-            <div className="flex justify-between text-sm text-slate-300 mb-0.5">
+            <div className="flex justify-between text-sm text-white mb-0.5">
               <span className="font-semibold">❤ HP</span>
               <span className="font-mono tabular-nums font-bold">{fmtN(player.hp)}/{fmtN(player.maxHp)}</span>
             </div>
@@ -139,7 +139,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* Row 3: XP bar */}
           <div>
-            <div className="flex justify-between text-base text-slate-300 mb-0.5">
+            <div className="flex justify-between text-base text-white mb-0.5">
               <span className="font-semibold">✨ XP</span>
               <span className="font-mono tabular-nums font-bold">{fmtN(player.xp)}/{fmtN(player.xpToNext)}</span>
             </div>
@@ -147,7 +147,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           </div>
 
           {/* Row 4: gear */}
-          <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-sm text-slate-400 leading-tight">
+          <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-sm text-slate-200 leading-tight">
             {(() => {
               const weapon    = WEAPONS[player.equipment.weaponTier];
               const armor     = ARMORS[player.equipment.armorTier];
@@ -166,7 +166,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* Row 6: charge bar — always rendered so height stays fixed */}
           <div className={playerDead ? 'invisible' : ''}>
-            <div className="flex justify-between text-sm text-slate-400 mb-0.5">
+            <div className="flex justify-between text-sm text-slate-200 mb-0.5">
               <span>⚡ Charge</span>
               <span className={locked ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>{locked ? 'charging…' : 'READY'}</span>
             </div>
@@ -241,7 +241,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
               }
               if (kills > 0) {
                 return (
-                  <span className="text-xs px-1.5 py-0.5 bg-slate-800/50 text-slate-400 rounded border border-slate-600/40 tabular-nums"
+                  <span className="text-xs px-1.5 py-0.5 bg-slate-800/50 text-slate-200 rounded border border-slate-600/40 tabular-nums"
                     title={`${fmtN(nextAt - kills)} more kills for +1 level bonus`}>
                     {fmtN(kills)}/{fmtN(nextAt)}
                   </span>
@@ -258,7 +258,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
           {/* HP bar */}
           <div>
-            <div className="flex justify-between text-sm text-slate-200 mb-1">
+            <div className="flex justify-between text-sm text-white mb-1">
               <span>❤️ HP</span>
               <span className="font-mono tabular-nums">{fmtN(enemy.hp)}/{fmtN(enemy.maxHp)}</span>
             </div>
@@ -336,7 +336,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
                   border transition-all duration-150 active:scale-95
                   ${autoAttack
                     ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
-                    : 'bg-slate-700/60 text-slate-300 border-slate-600/50 hover:brightness-110'
+                    : 'bg-slate-700/60 text-white border-slate-600/50 hover:brightness-110'
                   }`}
               >
                 {autoAttack ? '⚡ ON' : '💤 AUTO'}

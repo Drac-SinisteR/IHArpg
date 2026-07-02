@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ZONES } from '@/game/data';
+import { ZONES, BEYOND_ARENA_ID, VOID_ZONE_ID } from '@/game/data';
 import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
 
@@ -37,9 +37,11 @@ interface GameHeaderProps {
   zone: { zoneId: number; killsInZone: number };
   maxZoneReached: number;
   recordKillsInZone: number;
+  pitMode: boolean;
+  pitWave: number;
 }
 
-export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone }: GameHeaderProps) {
+export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
   const [globalStats, setGlobalStats] = useState<GlobalStats>({ topPlayer: null, totalDeaths: 0, onlinePlayers: [] });
   const popupRef = useRef<HTMLDivElement>(null);
@@ -132,49 +134,116 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           </div>
         </div>
 
-        {/* Center — zone */}
+        {/* Center — zone / pit / beyond */}
         <div className="flex flex-col items-center gap-1 text-center">
-          <div
-            className="text-2xl font-black tracking-wide leading-tight"
-            style={{ color: '#7dd3fc', textShadow: '0 0 20px rgba(56,189,248,0.8), 0 0 40px rgba(56,189,248,0.3), 0 2px 4px rgba(0,0,0,0.9)' }}
-          >
-            {zoneData.name}
-          </div>
-          <div className="flex items-center gap-2">
-            <span
-              className="text-xs font-bold px-2.5 py-0.5 rounded-full border"
-              style={{
-                background: 'rgba(8,145,178,0.3)',
-                borderColor: 'rgba(34,211,238,0.5)',
-                color: '#67e8f9',
-                textShadow: '0 0 8px rgba(34,211,238,0.6)',
-                boxShadow: '0 0 8px rgba(8,145,178,0.3)',
-              }}
-            >
-              {zoneData.difficulty}
-            </span>
-            {killsToAdvance < Infinity && (
-              <span className="text-sm font-black font-mono tabular-nums">
-                <span style={{ color: '#fbbf24', textShadow: '0 0 8px rgba(251,191,36,0.7)' }}>{fmtN(zone.killsInZone)}</span>
-                <span className="text-slate-500 mx-0.5">/</span>
-                <span className="text-slate-200">{fmtN(killsToAdvance)}</span>
-              </span>
-            )}
-          </div>
-          {killsToAdvance < Infinity && (
-            <div
-              className="header-zone-bar w-40 h-2 rounded-full overflow-hidden"
-              style={{ background: 'rgba(8,12,30,0.9)', boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.8), 0 0 0 1px rgba(34,211,238,0.15)' }}
-            >
+          {pitMode ? (
+            <>
               <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{
-                  width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%`,
-                  background: 'linear-gradient(90deg, #0e7490, #06b6d4, #7dd3fc)',
-                  boxShadow: '0 0 10px rgba(6,182,212,0.8)',
-                }}
-              />
-            </div>
+                className="text-[10px] font-black uppercase tracking-widest"
+                style={{ color: '#fb923c', textShadow: '0 0 10px rgba(251,146,60,0.8)' }}
+              >
+                ⚔ THE PIT
+              </div>
+              <div
+                className="text-2xl font-black tracking-wide leading-tight"
+                style={{ color: '#fbbf24', textShadow: '0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4), 0 2px 4px rgba(0,0,0,0.9)' }}
+              >
+                Wave {pitWave}
+              </div>
+              <span
+                className="text-xs font-bold px-2.5 py-0.5 rounded-full border"
+                style={{ background: 'rgba(153,27,27,0.4)', borderColor: 'rgba(252,165,165,0.6)', color: '#fca5a5', textShadow: '0 0 8px rgba(252,165,165,0.6)' }}
+              >
+                Endless Combat
+              </span>
+            </>
+          ) : zone.zoneId === BEYOND_ARENA_ID ? (
+            <>
+              <div
+                className="text-[10px] font-black uppercase tracking-widest"
+                style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}
+              >
+                🌟 THE BEYOND
+              </div>
+              <div
+                className="text-2xl font-black tracking-wide leading-tight"
+                style={{ color: '#fde68a', textShadow: '0 0 20px rgba(251,191,36,0.9), 0 0 40px rgba(251,191,36,0.4), 0 2px 4px rgba(0,0,0,0.9)' }}
+              >
+                Combat Arena
+              </div>
+              <span
+                className="text-xs font-bold px-2.5 py-0.5 rounded-full border"
+                style={{ background: 'rgba(120,53,15,0.4)', borderColor: 'rgba(251,191,36,0.6)', color: '#fbbf24', textShadow: '0 0 8px rgba(251,191,36,0.6)' }}
+              >
+                Extreme Difficulty
+              </span>
+            </>
+          ) : zone.zoneId === VOID_ZONE_ID ? (
+            <>
+              <div
+                className="text-[10px] font-black uppercase tracking-widest"
+                style={{ color: '#c084fc', textShadow: '0 0 10px rgba(192,132,252,0.8)' }}
+              >
+                🌟 THE BEYOND
+              </div>
+              <div
+                className="text-2xl font-black tracking-wide leading-tight"
+                style={{ color: '#e9d5ff', textShadow: '0 0 20px rgba(192,132,252,0.9), 0 0 40px rgba(168,85,247,0.5), 0 2px 4px rgba(0,0,0,0.9)' }}
+              >
+                The Void
+              </div>
+              <span
+                className="text-xs font-bold px-2.5 py-0.5 rounded-full border"
+                style={{ background: 'rgba(59,7,100,0.5)', borderColor: 'rgba(192,132,252,0.6)', color: '#c084fc', textShadow: '0 0 8px rgba(192,132,252,0.6)' }}
+              >
+                ??? Difficulty
+              </span>
+            </>
+          ) : (
+            <>
+              <div
+                className="text-2xl font-black tracking-wide leading-tight"
+                style={{ color: '#7dd3fc', textShadow: '0 0 20px rgba(56,189,248,0.8), 0 0 40px rgba(56,189,248,0.3), 0 2px 4px rgba(0,0,0,0.9)' }}
+              >
+                {zoneData.name}
+              </div>
+              <div className="flex items-center gap-2">
+                <span
+                  className="text-xs font-bold px-2.5 py-0.5 rounded-full border"
+                  style={{
+                    background: 'rgba(8,145,178,0.3)',
+                    borderColor: 'rgba(34,211,238,0.5)',
+                    color: '#67e8f9',
+                    textShadow: '0 0 8px rgba(34,211,238,0.6)',
+                    boxShadow: '0 0 8px rgba(8,145,178,0.3)',
+                  }}
+                >
+                  {zoneData.difficulty}
+                </span>
+                {killsToAdvance < Infinity && (
+                  <span className="text-sm font-black font-mono tabular-nums">
+                    <span style={{ color: '#fbbf24', textShadow: '0 0 8px rgba(251,191,36,0.7)' }}>{fmtN(zone.killsInZone)}</span>
+                    <span className="text-slate-300 mx-0.5">/</span>
+                    <span className="text-white">{fmtN(killsToAdvance)}</span>
+                  </span>
+                )}
+              </div>
+              {killsToAdvance < Infinity && (
+                <div
+                  className="header-zone-bar w-40 h-2 rounded-full overflow-hidden"
+                  style={{ background: 'rgba(8,12,30,0.9)', boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.8), 0 0 0 1px rgba(34,211,238,0.15)' }}
+                >
+                  <div
+                    className="h-full rounded-full transition-all duration-500"
+                    style={{
+                      width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%`,
+                      background: 'linear-gradient(90deg, #0e7490, #06b6d4, #7dd3fc)',
+                      boxShadow: '0 0 10px rgba(6,182,212,0.8)',
+                    }}
+                  />
+                </div>
+              )}
+            </>
           )}
         </div>
 
