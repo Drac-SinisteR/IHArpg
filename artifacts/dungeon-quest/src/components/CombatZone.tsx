@@ -104,27 +104,25 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
         {/* Data */}
         <div className="combat-data flex-1 flex flex-col justify-start gap-0.5 px-4 py-1.5 bg-black/25 backdrop-blur-sm min-w-0 overflow-hidden">
 
-          {/* Row 1: level + stat grid */}
+          {/* Row 1: level + stat grid — fixed 8 cells, always rendered */}
           <div className="flex items-start gap-2">
             <span className="text-sm px-2 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold flex-shrink-0 mt-0.5">
               Lv.{player.level}
             </span>
             <div className="grid grid-cols-4 gap-x-3 gap-y-0.5 flex-1 min-w-0">
               {[
-                { label: '⚔ Attack',    value: player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0), color: 'text-amber-400' },
-                { label: '🛡 Defense',  value: player.baseDefense + Math.floor(player.equipment.armorTier * 1.5), color: 'text-blue-400' },
-                { label: '🧪 Potions',  value: player.potions, color: 'text-emerald-400' },
-                { label: '⚡ Agility',  value: player.agility ?? 3, color: 'text-emerald-300' },
-                { label: '💨 Dodge',    value: `${Math.round((player.dodge ?? 0.03) * 100)}%`, color: 'text-cyan-400' },
-                { label: '🎯 Crit',     value: `${Math.round((player.critChance ?? 0.05) * 100)}%`, color: 'text-yellow-400' },
-                { label: '💥 Crit Dmg', value: `×${(player.critDamage ?? 1.5).toFixed(1)}`, color: 'text-orange-400' },
-                atkBonusSecsLeft > 0
-                  ? { label: '⚡ ATK Surge', value: `+50 (${atkBonusSecsLeft}s)`, color: 'text-amber-300 animate-pulse' }
-                  : null,
-              ].filter(Boolean).map(stat => (
-                <div key={stat!.label} className="flex flex-col leading-none">
-                  <span className="text-[10px] text-slate-500 uppercase tracking-wide">{stat!.label}</span>
-                  <span className={`text-sm font-bold ${stat!.color}`}>{stat!.value}</span>
+                { label: '⚔ Attack',    value: player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0), color: 'text-amber-400', hide: false },
+                { label: '🛡 Defense',  value: player.baseDefense + Math.floor(player.equipment.armorTier * 1.5), color: 'text-blue-400', hide: false },
+                { label: '🧪 Potions',  value: player.potions, color: 'text-emerald-400', hide: false },
+                { label: '⚡ Agility',  value: player.agility ?? 3, color: 'text-emerald-300', hide: false },
+                { label: '💨 Dodge',    value: `${Math.round((player.dodge ?? 0.03) * 100)}%`, color: 'text-cyan-400', hide: false },
+                { label: '🎯 Crit',     value: `${Math.round((player.critChance ?? 0.05) * 100)}%`, color: 'text-yellow-400', hide: false },
+                { label: '💥 Crit Dmg', value: `×${(player.critDamage ?? 1.5).toFixed(1)}`, color: 'text-orange-400', hide: false },
+                { label: '⚡ ATK Surge', value: atkBonusSecsLeft > 0 ? `+50 (${atkBonusSecsLeft}s)` : '+50', color: 'text-amber-300 animate-pulse', hide: atkBonusSecsLeft <= 0 },
+              ].map(stat => (
+                <div key={stat.label} className={`flex flex-col leading-none ${stat.hide ? 'invisible' : ''}`}>
+                  <span className="text-[10px] text-slate-500 uppercase tracking-wide">{stat.label}</span>
+                  <span className={`text-sm font-bold ${stat.color}`}>{stat.value}</span>
                 </div>
               ))}
             </div>
@@ -166,26 +164,24 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             })()}
           </div>
 
-          {/* Row 6: charge bar */}
-          {!playerDead && (
-            <div>
-              <div className="flex justify-between text-sm text-slate-400 mb-0.5">
-                <span>⚡ Charge</span>
-                <span className={locked ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>{locked ? 'charging…' : 'READY'}</span>
-              </div>
-              <div className="w-full h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.28)' }}>
-                <div
-                  key={chargeKey}
-                  className={`h-full rounded-full ${locked ? 'attack-charge-bar' : 'bar-shimmer'}`}
-                  style={{
-                    width: locked ? undefined : '100%',
-                    background: locked ? 'linear-gradient(90deg,#92400e,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#065f46,#10b981,#34d399)',
-                    boxShadow: locked ? '0 0 8px rgba(245,158,11,0.7)' : '0 0 6px rgba(16,185,129,0.6)',
-                  }}
-                />
-              </div>
+          {/* Row 6: charge bar — always rendered so height stays fixed */}
+          <div className={playerDead ? 'invisible' : ''}>
+            <div className="flex justify-between text-sm text-slate-400 mb-0.5">
+              <span>⚡ Charge</span>
+              <span className={locked ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>{locked ? 'charging…' : 'READY'}</span>
             </div>
-          )}
+            <div className="w-full h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,255,255,0.28)' }}>
+              <div
+                key={chargeKey}
+                className={`h-full rounded-full ${locked ? 'attack-charge-bar' : 'bar-shimmer'}`}
+                style={{
+                  width: locked ? undefined : '100%',
+                  background: locked ? 'linear-gradient(90deg,#92400e,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#065f46,#10b981,#34d399)',
+                  boxShadow: locked ? '0 0 8px rgba(245,158,11,0.7)' : '0 0 6px rgba(16,185,129,0.6)',
+                }}
+              />
+            </div>
+          </div>
 
         </div>
       </div>
@@ -202,23 +198,23 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
           style={rarity ? { boxShadow: `inset 0 0 30px ${rarity.glowColor}, inset 0 0 0 1px ${rarity.glowColor}` } : undefined}
         >
 
-          {/* Rarity badge */}
-          {rarity && (
-            <div className={`inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor} animate-pulse`}
-              style={{ textShadow: `0 0 8px ${rarity.glowColor}` }}
-            >
-              {rarity.emoji} {rarity.name} <span className="opacity-70">×{rarity.rewardMult} rewards</span>
-            </div>
-          )}
-
-          {/* Boss badge */}
-          {enemy.isBoss && (
-            <div className="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border bg-red-950/90 text-red-200 border-red-500 animate-pulse"
-              style={{ textShadow: '0 0 10px rgba(248,113,113,0.9)' }}
-            >
-              {enemy.bossLabel}
-            </div>
-          )}
+          {/* Rarity + Boss badges — always occupies one row so layout never shifts */}
+          <div className="flex items-center gap-2 flex-wrap min-h-[28px]">
+            {rarity && (
+              <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor} animate-pulse`}
+                style={{ textShadow: `0 0 8px ${rarity.glowColor}` }}
+              >
+                {rarity.emoji} {rarity.name} <span className="opacity-70">×{rarity.rewardMult} rewards</span>
+              </div>
+            )}
+            {enemy.isBoss && (
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest border bg-red-950/90 text-red-200 border-red-500 animate-pulse"
+                style={{ textShadow: '0 0 10px rgba(248,113,113,0.9)' }}
+              >
+                {enemy.bossLabel}
+              </div>
+            )}
+          </div>
 
           {/* Name + level */}
           <div className="flex items-center gap-2 flex-wrap">
@@ -285,11 +281,12 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             ];
             return (
               <div className="flex flex-col gap-1">
-                {bonus && bonus.mult > 1 && (
-                  <div className={`self-start text-[10px] font-bold px-2 py-0.5 rounded border border-amber-600/50 bg-amber-900/30 ${bonus.color}`}>
-                    💰 {bonus.label} Gold &amp; XP
+                {/* Bonus label — always reserves space so grid never shifts */}
+                <div className={`min-h-[20px] ${bonus && bonus.mult > 1 ? '' : 'invisible pointer-events-none'}`}>
+                  <div className={`self-start text-[10px] font-bold px-2 py-0.5 rounded border border-amber-600/50 bg-amber-900/30 ${bonus?.color ?? ''}`}>
+                    💰 {bonus?.label ?? '—'} Gold &amp; XP
                   </div>
-                )}
+                </div>
                 <div className="grid grid-cols-5 gap-1">
                   {stats.map(s => (
                     <div key={s.label} className="flex flex-col items-center py-1.5 rounded-lg border border-green-700/40 bg-green-900/20">

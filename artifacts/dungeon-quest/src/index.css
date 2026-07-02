@@ -471,6 +471,15 @@
   background: radial-gradient(ellipse at center, hsl(355 80% 3%) 0%, hsl(10 60% 4%) 100%);
 }
 
+/* ── Combat zone stable sizing ─────────────────────────────────── */
+/* Enemy image: fixed height so the image container never collapses  */
+.combat-enemy-img { min-height: 260px; }
+/* Hero image: matches enemy side so both halves stay the same height */
+.combat-hero-img  { min-height: 140px; }
+/* Outer wrapper: set a floor that covers the tallest possible state  */
+/* (rarity badge + boss badge + all stat rows + action buttons)       */
+.combat-outer { min-height: 460px; }
+
 /* ── Mobile landscape (short screens) ─────────────────────────── */
 @media (max-height: 520px) {
   /* Header: collapse to single compact row */
