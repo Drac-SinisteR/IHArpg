@@ -44,18 +44,32 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
     return () => clearInterval(id);
   }, [state.atkBonusExpiry]);
 
+  const [zerkSecsLeft, setZerkSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.zerkExpiry) { setZerkSecsLeft(0); return; }
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((state.zerkExpiry! - Date.now()) / 1000));
+      setZerkSecsLeft(left);
+    };
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.zerkExpiry]);
+
   const playerDead = phase === 'player-dead';
   const enemyDead  = phase === 'enemy-dead';
   const zoneBg     = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
 
+  const zerkActive = zerkSecsLeft > 0;
   const autoRef = useRef(autoAttack);
   autoRef.current = autoAttack;
 
   useEffect(() => {
     if (!autoAttack || locked || playerDead) return;
-    const timer = setTimeout(() => { if (autoRef.current) handleAttack(); }, 500);
+    const delay = zerkActive ? 125 : 500;
+    const timer = setTimeout(() => { if (autoRef.current) handleAttack(); }, delay);
     return () => clearTimeout(timer);
-  }, [autoAttack, locked, playerDead, handleAttack]);
+  }, [autoAttack, locked, playerDead, handleAttack, zerkActive]);
 
 
   const [chargeKey, setChargeKey] = useState(0);
@@ -119,6 +133,7 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
                 { label: '🎯 Crit',     value: `${Math.round((player.critChance ?? 0.05) * 100)}%`, color: 'text-yellow-400', hide: false },
                 { label: '💥 Crit Dmg', value: `×${(player.critDamage ?? 1.5).toFixed(1)}`, color: 'text-orange-400', hide: false },
                 { label: '⚡ ATK Surge', value: atkBonusSecsLeft > 0 ? `+50 (${atkBonusSecsLeft}s)` : '+50', color: 'text-amber-300 animate-pulse', hide: atkBonusSecsLeft <= 0 },
+                { label: '⚡ BERSERK', value: zerkSecsLeft > 0 ? `×4 spd (${zerkSecsLeft}s)` : '×4 spd', color: 'text-red-400 animate-pulse', hide: !zerkActive },
               ].map(stat => (
                 <div key={stat.label} className={`flex flex-col leading-none ${stat.hide ? 'invisible' : ''}`}>
                   <span className="text-[10px] text-slate-300 uppercase tracking-wide">{stat.label}</span>

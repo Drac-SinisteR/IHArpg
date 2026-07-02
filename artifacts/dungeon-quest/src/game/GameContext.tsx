@@ -69,6 +69,7 @@ function createInitialState(): GameState {
     pitRunHistory: [],
     masteryShields: {},
     pitCrystals: 0,
+    zerkExpiry: null,
     totalTimePlayed: 0,
     earnedTitles: [],
     equippedTitleId: null,
@@ -118,6 +119,7 @@ function loadSave(): GameState | null {
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     if (!saved.masteryShields)       saved.masteryShields = {};
     if (saved.pitCrystals == null)   saved.pitCrystals    = 0;
+    if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     if (!saved.earnedTitles)              saved.earnedTitles = [];
     if (saved.equippedTitleId === undefined) saved.equippedTitleId = null;
@@ -389,6 +391,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pitCrystals = (state.pitCrystals ?? 0) + 1;
       return addLog({ ...state, player: p, pitCrystals }, `💎 Pit Run Crystal acquired! (${pitCrystals} held)`, 'system');
     }
+    case 'BUY_ZERK_POTION': {
+      const cost = 500_000;
+      if (state.player.gold < cost) return state;
+      const p = { ...state.player, gold: state.player.gold - cost };
+      const existing = state.zerkExpiry && state.zerkExpiry > Date.now() ? state.zerkExpiry : Date.now();
+      const zerkExpiry = existing + 10 * 60 * 1000;
+      return addLog({ ...state, player: p, zerkExpiry }, `⚡ BERSERK! Game speed ×4 for 10 minutes!`, 'system');
+    }
+    case 'CLEAR_ZERK':
+      return { ...state, zerkExpiry: null };
     case 'DISMISS_FLOAT':
       return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };
     case 'SET_PHASE':
@@ -557,9 +569,24 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(t);
   }, [state.atkBonusExpiry]);
 
+  // Clear Zerk when expiry is reached
+  useEffect(() => {
+    if (!state.zerkExpiry) return;
+    const remaining = state.zerkExpiry - Date.now();
+    if (remaining <= 0) {
+      dispatch({ type: 'CLEAR_ZERK' });
+      return;
+    }
+    const t = setTimeout(() => dispatch({ type: 'CLEAR_ZERK' }), remaining);
+    return () => clearTimeout(t);
+  }, [state.zerkExpiry]);
+
   const handleAttack = useCallback(() => {
     if (lockedRef.current || state.phase !== 'idle') return;
     lockedRef.current = true;
+
+    const spd = state.zerkExpiry && Date.now() < state.zerkExpiry ? 4 : 1;
+    const d = (ms: number) => Math.round(ms / spd);
 
     const weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
     const armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
@@ -576,7 +603,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (playerHit.isCrit) {
       const critXp   = Math.max(1, Math.round(calculateXpGain(state.enemy.level)  * 0.3));
       const critGold = Math.max(1, Math.round(calculateGoldGain(state.enemy.level) * 0.3));
-      setTimeout(() => dispatch({ type: 'CRIT_BONUS', payload: { xp: critXp, gold: critGold } }), 200);
+      setTimeout(() => dispatch({ type: 'CRIT_BONUS', payload: { xp: critXp, gold: critGold } }), d(200));
     }
 
     if (newEnemyHp <= 0) {
@@ -612,8 +639,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone } });
           }
           lockedRef.current = false;
-        }, 1200);
-      }, 600);
+        }, d(1200));
+      }, d(600));
     } else {
       setTimeout(() => {
         const dodged = Math.random() < state.player.dodge;
@@ -629,7 +656,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
               setTimeout(() => {
                 dispatch({ type: 'SET_PHASE', payload: 'idle' });
                 lockedRef.current = false;
-              }, 700);
+              }, d(700));
             } else if (state.pitMode) {
               dispatch({ type: 'PIT_PLAYER_DIED', payload: { damage: enemyHit.damage } });
               lockedRef.current = false;
@@ -637,14 +664,14 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
               dispatch({ type: 'PLAYER_DIED', payload: { damage: enemyHit.damage } });
               lockedRef.current = false;
             }
-          }, 400);
+          }, d(400));
         } else {
           setTimeout(() => {
             dispatch({ type: 'SET_PHASE', payload: 'idle' });
             lockedRef.current = false;
-          }, 700);
+          }, d(700));
         }
-      }, 700);
+      }, d(700));
     }
   }, [state]);
 

@@ -136,6 +136,7 @@ export interface GameState {
   titleGoldMult: number;
   titleXpMult: number;
   zoneBossKilled: Record<number, boolean>;
+  zerkExpiry: number | null;
 }
 
 export type GameAction =
@@ -166,4 +167,6 @@ export type GameAction =
   | { type: 'EQUIP_TITLE'; payload: { titleId: string } }
   | { type: 'UNEQUIP_TITLE' }
   | { type: 'TICK_BONDING'; payload: { seconds: number } }
-  | { type: 'BUY_PIT_CRYSTAL' };
+  | { type: 'BUY_PIT_CRYSTAL' }
+  | { type: 'BUY_ZERK_POTION' }
+  | { type: 'CLEAR_ZERK' };
