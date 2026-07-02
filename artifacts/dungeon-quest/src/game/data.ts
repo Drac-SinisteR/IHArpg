@@ -681,6 +681,14 @@ const FROZEN_TUNDRA_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Greater Permafrost Wyrm', emoji: '🐍', category: 'beast',  baseLevel: 52, levelVariance: 0, isBoss: true },
 ];
 
+/* ── Beyond Arena # 3J9-H88 ─────────────────────────────────────── */
+export const BEYOND_ARENA_ID = 100;
+export const BEYOND_ARENA_FIGHTERS: EnemyTemplate[] = [
+  { name: 'Furjo Renki',                    emoji: '⚔️', category: 'humanoid', baseLevel: 500, levelVariance: 0 },
+  { name: 'Gojentaka',                      emoji: '🔮', category: 'humanoid', baseLevel: 600, levelVariance: 0 },
+  { name: 'Giest Talok, Paliden of Iserak', emoji: '🛡️', category: 'humanoid', baseLevel: 700, levelVariance: 0 },
+];
+
 export const ALL_ENEMY_TEMPLATES = [
   ...Object.values(ZONE_ENEMIES).flat(),
   ...DARK_WOODS_BOSS_TEMPLATES,
@@ -689,6 +697,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...HAUNTED_CASTLE_BOSS_TEMPLATES,
   ...DEMON_REALM_BOSS_TEMPLATES,
   ...FROZEN_TUNDRA_BOSS_TEMPLATES,
+  ...BEYOND_ARENA_FIGHTERS,
 ];
 
 export const ENEMY_REWARD_BONUS: Record<string, { mult: number; label: string; color: string }> = (() => {
@@ -824,6 +833,10 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Polar Revenant Mid':      '/enemies/polar revenant mid boss.jpg',
   'Undead Dragon':           '/enemies/undead dragon boss.jpg',
   'Greater Permafrost Wyrm': '/enemies/greater permafrost wyrm boss.jpg',
+  // Beyond — Combat Arena # 3J9-H88
+  'Furjo Renki':                     '/enemies/Furjo renki.png',
+  'Gojentaka':                       '/enemies/gojentaka.png',
+  'Giest Talok, Paliden of Iserak':  '/enemies/giest talok paliden of iserak.png',
 };
 
 /* ── Rarity tiers ────────────────────────────────────────────────── */
@@ -881,6 +894,7 @@ function applyRarity(enemy: EnemyStats): EnemyStats {
 
 export function zoneBaseLevel(zoneId: number): number {
   if (zoneId === 0) return 0;
+  if (zoneId === 100) return 0; // Beyond Arena — baseLevel IS the level
   if (zoneId <= 7) return Math.round(25 * Math.pow(2, zoneId - 1));
   // After zone 7 (base 1600), grow linearly by +500 per zone instead of doubling
   return 1600 + (zoneId - 7) * 500;

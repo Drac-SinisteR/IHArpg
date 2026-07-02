@@ -17,7 +17,8 @@ export interface TitleBonus {
 export type TitleReqType =
   | 'totalKills' | 'level' | 'maxZone' | 'timePlayed' | 'deaths'
   | 'souls' | 'pitBestWave' | 'weaponTier' | 'armorTier' | 'accessoryTier'
-  | 'killsOfEnemy' | 'masteryMarks' | 'gold' | 'rarityKills';
+  | 'killsOfEnemy' | 'masteryMarks' | 'gold' | 'rarityKills'
+  | 'beyondArenaComplete';
 
 export interface TitleRequirement {
   type: TitleReqType;
@@ -32,6 +33,7 @@ export interface Title {
   requirement: TitleRequirement;
   bonus: TitleBonus;
   tier: TitleTier;
+  bondHours?: number;
 }
 
 export const TITLES: Title[] = [
@@ -280,6 +282,12 @@ export const TITLES: Title[] = [
   { id:'E087', name:'Void Stalker Nemesis',flavor:'Kill 5,000 Void Stalkers',            tier:'gold',     requirement:{type:'killsOfEnemy',value:5_000, enemyName:'Void Stalker'},   bonus:{attack:15,defense:3} },
   { id:'E088', name:'Night Terror Bane',   flavor:'Kill 1,000 Night Terrors',            tier:'silver',   requirement:{type:'killsOfEnemy',value:1_000, enemyName:'Night Terror'},   bonus:{attack:7} },
   { id:'E089', name:'Umbra Dragon Slayer', flavor:'Kill 1,000 Umbra Dragons',            tier:'gold',     requirement:{type:'killsOfEnemy',value:1_000, enemyName:'Umbra Dragon'},   bonus:{attack:10,defense:3} },
+
+  // ── BEYOND ARENA # 3J9-H88 (BA001–BA004) ─────────────────────
+  { id:'BA001', name:"Renki's Bane",      flavor:'Kill 100,000 Furjo Renki',                        tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Furjo Renki'},                         bonus:{attack:10}, bondHours:80 },
+  { id:'BA002', name:"Taka's Nemesis",    flavor:'Kill 100,000 Gojentaka',                          tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Gojentaka'},                          bonus:{attack:10}, bondHours:80 },
+  { id:'BA003', name:"Iserak's Judgment", flavor:'Kill 100,000 Giest Talok, Paliden of Iserak',     tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Giest Talok, Paliden of Iserak'},     bonus:{attack:10}, bondHours:80 },
+  { id:'BA004', name:'Arena Sovereign',   flavor:'Kill 500,000 each of all three Arena Champions',  tier:'diamond', requirement:{type:'beyondArenaComplete',value:500_000},                                         bonus:{attack:100,goldMult:0.25}, bondHours:80 },
 ];
 
 // ── Helpers ─────────────────────────────────────────────────────
@@ -298,6 +306,12 @@ export function checkTitleRequirement(req: TitleRequirement, state: GameState): 
     case 'accessoryTier': return state.player.equipment.accessoryTier >= req.value;
     case 'gold':          return state.player.gold >= req.value;
     case 'killsOfEnemy':  return (state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0) >= req.value;
+    case 'beyondArenaComplete': {
+      const counts = state.enemyKillCounts ?? {};
+      return (counts['Furjo Renki'] ?? 0) >= req.value
+          && (counts['Gojentaka'] ?? 0) >= req.value
+          && (counts['Giest Talok, Paliden of Iserak'] ?? 0) >= req.value;
+    }
     case 'masteryMarks': {
       let total = 0;
       for (const k of Object.values(state.enemyKillCounts ?? {})) {
