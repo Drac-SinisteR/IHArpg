@@ -432,7 +432,7 @@ export function BottomPanel() {
         {/* ── Shop ────────────────────────────────────────── */}
         {activeTab === '🏪 Shop' && (
           <div className="flex items-start gap-3">
-            <div className="grid grid-cols-4 gap-2 flex-1">
+            <div className="grid grid-cols-5 gap-2 flex-1">
               <ShopItem
                 emoji={nextWeapon?.emoji ?? weapon.emoji}
                 name={nextWeapon?.name ?? weapon.name}
@@ -474,9 +474,21 @@ export function BottomPanel() {
                   />
                 );
               })()}
+              <ShopItem
+                emoji="💎"
+                name="Pit Crystal"
+                sub="Extra Pit run"
+                cost={1_000_000}
+                canAfford={player.gold >= 1_000_000}
+                maxed={false}
+                onClick={() => dispatch({ type: 'BUY_PIT_CRYSTAL' })}
+              />
             </div>
             <div className="text-xs text-slate-200 flex flex-col gap-1 pt-2 flex-shrink-0">
               <span>💰 Gold: <span className="text-amber-400 font-bold">{fmtN(player.gold)}</span></span>
+              {(state.pitCrystals ?? 0) > 0 && (
+                <span>💎 Crystals: <span className="text-cyan-300 font-bold">{state.pitCrystals}</span></span>
+              )}
             </div>
           </div>
         )}
@@ -1123,9 +1135,11 @@ export function BottomPanel() {
         {/* ── Souls / Pit ─────────────────────────────────── */}
         {activeTab === '💀 Souls' && (() => {
           const { souls, pitUsesToday, pitLastResetDate, pitBestWave, pitMode, pitWave, pitSoulsThisRun } = state;
+          const pitCrystals = state.pitCrystals ?? 0;
           const today = new Date().toISOString().split('T')[0];
-          const runsLeft = today !== pitLastResetDate ? 3 : Math.max(0, 3 - pitUsesToday);
-          const canEnter = !pitMode && runsLeft > 0 && state.phase === 'idle';
+          const freeRunsLeft = today !== pitLastResetDate ? 3 : Math.max(0, 3 - pitUsesToday);
+          const canEnter = !pitMode && (freeRunsLeft > 0 || pitCrystals > 0) && state.phase === 'idle';
+          const usingCrystal = freeRunsLeft === 0 && pitCrystals > 0;
           const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0);
 
           function handleEnterPit() {
@@ -1150,10 +1164,16 @@ export function BottomPanel() {
                     <span className="text-[10px] text-slate-400 w-20">Runs today</span>
                     <div className="flex gap-1">
                       {[0,1,2].map(i => (
-                        <div key={i} className={`w-4 h-4 rounded-sm border ${i < (3 - runsLeft) ? 'bg-purple-600/60 border-purple-500/50' : 'border-slate-600/40 bg-slate-800/30'}`} />
+                        <div key={i} className={`w-4 h-4 rounded-sm border ${i < (3 - freeRunsLeft) ? 'bg-purple-600/60 border-purple-500/50' : 'border-slate-600/40 bg-slate-800/30'}`} />
                       ))}
                     </div>
-                    <span className="text-[10px] text-slate-300">{runsLeft} left</span>
+                    <span className="text-[10px] text-slate-300">{freeRunsLeft} left</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] text-slate-400 w-20">💎 Crystals</span>
+                    <span className={`text-[10px] font-bold ${pitCrystals > 0 ? 'text-cyan-300' : 'text-slate-600'}`}>
+                      {pitCrystals > 0 ? `${pitCrystals} held` : 'none — buy in Shop'}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] text-slate-400 w-20">Best wave</span>
@@ -1170,7 +1190,7 @@ export function BottomPanel() {
 
               {/* Description */}
               <div className="text-[10px] text-slate-400 leading-relaxed border border-slate-700/30 rounded-xl p-2.5 bg-slate-800/20">
-                <span className="text-purple-300 font-semibold">The Pit</span> — an endless gauntlet drawn from enemies you have already slain. Each wave you survive earns <span className="text-purple-300 font-semibold">1 Soul 💀</span>. Die and the run ends. No zone bonuses apply. <span className="text-amber-300 font-semibold">3 runs per day.</span>
+                <span className="text-purple-300 font-semibold">The Pit</span> — an endless gauntlet drawn from enemies you have already slain. Each wave you survive earns <span className="text-purple-300 font-semibold">1 Soul 💀</span>. Die and the run ends. No zone bonuses apply. <span className="text-amber-300 font-semibold">3 free runs per day.</span> Need more? Buy <span className="text-cyan-300 font-semibold">💎 Pit Crystals</span> in the Shop for 1,000,000g each — they carry over indefinitely.
               </div>
 
               {/* Enter button */}
@@ -1182,13 +1202,15 @@ export function BottomPanel() {
                 <button
                   onClick={handleEnterPit}
                   disabled={!canEnter || killedNames.length === 0}
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-xs transition-all active:scale-95
+                  className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-xs transition-all active:scale-95
                     disabled:opacity-30 disabled:cursor-not-allowed
-                    border-purple-500/50 bg-purple-900/30 text-purple-200 hover:bg-purple-800/40 hover:border-purple-400/60
-                    shadow-[0_0_12px_rgba(168,85,247,0.15)]"
+                    ${usingCrystal
+                      ? 'border-cyan-500/50 bg-cyan-900/30 text-cyan-200 hover:bg-cyan-800/40 hover:border-cyan-400/60 shadow-[0_0_12px_rgba(34,211,238,0.15)]'
+                      : 'border-purple-500/50 bg-purple-900/30 text-purple-200 hover:bg-purple-800/40 hover:border-purple-400/60 shadow-[0_0_12px_rgba(168,85,247,0.15)]'
+                    }`}
                 >
-                  💀 Enter the Pit
-                  {runsLeft === 0 && <span className="text-[9px] text-purple-400 ml-1">(resets tomorrow)</span>}
+                  {usingCrystal ? '💎 Use Crystal & Enter Pit' : '💀 Enter the Pit'}
+                  {!usingCrystal && freeRunsLeft === 0 && pitCrystals === 0 && <span className="text-[9px] text-purple-400 ml-1">(resets tomorrow)</span>}
                   {killedNames.length === 0 && <span className="text-[9px] text-purple-400 ml-1">(defeat enemies first)</span>}
                 </button>
               )}

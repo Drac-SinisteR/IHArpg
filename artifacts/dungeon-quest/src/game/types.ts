@@ -127,6 +127,7 @@ export interface GameState {
   pitMaxDamage: number;
   pitRunHistory: PitRunRecord[];
   masteryShields: Record<string, number>;
+  pitCrystals: number;
   totalTimePlayed: number;
   earnedTitles: string[];
   equippedTitleId: string | null;
@@ -164,4 +165,5 @@ export type GameAction =
   | { type: 'CHECK_TITLES'; payload: { effectiveTimePlayed: number } }
   | { type: 'EQUIP_TITLE'; payload: { titleId: string } }
   | { type: 'UNEQUIP_TITLE' }
-  | { type: 'TICK_BONDING'; payload: { seconds: number } };
+  | { type: 'TICK_BONDING'; payload: { seconds: number } }
+  | { type: 'BUY_PIT_CRYSTAL' };
