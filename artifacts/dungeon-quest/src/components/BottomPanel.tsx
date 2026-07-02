@@ -136,127 +136,42 @@ export function BottomPanel() {
 
         {/* ── Zones + Atlas ────────────────────────────────── */}
         {activeTab === '🗺 Atlas' && (() => {
-          const fmt = (n: number) => n === Infinity ? '∞' : n >= 1000 ? `${(n / 1000).toFixed(0)}k` : String(n);
+          const completedZones = ZONES.filter(z => z.id < maxZoneReached);
           return (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-3">
 
-              {/* Stats + Travel row */}
-              <div className="flex items-start gap-2 flex-wrap">
-                {/* Kill stat pills */}
-                <div className="flex items-center gap-1.5">
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-800/50 border border-slate-600/30 text-xs text-slate-300">
-                    💀 <span className="font-bold text-amber-400 tabular-nums">{fmtN(player.totalKills)}</span> total
-                  </span>
-                  <span className="px-2.5 py-1 rounded-lg bg-slate-800/50 border border-slate-600/30 text-xs text-slate-300">
-                    📍 <span className="font-bold text-cyan-400 tabular-nums">{fmtN(zone.killsInZone)}</span> zone
-                  </span>
+              {/* Kill stats */}
+              <div className="flex gap-2">
+                <div className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700/40">
+                  <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Total Kills</div>
+                  <div className="text-lg font-black tabular-nums text-amber-400 font-mono">{fmtN(player.totalKills)}</div>
                 </div>
-                {/* Travel buttons */}
-                {unlockedZones.length > 1 ? (
-                  <div className="flex flex-wrap gap-1 flex-1 min-w-0">
-                    {unlockedZones.map(z => (
-                      <button
-                        key={z.id}
-                        onClick={() => travelTo(z.id)}
-                        className={`flex items-center gap-1 px-2 py-1 rounded-lg border text-xs font-semibold whitespace-nowrap active:scale-95 transition-all ${
-                          zone.zoneId === z.id
-                            ? 'bg-cyan-800/60 border-cyan-500/70 text-cyan-100'
-                            : 'bg-slate-800/50 border-slate-600/30 text-slate-300 hover:bg-slate-700/60'
-                        }`}
-                      >
-                        {z.name}{zone.zoneId === z.id && <span className="text-cyan-400 ml-0.5">▶</span>}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-slate-500 italic self-center">Clear zone to unlock travel</p>
-                )}
+                <div className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700/40">
+                  <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Current Zone Kills</div>
+                  <div className="text-lg font-black tabular-nums text-cyan-400 font-mono">{fmtN(zone.killsInZone)}</div>
+                </div>
               </div>
 
-              {/* Divider */}
-              <div className="h-px bg-slate-700/50" />
-
-              {/* Atlas table */}
+              {/* Completed zones list */}
               <div className="flex flex-col gap-1">
-                {/* Header */}
-                <div className="grid grid-cols-[2rem_2fr_1fr_0.8fr_1.5fr] gap-x-3 px-2 pb-1 border-b border-slate-700/50">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">#</span>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Zone</span>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-right">Kills</span>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider text-center">Mobs</span>
-                  <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Lvl range</span>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 mb-0.5">
+                  Completed Zones — {completedZones.length} / {ZONES.length}
                 </div>
-                {ZONES.map(z => {
-                  const enemies = ZONE_ENEMIES[z.id] ?? [];
-                  const minLv = enemies.length ? Math.min(...enemies.map(e => zoneBaseLevel(z.id) + e.baseLevel)) : 0;
-                  const maxLv = enemies.length ? Math.max(...enemies.map(e => zoneBaseLevel(z.id) + e.baseLevel + e.levelVariance)) : 0;
-                  const isExpanded = expandedZone === z.id;
-                  const isCurrent = zone.zoneId === z.id;
-                  const isBeaten = z.id < maxZoneReached;
-                  const isFrontier = z.id === maxZoneReached;
-                  const isLocked = z.id > maxZoneReached;
-
-                  const rowContent = (
-                    <>
-                      <span className={`text-xs tabular-nums text-center font-mono font-bold ${isCurrent ? 'text-cyan-400' : isBeaten ? 'text-slate-400' : isFrontier ? 'text-slate-400' : 'text-slate-600'}`}>{z.id}</span>
-                      <div className="min-w-0">
-                        <div className={`text-xs font-bold truncate leading-tight ${isCurrent ? 'text-cyan-100' : isBeaten ? 'text-slate-100' : isFrontier ? 'text-slate-300' : 'text-slate-600'}`}>
-                          {isCurrent && <span className="text-cyan-400 mr-1">▶</span>}
-                          {isLocked && <span className="text-slate-600 mr-1">🔒</span>}
-                          {z.name}
-                        </div>
-                        <div className={`text-[10px] truncate leading-tight ${isCurrent ? 'text-cyan-400/60' : 'text-slate-600'}`}>{z.difficulty}</div>
-                      </div>
-                      <span className={`text-xs font-bold tabular-nums text-right ${isCurrent ? 'text-amber-300' : isBeaten ? 'text-amber-400' : isFrontier ? 'text-amber-500/60' : 'text-slate-600'}`}>{fmt(z.killsToAdvance)}</span>
-                      <span className={`text-xs font-bold tabular-nums text-center ${isCurrent ? 'text-violet-300' : isBeaten || isFrontier ? (enemies.length ? 'text-violet-400' : 'text-slate-600') : 'text-slate-700'}`}>{enemies.length || '—'}</span>
-                      <span className={`text-xs tabular-nums font-semibold ${isCurrent ? 'text-green-300' : isBeaten ? 'text-green-400/80' : isFrontier ? 'text-green-500/50' : 'text-slate-700'}`}>
-                        {enemies.length ? `${minLv}–${maxLv}` : '—'}
-                      </span>
-                    </>
-                  );
-
-                  return (
-                    <div key={z.id}>
-                      {isBeaten ? (
-                        <button
-                          onClick={() => { travelTo(z.id); setExpandedZone(null); }}
-                          className={`w-full grid grid-cols-[2rem_2fr_1fr_0.8fr_1.5fr] gap-x-3 items-center px-2 py-1.5 rounded-lg text-left transition-all active:scale-[0.99] ${
-                            zone.zoneId === z.id
-                              ? 'bg-cyan-900/40 border border-cyan-600/40'
-                              : 'hover:bg-slate-700/50 border border-transparent hover:border-slate-600/30'
-                          }`}
-                        >
-                          {rowContent}
-                        </button>
-                      ) : (
-                        <div
-                          className={`w-full grid grid-cols-[2rem_2fr_1fr_0.8fr_1.5fr] gap-x-3 items-center px-2 py-1.5 rounded-lg ${
-                            isCurrent
-                              ? 'bg-cyan-900/40 border border-cyan-600/40'
-                              : 'border border-transparent opacity-50'
-                          }`}
-                        >
-                          {rowContent}
-                        </div>
-                      )}
-                      {isExpanded && enemies.length > 0 && (
-                        <div className="mx-2 mb-1 flex flex-wrap gap-1 px-2 py-1.5 rounded-lg bg-slate-900/50 border border-slate-700/40">
-                          {enemies.map((e, i) => {
-                            const lvMin = zoneBaseLevel(z.id) + e.baseLevel;
-                            const lvMax = lvMin + e.levelVariance;
-                            return (
-                              <span key={i} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-800/70 border border-slate-600/40 text-xs text-slate-200">
-                                <span>{e.emoji}</span>
-                                <span className="font-medium">{e.name}</span>
-                                <span className="text-slate-400 tabular-nums">Lv {lvMin}–{lvMax}</span>
-                              </span>
-                            );
-                          })}
-                        </div>
-                      )}
+                {completedZones.length === 0 ? (
+                  <p className="text-xs text-slate-600 italic px-1">Complete your first zone to see it here.</p>
+                ) : (
+                  completedZones.map(z => (
+                    <div
+                      key={z.id}
+                      className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-slate-800/30 border border-slate-700/30"
+                    >
+                      <span className="text-[10px] font-mono font-bold text-slate-500 w-5 text-center flex-shrink-0">{z.id}</span>
+                      <span className="text-xs font-semibold text-slate-200 flex-1 truncate">{z.name}</span>
+                      <span className="text-[10px] text-slate-500">{z.difficulty}</span>
+                      <span className="text-[10px] text-emerald-500 font-bold flex-shrink-0">✓</span>
                     </div>
-                  );
-                })}
+                  ))
+                )}
               </div>
             </div>
           );
