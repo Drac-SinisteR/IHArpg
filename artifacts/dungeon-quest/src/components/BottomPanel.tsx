@@ -86,7 +86,7 @@ export function BottomPanel() {
   const nextArmor     = ARMORS[player.equipment.armorTier + 1];
   const nextAccessory = ACCESSORIES[player.equipment.accessoryTier + 1];
 
-  const unlockedZones = useMemo(() => ZONES.filter(z => z.id <= maxZoneReached), [maxZoneReached]);
+  const unlockedZones = useMemo(() => ZONES.filter(z => z.id < maxZoneReached), [maxZoneReached]);
 
   const defeatedEnemyNames = useMemo(
     () => Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0),
