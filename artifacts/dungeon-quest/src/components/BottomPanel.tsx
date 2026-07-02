@@ -137,7 +137,29 @@ export function BottomPanel() {
         {/* ── Zones + Atlas ────────────────────────────────── */}
         {activeTab === '🗺 Atlas' && (() => {
           const bossKilled = state.zoneBossKilled ?? {};
-          const completedZones = ZONES.filter(z => bossKilled[z.id] === true);
+          const maxReached = state.maxZoneReached ?? 0;
+          const completedZones  = ZONES.filter(z => bossKilled[z.id] === true);
+          const inProgressZones = ZONES.filter(z => z.id <= maxReached && !bossKilled[z.id]);
+
+          const ZoneRow = ({ z, badge }: { z: typeof ZONES[number]; badge: React.ReactNode }) => (
+            <button
+              key={z.id}
+              onClick={() => travelTo(z.id)}
+              className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border text-left transition-all active:scale-[0.99] ${
+                zone.zoneId === z.id
+                  ? 'bg-cyan-900/40 border-cyan-600/40'
+                  : 'bg-slate-800/30 border-slate-700/30 hover:bg-slate-700/40 hover:border-slate-600/40'
+              }`}
+            >
+              <span className="text-[10px] font-mono font-bold text-slate-500 w-5 text-center flex-shrink-0">{z.id + 1}</span>
+              <span className={`text-xs font-semibold flex-1 truncate ${zone.zoneId === z.id ? 'text-cyan-100' : 'text-slate-200'}`}>
+                {zone.zoneId === z.id && <span className="text-cyan-400 mr-1">▶</span>}{z.name}
+              </span>
+              <span className="text-[10px] text-slate-500 mr-1">{z.difficulty}</span>
+              {badge}
+            </button>
+          );
+
           return (
             <div className="flex flex-col gap-3">
 
@@ -148,36 +170,38 @@ export function BottomPanel() {
                   <div className="text-lg font-black tabular-nums text-amber-400 font-mono">{fmtN(player.totalKills)}</div>
                 </div>
                 <div className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700/40">
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Current Zone Kills</div>
-                  <div className="text-lg font-black tabular-nums text-cyan-400 font-mono">{fmtN(zone.killsInZone)}</div>
+                  <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Zones Cleared</div>
+                  <div className="text-lg font-black tabular-nums text-emerald-400 font-mono">{completedZones.length} <span className="text-sm text-slate-500 font-normal">/ {ZONES.length}</span></div>
                 </div>
               </div>
+
+              {/* In-progress zones */}
+              {inProgressZones.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/80 px-1 mb-0.5 flex items-center gap-1.5">
+                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                    In Progress — {inProgressZones.length} zone{inProgressZones.length !== 1 ? 's' : ''}
+                  </div>
+                  {inProgressZones.map(z => (
+                    <ZoneRow key={z.id} z={z} badge={
+                      <span className="text-[10px] text-amber-400 font-bold flex-shrink-0">⚔</span>
+                    } />
+                  ))}
+                </div>
+              )}
 
               {/* Completed zones list */}
               <div className="flex flex-col gap-1">
                 <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 mb-0.5">
-                  Completed Zones — {completedZones.length} / {ZONES.length}
+                  Completed — {completedZones.length} / {ZONES.length}
                 </div>
                 {completedZones.length === 0 ? (
-                  <p className="text-xs text-slate-600 italic px-1">Defeat a zone boss to unlock travel back to that zone.</p>
+                  <p className="text-xs text-slate-600 italic px-1">Defeat a zone boss to record it here.</p>
                 ) : (
                   completedZones.map(z => (
-                    <button
-                      key={z.id}
-                      onClick={() => travelTo(z.id)}
-                      className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border text-left transition-all active:scale-[0.99] ${
-                        zone.zoneId === z.id
-                          ? 'bg-cyan-900/40 border-cyan-600/40'
-                          : 'bg-slate-800/30 border-slate-700/30 hover:bg-slate-700/40 hover:border-slate-600/40'
-                      }`}
-                    >
-                      <span className="text-[10px] font-mono font-bold text-slate-500 w-5 text-center flex-shrink-0">{z.id}</span>
-                      <span className={`text-xs font-semibold flex-1 truncate ${zone.zoneId === z.id ? 'text-cyan-100' : 'text-slate-200'}`}>
-                        {zone.zoneId === z.id && <span className="text-cyan-400 mr-1">▶</span>}{z.name}
-                      </span>
-                      <span className="text-[10px] text-slate-500">{z.difficulty}</span>
+                    <ZoneRow key={z.id} z={z} badge={
                       <span className="text-[10px] text-emerald-500 font-bold flex-shrink-0">✓</span>
-                    </button>
+                    } />
                   ))
                 )}
               </div>
