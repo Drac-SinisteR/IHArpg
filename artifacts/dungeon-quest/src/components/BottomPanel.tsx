@@ -192,32 +192,53 @@ export function BottomPanel() {
                   const maxLv = enemies.length ? Math.max(...enemies.map(e => zoneBaseLevel(z.id) + e.baseLevel + e.levelVariance)) : 0;
                   const isExpanded = expandedZone === z.id;
                   const isCurrent = zone.zoneId === z.id;
-                  const isUnlocked = z.id <= maxZoneReached;
+                  const isBeaten = z.id < maxZoneReached;
+                  const isFrontier = z.id === maxZoneReached;
+                  const isLocked = z.id > maxZoneReached;
+
+                  const rowContent = (
+                    <>
+                      <span className={`text-xs tabular-nums text-center font-mono font-bold ${isCurrent ? 'text-cyan-400' : isBeaten ? 'text-slate-400' : isFrontier ? 'text-slate-400' : 'text-slate-600'}`}>{z.id}</span>
+                      <div className="min-w-0">
+                        <div className={`text-xs font-bold truncate leading-tight ${isCurrent ? 'text-cyan-100' : isBeaten ? 'text-slate-100' : isFrontier ? 'text-slate-300' : 'text-slate-600'}`}>
+                          {isCurrent && <span className="text-cyan-400 mr-1">▶</span>}
+                          {isLocked && <span className="text-slate-600 mr-1">🔒</span>}
+                          {z.name}
+                        </div>
+                        <div className={`text-[10px] truncate leading-tight ${isCurrent ? 'text-cyan-400/60' : 'text-slate-600'}`}>{z.difficulty}</div>
+                      </div>
+                      <span className={`text-xs font-bold tabular-nums text-right ${isCurrent ? 'text-amber-300' : isBeaten ? 'text-amber-400' : isFrontier ? 'text-amber-500/60' : 'text-slate-600'}`}>{fmt(z.killsToAdvance)}</span>
+                      <span className={`text-xs font-bold tabular-nums text-center ${isCurrent ? 'text-violet-300' : isBeaten || isFrontier ? (enemies.length ? 'text-violet-400' : 'text-slate-600') : 'text-slate-700'}`}>{enemies.length || '—'}</span>
+                      <span className={`text-xs tabular-nums font-semibold ${isCurrent ? 'text-green-300' : isBeaten ? 'text-green-400/80' : isFrontier ? 'text-green-500/50' : 'text-slate-700'}`}>
+                        {enemies.length ? `${minLv}–${maxLv}` : '—'}
+                      </span>
+                    </>
+                  );
+
                   return (
                     <div key={z.id}>
-                      <button
-                        onClick={() => setExpandedZone(isExpanded ? null : z.id)}
-                        className={`w-full grid grid-cols-[2rem_2fr_1fr_0.8fr_1.5fr] gap-x-3 items-center px-2 py-1.5 rounded-lg text-left transition-all active:scale-[0.99] ${
-                          isCurrent
-                            ? 'bg-cyan-900/40 border border-cyan-600/40'
-                            : isExpanded
-                            ? 'bg-slate-700/50 border border-slate-500/40'
-                            : 'hover:bg-slate-800/60 border border-transparent'
-                        }`}
-                      >
-                        <span className={`text-xs tabular-nums text-center font-mono font-bold ${isCurrent ? 'text-cyan-400' : 'text-slate-500'}`}>{z.id}</span>
-                        <div className="min-w-0">
-                          <div className={`text-xs font-bold truncate leading-tight ${isCurrent ? 'text-cyan-100' : isUnlocked ? 'text-slate-100' : 'text-slate-400'}`}>
-                            {isCurrent && <span className="text-cyan-400 mr-1">▶</span>}{z.name}
-                          </div>
-                          <div className={`text-[10px] truncate leading-tight ${isCurrent ? 'text-cyan-400/60' : 'text-slate-600'}`}>{z.difficulty}</div>
+                      {isBeaten ? (
+                        <button
+                          onClick={() => { travelTo(z.id); setExpandedZone(null); }}
+                          className={`w-full grid grid-cols-[2rem_2fr_1fr_0.8fr_1.5fr] gap-x-3 items-center px-2 py-1.5 rounded-lg text-left transition-all active:scale-[0.99] ${
+                            zone.zoneId === z.id
+                              ? 'bg-cyan-900/40 border border-cyan-600/40'
+                              : 'hover:bg-slate-700/50 border border-transparent hover:border-slate-600/30'
+                          }`}
+                        >
+                          {rowContent}
+                        </button>
+                      ) : (
+                        <div
+                          className={`w-full grid grid-cols-[2rem_2fr_1fr_0.8fr_1.5fr] gap-x-3 items-center px-2 py-1.5 rounded-lg ${
+                            isCurrent
+                              ? 'bg-cyan-900/40 border border-cyan-600/40'
+                              : 'border border-transparent opacity-50'
+                          }`}
+                        >
+                          {rowContent}
                         </div>
-                        <span className={`text-xs font-bold tabular-nums text-right ${isCurrent ? 'text-amber-300' : isUnlocked ? 'text-amber-400' : 'text-slate-500'}`}>{fmt(z.killsToAdvance)}</span>
-                        <span className={`text-xs font-bold tabular-nums text-center ${isCurrent ? 'text-violet-300' : enemies.length ? 'text-violet-400' : 'text-slate-600'}`}>{enemies.length || '—'}</span>
-                        <span className={`text-xs tabular-nums font-semibold ${enemies.length ? (isCurrent ? 'text-green-300' : isUnlocked ? 'text-green-400/80' : 'text-slate-500') : 'text-slate-600'}`}>
-                          {enemies.length ? `${minLv}–${maxLv}` : '—'}
-                        </span>
-                      </button>
+                      )}
                       {isExpanded && enemies.length > 0 && (
                         <div className="mx-2 mb-1 flex flex-wrap gap-1 px-2 py-1.5 rounded-lg bg-slate-900/50 border border-slate-700/40">
                           {enemies.map((e, i) => {
