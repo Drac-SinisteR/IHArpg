@@ -272,8 +272,16 @@ export function BottomPanel() {
               const diff = (TYPE_ORDER[a.category] ?? 99) - (TYPE_ORDER[b.category] ?? 99);
               return diff !== 0 ? diff : a.name.localeCompare(b.name);
             }
-            if (huntSort === '123')   return a.baseLevel - b.baseLevel;
-            if (huntSort === '321')   return b.baseLevel - a.baseLevel;
+            if (huntSort === '123') {
+              const la = zoneBaseLevel(ENEMY_ZONE_MAP[a.name] ?? 0) + a.baseLevel;
+              const lb = zoneBaseLevel(ENEMY_ZONE_MAP[b.name] ?? 0) + b.baseLevel;
+              return la - lb || a.name.localeCompare(b.name);
+            }
+            if (huntSort === '321') {
+              const la = zoneBaseLevel(ENEMY_ZONE_MAP[a.name] ?? 0) + a.baseLevel;
+              const lb = zoneBaseLevel(ENEMY_ZONE_MAP[b.name] ?? 0) + b.baseLevel;
+              return lb - la || a.name.localeCompare(b.name);
+            }
             const zA = ENEMY_ZONE_MAP[a.name] ?? 99;
             const zB = ENEMY_ZONE_MAP[b.name] ?? 99;
             return zA - zB || a.name.localeCompare(b.name);
@@ -360,7 +368,7 @@ export function BottomPanel() {
                           {zoneName && (
                             <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/30 text-slate-300">{zoneName}</span>
                           )}
-                          <span className="text-xs text-slate-500">Lv {t.baseLevel}{killBonus > 0 ? <span className="text-green-400 font-bold"> +{killBonus}</span> : ''}</span>
+                          <span className="text-xs text-slate-500">Lv {effLevel - killBonus}{killBonus > 0 ? <span className="text-green-400 font-bold"> →{effLevel}</span> : ''}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-cyan-300 font-semibold tabular-nums">✨ {fmtN(xpMin)}–{fmtN(xpMax)} XP</span>
