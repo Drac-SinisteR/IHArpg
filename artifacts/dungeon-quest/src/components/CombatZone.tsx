@@ -125,8 +125,8 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
             </span>
             <div className="grid grid-cols-4 gap-x-3 gap-y-0.5 flex-1 min-w-0">
               {[
-                { label: '⚔ Attack',    value: player.baseAttack + (state.player.equipment.weaponTier > 0 ? state.player.equipment.weaponTier * 2 : 0), color: 'text-amber-400', hide: false },
-                { label: '🛡 Defense',  value: player.baseDefense + Math.floor(player.equipment.armorTier * 1.5), color: 'text-blue-400', hide: false },
+                { label: '⚔ Attack',    value: player.baseAttack + (WEAPONS[player.equipment.weaponTier]?.attackBonus ?? 0), color: 'text-amber-400', hide: false },
+                { label: '🛡 Defense',  value: player.baseDefense + (ARMORS[player.equipment.armorTier]?.defenseBonus ?? 0), color: 'text-blue-400', hide: false },
                 { label: '🧪 Potions',  value: player.potions, color: 'text-emerald-400', hide: false },
                 { label: '⚡ Agility',  value: player.agility ?? 3, color: 'text-emerald-300', hide: false },
                 { label: '💨 Dodge',    value: `${Math.round((player.dodge ?? 0.03) * 100)}%`, color: 'text-cyan-400', hide: false },
