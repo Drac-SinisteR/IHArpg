@@ -6,6 +6,7 @@ import { CombatLog } from './CombatLog';
 import { fmtN } from '@/lib/utils';
 import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses, getBondHours } from '@/game/titles';
 import type { TitleTier } from '@/game/titles';
+import { useGlobalStats } from '@/hooks/useGlobalStats';
 
 const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   const map: Record<string, number> = {};
@@ -15,7 +16,7 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   return map;
 })();
 
-const TABS = ['🏹 Hunter\'s DB', '🏆 Titles', '💀 Souls', '🏪 Shop', '📊 Status', '☠ Kill Log', '📜 Log', '🗺 Atlas', '🌌 The Beyond', '📘 Guide'] as const;
+const TABS = ['🏹 Hunter\'s DB', '🏆 Titles', '💀 Souls', '🏪 Shop', '📊 Status', '🏅 Boards', '☠ Kill Log', '📜 Log', '🗺 Atlas', '🌌 The Beyond', '📘 Guide'] as const;
 type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
@@ -58,6 +59,140 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
       <span className="text-[10px] text-slate-300">{sub}</span>
       <span className={`text-[10px] font-bold ${canAfford ? 'text-amber-400' : 'text-slate-400'}`}>{fmtN(cost)}💰</span>
     </button>
+  );
+}
+
+/* ── boards ───────────────────────────────────────────────────────── */
+function BoardCard({ icon, label, value, sub, color, glow }: { icon: string; label: string; value: string; sub?: string; color: string; glow: string }) {
+  return (
+    <div
+      className="flex flex-col gap-1 px-4 py-3 rounded-xl border"
+      style={{ background: `linear-gradient(135deg, ${glow}22 0%, ${glow}0d 100%)`, borderColor: `${glow}55` }}
+    >
+      <div className="flex items-center gap-1.5">
+        <span className="text-base leading-none">{icon}</span>
+        <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400">{label}</span>
+      </div>
+      <span className={`text-lg font-black tabular-nums truncate ${color}`}>{value}</span>
+      {sub && <span className="text-[10px] text-slate-500 truncate">{sub}</span>}
+    </div>
+  );
+}
+
+function timeAgo(iso: string): string {
+  const secs = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (secs < 60) return 'just now';
+  const mins = Math.floor(secs / 60);
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  return `${Math.floor(hrs / 24)}d ago`;
+}
+
+function BoardsTab() {
+  const { state } = useGame();
+  const stats = useGlobalStats();
+  const { topPlayer, totalDeaths, onlinePlayers, todayPlayers } = stats;
+  const recordZone = ZONES[state.maxZoneReached] ?? ZONES[0];
+  const onlineSet = new Set(onlinePlayers.map(p => p.username));
+
+  return (
+    <div className="flex flex-col gap-4">
+
+      {/* ── Summary cards ── */}
+      <div className="grid grid-cols-4 gap-2">
+        <BoardCard
+          icon="🏆" label="My Best" value={recordZone.name}
+          sub={`☠ ${fmtN(state.recordKillsInZone)} kills`}
+          color="text-amber-300" glow="#f59e0b"
+        />
+        <BoardCard
+          icon="👑" label="#1 Player" value={topPlayer?.username ?? '—'}
+          sub={topPlayer ? `☠ ${fmtN(topPlayer.total_kills)} · ${getZoneName(topPlayer.furthest_zone_id)}` : 'No champion yet'}
+          color="text-purple-300" glow="#a855f7"
+        />
+        <BoardCard
+          icon="💀" label="Global Deaths" value={totalDeaths.toLocaleString()}
+          sub="all players, all time"
+          color="text-red-300" glow="#ef4444"
+        />
+        <BoardCard
+          icon="🟢" label="Players Online" value={String(onlinePlayers.length)}
+          sub="active last 2 min"
+          color="text-emerald-300" glow="#22c55e"
+        />
+      </div>
+
+      {/* ── Active today ── */}
+      <div>
+        <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5 flex items-center gap-1.5">
+          <span>📅 Active Today</span>
+          <span className="text-slate-600 normal-case tracking-normal font-semibold">({todayPlayers.length} player{todayPlayers.length !== 1 ? 's' : ''})</span>
+        </div>
+        <div className="rounded-xl border border-slate-700/40 overflow-hidden">
+          <div className="grid grid-cols-12 gap-1 px-3 py-1.5 bg-slate-800/60 text-[9px] uppercase tracking-widest font-bold text-slate-500">
+            <span className="col-span-4">Player</span>
+            <span className="col-span-1 text-center">Lv.</span>
+            <span className="col-span-2 text-right">Kills</span>
+            <span className="col-span-3 text-right">Favorite Zone</span>
+            <span className="col-span-2 text-right">Last Seen</span>
+          </div>
+          <div className="max-h-72 overflow-y-auto">
+            {todayPlayers.length === 0 ? (
+              <div className="px-3 py-6 text-center text-xs text-slate-600">No one has played today yet — be the first!</div>
+            ) : (
+              todayPlayers.map((p, i) => {
+                const isOnline = onlineSet.has(p.username);
+                return (
+                  <div
+                    key={p.username + i}
+                    className={`grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-xs ${i % 2 === 0 ? 'bg-slate-900/20' : ''} hover:bg-slate-800/40 transition-colors`}
+                  >
+                    <span className="col-span-4 flex items-center gap-1.5 min-w-0">
+                      {i === 0 && <span className="flex-shrink-0">🥇</span>}
+                      {i === 1 && <span className="flex-shrink-0">🥈</span>}
+                      {i === 2 && <span className="flex-shrink-0">🥉</span>}
+                      <span className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${isOnline ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-slate-700'}`} />
+                      <span className="font-semibold text-slate-200 truncate">{p.username}</span>
+                    </span>
+                    <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
+                    <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
+                    <span className="col-span-3 text-right text-cyan-300 truncate">{getZoneName(p.furthest_zone_id)}</span>
+                    <span className="col-span-2 text-right text-slate-500 text-[10px]">{timeAgo(p.last_seen)}</span>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Online now ── */}
+      <div>
+        <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">🟢 Online Now</div>
+        <div className="rounded-xl border border-emerald-800/30 overflow-hidden">
+          {onlinePlayers.length === 0 ? (
+            <div className="px-3 py-4 text-center text-xs text-slate-600 bg-emerald-950/10">No one online right now</div>
+          ) : (
+            <div className="max-h-48 overflow-y-auto">
+              <div className="grid grid-cols-3 gap-1 px-3 py-1.5 bg-emerald-950/30 text-[9px] uppercase tracking-widest font-bold text-emerald-700">
+                <span>Player</span>
+                <span className="text-center">Kills</span>
+                <span className="text-right">Furthest Zone</span>
+              </div>
+              {onlinePlayers.map((p, i) => (
+                <div key={p.username + i} className="grid grid-cols-3 gap-1 items-center px-3 py-1.5 text-xs hover:bg-emerald-950/20 transition-colors">
+                  <span className="font-semibold text-slate-200 truncate">{p.username}</span>
+                  <span className="text-center font-mono font-semibold text-amber-400">{fmtN(p.total_kills)}</span>
+                  <span className="text-right text-emerald-400 truncate">{getZoneName(p.furthest_zone_id)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+    </div>
   );
 }
 
@@ -1468,6 +1603,11 @@ export function BottomPanel() {
             </div>
           );
         })()}
+
+        {/* ════════════════════════════════════════════════════════
+            🏅 BOARDS TAB
+        ════════════════════════════════════════════════════════ */}
+        {activeTab === '🏅 Boards' && <BoardsTab />}
 
         {/* ════════════════════════════════════════════════════════
             🏆 TITLES TAB

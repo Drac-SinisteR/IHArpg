@@ -8,11 +8,12 @@ router.post("/sync", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
-  const { username, totalKills, totalDeaths, furthestZoneId } = req.body as {
+  const { username, totalKills, totalDeaths, furthestZoneId, playerLevel } = req.body as {
     username: string;
     totalKills: number;
     totalDeaths: number;
     furthestZoneId: number;
+    playerLevel?: number;
   };
 
   if (typeof username !== "string" || !username.trim()) {
@@ -20,22 +21,23 @@ router.post("/sync", async (req, res): Promise<void> => {
   }
 
   await pool.query(
-    `INSERT INTO player_stats (user_id, username, total_kills, total_deaths, furthest_zone_id, last_seen)
-     VALUES ($1, $2, $3, $4, $5, NOW())
+    `INSERT INTO player_stats (user_id, username, total_kills, total_deaths, furthest_zone_id, player_level, last_seen)
+     VALUES ($1, $2, $3, $4, $5, $6, NOW())
      ON CONFLICT (user_id) DO UPDATE SET
        username       = EXCLUDED.username,
        total_kills    = EXCLUDED.total_kills,
        total_deaths   = EXCLUDED.total_deaths,
        furthest_zone_id = GREATEST(player_stats.furthest_zone_id, EXCLUDED.furthest_zone_id),
+       player_level   = GREATEST(player_stats.player_level, EXCLUDED.player_level),
        last_seen      = NOW()`,
-    [auth.userId, username.trim().slice(0, 30), totalKills, totalDeaths, furthestZoneId],
+    [auth.userId, username.trim().slice(0, 30), totalKills, totalDeaths, furthestZoneId, playerLevel ?? 1],
   );
 
   res.json({ ok: true });
 });
 
 router.get("/global", async (_req, res) => {
-  const [topRow, deathRow, onlineRows] = await Promise.all([
+  const [topRow, deathRow, onlineRows, todayRows] = await Promise.all([
     pool.query(
       `SELECT username, total_kills, furthest_zone_id
        FROM player_stats
@@ -50,12 +52,20 @@ router.get("/global", async (_req, res) => {
        WHERE last_seen > NOW() - INTERVAL '2 minutes'
        ORDER BY total_kills DESC`,
     ),
+    pool.query(
+      `SELECT username, total_kills, furthest_zone_id, player_level, last_seen
+       FROM player_stats
+       WHERE last_seen > date_trunc('day', NOW())
+       ORDER BY total_kills DESC
+       LIMIT 100`,
+    ),
   ]);
 
   res.json({
     topPlayer: topRow.rows[0] ?? null,
     totalDeaths: deathRow.rows[0]?.total ?? 0,
     onlinePlayers: onlineRows.rows,
+    todayPlayers: todayRows.rows,
   });
 });
 

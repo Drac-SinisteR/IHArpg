@@ -2,18 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { ZONES, BEYOND_ARENA_ID, VOID_ZONE_ID } from '@/game/data';
 import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
-
-interface OnlinePlayer {
-  username: string;
-  total_kills: number;
-  furthest_zone_id: number;
-}
-
-interface GlobalStats {
-  topPlayer: { username: string; total_kills: number; furthest_zone_id: number } | null;
-  totalDeaths: number;
-  onlinePlayers: OnlinePlayer[];
-}
+import { useGlobalStats } from '@/hooks/useGlobalStats';
 
 function zoneLabel(zoneId: number): string {
   return ZONES[zoneId]?.name ?? `Zone ${zoneId + 1}`;
@@ -23,12 +12,6 @@ const fmt = (n: number) =>
   n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M`
   : n >= 1_000   ? `${(n / 1_000).toFixed(1)}k`
   : String(n);
-
-async function fetchGlobalStats(): Promise<GlobalStats> {
-  const res = await fetch('/api/stats/global');
-  if (!res.ok) throw new Error('stats fetch failed');
-  return res.json();
-}
 
 interface GameHeaderProps {
   onOptions: () => void;
@@ -43,22 +26,9 @@ interface GameHeaderProps {
 
 export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
-  const [globalStats, setGlobalStats] = useState<GlobalStats>({ topPlayer: null, totalDeaths: 0, onlinePlayers: [] });
+  const globalStats = useGlobalStats();
   const popupRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      try {
-        const data = await fetchGlobalStats();
-        if (!cancelled) setGlobalStats(data);
-      } catch { /* non-critical */ }
-    }
-    load();
-    const interval = setInterval(load, 30_000);
-    return () => { cancelled = true; clearInterval(interval); };
-  }, []);
 
   useEffect(() => {
     if (!showOnline) return;
