@@ -70,11 +70,11 @@ function BoardCard({ icon, label, value, sub, color, glow }: { icon: string; lab
       style={{ background: `linear-gradient(135deg, ${glow}22 0%, ${glow}0d 100%)`, borderColor: `${glow}55` }}
     >
       <div className="flex items-center gap-1.5">
-        <span className="text-base leading-none">{icon}</span>
-        <span className="text-[10px] uppercase tracking-widest font-bold text-slate-400">{label}</span>
+        <span className="text-lg leading-none">{icon}</span>
+        <span className="text-xs uppercase tracking-widest font-bold text-slate-400">{label}</span>
       </div>
-      <span className={`text-lg font-black tabular-nums truncate ${color}`}>{value}</span>
-      {sub && <span className="text-[10px] text-slate-500 truncate">{sub}</span>}
+      <span className={`text-xl font-black tabular-nums truncate ${color}`}>{value}</span>
+      {sub && <span className="text-xs text-slate-500 truncate">{sub}</span>}
     </div>
   );
 }
@@ -125,12 +125,12 @@ function BoardsTab() {
 
       {/* ── Active today ── */}
       <div>
-        <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5 flex items-center gap-1.5">
+        <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5 flex items-center gap-1.5">
           <span>📅 Active Today</span>
           <span className="text-slate-600 normal-case tracking-normal font-semibold">({todayPlayers.length} player{todayPlayers.length !== 1 ? 's' : ''})</span>
         </div>
         <div className="rounded-xl border border-slate-700/40 overflow-hidden">
-          <div className="grid grid-cols-12 gap-1 px-3 py-1.5 bg-slate-800/60 text-[9px] uppercase tracking-widest font-bold text-slate-500">
+          <div className="grid grid-cols-12 gap-1 px-3 py-1.5 bg-slate-800/60 text-[11px] uppercase tracking-widest font-bold text-slate-500">
             <span className="col-span-4">Player</span>
             <span className="col-span-1 text-center">Lv.</span>
             <span className="col-span-2 text-right">Kills</span>
@@ -139,14 +139,14 @@ function BoardsTab() {
           </div>
           <div className="max-h-72 overflow-y-auto">
             {todayPlayers.length === 0 ? (
-              <div className="px-3 py-6 text-center text-xs text-slate-600">No one has played today yet — be the first!</div>
+              <div className="px-3 py-6 text-center text-sm text-slate-600">No one has played today yet — be the first!</div>
             ) : (
               todayPlayers.map((p, i) => {
                 const isOnline = onlineSet.has(p.username);
                 return (
                   <div
                     key={p.username + i}
-                    className={`grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-xs ${i % 2 === 0 ? 'bg-slate-900/20' : ''} hover:bg-slate-800/40 transition-colors`}
+                    className={`grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-sm ${i % 2 === 0 ? 'bg-slate-900/20' : ''} hover:bg-slate-800/40 transition-colors`}
                   >
                     <span className="col-span-4 flex items-center gap-1.5 min-w-0">
                       {i === 0 && <span className="flex-shrink-0">🥇</span>}
@@ -158,7 +158,7 @@ function BoardsTab() {
                     <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
                     <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
                     <span className="col-span-3 text-right text-cyan-300 truncate">{getZoneName(p.furthest_zone_id)}</span>
-                    <span className="col-span-2 text-right text-slate-500 text-[10px]">{timeAgo(p.last_seen)}</span>
+                    <span className="col-span-2 text-right text-slate-500 text-xs">{timeAgo(p.last_seen)}</span>
                   </div>
                 );
               })
@@ -169,19 +169,19 @@ function BoardsTab() {
 
       {/* ── Online now ── */}
       <div>
-        <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">🟢 Online Now</div>
+        <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5">🟢 Online Now</div>
         <div className="rounded-xl border border-emerald-800/30 overflow-hidden">
           {onlinePlayers.length === 0 ? (
-            <div className="px-3 py-4 text-center text-xs text-slate-600 bg-emerald-950/10">No one online right now</div>
+            <div className="px-3 py-4 text-center text-sm text-slate-600 bg-emerald-950/10">No one online right now</div>
           ) : (
             <div className="max-h-48 overflow-y-auto">
-              <div className="grid grid-cols-3 gap-1 px-3 py-1.5 bg-emerald-950/30 text-[9px] uppercase tracking-widest font-bold text-emerald-700">
+              <div className="grid grid-cols-3 gap-1 px-3 py-1.5 bg-emerald-950/30 text-[11px] uppercase tracking-widest font-bold text-emerald-700">
                 <span>Player</span>
                 <span className="text-center">Kills</span>
                 <span className="text-right">Furthest Zone</span>
               </div>
               {onlinePlayers.map((p, i) => (
-                <div key={p.username + i} className="grid grid-cols-3 gap-1 items-center px-3 py-1.5 text-xs hover:bg-emerald-950/20 transition-colors">
+                <div key={p.username + i} className="grid grid-cols-3 gap-1 items-center px-3 py-1.5 text-sm hover:bg-emerald-950/20 transition-colors">
                   <span className="font-semibold text-slate-200 truncate">{p.username}</span>
                   <span className="text-center font-mono font-semibold text-amber-400">{fmtN(p.total_kills)}</span>
                   <span className="text-right text-emerald-400 truncate">{getZoneName(p.furthest_zone_id)}</span>
@@ -286,11 +286,11 @@ export function BottomPanel() {
                   : 'bg-slate-800/30 border-slate-700/30 hover:bg-slate-700/40 hover:border-slate-600/40'
               }`}
             >
-              <span className="text-[10px] font-mono font-bold text-slate-500 w-5 text-center flex-shrink-0">{z.id + 1}</span>
-              <span className={`text-xs font-semibold flex-1 truncate ${zone.zoneId === z.id ? 'text-cyan-100' : 'text-slate-200'}`}>
+              <span className="text-xs font-mono font-bold text-slate-500 w-5 text-center flex-shrink-0">{z.id + 1}</span>
+              <span className={`text-sm font-semibold flex-1 truncate ${zone.zoneId === z.id ? 'text-cyan-100' : 'text-slate-200'}`}>
                 {zone.zoneId === z.id && <span className="text-cyan-400 mr-1">▶</span>}{z.name}
               </span>
-              <span className="text-[10px] text-slate-500 mr-1">{z.difficulty}</span>
+              <span className="text-xs text-slate-500 mr-1">{z.difficulty}</span>
               {badge}
             </button>
           );
@@ -301,25 +301,25 @@ export function BottomPanel() {
               {/* Kill stats */}
               <div className="flex gap-2">
                 <div className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700/40">
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Total Kills</div>
+                  <div className="text-xs text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Total Kills</div>
                   <div className="text-lg font-black tabular-nums text-amber-400 font-mono">{fmtN(player.totalKills)}</div>
                 </div>
                 <div className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700/40">
-                  <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Zones Cleared</div>
-                  <div className="text-lg font-black tabular-nums text-emerald-400 font-mono">{completedZones.length} <span className="text-sm text-slate-500 font-normal">/ {ZONES.length}</span></div>
+                  <div className="text-xs text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Zones Cleared</div>
+                  <div className="text-lg font-black tabular-nums text-emerald-400 font-mono">{completedZones.length} <span className="text-base text-slate-500 font-normal">/ {ZONES.length}</span></div>
                 </div>
               </div>
 
               {/* In-progress zones */}
               {inProgressZones.length > 0 && (
                 <div className="flex flex-col gap-1">
-                  <div className="text-[10px] font-bold uppercase tracking-widest text-amber-500/80 px-1 mb-0.5 flex items-center gap-1.5">
+                  <div className="text-xs font-bold uppercase tracking-widest text-amber-500/80 px-1 mb-0.5 flex items-center gap-1.5">
                     <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
                     In Progress — {inProgressZones.length} zone{inProgressZones.length !== 1 ? 's' : ''}
                   </div>
                   {inProgressZones.map(z => (
                     <ZoneRow key={z.id} z={z} badge={
-                      <span className="text-[10px] text-amber-400 font-bold flex-shrink-0">⚔</span>
+                      <span className="text-xs text-amber-400 font-bold flex-shrink-0">⚔</span>
                     } />
                   ))}
                 </div>
@@ -327,15 +327,15 @@ export function BottomPanel() {
 
               {/* Completed zones list */}
               <div className="flex flex-col gap-1">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-500 px-1 mb-0.5">
+                <div className="text-xs font-bold uppercase tracking-widest text-slate-500 px-1 mb-0.5">
                   Completed — {completedZones.length} / {ZONES.length}
                 </div>
                 {completedZones.length === 0 ? (
-                  <p className="text-xs text-slate-600 italic px-1">Defeat a zone boss to record it here.</p>
+                  <p className="text-sm text-slate-600 italic px-1">Defeat a zone boss to record it here.</p>
                 ) : (
                   completedZones.map(z => (
                     <ZoneRow key={z.id} z={z} badge={
-                      <span className="text-[10px] text-emerald-500 font-bold flex-shrink-0">✓</span>
+                      <span className="text-xs text-emerald-500 font-bold flex-shrink-0">✓</span>
                     } />
                   ))
                 )}
@@ -387,7 +387,7 @@ export function BottomPanel() {
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
                     !targetEnemyName
                       ? 'bg-slate-600/60 border-slate-400/50 text-white'
                       : 'bg-slate-800/40 border-slate-500/40 text-slate-300 hover:bg-slate-700/40'
@@ -395,7 +395,7 @@ export function BottomPanel() {
                 >
                   ⚔ Any
                 </button>
-                <span className="text-xs text-slate-500 tabular-nums">
+                <span className="text-sm text-slate-500 tabular-nums">
                   {sorted.length} / {ALL_ENEMY_TEMPLATES.length} discovered
                 </span>
                 <div className="ml-auto flex items-center gap-1">
@@ -403,7 +403,7 @@ export function BottomPanel() {
                     <button
                       key={o.key}
                       onClick={() => setHuntSort(o.key)}
-                      className={`px-2.5 py-1 rounded text-xs font-bold border transition-all ${
+                      className={`px-2.5 py-1 rounded text-sm font-bold border transition-all ${
                         huntSort === o.key
                           ? 'bg-violet-700/70 border-violet-500/60 text-white'
                           : 'bg-slate-800/50 border-slate-600/40 text-slate-300 hover:bg-slate-700/50'
@@ -416,7 +416,7 @@ export function BottomPanel() {
               </div>
 
               {sorted.length === 0 && (
-                <p className="text-sm text-slate-400 italic">Defeat enemies to build your Hunter's Database.</p>
+                <p className="text-base text-slate-400 italic">Defeat enemies to build your Hunter's Database.</p>
               )}
 
               {/* Enemy cards */}
@@ -452,30 +452,30 @@ export function BottomPanel() {
                       <span className="text-2xl flex-shrink-0 leading-none mt-0.5">{t.emoji}</span>
                       <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-white leading-tight truncate">{t.name}</span>
+                          <span className="text-base font-bold text-white leading-tight truncate">{t.name}</span>
                           {isTargeted && (
-                            <span className="flex-shrink-0 text-xs px-2 py-0.5 rounded-full bg-red-700/70 border border-red-500/60 text-red-200 font-bold">🎯 Hunting</span>
+                            <span className="flex-shrink-0 text-sm px-2 py-0.5 rounded-full bg-red-700/70 border border-red-500/60 text-red-200 font-bold">🎯 Hunting</span>
                           )}
-                          <span className="ml-auto flex-shrink-0 text-sm font-bold text-amber-400 tabular-nums">×{fmtN(total)}</span>
+                          <span className="ml-auto flex-shrink-0 text-base font-bold text-amber-400 tabular-nums">×{fmtN(total)}</span>
                         </div>
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-xs text-slate-400 capitalize font-medium">{t.category}</span>
+                          <span className="text-sm text-slate-400 capitalize font-medium">{t.category}</span>
                           {zoneName && (
-                            <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/30 text-slate-300">{zoneName}</span>
+                            <span className="text-sm px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/30 text-slate-300">{zoneName}</span>
                           )}
-                          <span className="text-xs text-slate-500">Lv {effLevel - killBonus}{killBonus > 0 ? <span className="text-green-400 font-bold"> →{effLevel}</span> : ''}</span>
+                          <span className="text-sm text-slate-500">Lv {effLevel - killBonus}{killBonus > 0 ? <span className="text-green-400 font-bold"> →{effLevel}</span> : ''}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs text-cyan-300 font-semibold tabular-nums">✨ {fmtN(xpMin)}–{fmtN(xpMax)} XP</span>
-                          <span className="text-xs text-yellow-400 font-semibold tabular-nums">💰 {fmtN(gMin)}–{fmtN(gMax)} g</span>
+                          <span className="text-sm text-cyan-300 font-semibold tabular-nums">✨ {fmtN(xpMin)}–{fmtN(xpMax)} XP</span>
+                          <span className="text-sm text-yellow-400 font-semibold tabular-nums">💰 {fmtN(gMin)}–{fmtN(gMax)} g</span>
                         </div>
                         <div className="flex flex-col gap-0.5">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs text-slate-400">Mastery</span>
+                            <span className="text-sm text-slate-400">Mastery</span>
                             {killBonus > 0 ? (
-                              <span className="text-xs text-green-400 font-bold">+{killBonus} lvl · next {fmtN(nextAt)}</span>
+                              <span className="text-sm text-green-400 font-bold">+{killBonus} lvl · next {fmtN(nextAt)}</span>
                             ) : (
-                              <span className="text-xs text-slate-500 tabular-nums">{fmtN(total % 500)} / 500</span>
+                              <span className="text-sm text-slate-500 tabular-nums">{fmtN(total % 500)} / 500</span>
                             )}
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-slate-700/60 overflow-hidden">
@@ -485,13 +485,13 @@ export function BottomPanel() {
                         {(normalKills > 0 || killedTiers.length > 0) && (
                           <div className="flex flex-wrap gap-1 pt-0.5">
                             {normalKills > 0 && (
-                              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">Normal ×{fmtN(normalKills)}</span>
+                              <span className="text-sm px-2 py-0.5 rounded-full bg-slate-700/60 border border-slate-500/40 text-slate-300 tabular-nums">Normal ×{fmtN(normalKills)}</span>
                             )}
                             {killedTiers.map(([tierIdx, count]) => {
                               const tier = RARITY_TIERS[Number(tierIdx)];
                               if (!tier) return null;
                               return (
-                                <span key={tierIdx} className={`text-xs px-2 py-0.5 rounded-full border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`} style={{ textShadow: `0 0 6px ${tier.glowColor}` }}>
+                                <span key={tierIdx} className={`text-sm px-2 py-0.5 rounded-full border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`} style={{ textShadow: `0 0 6px ${tier.glowColor}` }}>
                                   {tier.emoji} {tier.name} ×{fmtN(count)}
                                 </span>
                               );
@@ -507,20 +507,20 @@ export function BottomPanel() {
                           return (
                             <div className="flex flex-col gap-0.5 pt-0.5">
                               <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-[10px] text-slate-500 uppercase tracking-wide font-bold">⚜ Mastery</span>
+                                <span className="text-xs text-slate-500 uppercase tracking-wide font-bold">⚜ Mastery</span>
                                 {marks > 0 ? (
                                   <>
-                                    <span className="text-[10px] text-amber-400 font-bold">{marks}× mark{marks !== 1 ? 's' : ''}</span>
+                                    <span className="text-xs text-amber-400 font-bold">{marks}× mark{marks !== 1 ? 's' : ''}</span>
                                     {shields > 0 ? (
-                                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-900/60 border border-amber-500/50 text-amber-300 font-bold">🛡 {shields} shield{shields !== 1 ? 's' : ''}</span>
+                                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-900/60 border border-amber-500/50 text-amber-300 font-bold">🛡 {shields} shield{shields !== 1 ? 's' : ''}</span>
                                     ) : (
-                                      <span className="text-[10px] text-slate-600">no shields</span>
+                                      <span className="text-xs text-slate-600">no shields</span>
                                     )}
                                   </>
                                 ) : (
-                                  <span className="text-[10px] text-slate-600 tabular-nums">{fmtN(100_000 - (total % 100_000))} to mark</span>
+                                  <span className="text-xs text-slate-600 tabular-nums">{fmtN(100_000 - (total % 100_000))} to mark</span>
                                 )}
-                                {marks > 0 && <span className="ml-auto text-[10px] text-slate-600 tabular-nums">next: {fmtN(toNext)}</span>}
+                                {marks > 0 && <span className="ml-auto text-xs text-slate-600 tabular-nums">next: {fmtN(toNext)}</span>}
                               </div>
                               <div className="h-1 w-full rounded-full bg-slate-700/60 overflow-hidden">
                                 <div className="h-full rounded-full bg-amber-500/70 transition-all" style={{ width: `${pct}%` }} />
@@ -541,7 +541,7 @@ export function BottomPanel() {
                         if (group.length === 0) return null;
                         return (
                           <div key={cat}>
-                            <div className="text-xs font-bold uppercase tracking-widest mb-2 text-slate-400 border-b border-slate-700/50 pb-1">
+                            <div className="text-sm font-bold uppercase tracking-widest mb-2 text-slate-400 border-b border-slate-700/50 pb-1">
                               {TYPE_LABELS[cat]} <span className="text-slate-600 font-normal normal-case tracking-normal">({group.length})</span>
                             </div>
                             <div className="grid grid-cols-2 gap-2">
@@ -751,13 +751,13 @@ export function BottomPanel() {
                   <span className="text-3xl mt-0.5 drop-shadow-[0_0_12px_rgba(139,92,246,0.8)]">🌌</span>
                   <div className="flex flex-col gap-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-black uppercase tracking-widest text-violet-300">The Beyond</span>
-                      <span className="flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-900/50 border border-emerald-600/40 text-emerald-300 font-bold">
+                      <span className="text-base font-black uppercase tracking-widest text-violet-300">The Beyond</span>
+                      <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-emerald-900/50 border border-emerald-600/40 text-emerald-300 font-bold">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
                         2 zones discovered
                       </span>
                     </div>
-                    <p className="text-xs text-slate-400 leading-relaxed">
+                    <p className="text-sm text-slate-400 leading-relaxed">
                       Realms that exist beyond the known world of IHA. As the world grows, new hunting grounds will tear through the veil and appear here — forever open to any hunter brave enough to enter.
                     </p>
                   </div>
@@ -767,25 +767,25 @@ export function BottomPanel() {
               {/* Lore note */}
               <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg bg-slate-800/30 border border-slate-700/30">
                 <span className="text-base mt-0.5 flex-shrink-0">📜</span>
-                <p className="text-xs text-slate-400 italic leading-relaxed">
+                <p className="text-sm text-slate-400 italic leading-relaxed">
                   <span className="text-slate-300 not-italic font-semibold">Zones of The Beyond</span> are different from the 51 cursed lands — they arrive without warning, each one permanent. Once a Beyond zone opens, it never closes. Hunters who discover them early earn the right to claim their glory first.
                 </p>
               </div>
 
               {/* ── Discovered: Combat Arena # 3J9-H88 ── */}
               <div className="flex flex-col gap-2">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 mb-1">Discovered Zones</div>
+                <div className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-1">Discovered Zones</div>
                 <div className="rounded-xl border border-amber-700/40 bg-gradient-to-br from-slate-900/80 via-amber-950/20 to-slate-900/80 overflow-hidden">
                   {/* Zone header */}
                   <div className="flex items-center gap-2 px-3 pt-3 pb-2 border-b border-amber-800/30">
                     <span className="text-lg">⚔️</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-xs font-black text-amber-300 tracking-wide">Combat Arena # 3J9-H88</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-amber-900/50 border border-amber-600/40 text-amber-300 font-bold">🔓 Open</span>
-                        <span className="text-[10px] text-slate-500 italic">Beyond Difficulty: Extreme</span>
+                        <span className="text-sm font-black text-amber-300 tracking-wide">Combat Arena # 3J9-H88</span>
+                        <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-900/50 border border-amber-600/40 text-amber-300 font-bold">🔓 Open</span>
+                        <span className="text-xs text-slate-500 italic">Beyond Difficulty: Extreme</span>
                       </div>
-                      <p className="text-[11px] text-slate-500 italic mt-0.5">Three legendary warriors stand eternal guard. No one knows who built this arena — or why they will not stop fighting.</p>
+                      <p className="text-sm text-slate-500 italic mt-0.5">Three legendary warriors stand eternal guard. No one knows who built this arena — or why they will not stop fighting.</p>
                     </div>
                   </div>
                   {/* Fighter cards */}
@@ -800,13 +800,13 @@ export function BottomPanel() {
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-xs font-bold text-slate-100 leading-tight">{f.name}</span>
-                              {mark100k && <span className="text-[10px] px-1 py-0.5 rounded bg-violet-900/60 border border-violet-500/40 text-violet-300 font-bold">✦ 100k</span>}
+                              <span className="text-sm font-bold text-slate-100 leading-tight">{f.name}</span>
+                              {mark100k && <span className="text-xs px-1 py-0.5 rounded bg-violet-900/60 border border-violet-500/40 text-violet-300 font-bold">✦ 100k</span>}
                             </div>
                             <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-[11px] text-amber-400 font-bold">Lv {f.level}</span>
-                              <span className="text-[11px] text-slate-500">{f.role}</span>
-                              <span className="text-[11px] text-slate-600">· {fmtN(kills)} kills</span>
+                              <span className="text-sm text-amber-400 font-bold">Lv {f.level}</span>
+                              <span className="text-sm text-slate-500">{f.role}</span>
+                              <span className="text-sm text-slate-600">· {fmtN(kills)} kills</span>
                             </div>
                           </div>
                         </div>
@@ -817,7 +817,7 @@ export function BottomPanel() {
                   <div className="px-3 py-2.5 border-t border-amber-800/20 bg-slate-900/40 flex items-center gap-3">
                     <button
                       onClick={() => travelTo(BEYOND_ARENA_ID)}
-                      className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
+                      className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
                         zone.zoneId === BEYOND_ARENA_ID
                           ? 'bg-amber-700/60 border-amber-500/70 text-amber-100'
                           : 'bg-amber-900/40 border-amber-600/50 text-amber-300 hover:bg-amber-800/50'
@@ -825,7 +825,7 @@ export function BottomPanel() {
                     >
                       ⚔️ {zone.zoneId === BEYOND_ARENA_ID ? 'In Arena ▶' : 'Enter Arena'}
                     </button>
-                    <p className="text-[10px] text-slate-600 italic leading-relaxed">Kill 100k of any fighter → +10 ATK title (80h bond) · Kill 500k of all three → Arena Sovereign (+100 ATK, +25% gold, 80h bond)</p>
+                    <p className="text-xs text-slate-600 italic leading-relaxed">Kill 100k of any fighter → +10 ATK title (80h bond) · Kill 500k of all three → Arena Sovereign (+100 ATK, +25% gold, 80h bond)</p>
                   </div>
                 </div>
               </div>
@@ -843,11 +843,11 @@ export function BottomPanel() {
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-xs font-black text-violet-300 tracking-wide">The Void</span>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-violet-900/50 border border-violet-600/40 text-violet-300 font-bold">🔓 Open</span>
-                          <span className="text-[10px] text-slate-500 italic">Beyond Difficulty: ???</span>
+                          <span className="text-sm font-black text-violet-300 tracking-wide">The Void</span>
+                          <span className="text-xs px-1.5 py-0.5 rounded-full bg-violet-900/50 border border-violet-600/40 text-violet-300 font-bold">🔓 Open</span>
+                          <span className="text-xs text-slate-500 italic">Beyond Difficulty: ???</span>
                         </div>
-                        <p className="text-[11px] text-slate-500 italic mt-0.5">Something ancient tears through the veil. It has no name that mortal tongues can speak — only one that hunters whisper after surviving it.</p>
+                        <p className="text-sm text-slate-500 italic mt-0.5">Something ancient tears through the veil. It has no name that mortal tongues can speak — only one that hunters whisper after surviving it.</p>
                       </div>
                     </div>
 
@@ -859,14 +859,14 @@ export function BottomPanel() {
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-[11px] font-bold text-slate-200">Tarvokna, the Void Lord</span>
-                            <span className="text-[10px] text-violet-400">Lv.10,000</span>
-                            <span className="text-[10px] text-slate-600">Demon</span>
+                            <span className="text-sm font-bold text-slate-200">Tarvokna, the Void Lord</span>
+                            <span className="text-xs text-violet-400">Lv.10,000</span>
+                            <span className="text-xs text-slate-600">Demon</span>
                           </div>
-                          <div className="text-[10px] text-slate-500 mt-0.5">
+                          <div className="text-xs text-slate-500 mt-0.5">
                             Kills: <span className="text-violet-300 font-bold tabular-nums font-mono">{fmtN(voidKills)}</span>
-                            {voidKills >= 50_000 && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-violet-900/60 border border-violet-500/40 text-violet-300 font-bold">✦50k</span>}
-                            {voidKills >= 1 && voidKills < 50_000 && <span className="ml-1.5 text-[9px] px-1.5 py-0.5 rounded-full bg-violet-900/40 border border-violet-700/40 text-violet-400 font-bold">Slain</span>}
+                            {voidKills >= 50_000 && <span className="ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full bg-violet-900/60 border border-violet-500/40 text-violet-300 font-bold">✦50k</span>}
+                            {voidKills >= 1 && voidKills < 50_000 && <span className="ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full bg-violet-900/40 border border-violet-700/40 text-violet-400 font-bold">Slain</span>}
                           </div>
                         </div>
                       </div>
@@ -876,7 +876,7 @@ export function BottomPanel() {
                     <div className="px-3 py-2.5 border-t border-violet-800/20 bg-slate-900/40 flex items-center gap-3">
                       <button
                         onClick={() => travelTo(VOID_ZONE_ID)}
-                        className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-bold transition-all active:scale-95 ${
+                        className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
                           zone.zoneId === VOID_ZONE_ID
                             ? 'bg-violet-700/60 border-violet-500/70 text-violet-100'
                             : 'bg-violet-900/40 border-violet-600/50 text-violet-300 hover:bg-violet-800/50'
@@ -884,7 +884,7 @@ export function BottomPanel() {
                       >
                         👁️ {zone.zoneId === VOID_ZONE_ID ? 'In The Void ▶' : 'Enter The Void'}
                       </button>
-                      <p className="text-[10px] text-slate-600 italic leading-relaxed">Slay once → Void Witness (+20 DEF, +20% XP, 120h bond) · Slay 50k → Void Sovereign (+30 ATK, +30% XP, 120h bond)</p>
+                      <p className="text-xs text-slate-600 italic leading-relaxed">Slay once → Void Witness (+20 DEF, +20% XP, 120h bond) · Slay 50k → Void Sovereign (+30 ATK, +30% XP, 120h bond)</p>
                     </div>
                   </div>
                 );
@@ -892,7 +892,7 @@ export function BottomPanel() {
 
               {/* Sealed realms */}
               <div className="flex flex-col gap-2">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-slate-600 mb-1">Sealed Realms — Awaiting Discovery</div>
+                <div className="text-xs font-bold uppercase tracking-widest text-slate-600 mb-1">Sealed Realms — Awaiting Discovery</div>
                 {[
                   { icon: '🩸', name: 'The Crimson Wastes',  hint: 'A sea of red dust that remembers every death.' },
                   { icon: '🌑', name: 'The Hollow Dark',      hint: 'Where light has never reached and nothing hungers quietly.' },
@@ -904,10 +904,10 @@ export function BottomPanel() {
                     <span className="text-xl flex-shrink-0 grayscale opacity-50">{realm.icon}</span>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-slate-500 truncate">{realm.name}</span>
-                        <span className="flex-shrink-0 text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800/60 border border-slate-700/40 text-slate-600 font-bold">🔒 Sealed</span>
+                        <span className="text-sm font-bold text-slate-500 truncate">{realm.name}</span>
+                        <span className="flex-shrink-0 text-xs px-1.5 py-0.5 rounded-full bg-slate-800/60 border border-slate-700/40 text-slate-600 font-bold">🔒 Sealed</span>
                       </div>
-                      <p className="text-[11px] text-slate-600 italic mt-0.5 leading-tight">{realm.hint}</p>
+                      <p className="text-sm text-slate-600 italic mt-0.5 leading-tight">{realm.hint}</p>
                     </div>
                   </div>
                 ))}
@@ -915,7 +915,7 @@ export function BottomPanel() {
 
               {/* Footer tease */}
               <div className="text-center py-2">
-                <p className="text-[11px] text-slate-600 italic">The veil grows thin. Watch this space.</p>
+                <p className="text-sm text-slate-600 italic">The veil grows thin. Watch this space.</p>
               </div>
             </div>
           );
@@ -923,32 +923,32 @@ export function BottomPanel() {
 
         {activeTab === '📘 Guide' && (() => {
           const Kbd = ({ children }: { children: React.ReactNode }) => (
-            <span className="inline-block text-[10px] px-1.5 py-0.5 rounded border bg-slate-900 text-amber-300 border-amber-600/50 font-bold tracking-wide">{children}</span>
+            <span className="inline-block text-xs px-1.5 py-0.5 rounded border bg-slate-900 text-amber-300 border-amber-600/50 font-bold tracking-wide">{children}</span>
           );
           const SectionTitle = ({ icon, children, color = 'text-slate-200' }: { icon: string; children: React.ReactNode; color?: string }) => (
             <div className="flex items-center gap-2 mt-4 mb-2 first:mt-0">
               <span className="text-base">{icon}</span>
-              <h3 className={`text-xs font-black uppercase tracking-widest ${color}`}>{children}</h3>
+              <h3 className={`text-sm font-black uppercase tracking-widest ${color}`}>{children}</h3>
               <div className="flex-1 h-px bg-white/10" />
             </div>
           );
           const Tip = ({ children }: { children: React.ReactNode }) => (
             <div className="flex gap-2 items-start px-3 py-2 rounded-lg border border-amber-500/30 bg-amber-500/8 mb-1">
               <span className="text-amber-400 flex-shrink-0 mt-0.5">💡</span>
-              <p className="text-[11px] text-amber-200 leading-relaxed">{children}</p>
+              <p className="text-sm text-amber-200 leading-relaxed">{children}</p>
             </div>
           );
           const Warn = ({ children }: { children: React.ReactNode }) => (
             <div className="flex gap-2 items-start px-3 py-2 rounded-lg border border-red-500/30 bg-red-500/8 mb-1">
               <span className="text-red-400 flex-shrink-0 mt-0.5">⚠</span>
-              <p className="text-[11px] text-red-200 leading-relaxed">{children}</p>
+              <p className="text-sm text-red-200 leading-relaxed">{children}</p>
             </div>
           );
           const StatRow = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
             <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-800/50 border border-slate-700/40">
-              <span className="text-[11px] text-slate-400 w-28 flex-shrink-0">{label}</span>
-              <span className="text-[11px] font-bold text-white">{value}</span>
-              {sub && <span className="text-[10px] text-slate-500 ml-auto">{sub}</span>}
+              <span className="text-sm text-slate-400 w-28 flex-shrink-0">{label}</span>
+              <span className="text-sm font-bold text-white">{value}</span>
+              {sub && <span className="text-xs text-slate-500 ml-auto">{sub}</span>}
             </div>
           );
 
@@ -1037,8 +1037,8 @@ export function BottomPanel() {
                 <div className="flex items-center gap-3 px-1 py-2 border-b-2 border-amber-500/40">
                   <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-6 h-6 opacity-90" />
                   <div>
-                    <h2 className="text-sm font-black tracking-wide" style={{ color: '#c9a227' }}>IHAsolo Wiki</h2>
-                    <p className="text-[10px] text-slate-500 font-sans" style={{ fontFamily: 'sans-serif' }}>Official Game Guide · All Mechanics Explained</p>
+                    <h2 className="text-base font-black tracking-wide" style={{ color: '#c9a227' }}>IHAsolo Wiki</h2>
+                    <p className="text-xs text-slate-500 font-sans" style={{ fontFamily: 'sans-serif' }}>Official Game Guide · All Mechanics Explained</p>
                   </div>
                   <div className="ml-auto flex flex-wrap gap-1 font-sans" style={{ fontFamily: 'sans-serif' }}>
                     {[
@@ -1053,7 +1053,7 @@ export function BottomPanel() {
                       { label: 'Beyond',  anchor: 'beyond'  },
                     ].map(s => (
                       <a key={s.anchor} href={`#guide-${s.anchor}`}
-                        className="text-[9px] px-2 py-0.5 rounded border border-slate-600/50 text-slate-400 hover:text-white hover:border-slate-400 transition-colors bg-slate-800/60">
+                        className="text-[11px] px-2 py-0.5 rounded border border-slate-600/50 text-slate-400 hover:text-white hover:border-slate-400 transition-colors bg-slate-800/60">
                         {s.label}
                       </a>
                     ))}
@@ -1073,8 +1073,8 @@ export function BottomPanel() {
                   ].map(c => (
                     <div key={c.title} className="flex flex-col gap-1 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/40">
                       <span className="text-xl">{c.icon}</span>
-                      <span className="text-xs font-bold text-white">{c.title}</span>
-                      <span className="text-[10px] text-slate-400 leading-relaxed">{c.desc}</span>
+                      <span className="text-sm font-bold text-white">{c.title}</span>
+                      <span className="text-xs text-slate-400 leading-relaxed">{c.desc}</span>
                     </div>
                   ))}
                 </div>
@@ -1086,8 +1086,8 @@ export function BottomPanel() {
                   ].map(c => (
                     <div key={c.title} className="flex flex-col gap-1 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/40">
                       <span className="text-xl">{c.icon}</span>
-                      <span className="text-xs font-bold text-white">{c.title}</span>
-                      <span className="text-[10px] text-slate-400 leading-relaxed">{c.desc}</span>
+                      <span className="text-sm font-bold text-white">{c.title}</span>
+                      <span className="text-xs text-slate-400 leading-relaxed">{c.desc}</span>
                     </div>
                   ))}
                 </div>
@@ -1105,15 +1105,15 @@ export function BottomPanel() {
                     <StatRow label="🧪 Drop rate" value="~1.7% per kill"           sub="Potions drop from enemies" />
                   </div>
                   <div className="flex flex-col gap-1.5 p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
-                    <p className="text-[10px] uppercase tracking-widest text-slate-500 font-bold">Damage Formula</p>
-                    <p className="text-[11px] text-slate-300 leading-relaxed">
+                    <p className="text-xs uppercase tracking-widest text-slate-500 font-bold">Damage Formula</p>
+                    <p className="text-sm text-slate-300 leading-relaxed">
                       <span className="text-amber-300 font-bold">DMG</span> = max(1, ATK − DEF ± variance)<br/>
                       <span className="text-amber-300 font-bold">Crit</span>: result × your Crit Damage multiplier<br/>
                       <span className="text-cyan-300 font-bold">Dodge</span>: nullifies the enemy hit entirely<br/>
                       <span className="text-slate-400">Minimum damage is always 1.</span>
                     </p>
                     <div className="h-px bg-white/10 my-1" />
-                    <p className="text-[10px] text-slate-400 leading-relaxed">
+                    <p className="text-xs text-slate-400 leading-relaxed">
                       Use <Kbd>AUTO</Kbd> + <Kbd>HUNT</Kbd> target for efficient grinding. Set a HUNT target in the 🏹 Hunter's DB to always respawn on the same enemy.
                     </p>
                   </div>
@@ -1121,11 +1121,11 @@ export function BottomPanel() {
 
                 {/* ── Zones ── */}
                 <div id="guide-zones"><SectionTitle icon="🗺" color="text-cyan-300">Zone Progression</SectionTitle></div>
-                <p className="text-[10px] text-slate-400 mb-1 leading-relaxed">
+                <p className="text-xs text-slate-400 mb-1 leading-relaxed">
                   Fill the kill quota, then defeat the <span className="text-red-300 font-semibold">Zone Boss</span> to permanently unlock the next zone. Travel freely between all unlocked zones via the <span className="text-cyan-300 font-semibold">🗺 Atlas</span> tab — which only shows zones where you have already killed the boss.
                 </p>
                 <div className="rounded-xl border border-slate-700/50 overflow-hidden mb-2">
-                  <table className="w-full text-[10px]">
+                  <table className="w-full text-xs">
                     <thead>
                       <tr className="border-b border-slate-700/50" style={{ background: 'rgba(30,32,50,0.8)' }}>
                         <th className="text-left px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider">#</th>
@@ -1149,15 +1149,15 @@ export function BottomPanel() {
 
                 {/* ── Rarity ── */}
                 <div id="guide-rarities"><SectionTitle icon="✦" color="text-purple-300">Rarity System</SectionTitle></div>
-                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">
                   <span className="text-white font-semibold">1%</span> of enemies spawn as a rare variant with boosted HP, ATK, and DEF — and proportionally higher XP &amp; gold. Bosses are never rare.
                 </p>
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {rarities.map(r => (
                     <div key={r.name} className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border ${r.bg} ${r.border} ${r.color}`}>
-                      <span className="text-[10px] font-bold">{r.name}</span>
-                      <span className="text-[9px] opacity-70">·</span>
-                      <span className="text-[10px] font-black tabular-nums">{r.mult}</span>
+                      <span className="text-xs font-bold">{r.name}</span>
+                      <span className="text-[11px] opacity-70">·</span>
+                      <span className="text-xs font-black tabular-nums">{r.mult}</span>
                     </div>
                   ))}
                 </div>
@@ -1172,8 +1172,8 @@ export function BottomPanel() {
                   <StatRow label="Agility"      value="Starts 3, +1 / 8 lvls" sub="Reduces incoming damage" />
                 </div>
                 <div className="p-3 rounded-xl border border-indigo-500/25 bg-indigo-500/8 mb-2">
-                  <p className="text-[10px] font-bold text-indigo-300 mb-1">☠ Kill Bonus System</p>
-                  <p className="text-[11px] text-slate-300 leading-relaxed">
+                  <p className="text-xs font-bold text-indigo-300 mb-1">☠ Kill Bonus System</p>
+                  <p className="text-sm text-slate-300 leading-relaxed">
                     Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy type → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Every <span className="text-amber-300 font-bold">100,000 kills</span> of the same enemy → gain a permanent <span className="text-amber-300 font-bold">⚜ Mastery Shield</span> (absorbs one hit). Track both in the 🏹 Hunter's DB.
                   </p>
                 </div>
@@ -1183,33 +1183,33 @@ export function BottomPanel() {
                 <Warn>Every one of the 51 zones has a Zone Boss. You must defeat it to advance. Bosses never get rarity variants — a pulsing red BOSS badge marks them.</Warn>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/15">
-                    <p className="text-[10px] font-black text-orange-300 mb-1">⚡ Mid-Boss 1 &amp; 2</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Forced as the 2nd and 3rd-to-last enemies of the zone. Massive HP &amp; ATK. Both must be slain to unlock the final boss.</p>
+                    <p className="text-xs font-black text-orange-300 mb-1">⚡ Mid-Boss 1 &amp; 2</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Forced as the 2nd and 3rd-to-last enemies of the zone. Massive HP &amp; ATK. Both must be slain to unlock the final boss.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-red-700/40 bg-red-900/15">
-                    <p className="text-[10px] font-black text-red-300 mb-1">💀 Final Boss</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Always the very last enemy of the zone. Defeat it to advance and record the zone in your Atlas.</p>
+                    <p className="text-xs font-black text-red-300 mb-1">💀 Final Boss</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Always the very last enemy of the zone. Defeat it to advance and record the zone in your Atlas.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
-                    <p className="text-[10px] font-black text-amber-300 mb-1">💡 Strategy</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Stock potions, use ⚡ ATK Surge, and grind gear tiers before each boss attempt.</p>
+                    <p className="text-xs font-black text-amber-300 mb-1">💡 Strategy</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Stock potions, use ⚡ ATK Surge, and grind gear tiers before each boss attempt.</p>
                   </div>
                 </div>
-                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">Zones 1–6 feature hand-crafted named bosses. Zones 7–51 use powerful zone-themed Lords that scale with zone level.</p>
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">Zones 1–6 feature hand-crafted named bosses. Zones 7–51 use powerful zone-themed Lords that scale with zone level.</p>
 
                 {/* ── Shop ── */}
                 <div id="guide-shop"><SectionTitle icon="🏪" color="text-amber-300">Shop &amp; Gear</SectionTitle></div>
                 <div className="grid grid-cols-2 gap-1.5 mb-2">
                   <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
-                    <p className="text-[10px] font-black text-slate-200 mb-1.5">⚔ Weapon / 🛡 Armor / 💍 Accessory</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed"><span className="text-white font-semibold">101 tiers</span> each — purchased sequentially.<br/>Weapon adds flat ATK · Armor adds flat DEF · Accessory adds max HP.</p>
+                    <p className="text-xs font-black text-slate-200 mb-1.5">⚔ Weapon / 🛡 Armor / 💍 Accessory</p>
+                    <p className="text-xs text-slate-400 leading-relaxed"><span className="text-white font-semibold">101 tiers</span> each — purchased sequentially.<br/>Weapon adds flat ATK · Armor adds flat DEF · Accessory adds max HP.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
-                    <p className="text-[10px] font-black text-slate-200 mb-1.5">🧪 Potions (max 3)</p>
+                    <p className="text-xs font-black text-slate-200 mb-1.5">🧪 Potions (max 3)</p>
                     <div className="flex flex-col gap-1 mt-1">
-                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Potion (lv &lt;300)</span><span className="text-green-300 font-bold">40 HP · 30g</span></div>
-                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Super Potion (lv 300+)</span><span className="text-green-300 font-bold">250 HP · 500g</span></div>
-                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Grand Potion (lv 1000+)</span><span className="text-green-300 font-bold">1,500 HP · 2,000g</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-400">Potion (lv &lt;300)</span><span className="text-green-300 font-bold">40 HP · 30g</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-400">Super Potion (lv 300+)</span><span className="text-green-300 font-bold">250 HP · 500g</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-400">Grand Potion (lv 1000+)</span><span className="text-green-300 font-bold">1,500 HP · 2,000g</span></div>
                     </div>
                   </div>
                 </div>
@@ -1217,55 +1217,55 @@ export function BottomPanel() {
 
                 {/* ── The Pit ── */}
                 <div id="guide-pit"><SectionTitle icon="💀" color="text-purple-300">The Pit &amp; Souls</SectionTitle></div>
-                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">
                   The <span className="text-purple-300 font-semibold">Pit</span> is an endless survival gauntlet. Enemies drawn from your kill history spawn in waves — each wave is one level higher than the last. Survive as long as you can: every wave cleared earns <span className="text-purple-300 font-semibold">1 Soul 💀</span>. Die and the run ends — Souls are kept permanently.
                 </p>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/15">
-                    <p className="text-[10px] font-black text-purple-300 mb-1">💀 Souls</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Earned 1 per wave in the Pit. Never lost on death. Accumulate to show your true endurance.</p>
+                    <p className="text-xs font-black text-purple-300 mb-1">💀 Souls</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Earned 1 per wave in the Pit. Never lost on death. Accumulate to show your true endurance.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-fuchsia-700/40 bg-fuchsia-900/15">
-                    <p className="text-[10px] font-black text-fuchsia-300 mb-1">⏱ 3 Runs / Day</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">You get 3 Pit entries per day. The counter resets at midnight. Use them wisely — go for your best wave.</p>
+                    <p className="text-xs font-black text-fuchsia-300 mb-1">⏱ 3 Runs / Day</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">You get 3 Pit entries per day. The counter resets at midnight. Use them wisely — go for your best wave.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
-                    <p className="text-[10px] font-black text-amber-300 mb-1">💡 Strategy</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Max your gear and ATK Surge before entering. The Pit scales infinitely — no zone bonuses apply inside.</p>
+                    <p className="text-xs font-black text-amber-300 mb-1">💡 Strategy</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Max your gear and ATK Surge before entering. The Pit scales infinitely — no zone bonuses apply inside.</p>
                   </div>
                 </div>
                 <Tip>Unlock the 💀 Souls tab by reaching Zone 3. The Pit pulls from enemies you have already killed — a bigger Hunter's DB means tougher (and more varied) waves.</Tip>
 
                 {/* ── Titles ── */}
                 <div id="guide-titles"><SectionTitle icon="🏆" color="text-yellow-300">Titles &amp; Bonding</SectionTitle></div>
-                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">
                   There are <span className="text-yellow-300 font-semibold">200 Titles</span> to earn by meeting milestones — total kills, zone clears, deaths, rare enemy kills, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bonding</span> a title equips it and gradually unlocks its stat bonus the longer it stays bonded.
                 </p>
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
-                    <p className="text-[10px] font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Titles unlock automatically when you meet their hidden requirements in-game. Check the Titles tab to see your progress and any newly earned titles.</p>
+                    <p className="text-xs font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Titles unlock automatically when you meet their hidden requirements in-game. Check the Titles tab to see your progress and any newly earned titles.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-cyan-700/40 bg-cyan-900/10">
-                    <p className="text-[10px] font-black text-cyan-300 mb-1">⚡ Bonding</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Bond one title at a time. The longer it stays bonded, the stronger its stat bonus grows. Swap titles anytime — bonding progress is saved per title.</p>
+                    <p className="text-xs font-black text-cyan-300 mb-1">⚡ Bonding</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Bond one title at a time. The longer it stays bonded, the stronger its stat bonus grows. Swap titles anytime — bonding progress is saved per title.</p>
                   </div>
                 </div>
                 <Tip>Pick a title whose bonus complements your playstyle — ATK bonuses for offense, DEF for survivability in deep zones or the Pit.</Tip>
 
                 {/* ── The Beyond ── */}
                 <div id="guide-beyond"><SectionTitle icon="🌌" color="text-violet-300">The Beyond</SectionTitle></div>
-                <p className="text-[10px] text-slate-400 mb-2 leading-relaxed">
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">
                   Beyond zones are <span className="text-violet-300 font-semibold">permanent special zones</span> that open after all 51 cursed lands are cleared. They are harder than anything in the main world and are accessible from the <span className="text-violet-300 font-semibold">🌌 The Beyond</span> tab.
                 </p>
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-yellow-600/40 bg-yellow-900/10">
-                    <p className="text-[10px] font-black text-yellow-300 mb-1">⚔ Combat Arena # 3J9-H88</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">A gladiatorial arena featuring legendary fighters — Furjo Renki, Gojentaka, and Giest Talok, Paliden of Iserak. Enemies start at level 500+. Extreme difficulty.</p>
+                    <p className="text-xs font-black text-yellow-300 mb-1">⚔ Combat Arena # 3J9-H88</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">A gladiatorial arena featuring legendary fighters — Furjo Renki, Gojentaka, and Giest Talok, Paliden of Iserak. Enemies start at level 500+. Extreme difficulty.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-violet-600/40 bg-violet-900/10">
-                    <p className="text-[10px] font-black text-violet-300 mb-1">👁 The Void</p>
-                    <p className="text-[10px] text-slate-400 leading-relaxed">Home of <span className="text-violet-300 font-semibold">Tarvokna, the Void Lord</span> — a level 10,000 entity. The hardest challenge in the game. Prepare everything before entering.</p>
+                    <p className="text-xs font-black text-violet-300 mb-1">👁 The Void</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Home of <span className="text-violet-300 font-semibold">Tarvokna, the Void Lord</span> — a level 10,000 entity. The hardest challenge in the game. Prepare everything before entering.</p>
                   </div>
                 </div>
                 <Warn>Beyond zones have no kill quota — you fight the same legendary enemies indefinitely. Only players at the peak of progression should attempt them.</Warn>
@@ -1273,7 +1273,7 @@ export function BottomPanel() {
                 {/* ── Footer ── */}
                 <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2">
                   <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="w-4 h-4 opacity-40" />
-                  <span className="text-[9px] text-slate-600">IHAsolo Wiki · All content subject to change with game updates.</span>
+                  <span className="text-[11px] text-slate-600">IHAsolo Wiki · All content subject to change with game updates.</span>
                 </div>
 
               </div>
@@ -1440,24 +1440,24 @@ export function BottomPanel() {
 
           const Row = ({ label, base, bonus, total, baseLabel, bonusLabel, color }: { label: string; base: number; bonus: number; total: number; baseLabel: string; bonusLabel: string; color: string }) => (
             <div className="flex flex-col gap-0.5 px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
-              <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">{label}</span>
+              <span className="text-xs uppercase tracking-wider text-slate-500 font-bold">{label}</span>
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs text-slate-300">{fmtN(base)}</span>
-                <span className="text-[10px] text-slate-600">{baseLabel}</span>
-                <span className="text-slate-600 text-xs">+</span>
-                <span className="text-xs text-slate-300">{fmtN(bonus)}</span>
-                <span className="text-[10px] text-slate-600">{bonusLabel}</span>
-                <span className="text-slate-600 text-xs">=</span>
-                <span className={`text-sm font-black tabular-nums ${color}`}>{fmtN(total)}</span>
+                <span className="text-sm text-slate-300">{fmtN(base)}</span>
+                <span className="text-xs text-slate-600">{baseLabel}</span>
+                <span className="text-slate-600 text-sm">+</span>
+                <span className="text-sm text-slate-300">{fmtN(bonus)}</span>
+                <span className="text-xs text-slate-600">{bonusLabel}</span>
+                <span className="text-slate-600 text-sm">=</span>
+                <span className={`text-base font-black tabular-nums ${color}`}>{fmtN(total)}</span>
               </div>
             </div>
           );
 
           const StatPill = ({ icon, label, value, color = 'text-slate-200' }: { icon: string; label: string; value: string; color?: string }) => (
             <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/40">
-              <span className="text-sm">{icon}</span>
-              <span className="text-xs text-slate-500 uppercase tracking-wide font-semibold flex-1">{label}</span>
-              <span className={`text-sm font-bold tabular-nums ${color}`}>{value}</span>
+              <span className="text-base">{icon}</span>
+              <span className="text-sm text-slate-500 uppercase tracking-wide font-semibold flex-1">{label}</span>
+              <span className={`text-base font-bold tabular-nums ${color}`}>{value}</span>
             </div>
           );
 
@@ -1468,22 +1468,22 @@ export function BottomPanel() {
 
               {/* ── Stat Breakdown ── */}
               <div>
-                <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">⚔ Stat Breakdown</div>
+                <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5">⚔ Stat Breakdown</div>
                 <div className="grid grid-cols-2 gap-2">
                   <Row label="Attack" base={player.baseAttack} bonus={wpnBonus} total={totalAtk} baseLabel="from leveling" bonusLabel={weapon.name} color="text-amber-400" />
                   <Row label="Defense" base={player.baseDefense} bonus={armBonus} total={totalDef} baseLabel="from leveling" bonusLabel={armor.name} color="text-blue-400" />
                   <Row label="Max HP" base={hpFromLvl} bonus={accHp} total={player.maxHp} baseLabel="from leveling" bonusLabel={accessory.tier > 0 ? accessory.name : 'no accessory'} color="text-emerald-400" />
                   <div className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-500 font-bold">Speed &amp; Luck</span>
+                    <span className="text-xs uppercase tracking-wider text-slate-500 font-bold">Speed &amp; Luck</span>
                     <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
-                      <span className="text-[10px] text-slate-500">⚡ Agility</span>
-                      <span className="text-xs font-bold text-emerald-300 tabular-nums">{player.agility ?? 3}</span>
-                      <span className="text-[10px] text-slate-500">💨 Dodge</span>
-                      <span className="text-xs font-bold text-cyan-300 tabular-nums">{((player.dodge ?? 0.03) * 100).toFixed(1)}%</span>
-                      <span className="text-[10px] text-slate-500">🎯 Crit</span>
-                      <span className="text-xs font-bold text-yellow-300 tabular-nums">{((player.critChance ?? 0.05) * 100).toFixed(1)}%</span>
-                      <span className="text-[10px] text-slate-500">💥 Crit ×</span>
-                      <span className="text-xs font-bold text-orange-300 tabular-nums">×{(player.critDamage ?? 1.5).toFixed(2)}</span>
+                      <span className="text-xs text-slate-500">⚡ Agility</span>
+                      <span className="text-sm font-bold text-emerald-300 tabular-nums">{player.agility ?? 3}</span>
+                      <span className="text-xs text-slate-500">💨 Dodge</span>
+                      <span className="text-sm font-bold text-cyan-300 tabular-nums">{((player.dodge ?? 0.03) * 100).toFixed(1)}%</span>
+                      <span className="text-xs text-slate-500">🎯 Crit</span>
+                      <span className="text-sm font-bold text-yellow-300 tabular-nums">{((player.critChance ?? 0.05) * 100).toFixed(1)}%</span>
+                      <span className="text-xs text-slate-500">💥 Crit ×</span>
+                      <span className="text-sm font-bold text-orange-300 tabular-nums">×{(player.critDamage ?? 1.5).toFixed(2)}</span>
                     </div>
                   </div>
                 </div>
@@ -1491,7 +1491,7 @@ export function BottomPanel() {
 
               {/* ── Equipped ── */}
               <div>
-                <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">🏪 Equipped Gear</div>
+                <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5">🏪 Equipped Gear</div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
                     { slot: 'Weapon', item: weapon, bonus: `+${wpnBonus} ATK`, color: 'text-amber-300', tier: player.equipment.weaponTier },
@@ -1500,10 +1500,10 @@ export function BottomPanel() {
                   ].map(g => (
                     <div key={g.slot} className="flex flex-col items-center gap-0.5 px-2 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40 text-center">
                       <span className="text-lg leading-none">{g.item.emoji}</span>
-                      <span className="text-[10px] text-slate-500 uppercase tracking-wide">{g.slot}</span>
-                      <span className="text-xs font-semibold text-slate-200 leading-tight">{g.item.name}</span>
-                      <span className={`text-xs font-black ${g.color} tabular-nums`}>{g.bonus}</span>
-                      {g.tier > 0 && <span className="text-[9px] text-slate-600">Tier {g.tier}</span>}
+                      <span className="text-xs text-slate-500 uppercase tracking-wide">{g.slot}</span>
+                      <span className="text-sm font-semibold text-slate-200 leading-tight">{g.item.name}</span>
+                      <span className={`text-sm font-black ${g.color} tabular-nums`}>{g.bonus}</span>
+                      {g.tier > 0 && <span className="text-[11px] text-slate-600">Tier {g.tier}</span>}
                     </div>
                   ))}
                 </div>
@@ -1512,7 +1512,7 @@ export function BottomPanel() {
               {/* ── Lifetime & Session ── */}
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">📜 Lifetime</div>
+                  <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5">📜 Lifetime</div>
                   <div className="flex flex-col gap-1">
                     <StatPill icon="💀" label="Kills" value={fmtN(player.totalKills)} color="text-amber-400" />
                     <StatPill icon="☠" label="Deaths" value={fmtN(state.totalDeaths)} color="text-red-400" />
@@ -1522,15 +1522,15 @@ export function BottomPanel() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-[10px] uppercase tracking-widest text-slate-400 font-bold mb-1.5">⏱ Time</div>
+                  <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5">⏱ Time</div>
                   <div className="flex flex-col gap-1">
                     <div className="px-3 py-2 rounded-lg bg-indigo-950/40 border border-indigo-700/40">
-                      <div className="text-[10px] text-indigo-400 uppercase tracking-wide font-semibold mb-0.5">Total Played</div>
+                      <div className="text-xs text-indigo-400 uppercase tracking-wide font-semibold mb-0.5">Total Played</div>
                       <div className="text-base font-black text-indigo-200 tabular-nums font-mono">{fmtTime((state.totalTimePlayed ?? 0) + sessionSeconds)}</div>
                     </div>
                     <div className="px-3 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/40">
-                      <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold mb-0.5">This Session</div>
-                      <div className="text-sm font-bold text-slate-300 tabular-nums font-mono">{fmtTime(sessionSeconds)}</div>
+                      <div className="text-xs text-slate-500 uppercase tracking-wide font-semibold mb-0.5">This Session</div>
+                      <div className="text-base font-bold text-slate-300 tabular-nums font-mono">{fmtTime(sessionSeconds)}</div>
                     </div>
                     <StatPill icon="🗡" label="Zone" value={getZoneName(zone.zoneId)} color="text-slate-200" />
                     <StatPill icon="🧪" label="Potions" value={String(player.potions)} color="text-emerald-300" />
@@ -1548,7 +1548,7 @@ export function BottomPanel() {
                 if (allMarked.length === 0) return null;
                 return (
                   <div>
-                    <div className="text-[10px] uppercase tracking-widest text-amber-500 font-bold mb-1.5">⚜ Mastery Shields</div>
+                    <div className="text-xs uppercase tracking-widest text-amber-500 font-bold mb-1.5">⚜ Mastery Shields</div>
                     <div className="flex flex-col gap-1">
                       {allMarked.map(name => {
                         const kills = state.enemyKillCounts[name] ?? 0;
@@ -1557,13 +1557,13 @@ export function BottomPanel() {
                         const pct = (kills > 0 && kills % 100_000 === 0) ? 100 : Math.min(100, ((kills % 100_000) / 100_000) * 100);
                         return (
                           <div key={name} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-950/30 border border-amber-700/30">
-                            <span className="text-amber-400 text-sm flex-shrink-0">⚜</span>
-                            <span className="text-xs font-semibold text-slate-200 flex-1 truncate">{name}</span>
-                            <span className="text-[10px] text-amber-500 tabular-nums flex-shrink-0">{marks}× mark{marks !== 1 ? 's' : ''}</span>
+                            <span className="text-amber-400 text-base flex-shrink-0">⚜</span>
+                            <span className="text-sm font-semibold text-slate-200 flex-1 truncate">{name}</span>
+                            <span className="text-xs text-amber-500 tabular-nums flex-shrink-0">{marks}× mark{marks !== 1 ? 's' : ''}</span>
                             {shields > 0 ? (
-                              <span className="text-xs font-black text-amber-300 bg-amber-900/60 border border-amber-500/50 px-2 py-0.5 rounded-full flex-shrink-0">🛡 {shields}</span>
+                              <span className="text-sm font-black text-amber-300 bg-amber-900/60 border border-amber-500/50 px-2 py-0.5 rounded-full flex-shrink-0">🛡 {shields}</span>
                             ) : (
-                              <span className="text-xs text-slate-600 flex-shrink-0">spent</span>
+                              <span className="text-sm text-slate-600 flex-shrink-0">spent</span>
                             )}
                             <div className="w-12 h-1 rounded-full bg-slate-700/60 overflow-hidden flex-shrink-0">
                               <div className="h-full rounded-full bg-amber-500/60" style={{ width: `${pct}%` }} />
@@ -1573,7 +1573,7 @@ export function BottomPanel() {
                       })}
                     </div>
                     {active.length === 0 && (
-                      <p className="text-[10px] text-slate-600 mt-1">All shields spent — keep grinding to earn more at the next 100,000 mark.</p>
+                      <p className="text-xs text-slate-600 mt-1">All shields spent — keep grinding to earn more at the next 100,000 mark.</p>
                     )}
                   </div>
                 );
@@ -1581,12 +1581,12 @@ export function BottomPanel() {
 
               {/* ── Integrity Checks ── */}
               <div>
-                <div className={`text-[10px] uppercase tracking-widest font-bold mb-1.5 ${allOk ? 'text-emerald-500' : 'text-red-400'}`}>
+                <div className={`text-xs uppercase tracking-widest font-bold mb-1.5 ${allOk ? 'text-emerald-500' : 'text-red-400'}`}>
                   {allOk ? '✅ Integrity Checks — All Pass' : '⚠ Integrity Checks — Issues Found'}
                 </div>
                 <div className="flex flex-col gap-0.5">
                   {checks.map(c => (
-                    <div key={c.label} className={`flex items-center gap-2 px-2.5 py-1 rounded-md text-xs ${c.ok ? 'bg-emerald-950/30 border border-emerald-800/30' : 'bg-red-950/50 border border-red-700/50'}`}>
+                    <div key={c.label} className={`flex items-center gap-2 px-2.5 py-1 rounded-md text-sm ${c.ok ? 'bg-emerald-950/30 border border-emerald-800/30' : 'bg-red-950/50 border border-red-700/50'}`}>
                       <span className="flex-shrink-0">{c.ok ? '✓' : '✗'}</span>
                       <span className={`flex-1 font-semibold ${c.ok ? 'text-emerald-400' : 'text-red-300'}`}>{c.label}</span>
                       <span className={`tabular-nums font-mono ${c.ok ? 'text-slate-400' : 'text-red-200 font-bold'}`}>{c.detail}</span>
@@ -1597,7 +1597,7 @@ export function BottomPanel() {
 
               {/* ── Titles Teaser ── */}
               <div className="px-3 py-2 rounded-lg border border-dashed border-yellow-700/40 bg-yellow-950/20 text-center">
-                <span className="text-[10px] text-yellow-500">🏆 {(state.earnedTitles ?? []).length} / 200 Titles Earned — see the Titles tab!</span>
+                <span className="text-xs text-yellow-500">🏆 {(state.earnedTitles ?? []).length} / 200 Titles Earned — see the Titles tab!</span>
               </div>
 
             </div>
@@ -1725,8 +1725,8 @@ export function BottomPanel() {
               {/* ── Summary ── */}
               <div className="px-3 py-3 rounded-xl bg-gradient-to-r from-yellow-900/30 to-amber-900/20 border border-yellow-700/40">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-sm font-bold text-yellow-300">🏆 Titles</span>
-                  <span className="text-xs text-yellow-600">
+                  <span className="text-base font-bold text-yellow-300">🏆 Titles</span>
+                  <span className="text-sm text-yellow-600">
                     <span className="text-emerald-400 font-bold">{bondedCount}</span> bonded ·{' '}
                     <span className="text-yellow-300 font-bold">{pendingCount}</span> pending ·{' '}
                     <span className="text-slate-500">{TITLES.length - unlockedCount}</span> locked
@@ -1737,8 +1737,8 @@ export function BottomPanel() {
                   <div className="h-full bg-yellow-500/60 transition-all" style={{width:`${(pendingCount/200)*100}%`}} />
                 </div>
                 {bonusParts.length > 0
-                  ? <div className="text-xs text-emerald-400/80 leading-snug">Active: {bonusParts.join(' · ')}</div>
-                  : <div className="text-xs text-slate-500">Bond titles to unlock permanent stat bonuses.</div>
+                  ? <div className="text-sm text-emerald-400/80 leading-snug">Active: {bonusParts.join(' · ')}</div>
+                  : <div className="text-sm text-slate-500">Bond titles to unlock permanent stat bonuses.</div>
                 }
                 {equippedId && (() => {
                   const t = TITLES.find(x => x.id === equippedId);
@@ -1750,8 +1750,8 @@ export function BottomPanel() {
                   return (
                     <div className="mt-2 pt-2 border-t border-yellow-700/30">
                       <div className="flex items-center justify-between mb-1">
-                        <span className="text-xs text-cyan-300 font-semibold">⚡ Bonding: {t.name}</span>
-                        <span className="text-xs text-slate-400">{fmtTimeRemaining(rem)} left</span>
+                        <span className="text-sm text-cyan-300 font-semibold">⚡ Bonding: {t.name}</span>
+                        <span className="text-sm text-slate-400">{fmtTimeRemaining(rem)} left</span>
                       </div>
                       <div className="w-full h-1.5 bg-slate-700/60 rounded-full overflow-hidden">
                         <div className="h-full rounded-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all"
@@ -1763,7 +1763,7 @@ export function BottomPanel() {
               </div>
 
               {/* ── How it works hint ── */}
-              <div className="px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40 text-xs text-slate-400 leading-relaxed">
+              <div className="px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40 text-sm text-slate-400 leading-relaxed">
                 <span className="text-slate-300 font-semibold">How bonding works:</span> Unlock a title → equip ONE at a time → keep it equipped for 24–1000h (based on bonus power) → bonuses permanently applied.
               </div>
 
@@ -1771,7 +1771,7 @@ export function BottomPanel() {
               <div className="flex flex-wrap gap-1.5">
                 {(['all','earned','locked'] as const).map(f => (
                   <button key={f} onClick={() => setTitleFilter(f)}
-                    className={`px-2.5 py-1 rounded text-xs font-semibold border transition-all active:scale-95
+                    className={`px-2.5 py-1 rounded text-sm font-semibold border transition-all active:scale-95
                       ${titleFilter === f
                         ? 'bg-cyan-700/60 text-cyan-100 border-cyan-500/70'
                         : 'bg-slate-800/60 text-slate-300 border-slate-600/40 hover:bg-slate-700/50'}`}>
@@ -1783,7 +1783,7 @@ export function BottomPanel() {
                     const colors = tier === 'all' ? null : TIER_COLORS[tier];
                     return (
                       <button key={tier} onClick={() => setTitleTierFilter(tier as TitleTier | 'all')}
-                        className={`px-2 py-1 rounded text-xs font-bold border transition-all active:scale-95
+                        className={`px-2 py-1 rounded text-sm font-bold border transition-all active:scale-95
                           ${titleTierFilter === tier
                             ? (colors ? `${colors.bg} ${colors.text} ${colors.border}` : 'bg-slate-600/60 text-slate-100 border-slate-400/50')
                             : 'bg-slate-800/40 text-slate-500 border-slate-700/40 hover:bg-slate-700/40'}`}>
@@ -1796,7 +1796,7 @@ export function BottomPanel() {
 
               {/* ── Tier sections ── */}
               {filteredTitles.length === 0 ? (
-                <div className="text-center py-8 text-slate-500 text-sm">No titles match this filter.</div>
+                <div className="text-center py-8 text-slate-500 text-base">No titles match this filter.</div>
               ) : (
                 TIER_ORDER.filter(tier =>
                   (titleTierFilter === 'all' || titleTierFilter === tier) &&
@@ -1808,7 +1808,7 @@ export function BottomPanel() {
                   const tierUnlocked = tierTitles.filter(t => bondedSet.has(t.id) || earnedSet.has(t.id)).length;
                   return (
                     <div key={tier}>
-                      <div className={`text-xs uppercase tracking-widest font-bold mb-2 ${c.text}`}>
+                      <div className={`text-sm uppercase tracking-widest font-bold mb-2 ${c.text}`}>
                         {TIER_LABEL[tier]} — <span className="text-emerald-400">{tierBonded}</span>/{tierTitles.length} bonded
                         {tierUnlocked > tierBonded && <span className="text-yellow-500/80"> · {tierUnlocked-tierBonded} pending</span>}
                       </div>
@@ -1836,19 +1836,19 @@ export function BottomPanel() {
 
                               {/* Name row */}
                               <div className="flex items-start justify-between gap-1">
-                                <span className={`text-sm font-bold leading-tight ${
+                                <span className={`text-base font-bold leading-tight ${
                                   isBonded ? c.text : isEquipped ? 'text-cyan-300' : isPending ? 'text-yellow-300' : 'text-slate-400'
                                 }`}>
                                   {isBonded ? '⚡' : isEquipped ? '🔗' : isPending ? '⭐' : '🔒'} {title.name}
                                 </span>
-                                {isBonded && <span className={`text-xs font-black flex-shrink-0 ${c.text}`}>✓</span>}
+                                {isBonded && <span className={`text-sm font-black flex-shrink-0 ${c.text}`}>✓</span>}
                               </div>
 
                               {/* Flavor */}
-                              <div className="text-xs text-slate-500 leading-snug">{title.flavor}</div>
+                              <div className="text-sm text-slate-500 leading-snug">{title.flavor}</div>
 
                               {/* Bonus */}
-                              <div className={`text-xs font-semibold leading-snug ${
+                              <div className={`text-sm font-semibold leading-snug ${
                                 isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : 'text-slate-600'
                               }`}>
                                 {fmtBonus(title.bonus)}
@@ -1860,26 +1860,26 @@ export function BottomPanel() {
                                   <div className="w-full h-1 bg-slate-700/60 rounded-full overflow-hidden mb-1">
                                     <div className="h-full bg-slate-500/60 transition-all" style={{width:`${reqPct}%`}} />
                                   </div>
-                                  <div className="text-xs text-slate-500 truncate">{reqTxt}</div>
+                                  <div className="text-sm text-slate-500 truncate">{reqTxt}</div>
                                 </div>
                               )}
 
                               {/* Pending (unequipped): show bond time + equip button */}
                               {isPending && !isEquipped && (
                                 <div className="flex flex-col gap-1.5 mt-0.5">
-                                  <div className="text-xs text-yellow-600">Bond time: {bondH}h</div>
+                                  <div className="text-sm text-yellow-600">Bond time: {bondH}h</div>
                                   {doneSec > 0 && (
                                     <div>
                                       <div className="w-full h-1 bg-slate-700/60 rounded-full overflow-hidden mb-1">
                                         <div className="h-full bg-yellow-500/50 transition-all" style={{width:`${bondPct}%`}} />
                                       </div>
-                                      <div className="text-xs text-slate-500">{fmtTimeRemaining(remSec)} left</div>
+                                      <div className="text-sm text-slate-500">{fmtTimeRemaining(remSec)} left</div>
                                     </div>
                                   )}
                                   <button
                                     onClick={() => dispatch({ type: 'EQUIP_TITLE', payload: { titleId: title.id } })}
                                     disabled={!!equippedId}
-                                    className={`w-full py-1 rounded text-xs font-bold border transition-all active:scale-95
+                                    className={`w-full py-1 rounded text-sm font-bold border transition-all active:scale-95
                                       ${equippedId
                                         ? 'bg-slate-700/30 text-slate-500 border-slate-600/30 cursor-not-allowed'
                                         : 'bg-yellow-800/50 text-yellow-200 border-yellow-600/60 hover:bg-yellow-700/60'}`}>
@@ -1892,7 +1892,7 @@ export function BottomPanel() {
                               {isEquipped && (
                                 <div className="flex flex-col gap-1.5 mt-0.5">
                                   <div>
-                                    <div className="flex justify-between text-xs mb-1">
+                                    <div className="flex justify-between text-sm mb-1">
                                       <span className="text-cyan-400 font-semibold">Bonding…</span>
                                       <span className="text-slate-400">{fmtTimeRemaining(remSec)} left</span>
                                     </div>
@@ -1903,7 +1903,7 @@ export function BottomPanel() {
                                   </div>
                                   <button
                                     onClick={() => dispatch({ type: 'UNEQUIP_TITLE' })}
-                                    className="w-full py-1 rounded text-xs font-bold border border-slate-600/50 bg-slate-700/40 text-slate-300 hover:bg-slate-600/50 transition-all active:scale-95">
+                                    className="w-full py-1 rounded text-sm font-bold border border-slate-600/50 bg-slate-700/40 text-slate-300 hover:bg-slate-600/50 transition-all active:scale-95">
                                     Unequip
                                   </button>
                                 </div>
@@ -1911,7 +1911,7 @@ export function BottomPanel() {
 
                               {/* Bonded */}
                               {isBonded && (
-                                <div className="text-xs text-emerald-500/80 mt-0.5 font-medium">⚡ Permanently bonded</div>
+                                <div className="text-sm text-emerald-500/80 mt-0.5 font-medium">⚡ Permanently bonded</div>
                               )}
                             </div>
                           );
