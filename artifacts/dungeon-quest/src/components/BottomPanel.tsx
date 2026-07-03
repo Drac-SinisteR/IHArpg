@@ -41,23 +41,23 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
   emoji: string; name: string; sub: string; cost: number; canAfford: boolean; maxed: boolean; onClick: () => void;
 }) {
   if (maxed) return (
-    <div className="flex flex-col items-center gap-1 p-2 rounded-lg bg-slate-800/20 border border-slate-700/20 opacity-40">
-      <span className="text-2xl">{emoji}</span>
-      <span className="text-[10px] text-slate-300">MAX</span>
+    <div className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-slate-800/20 border border-slate-700/20 opacity-40">
+      <span className="text-4xl">{emoji}</span>
+      <span className="text-sm text-slate-300 font-semibold">MAX</span>
     </div>
   );
   return (
     <button
       onClick={onClick}
       disabled={!canAfford}
-      className="flex flex-col items-center gap-1 p-2 rounded-lg border bg-slate-800/50 border-slate-600/40
+      className="flex flex-col items-center gap-1.5 p-3 rounded-lg border bg-slate-800/50 border-slate-600/40
         hover:bg-slate-700/60 hover:border-slate-500/50 disabled:opacity-30 disabled:cursor-not-allowed
         transition-all duration-100 active:scale-95"
     >
-      <span className="text-2xl">{emoji}</span>
-      <span className="text-[10px] font-semibold text-slate-200 leading-tight text-center">{name}</span>
-      <span className="text-[10px] text-slate-300">{sub}</span>
-      <span className={`text-[10px] font-bold ${canAfford ? 'text-amber-400' : 'text-slate-400'}`}>{fmtN(cost)}💰</span>
+      <span className="text-4xl">{emoji}</span>
+      <span className="text-sm font-semibold text-slate-200 leading-tight text-center">{name}</span>
+      <span className="text-sm text-slate-300">{sub}</span>
+      <span className={`text-sm font-bold ${canAfford ? 'text-amber-400' : 'text-slate-400'}`}>{fmtN(cost)}💰</span>
     </button>
   );
 }
@@ -633,7 +633,7 @@ export function BottomPanel() {
                 );
               })()}
             </div>
-            <div className="text-xs text-slate-200 flex flex-col gap-1 pt-2 flex-shrink-0">
+            <div className="text-sm text-slate-200 flex flex-col gap-1.5 pt-2 flex-shrink-0">
               <span>💰 Gold: <span className="text-amber-400 font-bold">{fmtN(player.gold)}</span></span>
               {(state.pitCrystals ?? 0) > 0 && (
                 <span>💎 Crystals: <span className="text-cyan-300 font-bold">{state.pitCrystals}</span></span>
