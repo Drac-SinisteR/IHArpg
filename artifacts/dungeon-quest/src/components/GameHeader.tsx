@@ -46,8 +46,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
   const killsToAdvance = zoneData.killsToAdvance;
-  const recordZone = ZONES[maxZoneReached] ?? ZONES[0];
-  const { topPlayer, totalDeaths, onlinePlayers } = globalStats;
+  const { onlinePlayers } = globalStats;
 
   return (
     <header
@@ -254,68 +253,6 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
         {/* Right — my record + global best + lives lost + online + options */}
         <div className="flex items-center justify-end gap-2 min-w-0">
-
-          {/* My record */}
-          <div
-            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
-            style={{
-              background: 'linear-gradient(135deg, rgba(120,53,15,0.7) 0%, rgba(161,98,7,0.55) 100%)',
-              borderColor: 'rgba(251,191,36,0.7)',
-              boxShadow: '0 0 16px rgba(251,191,36,0.35), inset 0 1px 0 rgba(255,255,255,0.08)',
-            }}
-            title={`Your best zone: ${recordZone.name} · ☠ ${fmt(recordKillsInZone)} kills`}
-          >
-            <div className="flex items-center gap-0.5 mb-0.5">
-              <span className="text-[11px] leading-none">🏆</span>
-              <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#fde68a', textShadow: '0 0 8px rgba(251,191,36,0.9)' }}>My Best</span>
-            </div>
-            <span className="text-[11px] font-black whitespace-nowrap max-w-[80px] truncate" style={{ color: '#fef3c7', textShadow: '0 0 12px rgba(251,191,36,0.7)' }}>
-              {recordZone.name}
-            </span>
-            <span className="text-[9px] font-semibold tabular-nums font-mono" style={{ color: '#f59e0b' }}>☠ {fmt(recordKillsInZone)} kills</span>
-          </div>
-
-          {/* Global best record */}
-          <div
-            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
-            style={{
-              background: 'linear-gradient(135deg, rgba(59,7,100,0.75) 0%, rgba(109,40,217,0.5) 100%)',
-              borderColor: 'rgba(196,181,253,0.65)',
-              boxShadow: '0 0 16px rgba(168,85,247,0.4), inset 0 1px 0 rgba(255,255,255,0.08)',
-            }}
-            title={topPlayer ? `Server #1 — ${topPlayer.username} · ${fmt(topPlayer.total_kills)} kills · ${zoneLabel(topPlayer.furthest_zone_id)}` : 'No champion yet (active last 24h)'}
-          >
-            <div className="flex items-center gap-0.5 mb-0.5">
-              <span className="text-[11px] leading-none">👑</span>
-              <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#ddd6fe', textShadow: '0 0 8px rgba(196,181,253,0.9)' }}>#1 Player</span>
-            </div>
-            <span className="text-[11px] font-black whitespace-nowrap max-w-[80px] truncate" style={{ color: '#ede9fe', textShadow: '0 0 12px rgba(196,181,253,0.7)' }}>
-              {topPlayer?.username ?? '—'}
-            </span>
-            <span className="text-[9px] font-semibold whitespace-nowrap max-w-[80px] truncate" style={{ color: '#a78bfa' }}>
-              {topPlayer ? zoneLabel(topPlayer.furthest_zone_id) : 'No data yet'}
-            </span>
-          </div>
-
-          {/* Deaths — real total from DB */}
-          <div
-            className="flex-shrink-0 flex flex-col items-center px-2.5 py-1.5 rounded-xl border cursor-default select-none"
-            style={{
-              background: 'linear-gradient(135deg, rgba(69,10,10,0.75) 0%, rgba(153,27,27,0.5) 100%)',
-              borderColor: 'rgba(252,165,165,0.55)',
-              boxShadow: '0 0 14px rgba(239,68,68,0.3), inset 0 1px 0 rgba(255,255,255,0.06)',
-            }}
-            title="Total deaths across all players since login system launched"
-          >
-            <div className="flex items-center gap-0.5 mb-0.5">
-              <span className="text-[11px] leading-none">💀</span>
-              <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#fca5a5', textShadow: '0 0 8px rgba(252,165,165,0.9)' }}>Deaths</span>
-            </div>
-            <span className="text-[11px] font-black tabular-nums font-mono whitespace-nowrap" style={{ color: '#fee2e2', textShadow: '0 0 10px rgba(239,68,68,0.7)' }}>
-              {totalDeaths.toLocaleString()}
-            </span>
-            <span className="text-[9px] font-semibold" style={{ color: '#f87171' }}>all players</span>
-          </div>
 
           {/* Online players — real count, click for details */}
           <div className="relative flex-shrink-0">
