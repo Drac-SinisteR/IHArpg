@@ -1,3 +1,4 @@
 - [Clerk Auth Setup](clerk-auth-setup.md) — Replit-managed Clerk is provisioned and wired; Tailwind v4 requires `optimize: false` + `@layer` order fix.
 - [Routing Structure](routing-structure.md) — Wouter + Clerk routes: `/` landing/redirect, `/game` protected, `/sign-in/*?` and `/sign-up/*?` for auth.
 - [Dungeon Quest global stats](dungeon-quest-global-stats.md) — no per-zone playtime tracked server-side; `furthest_zone_id` is used as the proxy for "most active zone".
+- [Dungeon Quest zone bosses](dungeon-quest-zone-bosses.md) — enemy art in `public/enemies/` can exist before being registered in `ENEMY_IMAGES`; check the folder before assuming images need generating.

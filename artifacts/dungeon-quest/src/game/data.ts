@@ -840,6 +840,21 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Polar Revenant Mid':      '/enemies/polar revenant mid boss.jpg',
   'Undead Dragon':           '/enemies/undead dragon boss.jpg',
   'Greater Permafrost Wyrm': '/enemies/greater permafrost wyrm boss.jpg',
+  // Volcanic Crater — regular
+  'Magma Crab':              '/enemies/magma crab.jpg',
+  'Ember Imp':               '/enemies/ember imp.jpg',
+  'Lava Serpent':            '/enemies/lava serpent.jpg',
+  'Flame Drake':             '/enemies/flame drake.jpg',
+  'Molten Golem':            '/enemies/molten golem.jpg',
+  'Fire Elemental':          '/enemies/fire elemental.jpg',
+  'Inferno Hawk':            '/enemies/inferno hawk.jpg',
+  'Volcanic Hydra':          '/enemies/volcanic hydra boss.jpg',
+  'Ash Wraith':              '/enemies/ash wraith.jpg',
+  'Magma Titan':             '/enemies/magma titan.jpg',
+  'Cinder Fiend':            '/enemies/cinder fiend.jpg',
+  // Volcanic Crater — bosses
+  'Volcanic Hydra Mid':      '/enemies/volcanic hydra mid boss.jpg',
+  'Volcanic Hydra Boss':     '/enemies/volcanic hydra boss.jpg',
   // Beyond — Combat Arena # 3J9-H88
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
@@ -1136,6 +1151,32 @@ function spawnFrozenTundraBoss(): EnemyStats {
   };
 }
 
+function spawnVolcanicCraterMidBoss(): EnemyStats {
+  const level = 64;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name: 'Volcanic Hydra Mid', emoji: '🐉', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnVolcanicCraterBoss(): EnemyStats {
+  const level = 72;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 500;
+  return {
+    name: 'Volcanic Hydra Boss', emoji: '🐉', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnGenericZoneBoss(zoneId: number): EnemyStats {
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const template = templates[Math.floor(Math.random() * templates.length)];
@@ -1177,6 +1218,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 3) return spawnHauntedCastleBoss();
     if (zoneId === 4) return spawnDemonRealmBoss();
     if (zoneId === 5) return spawnFrozenTundraBoss();
+    if (zoneId === 6) return spawnVolcanicCraterBoss();
     return spawnGenericZoneBoss(zoneId);
   }
 
@@ -1194,6 +1236,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       const midNames: FrozenTundraMidName[] = ['Zombie Polar Bear', 'Greater Ice Sprite', 'Polar Revenant Mid', 'Undead Dragon'];
       return spawnFrozenTundraMidBoss(midNames[Math.floor(Math.random() * 4)]);
     }
+    if (zoneId === 6) return spawnVolcanicCraterMidBoss();
     return spawnGenericMidBoss(zoneId);
   }
 
