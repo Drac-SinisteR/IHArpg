@@ -1040,8 +1040,7 @@ function spawnDarkWoodsMidBoss(name: 'Goblin Wolf Rider Mid' | 'Goblin Wolf Ride
 
 function spawnDarkWoodsFinalBoss(): EnemyStats {
   const level = 5;
-  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
-  const hp = baseHp * 500;
+  const hp = 15_000;
   return {
     name: 'Goblin Wolf Rider Boss', emoji: '🐺', category: 'humanoid', level,
     hp, maxHp: hp,
