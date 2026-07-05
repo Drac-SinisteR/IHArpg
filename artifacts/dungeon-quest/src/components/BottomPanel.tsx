@@ -167,31 +167,6 @@ function BoardsTab() {
         </div>
       </div>
 
-      {/* ── Online now ── */}
-      <div>
-        <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5">🟢 Online Now</div>
-        <div className="rounded-xl border border-emerald-800/30 overflow-hidden">
-          {onlinePlayers.length === 0 ? (
-            <div className="px-3 py-4 text-center text-sm text-slate-600 bg-emerald-950/10">No one online right now</div>
-          ) : (
-            <div className="max-h-48 overflow-y-auto">
-              <div className="grid grid-cols-3 gap-1 px-3 py-1.5 bg-emerald-950/30 text-[11px] uppercase tracking-widest font-bold text-emerald-700">
-                <span>Player</span>
-                <span className="text-center">Kills</span>
-                <span className="text-right">Furthest Zone</span>
-              </div>
-              {onlinePlayers.map((p, i) => (
-                <div key={p.username + i} className="grid grid-cols-3 gap-1 items-center px-3 py-1.5 text-sm hover:bg-emerald-950/20 transition-colors">
-                  <span className="font-semibold text-slate-200 truncate">{p.username}</span>
-                  <span className="text-center font-mono font-semibold text-amber-400">{fmtN(p.total_kills)}</span>
-                  <span className="text-right text-emerald-400 truncate">{getZoneName(p.furthest_zone_id)}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
-
     </div>
   );
 }
