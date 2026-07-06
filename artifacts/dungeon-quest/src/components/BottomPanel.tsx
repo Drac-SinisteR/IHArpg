@@ -173,7 +173,7 @@ function BoardsTab() {
 
 /* ── tabs ─────────────────────────────────────────────────────────── */
 export function BottomPanel() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch, sessionSeconds, liveTotalTimePlayed } = useGame();
   const { player, zone, maxZoneReached, targetEnemyName, masteryShields } = state;
 
   const [activeTab, setActiveTab] = useState<Tab>('🏹 Hunter\'s DB');
@@ -181,12 +181,6 @@ export function BottomPanel() {
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
   const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
-  const sessionStartRef = useRef(Date.now());
-  const [sessionSeconds, setSessionSeconds] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => setSessionSeconds(Math.floor((Date.now() - sessionStartRef.current) / 1000)), 1000);
-    return () => clearInterval(id);
-  }, []);
 
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
@@ -1500,8 +1494,8 @@ export function BottomPanel() {
                   <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5">⏱ Time</div>
                   <div className="flex flex-col gap-1">
                     <div className="px-3 py-2 rounded-lg bg-indigo-950/40 border border-indigo-700/40">
-                      <div className="text-xs text-indigo-400 uppercase tracking-wide font-semibold mb-0.5">Total Played</div>
-                      <div className="text-base font-black text-indigo-200 tabular-nums font-mono">{fmtTime((state.totalTimePlayed ?? 0) + sessionSeconds)}</div>
+                      <div className="text-xs text-indigo-400 uppercase tracking-wide font-semibold mb-0.5">{player.name}'s Total Played</div>
+                      <div className="text-base font-black text-indigo-200 tabular-nums font-mono">{fmtTime(liveTotalTimePlayed)}</div>
                     </div>
                     <div className="px-3 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/40">
                       <div className="text-xs text-slate-500 uppercase tracking-wide font-semibold mb-0.5">This Session</div>

@@ -515,6 +515,8 @@ interface GameContextValue {
   heroImage: string | null;
   setHeroImage: (image: string | null) => void;
   locked: boolean;
+  sessionSeconds: number;
+  liveTotalTimePlayed: number;
 }
 
 export const GameContext = createContext<GameContextValue | null>(null);
@@ -530,10 +532,24 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const stateRef = useRef(state);
   stateRef.current = state;
   const sessionStartRef = useRef(Date.now());
+  // Frozen snapshot of totalTimePlayed as-of session start; never mutated after mount.
+  // The live "current session" elapsed seconds are added on top of this single baseline
+  // to derive the displayed total, so session time is only ever counted once.
+  const baseTimePlayedRef = useRef(baseState.totalTimePlayed ?? 0);
+  const [sessionSeconds, setSessionSeconds] = useState(0);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSessionSeconds(Math.floor((Date.now() - sessionStartRef.current) / 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const liveTotalTimePlayed = baseTimePlayedRef.current + sessionSeconds;
 
   function saveWithTime() {
     const elapsed = Math.floor((Date.now() - sessionStartRef.current) / 1000);
-    saveState({ ...stateRef.current, totalTimePlayed: (stateRef.current.totalTimePlayed ?? 0) + elapsed });
+    saveState({ ...stateRef.current, totalTimePlayed: baseTimePlayedRef.current + elapsed });
   }
 
   useEffect(() => {
@@ -549,8 +565,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   // Check time-based titles + tick bonding every 60 seconds
   useEffect(() => {
     const interval = setInterval(() => {
-      const sessionSeconds = Math.floor((Date.now() - sessionStartRef.current) / 1000);
-      const effectiveTimePlayed = (stateRef.current.totalTimePlayed ?? 0) + sessionSeconds;
+      const sessionSecondsNow = Math.floor((Date.now() - sessionStartRef.current) / 1000);
+      const effectiveTimePlayed = baseTimePlayedRef.current + sessionSecondsNow;
       dispatch({ type: 'CHECK_TITLES', payload: { effectiveTimePlayed } });
       dispatch({ type: 'TICK_BONDING', payload: { seconds: 60 } });
     }, 60_000);
@@ -710,7 +726,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed }}>
       {children}
     </GameContext.Provider>
   );
