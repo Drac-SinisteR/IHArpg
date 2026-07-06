@@ -976,9 +976,8 @@ function spawnHauntedCastleMidBoss(name: 'Lightning Master Mid' | 'Water Summone
 }
 
 function spawnHauntedCastleBoss(): EnemyStats {
-  const level = 36;
-  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
-  const hp = baseHp * 500;
+  const level = 150;
+  const hp = 300_000;
   return {
     name: 'Dragon Lord Boss', emoji: '🐉', category: 'humanoid', level,
     hp, maxHp: hp,
@@ -1002,9 +1001,8 @@ function spawnGraveyardMidBoss(name: 'Bone Priest Mid' | 'Reaper Mid'): EnemySta
 }
 
 function spawnGraveyardBoss(): EnemyStats {
-  const level = 22;
-  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
-  const hp = baseHp * 500;
+  const level = 85;
+  const hp = 100_000;
   return {
     name: 'Skeletal Mage Boss', emoji: '🧙', category: 'undead', level,
     hp, maxHp: hp,
@@ -1028,9 +1026,8 @@ function spawnDarkCaveMidBoss(name: 'Crimson Bat Mid' | 'Bat Goddess Mid'): Enem
 }
 
 function spawnDarkCaveBoss(): EnemyStats {
-  const level = 13;
-  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
-  const hp = baseHp * 500;
+  const level = 33;
+  const hp = 50_000;
   return {
     name: 'Bat Goddess Boss', emoji: '🦇', category: 'beast', level,
     hp, maxHp: hp,
@@ -1054,8 +1051,8 @@ function spawnDarkWoodsMidBoss(name: 'Goblin Wolf Rider Mid' | 'Goblin Wolf Ride
 }
 
 function spawnDarkWoodsFinalBoss(): EnemyStats {
-  const level = 5;
-  const hp = 15_000;
+  const level = 20;
+  const hp = 10_000;
   return {
     name: 'Goblin Wolf Rider Boss', emoji: '🐺', category: 'humanoid', level,
     hp, maxHp: hp,
@@ -1093,9 +1090,8 @@ function spawnDemonRealmMidBoss(name: DemonRealmMidName): EnemyStats {
 }
 
 function spawnDemonRealmBoss(): EnemyStats {
-  const level = 36;
-  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
-  const hp = baseHp * 500;
+  const level = 200;
+  const hp = 450_000;
   return {
     name: 'Greater Chaos Spawn', emoji: '🔮', category: 'demon', level,
     hp, maxHp: hp,
@@ -1139,9 +1135,8 @@ function spawnFrozenTundraMidBoss(name: FrozenTundraMidName): EnemyStats {
 }
 
 function spawnFrozenTundraBoss(): EnemyStats {
-  const level = 52;
-  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
-  const hp = baseHp * 500;
+  const level = 350;
+  const hp = 600_000;
   return {
     name: 'Greater Permafrost Wyrm', emoji: '🐍', category: 'beast', level,
     hp, maxHp: hp,
@@ -1165,9 +1160,8 @@ function spawnVolcanicCraterMidBoss(): EnemyStats {
 }
 
 function spawnVolcanicCraterBoss(): EnemyStats {
-  const level = 72;
-  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
-  const hp = baseHp * 500;
+  const level = 500;
+  const hp = 750_000;
   return {
     name: 'Volcanic Hydra Boss', emoji: '🐉', category: 'beast', level,
     hp, maxHp: hp,
