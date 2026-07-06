@@ -137,6 +137,10 @@ export interface GameState {
   titleXpMult: number;
   zoneBossKilled: Record<number, boolean>;
   zerkExpiry: number | null;
+  pitCrystalBuysToday: number;
+  pitCrystalResetDate: string;
+  zerkBuysToday: number;
+  zerkResetDate: string;
 }
 
 export type GameAction =

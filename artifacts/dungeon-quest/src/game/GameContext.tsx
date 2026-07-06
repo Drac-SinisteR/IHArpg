@@ -70,6 +70,10 @@ function createInitialState(): GameState {
     masteryShields: {},
     pitCrystals: 0,
     zerkExpiry: null,
+    pitCrystalBuysToday: 0,
+    pitCrystalResetDate: '',
+    zerkBuysToday: 0,
+    zerkResetDate: '',
     totalTimePlayed: 0,
     earnedTitles: [],
     equippedTitleId: null,
@@ -128,6 +132,10 @@ function loadSave(): GameState | null {
     if (saved.titleGoldMult == null)      saved.titleGoldMult = 0;
     if (saved.titleXpMult   == null)      saved.titleXpMult   = 0;
     if (!saved.zoneBossKilled)            saved.zoneBossKilled = {};
+    if (saved.pitCrystalBuysToday == null) saved.pitCrystalBuysToday = 0;
+    if (!saved.pitCrystalResetDate)        saved.pitCrystalResetDate = '';
+    if (saved.zerkBuysToday == null)       saved.zerkBuysToday = 0;
+    if (!saved.zerkResetDate)              saved.zerkResetDate = '';
     return saved;
   } catch {
     return null;
@@ -385,19 +393,31 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return addLog({ ...state, player: p }, `Purchased a Health Potion! (${p.potions} in stock)`, 'heal');
     }
     case 'BUY_PIT_CRYSTAL': {
-      const cost = 1_000_000;
+      const level = state.player.level;
+      const cost = level >= 500 ? 25_000_000 : level >= 100 ? 10_000_000 : 1_000_000;
+      const today = new Date().toISOString().split('T')[0];
+      const resetDay = today !== state.pitCrystalResetDate;
+      const buysToday = resetDay ? 0 : (state.pitCrystalBuysToday ?? 0);
+      const heldCrystals = state.pitCrystals ?? 0;
+      if (heldCrystals >= 20) return addLog(state, `💎 You already hold the max of 20 Pit Crystals.`, 'system');
+      if (buysToday >= 5) return addLog(state, `💎 Daily Pit Crystal purchase limit reached (5/day). Try again tomorrow.`, 'system');
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
-      const pitCrystals = (state.pitCrystals ?? 0) + 1;
-      return addLog({ ...state, player: p, pitCrystals }, `💎 Pit Run Crystal acquired! (${pitCrystals} held)`, 'system');
+      const pitCrystals = heldCrystals + 1;
+      return addLog({ ...state, player: p, pitCrystals, pitCrystalBuysToday: buysToday + 1, pitCrystalResetDate: today }, `💎 Pit Run Crystal acquired! (${pitCrystals} held)`, 'system');
     }
     case 'BUY_ZERK_POTION': {
-      const cost = 500_000;
+      const level = state.player.level;
+      const cost = level >= 500 ? 5_000_000 : level >= 100 ? 2_000_000 : 500_000;
+      const today = new Date().toISOString().split('T')[0];
+      const resetDay = today !== state.zerkResetDate;
+      const buysToday = resetDay ? 0 : (state.zerkBuysToday ?? 0);
+      if (buysToday >= 5) return addLog(state, `⚡ Daily Zerk Potion purchase limit reached (5/day). Try again tomorrow.`, 'system');
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
       const existing = state.zerkExpiry && state.zerkExpiry > Date.now() ? state.zerkExpiry : Date.now();
       const zerkExpiry = existing + 10 * 60 * 1000;
-      return addLog({ ...state, player: p, zerkExpiry }, `⚡ BERSERK! Game speed ×4 for 10 minutes!`, 'system');
+      return addLog({ ...state, player: p, zerkExpiry, zerkBuysToday: buysToday + 1, zerkResetDate: today }, `⚡ BERSERK! Game speed ×4 for 10 minutes!`, 'system');
     }
     case 'CLEAR_ZERK':
       return { ...state, zerkExpiry: null };

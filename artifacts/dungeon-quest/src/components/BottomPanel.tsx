@@ -578,24 +578,40 @@ export function BottomPanel() {
                   />
                 );
               })()}
-              <ShopItem
-                emoji="💎"
-                name="Pit Crystal"
-                sub="Extra Pit run"
-                cost={1_000_000}
-                canAfford={player.gold >= 1_000_000}
-                maxed={false}
-                onClick={() => dispatch({ type: 'BUY_PIT_CRYSTAL' })}
-              />
+              {(() => {
+                const today = new Date().toISOString().split('T')[0];
+                const pitResetDay = today !== state.pitCrystalResetDate;
+                const pitBuysToday = pitResetDay ? 0 : (state.pitCrystalBuysToday ?? 0);
+                const pitCrystalsHeld = state.pitCrystals ?? 0;
+                const pitCost = player.level >= 500 ? 25_000_000 : player.level >= 100 ? 10_000_000 : 1_000_000;
+                const pitMaxed = pitCrystalsHeld >= 20;
+                const pitLimitReached = pitBuysToday >= 5;
+                return (
+                  <ShopItem
+                    emoji="💎"
+                    name="Pit Crystal"
+                    sub={pitMaxed ? `${pitCrystalsHeld}/20 held` : pitLimitReached ? 'Limit 5/day reached' : `${pitBuysToday}/5 today`}
+                    cost={pitCost}
+                    canAfford={player.gold >= pitCost && !pitLimitReached}
+                    maxed={pitMaxed}
+                    onClick={() => dispatch({ type: 'BUY_PIT_CRYSTAL' })}
+                  />
+                );
+              })()}
               {(() => {
                 const zerkActive = !!(state.zerkExpiry && state.zerkExpiry > Date.now());
+                const today = new Date().toISOString().split('T')[0];
+                const zerkResetDay = today !== state.zerkResetDate;
+                const zerkBuysToday = zerkResetDay ? 0 : (state.zerkBuysToday ?? 0);
+                const zerkCost = player.level >= 500 ? 5_000_000 : player.level >= 100 ? 2_000_000 : 500_000;
+                const zerkLimitReached = zerkBuysToday >= 5;
                 return (
                   <ShopItem
                     emoji="⚡"
                     name="Zerk Potion"
-                    sub={zerkActive ? '⚡ ACTIVE' : '×4 spd 10m'}
-                    cost={500_000}
-                    canAfford={player.gold >= 500_000}
+                    sub={zerkActive ? '⚡ ACTIVE' : zerkLimitReached ? 'Limit 5/day reached' : `×4 spd 10m (${zerkBuysToday}/5)`}
+                    cost={zerkCost}
+                    canAfford={player.gold >= zerkCost && !zerkLimitReached}
                     maxed={false}
                     onClick={() => dispatch({ type: 'BUY_ZERK_POTION' })}
                   />
