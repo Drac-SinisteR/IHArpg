@@ -28,19 +28,31 @@ export function useStatsSync() {
   const lastKillsRef = useRef(state.player.totalKills);
   const lastDeathsRef = useRef(state.totalDeaths ?? 0);
 
+  // Always-fresh snapshot of everything a sync needs, so the 30s heartbeat
+  // interval (which is only set up once on mount) never re-sends stale
+  // stats from whenever the effect first ran. Without this, the server's
+  // direct (non-GREATEST) overwrite of total_kills would periodically
+  // regress a player's leaderboard kills back down to their mount-time value.
+  const stateRef = useRef(state);
+  stateRef.current = state;
+  const userRef = useRef(user);
+  userRef.current = user;
+
   const doSync = () => {
-    if (!isLoaded || !user) return;
+    const u = userRef.current;
+    if (!isLoaded || !u) return;
+    const s = stateRef.current;
     syncStats(
-      user.id,
-      state.player.name,
-      state.player.totalKills,
-      state.totalDeaths ?? 0,
-      state.maxZoneReached,
-      state.player.level,
+      u.id,
+      s.player.name,
+      s.player.totalKills,
+      s.totalDeaths ?? 0,
+      s.maxZoneReached,
+      s.player.level,
     );
   };
 
-  // Heartbeat every 30s
+  // Heartbeat every 30s — always reads the latest state via stateRef/userRef
   useEffect(() => {
     if (!isLoaded || !user) return;
     doSync();

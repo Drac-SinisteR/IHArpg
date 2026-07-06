@@ -25,8 +25,8 @@ router.post("/sync", async (req, res): Promise<void> => {
      VALUES ($1, $2, $3, $4, $5, $6, NOW())
      ON CONFLICT (user_id) DO UPDATE SET
        username       = EXCLUDED.username,
-       total_kills    = EXCLUDED.total_kills,
-       total_deaths   = EXCLUDED.total_deaths,
+       total_kills    = GREATEST(player_stats.total_kills, EXCLUDED.total_kills),
+       total_deaths   = GREATEST(player_stats.total_deaths, EXCLUDED.total_deaths),
        furthest_zone_id = GREATEST(player_stats.furthest_zone_id, EXCLUDED.furthest_zone_id),
        player_level   = GREATEST(player_stats.player_level, EXCLUDED.player_level),
        last_seen      = NOW()`,
