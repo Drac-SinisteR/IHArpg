@@ -934,12 +934,17 @@ export function zoneBaseLevel(zoneId: number): number {
   return 1600 + (zoneId - 7) * 500;
 }
 
+/** +1% HP per level above 50 */
+function hpLevelMult(level: number): number {
+  return 1 + Math.max(0, level - 50) * 0.01;
+}
+
 export function spawnPitEnemy(wave: number, killedEnemyNames: string[]): EnemyStats {
   const pool = killedEnemyNames.length > 0 ? killedEnemyNames : [ALL_ENEMY_TEMPLATES[0].name];
   const name = pool[Math.floor(Math.random() * pool.length)];
   const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
   const level = Math.max(1, wave);
-  const hp = Math.round((15 + level * 5) * 1.05 * 3);
+  const hp = Math.round((15 + level * 5) * 1.05 * 3 * hpLevelMult(level));
   return {
     name: template.name,
     emoji: template.emoji,
@@ -957,7 +962,7 @@ export function spawnEnemyByName(name: string, killCounts: Record<string, number
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
   const level = zoneBaseLevel(zoneId) + template.baseLevel + variance + killBonus;
-  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
@@ -1244,7 +1249,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     const template = pool[Math.floor(Math.random() * pool.length)];
     const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
     const level = zoneBaseLevel(0) + template.baseLevel + Math.floor(Math.random() * (template.levelVariance + 1)) + killBonus;
-    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
     return applyRarity({
       name: template.name, emoji: template.emoji, category: template.category, level,
       hp, maxHp: hp,
@@ -1272,7 +1277,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   // The Void — always Tarvokna
   if (zoneId === VOID_ZONE_ID) {
     const level = VOID_BOSS.baseLevel;
-    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
     return applyRarity({
       name: VOID_BOSS.name, emoji: VOID_BOSS.emoji, category: VOID_BOSS.category, level,
       hp, maxHp: hp,
@@ -1285,7 +1290,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   if (zoneId === BEYOND_ARENA_ID) {
     const fighter = BEYOND_ARENA_FIGHTERS[Math.floor(Math.random() * BEYOND_ARENA_FIGHTERS.length)];
     const level = fighter.baseLevel;
-    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
     return applyRarity({
       name: fighter.name, emoji: fighter.emoji, category: fighter.category, level,
       hp, maxHp: hp,
@@ -1299,7 +1304,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
   const level = zoneBaseLevel(zoneId) + template.baseLevel + variance + killBonus;
-  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
