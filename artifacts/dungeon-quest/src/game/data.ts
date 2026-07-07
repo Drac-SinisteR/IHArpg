@@ -729,6 +729,7 @@ export const ENEMY_REWARD_BONUS: Record<string, { mult: number; label: string; c
  * Supported formats: png, jpg, webp, gif
  * ──────────────────────────────────────────────────────────────────── */
 export const ENEMY_IMAGES: Record<string, string> = {
+  'Training Dummy':          '/enemies/training dummy.jpg',
   'Goblin':                  '/enemies/goblin.jpg',
   'Dark Goblin':             '/enemies/goblin dark.jpg',
   'Goblin Warg Rider':       '/enemies/goblin dark warg mount.jpg',
