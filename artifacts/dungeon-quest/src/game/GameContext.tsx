@@ -655,7 +655,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         setTimeout(() => {
           if (state.pitMode) {
             // Pit: advance wave, pick next enemy from previously killed enemies
-            const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0);
+            const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0 && n !== 'Training Dummy');
             const nextWave = state.pitWave + 1;
             const nextEnemy = spawnPitEnemy(nextWave, killedNames);
             dispatch({ type: 'PIT_NEXT_WAVE', payload: { nextEnemy } });

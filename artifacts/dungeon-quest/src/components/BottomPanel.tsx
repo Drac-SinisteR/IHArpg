@@ -787,8 +787,12 @@ export function BottomPanel() {
                           </div>
                           <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                             <span className="text-sm text-green-400 font-bold">Lv {dummyLevel}</span>
-                            <span className="text-sm text-slate-600">· {fmtN(dummyKills)} kills</span>
-                            <span className="text-xs text-slate-600">· next level at {fmtN(nextLevelKills)} kills</span>
+                            <span className="text-xs text-slate-500">HP {dummyLevel}</span>
+                            <span className="text-xs text-slate-500">ATK 1</span>
+                            <span className="text-xs text-slate-500">DEF 1</span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <span className="text-xs text-slate-600">{fmtN(dummyKills)} kills · next level at {fmtN(nextLevelKills)}</span>
                           </div>
                         </div>
                       </div>
