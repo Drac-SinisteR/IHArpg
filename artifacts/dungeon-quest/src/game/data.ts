@@ -934,9 +934,9 @@ export function zoneBaseLevel(zoneId: number): number {
   return 1600 + (zoneId - 7) * 500;
 }
 
-/** +1% HP per level above 50 */
+/** +5% HP per level above 50 */
 function hpLevelMult(level: number): number {
-  return 1 + Math.max(0, level - 50) * 0.01;
+  return 1 + Math.max(0, level - 50) * 0.05;
 }
 
 export function spawnPitEnemy(wave: number, killedEnemyNames: string[]): EnemyStats {
