@@ -778,7 +778,9 @@ export function BottomPanel() {
                         </div>
                       </div>
                       <div className="flex items-center gap-3 px-3 py-2.5">
-                        <span className="text-3xl">🪆</span>
+                        <div className="w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden border border-slate-700/50 bg-slate-900">
+                          <img src="/enemies/training dummy.jpg" alt="Training Dummy" className="w-full h-full object-cover object-top" onError={e => { (e.target as HTMLImageElement).style.display='none'; }} />
+                        </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="text-sm font-bold text-slate-100">Training Dummy</span>
