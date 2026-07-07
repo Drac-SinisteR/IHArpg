@@ -540,7 +540,7 @@ export function BottomPanel() {
               <ShopItem
                 emoji={nextWeapon?.emoji ?? weapon.emoji}
                 name={nextWeapon?.name ?? weapon.name}
-                sub={nextWeapon ? `+${nextWeapon.attackBonus} ATK` : `+${weapon.attackBonus} ATK`}
+                sub={nextWeapon ? `+${nextWeapon.attackBonus - weapon.attackBonus} ATK` : `+${weapon.attackBonus} ATK`}
                 cost={nextWeapon?.cost ?? 0}
                 canAfford={!!nextWeapon && player.gold >= nextWeapon.cost}
                 maxed={!nextWeapon}
@@ -549,7 +549,7 @@ export function BottomPanel() {
               <ShopItem
                 emoji={nextArmor?.emoji ?? armor.emoji}
                 name={nextArmor?.name ?? armor.name}
-                sub={nextArmor ? `+${nextArmor.defenseBonus} DEF` : `+${armor.defenseBonus} DEF`}
+                sub={nextArmor ? `+${nextArmor.defenseBonus - armor.defenseBonus} DEF` : `+${armor.defenseBonus} DEF`}
                 cost={nextArmor?.cost ?? 0}
                 canAfford={!!nextArmor && player.gold >= nextArmor.cost}
                 maxed={!nextArmor}
@@ -558,7 +558,7 @@ export function BottomPanel() {
               <ShopItem
                 emoji={nextAccessory?.emoji ?? accessory.emoji}
                 name={nextAccessory?.name ?? accessory.name}
-                sub={nextAccessory ? `+${nextAccessory.hpBonus} MaxHP` : `+${accessory.hpBonus} MaxHP`}
+                sub={nextAccessory ? `+${nextAccessory.hpBonus - accessory.hpBonus} MaxHP` : `+${accessory.hpBonus} MaxHP`}
                 cost={nextAccessory?.cost ?? 0}
                 canAfford={!!nextAccessory && player.gold >= nextAccessory.cost}
                 maxed={!nextAccessory}
