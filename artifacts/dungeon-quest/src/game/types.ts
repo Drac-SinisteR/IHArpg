@@ -42,6 +42,7 @@ export interface EnemyStats {
   rewardMult?: number;
   isBoss?: boolean;
   bossLabel?: string;
+  noAttack?: boolean;
 }
 
 export interface ZoneData {

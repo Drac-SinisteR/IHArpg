@@ -679,6 +679,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       }, d(600));
     } else {
       setTimeout(() => {
+        if (state.enemy.noAttack) {
+          setTimeout(() => {
+            dispatch({ type: 'SET_PHASE', payload: 'idle' });
+            lockedRef.current = false;
+          }, d(700));
+          return;
+        }
         const dodged = Math.random() < state.player.dodge;
         const enemyHit = dodged ? { damage: 0, isCrit: false } : calculateDamage(state.enemy.attack, totalDefense);
         const newPlayerHp = dodged ? state.player.hp : Math.max(0, state.player.hp - enemyHit.damage);

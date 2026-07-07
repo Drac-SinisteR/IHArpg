@@ -683,6 +683,7 @@ const FROZEN_TUNDRA_BOSS_TEMPLATES: EnemyTemplate[] = [
 
 /* ── The Void ────────────────────────────────────────────────────── */
 export const VOID_ZONE_ID = 101;
+export const TRAINING_DUMMY_ZONE_ID = 102;
 export const VOID_BOSS: EnemyTemplate = {
   name: 'Tarvokna, the Void Lord', emoji: '👁️', category: 'demon', baseLevel: 10_000, levelVariance: 0,
 };
@@ -919,12 +920,14 @@ function applyRarity(enemy: EnemyStats): EnemyStats {
 export function getZoneName(zoneId: number): string {
   if (zoneId === BEYOND_ARENA_ID) return 'Combat Arena # 3J9-H88';
   if (zoneId === VOID_ZONE_ID) return 'The Void';
+  if (zoneId === TRAINING_DUMMY_ZONE_ID) return 'Training Ground';
   return ZONES[zoneId]?.name ?? 'Unknown';
 }
 
 export function zoneBaseLevel(zoneId: number): number {
   if (zoneId === 0) return 0;
   if (zoneId === 100) return 0; // Beyond Arena — baseLevel IS the level
+  if (zoneId === TRAINING_DUMMY_ZONE_ID) return 0;
   if (zoneId <= 7) return Math.round(25 * Math.pow(2, zoneId - 1));
   // After zone 7 (base 1600), grow linearly by +500 per zone instead of doubling
   return 1600 + (zoneId - 7) * 500;
@@ -1248,6 +1251,23 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       defense: Math.round((2 + level * 1.4) * 1.05),
     });
   }
+  // Training Ground — Training Dummy
+  if (zoneId === TRAINING_DUMMY_ZONE_ID) {
+    const kills = killCounts['Training Dummy'] ?? 0;
+    const level = 1 + Math.floor(kills / 500);
+    return {
+      name: 'Training Dummy',
+      emoji: '🪆',
+      category: 'humanoid',
+      level,
+      hp: level,
+      maxHp: level,
+      attack: 1,
+      defense: 1,
+      noAttack: true,
+    };
+  }
+
   // The Void — always Tarvokna
   if (zoneId === VOID_ZONE_ID) {
     const level = VOID_BOSS.baseLevel;

@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, getZoneName } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { fmtN } from '@/lib/utils';
@@ -756,6 +756,57 @@ export function BottomPanel() {
                   <span className="text-slate-300 not-italic font-semibold">Zones of The Beyond</span> are different from the 51 cursed lands — they arrive without warning, each one permanent. Once a Beyond zone opens, it never closes. Hunters who discover them early earn the right to claim their glory first.
                 </p>
               </div>
+
+              {/* ── Training Ground ── */}
+              {(() => {
+                const dummyKills = (state.enemyKillCounts ?? {})['Training Dummy'] ?? 0;
+                const dummyLevel = 1 + Math.floor(dummyKills / 500);
+                const nextLevelKills = dummyLevel * 500;
+                return (
+                  <div className="flex flex-col gap-2">
+                    <div className="text-xs font-bold uppercase tracking-widest text-green-600 mb-1">Training Ground</div>
+                    <div className="rounded-xl border border-green-800/40 bg-gradient-to-br from-slate-900/80 via-green-950/20 to-slate-900/80 overflow-hidden">
+                      <div className="flex items-center gap-2 px-3 pt-3 pb-2 border-b border-green-900/30">
+                        <span className="text-lg">🪆</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-sm font-black text-green-300 tracking-wide">Training Ground</span>
+                            <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-900/50 border border-green-600/40 text-green-300 font-bold">🔓 Always Open</span>
+                            <span className="text-xs text-slate-500 italic">For beginners</span>
+                          </div>
+                          <p className="text-sm text-slate-500 italic mt-0.5">A safe place to sharpen your skills. The dummy never strikes back.</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 px-3 py-2.5">
+                        <span className="text-3xl">🪆</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <span className="text-sm font-bold text-slate-100">Training Dummy</span>
+                          </div>
+                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                            <span className="text-sm text-green-400 font-bold">Lv {dummyLevel}</span>
+                            <span className="text-sm text-slate-600">· {fmtN(dummyKills)} kills</span>
+                            <span className="text-xs text-slate-600">· next level at {fmtN(nextLevelKills)} kills</span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="px-3 py-2.5 border-t border-green-900/20 bg-slate-900/40 flex items-center gap-3">
+                        <button
+                          onClick={() => travelTo(TRAINING_DUMMY_ZONE_ID)}
+                          className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
+                            zone.zoneId === TRAINING_DUMMY_ZONE_ID
+                              ? 'bg-green-700/60 border-green-500/70 text-green-100'
+                              : 'bg-green-900/40 border-green-600/50 text-green-300 hover:bg-green-800/50'
+                          }`}
+                        >
+                          🪆 {zone.zoneId === TRAINING_DUMMY_ZONE_ID ? 'Training ▶' : 'Enter Training Ground'}
+                        </button>
+                        <p className="text-xs text-slate-600 italic leading-relaxed">The dummy never attacks. Stats start at 1 — levels up every 500 kills.</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* ── Discovered: Combat Arena # 3J9-H88 ── */}
               <div className="flex flex-col gap-2">
