@@ -546,6 +546,8 @@ export function BottomPanel() {
                           const shields = masteryShields?.[t.name] ?? 0;
                           const toNext = total % 50_000 === 0 && total > 0 ? 50_000 : 50_000 - (total % 50_000);
                           const pct = (total > 0 && total % 50_000 === 0) ? 100 : Math.min(100, ((total % 50_000) / 50_000) * 100);
+                          const alloc = state.masteryMarkAllocations?.[t.name];
+                          const poolAvail = state.masteryMarkPools?.[t.name] ?? 0;
                           if (total === 0) return null;
                           return (
                             <div className="flex flex-col gap-0.5 pt-0.5">
@@ -568,6 +570,28 @@ export function BottomPanel() {
                               <div className="h-1 w-full rounded-full bg-slate-700/60 overflow-hidden">
                                 <div className="h-full rounded-full bg-amber-500/70 transition-all" style={{ width: `${pct}%` }} />
                               </div>
+                              {/* ── Mark allocation bonuses (purple) ── */}
+                              {(alloc || poolAvail > 0) && (
+                                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+                                  {poolAvail > 0 && (
+                                    <span className="text-[11px] font-bold text-violet-400 bg-violet-950/40 border border-violet-700/40 px-1.5 py-0.5 rounded-full">
+                                      {poolAvail} unspent
+                                    </span>
+                                  )}
+                                  {(alloc?.xp ?? 0) > 0 && (
+                                    <span className="text-[11px] font-bold text-violet-300">⭐ +{alloc!.xp}% XP</span>
+                                  )}
+                                  {(alloc?.gold ?? 0) > 0 && (
+                                    <span className="text-[11px] font-bold text-violet-300">💰 +{alloc!.gold}% Gold</span>
+                                  )}
+                                  {(alloc?.shield ?? 0) > 0 && (
+                                    <span className="text-[11px] font-bold text-violet-300">🛡 {alloc!.shield} placed</span>
+                                  )}
+                                  {(alloc?.hp ?? 0) > 0 && (
+                                    <span className="text-[11px] font-bold text-violet-400">💔 −{alloc!.hp}% HP</span>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           );
                         })()}
