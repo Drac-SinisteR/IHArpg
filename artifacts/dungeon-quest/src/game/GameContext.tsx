@@ -318,8 +318,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         zone = { ...zone, killsInZone: zone.killsInZone + 1 };
       }
       const maxZoneReached = Math.max(state.maxZoneReached, zone.zoneId);
-      const recordKillsInZone = maxZoneReached > state.maxZoneReached ? 0 : state.recordKillsInZone;
-      const recordKillsZoneId = maxZoneReached > state.maxZoneReached ? maxZoneReached : state.recordKillsZoneId;
+      // When a zone is completed (boss killed), state.zone.killsInZone + 1 = total kills for that run
+      const completedKills = state.zone.killsInZone + 1;
+      const newRecordOnClear = (advanceZone || lockedLoop) && completedKills > state.recordKillsInZone;
+      const recordKillsInZone = newRecordOnClear ? completedKills : state.recordKillsInZone;
+      const recordKillsZoneId = newRecordOnClear ? prevZoneId : state.recordKillsZoneId;
       let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
       if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
       if (lockedLoop) {
@@ -354,11 +357,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const deathLog = [...(state.deathLog ?? []), entry].slice(-100);
       const prevRecord = state.recordKillsInZone ?? 0;
       const newKills = state.zone.killsInZone;
-      const atMaxZone = state.zone.zoneId === state.maxZoneReached;
-      const recordKillsInZone = atMaxZone ? Math.max(prevRecord, newKills) : prevRecord;
-      const recordKillsZoneId = (atMaxZone && newKills > prevRecord)
+      const newRecordOnDeath = newKills > prevRecord;
+      const recordKillsInZone = newRecordOnDeath ? newKills : prevRecord;
+      const recordKillsZoneId = newRecordOnDeath
         ? state.zone.zoneId
-        : (state.recordKillsZoneId ?? state.maxZoneReached);
+        : (state.recordKillsZoneId ?? state.zone.zoneId);
       let s: GameState = addLog(state, `You have been slain by ${state.enemy.name} for ${action.payload.damage} damage... but your legend lives on.`, 'player-death');
       return grantNewTitles({ ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, deathLog, recordKillsInZone, recordKillsZoneId, totalDeaths: (state.totalDeaths ?? 0) + 1 });
     }
