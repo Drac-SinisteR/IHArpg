@@ -370,13 +370,17 @@ export function BottomPanel() {
                 {completedZones.length === 0 ? (
                   <p className="text-sm text-slate-600 italic px-1">Defeat a zone boss to record it here.</p>
                 ) : (
-                  completedZones.map(z => (
-                    <ZoneRow key={z.id} z={z} lockable badge={
-                      <span className={`text-xs font-bold flex-shrink-0 ${lockedZoneId === z.id ? 'text-amber-400' : 'text-emerald-500'}`}>
-                        {lockedZoneId === z.id ? '🔒' : '✓'}
-                      </span>
-                    } />
-                  ))
+                  completedZones.map(z => {
+                    const count = (state.zoneBossKillCount ?? {})[z.id] ?? 1;
+                    return (
+                      <ZoneRow key={z.id} z={z} lockable badge={
+                        <span className={`text-xs font-bold flex-shrink-0 flex items-center gap-1 ${lockedZoneId === z.id ? 'text-amber-400' : 'text-emerald-500'}`}>
+                          {lockedZoneId === z.id ? '🔒' : '✓'}
+                          <span className="text-slate-500 font-normal">×{count}</span>
+                        </span>
+                      } />
+                    );
+                  })
                 )}
               </div>
             </div>
