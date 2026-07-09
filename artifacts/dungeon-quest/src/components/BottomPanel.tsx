@@ -1655,42 +1655,112 @@ export function BottomPanel() {
                 </div>
               </div>
 
-              {/* ── Active Mastery Shields ── */}
+              {/* ── Mastery Marks ── */}
               {(() => {
-                const active = Object.entries(masteryShields ?? {}).filter(([, n]) => n > 0);
-                const allMarked = Object.entries(state.enemyKillCounts ?? {})
-                  .filter(([, k]) => k >= 50_000)
-                  .map(([name]) => name);
-                if (allMarked.length === 0) return null;
+                const avail = state.masteryMarksAvailable ?? 0;
+                const alloc = state.masteryMarkAllocations ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
+                const shields = state.masteryShieldCount ?? 0;
+                const totalEarned = avail + (alloc.xp ?? 0) + (alloc.gold ?? 0) + (alloc.hp ?? 0) + (alloc.shield ?? 0);
+                if (totalEarned === 0) return null;
+
+                type Cat = 'xp' | 'gold' | 'hp' | 'shield';
+                const cards: { cat: Cat; icon: string; label: string; effect: string; current: string; cap?: number; disabled?: boolean }[] = [
+                  {
+                    cat: 'xp', icon: '⭐', label: 'XP Boost',
+                    effect: '+1% XP per mark',
+                    current: alloc.xp > 0 ? `+${alloc.xp}% XP gain` : 'No marks placed',
+                  },
+                  {
+                    cat: 'gold', icon: '💰', label: 'Gold Boost',
+                    effect: '+1% Gold per mark',
+                    current: alloc.gold > 0 ? `+${alloc.gold}% Gold gain` : 'No marks placed',
+                  },
+                  {
+                    cat: 'hp', icon: '💔', label: 'HP Sacrifice',
+                    effect: '−1% Max HP per mark',
+                    current: alloc.hp > 0 ? `−${alloc.hp}% Max HP (${alloc.hp}/60)` : 'No marks placed',
+                    cap: 60,
+                    disabled: (alloc.hp ?? 0) >= 60,
+                  },
+                  {
+                    cat: 'shield', icon: '🛡', label: 'Death Shield',
+                    effect: 'Absorbs 1 death per mark',
+                    current: shields > 0 ? `${shields} shield${shields !== 1 ? 's' : ''} active` : alloc.shield > 0 ? 'All shields spent' : 'No marks placed',
+                  },
+                ];
+
                 return (
                   <div>
-                    <div className="text-xs uppercase tracking-widest text-amber-500 font-bold mb-1.5">⚜ Mastery Shields</div>
-                    <div className="flex flex-col gap-1">
-                      {allMarked.map(name => {
-                        const kills = state.enemyKillCounts[name] ?? 0;
-                        const marks = Math.floor(kills / 50_000);
-                        const shields = masteryShields?.[name] ?? 0;
-                        const pct = (kills > 0 && kills % 50_000 === 0) ? 100 : Math.min(100, ((kills % 50_000) / 50_000) * 100);
-                        return (
-                          <div key={name} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-950/30 border border-amber-700/30">
-                            <span className="text-amber-400 text-base flex-shrink-0">⚜</span>
-                            <span className="text-sm font-semibold text-slate-200 flex-1 truncate">{name}</span>
-                            <span className="text-xs text-amber-500 tabular-nums flex-shrink-0">{marks}× mark{marks !== 1 ? 's' : ''}</span>
-                            {shields > 0 ? (
-                              <span className="text-sm font-black text-amber-300 bg-amber-900/60 border border-amber-500/50 px-2 py-0.5 rounded-full flex-shrink-0">🛡 {shields}</span>
-                            ) : (
-                              <span className="text-sm text-slate-600 flex-shrink-0">spent</span>
-                            )}
-                            <div className="w-12 h-1 rounded-full bg-slate-700/60 overflow-hidden flex-shrink-0">
-                              <div className="h-full rounded-full bg-amber-500/60" style={{ width: `${pct}%` }} />
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="text-xs uppercase tracking-widest text-amber-500 font-bold">⚜ Mastery Marks</div>
+                      {avail > 0 && (
+                        <span className="text-xs font-black text-amber-300 bg-amber-900/60 border border-amber-500/50 px-2 py-0.5 rounded-full animate-pulse">
+                          {avail} to spend
+                        </span>
+                      )}
+                      {avail === 0 && (
+                        <span className="text-xs text-slate-600">{totalEarned} earned total</span>
+                      )}
                     </div>
-                    {active.length === 0 && (
-                      <p className="text-xs text-slate-600 mt-1">All shields spent — keep grinding to earn more at the next 50,000 mark.</p>
-                    )}
+                    <div className="grid grid-cols-2 gap-2">
+                      {cards.map(({ cat, icon, label, effect, current, disabled }) => (
+                        <div
+                          key={cat}
+                          className={`flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border ${
+                            disabled
+                              ? 'bg-slate-900/30 border-slate-700/30'
+                              : cat === 'hp'
+                              ? 'bg-red-950/20 border-red-800/30'
+                              : cat === 'shield'
+                              ? 'bg-amber-950/20 border-amber-700/30'
+                              : 'bg-slate-800/30 border-slate-700/30'
+                          }`}
+                        >
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-base leading-none">{icon}</span>
+                            <span className="text-xs font-bold uppercase tracking-wide text-slate-300">{label}</span>
+                          </div>
+                          <div className="text-[11px] text-slate-500">{effect}</div>
+                          <div className={`text-xs font-semibold truncate ${
+                            cat === 'hp' && alloc.hp > 0 ? 'text-red-400'
+                            : cat === 'shield' && shields > 0 ? 'text-amber-300'
+                            : alloc[cat] > 0 ? 'text-emerald-400'
+                            : 'text-slate-600'
+                          }`}>{current}</div>
+                          <button
+                            onClick={() => dispatch({ type: 'ALLOCATE_MASTERY_MARK', payload: { category: cat } })}
+                            disabled={avail <= 0 || !!disabled}
+                            className={`mt-0.5 text-xs font-bold py-1 rounded-lg border transition-all ${
+                              avail > 0 && !disabled
+                                ? cat === 'hp'
+                                  ? 'bg-red-900/40 border-red-700/50 text-red-300 hover:bg-red-800/50 active:scale-95'
+                                  : 'bg-amber-900/40 border-amber-700/50 text-amber-300 hover:bg-amber-800/50 active:scale-95'
+                                : 'bg-slate-800/30 border-slate-700/20 text-slate-600 cursor-not-allowed'
+                            }`}
+                          >
+                            {disabled ? 'Capped (60/60)' : avail > 0 ? '+ Place Mark' : 'No marks'}
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                    {/* Progress to next mark */}
+                    {(() => {
+                      const topEntry = Object.entries(state.enemyKillCounts ?? {})
+                        .map(([name, k]) => ({ name, toNext: 50_000 - ((k as number) % 50_000), pct: Math.min(100, ((k as number) % 50_000) / 50_000 * 100) }))
+                        .filter(e => e.toNext < 50_000)
+                        .sort((a, b) => a.toNext - b.toNext)[0];
+                      if (!topEntry) return null;
+                      return (
+                        <div className="flex items-center gap-2 mt-1 px-2 py-1.5 rounded-lg bg-slate-800/30 border border-slate-700/20">
+                          <span className="text-[10px] text-slate-500 flex-shrink-0">Next mark:</span>
+                          <span className="text-[10px] font-semibold text-slate-400 flex-1 truncate">{topEntry.name}</span>
+                          <div className="w-20 h-1.5 rounded-full bg-slate-700/60 overflow-hidden flex-shrink-0">
+                            <div className="h-full rounded-full bg-amber-500/70" style={{ width: `${topEntry.pct}%` }} />
+                          </div>
+                          <span className="text-[10px] text-slate-500 flex-shrink-0">{fmtN(topEntry.toNext)} left</span>
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })()}

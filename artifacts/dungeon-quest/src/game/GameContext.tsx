@@ -71,6 +71,9 @@ function createInitialState(): GameState {
     pitMaxDamage: 0,
     pitRunHistory: [],
     masteryShields: {},
+    masteryMarksAvailable: 0,
+    masteryMarkAllocations: { xp: 0, gold: 0, hp: 0, shield: 0 },
+    masteryShieldCount: 0,
     pitCrystals: 0,
     zerkExpiry: null,
     pitCrystalBuysToday: 0,
@@ -128,6 +131,13 @@ function loadSave(): GameState | null {
     if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     if (!saved.masteryShields)       saved.masteryShields = {};
+    if (saved.masteryMarksAvailable == null) saved.masteryMarksAvailable = 0;
+    if (!saved.masteryMarkAllocations) saved.masteryMarkAllocations = { xp: 0, gold: 0, hp: 0, shield: 0 };
+    if (saved.masteryShieldCount == null) {
+      // Migrate legacy per-enemy shields to global pool
+      const legacy = Object.values(saved.masteryShields).reduce((a, b) => a + (b as number), 0);
+      saved.masteryShieldCount = legacy;
+    }
     if (saved.pitCrystals == null)   saved.pitCrystals    = 0;
     if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
@@ -248,7 +258,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...s, phase: 'enemy-attacking' };
     }
     case 'ENEMY_DIED': {
-      const { xpGain, goldGain } = action.payload;
+      // Apply mastery mark XP/gold multipliers
+      const xpMult  = 1 + 0.01 * (state.masteryMarkAllocations?.xp   ?? 0);
+      const goldMult = 1 + 0.01 * (state.masteryMarkAllocations?.gold ?? 0);
+      const xpGain   = Math.floor(action.payload.xpGain   * xpMult);
+      const goldGain = Math.floor(action.payload.goldGain * goldMult);
       let p = { ...state.player };
       p.xp += xpGain;
       p.gold += goldGain;
@@ -272,12 +286,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (actualHeal > 0) s = addLog(s, `💚 You recover ${actualHeal} HP after battle!`, 'heal');
       if (potionDrop) s = addLog(s, `🧪 A potion dropped!`, 'heal');
 
-      // Mastery shield: grant 1 shield per 50,000 kills of the same enemy
+      // Mastery marks: grant 1 mark per 50,000 kills — player chooses how to spend
       const marksGranted = Math.floor(newKills / 50_000) - Math.floor(oldKills / 50_000);
-      let masteryShields = state.masteryShields ?? {};
+      const masteryShields = state.masteryShields ?? {};
+      const masteryMarksAvailable = (state.masteryMarksAvailable ?? 0) + marksGranted;
       if (marksGranted > 0) {
-        masteryShields = { ...masteryShields, [state.enemy.name]: (masteryShields[state.enemy.name] ?? 0) + marksGranted };
-        s = addLog(s, `⚜ MASTERY MARK! ${Math.floor(newKills / 50_000)}× mastery of ${state.enemy.name} — a death shield has been forged!`, 'level-up');
+        s = addLog(s, `⚜ MASTERY MARK earned! (${Math.floor(newKills / 50_000)}× ${state.enemy.name}) — ${masteryMarksAvailable} mark${masteryMarksAvailable !== 1 ? 's' : ''} to spend in Status tab`, 'level-up');
       }
 
       const prevRarity = state.rarityKillCounts ?? {};
@@ -299,7 +313,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields });
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarksAvailable });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -338,13 +352,35 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return grantNewTitles(s);
     }
     case 'MASTERY_SHIELD_BLOCK': {
-      const { enemyName } = action.payload;
-      const shields = state.masteryShields ?? {};
-      const remaining = Math.max(0, (shields[enemyName] ?? 1) - 1);
-      const masteryShields = { ...shields, [enemyName]: remaining };
-      let s = addLog(state, `⚜ MASTERY SHIELD! Your mastery of ${enemyName} absorbs the killing blow! (${remaining} shield${remaining !== 1 ? 's' : ''} remaining)`, 'system');
-      s = { ...s, player: { ...s.player, hp: 1 }, masteryShields, phase: 'enemy-attacking' };
+      const masteryShieldCount = Math.max(0, (state.masteryShieldCount ?? 0) - 1);
+      let s = addLog(state, `⚜ MASTERY SHIELD! A death shield absorbs the killing blow! (${masteryShieldCount} shield${masteryShieldCount !== 1 ? 's' : ''} remaining)`, 'system');
+      s = { ...s, player: { ...s.player, hp: 1 }, masteryShieldCount, phase: 'enemy-attacking' };
       return s;
+    }
+    case 'ALLOCATE_MASTERY_MARK': {
+      const { category } = action.payload;
+      if ((state.masteryMarksAvailable ?? 0) <= 0) return state;
+      const alloc = state.masteryMarkAllocations ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
+      const newAvail = (state.masteryMarksAvailable ?? 0) - 1;
+      if (category === 'hp') {
+        if ((alloc.hp ?? 0) >= 60) return state;
+        const reduction = Math.max(1, Math.floor(state.player.maxHp * 0.01));
+        const newMaxHp = Math.max(1, state.player.maxHp - reduction);
+        const newHp = Math.min(state.player.hp, newMaxHp);
+        const newAlloc = { ...alloc, hp: (alloc.hp ?? 0) + 1 };
+        let s = addLog(state, `⚜ Mark → HP Sacrifice: Max HP reduced by ${reduction} (−${newAlloc.hp}% total, ${newMaxHp} max)`, 'system');
+        return { ...s, masteryMarksAvailable: newAvail, masteryMarkAllocations: newAlloc, player: { ...state.player, maxHp: newMaxHp, hp: newHp } };
+      }
+      if (category === 'shield') {
+        const newAlloc = { ...alloc, shield: (alloc.shield ?? 0) + 1 };
+        const masteryShieldCount = (state.masteryShieldCount ?? 0) + 1;
+        let s = addLog(state, `⚜ Mark → Death Shield: ${masteryShieldCount} shield${masteryShieldCount !== 1 ? 's' : ''} active`, 'system');
+        return { ...s, masteryMarksAvailable: newAvail, masteryMarkAllocations: newAlloc, masteryShieldCount };
+      }
+      const newAlloc = { ...alloc, [category]: (alloc[category as 'xp' | 'gold'] ?? 0) + 1 };
+      const label = category === 'xp' ? `+${newAlloc.xp}% XP gain` : `+${newAlloc.gold}% Gold gain`;
+      let s = addLog(state, `⚜ Mark → ${category === 'xp' ? 'XP Boost' : 'Gold Boost'}: now ${label}`, 'system');
+      return { ...s, masteryMarksAvailable: newAvail, masteryMarkAllocations: newAlloc };
     }
     case 'PLAYER_DIED': {
       const entry = {
@@ -720,8 +756,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         const newPlayerHp = dodged ? state.player.hp : Math.max(0, state.player.hp - enemyHit.damage);
         dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged } });
         if (newPlayerHp <= 0) {
-          const isRareEnough = state.enemy.rarityTier !== undefined || state.enemy.isBoss;
-          const hasShield = isRareEnough && (state.masteryShields?.[state.enemy.name] ?? 0) > 0;
+          const hasShield = (state.masteryShieldCount ?? 0) > 0;
           setTimeout(() => {
             if (hasShield) {
               dispatch({ type: 'MASTERY_SHIELD_BLOCK', payload: { enemyName: state.enemy.name } });

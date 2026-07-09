@@ -131,6 +131,9 @@ export interface GameState {
   pitMaxDamage: number;
   pitRunHistory: PitRunRecord[];
   masteryShields: Record<string, number>;
+  masteryMarksAvailable: number;
+  masteryMarkAllocations: { xp: number; gold: number; hp: number; shield: number };
+  masteryShieldCount: number;
   pitCrystals: number;
   totalTimePlayed: number;
   earnedTitles: string[];
@@ -179,4 +182,5 @@ export type GameAction =
   | { type: 'BUY_ZERK_POTION' }
   | { type: 'LOCK_ZONE'; payload: { zoneId: number } }
   | { type: 'UNLOCK_ZONE' }
+  | { type: 'ALLOCATE_MASTERY_MARK'; payload: { category: 'xp' | 'gold' | 'hp' | 'shield' } }
   | { type: 'CLEAR_ZERK' };
