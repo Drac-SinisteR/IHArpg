@@ -308,7 +308,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const zoneBossKilled = advanceZone
         ? { ...state.zoneBossKilled, [prevZoneId]: true }
         : state.zoneBossKilled;
-      const zoneBossKillCount = advanceZone
+      const { lockedLoop } = action.payload;
+      const zoneBossKillCount = (advanceZone || lockedLoop)
         ? { ...state.zoneBossKillCount, [prevZoneId]: ((state.zoneBossKillCount ?? {})[prevZoneId] ?? 0) + 1 }
         : (state.zoneBossKillCount ?? {});
       if (advanceZone) {
@@ -321,6 +322,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const recordKillsZoneId = maxZoneReached > state.maxZoneReached ? maxZoneReached : state.recordKillsZoneId;
       let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
       if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
+      if (lockedLoop) {
+        const runCount = zoneBossKillCount[prevZoneId] ?? 1;
+        s = addLog(s, `🔒 Zone locked — ${getZoneName(prevZoneId)} cleared! (Run #${runCount}) Resetting...`, 'zone');
+      }
       if (enemy.rarityTier !== undefined) {
         const tier = RARITY_TIERS[enemy.rarityTier];
         s = addLog(s, `⚠ ${tier.emoji} ${tier.name.toUpperCase()} ${enemy.name} appears! (×${tier.rewardMult} rewards)`, 'system');
@@ -693,7 +698,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             const nextEnemy = state.targetEnemyName
               ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
               : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts);
-            dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone } });
+            dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone, lockedLoop: !!(wouldAdvance && zoneLocked) } });
           }
           lockedRef.current = false;
         }, d(1200));
