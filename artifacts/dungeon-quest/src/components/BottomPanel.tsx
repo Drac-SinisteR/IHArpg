@@ -263,28 +263,77 @@ export function BottomPanel() {
           const maxReached = state.maxZoneReached ?? 0;
           const completedZones  = ZONES.filter(z => bossKilled[z.id] === true);
           const inProgressZones = ZONES.filter(z => z.id <= maxReached && !bossKilled[z.id]);
+          const lockedZoneId = state.lockedZoneId ?? null;
+          const lockedZone = lockedZoneId !== null ? (ZONES[lockedZoneId] ?? null) : null;
 
-          const ZoneRow = ({ z, badge }: { z: typeof ZONES[number]; badge: React.ReactNode }) => (
-            <button
-              key={z.id}
-              onClick={() => travelTo(z.id)}
-              className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border text-left transition-all active:scale-[0.99] ${
-                zone.zoneId === z.id
-                  ? 'bg-cyan-900/40 border-cyan-600/40'
-                  : 'bg-slate-800/30 border-slate-700/30 hover:bg-slate-700/40 hover:border-slate-600/40'
-              }`}
-            >
-              <span className="text-xs font-mono font-bold text-slate-500 w-5 text-center flex-shrink-0">{z.id + 1}</span>
-              <span className={`text-sm font-semibold flex-1 truncate ${zone.zoneId === z.id ? 'text-cyan-100' : 'text-slate-200'}`}>
-                {zone.zoneId === z.id && <span className="text-cyan-400 mr-1">▶</span>}{z.name}
-              </span>
-              <span className="text-xs text-slate-500 mr-1">{z.difficulty}</span>
-              {badge}
-            </button>
-          );
+          const toggleLock = (zoneId: number) => {
+            if (lockedZoneId === zoneId) {
+              dispatch({ type: 'UNLOCK_ZONE' });
+            } else {
+              dispatch({ type: 'LOCK_ZONE', payload: { zoneId } });
+            }
+          };
+
+          const ZoneRow = ({ z, badge, lockable }: { z: typeof ZONES[number]; badge: React.ReactNode; lockable?: boolean }) => {
+            const isLocked = lockedZoneId === z.id;
+            return (
+              <div
+                key={z.id}
+                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border transition-all ${
+                  zone.zoneId === z.id
+                    ? 'bg-cyan-900/40 border-cyan-600/40'
+                    : isLocked
+                    ? 'bg-amber-900/20 border-amber-600/30'
+                    : 'bg-slate-800/30 border-slate-700/30'
+                }`}
+              >
+                <button
+                  onClick={() => travelTo(z.id)}
+                  className="flex items-center gap-2 flex-1 min-w-0 text-left active:scale-[0.99]"
+                >
+                  <span className="text-xs font-mono font-bold text-slate-500 w-5 text-center flex-shrink-0">{z.id + 1}</span>
+                  <span className={`text-sm font-semibold flex-1 truncate ${zone.zoneId === z.id ? 'text-cyan-100' : isLocked ? 'text-amber-200' : 'text-slate-200'}`}>
+                    {zone.zoneId === z.id && <span className="text-cyan-400 mr-1">▶</span>}{z.name}
+                  </span>
+                  <span className="text-xs text-slate-500 mr-1">{z.difficulty}</span>
+                  {badge}
+                </button>
+                {lockable && (
+                  <button
+                    onClick={() => toggleLock(z.id)}
+                    title={isLocked ? 'Unlock zone (allow auto-advance)' : 'Lock zone (stay here, no auto-advance)'}
+                    className={`flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-md border text-sm transition-all active:scale-90 ${
+                      isLocked
+                        ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 hover:bg-amber-500/30'
+                        : 'bg-slate-700/30 border-slate-600/30 text-slate-500 hover:bg-slate-600/40 hover:text-slate-300'
+                    }`}
+                  >
+                    {isLocked ? '🔒' : '🔓'}
+                  </button>
+                )}
+              </div>
+            );
+          };
 
           return (
             <div className="flex flex-col gap-3">
+
+              {/* Locked zone banner */}
+              {lockedZone && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-900/25 border border-amber-600/40">
+                  <span className="text-base leading-none">🔒</span>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-xs font-bold text-amber-300">Zone Locked — </span>
+                    <span className="text-xs text-amber-200/80">looping <span className="font-semibold">{lockedZone.name}</span>, auto-advance disabled</span>
+                  </div>
+                  <button
+                    onClick={() => dispatch({ type: 'UNLOCK_ZONE' })}
+                    className="text-xs font-bold text-amber-400 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-600/40 hover:border-amber-400/60 transition-colors flex-shrink-0"
+                  >
+                    Unlock
+                  </button>
+                </div>
+              )}
 
               {/* Kill stats */}
               <div className="flex gap-2">
@@ -322,8 +371,10 @@ export function BottomPanel() {
                   <p className="text-sm text-slate-600 italic px-1">Defeat a zone boss to record it here.</p>
                 ) : (
                   completedZones.map(z => (
-                    <ZoneRow key={z.id} z={z} badge={
-                      <span className="text-xs text-emerald-500 font-bold flex-shrink-0">✓</span>
+                    <ZoneRow key={z.id} z={z} lockable badge={
+                      <span className={`text-xs font-bold flex-shrink-0 ${lockedZoneId === z.id ? 'text-amber-400' : 'text-emerald-500'}`}>
+                        {lockedZoneId === z.id ? '🔒' : '✓'}
+                      </span>
                     } />
                   ))
                 )}

@@ -56,6 +56,7 @@ function createInitialState(): GameState {
     recordKillsInZone: 0,
     recordKillsZoneId: 0,
     zoneBossKillCount: {},
+    lockedZoneId: null,
     targetEnemyName: null,
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
     playerJustCritted: false,
@@ -99,6 +100,7 @@ function loadSave(): GameState | null {
     if (saved.recordKillsInZone == null) saved.recordKillsInZone = 0;
     if (saved.recordKillsZoneId == null) saved.recordKillsZoneId = saved.maxZoneReached ?? 0;
     if (!saved.zoneBossKillCount) saved.zoneBossKillCount = {};
+    if (saved.lockedZoneId === undefined) saved.lockedZoneId = null;
     if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
     if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
     if (!saved.rarityKillCounts) saved.rarityKillCounts = {};
@@ -418,6 +420,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pitCrystals = heldCrystals + 1;
       return addLog({ ...state, player: p, pitCrystals, pitCrystalBuysToday: buysToday + 1, pitCrystalResetDate: today }, `💎 Pit Run Crystal acquired! (${pitCrystals} held)`, 'system');
     }
+    case 'LOCK_ZONE':
+      return { ...state, lockedZoneId: action.payload.zoneId };
+    case 'UNLOCK_ZONE':
+      return { ...state, lockedZoneId: null };
     case 'BUY_ZERK_POTION': {
       const level = state.player.level;
       const cost = level >= 500 ? 5_000_000 : level >= 100 ? 2_000_000 : 500_000;
@@ -674,13 +680,16 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           } else {
             const zoneData = ZONES[state.zone.zoneId];
             const newKillsInZone = state.zone.killsInZone + 1;
-            const advanceZone =
+            const wouldAdvance =
               !state.targetEnemyName &&
               zoneData &&
               newKillsInZone >= zoneData.killsToAdvance &&
               state.zone.zoneId < ZONES.length - 1;
+            const zoneLocked = state.lockedZoneId === state.zone.zoneId;
+            const advanceZone = wouldAdvance && !zoneLocked;
             const nextZoneId = advanceZone ? state.zone.zoneId + 1 : state.zone.zoneId;
-            const nextKillsInZone = advanceZone ? 0 : newKillsInZone;
+            // When locked and quota is hit, reset killsInZone to loop the zone
+            const nextKillsInZone = advanceZone ? 0 : (wouldAdvance && zoneLocked ? 0 : newKillsInZone);
             const nextEnemy = state.targetEnemyName
               ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
               : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts);

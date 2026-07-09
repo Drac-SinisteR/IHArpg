@@ -116,6 +116,7 @@ export interface GameState {
   recordKillsInZone: number;
   recordKillsZoneId: number;
   zoneBossKillCount: Record<number, number>;
+  lockedZoneId: number | null;
   targetEnemyName: string | null;
   atkBonusExpiry: number | null;
   playerJustCritted: boolean;
@@ -176,4 +177,6 @@ export type GameAction =
   | { type: 'TICK_BONDING'; payload: { seconds: number } }
   | { type: 'BUY_PIT_CRYSTAL' }
   | { type: 'BUY_ZERK_POTION' }
+  | { type: 'LOCK_ZONE'; payload: { zoneId: number } }
+  | { type: 'UNLOCK_ZONE' }
   | { type: 'CLEAR_ZERK' };
