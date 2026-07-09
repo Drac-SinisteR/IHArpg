@@ -272,12 +272,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (actualHeal > 0) s = addLog(s, `💚 You recover ${actualHeal} HP after battle!`, 'heal');
       if (potionDrop) s = addLog(s, `🧪 A potion dropped!`, 'heal');
 
-      // Mastery shield: grant 1 shield per 100,000 kills of the same enemy
-      const marksGranted = Math.floor(newKills / 100_000) - Math.floor(oldKills / 100_000);
+      // Mastery shield: grant 1 shield per 50,000 kills of the same enemy
+      const marksGranted = Math.floor(newKills / 50_000) - Math.floor(oldKills / 50_000);
       let masteryShields = state.masteryShields ?? {};
       if (marksGranted > 0) {
         masteryShields = { ...masteryShields, [state.enemy.name]: (masteryShields[state.enemy.name] ?? 0) + marksGranted };
-        s = addLog(s, `⚜ MASTERY MARK! ${Math.floor(newKills / 100_000)}× mastery of ${state.enemy.name} — a death shield has been forged!`, 'level-up');
+        s = addLog(s, `⚜ MASTERY MARK! ${Math.floor(newKills / 50_000)}× mastery of ${state.enemy.name} — a death shield has been forged!`, 'level-up');
       }
 
       const prevRarity = state.rarityKillCounts ?? {};

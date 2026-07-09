@@ -319,7 +319,7 @@ export function checkTitleRequirement(req: TitleRequirement, state: GameState): 
     case 'masteryMarks': {
       let total = 0;
       for (const k of Object.values(state.enemyKillCounts ?? {})) {
-        total += Math.floor((k as number) / 100_000);
+        total += Math.floor((k as number) / 50_000);
       }
       return total >= req.value;
     }

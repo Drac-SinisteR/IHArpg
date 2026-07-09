@@ -542,10 +542,10 @@ export function BottomPanel() {
                           </div>
                         )}
                         {(() => {
-                          const marks = Math.floor(total / 100_000);
+                          const marks = Math.floor(total / 50_000);
                           const shields = masteryShields?.[t.name] ?? 0;
-                          const toNext = total % 100_000 === 0 && total > 0 ? 100_000 : 100_000 - (total % 100_000);
-                          const pct = (total > 0 && total % 100_000 === 0) ? 100 : Math.min(100, ((total % 100_000) / 100_000) * 100);
+                          const toNext = total % 50_000 === 0 && total > 0 ? 50_000 : 50_000 - (total % 50_000);
+                          const pct = (total > 0 && total % 50_000 === 0) ? 100 : Math.min(100, ((total % 50_000) / 50_000) * 100);
                           if (total === 0) return null;
                           return (
                             <div className="flex flex-col gap-0.5 pt-0.5">
@@ -561,7 +561,7 @@ export function BottomPanel() {
                                     )}
                                   </>
                                 ) : (
-                                  <span className="text-xs text-slate-600 tabular-nums">{fmtN(100_000 - (total % 100_000))} to mark</span>
+                                  <span className="text-xs text-slate-600 tabular-nums">{fmtN(50_000 - (total % 50_000))} to mark</span>
                                 )}
                                 {marks > 0 && <span className="ml-auto text-xs text-slate-600 tabular-nums">next: {fmtN(toNext)}</span>}
                               </div>
@@ -908,7 +908,7 @@ export function BottomPanel() {
                   <div className="flex flex-col divide-y divide-slate-800/50">
                     {arenaFighters.map(f => {
                       const kills = arenaKills[f.name] ?? 0;
-                      const mark100k = kills >= 100_000;
+                      const mark100k = kills >= 50_000;
                       return (
                         <div key={f.name} className="flex items-center gap-3 px-3 py-2.5">
                           <div className="w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden border border-slate-700/50 bg-slate-900">
@@ -1290,7 +1290,7 @@ export function BottomPanel() {
                 <div className="p-3 rounded-xl border border-indigo-500/25 bg-indigo-500/8 mb-2">
                   <p className="text-xs font-bold text-indigo-300 mb-1">☠ Kill Bonus System</p>
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy type → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Every <span className="text-amber-300 font-bold">100,000 kills</span> of the same enemy → gain a permanent <span className="text-amber-300 font-bold">⚜ Mastery Shield</span> (absorbs one hit). Track both in the 🏹 Hunter's DB.
+                    Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy type → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Every <span className="text-amber-300 font-bold">50,000 kills</span> of the same enemy → gain a permanent <span className="text-amber-300 font-bold">⚜ Mastery Shield</span> (absorbs one hit). Track both in the 🏹 Hunter's DB.
                   </p>
                 </div>
 
@@ -1659,7 +1659,7 @@ export function BottomPanel() {
               {(() => {
                 const active = Object.entries(masteryShields ?? {}).filter(([, n]) => n > 0);
                 const allMarked = Object.entries(state.enemyKillCounts ?? {})
-                  .filter(([, k]) => k >= 100_000)
+                  .filter(([, k]) => k >= 50_000)
                   .map(([name]) => name);
                 if (allMarked.length === 0) return null;
                 return (
@@ -1668,9 +1668,9 @@ export function BottomPanel() {
                     <div className="flex flex-col gap-1">
                       {allMarked.map(name => {
                         const kills = state.enemyKillCounts[name] ?? 0;
-                        const marks = Math.floor(kills / 100_000);
+                        const marks = Math.floor(kills / 50_000);
                         const shields = masteryShields?.[name] ?? 0;
-                        const pct = (kills > 0 && kills % 100_000 === 0) ? 100 : Math.min(100, ((kills % 100_000) / 100_000) * 100);
+                        const pct = (kills > 0 && kills % 50_000 === 0) ? 100 : Math.min(100, ((kills % 50_000) / 50_000) * 100);
                         return (
                           <div key={name} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-950/30 border border-amber-700/30">
                             <span className="text-amber-400 text-base flex-shrink-0">⚜</span>
@@ -1689,7 +1689,7 @@ export function BottomPanel() {
                       })}
                     </div>
                     {active.length === 0 && (
-                      <p className="text-xs text-slate-600 mt-1">All shields spent — keep grinding to earn more at the next 100,000 mark.</p>
+                      <p className="text-xs text-slate-600 mt-1">All shields spent — keep grinding to earn more at the next 50,000 mark.</p>
                     )}
                   </div>
                 );
@@ -1764,7 +1764,7 @@ export function BottomPanel() {
               case 'gold':          return `${fmtN(player.gold)} / ${fmtN(req.value)} gold`;
               case 'killsOfEnemy':  return `${fmtN(state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0)} / ${fmtN(req.value)} kills`;
               case 'masteryMarks': {
-                const total = Object.values(state.enemyKillCounts ?? {}).reduce((a, k) => a + Math.floor((k as number) / 100_000), 0);
+                const total = Object.values(state.enemyKillCounts ?? {}).reduce((a, k) => a + Math.floor((k as number) / 50_000), 0);
                 return `${total} / ${req.value} marks`;
               }
               case 'rarityKills': {
@@ -1792,7 +1792,7 @@ export function BottomPanel() {
               case 'accessoryTier': cur = player.equipment.accessoryTier; max = req.value; break;
               case 'gold':          cur = player.gold; max = req.value; break;
               case 'killsOfEnemy':  cur = state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0; max = req.value; break;
-              case 'masteryMarks':  cur = Object.values(state.enemyKillCounts ?? {}).reduce((a, k) => a + Math.floor((k as number) / 100_000), 0); max = req.value; break;
+              case 'masteryMarks':  cur = Object.values(state.enemyKillCounts ?? {}).reduce((a, k) => a + Math.floor((k as number) / 50_000), 0); max = req.value; break;
               case 'rarityKills': {
                 let total = 0;
                 for (const byTier of Object.values(state.rarityKillCounts ?? {}))
