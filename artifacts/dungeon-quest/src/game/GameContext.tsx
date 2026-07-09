@@ -54,6 +54,8 @@ function createInitialState(): GameState {
     deathLog: [],
     maxZoneReached: 0,
     recordKillsInZone: 0,
+    recordKillsZoneId: 0,
+    zoneBossKillCount: {},
     targetEnemyName: null,
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
     playerJustCritted: false,
@@ -95,6 +97,8 @@ function loadSave(): GameState | null {
     if (!saved.player.equipment.accessoryTier) saved.player.equipment.accessoryTier = 0;
     if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
     if (saved.recordKillsInZone == null) saved.recordKillsInZone = 0;
+    if (saved.recordKillsZoneId == null) saved.recordKillsZoneId = saved.maxZoneReached ?? 0;
+    if (!saved.zoneBossKillCount) saved.zoneBossKillCount = {};
     if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
     if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
     if (!saved.rarityKillCounts) saved.rarityKillCounts = {};
@@ -302,6 +306,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const zoneBossKilled = advanceZone
         ? { ...state.zoneBossKilled, [prevZoneId]: true }
         : state.zoneBossKilled;
+      const zoneBossKillCount = advanceZone
+        ? { ...state.zoneBossKillCount, [prevZoneId]: ((state.zoneBossKillCount ?? {})[prevZoneId] ?? 0) + 1 }
+        : (state.zoneBossKillCount ?? {});
       if (advanceZone) {
         zone = { zoneId: zone.zoneId + 1, killsInZone: 0 };
       } else {
@@ -309,7 +316,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       }
       const maxZoneReached = Math.max(state.maxZoneReached, zone.zoneId);
       const recordKillsInZone = maxZoneReached > state.maxZoneReached ? 0 : state.recordKillsInZone;
-      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, playerJustCritted: false, zoneBossKilled };
+      const recordKillsZoneId = maxZoneReached > state.maxZoneReached ? maxZoneReached : state.recordKillsZoneId;
+      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
       if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
       if (enemy.rarityTier !== undefined) {
         const tier = RARITY_TIERS[enemy.rarityTier];
@@ -337,11 +345,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         rarityTier: state.enemy.rarityTier,
       };
       const deathLog = [...(state.deathLog ?? []), entry].slice(-100);
-      const recordKillsInZone = state.zone.zoneId === state.maxZoneReached
-        ? Math.max(state.recordKillsInZone ?? 0, state.zone.killsInZone)
-        : (state.recordKillsInZone ?? 0);
+      const prevRecord = state.recordKillsInZone ?? 0;
+      const newKills = state.zone.killsInZone;
+      const atMaxZone = state.zone.zoneId === state.maxZoneReached;
+      const recordKillsInZone = atMaxZone ? Math.max(prevRecord, newKills) : prevRecord;
+      const recordKillsZoneId = (atMaxZone && newKills > prevRecord)
+        ? state.zone.zoneId
+        : (state.recordKillsZoneId ?? state.maxZoneReached);
       let s: GameState = addLog(state, `You have been slain by ${state.enemy.name} for ${action.payload.damage} damage... but your legend lives on.`, 'player-death');
-      return grantNewTitles({ ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, deathLog, recordKillsInZone, totalDeaths: (state.totalDeaths ?? 0) + 1 });
+      return grantNewTitles({ ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, deathLog, recordKillsInZone, recordKillsZoneId, totalDeaths: (state.totalDeaths ?? 0) + 1 });
     }
     case 'RESPAWN': {
       const { enemy } = action.payload;

@@ -93,19 +93,38 @@ function BoardsTab() {
   const { state } = useGame();
   const stats = useGlobalStats();
   const { topPlayer, totalDeaths, onlinePlayers, todayPlayers } = stats;
-  const recordZone = ZONES[state.maxZoneReached] ?? ZONES[0];
   const onlineSet = new Set(onlinePlayers.map(p => p.username));
+
+  const recordZone = ZONES[state.recordKillsZoneId ?? state.maxZoneReached] ?? ZONES[0];
+
+  const bossCountMap = state.zoneBossKillCount ?? {};
+  const clearedZoneIds = Object.keys(bossCountMap).map(Number).filter(id => bossCountMap[id] > 0);
+  const furthestClearedId = clearedZoneIds.length > 0 ? Math.max(...clearedZoneIds) : -1;
+  const furthestClearedZone = furthestClearedId >= 0 ? (ZONES[furthestClearedId] ?? null) : null;
+  const furthestClearedCount = furthestClearedId >= 0 ? (bossCountMap[furthestClearedId] ?? 0) : 0;
 
   return (
     <div className="flex flex-col gap-4">
 
+      {/* ── Personal bests ── */}
+      <div>
+        <div className="text-xs uppercase tracking-widest text-slate-400 font-bold mb-1.5">⭐ Personal Bests</div>
+        <div className="grid grid-cols-2 gap-2">
+          <BoardCard
+            icon="☠" label="Most Kills in a Zone" value={recordZone.name}
+            sub={state.recordKillsInZone > 0 ? `${fmtN(state.recordKillsInZone)} kills before falling` : 'No record yet'}
+            color="text-amber-300" glow="#f59e0b"
+          />
+          <BoardCard
+            icon="🏰" label="Furthest Zone Cleared" value={furthestClearedZone ? furthestClearedZone.name : '—'}
+            sub={furthestClearedZone ? `Cleared ${furthestClearedCount} time${furthestClearedCount !== 1 ? 's' : ''}` : 'No zone cleared yet'}
+            color="text-cyan-300" glow="#06b6d4"
+          />
+        </div>
+      </div>
+
       {/* ── Summary cards ── */}
-      <div className="grid grid-cols-4 gap-2">
-        <BoardCard
-          icon="🏆" label="My Best" value={recordZone.name}
-          sub={`☠ ${fmtN(state.recordKillsInZone)} kills`}
-          color="text-amber-300" glow="#f59e0b"
-        />
+      <div className="grid grid-cols-3 gap-2">
         <BoardCard
           icon="👑" label="#1 Player" value={topPlayer?.username ?? '—'}
           sub={topPlayer ? `☠ ${fmtN(topPlayer.total_kills)} · ${getZoneName(topPlayer.furthest_zone_id)}` : 'No champion yet'}

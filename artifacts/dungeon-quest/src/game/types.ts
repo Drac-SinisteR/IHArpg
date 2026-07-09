@@ -114,6 +114,8 @@ export interface GameState {
   deathLog: DeathLogEntry[];
   maxZoneReached: number;
   recordKillsInZone: number;
+  recordKillsZoneId: number;
+  zoneBossKillCount: Record<number, number>;
   targetEnemyName: string | null;
   atkBonusExpiry: number | null;
   playerJustCritted: boolean;
