@@ -140,6 +140,19 @@ function loadSave(): GameState | null {
       if (typeof first === 'number') saved.masteryMarkAllocations = {}; // old global shape
     }
     if (!saved.masteryMarkAllocations) saved.masteryMarkAllocations = {};
+    // Recompute pools from kill counts so existing hunters get marks they already earned
+    {
+      const kills: Record<string, number> = saved.enemyKillCounts ?? {};
+      const allocs: Record<string, { xp: number; gold: number; hp: number; shield: number }> = saved.masteryMarkAllocations;
+      for (const [name, k] of Object.entries(kills)) {
+        const earned = Math.floor((k as number) / 50_000);
+        if (earned <= 0) continue;
+        const a = allocs[name] ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
+        const spent = (a.xp ?? 0) + (a.gold ?? 0) + (a.hp ?? 0) + (a.shield ?? 0);
+        const available = Math.max(0, earned - spent);
+        saved.masteryMarkPools[name] = available;
+      }
+    }
     if (saved.masteryShieldCount == null) saved.masteryShieldCount = 0;
     if (saved.pitCrystals == null)   saved.pitCrystals    = 0;
     if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
