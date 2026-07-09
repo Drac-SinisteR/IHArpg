@@ -1655,109 +1655,142 @@ export function BottomPanel() {
                 </div>
               </div>
 
-              {/* ── Mastery Marks ── */}
+              {/* ── Mastery Marks (per-enemy) ── */}
               {(() => {
-                const avail = state.masteryMarksAvailable ?? 0;
-                const alloc = state.masteryMarkAllocations ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
-                const shields = state.masteryShieldCount ?? 0;
-                const totalEarned = avail + (alloc.xp ?? 0) + (alloc.gold ?? 0) + (alloc.hp ?? 0) + (alloc.shield ?? 0);
-                if (totalEarned === 0) return null;
+                const pools   = state.masteryMarkPools      ?? {};
+                const allocs  = state.masteryMarkAllocations ?? {};
+                const shields = state.masteryShields         ?? {};
+
+                // Collect every enemy that has marks to spend or existing allocations
+                const enemyNames = [...new Set([
+                  ...Object.keys(pools).filter(n => (pools[n] ?? 0) > 0),
+                  ...Object.keys(allocs).filter(n => {
+                    const a = allocs[n];
+                    return a && (a.xp > 0 || a.gold > 0 || a.hp > 0 || a.shield > 0);
+                  }),
+                  ...Object.keys(shields).filter(n => (shields[n] ?? 0) > 0),
+                ])].sort();
+
+                if (enemyNames.length === 0) return null;
+
+                const totalAvail   = Object.values(pools).reduce((s, n) => s + (n ?? 0), 0);
+                const totalHpMarks = Object.values(allocs).reduce((s, a) => s + (a?.hp ?? 0), 0);
 
                 type Cat = 'xp' | 'gold' | 'hp' | 'shield';
-                const cards: { cat: Cat; icon: string; label: string; effect: string; current: string; cap?: number; disabled?: boolean }[] = [
-                  {
-                    cat: 'xp', icon: '⭐', label: 'XP Boost',
-                    effect: '+1% XP per mark',
-                    current: alloc.xp > 0 ? `+${alloc.xp}% XP gain` : 'No marks placed',
-                  },
-                  {
-                    cat: 'gold', icon: '💰', label: 'Gold Boost',
-                    effect: '+1% Gold per mark',
-                    current: alloc.gold > 0 ? `+${alloc.gold}% Gold gain` : 'No marks placed',
-                  },
-                  {
-                    cat: 'hp', icon: '💔', label: 'HP Sacrifice',
-                    effect: '−1% Max HP per mark',
-                    current: alloc.hp > 0 ? `−${alloc.hp}% Max HP (${alloc.hp}/60)` : 'No marks placed',
-                    cap: 60,
-                    disabled: (alloc.hp ?? 0) >= 60,
-                  },
-                  {
-                    cat: 'shield', icon: '🛡', label: 'Death Shield',
-                    effect: 'Absorbs 1 death per mark',
-                    current: shields > 0 ? `${shields} shield${shields !== 1 ? 's' : ''} active` : alloc.shield > 0 ? 'All shields spent' : 'No marks placed',
-                  },
+                const buckets: { cat: Cat; icon: string; label: string }[] = [
+                  { cat: 'xp',    icon: '⭐', label: 'XP'     },
+                  { cat: 'gold',  icon: '💰', label: 'Gold'   },
+                  { cat: 'hp',    icon: '💔', label: 'HP −1%' },
+                  { cat: 'shield',icon: '🛡', label: 'Shield' },
                 ];
 
                 return (
                   <div>
                     <div className="flex items-center gap-2 mb-2">
                       <div className="text-xs uppercase tracking-widest text-amber-500 font-bold">⚜ Mastery Marks</div>
-                      {avail > 0 && (
+                      {totalAvail > 0 && (
                         <span className="text-xs font-black text-amber-300 bg-amber-900/60 border border-amber-500/50 px-2 py-0.5 rounded-full animate-pulse">
-                          {avail} to spend
+                          {totalAvail} to spend
                         </span>
                       )}
-                      {avail === 0 && (
-                        <span className="text-xs text-slate-600">{totalEarned} earned total</span>
+                      {totalHpMarks > 0 && (
+                        <span className="text-xs text-red-400 ml-auto">−{totalHpMarks}% Max HP</span>
                       )}
                     </div>
-                    <div className="grid grid-cols-2 gap-2">
-                      {cards.map(({ cat, icon, label, effect, current, disabled }) => (
-                        <div
-                          key={cat}
-                          className={`flex flex-col gap-1.5 px-3 py-2.5 rounded-xl border ${
-                            disabled
-                              ? 'bg-slate-900/30 border-slate-700/30'
-                              : cat === 'hp'
-                              ? 'bg-red-950/20 border-red-800/30'
-                              : cat === 'shield'
-                              ? 'bg-amber-950/20 border-amber-700/30'
-                              : 'bg-slate-800/30 border-slate-700/30'
-                          }`}
-                        >
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-base leading-none">{icon}</span>
-                            <span className="text-xs font-bold uppercase tracking-wide text-slate-300">{label}</span>
+                    <p className="text-[11px] text-slate-600 mb-2 leading-relaxed">
+                      Marks are earned per enemy (every 50,000 kills). Each mark can only be spent on the enemy it came from — boosting XP/Gold when fighting it, adding a death shield against it, or sacrificing 1% Max HP globally.
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      {enemyNames.map(name => {
+                        const avail = pools[name] ?? 0;
+                        const a = allocs[name] ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
+                        const shieldCount = shields[name] ?? 0;
+
+                        return (
+                          <div key={name} className={`rounded-xl border px-3 py-2.5 ${avail > 0 ? 'bg-amber-950/15 border-amber-700/40' : 'bg-slate-800/20 border-slate-700/20'}`}>
+                            {/* Header row */}
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="text-amber-500 text-sm leading-none">⚜</span>
+                              <span className="text-sm font-bold text-slate-200 flex-1 truncate">{name}</span>
+                              {avail > 0 ? (
+                                <span className="text-[11px] font-black text-amber-300 bg-amber-900/60 border border-amber-600/40 px-1.5 py-0.5 rounded-full">
+                                  {avail} mark{avail !== 1 ? 's' : ''}
+                                </span>
+                              ) : (
+                                <span className="text-[11px] text-slate-600">all spent</span>
+                              )}
+                            </div>
+
+                            {/* 4 allocation buttons */}
+                            <div className="grid grid-cols-4 gap-1">
+                              {buckets.map(({ cat, icon, label }) => {
+                                const curVal = cat === 'shield' ? shieldCount : (a[cat] ?? 0);
+                                const hpCapped = cat === 'hp' && totalHpMarks >= 60;
+                                const canPlace = avail > 0 && !hpCapped;
+
+                                let valueLabel = '';
+                                if (cat === 'xp')     valueLabel = a.xp    > 0 ? `+${a.xp}%`    : '—';
+                                if (cat === 'gold')   valueLabel = a.gold  > 0 ? `+${a.gold}%`  : '—';
+                                if (cat === 'hp')     valueLabel = a.hp    > 0 ? `−${a.hp}%`    : '—';
+                                if (cat === 'shield') valueLabel = shieldCount > 0 ? `×${shieldCount}` : (a.shield > 0 ? 'spent' : '—');
+
+                                const valueColor =
+                                  cat === 'hp'     && a.hp    > 0 ? 'text-red-400'
+                                : cat === 'shield' && shieldCount > 0 ? 'text-amber-300 font-bold'
+                                : curVal          > 0 ? 'text-emerald-400'
+                                : 'text-slate-600';
+
+                                return (
+                                  <button
+                                    key={cat}
+                                    onClick={() => dispatch({ type: 'ALLOCATE_MASTERY_MARK', payload: { enemyName: name, category: cat } })}
+                                    disabled={!canPlace}
+                                    title={
+                                      hpCapped ? 'HP sacrifice capped at −60%'
+                                      : avail <= 0 ? 'No marks available for this enemy'
+                                      : `Place 1 mark → ${label}`
+                                    }
+                                    className={`flex flex-col items-center gap-0.5 py-2 px-1 rounded-lg border text-center transition-all ${
+                                      canPlace
+                                        ? cat === 'hp'
+                                          ? 'bg-red-950/30 border-red-800/40 hover:bg-red-900/40 active:scale-95 cursor-pointer'
+                                          : 'bg-slate-800/40 border-slate-700/40 hover:border-amber-600/50 hover:bg-amber-900/20 active:scale-95 cursor-pointer'
+                                        : 'bg-slate-900/20 border-slate-800/20 cursor-not-allowed opacity-60'
+                                    }`}
+                                  >
+                                    <span className="text-sm leading-none">{icon}</span>
+                                    <span className="text-[10px] font-semibold text-slate-400 mt-0.5">{label}</span>
+                                    <span className={`text-[10px] tabular-nums ${valueColor}`}>{valueLabel}</span>
+                                    {canPlace && (
+                                      <span className="text-[9px] text-amber-600 font-bold">+ place</span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
                           </div>
-                          <div className="text-[11px] text-slate-500">{effect}</div>
-                          <div className={`text-xs font-semibold truncate ${
-                            cat === 'hp' && alloc.hp > 0 ? 'text-red-400'
-                            : cat === 'shield' && shields > 0 ? 'text-amber-300'
-                            : alloc[cat] > 0 ? 'text-emerald-400'
-                            : 'text-slate-600'
-                          }`}>{current}</div>
-                          <button
-                            onClick={() => dispatch({ type: 'ALLOCATE_MASTERY_MARK', payload: { category: cat } })}
-                            disabled={avail <= 0 || !!disabled}
-                            className={`mt-0.5 text-xs font-bold py-1 rounded-lg border transition-all ${
-                              avail > 0 && !disabled
-                                ? cat === 'hp'
-                                  ? 'bg-red-900/40 border-red-700/50 text-red-300 hover:bg-red-800/50 active:scale-95'
-                                  : 'bg-amber-900/40 border-amber-700/50 text-amber-300 hover:bg-amber-800/50 active:scale-95'
-                                : 'bg-slate-800/30 border-slate-700/20 text-slate-600 cursor-not-allowed'
-                            }`}
-                          >
-                            {disabled ? 'Capped (60/60)' : avail > 0 ? '+ Place Mark' : 'No marks'}
-                          </button>
-                        </div>
-                      ))}
+                        );
+                      })}
                     </div>
-                    {/* Progress to next mark */}
+
+                    {/* Progress to next mark across all enemies */}
                     {(() => {
-                      const topEntry = Object.entries(state.enemyKillCounts ?? {})
-                        .map(([name, k]) => ({ name, toNext: 50_000 - ((k as number) % 50_000), pct: Math.min(100, ((k as number) % 50_000) / 50_000 * 100) }))
+                      const top = Object.entries(state.enemyKillCounts ?? {})
+                        .map(([n, k]) => {
+                          const rem = (k as number) % 50_000;
+                          return { name: n, toNext: 50_000 - rem, pct: Math.min(100, rem / 50_000 * 100) };
+                        })
                         .filter(e => e.toNext < 50_000)
                         .sort((a, b) => a.toNext - b.toNext)[0];
-                      if (!topEntry) return null;
+                      if (!top) return null;
                       return (
                         <div className="flex items-center gap-2 mt-1 px-2 py-1.5 rounded-lg bg-slate-800/30 border border-slate-700/20">
                           <span className="text-[10px] text-slate-500 flex-shrink-0">Next mark:</span>
-                          <span className="text-[10px] font-semibold text-slate-400 flex-1 truncate">{topEntry.name}</span>
+                          <span className="text-[10px] font-semibold text-slate-400 flex-1 truncate">{top.name}</span>
                           <div className="w-20 h-1.5 rounded-full bg-slate-700/60 overflow-hidden flex-shrink-0">
-                            <div className="h-full rounded-full bg-amber-500/70" style={{ width: `${topEntry.pct}%` }} />
+                            <div className="h-full rounded-full bg-amber-500/70" style={{ width: `${top.pct}%` }} />
                           </div>
-                          <span className="text-[10px] text-slate-500 flex-shrink-0">{fmtN(topEntry.toNext)} left</span>
+                          <span className="text-[10px] text-slate-500 flex-shrink-0">{fmtN(top.toNext)} left</span>
                         </div>
                       );
                     })()}
