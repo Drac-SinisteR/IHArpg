@@ -7,6 +7,7 @@ import { fmtN } from '@/lib/utils';
 import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses, getBondHours } from '@/game/titles';
 import type { TitleTier } from '@/game/titles';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
+import { TABS, type Tab } from '@/game/tabs';
 
 const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   const map: Record<string, number> = {};
@@ -15,9 +16,6 @@ const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   });
   return map;
 })();
-
-const TABS = ['🏹 Hunter\'s DB', '🏆 Titles', '💀 Souls', '🏪 Shop', '📊 Status', '🏅 Boards', '☠ Kill Log', '📜 Log', '🗺 Atlas', '🌌 The Beyond', '📘 Guide'] as const;
-type Tab = typeof TABS[number];
 
 /* ── chip ─────────────────────────────────────────────────────────── */
 function Chip({ active, onClick, children, title }: { active: boolean; onClick: () => void; children: React.ReactNode; title?: string }) {
@@ -191,11 +189,11 @@ function BoardsTab() {
 }
 
 /* ── tabs ─────────────────────────────────────────────────────────── */
-export function BottomPanel() {
+export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabChange: (t: Tab) => void }) {
   const { state, dispatch, sessionSeconds, liveTotalTimePlayed } = useGame();
   const { player, zone, maxZoneReached, targetEnemyName, masteryShields } = state;
 
-  const [activeTab, setActiveTab] = useState<Tab>('🏹 Hunter\'s DB');
+  const setActiveTab = onTabChange;
   const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills' | 'fewest'>('kills');
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
@@ -233,26 +231,6 @@ export function BottomPanel() {
 
   return (
     <div className="bottom-panel-outer border-t border-border bg-card/95 backdrop-blur-sm flex-shrink-0 flex flex-col">
-
-      {/* Tab bar */}
-      <div className="bottom-panel-tabs flex border-b border-border flex-shrink-0">
-        {TABS.map(tab => {
-          if (tab === '💀 Souls' && maxZoneReached < 2) return null;
-          return (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-5 py-2 text-xs font-semibold transition-colors border-b-2 -mb-px ${
-                activeTab === tab
-                  ? 'text-white border-primary'
-                  : 'text-slate-300 border-transparent hover:text-white'
-              }`}
-            >
-              {tab}
-            </button>
-          );
-        })}
-      </div>
 
       {/* Tab content */}
       <div className="bottom-panel-content px-4 py-2.5">

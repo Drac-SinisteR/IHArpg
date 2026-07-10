@@ -5,6 +5,7 @@ import { useGame } from '@/game/useGame';
 import { GameHeader } from '@/components/GameHeader';
 import { CombatZone } from '@/components/CombatZone';
 import { BottomPanel } from '@/components/BottomPanel';
+import { TABS, type Tab } from '@/game/tabs';
 import { GameOver } from './GameOver';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -223,6 +224,7 @@ function GameContent() {
   const [autoAttack, setAutoAttack] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
+  const [activeTab, setActiveTab] = useState<Tab>(TABS[0]);
 
   useEffect(() => { setGameSpeed(speedMultiplier); }, [speedMultiplier, setGameSpeed]);
   const [animationsEnabled, setAnimationsEnabled] = useState(
@@ -266,6 +268,8 @@ function GameContent() {
         pitWave={state.pitWave}
         speedMultiplier={speedMultiplier}
         onSpeedChange={setSpeedMultiplier}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
       />
 
       {optionsOpen && (
@@ -279,7 +283,7 @@ function GameContent() {
       )}
 
       <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={speedMultiplier} />
-      <BottomPanel />
+      <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
       {state.phase === 'player-dead' && <GameOver />}
     </div>
   );
