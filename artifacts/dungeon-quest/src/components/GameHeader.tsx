@@ -10,10 +10,22 @@ function zoneLabel(zoneId: number): string {
   return ZONES[zoneId]?.name ?? `Zone ${zoneId + 1}`;
 }
 
-const fmt = (n: number) =>
-  n >= 1_000_000 ? `${(n / 1_000_000).toFixed(1)}M`
-  : n >= 1_000   ? `${(n / 1_000).toFixed(1)}k`
-  : String(n);
+const fmtBig = (n: number): string => {
+  if (n >= 1e15) return `${(n / 1e15).toFixed(1)}Q`;
+  if (n >= 1e12) return `${(n / 1e12).toFixed(1)}T`;
+  if (n >= 1e9)  return `${(n / 1e9).toFixed(1)}B`;
+  if (n >= 1e6)  return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3)  return `${(n / 1e3).toFixed(1)}K`;
+  return n.toLocaleString();
+};
+
+const fmtLvl = (n: number): string => {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
+  return String(n);
+};
+
+const fmt = fmtBig;
 
 const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
 
@@ -84,29 +96,29 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           </div>
         ) : null;
       })()}
-      <div className="header-inner px-5 py-2.5 grid gap-3 items-center" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) auto minmax(0,1.8fr)' }}>
+      <div className="header-inner px-4 py-2 grid gap-3 items-center" style={{ gridTemplateColumns: 'minmax(190px,1.1fr) minmax(0,1.4fr) auto minmax(0,2.2fr)' }}>
 
-        {/* Left — logo + player */}
-        <div className="flex flex-col gap-1.5">
-          {/* Brand logos */}
-          <div className="flex items-center gap-2 mb-0.5">
-            <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-6 h-6" />
-            <span
-              className="text-xs font-black tracking-widest uppercase"
-              style={{ color: '#c9a227', textShadow: '0 0 10px rgba(201,162,39,0.7)' }}
-            >
+        {/* ── Left — brand + player stats ── */}
+        <div className="flex flex-col gap-1 min-w-0">
+
+          {/* Brand row */}
+          <div className="flex items-center gap-1.5">
+            <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-5 h-5 flex-shrink-0" />
+            <span className="text-[11px] font-black tracking-widest uppercase" style={{ color: '#c9a227', textShadow: '0 0 10px rgba(201,162,39,0.7)' }}>
               IHAsolo
             </span>
           </div>
-          <div className="flex items-center gap-2">
+
+          {/* Name + level pill */}
+          <div className="flex items-center gap-1.5 min-w-0">
             <span
-              className="text-base font-black text-white"
+              className="text-sm font-black text-white leading-none truncate"
               style={{ textShadow: '0 0 12px rgba(255,255,255,0.3)' }}
             >
               {player.name}
             </span>
             <span
-              className="text-xs font-black px-2 py-0.5 rounded-full border"
+              className="text-[11px] font-black px-2 py-0.5 rounded-full border flex-shrink-0 leading-none"
               style={{
                 background: 'rgba(99,102,241,0.25)',
                 borderColor: 'rgba(129,140,248,0.6)',
@@ -115,16 +127,26 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 boxShadow: '0 0 8px rgba(99,102,241,0.3)',
               }}
             >
-              Lv.{player.level}
-            </span>
-            <span className="text-sm font-black text-amber-300" style={{ textShadow: '0 0 10px rgba(251,191,36,0.7)' }}>
-              💰 {fmtN(player.gold)}
+              Lv {fmtLvl(player.level)}
             </span>
           </div>
-          <div className="header-xp-row">
-            <div className="flex justify-between text-[11px] font-semibold mb-0.5">
-              <span className="text-indigo-300">✨ XP</span>
-              <span className="font-mono text-slate-200">{fmtN(player.xp)}<span className="text-slate-500">/</span>{fmtN(player.xpToNext)}</span>
+
+          {/* Gold — own row so large numbers never clip */}
+          <div className="flex items-center gap-1.5">
+            <span className="text-[9px] font-black uppercase tracking-widest text-amber-600/80 flex-shrink-0">💰 Gold</span>
+            <span
+              className="font-mono font-black text-amber-300 text-sm tabular-nums leading-none truncate"
+              style={{ textShadow: '0 0 10px rgba(251,191,36,0.7)' }}
+            >
+              {fmtBig(player.gold)}
+            </span>
+          </div>
+
+          {/* XP bar */}
+          <div className="header-xp-row mt-0.5">
+            <div className="flex justify-between text-[10px] font-semibold mb-0.5">
+              <span className="text-indigo-300 font-black">✨ XP</span>
+              <span className="font-mono text-slate-300 tabular-nums">{fmtBig(player.xp)}<span className="text-slate-600 mx-0.5">/</span>{fmtBig(player.xpToNext)}</span>
             </div>
             <HpBar current={player.xp} max={player.xpToNext} color="xp" showText={false} size="sm" />
           </div>
@@ -469,7 +491,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               <button
                 ref={btnRef}
                 onClick={() => setShowOnline(v => !v)}
-                className={`flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-black transition-all ${
+                className={`flex items-center gap-1 px-2.5 py-1 rounded-md border text-xs font-black transition-all ${
                   showOnline
                     ? 'border-emerald-400/70 text-emerald-200'
                     : 'border-emerald-700/50 text-emerald-400 hover:border-emerald-500/60 hover:text-emerald-300'
@@ -531,7 +553,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               href="https://discord.gg/AkPuXJRT8"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-2 py-0.5 rounded-md border transition-all flex items-center gap-1 text-[10px] font-semibold"
+              className="px-2.5 py-1 rounded-md border transition-all flex items-center gap-1 text-xs font-semibold"
               style={{
                 background: 'rgba(88,101,242,0.15)',
                 borderColor: 'rgba(88,101,242,0.45)',
@@ -549,7 +571,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             {/* Options */}
             <button
               onClick={onOptions}
-              className={`px-2 py-0.5 rounded-md border transition-all text-[10px] font-semibold ${
+              className={`px-2.5 py-1 rounded-md border transition-all text-xs font-semibold ${
                 optionsOpen
                   ? 'border-indigo-400/60 text-indigo-200'
                   : 'border-slate-600/50 text-slate-400 hover:text-slate-200 hover:border-slate-500/60'
