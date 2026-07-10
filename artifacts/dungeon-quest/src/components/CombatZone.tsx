@@ -26,9 +26,10 @@ const ZONE_BG_CLASSES = [
 interface CombatZoneProps {
   autoAttack: boolean;
   setAutoAttack: React.Dispatch<React.SetStateAction<boolean>>;
+  speedMultiplier?: number;
 }
 
-export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
+export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: CombatZoneProps) {
   const { state, handleAttack, handlePotion, locked, heroImage } = useGame();
   const { player, enemy, zone, phase } = state;
 
@@ -66,10 +67,10 @@ export function CombatZone({ autoAttack, setAutoAttack }: CombatZoneProps) {
 
   useEffect(() => {
     if (!autoAttack || locked || playerDead) return;
-    const delay = zerkActive ? 125 : 500;
+    const delay = Math.max(50, Math.round((zerkActive ? 125 : 500) / speedMultiplier));
     const timer = setTimeout(() => { if (autoRef.current) handleAttack(); }, delay);
     return () => clearTimeout(timer);
-  }, [autoAttack, locked, playerDead, handleAttack, zerkActive]);
+  }, [autoAttack, locked, playerDead, handleAttack, zerkActive, speedMultiplier]);
 
 
   const [chargeKey, setChargeKey] = useState(0);

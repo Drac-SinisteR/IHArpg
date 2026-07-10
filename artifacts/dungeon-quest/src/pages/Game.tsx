@@ -222,6 +222,7 @@ function GameContent() {
   const { state } = useGame();
   const [autoAttack, setAutoAttack] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
+  const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [animationsEnabled, setAnimationsEnabled] = useState(
     () => localStorage.getItem('dq-animations') !== 'false'
   );
@@ -261,6 +262,8 @@ function GameContent() {
         recordKillsInZone={state.recordKillsInZone}
         pitMode={state.pitMode}
         pitWave={state.pitWave}
+        speedMultiplier={speedMultiplier}
+        onSpeedChange={setSpeedMultiplier}
       />
 
       {optionsOpen && (
@@ -273,7 +276,7 @@ function GameContent() {
         />
       )}
 
-      <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} />
+      <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={speedMultiplier} />
       <BottomPanel />
       {state.phase === 'player-dead' && <GameOver />}
     </div>

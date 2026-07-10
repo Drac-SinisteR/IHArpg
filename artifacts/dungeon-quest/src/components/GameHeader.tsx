@@ -13,6 +13,8 @@ const fmt = (n: number) =>
   : n >= 1_000   ? `${(n / 1_000).toFixed(1)}k`
   : String(n);
 
+const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
+
 interface GameHeaderProps {
   onOptions: () => void;
   optionsOpen: boolean;
@@ -22,9 +24,11 @@ interface GameHeaderProps {
   recordKillsInZone: number;
   pitMode: boolean;
   pitWave: number;
+  speedMultiplier?: number;
+  onSpeedChange?: (v: number) => void;
 }
 
-export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave }: GameHeaderProps) {
+export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
   const globalStats = useGlobalStats();
   const popupRef = useRef<HTMLDivElement>(null);
@@ -253,6 +257,31 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
         {/* Right — my record + global best + lives lost + online + options */}
         <div className="flex items-center justify-end gap-2 min-w-0">
+
+          {/* Speed buttons — only for 1ManMonsteR */}
+          {player.name === '1ManMonsteR' && onSpeedChange && (
+            <div className="flex items-center gap-0.5 flex-shrink-0">
+              {SPEED_STEPS.map(s => {
+                const active = speedMultiplier === s;
+                return (
+                  <button
+                    key={s}
+                    onClick={() => onSpeedChange(s)}
+                    className="text-[10px] font-black px-1.5 py-0.5 rounded-lg border transition-all"
+                    style={{
+                      background: active ? 'rgba(234,179,8,0.3)' : 'rgba(20,20,40,0.5)',
+                      borderColor: active ? 'rgba(234,179,8,0.8)' : 'rgba(100,100,140,0.4)',
+                      color: active ? '#fde047' : '#6b7280',
+                      boxShadow: active ? '0 0 8px rgba(234,179,8,0.5)' : 'none',
+                      textShadow: active ? '0 0 6px rgba(234,179,8,0.8)' : 'none',
+                    }}
+                  >
+                    {s === 1 ? '1×' : `×${s}`}
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
           {/* Online players — real count, click for details */}
           <div className="relative flex-shrink-0">
