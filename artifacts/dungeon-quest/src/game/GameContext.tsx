@@ -3,6 +3,7 @@ import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, Accesso
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS, getZoneName } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
+import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
 import type { TitleBonus } from './titles';
 
 const SAVE_KEY = 'dungeon-quest-save';
@@ -740,8 +741,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const bonusMult  = state.pitMode ? 1 : (ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1);
       const xpMult  = 1 + (state.titleXpMult   ?? 0);
       const goldMult = 1 + (state.titleGoldMult ?? 0);
-      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult);
-      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult);
+      const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
+      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult);
+      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult);
       setTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain } });
         setTimeout(() => {

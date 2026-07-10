@@ -3,6 +3,7 @@ import { ZONES, BEYOND_ARENA_ID, VOID_ZONE_ID } from '@/game/data';
 import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
+import { getEventCountdown } from '@/lib/eventUtils';
 
 function zoneLabel(zoneId: number): string {
   return ZONES[zoneId]?.name ?? `Zone ${zoneId + 1}`;
@@ -30,9 +31,16 @@ interface GameHeaderProps {
 
 export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
+  const [, setTick] = useState(0);
   const globalStats = useGlobalStats();
   const popupRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
+
+  // Tick every second so the event countdown stays live
+  useEffect(() => {
+    const id = setInterval(() => setTick(n => n + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!showOnline) return;
@@ -61,7 +69,18 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
         boxShadow: '0 2px 20px rgba(0,0,0,0.6), 0 1px 0 rgba(99,102,241,0.2)',
       }}
     >
-      <div className="header-inner px-5 py-2.5 grid gap-4 items-center" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.8fr)' }}>
+      {(() => {
+        const ev = getEventCountdown();
+        return ev.active ? (
+          <div
+            className="w-full text-center py-0.5 text-[10px] font-black uppercase tracking-[0.2em] event-text-shimmer"
+            style={{ background: 'linear-gradient(90deg, transparent, rgba(251,191,36,0.12), transparent)', color: '#fde047', borderBottom: '1px solid rgba(251,191,36,0.2)' }}
+          >
+            ⚡ BONUS WEEKEND EVENT ACTIVE — ×5 XP &amp; ×5 GOLD ⚡
+          </div>
+        ) : null;
+      })()}
+      <div className="header-inner px-5 py-2.5 grid gap-3 items-center" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) auto minmax(0,1.8fr)' }}>
 
         {/* Left — logo + player */}
         <div className="flex flex-col gap-1.5">
@@ -254,6 +273,67 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             </>
           )}
         </div>
+
+        {/* Event box — 3rd column */}
+        {(() => {
+          const ev = getEventCountdown();
+          if (ev.active) {
+            return (
+              <div
+                className="event-glow flex flex-col items-center justify-center px-3 py-2 rounded-2xl flex-shrink-0"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(120,50,0,0.6) 0%, rgba(60,20,0,0.5) 100%)',
+                  border: '1px solid rgba(251,191,36,0.7)',
+                  minWidth: '108px',
+                }}
+              >
+                <span
+                  className="text-[9px] font-black uppercase tracking-[0.25em] event-text-shimmer mb-0.5"
+                  style={{ color: '#fde047' }}
+                >
+                  ⚡ EVENT LIVE
+                </span>
+                <div className="flex items-center gap-1.5 my-0.5">
+                  <span
+                    className="text-[11px] font-black px-1.5 py-0.5 rounded-lg border"
+                    style={{ background: 'rgba(251,191,36,0.2)', borderColor: 'rgba(251,191,36,0.7)', color: '#fde047', textShadow: '0 0 8px rgba(251,191,36,0.9)' }}
+                  >
+                    ×5 XP
+                  </span>
+                  <span
+                    className="text-[11px] font-black px-1.5 py-0.5 rounded-lg border"
+                    style={{ background: 'rgba(251,191,36,0.2)', borderColor: 'rgba(251,191,36,0.7)', color: '#fde047', textShadow: '0 0 8px rgba(251,191,36,0.9)' }}
+                  >
+                    ×5 GOLD
+                  </span>
+                </div>
+                <span className="text-[9px] font-semibold tabular-nums font-mono" style={{ color: '#fca5a5' }}>
+                  Ends in {ev.endsIn}
+                </span>
+              </div>
+            );
+          }
+          return (
+            <div
+              className="flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl flex-shrink-0"
+              style={{
+                background: 'rgba(20,20,40,0.5)',
+                border: '1px solid rgba(100,80,30,0.35)',
+                minWidth: '100px',
+              }}
+            >
+              <span className="text-[8px] font-black uppercase tracking-[0.2em]" style={{ color: '#78716c' }}>
+                🕒 Next Event
+              </span>
+              <span className="text-[10px] font-black tabular-nums font-mono mt-0.5" style={{ color: '#a8956a' }}>
+                {ev.startsIn}
+              </span>
+              <span className="text-[8px] font-semibold mt-0.5" style={{ color: '#57534e' }}>
+                ×5 XP &amp; Gold
+              </span>
+            </div>
+          );
+        })()}
 
         {/* Right — my record + global best + lives lost + online + options */}
         <div className="flex items-center justify-end gap-2 min-w-0">
