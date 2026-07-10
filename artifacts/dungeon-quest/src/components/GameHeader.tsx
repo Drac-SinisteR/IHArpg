@@ -462,7 +462,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           <div className="flex items-center gap-1.5 flex-wrap">
 
             {/* Speed buttons — only for select players */}
-            {(player.name === '1ManMonsteR' || player.name === 'SilverDragoN') && onSpeedChange && (
+            {(player.name === '1ManMonsteR' || player.name === 'SilverDragoN' || player.name === 'DracSinisteR') && onSpeedChange && (
               <div className="flex items-center gap-0.5">
                 {SPEED_STEPS.map(s => {
                   const active = speedMultiplier === s;
