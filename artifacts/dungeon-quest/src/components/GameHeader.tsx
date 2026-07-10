@@ -356,7 +356,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 ×5 XP &amp; ×5 Gold
               </span>
 
-              <span className="text-[9px] font-semibold" style={{ color: '#4f46e5' }}>
+              <span className="text-[11px] font-bold" style={{ color: '#39ff14', textShadow: '0 0 8px rgba(57,255,20,0.85), 0 0 18px rgba(57,255,20,0.45)' }}>
                 Fri 5pm → Sun 11pm ET
               </span>
             </div>

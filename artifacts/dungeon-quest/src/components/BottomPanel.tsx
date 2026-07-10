@@ -1436,6 +1436,92 @@ export function BottomPanel() {
                     </p>
                   </div>
                 </div>
+                {/* Numbered event schedule */}
+                {(() => {
+                  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+                  const days   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+                  const now  = new Date();
+                  const dow  = now.getDay();
+                  // seconds since midnight in ET (approx — use local offset; ET = UTC-4 DST)
+                  const etOffsetMs = -4 * 3600 * 1000;
+                  const nowET = new Date(now.getTime() + etOffsetMs + now.getTimezoneOffset() * 60000);
+                  const etDow = nowET.getDay();
+                  const etHour = nowET.getHours();
+
+                  // Is event currently active?
+                  const active =
+                    (etDow === 5 && etHour >= 17) ||
+                    etDow === 6 ||
+                    (etDow === 0 && etHour < 23);
+
+                  const eventList: { num: number; fri: string; sun: string; live: boolean }[] = [];
+                  let eventNum = 1;
+
+                  if (active) {
+                    // Find the Friday that started the current event
+                    let daysBack = etDow === 0 ? 1 : etDow === 6 ? 0 : 0; // Sat=0 back, Sun=1 back
+                    if (etDow === 5) daysBack = 0;
+                    const thisFri = new Date(now);
+                    thisFri.setDate(now.getDate() - (etDow === 0 ? 2 : etDow === 6 ? 1 : 0));
+                    const thisSun = new Date(thisFri);
+                    thisSun.setDate(thisFri.getDate() + 2);
+                    const fmt = (d: Date) => `${days[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}`;
+                    eventList.push({ num: eventNum++, fri: fmt(thisFri), sun: fmt(thisSun), live: true });
+                    // Next 5
+                    for (let i = 1; i <= 5; i++) {
+                      const fri = new Date(thisFri);
+                      fri.setDate(thisFri.getDate() + i * 7);
+                      const sun = new Date(fri);
+                      sun.setDate(fri.getDate() + 2);
+                      eventList.push({ num: eventNum++, fri: fmt(fri), sun: fmt(sun), live: false });
+                    }
+                  } else {
+                    // Find next Friday
+                    let daysToFri = (5 - etDow + 7) % 7 || 7;
+                    const nextFri = new Date(now);
+                    nextFri.setDate(now.getDate() + daysToFri);
+                    const fmt = (d: Date) => `${days[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}`;
+                    for (let i = 0; i < 6; i++) {
+                      const fri = new Date(nextFri);
+                      fri.setDate(nextFri.getDate() + i * 7);
+                      const sun = new Date(fri);
+                      sun.setDate(fri.getDate() + 2);
+                      eventList.push({ num: eventNum++, fri: fmt(fri), sun: fmt(sun), live: false });
+                    }
+                  }
+
+                  return (
+                    <div className="rounded-xl border border-slate-700/50 overflow-hidden mb-2">
+                      <table className="w-full text-xs">
+                        <thead>
+                          <tr className="border-b border-slate-700/50" style={{ background: 'rgba(30,32,50,0.8)' }}>
+                            <th className="text-left px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider w-14">#</th>
+                            <th className="text-left px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider">Starts</th>
+                            <th className="text-left px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider">Ends</th>
+                            <th className="text-right px-2.5 py-1.5 text-slate-400 font-bold uppercase tracking-wider">Bonus</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {eventList.map(ev => (
+                            <tr key={ev.num} className={`border-b border-slate-800/60 ${ev.live ? 'bg-amber-900/20' : ev.num % 2 === 0 ? 'bg-slate-800/20' : 'bg-slate-900/20'}`}>
+                              <td className="px-2.5 py-1.5 font-black tabular-nums" style={{ color: ev.live ? '#fde047' : '#6b7280' }}>
+                                #{ev.num}
+                                {ev.live && <span className="ml-1 text-[9px] font-black text-amber-400 uppercase tracking-wide">live</span>}
+                              </td>
+                              <td className="px-2.5 py-1.5 font-semibold" style={{ color: ev.live ? '#fde068' : '#d1d5db' }}>
+                                {ev.fri} · 5:00 pm ET
+                              </td>
+                              <td className="px-2.5 py-1.5" style={{ color: ev.live ? '#fca5a5' : '#9ca3af' }}>
+                                {ev.sun} · 11:00 pm ET
+                              </td>
+                              <td className="px-2.5 py-1.5 text-right font-black" style={{ color: '#fde047' }}>×5 XP &amp; Gold</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
                 <Tip>The best time to push a new zone, farm gear, or grind rare enemies is during the event — XP and Gold gains are 5× faster. Plan your biggest grinds for the weekend.</Tip>
 
                 {/* ── Footer ── */}
