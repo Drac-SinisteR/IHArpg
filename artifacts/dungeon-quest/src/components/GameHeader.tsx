@@ -322,13 +322,16 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           }
 
           // Absolute event number anchored to Event #1 = Fri Jul 11 2026
-          const EPOCH_MS = new Date(2026, 6, 11).getTime();
-          const WEEK_MS  = 7 * 24 * 3600 * 1000;
-          const etOff    = -4 * 3600 * 1000;
-          const nowET2   = new Date(Date.now() + etOff + new Date().getTimezoneOffset() * 60000);
-          const dToFri   = (5 - nowET2.getDay() + 7) % 7 || 7;
-          const nextFriMs = Date.now() + dToFri * 86400 * 1000;
-          const evNum     = Math.max(1, Math.round((nextFriMs - EPOCH_MS) / WEEK_MS) + 1);
+          // Use getUTCDay on a pre-shifted (UTC-4) timestamp — avoids browser tz bugs
+          const WEEK_MS   = 7 * 24 * 3600 * 1000;
+          const nowET_ms  = Date.now() - 4 * 3600 * 1000; // shift clock to ET
+          const etDateH   = new Date(nowET_ms);
+          const etDowH    = etDateH.getUTCDay();            // ET day-of-week, always correct
+          const dToFri    = (5 - etDowH + 7) % 7;          // 0 if today is Friday ET
+          const nextFriET = nowET_ms + dToFri * 86400 * 1000;
+          // Epoch = midnight Jul 11 2026 ET = 04:00 UTC (EDT = UTC-4)
+          const EPOCH_MS  = Date.UTC(2026, 6, 11, 4, 0, 0);
+          const evNum     = Math.max(1, Math.round((nextFriET - EPOCH_MS) / WEEK_MS) + 1);
           const isFirstEver = evNum === 1;
 
           return (

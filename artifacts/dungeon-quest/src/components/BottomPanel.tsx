@@ -1440,13 +1440,12 @@ export function BottomPanel() {
                 {(() => {
                   const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
                   const days   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-                  const now  = new Date();
-                  const dow  = now.getDay();
-                  // seconds since midnight in ET (approx — use local offset; ET = UTC-4 DST)
-                  const etOffsetMs = -4 * 3600 * 1000;
-                  const nowET = new Date(now.getTime() + etOffsetMs + now.getTimezoneOffset() * 60000);
-                  const etDow = nowET.getDay();
-                  const etHour = nowET.getHours();
+                  const now = new Date();
+                  // ET timezone via getUTC* on pre-shifted timestamp — avoids browser tz bugs
+                  const nowET_ms = now.getTime() - 4 * 3600 * 1000; // shift clock to ET
+                  const etDateObj = new Date(nowET_ms);
+                  const etDow  = etDateObj.getUTCDay();   // ET day-of-week, always correct
+                  const etHour = etDateObj.getUTCHours(); // ET hour, always correct
 
                   // Is event currently active?
                   const active =
@@ -1454,8 +1453,8 @@ export function BottomPanel() {
                     etDow === 6 ||
                     (etDow === 0 && etHour < 23);
 
-                  // Absolute event numbering — Event #1 = Fri Jul 11 2026
-                  const EPOCH_MS = new Date(2026, 6, 11).getTime();
+                  // Absolute event numbering — Event #1 = midnight ET Fri Jul 11 2026 = 04:00 UTC
+                  const EPOCH_MS = Date.UTC(2026, 6, 11, 4, 0, 0);
                   const WEEK_MS  = 7 * 24 * 3600 * 1000;
                   const absNum   = (fri: Date) => Math.max(1, Math.round((fri.getTime() - EPOCH_MS) / WEEK_MS) + 1);
 
@@ -1477,7 +1476,7 @@ export function BottomPanel() {
                       eventList.push({ num: absNum(fri), fri: fmt(fri), sun: fmt(sun), live: false });
                     }
                   } else {
-                    const daysToFri = (5 - etDow + 7) % 7 || 7;
+                    const daysToFri = (5 - etDow + 7) % 7; // 0 = today is Friday ET (before 5pm)
                     const nextFri = new Date(now);
                     nextFri.setDate(now.getDate() + daysToFri);
                     for (let i = 0; i < 6; i++) {
