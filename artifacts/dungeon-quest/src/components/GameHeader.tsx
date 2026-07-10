@@ -274,104 +274,91 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           )}
         </div>
 
-        {/* Event box — 3rd column */}
+        {/* Event box — 3rd column, same card language as zone box */}
         {(() => {
           const ev = getEventCountdown();
           if (ev.active) {
             return (
-              <div className="event-aura flex-shrink-0 rounded-2xl" style={{ padding: '2px' }}>
-                <div
-                  className="event-magic-wrap rounded-[14px] flex-shrink-0"
-                  style={{ padding: '2px' }}
-                >
-                  <div
-                    className="rounded-xl flex flex-col items-center justify-center gap-1 px-4 py-2.5"
-                    style={{
-                      background: 'linear-gradient(160deg, rgba(20,5,50,0.97) 0%, rgba(10,3,30,0.98) 100%)',
-                      minWidth: '175px',
-                    }}
-                  >
-                    {/* Title */}
-                    <div className="flex items-center gap-1.5">
-                      <span style={{ fontSize: '13px' }}>⚡</span>
-                      <span
-                        className="event-title text-[11px] font-black uppercase tracking-[0.18em]"
-                        style={{ color: '#fde047' }}
-                      >
-                        BONUS WEEKEND
-                      </span>
-                      <span style={{ fontSize: '13px' }}>⚡</span>
-                    </div>
-
-                    {/* Badges */}
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="event-badge px-3 py-1 rounded-lg text-sm font-black"
-                        style={{
-                          background: 'rgba(253,224,71,0.12)',
-                          border: '1.5px solid rgba(253,224,71,0.85)',
-                          color: '#fde047',
-                          textShadow: '0 0 12px rgba(253,224,71,1)',
-                          letterSpacing: '0.05em',
-                        }}
-                      >
-                        ×5 XP
-                      </div>
-                      <div
-                        className="event-badge px-3 py-1 rounded-lg text-sm font-black"
-                        style={{
-                          background: 'rgba(253,224,71,0.12)',
-                          border: '1.5px solid rgba(253,224,71,0.85)',
-                          color: '#fde047',
-                          textShadow: '0 0 12px rgba(253,224,71,1)',
-                          letterSpacing: '0.05em',
-                        }}
-                      >
-                        ×5 GOLD
-                      </div>
-                    </div>
-
-                    {/* Countdown */}
-                    <div
-                      className="text-[10px] font-bold tabular-nums font-mono"
-                      style={{ color: '#f9a8d4', letterSpacing: '0.05em' }}
-                    >
-                      Ends in {ev.endsIn}
-                    </div>
-                  </div>
+              <div
+                className="event-aura flex flex-col items-center gap-1.5 text-center px-4 py-2 rounded-2xl flex-shrink-0"
+                style={{
+                  background: 'linear-gradient(180deg, rgba(120,50,0,0.55) 0%, rgba(60,20,0,0.4) 100%)',
+                  border: '1px solid rgba(251,191,36,0.55)',
+                  boxShadow: '0 0 30px rgba(251,191,36,0.25), inset 0 1px 0 rgba(255,220,100,0.15)',
+                  minWidth: '200px',
+                }}
+              >
+                {/* Label row — mirrors zone's divider line pattern */}
+                <div className="flex items-center gap-2">
+                  <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, transparent, #fbbf24)' }} />
+                  <span className="text-[10px] font-black uppercase tracking-[0.25em] event-title" style={{ color: '#fde68a' }}>
+                    ⚡ BONUS WEEKEND
+                  </span>
+                  <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, #fbbf24, transparent)' }} />
                 </div>
+
+                {/* Big bonus text — same weight as zone name */}
+                <div
+                  className="text-3xl font-black tracking-wide leading-none"
+                  style={{ color: '#fde047', textShadow: '0 0 20px rgba(253,224,71,1), 0 0 50px rgba(253,224,71,0.6), 0 0 80px rgba(253,224,71,0.3), 0 3px 6px rgba(0,0,0,1)' }}
+                >
+                  ×5 XP &amp; GOLD
+                </div>
+
+                {/* Pill badge — same style as zone difficulty badge */}
+                <span
+                  className="event-badge text-[11px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
+                  style={{ background: 'rgba(120,53,15,0.5)', borderColor: 'rgba(251,191,36,0.8)', color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.9)', boxShadow: '0 0 14px rgba(251,191,36,0.35)' }}
+                >
+                  ⚡ Live Now
+                </span>
+
+                {/* Countdown */}
+                <span className="text-[12px] font-bold tabular-nums font-mono" style={{ color: '#fca5a5' }}>
+                  Ends in {ev.endsIn}
+                </span>
               </div>
             );
           }
 
           return (
-            <div className="event-inactive-wrap flex-shrink-0 rounded-xl" style={{ padding: '1.5px' }}>
-              <div
-                className="rounded-[10px] flex flex-col items-center justify-center gap-0.5 px-4 py-2.5"
-                style={{
-                  background: 'linear-gradient(160deg, rgba(12,5,30,0.97) 0%, rgba(8,3,20,0.97) 100%)',
-                  minWidth: '160px',
-                }}
-              >
-                <span
-                  className="text-[9px] font-black uppercase tracking-[0.2em]"
-                  style={{ color: '#a78bfa' }}
-                >
+            <div
+              className="flex flex-col items-center gap-1.5 text-center px-4 py-2 rounded-2xl flex-shrink-0"
+              style={{
+                background: 'linear-gradient(180deg, rgba(20,15,70,0.45) 0%, rgba(10,8,40,0.3) 100%)',
+                border: '1px solid rgba(99,102,241,0.4)',
+                boxShadow: '0 0 20px rgba(99,102,241,0.15), inset 0 1px 0 rgba(167,139,250,0.1)',
+                minWidth: '190px',
+              }}
+            >
+              {/* Label row */}
+              <div className="flex items-center gap-2">
+                <div className="h-px w-6 opacity-50" style={{ background: 'linear-gradient(90deg, transparent, #818cf8)' }} />
+                <span className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: '#a5b4fc', textShadow: '0 0 10px rgba(99,102,241,0.9)' }}>
                   🌙 Next Event
                 </span>
-                <span
-                  className="text-base font-black tabular-nums font-mono leading-tight"
-                  style={{ color: '#fde047', textShadow: '0 0 10px rgba(253,224,71,0.55)' }}
-                >
-                  {ev.startsIn}
-                </span>
-                <span
-                  className="text-[9px] font-semibold"
-                  style={{ color: '#6d5ea8' }}
-                >
-                  ×5 XP &amp; ×5 Gold Weekend
-                </span>
+                <div className="h-px w-6 opacity-50" style={{ background: 'linear-gradient(90deg, #818cf8, transparent)' }} />
               </div>
+
+              {/* Big countdown — same weight as zone name */}
+              <div
+                className="text-3xl font-black tracking-wide leading-none tabular-nums font-mono"
+                style={{ color: '#c4b5fd', textShadow: '0 0 16px rgba(167,139,250,0.8), 0 0 40px rgba(167,139,250,0.4), 0 3px 6px rgba(0,0,0,1)' }}
+              >
+                {ev.startsIn}
+              </div>
+
+              {/* Pill badge */}
+              <span
+                className="text-[11px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wide"
+                style={{ background: 'rgba(30,27,75,0.5)', borderColor: 'rgba(129,140,248,0.6)', color: '#a5b4fc', textShadow: '0 0 8px rgba(129,140,248,0.7)', boxShadow: '0 0 10px rgba(99,102,241,0.25)' }}
+              >
+                ×5 XP &amp; ×5 Gold
+              </span>
+
+              <span className="text-[9px] font-semibold" style={{ color: '#4f46e5' }}>
+                Fri 5pm → Sun 11pm ET
+              </span>
             </div>
           );
         })()}
