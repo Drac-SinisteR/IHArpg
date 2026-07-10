@@ -6,6 +6,7 @@ import { GameHeader } from '@/components/GameHeader';
 import { CombatZone } from '@/components/CombatZone';
 import { BottomPanel } from '@/components/BottomPanel';
 import { TABS, type Tab } from '@/game/tabs';
+import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { GameOver } from './GameOver';
 import { AnimatePresence, motion } from 'framer-motion';
 
@@ -225,8 +226,10 @@ function GameContent() {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [activeTab, setActiveTab] = useState<Tab | null>(null);
+  const { active: boostActive, activatedBy: boostActivatedBy, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
 
-  useEffect(() => { setGameSpeed(speedMultiplier); }, [speedMultiplier, setGameSpeed]);
+  const effectiveSpeed = speedMultiplier * (boostActive ? 6 : 1);
+  useEffect(() => { setGameSpeed(effectiveSpeed); }, [effectiveSpeed, setGameSpeed]);
   const [animationsEnabled, setAnimationsEnabled] = useState(
     () => localStorage.getItem('dq-animations') !== 'false'
   );
@@ -268,6 +271,10 @@ function GameContent() {
         pitWave={state.pitWave}
         speedMultiplier={speedMultiplier}
         onSpeedChange={setSpeedMultiplier}
+        boostActive={boostActive}
+        boostActivatedBy={boostActivatedBy}
+        boostRemainingMs={boostRemainingMs}
+        onBoostActivate={activateBoost}
         activeTab={activeTab}
         onTabChange={(t) => setActiveTab(prev => prev === t ? null : t)}
         onClear={() => setActiveTab(null)}
@@ -283,7 +290,7 @@ function GameContent() {
         />
       )}
 
-      <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={speedMultiplier} />
+      <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
       {activeTab !== null && <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />}
       {state.phase === 'player-dead' && <GameOver />}
     </div>

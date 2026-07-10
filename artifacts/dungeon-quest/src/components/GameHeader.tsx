@@ -29,6 +29,13 @@ const fmt = fmtBig;
 
 const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
 
+function fmtRemaining(ms: number): string {
+  const s = Math.ceil(ms / 1000);
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m > 0 ? `${m}m ${r.toString().padStart(2, '0')}s` : `${s}s`;
+}
+
 interface GameHeaderProps {
   onOptions: () => void;
   optionsOpen: boolean;
@@ -40,12 +47,16 @@ interface GameHeaderProps {
   pitWave: number;
   speedMultiplier?: number;
   onSpeedChange?: (v: number) => void;
+  boostActive: boolean;
+  boostActivatedBy: string | null;
+  boostRemainingMs: number;
+  onBoostActivate: (username: string) => Promise<void>;
   activeTab: Tab | null;
   onTabChange: (t: Tab) => void;
   onClear: () => void;
 }
 
-export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange, activeTab, onTabChange, onClear }: GameHeaderProps) {
+export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange, boostActive, boostActivatedBy, boostRemainingMs, onBoostActivate, activeTab, onTabChange, onClear }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
   const [, setTick] = useState(0);
   const globalStats = useGlobalStats();
@@ -96,6 +107,20 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           </div>
         ) : null;
       })()}
+
+      {boostActive && (
+        <div
+          className="w-full text-center py-0.5 text-[10px] font-black uppercase tracking-[0.18em]"
+          style={{
+            background: 'linear-gradient(90deg, transparent, rgba(139,92,246,0.18), transparent)',
+            color: '#c4b5fd',
+            borderBottom: '1px solid rgba(139,92,246,0.3)',
+            textShadow: '0 0 10px rgba(192,132,252,0.7)',
+          }}
+        >
+          ⚡ {boostActivatedBy} ACTIVATED ×6 SPEED BOOST FOR ALL — {fmtRemaining(boostRemainingMs)} REMAINING ⚡
+        </div>
+      )}
       <div className="header-inner px-4 py-2 grid gap-3 items-center" style={{ gridTemplateColumns: 'minmax(190px,1.1fr) minmax(0,1.4fr) auto minmax(0,2.2fr)' }}>
 
         {/* ── Left — brand + player stats ── */}
@@ -460,6 +485,24 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
           {/* ── Utility row: speed + online + discord + options ── */}
           <div className="flex items-center gap-1.5 flex-wrap">
+
+            {/* Boost button — DracSinisteR and SilverDragoN only */}
+            {(player.name === 'DracSinisteR' || player.name === 'SilverDragoN') && (
+              <button
+                onClick={() => onBoostActivate(player.name)}
+                className="px-2.5 py-1 rounded-md text-xs font-black border transition-all active:scale-95 flex-shrink-0"
+                style={{
+                  background: boostActive ? 'rgba(88,28,135,0.45)' : 'rgba(109,40,217,0.3)',
+                  borderColor: boostActive ? 'rgba(167,139,250,0.5)' : 'rgba(192,132,252,0.75)',
+                  color: boostActive ? '#a78bfa' : '#e9d5ff',
+                  boxShadow: boostActive ? '0 0 12px rgba(139,92,246,0.25)' : '0 0 10px rgba(192,132,252,0.35)',
+                  textShadow: boostActive ? '0 0 8px rgba(167,139,250,0.6)' : '0 0 8px rgba(216,180,254,0.6)',
+                }}
+                title={boostActive ? `Boost active — ${fmtRemaining(boostRemainingMs)} left` : 'Activate ×6 speed boost for ALL players (30 min)'}
+              >
+                {boostActive ? `⚡ LIVE ${fmtRemaining(boostRemainingMs)}` : '⚡ BOOST ALL ×6'}
+              </button>
+            )}
 
             {/* Speed buttons — only for select players */}
             {(player.name === '1ManMonsteR' || player.name === 'SilverDragoN' || player.name === 'DracSinisteR') && onSpeedChange && (
