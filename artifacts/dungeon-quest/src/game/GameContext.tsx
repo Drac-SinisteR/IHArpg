@@ -665,9 +665,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   }
 
   useEffect(() => {
-    const THIRTY_SECONDS = 30 * 1000;
+    const TEN_SECONDS = 10 * 1000;
     window.addEventListener('beforeunload', saveWithTime);
-    const interval = setInterval(saveWithTime, THIRTY_SECONDS);
+    const interval = setInterval(saveWithTime, TEN_SECONDS);
     return () => {
       window.removeEventListener('beforeunload', saveWithTime);
       clearInterval(interval);

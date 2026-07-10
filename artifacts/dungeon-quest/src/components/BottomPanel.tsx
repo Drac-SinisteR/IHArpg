@@ -1879,7 +1879,7 @@ export function BottomPanel() {
               case 'level':         return `Lv ${player.level} / ${fmtN(req.value)}`;
               case 'maxZone':       return `Zone ${maxZoneReached} / ${req.value}`;
               case 'timePlayed': {
-                const h = Math.floor((state.totalTimePlayed ?? 0) / 3600);
+                const h = Math.floor(liveTotalTimePlayed / 3600);
                 return `${h}h / ${Math.floor(req.value/3600)}h played`;
               }
               case 'deaths':        return `${fmtN(state.totalDeaths ?? 0)} / ${fmtN(req.value)} deaths`;
@@ -1910,7 +1910,7 @@ export function BottomPanel() {
               case 'totalKills':    cur = player.totalKills; max = req.value; break;
               case 'level':         cur = player.level; max = req.value; break;
               case 'maxZone':       cur = maxZoneReached; max = req.value; break;
-              case 'timePlayed':    cur = state.totalTimePlayed ?? 0; max = req.value; break;
+              case 'timePlayed':    cur = liveTotalTimePlayed; max = req.value; break;
               case 'deaths':        cur = state.totalDeaths ?? 0; max = req.value; break;
               case 'souls':         cur = state.souls ?? 0; max = req.value; break;
               case 'pitBestWave':   cur = state.pitBestWave ?? 0; max = req.value; break;
