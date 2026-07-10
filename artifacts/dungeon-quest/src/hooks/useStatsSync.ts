@@ -9,13 +9,14 @@ async function syncStats(
   totalDeaths: number,
   furthestZoneId: number,
   playerLevel: number,
+  totalTimePlayed: number,
 ) {
   try {
     await fetch(`/api/stats/sync`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ username, totalKills, totalDeaths, furthestZoneId, playerLevel }),
+      body: JSON.stringify({ username, totalKills, totalDeaths, furthestZoneId, playerLevel, totalTimePlayed }),
     });
   } catch {
     // silent — non-critical
@@ -24,7 +25,7 @@ async function syncStats(
 
 export function useStatsSync() {
   const { user, isLoaded } = useUser();
-  const { state } = useGame();
+  const { state, liveTotalTimePlayed } = useGame();
   const lastKillsRef = useRef(state.player.totalKills);
   const lastDeathsRef = useRef(state.totalDeaths ?? 0);
 
@@ -37,6 +38,8 @@ export function useStatsSync() {
   stateRef.current = state;
   const userRef = useRef(user);
   userRef.current = user;
+  const liveTimeRef = useRef(liveTotalTimePlayed);
+  liveTimeRef.current = liveTotalTimePlayed;
 
   const doSync = () => {
     const u = userRef.current;
@@ -49,6 +52,7 @@ export function useStatsSync() {
       s.totalDeaths ?? 0,
       s.maxZoneReached,
       s.player.level,
+      liveTimeRef.current,
     );
   };
 
