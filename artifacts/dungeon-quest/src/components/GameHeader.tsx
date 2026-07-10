@@ -279,58 +279,99 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           const ev = getEventCountdown();
           if (ev.active) {
             return (
-              <div
-                className="event-glow flex flex-col items-center justify-center px-3 py-2 rounded-2xl flex-shrink-0"
-                style={{
-                  background: 'linear-gradient(180deg, rgba(120,50,0,0.6) 0%, rgba(60,20,0,0.5) 100%)',
-                  border: '1px solid rgba(251,191,36,0.7)',
-                  minWidth: '108px',
-                }}
-              >
-                <span
-                  className="text-[9px] font-black uppercase tracking-[0.25em] event-text-shimmer mb-0.5"
-                  style={{ color: '#fde047' }}
+              <div className="event-aura flex-shrink-0 rounded-2xl" style={{ padding: '2px' }}>
+                <div
+                  className="event-magic-wrap rounded-[14px] flex-shrink-0"
+                  style={{ padding: '2px' }}
                 >
-                  ⚡ EVENT LIVE
-                </span>
-                <div className="flex items-center gap-1.5 my-0.5">
-                  <span
-                    className="text-[11px] font-black px-1.5 py-0.5 rounded-lg border"
-                    style={{ background: 'rgba(251,191,36,0.2)', borderColor: 'rgba(251,191,36,0.7)', color: '#fde047', textShadow: '0 0 8px rgba(251,191,36,0.9)' }}
+                  <div
+                    className="rounded-xl flex flex-col items-center justify-center gap-1 px-4 py-2.5"
+                    style={{
+                      background: 'linear-gradient(160deg, rgba(20,5,50,0.97) 0%, rgba(10,3,30,0.98) 100%)',
+                      minWidth: '175px',
+                    }}
                   >
-                    ×5 XP
-                  </span>
-                  <span
-                    className="text-[11px] font-black px-1.5 py-0.5 rounded-lg border"
-                    style={{ background: 'rgba(251,191,36,0.2)', borderColor: 'rgba(251,191,36,0.7)', color: '#fde047', textShadow: '0 0 8px rgba(251,191,36,0.9)' }}
-                  >
-                    ×5 GOLD
-                  </span>
+                    {/* Title */}
+                    <div className="flex items-center gap-1.5">
+                      <span style={{ fontSize: '13px' }}>⚡</span>
+                      <span
+                        className="event-title text-[11px] font-black uppercase tracking-[0.18em]"
+                        style={{ color: '#fde047' }}
+                      >
+                        BONUS WEEKEND
+                      </span>
+                      <span style={{ fontSize: '13px' }}>⚡</span>
+                    </div>
+
+                    {/* Badges */}
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="event-badge px-3 py-1 rounded-lg text-sm font-black"
+                        style={{
+                          background: 'rgba(253,224,71,0.12)',
+                          border: '1.5px solid rgba(253,224,71,0.85)',
+                          color: '#fde047',
+                          textShadow: '0 0 12px rgba(253,224,71,1)',
+                          letterSpacing: '0.05em',
+                        }}
+                      >
+                        ×5 XP
+                      </div>
+                      <div
+                        className="event-badge px-3 py-1 rounded-lg text-sm font-black"
+                        style={{
+                          background: 'rgba(253,224,71,0.12)',
+                          border: '1.5px solid rgba(253,224,71,0.85)',
+                          color: '#fde047',
+                          textShadow: '0 0 12px rgba(253,224,71,1)',
+                          letterSpacing: '0.05em',
+                        }}
+                      >
+                        ×5 GOLD
+                      </div>
+                    </div>
+
+                    {/* Countdown */}
+                    <div
+                      className="text-[10px] font-bold tabular-nums font-mono"
+                      style={{ color: '#f9a8d4', letterSpacing: '0.05em' }}
+                    >
+                      Ends in {ev.endsIn}
+                    </div>
+                  </div>
                 </div>
-                <span className="text-[9px] font-semibold tabular-nums font-mono" style={{ color: '#fca5a5' }}>
-                  Ends in {ev.endsIn}
-                </span>
               </div>
             );
           }
+
           return (
-            <div
-              className="flex flex-col items-center justify-center px-2.5 py-1.5 rounded-xl flex-shrink-0"
-              style={{
-                background: 'rgba(20,20,40,0.5)',
-                border: '1px solid rgba(100,80,30,0.35)',
-                minWidth: '100px',
-              }}
-            >
-              <span className="text-[8px] font-black uppercase tracking-[0.2em]" style={{ color: '#78716c' }}>
-                🕒 Next Event
-              </span>
-              <span className="text-[10px] font-black tabular-nums font-mono mt-0.5" style={{ color: '#a8956a' }}>
-                {ev.startsIn}
-              </span>
-              <span className="text-[8px] font-semibold mt-0.5" style={{ color: '#57534e' }}>
-                ×5 XP &amp; Gold
-              </span>
+            <div className="event-inactive-wrap flex-shrink-0 rounded-xl" style={{ padding: '1.5px' }}>
+              <div
+                className="rounded-[10px] flex flex-col items-center justify-center gap-0.5 px-4 py-2.5"
+                style={{
+                  background: 'linear-gradient(160deg, rgba(12,5,30,0.97) 0%, rgba(8,3,20,0.97) 100%)',
+                  minWidth: '160px',
+                }}
+              >
+                <span
+                  className="text-[9px] font-black uppercase tracking-[0.2em]"
+                  style={{ color: '#a78bfa' }}
+                >
+                  🌙 Next Event
+                </span>
+                <span
+                  className="text-base font-black tabular-nums font-mono leading-tight"
+                  style={{ color: '#fde047', textShadow: '0 0 10px rgba(253,224,71,0.55)' }}
+                >
+                  {ev.startsIn}
+                </span>
+                <span
+                  className="text-[9px] font-semibold"
+                  style={{ color: '#6d5ea8' }}
+                >
+                  ×5 XP &amp; ×5 Gold Weekend
+                </span>
+              </div>
             </div>
           );
         })()}
