@@ -627,6 +627,7 @@ interface GameContextValue {
   locked: boolean;
   sessionSeconds: number;
   liveTotalTimePlayed: number;
+  setGameSpeed: (v: number) => void;
 }
 
 export const GameContext = createContext<GameContextValue | null>(null);
@@ -639,6 +640,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
   });
   const lockedRef = useRef(false);
+  const speedRef = useRef(1);
   const stateRef = useRef(state);
   stateRef.current = state;
   const sessionStartRef = useRef(Date.now());
@@ -711,8 +713,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (lockedRef.current || state.phase !== 'idle') return;
     lockedRef.current = true;
 
-    const spd = state.zerkExpiry && Date.now() < state.zerkExpiry ? 4 : 1;
-    const d = (ms: number) => Math.round(ms / spd);
+    const spd = (state.zerkExpiry && Date.now() < state.zerkExpiry ? 4 : 1) * speedRef.current;
+    const d = (ms: number) => Math.max(16, Math.round(ms / spd));
 
     const weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
     const armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
@@ -844,8 +846,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     setHeroImageState(image);
   }, []);
 
+  const setGameSpeed = useCallback((v: number) => { speedRef.current = v; }, []);
+
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed, setGameSpeed }}>
       {children}
     </GameContext.Provider>
   );

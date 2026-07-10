@@ -219,10 +219,12 @@ function UsernameModal() {
 
 function GameContent() {
   useStatsSync();
-  const { state } = useGame();
+  const { state, setGameSpeed } = useGame();
   const [autoAttack, setAutoAttack] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
+
+  useEffect(() => { setGameSpeed(speedMultiplier); }, [speedMultiplier, setGameSpeed]);
   const [animationsEnabled, setAnimationsEnabled] = useState(
     () => localStorage.getItem('dq-animations') !== 'false'
   );
