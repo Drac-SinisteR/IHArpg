@@ -1191,6 +1191,7 @@ export function BottomPanel() {
                       { label: 'The Pit', anchor: 'pit'     },
                       { label: 'Titles',  anchor: 'titles'  },
                       { label: 'Beyond',  anchor: 'beyond'  },
+                      { label: '⚡ Event', anchor: 'event'  },
                     ].map(s => (
                       <a key={s.anchor} href={`#guide-${s.anchor}`}
                         className="text-[11px] px-2 py-0.5 rounded border border-slate-600/50 text-slate-400 hover:text-white hover:border-slate-400 transition-colors bg-slate-800/60">
@@ -1409,6 +1410,33 @@ export function BottomPanel() {
                   </div>
                 </div>
                 <Warn>Beyond zones have no kill quota — you fight the same legendary enemies indefinitely. Only players at the peak of progression should attempt them.</Warn>
+
+                {/* ── Bonus Weekend Event ── */}
+                <div id="guide-event"><SectionTitle icon="⚡" color="text-amber-300">Bonus Weekend Event</SectionTitle></div>
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">
+                  Every weekend a <span className="text-amber-300 font-semibold">Bonus Weekend Event</span> goes live — every kill awards <span className="text-amber-300 font-bold">×5 XP and ×5 Gold</span>. This applies to all kills: normal, rare, boss, and Beyond enemies alike. The multiplier stacks on top of rarity bonuses.
+                </p>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
+                    <p className="text-xs font-black text-amber-300 mb-1">📅 Schedule</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      <span className="text-white font-semibold">Every Friday 5:00 pm ET</span> through <span className="text-white font-semibold">Sunday 11:00 pm ET</span>. Repeats every week automatically — no action needed.
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
+                    <p className="text-xs font-black text-yellow-300 mb-1">⚡ What's Boosted</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      All XP and Gold from kills are multiplied by <span className="text-yellow-300 font-bold">5×</span>. Includes rare variants, zone bosses, mid-bosses, and Beyond enemies. Pit kills are <span className="text-slate-400">not</span> in the XP/Gold loop, so the event won't affect Soul earnings.
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
+                    <p className="text-xs font-black text-orange-300 mb-1">⏳ Live Countdown</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">
+                      The <span className="text-white font-semibold">event box</span> in the game header shows whether the event is active and a live countdown to the next start (or time remaining). All times are automatically converted from Eastern Time.
+                    </p>
+                  </div>
+                </div>
+                <Tip>The best time to push a new zone, farm gear, or grind rare enemies is during the event — XP and Gold gains are 5× faster. Plan your biggest grinds for the weekend.</Tip>
 
                 {/* ── Footer ── */}
                 <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2">
