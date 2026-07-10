@@ -224,7 +224,7 @@ function GameContent() {
   const [autoAttack, setAutoAttack] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
-  const [activeTab, setActiveTab] = useState<Tab>(TABS[0]);
+  const [activeTab, setActiveTab] = useState<Tab | null>(null);
 
   useEffect(() => { setGameSpeed(speedMultiplier); }, [speedMultiplier, setGameSpeed]);
   const [animationsEnabled, setAnimationsEnabled] = useState(
@@ -269,7 +269,8 @@ function GameContent() {
         speedMultiplier={speedMultiplier}
         onSpeedChange={setSpeedMultiplier}
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={(t) => setActiveTab(prev => prev === t ? null : t)}
+        onClear={() => setActiveTab(null)}
       />
 
       {optionsOpen && (
@@ -283,7 +284,7 @@ function GameContent() {
       )}
 
       <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={speedMultiplier} />
-      <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
+      {activeTab !== null && <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />}
       {state.phase === 'player-dead' && <GameOver />}
     </div>
   );

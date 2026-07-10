@@ -28,11 +28,12 @@ interface GameHeaderProps {
   pitWave: number;
   speedMultiplier?: number;
   onSpeedChange?: (v: number) => void;
-  activeTab: Tab;
+  activeTab: Tab | null;
   onTabChange: (t: Tab) => void;
+  onClear: () => void;
 }
 
-export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange, activeTab, onTabChange }: GameHeaderProps) {
+export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange, activeTab, onTabChange, onClear }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
   const [, setTick] = useState(0);
   const globalStats = useGlobalStats();
@@ -397,8 +398,8 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
         {/* Right — tab buttons + utility row */}
         <div className="flex flex-col gap-1 min-w-0 justify-center">
 
-          {/* ── Tab buttons (flex-wrap) ── */}
-          <div className="flex flex-wrap gap-1">
+          {/* ── Tab buttons (flex-wrap) + red ✕ clear ── */}
+          <div className="flex flex-wrap gap-1 items-center">
             {TABS.map(tab => {
               if (tab === '💀 Souls' && maxZoneReached < 2) return null;
               const isActive = activeTab === tab;
@@ -406,7 +407,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 <button
                   key={tab}
                   onClick={() => onTabChange(tab)}
-                  className="px-2 py-0.5 rounded-md text-[10px] font-semibold border transition-all duration-100 active:scale-95 whitespace-nowrap flex-shrink-0"
+                  className="px-2.5 py-1 rounded-md text-xs font-semibold border transition-all duration-100 active:scale-95 whitespace-nowrap flex-shrink-0"
                   style={{
                     background: isActive ? 'rgba(14,116,144,0.55)' : 'rgba(15,23,42,0.6)',
                     borderColor: isActive ? 'rgba(34,211,238,0.65)' : 'rgba(71,85,105,0.5)',
@@ -419,6 +420,20 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 </button>
               );
             })}
+            {/* Red ✕ close button — always visible */}
+            <button
+              onClick={onClear}
+              className="px-2.5 py-1 rounded-md text-xs font-bold border transition-all duration-100 active:scale-95 flex-shrink-0"
+              style={{
+                background: activeTab !== null ? 'rgba(153,27,27,0.6)' : 'rgba(30,10,10,0.5)',
+                borderColor: activeTab !== null ? 'rgba(239,68,68,0.75)' : 'rgba(100,40,40,0.5)',
+                color: activeTab !== null ? '#fca5a5' : '#7f4040',
+                boxShadow: activeTab !== null ? '0 0 8px rgba(239,68,68,0.3)' : 'none',
+              }}
+              title="Close panel"
+            >
+              ✕
+            </button>
           </div>
 
           {/* ── Utility row: speed + online + discord + options ── */}
