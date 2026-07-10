@@ -321,29 +321,54 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             );
           }
 
+          // Absolute event number anchored to Event #1 = Fri Jul 11 2026
+          const EPOCH_MS = new Date(2026, 6, 11).getTime();
+          const WEEK_MS  = 7 * 24 * 3600 * 1000;
+          const etOff    = -4 * 3600 * 1000;
+          const nowET2   = new Date(Date.now() + etOff + new Date().getTimezoneOffset() * 60000);
+          const dToFri   = (5 - nowET2.getDay() + 7) % 7 || 7;
+          const nextFriMs = Date.now() + dToFri * 86400 * 1000;
+          const evNum     = Math.max(1, Math.round((nextFriMs - EPOCH_MS) / WEEK_MS) + 1);
+          const isFirstEver = evNum === 1;
+
           return (
             <div
               className="flex flex-col items-center gap-1.5 text-center px-4 py-2 rounded-2xl flex-shrink-0"
               style={{
                 background: 'linear-gradient(180deg, rgba(20,15,70,0.45) 0%, rgba(10,8,40,0.3) 100%)',
-                border: '1px solid rgba(99,102,241,0.4)',
-                boxShadow: '0 0 20px rgba(99,102,241,0.15), inset 0 1px 0 rgba(167,139,250,0.1)',
+                border: `1px solid ${isFirstEver ? 'rgba(253,224,71,0.5)' : 'rgba(99,102,241,0.4)'}`,
+                boxShadow: isFirstEver
+                  ? '0 0 22px rgba(253,224,71,0.2), inset 0 1px 0 rgba(253,224,71,0.1)'
+                  : '0 0 20px rgba(99,102,241,0.15), inset 0 1px 0 rgba(167,139,250,0.1)',
                 minWidth: '190px',
               }}
             >
               {/* Label row */}
               <div className="flex items-center gap-2">
-                <div className="h-px w-6 opacity-50" style={{ background: 'linear-gradient(90deg, transparent, #818cf8)' }} />
-                <span className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: '#a5b4fc', textShadow: '0 0 10px rgba(99,102,241,0.9)' }}>
-                  🌙 Next Event
+                <div className="h-px w-6 opacity-50" style={{ background: `linear-gradient(90deg, transparent, ${isFirstEver ? '#fbbf24' : '#818cf8'})` }} />
+                <span
+                  className="text-[10px] font-black uppercase tracking-[0.22em]"
+                  style={{ color: isFirstEver ? '#fde68a' : '#a5b4fc', textShadow: isFirstEver ? '0 0 10px rgba(251,191,36,0.9)' : '0 0 10px rgba(99,102,241,0.9)' }}
+                >
+                  🌙 Event #{evNum}
                 </span>
-                <div className="h-px w-6 opacity-50" style={{ background: 'linear-gradient(90deg, #818cf8, transparent)' }} />
+                <div className="h-px w-6 opacity-50" style={{ background: `linear-gradient(90deg, ${isFirstEver ? '#fbbf24' : '#818cf8'}, transparent)` }} />
               </div>
+
+              {/* First-ever badge */}
+              {isFirstEver && (
+                <span
+                  className="text-[9px] font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-full"
+                  style={{ background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.5)', color: '#fde047', textShadow: '0 0 8px rgba(251,191,36,0.8)' }}
+                >
+                  🎉 First Ever!
+                </span>
+              )}
 
               {/* Big countdown — same weight as zone name */}
               <div
                 className="text-3xl font-black tracking-wide leading-none tabular-nums font-mono"
-                style={{ color: '#c4b5fd', textShadow: '0 0 16px rgba(167,139,250,0.8), 0 0 40px rgba(167,139,250,0.4), 0 3px 6px rgba(0,0,0,1)' }}
+                style={{ color: isFirstEver ? '#fde047' : '#c4b5fd', textShadow: isFirstEver ? '0 0 16px rgba(253,224,71,0.9), 0 0 40px rgba(253,224,71,0.5), 0 3px 6px rgba(0,0,0,1)' : '0 0 16px rgba(167,139,250,0.8), 0 0 40px rgba(167,139,250,0.4), 0 3px 6px rgba(0,0,0,1)' }}
               >
                 {ev.startsIn}
               </div>

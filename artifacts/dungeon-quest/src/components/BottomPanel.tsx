@@ -1454,39 +1454,38 @@ export function BottomPanel() {
                     etDow === 6 ||
                     (etDow === 0 && etHour < 23);
 
+                  // Absolute event numbering — Event #1 = Fri Jul 11 2026
+                  const EPOCH_MS = new Date(2026, 6, 11).getTime();
+                  const WEEK_MS  = 7 * 24 * 3600 * 1000;
+                  const absNum   = (fri: Date) => Math.max(1, Math.round((fri.getTime() - EPOCH_MS) / WEEK_MS) + 1);
+
                   const eventList: { num: number; fri: string; sun: string; live: boolean }[] = [];
-                  let eventNum = 1;
+                  const fmt = (d: Date) => `${days[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}`;
 
                   if (active) {
                     // Find the Friday that started the current event
-                    let daysBack = etDow === 0 ? 1 : etDow === 6 ? 0 : 0; // Sat=0 back, Sun=1 back
-                    if (etDow === 5) daysBack = 0;
                     const thisFri = new Date(now);
                     thisFri.setDate(now.getDate() - (etDow === 0 ? 2 : etDow === 6 ? 1 : 0));
                     const thisSun = new Date(thisFri);
                     thisSun.setDate(thisFri.getDate() + 2);
-                    const fmt = (d: Date) => `${days[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}`;
-                    eventList.push({ num: eventNum++, fri: fmt(thisFri), sun: fmt(thisSun), live: true });
-                    // Next 5
+                    eventList.push({ num: absNum(thisFri), fri: fmt(thisFri), sun: fmt(thisSun), live: true });
                     for (let i = 1; i <= 5; i++) {
                       const fri = new Date(thisFri);
                       fri.setDate(thisFri.getDate() + i * 7);
                       const sun = new Date(fri);
                       sun.setDate(fri.getDate() + 2);
-                      eventList.push({ num: eventNum++, fri: fmt(fri), sun: fmt(sun), live: false });
+                      eventList.push({ num: absNum(fri), fri: fmt(fri), sun: fmt(sun), live: false });
                     }
                   } else {
-                    // Find next Friday
-                    let daysToFri = (5 - etDow + 7) % 7 || 7;
+                    const daysToFri = (5 - etDow + 7) % 7 || 7;
                     const nextFri = new Date(now);
                     nextFri.setDate(now.getDate() + daysToFri);
-                    const fmt = (d: Date) => `${days[d.getDay()]} ${months[d.getMonth()]} ${d.getDate()}`;
                     for (let i = 0; i < 6; i++) {
                       const fri = new Date(nextFri);
                       fri.setDate(nextFri.getDate() + i * 7);
                       const sun = new Date(fri);
                       sun.setDate(fri.getDate() + 2);
-                      eventList.push({ num: eventNum++, fri: fmt(fri), sun: fmt(sun), live: false });
+                      eventList.push({ num: absNum(fri), fri: fmt(fri), sun: fmt(sun), live: false });
                     }
                   }
 
@@ -1503,12 +1502,17 @@ export function BottomPanel() {
                         </thead>
                         <tbody>
                           {eventList.map(ev => (
-                            <tr key={ev.num} className={`border-b border-slate-800/60 ${ev.live ? 'bg-amber-900/20' : ev.num % 2 === 0 ? 'bg-slate-800/20' : 'bg-slate-900/20'}`}>
-                              <td className="px-2.5 py-1.5 font-black tabular-nums" style={{ color: ev.live ? '#fde047' : '#6b7280' }}>
+                            <tr key={ev.num} className={`border-b border-slate-800/60 ${ev.live ? 'bg-amber-900/20' : ev.num === 1 ? 'bg-yellow-900/10' : ev.num % 2 === 0 ? 'bg-slate-800/20' : 'bg-slate-900/20'}`}>
+                              <td className="px-2.5 py-1.5 font-black tabular-nums whitespace-nowrap" style={{ color: ev.live ? '#fde047' : ev.num === 1 ? '#fbbf24' : '#6b7280' }}>
                                 #{ev.num}
                                 {ev.live && <span className="ml-1 text-[9px] font-black text-amber-400 uppercase tracking-wide">live</span>}
+                                {ev.num === 1 && !ev.live && (
+                                  <span className="ml-1.5 text-[9px] font-black uppercase tracking-wide px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.4)', color: '#fde047' }}>
+                                    🎉 First Ever!
+                                  </span>
+                                )}
                               </td>
-                              <td className="px-2.5 py-1.5 font-semibold" style={{ color: ev.live ? '#fde068' : '#d1d5db' }}>
+                              <td className="px-2.5 py-1.5 font-semibold" style={{ color: ev.live ? '#fde068' : ev.num === 1 ? '#fde68a' : '#d1d5db' }}>
                                 {ev.fri} · 5:00 pm ET
                               </td>
                               <td className="px-2.5 py-1.5" style={{ color: ev.live ? '#fca5a5' : '#9ca3af' }}>
