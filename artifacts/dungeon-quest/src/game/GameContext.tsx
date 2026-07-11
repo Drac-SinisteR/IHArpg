@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
+import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS, getZoneName } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
@@ -694,8 +695,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       dispatch({ type: 'CLEAR_ATK_BONUS' });
       return;
     }
-    const t = setTimeout(() => dispatch({ type: 'CLEAR_ATK_BONUS' }), remaining);
-    return () => clearTimeout(t);
+    const t = wSetTimeout(() => dispatch({ type: 'CLEAR_ATK_BONUS' }), remaining);
+    return () => wClearTimer(t);
   }, [state.atkBonusExpiry]);
 
   // Clear Zerk when expiry is reached
@@ -706,8 +707,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       dispatch({ type: 'CLEAR_ZERK' });
       return;
     }
-    const t = setTimeout(() => dispatch({ type: 'CLEAR_ZERK' }), remaining);
-    return () => clearTimeout(t);
+    const t = wSetTimeout(() => dispatch({ type: 'CLEAR_ZERK' }), remaining);
+    return () => wClearTimer(t);
   }, [state.zerkExpiry]);
 
   const handleAttack = useCallback(() => {
@@ -732,7 +733,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     if (playerHit.isCrit) {
       const critXp   = Math.max(1, Math.round(calculateXpGain(state.enemy.level)  * 0.3));
       const critGold = Math.max(1, Math.round(calculateGoldGain(state.enemy.level) * 0.3));
-      setTimeout(() => dispatch({ type: 'CRIT_BONUS', payload: { xp: critXp, gold: critGold } }), d(200));
+      wSetTimeout(() => dispatch({ type: 'CRIT_BONUS', payload: { xp: critXp, gold: critGold } }), d(200));
     }
 
     if (newEnemyHp <= 0) {
@@ -744,9 +745,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
       const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult);
       const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult);
-      setTimeout(() => {
+      wSetTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain } });
-        setTimeout(() => {
+        wSetTimeout(() => {
           if (state.pitMode) {
             // Pit: advance wave, pick next enemy from previously killed enemies
             const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0 && n !== 'Training Dummy');
@@ -775,9 +776,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         }, d(1200));
       }, d(600));
     } else {
-      setTimeout(() => {
+      wSetTimeout(() => {
         if (state.enemy.noAttack) {
-          setTimeout(() => {
+          wSetTimeout(() => {
             dispatch({ type: 'SET_PHASE', payload: 'idle' });
             lockedRef.current = false;
           }, d(700));
@@ -789,10 +790,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged } });
         if (newPlayerHp <= 0) {
           const hasShield = (state.masteryShieldCount ?? 0) > 0;
-          setTimeout(() => {
+          wSetTimeout(() => {
             if (hasShield) {
               dispatch({ type: 'MASTERY_SHIELD_BLOCK', payload: { enemyName: state.enemy.name } });
-              setTimeout(() => {
+              wSetTimeout(() => {
                 dispatch({ type: 'SET_PHASE', payload: 'idle' });
                 lockedRef.current = false;
               }, d(700));
@@ -805,7 +806,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             }
           }, d(400));
         } else {
-          setTimeout(() => {
+          wSetTimeout(() => {
             dispatch({ type: 'SET_PHASE', payload: 'idle' });
             lockedRef.current = false;
           }, d(700));

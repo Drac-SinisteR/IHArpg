@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import { useGame } from '@/game/useGame';
 import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS } from '@/game/data';
 import { HpBar } from './HpBar';
@@ -68,8 +69,8 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
   useEffect(() => {
     if (!autoAttack || locked || playerDead) return;
     const delay = Math.max(50, Math.round((zerkActive ? 125 : 500) / speedMultiplier));
-    const timer = setTimeout(() => { if (autoRef.current) handleAttack(); }, delay);
-    return () => clearTimeout(timer);
+    const id = wSetTimeout(() => { if (autoRef.current) handleAttack(); }, delay);
+    return () => wClearTimer(id);
   }, [autoAttack, locked, playerDead, handleAttack, zerkActive, speedMultiplier]);
 
 
