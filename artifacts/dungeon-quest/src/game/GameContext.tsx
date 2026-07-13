@@ -91,6 +91,8 @@ function createInitialState(): GameState {
     titleGoldMult: 0,
     titleXpMult: 0,
     zoneBossKilled: {},
+    skyFortressLevel: 0,
+    skyFortressMaterials: 0,
   };
 }
 
@@ -170,6 +172,8 @@ function loadSave(): GameState | null {
     if (!saved.pitCrystalResetDate)        saved.pitCrystalResetDate = '';
     if (saved.zerkBuysToday == null)       saved.zerkBuysToday = 0;
     if (!saved.zerkResetDate)              saved.zerkResetDate = '';
+    if (saved.skyFortressLevel == null)    saved.skyFortressLevel = 0;
+    if (saved.skyFortressMaterials == null) saved.skyFortressMaterials = 0;
     return saved;
   } catch {
     return null;
@@ -336,7 +340,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools });
+      // Sky Fortress materials: 1% drop from Zone 11 kills; always for testIHAsolo
+      let skyFortressMaterials = state.skyFortressMaterials ?? 0;
+      if (state.zone.zoneId === 11 && !state.enemy.isBoss) {
+        const isTester = state.player.name === 'testIHAsolo';
+        if (isTester || Math.random() < 0.01) {
+          skyFortressMaterials += 1;
+          s = addLog(s, `🪨 Skystone Fragment found! (${skyFortressMaterials} total)`, 'system');
+        }
+      }
+
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -513,6 +527,20 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CLEAR_ZERK':
       return { ...state, zerkExpiry: null };
+    case 'COLLECT_SKY_MATERIAL': {
+      const gained = action.payload.amount;
+      const total = (state.skyFortressMaterials ?? 0) + gained;
+      return addLog({ ...state, skyFortressMaterials: total }, `🪨 Found ${gained} Skystone Fragment${gained !== 1 ? 's' : ''}! (${total} total)`, 'system');
+    }
+    case 'UPGRADE_SKY_FORTRESS': {
+      const level = state.skyFortressLevel ?? 0;
+      const costs = [50, 150, 400, 1000, 2500];
+      const cost = costs[level] ?? 99999;
+      const materials = state.skyFortressMaterials ?? 0;
+      if (level >= costs.length) return addLog(state, '🏰 Sky Fortress is already at max level!', 'system');
+      if (materials < cost) return addLog(state, `🏰 Need ${cost} Skystone Fragments to upgrade (have ${materials}).`, 'system');
+      return addLog({ ...state, skyFortressLevel: level + 1, skyFortressMaterials: materials - cost }, `🏰 Sky Fortress upgraded to Level ${level + 1}!`, 'system');
+    }
     case 'DISMISS_FLOAT':
       return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };
     case 'SET_PHASE':

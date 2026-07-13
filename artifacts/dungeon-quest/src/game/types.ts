@@ -149,6 +149,8 @@ export interface GameState {
   pitCrystalResetDate: string;
   zerkBuysToday: number;
   zerkResetDate: string;
+  skyFortressLevel: number;
+  skyFortressMaterials: number;
 }
 
 export type GameAction =
@@ -184,4 +186,6 @@ export type GameAction =
   | { type: 'LOCK_ZONE'; payload: { zoneId: number } }
   | { type: 'UNLOCK_ZONE' }
   | { type: 'ALLOCATE_MASTERY_MARK'; payload: { enemyName: string; category: 'xp' | 'gold' | 'hp' | 'shield' } }
-  | { type: 'CLEAR_ZERK' };
+  | { type: 'CLEAR_ZERK' }
+  | { type: 'COLLECT_SKY_MATERIAL'; payload: { amount: number } }
+  | { type: 'UPGRADE_SKY_FORTRESS' };

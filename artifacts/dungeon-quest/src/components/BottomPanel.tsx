@@ -1547,6 +1547,174 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           );
         })()}
 
+        {/* ── Sky Fortress ─────────────────────────────── */}
+        {activeTab === '🏰 Sky Fortress' && (() => {
+          const sfLevel = state.skyFortressLevel ?? 0;
+          const sfMats  = state.skyFortressMaterials ?? 0;
+          const UPGRADE_COSTS = [50, 150, 400, 1000, 2500];
+          const LEVEL_NAMES   = ['Ruins', 'Foundation', 'Outpost', 'Stronghold', 'Citadel', 'Sky Citadel'];
+          const nextCost = UPGRADE_COSTS[sfLevel] ?? null;
+          const canUpgrade = nextCost !== null && sfMats >= nextCost;
+          const progressPct = nextCost ? Math.min(100, (sfMats / nextCost) * 100) : 100;
+
+          const GATES = [
+            { zone: 12, name: 'Undead Crypt',   matReq: 200,  soulReq: 500,   goldReq: 100_000,  sfReq: 1 },
+            { zone: 13, name: "Dragon's Lair",  matReq: 500,  soulReq: 1_000, goldReq: 500_000,  sfReq: 2 },
+            { zone: 14, name: 'Abyssal Depths', matReq: 1000, soulReq: 2_500, goldReq: 2_000_000, sfReq: 3 },
+            { zone: 15, name: 'Plague Wastes',  matReq: 2000, soulReq: 5_000, goldReq: 5_000_000, sfReq: 4 },
+            { zone: 16, name: 'Ancient Temple', matReq: 4000, soulReq: 10_000, goldReq: 10_000_000, sfReq: 5 },
+          ];
+
+          const fmtG = (n: number) => n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n >= 1e3 ? `${(n/1e3).toFixed(0)}K` : String(n);
+
+          return (
+            <div className="flex flex-col gap-5">
+
+              {/* ── Header card ── */}
+              <div
+                className="rounded-2xl border px-5 py-4 flex items-center gap-5"
+                style={{
+                  background: 'linear-gradient(135deg, rgba(2,52,80,0.55) 0%, rgba(1,25,45,0.4) 100%)',
+                  borderColor: 'rgba(56,189,248,0.4)',
+                  boxShadow: '0 0 30px rgba(56,189,248,0.1)',
+                }}
+              >
+                <div className="text-6xl leading-none select-none">🏰</div>
+                <div className="flex flex-col gap-1 flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#7dd3fc' }}>Sky Fortress</span>
+                    <span
+                      className="text-xs font-black px-2 py-0.5 rounded-full border uppercase tracking-wide"
+                      style={{ background: 'rgba(2,52,80,0.6)', borderColor: 'rgba(56,189,248,0.6)', color: '#bae6fd' }}
+                    >
+                      Level {sfLevel} — {LEVEL_NAMES[sfLevel] ?? 'Max'}
+                    </span>
+                  </div>
+                  <div
+                    className="text-3xl font-black tracking-wide leading-none"
+                    style={{ color: '#e0f7ff', textShadow: '0 0 20px rgba(56,189,248,0.8), 0 3px 6px rgba(0,0,0,1)' }}
+                  >
+                    {LEVEL_NAMES[sfLevel] ?? 'Sky Citadel'}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-0.5">
+                    <span className="text-xs text-slate-400">🪨 Skystone Fragments:</span>
+                    <span className="text-sm font-black tabular-nums font-mono" style={{ color: '#7dd3fc' }}>{sfMats.toLocaleString()}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Upgrade section ── */}
+              <div className="flex flex-col gap-2">
+                <div className="text-xs font-black uppercase tracking-widest text-slate-400">⚙ Rebuild &amp; Upgrade</div>
+                {sfLevel < UPGRADE_COSTS.length ? (
+                  <>
+                    <div className="flex items-center justify-between text-xs mb-0.5">
+                      <span className="text-slate-400">Progress to Lv {sfLevel + 1} — <span className="font-bold text-slate-200">{LEVEL_NAMES[sfLevel + 1]}</span></span>
+                      <span className="font-mono font-bold tabular-nums" style={{ color: canUpgrade ? '#34d399' : '#94a3b8' }}>
+                        {sfMats.toLocaleString()} / {nextCost!.toLocaleString()} 🪨
+                      </span>
+                    </div>
+                    <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(4,8,20,0.95)', boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.9), 0 0 0 1px rgba(56,189,248,0.2)' }}>
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{
+                          width: `${progressPct}%`,
+                          background: canUpgrade
+                            ? 'linear-gradient(90deg, #065f46, #10b981, #34d399)'
+                            : 'linear-gradient(90deg, #0c4a6e, #0284c7, #38bdf8)',
+                          boxShadow: canUpgrade ? '0 0 12px rgba(52,211,153,0.7)' : '0 0 10px rgba(56,189,248,0.6)',
+                        }}
+                      />
+                    </div>
+                    <button
+                      onClick={() => dispatch({ type: 'UPGRADE_SKY_FORTRESS' })}
+                      disabled={!canUpgrade}
+                      className="mt-1 px-5 py-2 rounded-lg border text-sm font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                      style={canUpgrade ? {
+                        background: 'rgba(2,78,60,0.6)',
+                        borderColor: 'rgba(52,211,153,0.7)',
+                        color: '#6ee7b7',
+                        boxShadow: '0 0 16px rgba(52,211,153,0.25)',
+                        textShadow: '0 0 8px rgba(110,231,183,0.6)',
+                      } : {
+                        background: 'rgba(20,25,40,0.4)',
+                        borderColor: 'rgba(71,85,105,0.3)',
+                        color: '#475569',
+                      }}
+                    >
+                      ⚒ Upgrade to Level {sfLevel + 1} ({nextCost!.toLocaleString()} 🪨)
+                    </button>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      Gather <span className="text-sky-400 font-bold">Skystone Fragments</span> from kills in the Sky Fortress zone.
+                      Higher fortress levels unlock gate technology and passive bonuses for zones beyond.
+                    </p>
+                  </>
+                ) : (
+                  <div className="px-4 py-3 rounded-lg border border-amber-500/40 bg-amber-500/8 text-sm text-amber-300 font-bold text-center">
+                    ✨ Sky Fortress is fully rebuilt! All gates unlockable.
+                  </div>
+                )}
+              </div>
+
+              {/* ── Gates to Beyond ── */}
+              <div className="flex flex-col gap-2">
+                <div className="text-xs font-black uppercase tracking-widest text-slate-400">🚪 Gates to Beyond</div>
+                <p className="text-xs text-slate-500 leading-relaxed mb-1">
+                  Zones beyond the Sky Fortress are sealed. Build and power each gate using Skystone Fragments, Souls, and Gold.
+                  Once a zone is cleared you can revisit it freely via the Atlas.
+                </p>
+                <div className="flex flex-col gap-2">
+                  {GATES.map(g => {
+                    const matOk   = sfMats >= g.matReq;
+                    const soulOk  = (state.souls ?? 0) >= g.soulReq;
+                    const goldOk  = player.gold >= g.goldReq;
+                    const sfOk    = sfLevel >= g.sfReq;
+                    const allOk   = matOk && soulOk && goldOk && sfOk;
+                    const isOpen  = (state.zoneBossKilled ?? {})[g.zone] === true;
+                    return (
+                      <div
+                        key={g.zone}
+                        className="flex items-center gap-3 px-3 py-2 rounded-lg border"
+                        style={{
+                          background: isOpen
+                            ? 'rgba(2,60,40,0.3)'
+                            : allOk
+                            ? 'rgba(2,52,80,0.35)'
+                            : 'rgba(15,20,35,0.4)',
+                          borderColor: isOpen
+                            ? 'rgba(52,211,153,0.45)'
+                            : allOk
+                            ? 'rgba(56,189,248,0.45)'
+                            : 'rgba(71,85,105,0.25)',
+                        }}
+                      >
+                        <span className="text-lg leading-none flex-shrink-0">{isOpen ? '✅' : allOk ? '🔓' : '🔒'}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="text-xs font-mono font-bold text-slate-500">Z{g.zone}</span>
+                            <span className="text-sm font-bold text-slate-200 truncate">{g.name}</span>
+                            {isOpen && <span className="text-xs text-emerald-400 font-bold">Cleared</span>}
+                          </div>
+                          <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
+                            <span className={`text-[11px] font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-500'}`}>🏰 Lv {g.sfReq}</span>
+                            <span className={`text-[11px] font-semibold ${matOk ? 'text-emerald-400' : 'text-slate-500'}`}>🪨 {fmtG(g.matReq)}</span>
+                            <span className={`text-[11px] font-semibold ${soulOk ? 'text-emerald-400' : 'text-slate-500'}`}>💀 {fmtG(g.soulReq)}</span>
+                            <span className={`text-[11px] font-semibold ${goldOk ? 'text-emerald-400' : 'text-slate-500'}`}>💰 {fmtG(g.goldReq)}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-slate-600 mt-1">
+                  🗺 Travel to unlocked zones via the <span className="text-slate-400 font-bold">Atlas</span> tab as usual — gates just need to be built first.
+                </p>
+              </div>
+
+            </div>
+          );
+        })()}
+
         {/* ── Combat Log ──────────────────────────────────── */}
         {activeTab === '📜 Log' && <CombatLog />}
 

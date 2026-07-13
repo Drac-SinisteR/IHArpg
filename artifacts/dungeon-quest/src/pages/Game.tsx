@@ -282,6 +282,10 @@ function GameContent() {
         onClear={() => setActiveTab(null)}
         chatOpen={chatOpen}
         onChatToggle={() => setChatOpen(o => !o)}
+        skyFortressUnlocked={
+          state.player.name === 'testIHAsolo' ||
+          (state.zoneBossKilled?.[11] === true)
+        }
       />
 
       {optionsOpen && (

@@ -56,9 +56,10 @@ interface GameHeaderProps {
   onClear: () => void;
   chatOpen: boolean;
   onChatToggle: () => void;
+  skyFortressUnlocked: boolean;
 }
 
-export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange, boostActive, boostActivatedBy, boostRemainingMs, onBoostActivate, activeTab, onTabChange, onClear, chatOpen, onChatToggle }: GameHeaderProps) {
+export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange, boostActive, boostActivatedBy, boostRemainingMs, onBoostActivate, activeTab, onTabChange, onClear, chatOpen, onChatToggle, skyFortressUnlocked }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
   const [, setTick] = useState(0);
   const globalStats = useGlobalStats();
@@ -449,7 +450,44 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
           {/* ── Tab buttons (flex-wrap) + red ✕ clear ── */}
           <div className="flex flex-wrap gap-1 items-center">
-            {TABS.map(tab => {
+            {/* Sky Fortress — locked/shadowed until unlocked */}
+            {(() => {
+              const isSkyActive = activeTab === '🏰 Sky Fortress';
+              if (skyFortressUnlocked) {
+                return (
+                  <button
+                    onClick={() => onTabChange('🏰 Sky Fortress')}
+                    className="px-2.5 py-1 rounded-md text-xs font-semibold border transition-all duration-100 active:scale-95 whitespace-nowrap flex-shrink-0"
+                    style={{
+                      background: isSkyActive ? 'rgba(2,78,80,0.6)' : 'rgba(2,40,50,0.6)',
+                      borderColor: isSkyActive ? 'rgba(56,189,248,0.8)' : 'rgba(56,189,248,0.5)',
+                      color: isSkyActive ? '#bae6fd' : '#7dd3fc',
+                      boxShadow: isSkyActive ? '0 0 10px rgba(56,189,248,0.35)' : '0 0 6px rgba(56,189,248,0.15)',
+                      textShadow: isSkyActive ? '0 0 8px rgba(56,189,248,0.7)' : 'none',
+                    }}
+                  >
+                    🏰 Sky Fortress
+                  </button>
+                );
+              }
+              return (
+                <button
+                  disabled
+                  title="Complete Sky Fortress to unlock"
+                  className="px-2.5 py-1 rounded-md text-xs font-semibold border whitespace-nowrap flex-shrink-0 cursor-not-allowed select-none"
+                  style={{
+                    background: 'rgba(10,12,20,0.4)',
+                    borderColor: 'rgba(71,85,105,0.3)',
+                    color: 'rgba(100,116,139,0.5)',
+                    filter: 'grayscale(1)',
+                    opacity: 0.45,
+                  }}
+                >
+                  🔒 Sky Fortress
+                </button>
+              );
+            })()}
+            {TABS.filter(t => t !== '🏰 Sky Fortress').map(tab => {
               if (tab === '💀 Souls' && maxZoneReached < 2) return null;
               const isActive = activeTab === tab;
               return (
