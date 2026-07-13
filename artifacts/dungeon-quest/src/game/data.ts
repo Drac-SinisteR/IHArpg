@@ -211,7 +211,7 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Shard Wraith',     emoji: '💎', category: 'undead',   baseLevel: 169, levelVariance: 7 },
     { name: 'Sapphire Basilisk',emoji: '🦎', category: 'beast',    baseLevel: 173, levelVariance: 8 },
     { name: 'Crystal Lich',     emoji: '🧙', category: 'undead',   baseLevel: 177, levelVariance: 8 },
-    { name: 'Opal Fiend',       emoji: '👿', category: 'demon',    baseLevel: 180, levelVariance: 8 },
+    { name: 'Coral Golem',      emoji: '🪸', category: 'beast',    baseLevel: 180, levelVariance: 8 },
     { name: 'Amethyst Elemental',emoji:'💜', category: 'beast',    baseLevel: 184, levelVariance: 8 },
     { name: 'Diamond Titan',    emoji: '💎', category: 'beast',    baseLevel: 188, levelVariance: 8 },
     { name: 'Quartz Dragon',    emoji: '🐉', category: 'beast',    baseLevel: 194, levelVariance: 8 },
@@ -696,6 +696,11 @@ const SHADOW_REALM_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Oblivion Fiend Lord Boss', emoji: '👹', category: 'demon', baseLevel: 158, levelVariance: 0, isBoss: true },
 ];
 
+const CRYSTAL_CAVERN_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Ruby Colossus Mid',  emoji: '🔴', category: 'beast', baseLevel: 185, levelVariance: 0, isBoss: true },
+  { name: 'Diamond Titan Boss', emoji: '💎', category: 'beast', baseLevel: 200, levelVariance: 0, isBoss: true },
+];
+
 /* ── The Void ────────────────────────────────────────────────────── */
 export const VOID_ZONE_ID = 101;
 export const TRAINING_DUMMY_ZONE_ID = 102;
@@ -722,6 +727,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...SUNKEN_RUINS_BOSS_TEMPLATES,
   ...CURSED_SWAMP_BOSS_TEMPLATES,
   ...SHADOW_REALM_BOSS_TEMPLATES,
+  ...CRYSTAL_CAVERN_BOSS_TEMPLATES,
   ...BEYOND_ARENA_FIGHTERS,
   VOID_BOSS,
 ];
@@ -921,6 +927,20 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // Shadow Realm — bosses
   'Umbra Dragon Mid':        '/enemies/umbra dragon mid boss.jpg',
   'Oblivion Fiend Lord Boss':'/enemies/oblivion fiend lord boss.jpg',
+  // Crystal Cavern — regular
+  'Crystal Scorpion':        '/enemies/crystal scorpion.jpg',
+  'Prism Drake':             '/enemies/prism drake.jpg',
+  'Gem Golem':               '/enemies/gem golem.jpg',
+  'Shard Wraith':            '/enemies/shard wraith.jpg',
+  'Sapphire Basilisk':       '/enemies/sapphire basilisk.jpg',
+  'Crystal Lich':            '/enemies/crystal lich.jpg',
+  'Amethyst Elemental':      '/enemies/amethyst elemental.jpg',
+  'Diamond Titan':           '/enemies/diamond titan.jpg',
+  'Quartz Dragon':           '/enemies/quartz_dragon.webp',
+  'Ruby Colossus':           '/enemies/ruby_colossus.webp',
+  // Crystal Cavern — bosses
+  'Ruby Colossus Mid':       '/enemies/ruby_colossus_mid_boss.webp',
+  'Diamond Titan Boss':      '/enemies/diamond titan boss.jpg',
   // Beyond — Combat Arena # 3J9-H88
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
@@ -1294,6 +1314,31 @@ function spawnCursedSwampBoss(): EnemyStats {
   };
 }
 
+function spawnCrystalCavernMidBoss(): EnemyStats {
+  const level = 185;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name: 'Ruby Colossus Mid', emoji: '🔴', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnCrystalCavernBoss(): EnemyStats {
+  const level = 1100;
+  const hp = 1_500_000;
+  return {
+    name: 'Diamond Titan Boss', emoji: '💎', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnShadowRealmMidBoss(): EnemyStats {
   const level = 142;
   const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
@@ -1363,7 +1408,8 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 6) return spawnVolcanicCraterBoss();
     if (zoneId === 7) return spawnSunkenRuinsBoss();
     if (zoneId === 8) return spawnCursedSwampBoss();
-    if (zoneId === 9) return spawnShadowRealmBoss();
+    if (zoneId === 9)  return spawnShadowRealmBoss();
+    if (zoneId === 10) return spawnCrystalCavernBoss();
     return spawnGenericZoneBoss(zoneId);
   }
 
@@ -1384,7 +1430,8 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 6) return spawnVolcanicCraterMidBoss();
     if (zoneId === 7) return spawnSunkenRuinsMidBoss();
     if (zoneId === 8) return spawnCursedSwampMidBoss();
-    if (zoneId === 9) return spawnShadowRealmMidBoss();
+    if (zoneId === 9)  return spawnShadowRealmMidBoss();
+    if (zoneId === 10) return spawnCrystalCavernMidBoss();
     return spawnGenericMidBoss(zoneId);
   }
 
