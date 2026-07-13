@@ -682,8 +682,13 @@ const FROZEN_TUNDRA_BOSS_TEMPLATES: EnemyTemplate[] = [
 ];
 
 const SUNKEN_RUINS_BOSS_TEMPLATES: EnemyTemplate[] = [
-  { name: 'Deep One Mystic Mid', emoji: '🦑', category: 'beast', baseLevel: 83, levelVariance: 0, isBoss: true },
+  { name: 'Deep One Mystic Mid', emoji: '🦑', category: 'beast',  baseLevel: 83, levelVariance: 0, isBoss: true },
   { name: 'Deep Reaper Boss',    emoji: '💀', category: 'undead', baseLevel: 93, levelVariance: 0, isBoss: true },
+];
+
+const CURSED_SWAMP_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Cursed Turtle Mid', emoji: '🐢', category: 'beast',    baseLevel: 108, levelVariance: 0, isBoss: true },
+  { name: 'Swamp Witch Boss',  emoji: '🧙', category: 'humanoid', baseLevel: 122, levelVariance: 0, isBoss: true },
 ];
 
 /* ── The Void ────────────────────────────────────────────────────── */
@@ -710,6 +715,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...DEMON_REALM_BOSS_TEMPLATES,
   ...FROZEN_TUNDRA_BOSS_TEMPLATES,
   ...SUNKEN_RUINS_BOSS_TEMPLATES,
+  ...CURSED_SWAMP_BOSS_TEMPLATES,
   ...BEYOND_ARENA_FIGHTERS,
   VOID_BOSS,
 ];
@@ -878,6 +884,21 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // Sunken Ruins — bosses
   'Deep One Mystic Mid':     '/enemies/deep one mystic mid boss.jpg',
   'Deep Reaper Boss':        '/enemies/deep reaper boss.jpg',
+  // Cursed Swamp — regular
+  'Bog Witch':               '/enemies/bog witch.jpg',
+  'Swamp Troll':             '/enemies/swamp troll.jpg',
+  'Plague Rat':              '/enemies/plague rat.jpg',
+  'Venom Hydra':             '/enemies/venom hydra.png',
+  'Cursed Mage':             '/enemies/cursed mage.jpg',
+  'Pestilent Zombie':        '/enemies/pestilent zombie.jpg',
+  'Marsh Wraith':            '/enemies/marsh wraith.jpg',
+  'Fetid Giant':             '/enemies/fetid giant.jpg',
+  'Blighted Drake':          '/enemies/blighted drake.jpg',
+  'Swamp Hag':               '/enemies/swamp hag.jpg',
+  'Mire Leviathan':          '/enemies/mire leviiathan.jpg',
+  // Cursed Swamp — bosses
+  'Cursed Turtle Mid':       '/enemies/cursed turtle mid boss.jpg',
+  'Swamp Witch Boss':        '/enemies/swamp witch boss.jpg',
   // Beyond — Combat Arena # 3J9-H88
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
@@ -1226,6 +1247,31 @@ function spawnSunkenRuinsBoss(): EnemyStats {
   };
 }
 
+function spawnCursedSwampMidBoss(): EnemyStats {
+  const level = 108;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name: 'Cursed Turtle Mid', emoji: '🐢', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnCursedSwampBoss(): EnemyStats {
+  const level = 800;
+  const hp = 1_100_000;
+  return {
+    name: 'Swamp Witch Boss', emoji: '🧙', category: 'humanoid', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnGenericZoneBoss(zoneId: number): EnemyStats {
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const template = templates[Math.floor(Math.random() * templates.length)];
@@ -1269,6 +1315,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 5) return spawnFrozenTundraBoss();
     if (zoneId === 6) return spawnVolcanicCraterBoss();
     if (zoneId === 7) return spawnSunkenRuinsBoss();
+    if (zoneId === 8) return spawnCursedSwampBoss();
     return spawnGenericZoneBoss(zoneId);
   }
 
@@ -1288,6 +1335,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     }
     if (zoneId === 6) return spawnVolcanicCraterMidBoss();
     if (zoneId === 7) return spawnSunkenRuinsMidBoss();
+    if (zoneId === 8) return spawnCursedSwampMidBoss();
     return spawnGenericMidBoss(zoneId);
   }
 
