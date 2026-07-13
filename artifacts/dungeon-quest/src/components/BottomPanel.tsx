@@ -92,6 +92,9 @@ function BoardsTab() {
   const stats = useGlobalStats();
   const { topPlayer, totalDeaths, onlinePlayers, todayPlayers } = stats;
   const onlineSet = new Set(onlinePlayers.map(p => p.username));
+  const DEV_ACCOUNTS = new Set(['1ManMonsteR', 'DracSinisteR', 'SilverDragoN']);
+  const rankedPlayers = todayPlayers.filter(p => !DEV_ACCOUNTS.has(p.username));
+  const devPlayers    = todayPlayers.filter(p =>  DEV_ACCOUNTS.has(p.username));
 
   const recordZone = ZONES[state.recordKillsZoneId ?? state.maxZoneReached] ?? ZONES[0];
 
@@ -158,27 +161,55 @@ function BoardsTab() {
             {todayPlayers.length === 0 ? (
               <div className="px-3 py-6 text-center text-sm text-slate-600">No one has played today yet — be the first!</div>
             ) : (
-              todayPlayers.map((p, i) => {
-                const isOnline = onlineSet.has(p.username);
-                return (
-                  <div
-                    key={p.username + i}
-                    className={`grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-sm ${i % 2 === 0 ? 'bg-slate-900/20' : ''} hover:bg-slate-800/40 transition-colors`}
-                  >
-                    <span className="col-span-4 flex items-center gap-1.5 min-w-0">
-                      {i === 0 && <span className="flex-shrink-0">🥇</span>}
-                      {i === 1 && <span className="flex-shrink-0">🥈</span>}
-                      {i === 2 && <span className="flex-shrink-0">🥉</span>}
-                      <span className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${isOnline ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-slate-700'}`} />
-                      <span className="font-semibold text-slate-200 truncate">{p.username}</span>
-                    </span>
-                    <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
-                    <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
-                    <span className="col-span-3 text-right text-cyan-300 truncate">{getZoneName(p.furthest_zone_id)}</span>
-                    <span className="col-span-2 text-right text-slate-500 text-xs">{timeAgo(p.last_seen)}</span>
-                  </div>
-                );
-              })
+              <>
+                {rankedPlayers.map((p, i) => {
+                  const isOnline = onlineSet.has(p.username);
+                  return (
+                    <div
+                      key={p.username}
+                      className={`grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-sm ${i % 2 === 0 ? 'bg-slate-900/20' : ''} hover:bg-slate-800/40 transition-colors`}
+                    >
+                      <span className="col-span-4 flex items-center gap-1.5 min-w-0">
+                        {i === 0 && <span className="flex-shrink-0">🥇</span>}
+                        {i === 1 && <span className="flex-shrink-0">🥈</span>}
+                        {i === 2 && <span className="flex-shrink-0">🥉</span>}
+                        <span className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${isOnline ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-slate-700'}`} />
+                        <span className="font-semibold text-slate-200 truncate">{p.username}</span>
+                      </span>
+                      <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
+                      <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
+                      <span className="col-span-3 text-right text-cyan-300 truncate">{getZoneName(p.furthest_zone_id)}</span>
+                      <span className="col-span-2 text-right text-slate-500 text-xs">{timeAgo(p.last_seen)}</span>
+                    </div>
+                  );
+                })}
+                {devPlayers.length > 0 && (
+                  <>
+                    <div className="px-3 py-1 text-[10px] uppercase tracking-widest text-slate-600 font-bold bg-slate-900/40 border-t border-slate-700/30">
+                      Dev Accounts
+                    </div>
+                    {devPlayers.map((p, i) => {
+                      const isOnline = onlineSet.has(p.username);
+                      return (
+                        <div
+                          key={p.username}
+                          className={`grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-sm opacity-60 ${i % 2 === 0 ? 'bg-slate-900/20' : ''} hover:bg-slate-800/40 transition-colors`}
+                        >
+                          <span className="col-span-4 flex items-center gap-1.5 min-w-0">
+                            <span className="flex-shrink-0 text-xs text-slate-500">🛠</span>
+                            <span className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${isOnline ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-slate-700'}`} />
+                            <span className="font-semibold text-slate-400 truncate">{p.username}</span>
+                          </span>
+                          <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
+                          <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
+                          <span className="col-span-3 text-right text-cyan-300 truncate">{getZoneName(p.furthest_zone_id)}</span>
+                          <span className="col-span-2 text-right text-slate-500 text-xs">{timeAgo(p.last_seen)}</span>
+                        </div>
+                      );
+                    })}
+                  </>
+                )}
+              </>
             )}
           </div>
         </div>

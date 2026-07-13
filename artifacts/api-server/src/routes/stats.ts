@@ -44,6 +44,7 @@ router.get("/global", async (_req, res) => {
       `SELECT username, total_kills, furthest_zone_id
        FROM player_stats
        WHERE last_seen > NOW() - INTERVAL '24 hours'
+         AND username NOT IN ('1ManMonsteR', 'DracSinisteR', 'SilverDragoN')
        ORDER BY total_kills DESC
        LIMIT 1`,
     ),
