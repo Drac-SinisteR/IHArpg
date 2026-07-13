@@ -681,6 +681,11 @@ const FROZEN_TUNDRA_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Greater Permafrost Wyrm', emoji: '🐍', category: 'beast',  baseLevel: 52, levelVariance: 0, isBoss: true },
 ];
 
+const SUNKEN_RUINS_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Deep One Mystic Mid', emoji: '🦑', category: 'beast', baseLevel: 83, levelVariance: 0, isBoss: true },
+  { name: 'Deep Reaper Boss',    emoji: '💀', category: 'undead', baseLevel: 93, levelVariance: 0, isBoss: true },
+];
+
 /* ── The Void ────────────────────────────────────────────────────── */
 export const VOID_ZONE_ID = 101;
 export const TRAINING_DUMMY_ZONE_ID = 102;
@@ -704,6 +709,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...HAUNTED_CASTLE_BOSS_TEMPLATES,
   ...DEMON_REALM_BOSS_TEMPLATES,
   ...FROZEN_TUNDRA_BOSS_TEMPLATES,
+  ...SUNKEN_RUINS_BOSS_TEMPLATES,
   ...BEYOND_ARENA_FIGHTERS,
   VOID_BOSS,
 ];
@@ -857,6 +863,21 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // Volcanic Crater — bosses
   'Volcanic Hydra Mid':      '/enemies/volcanic hydra mid boss.jpg',
   'Volcanic Hydra Boss':     '/enemies/volcanic hydra boss.jpg',
+  // Sunken Ruins — regular
+  'Sea Serpent':             '/enemies/sea serpent.jpg',
+  'Drowned Sailor':          '/enemies/drowned sailor.png',
+  'Coral Golem':             '/enemies/coral golem.jpg',
+  'Kraken Spawn':            '/enemies/kraken spawn.jpg',
+  'Saltwater Witch':         '/enemies/saltwater witch.jpg',
+  'Deep One':                '/enemies/deep one.jpg',
+  'Ruins Guardian':          '/enemies/ruins guardian.jpg',
+  'Abyssal Eel':             '/enemies/abyssal eel.jpg',
+  'Tide Wraith':             '/enemies/tide wraith.jpg',
+  'Ancient Leviathan':       '/enemies/ancient leviathan.jpg',
+  'Sunken Lich':             '/enemies/sunken lich.jpg',
+  // Sunken Ruins — bosses
+  'Deep One Mystic Mid':     '/enemies/deep one mystic mid boss.jpg',
+  'Deep Reaper Boss':        '/enemies/deep reaper boss.jpg',
   // Beyond — Combat Arena # 3J9-H88
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
@@ -1180,6 +1201,31 @@ function spawnVolcanicCraterBoss(): EnemyStats {
   };
 }
 
+function spawnSunkenRuinsMidBoss(): EnemyStats {
+  const level = 83;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name: 'Deep One Mystic Mid', emoji: '🦑', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnSunkenRuinsBoss(): EnemyStats {
+  const level = 650;
+  const hp = 900_000;
+  return {
+    name: 'Deep Reaper Boss', emoji: '💀', category: 'undead', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnGenericZoneBoss(zoneId: number): EnemyStats {
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const template = templates[Math.floor(Math.random() * templates.length)];
@@ -1222,6 +1268,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 4) return spawnDemonRealmBoss();
     if (zoneId === 5) return spawnFrozenTundraBoss();
     if (zoneId === 6) return spawnVolcanicCraterBoss();
+    if (zoneId === 7) return spawnSunkenRuinsBoss();
     return spawnGenericZoneBoss(zoneId);
   }
 
@@ -1240,6 +1287,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       return spawnFrozenTundraMidBoss(midNames[Math.floor(Math.random() * 4)]);
     }
     if (zoneId === 6) return spawnVolcanicCraterMidBoss();
+    if (zoneId === 7) return spawnSunkenRuinsMidBoss();
     return spawnGenericMidBoss(zoneId);
   }
 
