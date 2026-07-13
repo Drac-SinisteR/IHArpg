@@ -5,6 +5,7 @@ import { useGame } from '@/game/useGame';
 import { GameHeader } from '@/components/GameHeader';
 import { CombatZone } from '@/components/CombatZone';
 import { BottomPanel } from '@/components/BottomPanel';
+import { ChatPanel } from '@/components/ChatPanel';
 import { TABS, type Tab } from '@/game/tabs';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { GameOver } from './GameOver';
@@ -226,6 +227,7 @@ function GameContent() {
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [activeTab, setActiveTab] = useState<Tab | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
   const { active: boostActive, activatedBy: boostActivatedBy, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
 
   const effectiveSpeed = speedMultiplier * (boostActive ? 6 : 1);
@@ -278,6 +280,8 @@ function GameContent() {
         activeTab={activeTab}
         onTabChange={(t) => setActiveTab(prev => prev === t ? null : t)}
         onClear={() => setActiveTab(null)}
+        chatOpen={chatOpen}
+        onChatToggle={() => setChatOpen(o => !o)}
       />
 
       {optionsOpen && (
@@ -291,6 +295,7 @@ function GameContent() {
       )}
 
       <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
+      {chatOpen && <ChatPanel username={state.player.name} />}
       {activeTab !== null && <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />}
       {state.phase === 'player-dead' && <GameOver />}
     </div>

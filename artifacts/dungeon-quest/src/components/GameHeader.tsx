@@ -54,9 +54,11 @@ interface GameHeaderProps {
   activeTab: Tab | null;
   onTabChange: (t: Tab) => void;
   onClear: () => void;
+  chatOpen: boolean;
+  onChatToggle: () => void;
 }
 
-export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange, boostActive, boostActivatedBy, boostRemainingMs, onBoostActivate, activeTab, onTabChange, onClear }: GameHeaderProps) {
+export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpen, player, zone, maxZoneReached, recordKillsInZone, pitMode, pitWave, speedMultiplier = 1, onSpeedChange, boostActive, boostActivatedBy, boostRemainingMs, onBoostActivate, activeTab, onTabChange, onClear, chatOpen, onChatToggle }: GameHeaderProps) {
   const [showOnline, setShowOnline] = useState(false);
   const [, setTick] = useState(0);
   const globalStats = useGlobalStats();
@@ -590,6 +592,22 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 </div>
               )}
             </div>
+
+            {/* Chat */}
+            <button
+              onClick={onChatToggle}
+              className="px-2.5 py-1 rounded-md border text-xs font-black transition-all active:scale-95 flex-shrink-0"
+              style={{
+                background: chatOpen ? 'rgba(99,102,241,0.35)' : 'rgba(15,20,50,0.5)',
+                borderColor: chatOpen ? 'rgba(129,140,248,0.7)' : 'rgba(60,70,120,0.5)',
+                color: chatOpen ? '#c7d2fe' : '#6b7280',
+                boxShadow: chatOpen ? '0 0 10px rgba(99,102,241,0.3)' : 'none',
+                textShadow: chatOpen ? '0 0 8px rgba(165,180,252,0.6)' : 'none',
+              }}
+              title="World Chat"
+            >
+              💬 Chat
+            </button>
 
             {/* Discord */}
             <a
