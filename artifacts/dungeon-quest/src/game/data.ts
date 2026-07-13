@@ -691,6 +691,11 @@ const CURSED_SWAMP_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Swamp Witch Boss',  emoji: '🧙', category: 'humanoid', baseLevel: 122, levelVariance: 0, isBoss: true },
 ];
 
+const SHADOW_REALM_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Umbra Dragon Mid',         emoji: '🐉', category: 'demon', baseLevel: 142, levelVariance: 0, isBoss: true },
+  { name: 'Oblivion Fiend Lord Boss', emoji: '👹', category: 'demon', baseLevel: 158, levelVariance: 0, isBoss: true },
+];
+
 /* ── The Void ────────────────────────────────────────────────────── */
 export const VOID_ZONE_ID = 101;
 export const TRAINING_DUMMY_ZONE_ID = 102;
@@ -716,6 +721,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...FROZEN_TUNDRA_BOSS_TEMPLATES,
   ...SUNKEN_RUINS_BOSS_TEMPLATES,
   ...CURSED_SWAMP_BOSS_TEMPLATES,
+  ...SHADOW_REALM_BOSS_TEMPLATES,
   ...BEYOND_ARENA_FIGHTERS,
   VOID_BOSS,
 ];
@@ -899,6 +905,22 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // Cursed Swamp — bosses
   'Cursed Turtle Mid':       '/enemies/cursed turtle mid boss.jpg',
   'Swamp Witch Boss':        '/enemies/swamp witch boss.jpg',
+  // Shadow Realm — regular
+  'Shadow Walker':           '/enemies/shadow walker.jpg',
+  'Nightmare Shade':         '/enemies/nightmare shade.jpg',
+  'Dark Specter':            '/enemies/dark specter.jpg',
+  'Void Stalker':            '/enemies/void stalker.jpg',
+  'Soul Eater':              '/enemies/soul eater.jpg',
+  'Eclipse Golem':           '/enemies/eclipse golem.jpg',
+  'Night Terror':            '/enemies/night terror.jpg',
+  'Shadow Tyrant':           '/enemies/shadow tyrant.jpg',
+  'Oblivion Fiend':          '/enemies/oblivion fiend.jpg',
+  'Umbra Dragon':            '/enemies/umbra dragon.jpg',
+  'Shade Colossus':          '/enemies/shade colossus.jpg',
+  'Dark God-Spawn':          '/enemies/dark god spawn.jpg',
+  // Shadow Realm — bosses
+  'Umbra Dragon Mid':        '/enemies/umbra dragon mid boss.jpg',
+  'Oblivion Fiend Lord Boss':'/enemies/oblivion fiend lord boss.jpg',
   // Beyond — Combat Arena # 3J9-H88
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
@@ -1272,6 +1294,31 @@ function spawnCursedSwampBoss(): EnemyStats {
   };
 }
 
+function spawnShadowRealmMidBoss(): EnemyStats {
+  const level = 142;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name: 'Umbra Dragon Mid', emoji: '🐉', category: 'demon', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnShadowRealmBoss(): EnemyStats {
+  const level = 950;
+  const hp = 1_300_000;
+  return {
+    name: 'Oblivion Fiend Lord Boss', emoji: '👹', category: 'demon', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnGenericZoneBoss(zoneId: number): EnemyStats {
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
   const template = templates[Math.floor(Math.random() * templates.length)];
@@ -1316,6 +1363,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 6) return spawnVolcanicCraterBoss();
     if (zoneId === 7) return spawnSunkenRuinsBoss();
     if (zoneId === 8) return spawnCursedSwampBoss();
+    if (zoneId === 9) return spawnShadowRealmBoss();
     return spawnGenericZoneBoss(zoneId);
   }
 
@@ -1336,6 +1384,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 6) return spawnVolcanicCraterMidBoss();
     if (zoneId === 7) return spawnSunkenRuinsMidBoss();
     if (zoneId === 8) return spawnCursedSwampMidBoss();
+    if (zoneId === 9) return spawnShadowRealmMidBoss();
     return spawnGenericMidBoss(zoneId);
   }
 
