@@ -701,6 +701,11 @@ const CRYSTAL_CAVERN_BOSS_TEMPLATES: EnemyTemplate[] = [
   { name: 'Diamond Titan Boss', emoji: '💎', category: 'beast', baseLevel: 200, levelVariance: 0, isBoss: true },
 ];
 
+const SKY_FORTRESS_BOSS_TEMPLATES: EnemyTemplate[] = [
+  { name: 'Lightning Dragon Mid', emoji: '🐉', category: 'beast', baseLevel: 230, levelVariance: 0, isBoss: true },
+  { name: 'Wind Djinn Boss',      emoji: '⚡', category: 'demon', baseLevel: 248, levelVariance: 0, isBoss: true },
+];
+
 /* ── The Void ────────────────────────────────────────────────────── */
 export const VOID_ZONE_ID = 101;
 export const TRAINING_DUMMY_ZONE_ID = 102;
@@ -728,6 +733,7 @@ export const ALL_ENEMY_TEMPLATES = [
   ...CURSED_SWAMP_BOSS_TEMPLATES,
   ...SHADOW_REALM_BOSS_TEMPLATES,
   ...CRYSTAL_CAVERN_BOSS_TEMPLATES,
+  ...SKY_FORTRESS_BOSS_TEMPLATES,
   ...BEYOND_ARENA_FIGHTERS,
   VOID_BOSS,
 ];
@@ -941,6 +947,21 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // Crystal Cavern — bosses
   'Ruby Colossus Mid':       '/enemies/ruby_colossus_mid_boss.webp',
   'Diamond Titan Boss':      '/enemies/diamond titan boss.jpg',
+  // Sky Fortress — regular
+  'Storm Eagle':             '/enemies/storm_eagle.webp',
+  'Cloud Sentinel':          '/enemies/cloud_sentinel.webp',
+  'Thunder Drake':           '/enemies/thunder_drake.webp',
+  'Wind Elemental':          '/enemies/wind_elemental.webp',
+  'Sky Knight':              '/enemies/sky_knight.webp',
+  'Lightning Djinn':         '/enemies/lightning_djinn.webp',
+  'Storm Giant':             '/enemies/storm_giant.webp',
+  'Tempest Wyvern':          '/enemies/tempest_wyvern.webp',
+  'Celestial Golem':         '/enemies/celestial_golem.webp',
+  'Gale Titan':              '/enemies/gale_titan.webp',
+  'Sky Dragon':              '/enemies/sky_dragon.webp',
+  // Sky Fortress — bosses
+  'Lightning Dragon Mid':    '/enemies/lightning_dragon_mid_boss.webp',
+  'Wind Djinn Boss':         '/enemies/wind_djinn_boss.webp',
   // Beyond — Combat Arena # 3J9-H88
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
@@ -1314,6 +1335,31 @@ function spawnCursedSwampBoss(): EnemyStats {
   };
 }
 
+function spawnSkyFortressMidBoss(): EnemyStats {
+  const level = 230;
+  const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
+  const hp = baseHp * 100;
+  return {
+    name: 'Lightning Dragon Mid', emoji: '🐉', category: 'beast', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
+  };
+}
+
+function spawnSkyFortressBoss(): EnemyStats {
+  const level = 1250;
+  const hp = 1_700_000;
+  return {
+    name: 'Wind Djinn Boss', emoji: '⚡', category: 'demon', level,
+    hp, maxHp: hp,
+    attack: Math.round((6 + level * 3) * 5.0),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
+  };
+}
+
 function spawnCrystalCavernMidBoss(): EnemyStats {
   const level = 185;
   const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
@@ -1410,6 +1456,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 8) return spawnCursedSwampBoss();
     if (zoneId === 9)  return spawnShadowRealmBoss();
     if (zoneId === 10) return spawnCrystalCavernBoss();
+    if (zoneId === 11) return spawnSkyFortressBoss();
     return spawnGenericZoneBoss(zoneId);
   }
 
@@ -1432,6 +1479,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     if (zoneId === 8) return spawnCursedSwampMidBoss();
     if (zoneId === 9)  return spawnShadowRealmMidBoss();
     if (zoneId === 10) return spawnCrystalCavernMidBoss();
+    if (zoneId === 11) return spawnSkyFortressMidBoss();
     return spawnGenericMidBoss(zoneId);
   }
 
