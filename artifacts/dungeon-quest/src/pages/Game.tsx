@@ -11,6 +11,7 @@ import { TABS, type Tab } from '@/game/tabs';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { GameOver } from './GameOver';
 import { AnimatePresence, motion } from 'framer-motion';
+import { useClerk } from '@clerk/react';
 
 async function resizeImage(file: File, maxPx = 400): Promise<string> {
   return new Promise((resolve) => {
@@ -28,6 +29,41 @@ async function resizeImage(file: File, maxPx = 400): Promise<string> {
   });
 }
 
+function ResetConfirmModal({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onCancel} />
+      <div className="relative z-10 w-full max-w-sm rounded-2xl border border-red-800/60 bg-[#0d1220] shadow-2xl p-6 flex flex-col gap-4"
+        style={{ boxShadow: '0 0 60px rgba(220,38,38,0.15)' }}>
+        <div className="flex items-center gap-3">
+          <span className="text-3xl">⚠️</span>
+          <div>
+            <p className="text-white font-black text-base">Reset All Progress?</p>
+            <p className="text-slate-400 text-xs mt-0.5">This cannot be undone.</p>
+          </div>
+        </div>
+        <p className="text-slate-400 text-sm leading-relaxed">
+          All kills, levels, gear, titles, souls, and zone progress will be permanently deleted. Your account will remain — only your save data is erased.
+        </p>
+        <div className="flex gap-3">
+          <button
+            onClick={onCancel}
+            className="flex-1 py-2.5 rounded-xl text-sm font-semibold border border-slate-600/50 bg-slate-800/50 text-slate-300 hover:bg-slate-700/60 transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={onConfirm}
+            className="flex-1 py-2.5 rounded-xl text-sm font-black border border-red-600/60 bg-red-900/40 text-red-300 hover:bg-red-800/60 transition-colors"
+          >
+            🗑 Yes, Reset Everything
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function OptionsPanel({
   animationsEnabled, soundsEnabled,
   onToggleAnimations, onToggleSounds, onClose,
@@ -36,7 +72,8 @@ function OptionsPanel({
   onToggleAnimations: () => void; onToggleSounds: () => void; onClose: () => void;
 }) {
   const { saveGame, resetGame, setHeroImage, heroImage } = useGame();
-  const [confirmReset, setConfirmReset] = useState(false);
+  const { signOut } = useClerk();
+  const [showResetModal, setShowResetModal] = useState(false);
   const [savedFlash, setSavedFlash] = useState(false);
 
   function handleSave() {
@@ -45,15 +82,21 @@ function OptionsPanel({
     setTimeout(() => setSavedFlash(false), 1500);
   }
 
-  function handleReset() {
-    if (!confirmReset) { setConfirmReset(true); return; }
-    setConfirmReset(false);
+  function handleConfirmReset() {
+    setShowResetModal(false);
     onClose();
     resetGame();
   }
 
   return (
     <>
+      {showResetModal && (
+        <ResetConfirmModal
+          onConfirm={handleConfirmReset}
+          onCancel={() => setShowResetModal(false)}
+        />
+      )}
+
       <div className="fixed inset-0 z-40" onClick={onClose} />
       <div className="absolute top-14 right-3 z-50 w-60 bg-card border border-border rounded-xl shadow-2xl p-4 flex flex-col gap-3">
         <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">⚙ Options</div>
@@ -96,15 +139,20 @@ function OptionsPanel({
             {savedFlash ? '✓ Saved!' : '💾 Save Game'}
           </button>
           <button
-            onClick={handleReset}
-            onBlur={() => setConfirmReset(false)}
-            className={`w-full py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
-              confirmReset
-                ? 'border-red-500 bg-red-900/60 text-red-300 animate-pulse'
-                : 'border-red-800/50 bg-red-900/20 text-red-500 hover:bg-red-900/40'
-            }`}
+            onClick={() => setShowResetModal(true)}
+            className="w-full py-1.5 rounded-lg text-xs font-semibold border border-red-800/50 bg-red-900/20 text-red-500 hover:bg-red-900/40 transition-colors"
           >
-            {confirmReset ? '⚠ Confirm Reset?' : '🗑 Reset All'}
+            🗑 Reset All
+          </button>
+        </div>
+
+        {/* Log Out */}
+        <div className="border-t border-border pt-2">
+          <button
+            onClick={() => signOut({ redirectUrl: `${import.meta.env.BASE_URL}` })}
+            className="w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-600/40 bg-slate-800/40 text-slate-400 hover:bg-slate-700/50 hover:text-slate-200 transition-colors"
+          >
+            🚪 Log Out
           </button>
         </div>
       </div>
