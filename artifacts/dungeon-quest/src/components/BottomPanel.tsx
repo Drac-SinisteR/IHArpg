@@ -1579,94 +1579,143 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   style={{ height: 'auto' }}
                 />
 
-                {/* Dark gradient scrim so text stays readable */}
+                {/* Very light vignette — just enough contrast at edges, image stays fully visible */}
                 <div
-                  className="absolute inset-0"
-                  style={{ background: 'linear-gradient(to top, rgba(1,10,25,0.97) 0%, rgba(1,10,25,0.82) 38%, rgba(1,10,25,0.25) 65%, transparent 100%)' }}
+                  className="absolute inset-0 pointer-events-none"
+                  style={{ background: 'linear-gradient(to top, rgba(1,8,20,0.55) 0%, rgba(1,8,20,0.12) 30%, transparent 55%)' }}
                 />
 
                 {/* Overlaid content pinned to the bottom */}
-                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-3 px-5 pb-5 pt-4">
+                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 px-4 pb-4 pt-2">
 
-                  {/* Section 1 — Identity card */}
+                  {/* Section 1 — Identity card — crystal glass */}
                   <div
-                    className="rounded-xl border px-4 py-3"
+                    className="rounded-2xl border px-4 py-2.5"
                     style={{
-                      background: 'rgba(1,18,35,0.72)',
-                      borderColor: 'rgba(56,189,248,0.35)',
-                      backdropFilter: 'blur(6px)',
+                      background: 'rgba(6,30,55,0.18)',
+                      borderColor: 'rgba(125,211,252,0.45)',
+                      backdropFilter: 'blur(12px) saturate(1.4)',
+                      boxShadow: '0 0 0 1px rgba(56,189,248,0.12) inset, 0 2px 24px rgba(56,189,248,0.12)',
                     }}
                   >
-                    <div className="flex items-center gap-2 flex-wrap mb-1">
-                      <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#7dd3fc' }}>Sky Fortress</span>
-                      <span
-                        className="text-[10px] font-black px-2 py-0.5 rounded-full border uppercase tracking-wide"
-                        style={{ background: 'rgba(2,52,80,0.7)', borderColor: 'rgba(56,189,248,0.55)', color: '#bae6fd' }}
-                      >
-                        Level {sfLevel} — {LEVEL_NAMES[sfLevel] ?? 'Max'}
-                      </span>
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span
+                          className="text-[10px] font-black uppercase tracking-[0.2em]"
+                          style={{ color: '#7dd3fc', textShadow: '0 0 12px rgba(56,189,248,1)' }}
+                        >Sky Fortress</span>
+                        <span
+                          className="text-[10px] font-black px-2 py-0.5 rounded-full border uppercase tracking-wide"
+                          style={{
+                            background: 'rgba(56,189,248,0.08)',
+                            borderColor: 'rgba(125,211,252,0.5)',
+                            color: '#bae6fd',
+                            textShadow: '0 0 8px rgba(56,189,248,0.9)',
+                          }}
+                        >
+                          Level {sfLevel} — {LEVEL_NAMES[sfLevel] ?? 'Max'}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.8)' }}>🪨</span>
+                        <span
+                          className="text-sm font-black tabular-nums font-mono"
+                          style={{ color: '#38bdf8', textShadow: '0 0 14px rgba(56,189,248,1)' }}
+                        >{sfMats.toLocaleString()}</span>
+                        <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.6)' }}>frags</span>
+                      </div>
                     </div>
                     <div
-                      className="text-2xl font-black tracking-wide leading-none mb-1"
-                      style={{ color: '#e0f7ff', textShadow: '0 0 18px rgba(56,189,248,0.9), 0 2px 6px rgba(0,0,0,1)' }}
+                      className="text-2xl font-black tracking-widest leading-tight mt-0.5"
+                      style={{
+                        color: '#ffffff',
+                        textShadow: '0 0 28px rgba(56,189,248,1), 0 0 8px rgba(56,189,248,0.7), 0 2px 4px rgba(0,0,0,0.9)',
+                      }}
                     >
                       {LEVEL_NAMES[sfLevel] ?? 'Sky Citadel'}
                     </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-slate-400">🪨 Skystone Fragments:</span>
-                      <span className="text-sm font-black tabular-nums font-mono" style={{ color: '#7dd3fc' }}>{sfMats.toLocaleString()}</span>
-                    </div>
                   </div>
 
-                  {/* Section 2 — Upgrade */}
+                  {/* Section 2 — Upgrade — crystal glass */}
                   <div
-                    className="rounded-xl border px-4 py-3 flex flex-col gap-2"
+                    className="rounded-2xl border px-4 py-2.5 flex flex-col gap-2"
                     style={{
-                      background: 'rgba(1,18,35,0.72)',
-                      borderColor: 'rgba(56,189,248,0.3)',
-                      backdropFilter: 'blur(6px)',
+                      background: 'rgba(6,30,55,0.18)',
+                      borderColor: 'rgba(125,211,252,0.35)',
+                      backdropFilter: 'blur(12px) saturate(1.4)',
+                      boxShadow: '0 0 0 1px rgba(56,189,248,0.08) inset, 0 2px 20px rgba(56,189,248,0.08)',
                     }}
                   >
-                    <div className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#7dd3fc' }}>⚙ Rebuild &amp; Upgrade</div>
+                    <div
+                      className="text-[10px] font-black uppercase tracking-[0.18em]"
+                      style={{ color: '#7dd3fc', textShadow: '0 0 10px rgba(56,189,248,0.9)' }}
+                    >⚙ Rebuild &amp; Upgrade</div>
                     {sfLevel < UPGRADE_COSTS.length ? (
                       <>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-slate-400">→ Lv {sfLevel + 1} <span className="font-bold text-slate-200">{LEVEL_NAMES[sfLevel + 1]}</span></span>
-                          <span className="font-mono font-bold tabular-nums" style={{ color: canUpgrade ? '#34d399' : '#94a3b8' }}>
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span style={{ color: 'rgba(148,163,184,0.85)' }}>
+                            → Lv {sfLevel + 1}&nbsp;
+                            <span style={{ color: '#e2e8f0', textShadow: '0 0 6px rgba(255,255,255,0.4)' }}>
+                              {LEVEL_NAMES[sfLevel + 1]}
+                            </span>
+                          </span>
+                          <span
+                            className="font-mono font-bold tabular-nums"
+                            style={{
+                              color: canUpgrade ? '#34d399' : '#94a3b8',
+                              textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none',
+                            }}
+                          >
                             {sfMats.toLocaleString()} / {nextCost!.toLocaleString()} 🪨
                           </span>
                         </div>
-                        <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(4,8,20,0.95)', boxShadow: 'inset 0 1px 4px rgba(0,0,0,0.9), 0 0 0 1px rgba(56,189,248,0.2)' }}>
+                        {/* Progress bar */}
+                        <div
+                          className="h-1.5 rounded-full overflow-hidden"
+                          style={{
+                            background: 'rgba(255,255,255,0.07)',
+                            boxShadow: '0 0 0 1px rgba(56,189,248,0.18)',
+                          }}
+                        >
                           <div
                             className="h-full rounded-full transition-all duration-500"
                             style={{
                               width: `${progressPct}%`,
-                              background: canUpgrade ? 'linear-gradient(90deg,#065f46,#10b981,#34d399)' : 'linear-gradient(90deg,#0c4a6e,#0284c7,#38bdf8)',
-                              boxShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.7)' : '0 0 8px rgba(56,189,248,0.6)',
+                              background: canUpgrade
+                                ? 'linear-gradient(90deg,#065f46,#10b981,#34d399)'
+                                : 'linear-gradient(90deg,#0c4a6e,#0284c7,#38bdf8)',
+                              boxShadow: canUpgrade
+                                ? '0 0 10px rgba(52,211,153,0.9), 0 0 4px rgba(52,211,153,0.6)'
+                                : '0 0 10px rgba(56,189,248,0.9), 0 0 4px rgba(56,189,248,0.6)',
                             }}
                           />
                         </div>
                         <button
                           onClick={() => dispatch({ type: 'UPGRADE_SKY_FORTRESS' })}
                           disabled={!canUpgrade}
-                          className="px-4 py-1.5 rounded-lg border text-xs font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                          className="px-4 py-1.5 rounded-xl border text-xs font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed"
                           style={canUpgrade ? {
-                            background: 'rgba(2,78,60,0.7)',
-                            borderColor: 'rgba(52,211,153,0.7)',
+                            background: 'rgba(5,46,22,0.35)',
+                            borderColor: 'rgba(52,211,153,0.65)',
                             color: '#6ee7b7',
-                            boxShadow: '0 0 14px rgba(52,211,153,0.3)',
-                            textShadow: '0 0 8px rgba(110,231,183,0.6)',
+                            boxShadow: '0 0 18px rgba(52,211,153,0.35), inset 0 0 12px rgba(52,211,153,0.08)',
+                            textShadow: '0 0 10px rgba(110,231,183,0.9)',
+                            backdropFilter: 'blur(8px)',
                           } : {
-                            background: 'rgba(20,25,40,0.5)',
-                            borderColor: 'rgba(71,85,105,0.3)',
-                            color: '#475569',
+                            background: 'rgba(255,255,255,0.04)',
+                            borderColor: 'rgba(71,85,105,0.25)',
+                            color: 'rgba(71,85,105,0.7)',
+                            backdropFilter: 'blur(8px)',
                           }}
                         >
                           ⚒ Upgrade to Level {sfLevel + 1} ({nextCost!.toLocaleString()} 🪨)
                         </button>
                       </>
                     ) : (
-                      <div className="text-xs text-amber-300 font-bold text-center py-1">✨ Sky Fortress fully rebuilt! All gates unlockable.</div>
+                      <div
+                        className="text-xs font-bold text-center py-1"
+                        style={{ color: '#fcd34d', textShadow: '0 0 10px rgba(252,211,77,0.8)' }}
+                      >✨ Sky Fortress fully rebuilt! All gates unlockable.</div>
                     )}
                   </div>
 
