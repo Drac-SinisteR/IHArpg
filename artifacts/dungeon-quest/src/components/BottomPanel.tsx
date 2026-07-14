@@ -1775,6 +1775,20 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               {isOpen && <span className="text-xs text-emerald-400 font-bold">Cleared</span>}
                               {g.free && !isOpen && <span className="text-xs text-green-400 font-bold">Auto-unlock on SF clear</span>}
                             </div>
+                            {g.free && allOk && (
+                              <button
+                                onClick={() => travelTo(g.zone)}
+                                className="mt-1.5 px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest transition-all active:scale-95"
+                                style={{
+                                  background: 'rgba(0,30,12,0.7)',
+                                  border: '1px solid rgba(74,222,128,0.6)',
+                                  color: '#4ade80',
+                                  boxShadow: '0 0 10px rgba(74,222,128,0.3)',
+                                }}
+                              >
+                                🌿 Enter Meadow
+                              </button>
+                            )}
                             {!g.free && (
                               <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
                                 <span className={`text-[11px] font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-500'}`}>🏰 Lv {g.sfReq}</span>
