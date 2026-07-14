@@ -27,8 +27,8 @@ function rollOutcome(): Outcome {
   const r = Math.random();
   if (r < 0.001) return 'omega';   // 0.1%
   if (r < 0.051) return 'crit';    // 5%
-  if (r < 0.301) return 'fail';    // 25%
-  return 'normal';                  // 69.9%
+  if (r < 0.061) return 'fail';    // 1%
+  return 'normal';                  // ~93.9%
 }
 
 function rollYield(level: number): number {
@@ -483,7 +483,7 @@ export function MeadowZone() {
         className="px-4 py-2 border-t text-[10px] text-slate-600 text-center"
         style={{ borderColor: 'rgba(74,222,128,0.1)', background: 'rgba(0,0,0,0.3)' }}
       >
-        25% fail · 5% crit ×2 · 0.1% OMEGA ×15 · Gather materials to unlock Sky Fortress gates
+        1% fail · 5% crit ×2 · 0.1% OMEGA ×15 · Gather materials to unlock Sky Fortress gates
       </div>
 
     </div>
