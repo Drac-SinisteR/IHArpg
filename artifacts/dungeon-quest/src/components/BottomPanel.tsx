@@ -1592,10 +1592,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div
                     className="rounded-2xl border px-4 py-2.5"
                     style={{
-                      background: 'rgba(6,30,55,0.18)',
-                      borderColor: 'rgba(125,211,252,0.45)',
-                      backdropFilter: 'blur(12px) saturate(1.4)',
-                      boxShadow: '0 0 0 1px rgba(56,189,248,0.12) inset, 0 2px 24px rgba(56,189,248,0.12)',
+                      background: 'transparent',
+                      borderColor: 'rgba(125,211,252,0.5)',
+                      boxShadow: '0 0 12px rgba(56,189,248,0.2)',
                     }}
                   >
                     <div className="flex items-center justify-between flex-wrap gap-2">
@@ -1640,10 +1639,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div
                     className="rounded-2xl border px-4 py-2.5 flex flex-col gap-2"
                     style={{
-                      background: 'rgba(6,30,55,0.18)',
-                      borderColor: 'rgba(125,211,252,0.35)',
-                      backdropFilter: 'blur(12px) saturate(1.4)',
-                      boxShadow: '0 0 0 1px rgba(56,189,248,0.08) inset, 0 2px 20px rgba(56,189,248,0.08)',
+                      background: 'transparent',
+                      borderColor: 'rgba(125,211,252,0.4)',
+                      boxShadow: '0 0 10px rgba(56,189,248,0.15)',
                     }}
                   >
                     <div
