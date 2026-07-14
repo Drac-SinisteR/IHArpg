@@ -93,6 +93,11 @@ function createInitialState(): GameState {
     zoneBossKilled: {},
     skyFortressLevel: 0,
     skyFortressMaterials: 0,
+    meadowNodeLevel:  { forest: 1, mountain: 1, quarry: 1, fishing: 1 },
+    meadowNodeXp:     { forest: 0, mountain: 0, quarry: 0, fishing: 0 },
+    meadowResources:  { forest: 0, mountain: 0, quarry: 0, fishing: 0 },
+    meadowActiveNode: null,
+    meadowGatherStart: null,
   };
 }
 
@@ -174,6 +179,11 @@ function loadSave(): GameState | null {
     if (!saved.zerkResetDate)              saved.zerkResetDate = '';
     if (saved.skyFortressLevel == null)    saved.skyFortressLevel = 0;
     if (saved.skyFortressMaterials == null) saved.skyFortressMaterials = 0;
+    if (!saved.meadowNodeLevel)    saved.meadowNodeLevel    = { forest: 1, mountain: 1, quarry: 1, fishing: 1 };
+    if (!saved.meadowNodeXp)       saved.meadowNodeXp       = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+    if (!saved.meadowResources)    saved.meadowResources    = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+    if (saved.meadowActiveNode === undefined) saved.meadowActiveNode = null;
+    if (saved.meadowGatherStart === undefined) saved.meadowGatherStart = null;
     return saved;
   } catch {
     return null;
@@ -540,6 +550,36 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (level >= costs.length) return addLog(state, '🏰 Sky Fortress is already at max level!', 'system');
       if (materials < cost) return addLog(state, `🏰 Need ${cost} Skystone Fragments to upgrade (have ${materials}).`, 'system');
       return addLog({ ...state, skyFortressLevel: level + 1, skyFortressMaterials: materials - cost }, `🏰 Sky Fortress upgraded to Level ${level + 1}!`, 'system');
+    }
+    case 'START_GATHER': {
+      if (state.meadowActiveNode) return state;
+      return { ...state, meadowActiveNode: action.payload.node, meadowGatherStart: Date.now() };
+    }
+    case 'COMPLETE_GATHER': {
+      const node = state.meadowActiveNode as 'forest' | 'mountain' | 'quarry' | 'fishing' | null;
+      if (!node) return state;
+      const nodeLevel  = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
+      const nodeXp     = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
+      const resources  = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      const level      = nodeLevel[node];
+      const min        = level;
+      const max        = level % 2 === 0 ? Math.floor(level * 2.5) : level * 2 + 1;
+      const amount     = min + Math.floor(Math.random() * (max - min + 1));
+      const xpRequired = Math.floor(41 * Math.pow(2, level - 1));
+      const newXp      = nodeXp[node] + 1;
+      let newLevel     = level;
+      let finalXp      = newXp;
+      if (newXp >= xpRequired) { newLevel = level + 1; finalXp = 0; }
+      resources[node]  += amount;
+      nodeLevel[node]  = newLevel;
+      nodeXp[node]     = finalXp;
+      const rNames = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
+      const lvlMsg = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node reached Level ${newLevel}!` : '';
+      return addLog(
+        { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp },
+        `🌿 Gathered ${amount} ${rNames[node]}!${lvlMsg}`,
+        'system'
+      );
     }
     case 'DISMISS_FLOAT':
       return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };

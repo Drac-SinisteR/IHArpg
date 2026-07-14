@@ -14,7 +14,7 @@ export const ZONES: ZoneData[] = [
   { id:  9, name: 'Shadow Realm',          difficulty: 'Obscure',        killsToAdvance:   25000, bgGradient: '', borderColor: 'border-slate-600' },
   { id: 10, name: 'Crystal Cavern',        difficulty: 'Prismatic',      killsToAdvance:   30000, bgGradient: '', borderColor: 'border-teal-600' },
   { id: 11, name: 'Sky Fortress',          difficulty: 'Aerial',         killsToAdvance:   35000, bgGradient: '', borderColor: 'border-sky-600' },
-  { id: 12, name: 'Undead Crypt',          difficulty: 'Deathly',        killsToAdvance:   40000, bgGradient: '', borderColor: 'border-zinc-600' },
+  { id: 12, name: 'Meadow',                difficulty: 'Pastoral',       killsToAdvance:   40000, bgGradient: '', borderColor: 'border-green-600' },
   { id: 13, name: "Dragon's Lair",         difficulty: 'Draconic',       killsToAdvance:   45000, bgGradient: '', borderColor: 'border-rose-700' },
   { id: 14, name: 'Abyssal Depths',        difficulty: 'Abyssal',        killsToAdvance:   50000, bgGradient: '', borderColor: 'border-indigo-800' },
   { id: 15, name: 'Plague Wastes',         difficulty: 'Pestilent',      killsToAdvance:   55000, bgGradient: '', borderColor: 'border-green-800' },

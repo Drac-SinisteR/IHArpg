@@ -4,6 +4,7 @@ import { useStatsSync } from '@/hooks/useStatsSync';
 import { useGame } from '@/game/useGame';
 import { GameHeader } from '@/components/GameHeader';
 import { CombatZone } from '@/components/CombatZone';
+import { MeadowZone } from '@/components/MeadowZone';
 import { BottomPanel } from '@/components/BottomPanel';
 import { ChatPanel } from '@/components/ChatPanel';
 import { TABS, type Tab } from '@/game/tabs';
@@ -298,7 +299,10 @@ function GameContent() {
         />
       )}
 
-      <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
+      {state.zone.zoneId === 12
+        ? <MeadowZone />
+        : <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
+      }
       {chatOpen && <ChatPanel username={state.player.name} />}
       {activeTab !== null && <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />}
       {state.phase === 'player-dead' && <GameOver />}

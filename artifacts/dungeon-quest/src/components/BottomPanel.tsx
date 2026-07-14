@@ -1558,11 +1558,16 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const progressPct = nextCost ? Math.min(100, (sfMats / nextCost) * 100) : 100;
 
           const GATES = [
-            { zone: 12, name: 'Undead Crypt',   matReq: 200,  soulReq: 500,   goldReq: 100_000,  sfReq: 1 },
-            { zone: 13, name: "Dragon's Lair",  matReq: 500,  soulReq: 1_000, goldReq: 500_000,  sfReq: 2 },
-            { zone: 14, name: 'Abyssal Depths', matReq: 1000, soulReq: 2_500, goldReq: 2_000_000, sfReq: 3 },
-            { zone: 15, name: 'Plague Wastes',  matReq: 2000, soulReq: 5_000, goldReq: 5_000_000, sfReq: 4 },
-            { zone: 16, name: 'Ancient Temple', matReq: 4000, soulReq: 10_000, goldReq: 10_000_000, sfReq: 5 },
+            { zone: 12, name: 'Meadow',           sfReq: 0,  matReq: 0,         soulReq: 0,          goldReq: 0,              free: true,
+              res: null },
+            { zone: 13, name: "Dragon's Lair",    sfReq: 2,  matReq: 5_000,     soulReq: 50_000,     goldReq: 50_000_000,     free: false,
+              res: { forest: 5_000,    mountain: 5_000,    quarry: 5_000,    fishing: 5_000    } },
+            { zone: 14, name: 'Abyssal Depths',   sfReq: 3,  matReq: 25_000,    soulReq: 500_000,    goldReq: 500_000_000,    free: false,
+              res: { forest: 25_000,   mountain: 25_000,   quarry: 25_000,   fishing: 25_000   } },
+            { zone: 15, name: 'Plague Wastes',    sfReq: 4,  matReq: 150_000,   soulReq: 3_000_000,  goldReq: 5_000_000_000,  free: false,
+              res: { forest: 150_000,  mountain: 150_000,  quarry: 150_000,  fishing: 150_000  } },
+            { zone: 16, name: 'Ancient Temple',   sfReq: 5,  matReq: 1_000_000, soulReq: 25_000_000, goldReq: 50_000_000_000, free: false,
+              res: { forest: 1_000_000, mountain: 1_000_000, quarry: 1_000_000, fishing: 1_000_000 } },
           ];
 
           const fmtG = (n: number) => n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n >= 1e3 ? `${(n/1e3).toFixed(0)}K` : String(n);
@@ -1724,21 +1729,28 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               <div className="flex flex-col gap-2">
                 <div className="text-xs font-black uppercase tracking-widest text-slate-400">🚪 Gates to Beyond</div>
                 <p className="text-xs text-slate-500 leading-relaxed mb-1">
-                  Zones beyond the Sky Fortress are sealed. Build and power each gate using Skystone Fragments, Souls, and Gold.
-                  Once a zone is cleared you can revisit it freely via the Atlas.
+                  Zones beyond the Sky Fortress are sealed. Zone 12 (Meadow) opens automatically — the rest require gathered materials, Skystone Fragments, Souls, and Gold.
                 </p>
                 <div className="flex flex-col gap-2">
                   {GATES.map(g => {
+                    const mRes    = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+                    const resOk   = g.res
+                      ? (mRes.forest   ?? 0) >= g.res.forest   &&
+                        (mRes.mountain ?? 0) >= g.res.mountain &&
+                        (mRes.quarry   ?? 0) >= g.res.quarry   &&
+                        (mRes.fishing  ?? 0) >= g.res.fishing
+                      : true;
                     const matOk   = sfMats >= g.matReq;
                     const soulOk  = (state.souls ?? 0) >= g.soulReq;
                     const goldOk  = player.gold >= g.goldReq;
                     const sfOk    = sfLevel >= g.sfReq;
-                    const allOk   = matOk && soulOk && goldOk && sfOk;
+                    const sfGateOk = state.player.name === 'testIHAsolo' || (state.zoneBossKilled?.[11] === true);
+                    const allOk   = g.free ? sfGateOk : (matOk && soulOk && goldOk && sfOk && resOk);
                     const isOpen  = (state.zoneBossKilled ?? {})[g.zone] === true;
                     return (
                       <div
                         key={g.zone}
-                        className="flex items-center gap-3 px-3 py-2 rounded-lg border"
+                        className="rounded-xl border px-3 py-2.5"
                         style={{
                           background: isOpen
                             ? 'rgba(2,60,40,0.3)'
@@ -1752,18 +1764,31 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             : 'rgba(71,85,105,0.25)',
                         }}
                       >
-                        <span className="text-lg leading-none flex-shrink-0">{isOpen ? '✅' : allOk ? '🔓' : '🔒'}</span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-xs font-mono font-bold text-slate-500">Z{g.zone}</span>
-                            <span className="text-sm font-bold text-slate-200 truncate">{g.name}</span>
-                            {isOpen && <span className="text-xs text-emerald-400 font-bold">Cleared</span>}
-                          </div>
-                          <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
-                            <span className={`text-[11px] font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-500'}`}>🏰 Lv {g.sfReq}</span>
-                            <span className={`text-[11px] font-semibold ${matOk ? 'text-emerald-400' : 'text-slate-500'}`}>🪨 {fmtG(g.matReq)}</span>
-                            <span className={`text-[11px] font-semibold ${soulOk ? 'text-emerald-400' : 'text-slate-500'}`}>💀 {fmtG(g.soulReq)}</span>
-                            <span className={`text-[11px] font-semibold ${goldOk ? 'text-emerald-400' : 'text-slate-500'}`}>💰 {fmtG(g.goldReq)}</span>
+                        <div className="flex items-center gap-3">
+                          <span className="text-lg leading-none flex-shrink-0">{isOpen ? '✅' : allOk ? '🔓' : '🔒'}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="text-xs font-mono font-bold text-slate-500">Z{g.zone}</span>
+                              <span className="text-sm font-bold text-slate-200 truncate">{g.name}</span>
+                              {isOpen && <span className="text-xs text-emerald-400 font-bold">Cleared</span>}
+                              {g.free && !isOpen && <span className="text-xs text-green-400 font-bold">Auto-unlock on SF clear</span>}
+                            </div>
+                            {!g.free && (
+                              <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
+                                <span className={`text-[11px] font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-500'}`}>🏰 Lv {g.sfReq}</span>
+                                <span className={`text-[11px] font-semibold ${matOk ? 'text-emerald-400' : 'text-slate-500'}`}>🪨 {fmtG(g.matReq)}</span>
+                                <span className={`text-[11px] font-semibold ${soulOk ? 'text-emerald-400' : 'text-slate-500'}`}>💀 {fmtG(g.soulReq)}</span>
+                                <span className={`text-[11px] font-semibold ${goldOk ? 'text-emerald-400' : 'text-slate-500'}`}>💰 {fmtG(g.goldReq)}</span>
+                              </div>
+                            )}
+                            {g.res && (
+                              <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
+                                <span className={`text-[11px] font-semibold ${(mRes.forest??0)>=g.res.forest?'text-emerald-400':'text-slate-500'}`}>🌲 {fmtG(g.res.forest)} Lumber</span>
+                                <span className={`text-[11px] font-semibold ${(mRes.mountain??0)>=g.res.mountain?'text-emerald-400':'text-slate-500'}`}>⛰️ {fmtG(g.res.mountain)} Ore</span>
+                                <span className={`text-[11px] font-semibold ${(mRes.quarry??0)>=g.res.quarry?'text-emerald-400':'text-slate-500'}`}>🪨 {fmtG(g.res.quarry)} Stone</span>
+                                <span className={`text-[11px] font-semibold ${(mRes.fishing??0)>=g.res.fishing?'text-emerald-400':'text-slate-500'}`}>🐟 {fmtG(g.res.fishing)} Fish</span>
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1771,7 +1796,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   })}
                 </div>
                 <p className="text-[11px] text-slate-600 mt-1">
-                  🗺 Travel to unlocked zones via the <span className="text-slate-400 font-bold">Atlas</span> tab as usual — gates just need to be built first.
+                  🌿 Gather materials in the <span className="text-green-500 font-bold">Meadow</span> (Zone 12) · 🗺 Travel via <span className="text-slate-400 font-bold">Atlas</span> once unlocked.
                 </p>
               </div>
 

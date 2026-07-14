@@ -356,6 +356,9 @@
 .zone-crypt {
   background: radial-gradient(ellipse at center, hsl(220 10% 5%) 0%, hsl(222 20% 7%) 100%);
 }
+.zone-meadow {
+  background: radial-gradient(ellipse at center, hsl(130 45% 6%) 0%, hsl(150 30% 8%) 60%, hsl(222 45% 8%) 100%);
+}
 .zone-dragon {
   background: radial-gradient(ellipse at center, hsl(15 50% 7%) 0%, hsl(222 45% 8%) 100%);
 }

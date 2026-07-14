@@ -151,6 +151,11 @@ export interface GameState {
   zerkResetDate: string;
   skyFortressLevel: number;
   skyFortressMaterials: number;
+  meadowNodeLevel?: { forest: number; mountain: number; quarry: number; fishing: number };
+  meadowNodeXp?: { forest: number; mountain: number; quarry: number; fishing: number };
+  meadowResources?: { forest: number; mountain: number; quarry: number; fishing: number };
+  meadowActiveNode?: string | null;
+  meadowGatherStart?: number | null;
 }
 
 export type GameAction =
@@ -188,4 +193,6 @@ export type GameAction =
   | { type: 'ALLOCATE_MASTERY_MARK'; payload: { enemyName: string; category: 'xp' | 'gold' | 'hp' | 'shield' } }
   | { type: 'CLEAR_ZERK' }
   | { type: 'COLLECT_SKY_MATERIAL'; payload: { amount: number } }
-  | { type: 'UPGRADE_SKY_FORTRESS' };
+  | { type: 'UPGRADE_SKY_FORTRESS' }
+  | { type: 'START_GATHER'; payload: { node: 'forest' | 'mountain' | 'quarry' | 'fishing' } }
+  | { type: 'COMPLETE_GATHER' };
