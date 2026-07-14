@@ -195,4 +195,4 @@ export type GameAction =
   | { type: 'COLLECT_SKY_MATERIAL'; payload: { amount: number } }
   | { type: 'UPGRADE_SKY_FORTRESS' }
   | { type: 'START_GATHER'; payload: { node: 'forest' | 'mountain' | 'quarry' | 'fishing' } }
-  | { type: 'COMPLETE_GATHER' };
+  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean } };

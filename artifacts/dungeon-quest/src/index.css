@@ -217,6 +217,16 @@
   100% { transform: scale(0.3) rotate(45deg); opacity: 0; }
 }
 
+@keyframes meadow-rainbow {
+  0%   { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes meadow-omega-glow {
+  0%,100% { box-shadow: 0 0 40px rgba(251,191,36,0.6), 0 0 80px rgba(251,191,36,0.3), inset 0 0 40px rgba(251,191,36,0.06); }
+  50%     { box-shadow: 0 0 80px rgba(251,191,36,0.9), 0 0 140px rgba(251,191,36,0.5), inset 0 0 80px rgba(251,191,36,0.12); }
+}
+
 @keyframes float-number {
   0% { transform: translateY(0) scale(0.8); opacity: 0; }
   15% { transform: translateY(-10px) scale(1.2); opacity: 1; }

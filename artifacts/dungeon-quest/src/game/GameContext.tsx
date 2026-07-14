@@ -558,13 +558,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'COMPLETE_GATHER': {
       const node = state.meadowActiveNode as 'forest' | 'mountain' | 'quarry' | 'fishing' | null;
       if (!node) return state;
+      const { amount, success } = action.payload;
+      if (!success) {
+        return { ...state, meadowActiveNode: null, meadowGatherStart: null };
+      }
       const nodeLevel  = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
       const nodeXp     = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
       const resources  = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const level      = nodeLevel[node];
-      const min        = level;
-      const max        = level % 2 === 0 ? Math.floor(level * 2.5) : level * 2 + 1;
-      const amount     = min + Math.floor(Math.random() * (max - min + 1));
       const xpRequired = Math.floor(41 * Math.pow(2, level - 1));
       const newXp      = nodeXp[node] + 1;
       let newLevel     = level;
@@ -574,10 +575,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       nodeLevel[node]  = newLevel;
       nodeXp[node]     = finalXp;
       const rNames = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
-      const lvlMsg = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node reached Level ${newLevel}!` : '';
+      const lvlMsg = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node Lv ${newLevel}!` : '';
       return addLog(
         { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp },
-        `🌿 Gathered ${amount} ${rNames[node]}!${lvlMsg}`,
+        `🌿 +${amount} ${rNames[node]}${lvlMsg}`,
         'system'
       );
     }
