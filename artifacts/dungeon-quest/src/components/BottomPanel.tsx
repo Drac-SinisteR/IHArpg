@@ -495,7 +495,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   return (
                     <button
                       key={t.name}
-                      onClick={() => toggleTarget(t.name)}
+                      onClick={() => {
+                        toggleTarget(t.name);
+                        if (zoneId != null) travelTo(zoneId);
+                      }}
                       className={`w-full flex items-start gap-3 px-3 py-2.5 rounded-xl border text-left transition-all active:scale-95 ${
                         isTargeted
                           ? 'bg-red-900/40 border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.15)]'
@@ -944,7 +947,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       const kills = arenaKills[f.name] ?? 0;
                       const mark100k = kills >= 50_000;
                       return (
-                        <div key={f.name} className="flex items-center gap-3 px-3 py-2.5">
+                        <button key={f.name} onClick={() => travelTo(BEYOND_ARENA_ID)}
+                          className="flex items-center gap-3 px-3 py-2.5 w-full text-left hover:bg-amber-900/15 transition-colors active:scale-[0.99]">
                           <div className="w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden border border-slate-700/50 bg-slate-900">
                             <img src={f.img} alt={f.name} className="w-full h-full object-cover object-top" onError={e => { (e.target as HTMLImageElement).style.display='none'; }} />
                           </div>
@@ -959,7 +963,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               <span className="text-sm text-slate-600">· {fmtN(kills)} kills</span>
                             </div>
                           </div>
-                        </div>
+                          <span className="ml-auto flex-shrink-0 text-[10px] text-amber-600/60">▶ Enter</span>
+                        </button>
                       );
                     })}
                   </div>
@@ -1003,7 +1008,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                     {/* Tarvokna row */}
                     <div className="px-3 py-2 border-t border-violet-800/20 bg-slate-900/30">
-                      <div className="flex items-center gap-2.5">
+                      <button onClick={() => travelTo(VOID_ZONE_ID)} className="flex items-center gap-2.5 w-full text-left hover:bg-violet-900/20 rounded-lg px-1 py-0.5 transition-colors active:scale-[0.99]">
                         <div className="w-8 h-8 rounded-md border border-violet-700/50 overflow-hidden flex-shrink-0 bg-slate-800/80">
                           <img src={voidImg} alt="Tarvokna" className="w-full h-full object-cover object-top" />
                         </div>
@@ -1019,7 +1024,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             {voidKills >= 1 && voidKills < 50_000 && <span className="ml-1.5 text-[11px] px-1.5 py-0.5 rounded-full bg-violet-900/40 border border-violet-700/40 text-violet-400 font-bold">Slain</span>}
                           </div>
                         </div>
-                      </div>
+                        <span className="ml-auto flex-shrink-0 text-[10px] text-violet-600/60">▶ Enter</span>
+                      </button>
                     </div>
 
                     {/* Enter + titles hint */}

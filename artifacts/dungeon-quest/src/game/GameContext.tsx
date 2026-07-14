@@ -669,7 +669,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pitCrystals = usingCrystal ? Math.max(0, (state.pitCrystals ?? 0) - 1) : (state.pitCrystals ?? 0);
       let s = addLog(state, usingCrystal ? '💎 A Pit Run Crystal shatters — you descend into the Pit!' : '⚔ You descend into the Pit! Face enemies until you fall...', 'zone');
       s = addLog(s, `Wave 1 — ${enemy.name} (Lv.1) emerges from the darkness!`, 'system');
-      return { ...s, enemy, phase: 'idle', pitMode: true, pitWave: 1, pitSoulsThisRun: 0, pitMaxDamage: 0, pitUsesToday, pitLastResetDate: today, pitCrystals, justLeveledUp: false, playerJustCritted: false };
+      // Leave Meadow zone if currently there so combat renders correctly
+      const pitZone = state.zone.zoneId === 12 ? { zoneId: 0, killsInZone: 0 } : state.zone;
+      return { ...s, zone: pitZone, enemy, phase: 'idle', pitMode: true, pitWave: 1, pitSoulsThisRun: 0, pitMaxDamage: 0, pitUsesToday, pitLastResetDate: today, pitCrystals, justLeveledUp: false, playerJustCritted: false };
     }
     case 'PIT_NEXT_WAVE': {
       const { nextEnemy } = action.payload;
