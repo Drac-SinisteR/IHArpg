@@ -1302,16 +1302,19 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                   <div className="ml-auto flex flex-wrap gap-1 font-sans" style={{ fontFamily: 'sans-serif' }}>
                     {[
-                      { label: 'Combat',  anchor: 'combat'  },
-                      { label: 'Zones',   anchor: 'zones'   },
-                      { label: 'Rarities',anchor: 'rarities'},
-                      { label: 'Stats',   anchor: 'stats'   },
-                      { label: 'Bosses',  anchor: 'bosses'  },
-                      { label: 'Shop',    anchor: 'shop'    },
-                      { label: 'The Pit', anchor: 'pit'     },
-                      { label: 'Titles',  anchor: 'titles'  },
-                      { label: 'Beyond',  anchor: 'beyond'  },
-                      { label: '⚡ Event', anchor: 'event'  },
+                      { label: 'Combat',    anchor: 'combat'    },
+                      { label: 'Zones',     anchor: 'zones'     },
+                      { label: 'Rarities',  anchor: 'rarities'  },
+                      { label: 'Stats',     anchor: 'stats'     },
+                      { label: 'Bosses',    anchor: 'bosses'    },
+                      { label: 'Shop',      anchor: 'shop'      },
+                      { label: 'Gathering', anchor: 'gathering' },
+                      { label: '🏰 Sky Fortress', anchor: 'skyfortress' },
+                      { label: '✨ Sky Forge',     anchor: 'skyforge'   },
+                      { label: 'The Pit',   anchor: 'pit'       },
+                      { label: 'Titles',    anchor: 'titles'    },
+                      { label: 'Beyond',    anchor: 'beyond'    },
+                      { label: '⚡ Event',  anchor: 'event'     },
                     ].map(s => (
                       <a key={s.anchor} href={`#guide-${s.anchor}`}
                         className="text-[11px] px-2 py-0.5 rounded border border-slate-600/50 text-slate-400 hover:text-white hover:border-slate-400 transition-colors bg-slate-800/60">
@@ -1441,7 +1444,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                 {/* ── Bosses ── */}
                 <div id="guide-bosses"><SectionTitle icon="💀" color="text-red-400">Zone Bosses</SectionTitle></div>
-                <Warn>Every one of the 51 zones has a Zone Boss. You must defeat it to advance. Bosses never get rarity variants — a pulsing red BOSS badge marks them.</Warn>
+                <Warn>Every one of the 51 zones has a Zone Boss. You must defeat it to advance. Bosses never get rarity variants — a pulsing red BOSS badge marks them. Hundreds more zones are arriving in upcoming updates.</Warn>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/15">
                     <p className="text-xs font-black text-orange-300 mb-1">⚡ Mid-Boss 1 &amp; 2</p>
@@ -1463,7 +1466,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="grid grid-cols-2 gap-1.5 mb-2">
                   <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
                     <p className="text-xs font-black text-slate-200 mb-1.5">⚔ Weapon / 🛡 Armor / 💍 Accessory</p>
-                    <p className="text-xs text-slate-400 leading-relaxed"><span className="text-white font-semibold">101 tiers</span> each — purchased sequentially.<br/>Weapon adds flat ATK · Armor adds flat DEF · Accessory adds max HP.</p>
+                    <p className="text-xs text-slate-400 leading-relaxed"><span className="text-white font-semibold">100 base tiers</span> each (gold only) — purchased sequentially. Weapon adds ATK · Armor adds DEF · Accessory adds max HP. After Tier 100, the <span className="text-yellow-300 font-semibold">✨ Sky Forge</span> unlocks 900 more tiers requiring gathered materials (see below).</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
                     <p className="text-xs font-black text-slate-200 mb-1.5">🧪 Potions (max 3)</p>
@@ -1475,6 +1478,76 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                 </div>
                 <Tip>Hunt target a high-gold enemy while using AUTO to rapidly farm gear upgrades — then push the next zone boss.</Tip>
+
+                {/* ── Gathering ── */}
+                <div id="guide-gathering"><SectionTitle icon="🌿" color="text-emerald-300">Gathering &amp; The Meadow</SectionTitle></div>
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">
+                  After unlocking <span className="text-emerald-300 font-semibold">Zone 12 — The Meadow</span>, you can gather four types of materials from resource nodes. Each node levels up as you gather, producing more material per session. Materials are used to buy Foundation Stones and unlock Sky Forge upgrades.
+                </p>
+                <div className="grid grid-cols-4 gap-2 mb-2">
+                  {[
+                    { icon: '🌲', name: 'Forest',   label: 'Lumber',  color: 'text-emerald-300', border: 'border-emerald-700/40', bg: 'bg-emerald-900/15' },
+                    { icon: '⛰️', name: 'Mountain', label: 'Ore',     color: 'text-stone-300',   border: 'border-stone-600/40',   bg: 'bg-stone-800/20'  },
+                    { icon: '🪨', name: 'Quarry',   label: 'Stone',   color: 'text-slate-300',   border: 'border-slate-600/40',   bg: 'bg-slate-800/20'  },
+                    { icon: '🐟', name: 'Fishing',  label: 'Fish',    color: 'text-blue-300',    border: 'border-blue-700/40',    bg: 'bg-blue-900/15'   },
+                  ].map(n => (
+                    <div key={n.name} className={`p-2 rounded-xl border ${n.border} ${n.bg} flex flex-col items-center gap-1`}>
+                      <span className="text-xl">{n.icon}</span>
+                      <span className={`text-xs font-black ${n.color}`}>{n.label}</span>
+                      <span className="text-[10px] text-slate-500 text-center">{n.name} Node</span>
+                    </div>
+                  ))}
+                </div>
+                <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together.</Tip>
+
+                {/* ── Sky Fortress ── */}
+                <div id="guide-skyfortress"><SectionTitle icon="🏰" color="text-sky-300">Sky Fortress</SectionTitle></div>
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">
+                  Defeat the <span className="text-sky-300 font-semibold">Zone 11 Boss</span> to permanently unlock your <span className="text-sky-300 font-semibold">Sky Fortress</span> — your endgame stronghold. Upgrade it to higher levels using <span className="text-amber-300 font-semibold">Foundation Stones 🪨</span> from the Sky Fortress tab. Each upgrade unlocks a new name and increases your prestige.
+                </p>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-sky-700/40 bg-sky-900/10">
+                    <p className="text-xs font-black text-sky-300 mb-1">🏰 Foundation Stones</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Buy stones with gathered materials (one random resource per purchase). Stone cost scales with how many you've bought: 10K → 50K → 100K → 250K → 500K each.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
+                    <p className="text-xs font-black text-amber-300 mb-1">🪨 Stone Cost Tiers</p>
+                    <div className="flex flex-col gap-0.5 mt-0.5">
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">0–99 bought</span><span className="text-amber-300 font-bold">10K each</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">100–499</span><span className="text-amber-300 font-bold">50K each</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">500–999</span><span className="text-amber-300 font-bold">100K each</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">1,000–1,999</span><span className="text-amber-300 font-bold">250K each</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">2,000+</span><span className="text-amber-300 font-bold">500K each</span></div>
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-violet-700/40 bg-violet-900/10">
+                    <p className="text-xs font-black text-violet-300 mb-1">⚡ Bulk Buying</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Buy ×1, ×10, or ×100 Foundation Stones at once from the SF tab. The random resource is chosen fresh per purchase. Stock up during high-material gathering sessions.</p>
+                  </div>
+                </div>
+
+                {/* ── Sky Forge ── */}
+                <div id="guide-skyforge"><SectionTitle icon="✨" color="text-yellow-300">Sky Forge — Tiers 101–1000</SectionTitle></div>
+                <p className="text-xs text-slate-400 mb-2 leading-relaxed">
+                  Once your <span className="text-sky-300 font-semibold">Sky Fortress is unlocked</span> and you've maxed base gear to Tier 100, the <span className="text-yellow-300 font-semibold">✨ Sky Forge</span> section appears at the bottom of the Shop. It provides <span className="text-yellow-300 font-semibold">900 additional tiers</span> for Weapon, Armor, and Accessory — each with <span className="text-yellow-300 font-semibold">10× stronger stats</span> than the base tier formula.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
+                    <p className="text-xs font-black text-yellow-300 mb-1">💰 Cost Structure</p>
+                    <p className="text-xs text-slate-400 leading-relaxed mb-1.5">Each sky tier costs <span className="text-white font-semibold">all 4 materials equally + gold</span>. The amounts double with every tier:</p>
+                    <div className="flex flex-col gap-0.5">
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Tier 101 (1st Sky)</span><span className="text-emerald-300 font-bold">100 each · 1M 💰</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Tier 102</span><span className="text-emerald-300 font-bold">200 each · 2M 💰</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Tier 103</span><span className="text-emerald-300 font-bold">400 each · 4M 💰</span></div>
+                      <div className="flex justify-between text-[10px]"><span className="text-slate-400">Tier N</span><span className="text-yellow-300 font-bold">100×2^(N−101) each</span></div>
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
+                    <p className="text-xs font-black text-orange-300 mb-1">📈 Stat Power</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Sky Forge items are <span className="text-white font-semibold">10× more powerful</span> than equivalent base tiers. A Tier 101 weapon gives roughly 10× the ATK of Tier 100. Stats continue scaling all the way to Tier 1000 — the ultimate endgame progression.</p>
+                  </div>
+                </div>
+                <Tip>The Sky Forge material cost is shown in green when you can afford it, red when you can't. Grind all four Meadow nodes in parallel so you're never bottlenecked by a single resource.</Tip>
 
                 {/* ── The Pit ── */}
                 <div id="guide-pit"><SectionTitle icon="💀" color="text-purple-300">The Pit &amp; Souls</SectionTitle></div>

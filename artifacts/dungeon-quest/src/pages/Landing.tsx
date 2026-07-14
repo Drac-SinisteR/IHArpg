@@ -2,15 +2,78 @@ import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 
 const FEATURES = [
-  { icon: "⚔️", title: "Turn-Based Combat", desc: "Strategic battles against 450+ unique monsters across 51 deadly zones." },
-  { icon: "🏆", title: "Global Leaderboard", desc: "Rise to #1 Player. Compete live against warriors around the world." },
-  { icon: "⚡", title: "Auto-Attack Mode", desc: "Set it and grind. Auto-attack while you strategize your next power-up." },
-  { icon: "🧙", title: "Custom Hero", desc: "Upload your own avatar and forge a legend that's uniquely yours." },
-  { icon: "💀", title: "Death & Rebirth", desc: "Fall in battle. Rise again. Each death makes you stronger." },
-  { icon: "🌑", title: "51 Dark Zones", desc: "From the Dark Woods to the Origin of All — survival gets brutal fast." },
+  {
+    icon: "⚔️", title: "Turn-Based Combat",
+    desc: "Click ATK or go hands-free with AUTO. Every exchange: you strike, enemy strikes back. Use ATK Surge, potions, and your Mastery Shields to survive the deepest zones.",
+    color: "border-red-700/30 hover:border-red-500/40",
+  },
+  {
+    icon: "🗺️", title: "51 Zones + Hundreds More Coming",
+    desc: "Fight through Dark Woods all the way to the Origin of All. Defeat each Zone Boss to unlock the next world. Hundreds of new zones and enemies arrive in upcoming updates.",
+    color: "border-cyan-700/30 hover:border-cyan-500/40",
+  },
+  {
+    icon: "💀", title: "450+ Unique Monsters",
+    desc: "Every enemy scales with your kills. Push 500 kills of one type and they permanently level up — get to 50,000 and earn a Mastery Shield that blocks a hit for life.",
+    color: "border-rose-700/30 hover:border-rose-500/40",
+  },
+  {
+    icon: "✦", title: "20-Tier Rarity System",
+    desc: "1% of enemies spawn as rare variants — from Uncommon (1.5×) all the way to Apocalyptic (200×). Higher rarity means more HP, ATK, DEF, XP and gold. Never skip a rare.",
+    color: "border-purple-700/30 hover:border-purple-500/40",
+  },
+  {
+    icon: "🏰", title: "Sky Fortress",
+    desc: "Conquer Zone 11 to unlock your Sky Fortress — an upgradeable endgame stronghold. Level it up using Foundation Stones forged from gathered materials. Over 200 upgrade levels.",
+    color: "border-sky-700/30 hover:border-sky-500/40",
+  },
+  {
+    icon: "🌿", title: "Gathering & Crafting",
+    desc: "Enter The Meadow (Zone 12) to harvest Lumber, Ore, Stone, and Fish from four leveling resource nodes. Materials feed your Foundation Stones and Sky Forge upgrades.",
+    color: "border-emerald-700/30 hover:border-emerald-500/40",
+  },
+  {
+    icon: "✨", title: "Sky Forge Gear (Tiers 101–1000)",
+    desc: "Once your base gear hits Tier 100, the Sky Forge unlocks — 900 more weapon, armor, and accessory tiers with 10× stronger stats, each costing gathered materials + gold.",
+    color: "border-yellow-700/30 hover:border-yellow-500/40",
+  },
+  {
+    icon: "💀", title: "The Pit — Soul Gauntlet",
+    desc: "Enter the Pit: an endless wave mode using enemies from your own kill history. Each wave cleared earns 1 Soul permanently. 3 free runs per day; buy extra with Pit Crystals.",
+    color: "border-fuchsia-700/30 hover:border-fuchsia-500/40",
+  },
+  {
+    icon: "🏆", title: "200 Titles & Bonding",
+    desc: "200 titles earned by hitting milestones — kill counts, zone clears, deaths, rare kills and more. Bond a title to steadily unlock its permanent stat bonus over time.",
+    color: "border-amber-700/30 hover:border-amber-500/40",
+  },
+  {
+    icon: "🌌", title: "The Beyond",
+    desc: "After clearing all 51 zones, secret realms open. Fight legendary warriors in the Combat Arena (#3J9-H88) or face Tarvokna, the Void Lord (Lv.10,000) in The Void.",
+    color: "border-violet-700/30 hover:border-violet-500/40",
+  },
+  {
+    icon: "🏆", title: "Global Leaderboard",
+    desc: "Every player ranked live — by kills, gold, zone, and more. Rise to #1 and have your name etched in legend. The grind is real; the standings are ruthless.",
+    color: "border-orange-700/30 hover:border-orange-500/40",
+  },
+  {
+    icon: "⚡", title: "Bonus Weekend Events",
+    desc: "Every Friday–Sunday: ×5 XP and ×5 Gold on every kill — stacks with rarity bonuses. The biggest grind window of the week. Don't miss it.",
+    color: "border-lime-700/30 hover:border-lime-500/40",
+  },
 ];
 
-const EMBERS = Array.from({ length: 30 }, (_, i) => ({
+const COMING_SOON = [
+  { icon: "🗺️", label: "Hundreds of New Zones" },
+  { icon: "👹", label: "New Enemy Factions" },
+  { icon: "⚗️", label: "Alchemy & Potions Expansion" },
+  { icon: "🌐", label: "Clan System" },
+  { icon: "🔱", label: "Prestige & Ascension" },
+  { icon: "🛡️", label: "New Gear Enchantments" },
+];
+
+const EMBERS = Array.from({ length: 36 }, (_, i) => ({
   id: i,
   left: Math.random() * 100,
   delay: Math.random() * 8,
@@ -26,7 +89,7 @@ export function Landing() {
     const el = titleRef.current;
     if (!el) return;
     let frame = 0;
-    const animate = () => {
+    const id = requestAnimationFrame(function animate() {
       frame++;
       el.style.textShadow = `
         0 0 ${20 + Math.sin(frame / 30) * 10}px rgba(201,162,39,0.8),
@@ -34,15 +97,14 @@ export function Landing() {
         0 0 ${90 + Math.sin(frame / 15) * 30}px rgba(201,162,39,0.2)
       `;
       requestAnimationFrame(animate);
-    };
-    const id = requestAnimationFrame(animate);
+    });
     return () => cancelAnimationFrame(id);
   }, []);
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#070d1a] text-white select-none">
 
-      {/* ── Animated ember particles ────────────────────────── */}
+      {/* Animated embers */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         {EMBERS.map((e) => (
           <div
@@ -60,27 +122,25 @@ export function Landing() {
         ))}
       </div>
 
-      {/* ── Radial glow background ──────────────────────────── */}
+      {/* Radial glows */}
       <div className="pointer-events-none absolute inset-0">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[600px] rounded-full opacity-20"
           style={{ background: "radial-gradient(ellipse at center, #c9a22750 0%, transparent 70%)" }} />
-        <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full opacity-10"
+        <div className="absolute bottom-0 left-1/4 w-[500px] h-[500px] rounded-full opacity-10"
           style={{ background: "radial-gradient(ellipse at center, #7c3aed 0%, transparent 70%)" }} />
-        <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] rounded-full opacity-10"
+        <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] rounded-full opacity-10"
           style={{ background: "radial-gradient(ellipse at center, #dc2626 0%, transparent 70%)" }} />
       </div>
 
-      {/* ── Grid overlay ────────────────────────────────────── */}
+      {/* Grid overlay */}
       <div className="pointer-events-none absolute inset-0 opacity-[0.03]"
         style={{ backgroundImage: "linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)", backgroundSize: "60px 60px" }} />
 
-      {/* ── Header ──────────────────────────────────────────── */}
+      {/* Header */}
       <header className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/5">
-        <div className="flex items-center gap-5">
-          <div className="flex items-center gap-2">
-            <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-10 h-10" />
-            <span className="font-bold text-amber-400 tracking-widest text-sm uppercase">IHAsolo</span>
-          </div>
+        <div className="flex items-center gap-2">
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-10 h-10" />
+          <span className="font-bold text-amber-400 tracking-widest text-sm uppercase">IHAsolo</span>
         </div>
         <button
           onClick={() => setLocation("/sign-in")}
@@ -90,9 +150,8 @@ export function Landing() {
         </button>
       </header>
 
-      {/* ── Hero section ────────────────────────────────────── */}
+      {/* Hero */}
       <section className="relative z-10 flex flex-col items-center justify-center text-center pt-20 pb-16 px-6">
-
         <div className="mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-semibold tracking-widest uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
           Live — Players Online Now
@@ -103,21 +162,20 @@ export function Landing() {
           className="text-6xl sm:text-8xl font-black tracking-tight uppercase mb-4"
           style={{ fontFamily: "Georgia, serif", color: "#c9a227" }}
         >
-          IHA
-          <br />
-          solo
+          IHA<br />solo
         </h1>
 
-        <p className="text-lg sm:text-xl text-slate-400 max-w-lg mb-3 leading-relaxed">
-          A solo dark-fantasy RPG. Battle your way through{" "}
-          <span className="text-amber-400 font-semibold">51 cursed zones</span>, hunt{" "}
-          <span className="text-red-400 font-semibold">450+ unique monsters</span>, climb the{" "}
-          <span className="text-purple-400 font-semibold">global leaderboard</span>, and grind until your name echoes in legend.
+        <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mb-3 leading-relaxed">
+          A solo dark-fantasy RPG with{" "}
+          <span className="text-amber-400 font-semibold">51+ cursed zones</span>,{" "}
+          <span className="text-red-400 font-semibold">450+ unique monsters</span>,{" "}
+          a <span className="text-sky-400 font-semibold">Sky Fortress</span> to build,{" "}
+          <span className="text-purple-400 font-semibold">200 titles</span> to earn, and a live{" "}
+          <span className="text-orange-400 font-semibold">global leaderboard</span>. Hundreds more zones and enemies arriving soon.
         </p>
 
         <p className="text-sm text-slate-600 mb-10">No party needed. Just you, your blade, and the darkness.</p>
 
-        {/* ── CTAs ── */}
         <div className="flex flex-col sm:flex-row gap-4 items-center">
           <button
             onClick={() => setLocation("/sign-up")}
@@ -128,7 +186,6 @@ export function Landing() {
             <div className="absolute inset-0 opacity-0 group-hover:opacity-20 transition-opacity"
               style={{ background: "radial-gradient(circle at center, #fff 0%, transparent 70%)" }} />
           </button>
-
           <button
             onClick={() => setLocation("/sign-in")}
             className="px-10 py-4 rounded-xl font-bold text-lg tracking-wide border-2 border-white/20 text-slate-300 hover:border-amber-500/50 hover:text-amber-400 transition-all duration-300 hover:scale-105"
@@ -137,42 +194,43 @@ export function Landing() {
           </button>
         </div>
 
-        {/* ── Scroll hint ── */}
         <div className="mt-16 flex flex-col items-center gap-2 text-slate-600 text-xs animate-bounce">
           <span>Scroll to explore</span>
           <span>↓</span>
         </div>
       </section>
 
-      {/* ── Floating stat banner ─────────────────────────────── */}
+      {/* Stats bar */}
       <section className="relative z-10 px-6 pb-16">
-        <div className="max-w-4xl mx-auto grid grid-cols-3 gap-4">
+        <div className="max-w-4xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4">
           {[
-            { num: "51", label: "Danger Zones", color: "text-red-400" },
-            { num: "450+", label: "Huntable Monsters", color: "text-purple-400" },
-            { num: "∞", label: "Glory to Earn", color: "text-amber-400" },
+            { num: "51+",   label: "Danger Zones",       sub: "Hundreds More Coming",   color: "text-red-400" },
+            { num: "450+",  label: "Huntable Monsters",  sub: "New types incoming",     color: "text-purple-400" },
+            { num: "200",   label: "Earnable Titles",    sub: "With permanent bonuses", color: "text-amber-400" },
+            { num: "1000",  label: "Gear Tiers",         sub: "Weapon · Armor · Jewelry", color: "text-sky-400" },
           ].map((s) => (
-            <div key={s.label} className="flex flex-col items-center justify-center py-6 rounded-2xl border border-white/5 bg-white/[0.03]">
+            <div key={s.label} className="flex flex-col items-center justify-center py-5 rounded-2xl border border-white/5 bg-white/[0.03]">
               <span className={`text-4xl font-black ${s.color}`}>{s.num}</span>
-              <span className="text-xs text-slate-500 mt-1 tracking-widest uppercase">{s.label}</span>
+              <span className="text-xs text-slate-400 mt-1 tracking-widest uppercase font-semibold">{s.label}</span>
+              <span className="text-[10px] text-slate-600 mt-0.5">{s.sub}</span>
             </div>
           ))}
         </div>
       </section>
 
-      {/* ── Features grid ───────────────────────────────────── */}
+      {/* Features grid */}
       <section className="relative z-10 px-6 pb-24">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-center text-3xl font-black text-amber-400 mb-2 tracking-wide uppercase">The Quest Awaits</h2>
-          <p className="text-center text-slate-500 text-sm mb-10">Everything you need. Nothing you don't.</p>
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-center text-3xl font-black text-amber-400 mb-2 tracking-wide uppercase">Everything the Game Offers</h2>
+          <p className="text-center text-slate-500 text-sm mb-10">Deep systems, endless grind, growing world.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {FEATURES.map((f) => (
               <div
                 key={f.title}
-                className="group p-6 rounded-2xl border border-white/5 bg-white/[0.025] hover:border-amber-500/25 hover:bg-amber-500/5 transition-all duration-300"
+                className={`group p-6 rounded-2xl border bg-white/[0.02] hover:bg-white/[0.04] transition-all duration-300 ${f.color}`}
               >
                 <div className="text-3xl mb-3">{f.icon}</div>
-                <h3 className="font-bold text-white mb-1 group-hover:text-amber-400 transition-colors">{f.title}</h3>
+                <h3 className="font-bold text-white mb-1.5 group-hover:text-amber-400 transition-colors">{f.title}</h3>
                 <p className="text-slate-500 text-sm leading-relaxed">{f.desc}</p>
               </div>
             ))}
@@ -180,13 +238,33 @@ export function Landing() {
         </div>
       </section>
 
-      {/* ── Final CTA ───────────────────────────────────────── */}
+      {/* Coming Soon */}
+      <section className="relative z-10 px-6 pb-24">
+        <div className="max-w-4xl mx-auto">
+          <div className="rounded-3xl border border-violet-500/20 bg-violet-500/5 px-8 py-10 text-center"
+            style={{ boxShadow: "0 0 60px rgba(139,92,246,0.06) inset" }}>
+            <p className="text-violet-400 text-xs font-semibold tracking-widest uppercase mb-3">The world keeps growing</p>
+            <h2 className="text-3xl font-black text-white mb-2">Coming in Future Updates</h2>
+            <p className="text-slate-400 text-sm mb-8">IHAsolo is actively expanding — hundreds of new zones, new enemy factions, and new systems are in the pipeline.</p>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {COMING_SOON.map(c => (
+                <div key={c.label} className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-white/5 bg-white/[0.03]">
+                  <span className="text-xl">{c.icon}</span>
+                  <span className="text-sm text-slate-300 font-semibold">{c.label}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Final CTA */}
       <section className="relative z-10 px-6 pb-24">
         <div className="max-w-2xl mx-auto text-center py-16 rounded-3xl border border-amber-500/20 bg-amber-500/5"
           style={{ boxShadow: "0 0 60px rgba(201,162,39,0.08) inset" }}>
           <p className="text-amber-400 text-xs font-semibold tracking-widest uppercase mb-4">Your legend starts now</p>
           <h2 className="text-4xl font-black text-white mb-4">Ready to Grind?</h2>
-          <p className="text-slate-400 mb-8 text-sm">Create your free account and enter the dungeon. No credit card. Just carnage.</p>
+          <p className="text-slate-400 mb-8 text-sm">Free account. No credit card. Just you and the darkness — and a world that keeps growing.</p>
           <button
             onClick={() => setLocation("/sign-up")}
             className="px-12 py-4 rounded-xl font-black text-lg uppercase tracking-widest transition-all duration-300 hover:scale-105 hover:brightness-110"
@@ -197,18 +275,17 @@ export function Landing() {
         </div>
       </section>
 
-      {/* ── Footer ──────────────────────────────────────────── */}
+      {/* Footer */}
       <footer className="relative z-10 border-t border-white/5 py-6 text-center text-slate-700 text-xs">
-        © 2026 IHAsolo · Forge your legend
+        © 2026 IHAsolo · Forge your legend · More zones and enemies coming soon
       </footer>
 
-      {/* ── Keyframes injected inline ───────────────────────── */}
       <style>{`
         @keyframes ember-rise {
           0%   { transform: translateY(0) scale(1);   opacity: 0; }
           10%  { opacity: 0.8; }
           90%  { opacity: 0.4; }
-          100% { transform: translateY(-100vh) scale(0.3) translateX(${Math.random() > 0.5 ? "" : "-"}30px); opacity: 0; }
+          100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
         }
       `}</style>
     </div>
