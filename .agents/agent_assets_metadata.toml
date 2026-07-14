@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "8d_RfzrhhEDuxi-UxqoPK"
@@ -24,3 +23,39 @@ id = "O9lDUmemIVqeHlp6s0n2S"
 uri = "file://artifacts/dungeon-quest/public/game-shot-rogue.png"
 type = "image"
 title = "shadow-assassin"
+
+[[generated]]
+id = "lIAJZEKOlkwo-84LknFLI"
+uri = "file://attached_assets/ihasolo-banner-wide.png"
+type = "image"
+title = "ihasolo-wide-banner"
+
+[[generated]]
+id = "48Yc79j545wYp2KCRHAJp"
+uri = "file://attached_assets/ihasolo-banner-square.png"
+type = "image"
+title = "ihasolo-square-banner"
+
+[[generated]]
+id = "4JOLzaW6qbPUk69CsV9cV"
+uri = "file://attached_assets/ihasolo-banner-tall.png"
+type = "image"
+title = "ihasolo-tall-banner"
+
+[[outputs]]
+id = "coPnZLZrND3jdJ5a03K2w"
+uri = "file://attached_assets/ihasolo-banner-wide.png"
+type = "image"
+title = "IHAsolo — Wide Banner (16:9) · websites, YouTube, Twitter headers"
+
+[[outputs]]
+id = "W6eH65_YlgBvfyuBcWeq3"
+uri = "file://attached_assets/ihasolo-banner-square.png"
+type = "image"
+title = "IHAsolo — Square (1:1) · Reddit, Instagram posts, Discord"
+
+[[outputs]]
+id = "3hX-diOrJhhdtQDpu3rY-"
+uri = "file://attached_assets/ihasolo-banner-tall.png"
+type = "image"
+title = "IHAsolo — Tall (9:16) · Instagram Stories, TikTok, mobile ads"
