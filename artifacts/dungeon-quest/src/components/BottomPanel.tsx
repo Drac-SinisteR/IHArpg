@@ -270,8 +270,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {activeTab === '🗺 Atlas' && (() => {
           const bossKilled = state.zoneBossKilled ?? {};
           const maxReached = state.maxZoneReached ?? 0;
-          const completedZones  = ZONES.filter(z => bossKilled[z.id] === true);
-          const inProgressZones = ZONES.filter(z => z.id <= maxReached && !bossKilled[z.id]);
+          const isMeadowPlayer = state.player.name === 'testIHAsolo';
+          const completedZones  = ZONES.filter(z => bossKilled[z.id] === true && (isMeadowPlayer || z.id !== 12));
+          const inProgressZones = ZONES.filter(z => z.id <= maxReached && !bossKilled[z.id] && (isMeadowPlayer || z.id !== 12));
           const lockedZoneId = state.lockedZoneId ?? null;
           const lockedZone = lockedZoneId !== null ? (ZONES[lockedZoneId] ?? null) : null;
 
@@ -352,7 +353,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
                 <div className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700/40">
                   <div className="text-xs text-slate-500 uppercase tracking-wide font-semibold mb-0.5">Zones Cleared</div>
-                  <div className="text-lg font-black tabular-nums text-emerald-400 font-mono">{completedZones.length} <span className="text-base text-slate-500 font-normal">/ {ZONES.length}</span></div>
+                  <div className="text-lg font-black tabular-nums text-emerald-400 font-mono">{completedZones.length} <span className="text-base text-slate-500 font-normal">/ {isMeadowPlayer ? ZONES.length : ZONES.length - 1}</span></div>
                 </div>
               </div>
 
@@ -1551,6 +1552,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {activeTab === '🏰 Sky Fortress' && (() => {
           const sfLevel = state.skyFortressLevel ?? 0;
           const sfMats  = state.skyFortressMaterials ?? 0;
+          const isMeadowPlayer = state.player.name === 'testIHAsolo';
           const UPGRADE_COSTS = [50, 150, 400, 1000, 2500];
           const LEVEL_NAMES   = ['Ruins', 'Foundation', 'Outpost', 'Stronghold', 'Citadel', 'Sky Citadel'];
           const nextCost = UPGRADE_COSTS[sfLevel] ?? null;
@@ -1732,7 +1734,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   Zones beyond the Sky Fortress are sealed. Zone 12 (Meadow) opens automatically — the rest require gathered materials, Skystone Fragments, Souls, and Gold.
                 </p>
                 <div className="flex flex-col gap-2">
-                  {GATES.map(g => {
+                  {GATES.filter(g => isMeadowPlayer || g.zone !== 12).map(g => {
                     const mRes    = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
                     const resOk   = g.res
                       ? (mRes.forest   ?? 0) >= g.res.forest   &&

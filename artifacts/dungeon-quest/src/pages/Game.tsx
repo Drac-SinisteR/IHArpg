@@ -299,7 +299,7 @@ function GameContent() {
         />
       )}
 
-      {state.zone.zoneId === 12
+      {state.zone.zoneId === 12 && state.player.name === 'testIHAsolo'
         ? <MeadowZone />
         : <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
       }
