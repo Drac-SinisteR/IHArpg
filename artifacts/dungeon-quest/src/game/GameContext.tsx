@@ -864,7 +864,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (newEnemyHp <= 0) {
-      const skyLockStrike = !state.pitMode && state.zone.zoneId === 11 && Math.random() < 0.001;
+      const skyLockStrike = !state.pitMode && state.zone.zoneId >= 11 && Math.random() < 0.001;
       const rewardMult = state.enemy.rewardMult ?? 1;
       // No reward bonus multiplier in pit mode
       const bonusMult  = state.pitMode ? 1 : (ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1);
