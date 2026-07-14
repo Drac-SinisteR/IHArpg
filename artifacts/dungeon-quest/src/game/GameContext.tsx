@@ -185,6 +185,8 @@ function loadSave(): GameState | null {
     if (saved.meadowActiveNode === undefined) saved.meadowActiveNode = null;
     if (saved.meadowGatherStart === undefined) saved.meadowGatherStart = null;
     saved.skyLockStruck = false; // never persist the overlay across sessions
+    if (saved.foundationStones     == null) saved.foundationStones     = 0;
+    if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
     return saved;
   } catch {
     return null;
@@ -544,13 +546,44 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return addLog({ ...state, skyFortressMaterials: total }, `🪨 Found ${gained} Skystone Fragment${gained !== 1 ? 's' : ''}! (${total} total)`, 'system');
     }
     case 'UPGRADE_SKY_FORTRESS': {
-      const level = state.skyFortressLevel ?? 0;
-      const costs = [50, 150, 400, 1000, 2500];
-      const cost = costs[level] ?? 99999;
-      const materials = state.skyFortressMaterials ?? 0;
-      if (level >= costs.length) return addLog(state, '🏰 Sky Fortress is already at max level!', 'system');
-      if (materials < cost) return addLog(state, `🏰 Need ${cost} Skystone Fragments to upgrade (have ${materials}).`, 'system');
-      return addLog({ ...state, skyFortressLevel: level + 1, skyFortressMaterials: materials - cost }, `🏰 Sky Fortress upgraded to Level ${level + 1}!`, 'system');
+      const level  = state.skyFortressLevel ?? 0;
+      const stones = state.foundationStones ?? 0;
+      if (level >= 1000) return addLog(state, '🏰 Sky Fortress is already at maximum level (1000)!', 'system');
+      const needed = level === 0 ? 25 : Math.floor(50 * Math.pow(2, level - 1));
+      if (stones < needed) return addLog(state, `🏰 Need ${needed.toLocaleString()} Foundation Stones to upgrade (have ${stones.toLocaleString()}).`, 'system');
+      const lvNames = ['Ruins','Foundation','Outpost','Stronghold','Citadel','Sky Citadel'];
+      const newName = level + 1 < lvNames.length ? lvNames[level + 1] : `Level ${level + 1}`;
+      return addLog({ ...state, skyFortressLevel: level + 1, foundationStones: stones - needed }, `🏰 Sky Fortress upgraded to ${newName} (Lv ${level + 1})!`, 'system');
+    }
+    case 'BUY_FOUNDATION_STONE': {
+      const { quantity } = action.payload;
+      const bought0 = state.foundationStonesBought ?? 0;
+      const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      const resKeys: (keyof typeof res)[] = ['forest', 'mountain', 'quarry', 'fishing'];
+      const resNames: Record<string, string> = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
+      const stoneCost = (b: number) => b < 100 ? 10_000 : b < 500 ? 50_000 : b < 1000 ? 100_000 : b < 2000 ? 250_000 : 500_000;
+      let bought = bought0;
+      let gained = 0;
+      const spent: Partial<Record<string, number>> = {};
+      for (let i = 0; i < quantity; i++) {
+        const cost   = stoneCost(bought);
+        const chosen = resKeys[Math.floor(Math.random() * resKeys.length)];
+        if (res[chosen] < cost) break;
+        res[chosen] -= cost;
+        spent[chosen] = (spent[chosen] ?? 0) + cost;
+        bought++;
+        gained++;
+      }
+      if (gained === 0) {
+        return addLog(state, `🪨 Not enough materials — stone costs ${stoneCost(bought0).toLocaleString()} of a random material.`, 'system');
+      }
+      const spentDesc = Object.entries(spent).map(([k, v]) => `${(v as number).toLocaleString()} ${resNames[k]}`).join(', ');
+      const totalStones = (state.foundationStones ?? 0) + gained;
+      return addLog(
+        { ...state, meadowResources: res, foundationStones: totalStones, foundationStonesBought: bought },
+        `🪨 Bought ${gained} Foundation Stone${gained > 1 ? 's' : ''}! (${spentDesc}) — You have ${totalStones.toLocaleString()} stones.`,
+        'system'
+      );
     }
     case 'SKY_LOCK_STRIKE': {
       const struckPlayer = { ...state.player, hp: 1 };

@@ -1553,11 +1553,39 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const sfLevel = state.skyFortressLevel ?? 0;
           const sfMats  = state.skyFortressMaterials ?? 0;
           const isMeadowPlayer = state.player.name === 'testIHAsolo';
-          const UPGRADE_COSTS = [50, 150, 400, 1000, 2500];
-          const LEVEL_NAMES   = ['Ruins', 'Foundation', 'Outpost', 'Stronghold', 'Citadel', 'Sky Citadel'];
-          const nextCost = UPGRADE_COSTS[sfLevel] ?? null;
-          const canUpgrade = nextCost !== null && sfMats >= nextCost;
-          const progressPct = nextCost ? Math.min(100, (sfMats / nextCost) * 100) : 100;
+          const stones      = state.foundationStones ?? 0;
+          const stonesBought = state.foundationStonesBought ?? 0;
+
+          // SF level names
+          const LEVEL_NAMES = ['Ruins','Foundation','Outpost','Stronghold','Citadel','Sky Citadel'];
+          const sfLevelName = (lv: number) => {
+            if (lv < LEVEL_NAMES.length) return LEVEL_NAMES[lv];
+            if (lv < 10)  return 'Aerial Fortress';
+            if (lv < 25)  return 'Storm Bastion';
+            if (lv < 50)  return 'Cloud Palace';
+            if (lv < 100) return 'Heaven Spire';
+            if (lv < 250) return 'Divine Keep';
+            if (lv < 500) return 'Celestial Citadel';
+            if (lv < 1000) return 'Eternal Fortress';
+            return 'Absolute Sky';
+          };
+
+          // Stone purchase cost tiers
+          const stoneBuyCost = (b: number) => b < 100 ? 10_000 : b < 500 ? 50_000 : b < 1000 ? 100_000 : b < 2000 ? 250_000 : 500_000;
+          const currentBuyCost = stoneBuyCost(stonesBought);
+          const nextTierBought = stonesBought < 100 ? 100 : stonesBought < 500 ? 500 : stonesBought < 1000 ? 1000 : stonesBought < 2000 ? 2000 : null;
+          const nextTierCost   = nextTierBought ? stoneBuyCost(nextTierBought) : null;
+
+          // SF upgrade cost in Foundation Stones
+          const sfStoneReq  = sfLevel >= 1000 ? null : sfLevel === 0 ? 25 : Math.floor(50 * Math.pow(2, sfLevel - 1));
+          const canUpgrade  = sfStoneReq !== null && stones >= sfStoneReq;
+          const progressPct = sfStoneReq ? Math.min(100, (stones / sfStoneReq) * 100) : 100;
+
+          // Material resources
+          const mRes = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+          const resIcons: Record<string,string> = { forest:'🌲', mountain:'⛰️', quarry:'🪨', fishing:'🐟' };
+          const resLabels: Record<string,string> = { forest:'Lumber', mountain:'Ore', quarry:'Stone', fishing:'Fish' };
+          const maxMat = Math.max(mRes.forest??0, mRes.mountain??0, mRes.quarry??0, mRes.fishing??0);
 
           const GATES = [
             { zone: 12, name: 'Meadow',           sfReq: 0,  matReq: 0,         soulReq: 0,          goldReq: 0,              free: true,
@@ -1619,7 +1647,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             textShadow: '0 0 8px rgba(56,189,248,0.9)',
                           }}
                         >
-                          Level {sfLevel} — {LEVEL_NAMES[sfLevel] ?? 'Max'}
+                          Level {sfLevel} — {sfLevelName(sfLevel)}
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -1638,11 +1666,11 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         textShadow: '0 0 28px rgba(56,189,248,1), 0 0 8px rgba(56,189,248,0.7), 0 2px 4px rgba(0,0,0,0.9)',
                       }}
                     >
-                      {LEVEL_NAMES[sfLevel] ?? 'Sky Citadel'}
+                      {sfLevelName(sfLevel)}
                     </div>
                   </div>
 
-                  {/* Section 2 — Upgrade — crystal glass */}
+                  {/* Section 2 — Upgrade with Foundation Stones */}
                   <div
                     className="rounded-2xl border px-4 py-2.5 flex flex-col gap-2"
                     style={{
@@ -1651,79 +1679,172 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       boxShadow: '0 0 10px rgba(56,189,248,0.15)',
                     }}
                   >
-                    <div
-                      className="text-[10px] font-black uppercase tracking-[0.18em]"
-                      style={{ color: '#7dd3fc', textShadow: '0 0 10px rgba(56,189,248,0.9)' }}
-                    >⚙ Rebuild &amp; Upgrade</div>
-                    {sfLevel < UPGRADE_COSTS.length ? (
+                    <div className="flex items-center justify-between">
+                      <div
+                        className="text-[10px] font-black uppercase tracking-[0.18em]"
+                        style={{ color: '#7dd3fc', textShadow: '0 0 10px rgba(56,189,248,0.9)' }}
+                      >⚙ Rebuild &amp; Upgrade</div>
+                      <div className="flex items-center gap-1">
+                        <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.7)' }}>🪨</span>
+                        <span className="text-xs font-black font-mono tabular-nums" style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>
+                          {stones.toLocaleString()}
+                        </span>
+                        <span className="text-[9px]" style={{ color: 'rgba(148,163,184,0.55)' }}>stones</span>
+                      </div>
+                    </div>
+                    {sfStoneReq !== null ? (
                       <>
                         <div className="flex items-center justify-between text-[11px]">
                           <span style={{ color: 'rgba(148,163,184,0.85)' }}>
                             → Lv {sfLevel + 1}&nbsp;
                             <span style={{ color: '#e2e8f0', textShadow: '0 0 6px rgba(255,255,255,0.4)' }}>
-                              {LEVEL_NAMES[sfLevel + 1]}
+                              {sfLevelName(sfLevel + 1)}
                             </span>
                           </span>
-                          <span
-                            className="font-mono font-bold tabular-nums"
-                            style={{
-                              color: canUpgrade ? '#34d399' : '#94a3b8',
-                              textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none',
-                            }}
-                          >
-                            {sfMats.toLocaleString()} / {nextCost!.toLocaleString()} 🪨
+                          <span className="font-mono font-bold tabular-nums"
+                            style={{ color: canUpgrade ? '#34d399' : '#94a3b8', textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none' }}>
+                            {stones.toLocaleString()} / {sfStoneReq.toLocaleString()} 🪨
                           </span>
                         </div>
-                        {/* Progress bar */}
-                        <div
-                          className="h-1.5 rounded-full overflow-hidden"
-                          style={{
-                            background: 'rgba(255,255,255,0.07)',
-                            boxShadow: '0 0 0 1px rgba(56,189,248,0.18)',
-                          }}
-                        >
-                          <div
-                            className="h-full rounded-full transition-all duration-500"
+                        <div className="h-1.5 rounded-full overflow-hidden"
+                          style={{ background: 'rgba(255,255,255,0.07)', boxShadow: '0 0 0 1px rgba(56,189,248,0.18)' }}>
+                          <div className="h-full rounded-full transition-all duration-500"
                             style={{
                               width: `${progressPct}%`,
-                              background: canUpgrade
-                                ? 'linear-gradient(90deg,#065f46,#10b981,#34d399)'
-                                : 'linear-gradient(90deg,#0c4a6e,#0284c7,#38bdf8)',
-                              boxShadow: canUpgrade
-                                ? '0 0 10px rgba(52,211,153,0.9), 0 0 4px rgba(52,211,153,0.6)'
-                                : '0 0 10px rgba(56,189,248,0.9), 0 0 4px rgba(56,189,248,0.6)',
-                            }}
-                          />
+                              background: canUpgrade ? 'linear-gradient(90deg,#065f46,#10b981,#34d399)' : 'linear-gradient(90deg,#0c4a6e,#0284c7,#38bdf8)',
+                              boxShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.9)' : '0 0 10px rgba(56,189,248,0.9)',
+                            }} />
                         </div>
                         <button
                           onClick={() => dispatch({ type: 'UPGRADE_SKY_FORTRESS' })}
                           disabled={!canUpgrade}
                           className="px-4 py-1.5 rounded-xl border text-xs font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed"
                           style={canUpgrade ? {
-                            background: 'rgba(5,46,22,0.35)',
-                            borderColor: 'rgba(52,211,153,0.65)',
-                            color: '#6ee7b7',
-                            boxShadow: '0 0 18px rgba(52,211,153,0.35), inset 0 0 12px rgba(52,211,153,0.08)',
-                            textShadow: '0 0 10px rgba(110,231,183,0.9)',
-                            backdropFilter: 'blur(8px)',
+                            background: 'rgba(5,46,22,0.35)', borderColor: 'rgba(52,211,153,0.65)', color: '#6ee7b7',
+                            boxShadow: '0 0 18px rgba(52,211,153,0.35)', textShadow: '0 0 10px rgba(110,231,183,0.9)', backdropFilter: 'blur(8px)',
                           } : {
-                            background: 'rgba(255,255,255,0.04)',
-                            borderColor: 'rgba(71,85,105,0.25)',
-                            color: 'rgba(71,85,105,0.7)',
-                            backdropFilter: 'blur(8px)',
+                            background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(71,85,105,0.25)', color: 'rgba(71,85,105,0.7)', backdropFilter: 'blur(8px)',
                           }}
                         >
-                          ⚒ Upgrade to Level {sfLevel + 1} ({nextCost!.toLocaleString()} 🪨)
+                          ⚒ Upgrade to Lv {sfLevel + 1} — {sfStoneReq.toLocaleString()} stones
                         </button>
                       </>
                     ) : (
-                      <div
-                        className="text-xs font-bold text-center py-1"
-                        style={{ color: '#fcd34d', textShadow: '0 0 10px rgba(252,211,77,0.8)' }}
-                      >✨ Sky Fortress fully rebuilt! All gates unlockable.</div>
+                      <div className="text-xs font-bold text-center py-1"
+                        style={{ color: '#fcd34d', textShadow: '0 0 10px rgba(252,211,77,0.8)' }}>
+                        ✨ Sky Fortress at MAX level (1000) — Absolute Sky!
+                      </div>
                     )}
                   </div>
 
+                </div>
+              </div>
+
+              {/* ── Foundation Stones Shop ── */}
+              <div className="rounded-2xl border flex flex-col gap-3 px-4 py-3"
+                style={{ background: 'rgba(10,15,30,0.7)', borderColor: 'rgba(251,191,36,0.35)', boxShadow: '0 0 18px rgba(251,191,36,0.12)' }}>
+
+                {/* Header */}
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <div>
+                    <div className="text-[10px] font-black uppercase tracking-[0.2em]"
+                      style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>🪨 Foundation Stones</div>
+                    <div className="text-[9px] mt-0.5" style={{ color: 'rgba(148,163,184,0.65)' }}>
+                      Buy with gathered materials · used to upgrade the Sky Fortress
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl font-black font-mono tabular-nums"
+                      style={{ color: '#fbbf24', textShadow: '0 0 18px rgba(251,191,36,0.9)' }}>{stones.toLocaleString()}</span>
+                    <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.6)' }}>stones</span>
+                  </div>
+                </div>
+
+                {/* Cost tier info */}
+                <div className="flex items-center justify-between text-[10px] px-0.5">
+                  <div style={{ color: 'rgba(148,163,184,0.75)' }}>
+                    Current cost:&nbsp;
+                    <span className="font-bold" style={{ color: '#e2e8f0' }}>{currentBuyCost.toLocaleString()}</span>
+                    &nbsp;of a <span className="font-bold text-amber-300">random</span> material
+                  </div>
+                  {nextTierBought && nextTierCost ? (
+                    <div style={{ color: 'rgba(148,163,184,0.55)' }}>
+                      next tier @&nbsp;<span style={{ color: '#fbbf24' }}>{nextTierBought}</span>&nbsp;bought
+                      &nbsp;→ <span style={{ color: '#f87171' }}>{nextTierCost.toLocaleString()}</span>
+                    </div>
+                  ) : (
+                    <div style={{ color: 'rgba(148,163,184,0.45)' }}>max cost tier</div>
+                  )}
+                </div>
+
+                {/* Resource bar */}
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(['forest','mountain','quarry','fishing'] as const).map(k => {
+                    const amt = mRes[k] ?? 0;
+                    const enough = amt >= currentBuyCost;
+                    return (
+                      <div key={k} className="rounded-lg px-2 py-1.5 flex flex-col items-center gap-0.5"
+                        style={{ background: enough ? 'rgba(5,46,22,0.4)' : 'rgba(255,255,255,0.03)', border: `1px solid ${enough ? 'rgba(52,211,153,0.3)' : 'rgba(255,255,255,0.07)'}` }}>
+                        <span className="text-base">{resIcons[k]}</span>
+                        <span className="text-[9px] font-bold" style={{ color: enough ? '#6ee7b7' : 'rgba(148,163,184,0.6)' }}>
+                          {fmtG(amt)}
+                        </span>
+                        <span className="text-[8px]" style={{ color: 'rgba(148,163,184,0.4)' }}>{resLabels[k]}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Buy buttons */}
+                <div className="flex gap-2">
+                  {([1, 10, 100] as const).map(qty => {
+                    const canBuy = maxMat >= currentBuyCost;
+                    return (
+                      <button key={qty}
+                        onClick={() => dispatch({ type: 'BUY_FOUNDATION_STONE', payload: { quantity: qty } })}
+                        disabled={!canBuy}
+                        className="flex-1 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                        style={canBuy ? {
+                          background: 'rgba(92,58,0,0.35)', borderColor: 'rgba(251,191,36,0.55)', color: '#fbbf24',
+                          boxShadow: '0 0 14px rgba(251,191,36,0.25)', textShadow: '0 0 8px rgba(251,191,36,0.8)',
+                        } : {
+                          background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(71,85,105,0.2)', color: 'rgba(71,85,105,0.6)',
+                        }}>
+                        ×{qty}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Tier guide */}
+                <div className="text-[9px] leading-relaxed" style={{ color: 'rgba(100,116,139,0.7)' }}>
+                  <span className="font-semibold" style={{ color: 'rgba(148,163,184,0.5)' }}>Cost tiers: </span>
+                  0–99 → 10K · 100–499 → 50K · 500–999 → 100K · 1K–1999 → 250K · 2000+ → 500K
+                </div>
+              </div>
+
+              {/* ── SF Level Requirements Guide ── */}
+              <div className="rounded-xl border px-3 py-2.5 flex flex-col gap-1"
+                style={{ background: 'rgba(10,15,30,0.5)', borderColor: 'rgba(56,189,248,0.18)' }}>
+                <div className="text-[9px] font-black uppercase tracking-widest mb-1" style={{ color: 'rgba(125,211,252,0.6)' }}>
+                  Upgrade Stone Requirements
+                </div>
+                <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
+                  {[1,2,3,4,5,6,7,8,9,10].map(lv => {
+                    const req = lv === 0 ? 25 : Math.floor(50 * Math.pow(2, lv - 1));
+                    const done = sfLevel > lv;
+                    const current = sfLevel === lv;
+                    return (
+                      <div key={lv} className="flex items-center justify-between text-[9px]"
+                        style={{ color: done ? 'rgba(52,211,153,0.5)' : current ? '#fbbf24' : 'rgba(148,163,184,0.45)' }}>
+                        <span>{done ? '✓' : current ? '▶' : '·'} Lv {lv}→{lv+1}</span>
+                        <span className="font-mono">{fmtG(req)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="text-[8px] mt-0.5" style={{ color: 'rgba(100,116,139,0.5)' }}>
+                  Pattern doubles each level · 50 × 2^(n−1) · Max: Lv 1000
                 </div>
               </div>
 
