@@ -156,6 +156,7 @@ export interface GameState {
   meadowResources?: { forest: number; mountain: number; quarry: number; fishing: number };
   meadowActiveNode?: string | null;
   meadowGatherStart?: number | null;
+  skyLockStruck?: boolean;
 }
 
 export type GameAction =
@@ -195,4 +196,6 @@ export type GameAction =
   | { type: 'COLLECT_SKY_MATERIAL'; payload: { amount: number } }
   | { type: 'UPGRADE_SKY_FORTRESS' }
   | { type: 'START_GATHER'; payload: { node: 'forest' | 'mountain' | 'quarry' | 'fishing' } }
-  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean } };
+  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean } }
+  | { type: 'SKY_LOCK_STRIKE'; payload: { enemy: EnemyStats } }
+  | { type: 'CLEAR_SKY_LOCK_STRIKE' };

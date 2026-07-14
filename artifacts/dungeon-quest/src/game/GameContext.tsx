@@ -184,6 +184,7 @@ function loadSave(): GameState | null {
     if (!saved.meadowResources)    saved.meadowResources    = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
     if (saved.meadowActiveNode === undefined) saved.meadowActiveNode = null;
     if (saved.meadowGatherStart === undefined) saved.meadowGatherStart = null;
+    saved.skyLockStruck = false; // never persist the overlay across sessions
     return saved;
   } catch {
     return null;
@@ -551,6 +552,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (materials < cost) return addLog(state, `🏰 Need ${cost} Skystone Fragments to upgrade (have ${materials}).`, 'system');
       return addLog({ ...state, skyFortressLevel: level + 1, skyFortressMaterials: materials - cost }, `🏰 Sky Fortress upgraded to Level ${level + 1}!`, 'system');
     }
+    case 'SKY_LOCK_STRIKE': {
+      const struckPlayer = { ...state.player, hp: 1 };
+      return addLog(
+        { ...state, player: struckPlayer, enemy: action.payload.enemy, zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle', skyLockStruck: true, pitMode: false },
+        '⛓️ The Sky Fortress Lock weakened and struck you down. You rise in the Dark Woods…',
+        'system'
+      );
+    }
+    case 'CLEAR_SKY_LOCK_STRIKE':
+      return { ...state, skyLockStruck: false };
     case 'START_GATHER': {
       if (state.meadowActiveNode) return state;
       return { ...state, meadowActiveNode: action.payload.node, meadowGatherStart: Date.now() };
@@ -806,6 +817,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     }
 
     if (newEnemyHp <= 0) {
+      const skyLockStrike = !state.pitMode && Math.random() < 0.001;
       const rewardMult = state.enemy.rewardMult ?? 1;
       // No reward bonus multiplier in pit mode
       const bonusMult  = state.pitMode ? 1 : (ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1);
@@ -817,6 +829,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       wSetTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain } });
         wSetTimeout(() => {
+          if (skyLockStrike) {
+            const zone0Enemy = spawnEnemy(0, 0, state.enemyKillCounts);
+            dispatch({ type: 'SKY_LOCK_STRIKE', payload: { enemy: zone0Enemy } });
+            lockedRef.current = false;
+            return;
+          }
           if (state.pitMode) {
             // Pit: advance wave, pick next enemy from previously killed enemies
             const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0 && n !== 'Training Dummy');
