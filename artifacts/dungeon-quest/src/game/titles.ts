@@ -284,14 +284,14 @@ export const TITLES: Title[] = [
   { id:'E089', name:'Umbra Dragon Slayer', flavor:'Kill 1,000 Umbra Dragons',            tier:'gold',     requirement:{type:'killsOfEnemy',value:1_000, enemyName:'Umbra Dragon'},   bonus:{attack:10,defense:3} },
 
   // ── BEYOND ARENA # 3J9-H88 (BA001–BA004) ─────────────────────
-  { id:'BA001', name:"Renki's Bane",      flavor:'Kill 100,000 Furjo Renki',                        tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Furjo Renki'},                         bonus:{attack:10}, bondHours:80 },
-  { id:'BA002', name:"Taka's Nemesis",    flavor:'Kill 100,000 Gojentaka',                          tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Gojentaka'},                          bonus:{attack:10}, bondHours:80 },
-  { id:'BA003', name:"Iserak's Judgment", flavor:'Kill 100,000 Giest Talok, Paliden of Iserak',     tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Giest Talok, Paliden of Iserak'},     bonus:{attack:10}, bondHours:80 },
-  { id:'BA004', name:'Arena Sovereign',   flavor:'Kill 500,000 each of all three Arena Champions',  tier:'diamond', requirement:{type:'beyondArenaComplete',value:500_000},                                         bonus:{attack:100,goldMult:0.25}, bondHours:80 },
+  { id:'BA001', name:"Renki's Bane",      flavor:'Kill 100,000 Furjo Renki',                        tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Furjo Renki'},                         bonus:{attack:10}, bondHours:32 },
+  { id:'BA002', name:"Taka's Nemesis",    flavor:'Kill 100,000 Gojentaka',                          tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Gojentaka'},                          bonus:{attack:10}, bondHours:32 },
+  { id:'BA003', name:"Iserak's Judgment", flavor:'Kill 100,000 Giest Talok, Paliden of Iserak',     tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Giest Talok, Paliden of Iserak'},     bonus:{attack:10}, bondHours:32 },
+  { id:'BA004', name:'Arena Sovereign',   flavor:'Kill 500,000 each of all three Arena Champions',  tier:'diamond', requirement:{type:'beyondArenaComplete',value:500_000},                                         bonus:{attack:100,goldMult:0.25}, bondHours:32 },
 
   // ── THE VOID (VD001–VD002) ────────────────────────────────────────
-  { id:'VD001', name:'Void Witness',  flavor:'Defeat Tarvokna, the Void Lord, at least once',   tier:'diamond', requirement:{type:'killsOfEnemy',value:1,    enemyName:'Tarvokna, the Void Lord'}, bonus:{defense:20,xpMult:0.20}, bondHours:120 },
-  { id:'VD002', name:'Void Sovereign',flavor:'Kill Tarvokna, the Void Lord, 50,000 times',       tier:'diamond', requirement:{type:'killsOfEnemy',value:50_000,enemyName:'Tarvokna, the Void Lord'}, bonus:{attack:30, xpMult:0.30}, bondHours:120 },
+  { id:'VD001', name:'Void Witness',  flavor:'Defeat Tarvokna, the Void Lord, at least once',   tier:'diamond', requirement:{type:'killsOfEnemy',value:1,    enemyName:'Tarvokna, the Void Lord'}, bonus:{defense:20,xpMult:0.20}, bondHours:48 },
+  { id:'VD002', name:'Void Sovereign',flavor:'Kill Tarvokna, the Void Lord, 50,000 times',       tier:'diamond', requirement:{type:'killsOfEnemy',value:50_000,enemyName:'Tarvokna, the Void Lord'}, bonus:{attack:30, xpMult:0.30}, bondHours:48 },
 ];
 
 // ── Helpers ─────────────────────────────────────────────────────
@@ -347,20 +347,20 @@ export function getTotalTitleBonuses(earnedIds: string[]): TitleBonus {
   for (const t of TITLES) {
     if (!s.has(t.id)) continue;
     const b = t.bonus;
-    if (b.attack)     result.attack     = (result.attack     ?? 0) + b.attack;
-    if (b.defense)    result.defense    = (result.defense    ?? 0) + b.defense;
-    if (b.maxHp)      result.maxHp      = (result.maxHp      ?? 0) + b.maxHp;
-    if (b.critChance) result.critChance = (result.critChance ?? 0) + b.critChance;
-    if (b.critDamage) result.critDamage = (result.critDamage ?? 0) + b.critDamage;
-    if (b.dodge)      result.dodge      = (result.dodge      ?? 0) + b.dodge;
-    if (b.goldMult)   result.goldMult   = (result.goldMult   ?? 0) + b.goldMult;
-    if (b.xpMult)     result.xpMult     = (result.xpMult     ?? 0) + b.xpMult;
-    if (b.agility)    result.agility    = (result.agility    ?? 0) + b.agility;
+    if (b.attack)     result.attack     = (result.attack     ?? 0) + b.attack     * 3;
+    if (b.defense)    result.defense    = (result.defense    ?? 0) + b.defense    * 3;
+    if (b.maxHp)      result.maxHp      = (result.maxHp      ?? 0) + b.maxHp      * 3;
+    if (b.critChance) result.critChance = (result.critChance ?? 0) + b.critChance * 3;
+    if (b.critDamage) result.critDamage = (result.critDamage ?? 0) + b.critDamage * 3;
+    if (b.dodge)      result.dodge      = (result.dodge      ?? 0) + b.dodge      * 3;
+    if (b.goldMult)   result.goldMult   = (result.goldMult   ?? 0) + b.goldMult   * 3;
+    if (b.xpMult)     result.xpMult     = (result.xpMult     ?? 0) + b.xpMult     * 3;
+    if (b.agility)    result.agility    = (result.agility    ?? 0) + b.agility    * 3;
   }
   return result;
 }
 
-/** Score a bonus and map to bond hours (24–1000h). Stronger bonuses take longer to bond. */
+/** Score a bonus and map to bond hours (10–400h). Stronger bonuses take longer to bond. */
 export function getBondHours(bonus: TitleBonus): number {
   let score = 0;
   score += (bonus.attack     ?? 0) * 2;
@@ -373,7 +373,7 @@ export function getBondHours(bonus: TitleBonus): number {
   score += (bonus.xpMult     ?? 0) * 300;
   score += (bonus.agility    ?? 0) * 2;
   const pct = Math.min(1, score / 80);
-  return Math.round(24 + pct * 976);
+  return Math.round((24 + pct * 976) * 0.4);
 }
 
 export const TIER_COLORS: Record<TitleTier, { text: string; bg: string; border: string; glow: string }> = {
