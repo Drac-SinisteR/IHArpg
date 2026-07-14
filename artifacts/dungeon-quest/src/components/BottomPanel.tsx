@@ -60,6 +60,39 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
   );
 }
 
+/* ── sky forge shop item ──────────────────────────────────────────── */
+function SkyShopItem({ emoji, name, stat, matCost, goldCost, canAffordGold, canAffordMat, maxed, onClick }: {
+  emoji: string; name: string; stat: string; matCost: number; goldCost: number;
+  canAffordGold: boolean; canAffordMat: boolean; maxed: boolean; onClick: () => void;
+}) {
+  const canAfford = canAffordGold && canAffordMat;
+  if (maxed) return (
+    <div className="flex flex-col items-center gap-1 p-2.5 rounded-lg bg-yellow-900/10 border border-yellow-700/20 opacity-40">
+      <span className="text-3xl">{emoji}</span>
+      <span className="text-xs text-yellow-300 font-bold">MAX</span>
+    </div>
+  );
+  return (
+    <button
+      onClick={onClick}
+      disabled={!canAfford}
+      className="flex flex-col items-center gap-1 p-2.5 rounded-lg border bg-yellow-900/10 border-yellow-700/30
+        hover:bg-yellow-900/25 hover:border-yellow-600/40 disabled:opacity-30 disabled:cursor-not-allowed
+        transition-all duration-100 active:scale-95"
+    >
+      <span className="text-3xl">{emoji}</span>
+      <span className="text-[11px] font-semibold text-yellow-100 leading-tight text-center">{name}</span>
+      <span className="text-[11px] text-yellow-300/80">{stat}</span>
+      <span className={`text-[10px] font-bold ${canAffordMat ? 'text-emerald-400' : 'text-rose-400'}`}>
+        🌲⛰️🪨🐟 ×{fmtN(matCost)}
+      </span>
+      <span className={`text-[11px] font-bold ${canAffordGold ? 'text-amber-400' : 'text-slate-400'}`}>
+        {fmtN(goldCost)}💰
+      </span>
+    </button>
+  );
+}
+
 /* ── boards ───────────────────────────────────────────────────────── */
 function BoardCard({ icon, label, value, sub, color, glow }: { icon: string; label: string; value: string; sub?: string; color: string; glow: string }) {
   return (
@@ -234,9 +267,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
   const accessory   = ACCESSORIES[player.equipment.accessoryTier];
-  const nextWeapon    = WEAPONS[player.equipment.weaponTier + 1];
-  const nextArmor     = ARMORS[player.equipment.armorTier + 1];
-  const nextAccessory = ACCESSORIES[player.equipment.accessoryTier + 1];
+  const nextWeapon    = player.equipment.weaponTier    < 100 ? WEAPONS[player.equipment.weaponTier + 1]    : null;
+  const nextArmor     = player.equipment.armorTier     < 100 ? ARMORS[player.equipment.armorTier + 1]      : null;
+  const nextAccessory = player.equipment.accessoryTier < 100 ? ACCESSORIES[player.equipment.accessoryTier + 1] : null;
 
   const unlockedZones = useMemo(() => ZONES.filter(z => z.id < maxZoneReached), [maxZoneReached]);
 
@@ -646,6 +679,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
         {/* ── Shop ────────────────────────────────────────── */}
         {activeTab === '🏪 Shop' && (
+          <>
           <div className="flex items-start gap-3">
             <div className="grid grid-cols-6 gap-2 flex-1">
               <ShopItem
@@ -739,6 +773,76 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               )}
             </div>
           </div>
+
+          {/* ── Sky Forge ──────────────────────────────────── */}
+          {(state.player.name === 'testIHAsolo' || state.zoneBossKilled?.[11] === true) && (() => {
+            const wTier = player.equipment.weaponTier;
+            const aTier = player.equipment.armorTier;
+            const xTier = player.equipment.accessoryTier;
+            const skyW = wTier >= 100 && wTier < 1000 ? WEAPONS[wTier + 1] : null;
+            const skyA = aTier >= 100 && aTier < 1000 ? ARMORS[aTier + 1] : null;
+            const skyX = xTier >= 100 && xTier < 1000 ? ACCESSORIES[xTier + 1] : null;
+            const mRes = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+            const minMat = Math.min(mRes.forest ?? 0, mRes.mountain ?? 0, mRes.quarry ?? 0, mRes.fishing ?? 0);
+            return (
+              <div className="mt-3 pt-3 border-t border-yellow-800/30">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="text-xs font-bold uppercase tracking-widest text-yellow-400/80">✨ Sky Forge</span>
+                  <span className="text-[10px] text-slate-500">Tier {Math.max(wTier, aTier, xTier) + 1} · requires gathered materials</span>
+                </div>
+                <div className="grid grid-cols-6 gap-2">
+                  {/* Sky Weapon */}
+                  <SkyShopItem
+                    emoji={skyW?.emoji ?? weapon.emoji}
+                    name={skyW?.name ?? weapon.name}
+                    stat={skyW ? `+${fmtN(skyW.attackBonus - weapon.attackBonus)} ATK` : `+${fmtN(weapon.attackBonus)} ATK`}
+                    matCost={skyW?.matCost ?? 0}
+                    goldCost={skyW?.goldCost ?? 0}
+                    canAffordGold={!!skyW && player.gold >= (skyW.goldCost ?? 0)}
+                    canAffordMat={!!skyW && minMat >= (skyW.matCost ?? 0)}
+                    maxed={wTier >= 1000}
+                    onClick={() => skyW && dispatch({ type: 'BUY_WEAPON', payload: { tier: wTier + 1 as WeaponTier, cost: 0, matCost: skyW.matCost } })}
+                  />
+                  {/* Sky Armor */}
+                  <SkyShopItem
+                    emoji={skyA?.emoji ?? armor.emoji}
+                    name={skyA?.name ?? armor.name}
+                    stat={skyA ? `+${fmtN(skyA.defenseBonus - armor.defenseBonus)} DEF` : `+${fmtN(armor.defenseBonus)} DEF`}
+                    matCost={skyA?.matCost ?? 0}
+                    goldCost={skyA?.goldCost ?? 0}
+                    canAffordGold={!!skyA && player.gold >= (skyA.goldCost ?? 0)}
+                    canAffordMat={!!skyA && minMat >= (skyA.matCost ?? 0)}
+                    maxed={aTier >= 1000}
+                    onClick={() => skyA && dispatch({ type: 'BUY_ARMOR', payload: { tier: aTier + 1 as ArmorTier, cost: 0, matCost: skyA.matCost } })}
+                  />
+                  {/* Sky Accessory */}
+                  <SkyShopItem
+                    emoji={skyX?.emoji ?? accessory.emoji}
+                    name={skyX?.name ?? accessory.name}
+                    stat={skyX ? `+${fmtN(skyX.hpBonus - accessory.hpBonus)} MaxHP` : `+${fmtN(accessory.hpBonus)} MaxHP`}
+                    matCost={skyX?.matCost ?? 0}
+                    goldCost={skyX?.goldCost ?? 0}
+                    canAffordGold={!!skyX && player.gold >= (skyX.goldCost ?? 0)}
+                    canAffordMat={!!skyX && minMat >= (skyX.matCost ?? 0)}
+                    maxed={xTier >= 1000}
+                    onClick={() => skyX && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: xTier + 1 as AccessoryTier, cost: 0, matCost: skyX.matCost } })}
+                  />
+                  {/* Material balance hint */}
+                  <div className="col-span-3 flex flex-col justify-center gap-1 px-2">
+                    <span className="text-[10px] text-slate-500 leading-relaxed">
+                      🌲 Lumber <span className="text-slate-300 font-bold tabular-nums">{fmtN(mRes.forest ?? 0)}</span>
+                      {' · '}⛰️ Ore <span className="text-slate-300 font-bold tabular-nums">{fmtN(mRes.mountain ?? 0)}</span>
+                    </span>
+                    <span className="text-[10px] text-slate-500 leading-relaxed">
+                      🪨 Stone <span className="text-slate-300 font-bold tabular-nums">{fmtN(mRes.quarry ?? 0)}</span>
+                      {' · '}🐟 Fish <span className="text-slate-300 font-bold tabular-nums">{fmtN(mRes.fishing ?? 0)}</span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+          </>
         )}
 
         {/* ── Kill Log ────────────────────────────────────── */}

@@ -169,9 +169,9 @@ export type GameAction =
   | { type: 'PLAYER_DIED'; payload: { damage: number } }
   | { type: 'RESPAWN'; payload: { enemy: EnemyStats } }
   | { type: 'USE_POTION' }
-  | { type: 'BUY_WEAPON'; payload: { tier: WeaponTier; cost: number } }
-  | { type: 'BUY_ARMOR'; payload: { tier: ArmorTier; cost: number } }
-  | { type: 'BUY_ACCESSORY'; payload: { tier: AccessoryTier; cost: number } }
+  | { type: 'BUY_WEAPON'; payload: { tier: WeaponTier; cost: number; matCost?: number } }
+  | { type: 'BUY_ARMOR'; payload: { tier: ArmorTier; cost: number; matCost?: number } }
+  | { type: 'BUY_ACCESSORY'; payload: { tier: AccessoryTier; cost: number; matCost?: number } }
   | { type: 'BUY_POTION'; payload: { cost: number } }
   | { type: 'DISMISS_FLOAT'; payload: { id: number } }
   | { type: 'SET_PHASE'; payload: GamePhase }

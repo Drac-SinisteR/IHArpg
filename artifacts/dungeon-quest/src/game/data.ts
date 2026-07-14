@@ -1553,10 +1553,10 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   });
 }
 
-/* ── Gear tiers (0–100) ─────────────────────────────────────────── */
-export interface WeaponInfo  { tier: number; name: string; emoji: string; attackBonus: number; cost: number; }
-export interface ArmorInfo   { tier: number; name: string; emoji: string; defenseBonus: number; cost: number; }
-export interface AccessoryInfo { tier: number; name: string; emoji: string; hpBonus: number; cost: number; }
+/* ── Gear tiers (0–1000) ────────────────────────────────────────── */
+export interface WeaponInfo    { tier: number; name: string; emoji: string; attackBonus: number; cost: number; matCost?: number; goldCost?: number; }
+export interface ArmorInfo     { tier: number; name: string; emoji: string; defenseBonus: number; cost: number; matCost?: number; goldCost?: number; }
+export interface AccessoryInfo { tier: number; name: string; emoji: string; hpBonus: number; cost: number; matCost?: number; goldCost?: number; }
 
 const WPN_PFX  = ['Wooden','Stone','Iron','Steel','Silver','Enchanted','Mithril','Eldritch','Flame','Frost','Thunder','Dragon','Ancient','Legendary','Celestial','Divine','Transcendent','Omnipotent','Void','Omega'];
 const WPN_SFX  = ['Club','Blade','Sword','Axe','Lance','Dagger','Scimitar','Mace','Halberd','Spear'];
@@ -1570,47 +1570,87 @@ const ACC_PFX  = ['Health','Iron','Silver','Mithril','Gold','Enchanted','Ancient
 const ACC_SFX  = ['Charm','Amulet','Pendant','Talisman','Stone','Crystal','Orb','Ring','Gem','Core'];
 const ACC_EMO  = ['○','🔴','🪬','💎','🏮','⭐','🌟','💫','🔮','🌈'];
 
+// Sky Forge names — tiers 101-1000 (s = tier - 100, range 1-900)
+const SKY_WPN_PFX = ['Sky','Storm','Astral','Cosmic','Nova','Solar','Lunar','Ethereal','Radiant','Arcane','Rune','Prime','Apex','Zenith','Ultra','Hyper','Titan','Celestial','Empyrean','Absolute'];
+const SKY_ARM_PFX = ['Sky','Astral','Storm','Cosmic','Solar','Lunar','Radiant','Ethereal','Sacred','Arcane','Divine','Prime','Apex','Zenith','Ultra','Hyper','Titan','Celestial','Empyrean','Absolute'];
+const SKY_ACC_PFX = ['Sky','Astral','Storm','Cosmic','Solar','Nova','Radiant','Ethereal','Sacred','Arcane','Rune','Prime','Apex','Zenith','Ultra','Hyper','Titan','Celestial','Empyrean','Absolute'];
+const SKY_EMO_WPN = ['✨','⭐','🌟','💫','🌠','☄️','🔮','💥','🌌','🏆'];
+const SKY_EMO_ARM = ['✨','⭐','🌟','💫','🌠','☄️','🔮','💥','🌌','🛡️'];
+const SKY_EMO_ACC = ['✨','⭐','🌟','💫','🌠','☄️','🔮','💥','🌌','🌈'];
+
 function itemCost(t: number): number { return Math.round((25 * t + 5 * t * t) * 100); }
+function skyMatCost(s: number): number { return Math.min(Number.MAX_SAFE_INTEGER, Math.round(100 * Math.pow(2, s - 1))); }
+function skyGoldCost(s: number): number { return Math.min(Number.MAX_SAFE_INTEGER, Math.round(1_000_000 * Math.pow(2, s - 1))); }
 
 function genWeapon(t: number): WeaponInfo {
   if (t === 0) return { tier: 0, name: 'Bare Hands', emoji: '✊', attackBonus: 0, cost: 0 };
-  const i = t - 1;
+  if (t <= 100) {
+    const i = t - 1;
+    return {
+      tier: t,
+      name: `${WPN_PFX[Math.floor(i / 5)]} ${WPN_SFX[i % 10]}`,
+      emoji: WPN_EMO[Math.floor(i / 10) % 10],
+      attackBonus: Math.round(t * 4 + Math.pow(t, 1.6) * 0.5),
+      cost: itemCost(t),
+    };
+  }
+  const s = t - 100;
   return {
     tier: t,
-    name: `${WPN_PFX[Math.floor(i / 5)]} ${WPN_SFX[i % 10]}`,
-    emoji: WPN_EMO[Math.floor(i / 10) % 10],
-    attackBonus: Math.round(t * 4 + Math.pow(t, 1.6) * 0.5),
-    cost: itemCost(t),
+    name: `${SKY_WPN_PFX[Math.floor((s - 1) / 45)]} ${WPN_SFX[(s - 1) % 10]}`,
+    emoji: SKY_EMO_WPN[Math.floor((s - 1) / 90) % 10],
+    attackBonus: Math.round((t * 4 + Math.pow(t, 1.6) * 0.5) * 10),
+    cost: 0, matCost: skyMatCost(s), goldCost: skyGoldCost(s),
   };
 }
 
 function genArmor(t: number): ArmorInfo {
   if (t === 0) return { tier: 0, name: 'Rags', emoji: '🧶', defenseBonus: 0, cost: 0 };
-  const i = t - 1;
+  if (t <= 100) {
+    const i = t - 1;
+    return {
+      tier: t,
+      name: `${ARM_PFX[Math.floor(i / 5)]} ${ARM_SFX[i % 10]}`,
+      emoji: ARM_EMO[Math.floor(i / 10) % 10],
+      defenseBonus: Math.round(t * 3 + Math.pow(t, 1.6) * 0.3),
+      cost: itemCost(t),
+    };
+  }
+  const s = t - 100;
   return {
     tier: t,
-    name: `${ARM_PFX[Math.floor(i / 5)]} ${ARM_SFX[i % 10]}`,
-    emoji: ARM_EMO[Math.floor(i / 10) % 10],
-    defenseBonus: Math.round(t * 3 + Math.pow(t, 1.6) * 0.3),
-    cost: itemCost(t),
+    name: `${SKY_ARM_PFX[Math.floor((s - 1) / 45)]} ${ARM_SFX[(s - 1) % 10]}`,
+    emoji: SKY_EMO_ARM[Math.floor((s - 1) / 90) % 10],
+    defenseBonus: Math.round((t * 3 + Math.pow(t, 1.6) * 0.3) * 10),
+    cost: 0, matCost: skyMatCost(s), goldCost: skyGoldCost(s),
   };
 }
 
 function genAccessory(t: number): AccessoryInfo {
   if (t === 0) return { tier: 0, name: 'None', emoji: '○', hpBonus: 0, cost: 0 };
-  const i = t - 1;
+  if (t <= 100) {
+    const i = t - 1;
+    return {
+      tier: t,
+      name: `${ACC_PFX[Math.floor(i / 5)]} ${ACC_SFX[i % 10]}`,
+      emoji: ACC_EMO[Math.floor(i / 10) % 10],
+      hpBonus: Math.round(t * 12 + Math.pow(t, 1.5) * 1.5),
+      cost: itemCost(t),
+    };
+  }
+  const s = t - 100;
   return {
     tier: t,
-    name: `${ACC_PFX[Math.floor(i / 5)]} ${ACC_SFX[i % 10]}`,
-    emoji: ACC_EMO[Math.floor(i / 10) % 10],
-    hpBonus: Math.round(t * 12 + Math.pow(t, 1.5) * 1.5),
-    cost: itemCost(t),
+    name: `${SKY_ACC_PFX[Math.floor((s - 1) / 45)]} ${ACC_SFX[(s - 1) % 10]}`,
+    emoji: SKY_EMO_ACC[Math.floor((s - 1) / 90) % 10],
+    hpBonus: Math.round((t * 12 + Math.pow(t, 1.5) * 1.5) * 10),
+    cost: 0, matCost: skyMatCost(s), goldCost: skyGoldCost(s),
   };
 }
 
-export const WEAPONS:     WeaponInfo[]    = Array.from({ length: 101 }, (_, i) => genWeapon(i));
-export const ARMORS:      ArmorInfo[]     = Array.from({ length: 101 }, (_, i) => genArmor(i));
-export const ACCESSORIES: AccessoryInfo[] = Array.from({ length: 101 }, (_, i) => genAccessory(i));
+export const WEAPONS:     WeaponInfo[]    = Array.from({ length: 1001 }, (_, i) => genWeapon(i));
+export const ARMORS:      ArmorInfo[]     = Array.from({ length: 1001 }, (_, i) => genArmor(i));
+export const ACCESSORIES: AccessoryInfo[] = Array.from({ length: 1001 }, (_, i) => genAccessory(i));
 
 export const MAX_POTIONS = 3;
 

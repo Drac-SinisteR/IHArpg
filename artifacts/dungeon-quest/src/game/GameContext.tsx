@@ -475,31 +475,43 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return addLog(s, `You drink a ${potionTier.label} and recover ${heal} HP!`, 'heal');
     }
     case 'BUY_WEAPON': {
-      const { tier, cost } = action.payload;
-      if (state.player.gold < cost) return state;
-      const p = { ...state.player, gold: state.player.gold - cost, equipment: { ...state.player.equipment, weaponTier: tier as WeaponTier } };
-      return grantNewTitles(addLog({ ...state, player: p }, `Equipped ${WEAPONS[tier].name}!`, 'system'));
+      const { tier, cost, matCost } = action.payload;
+      const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      const goldNeeded = WEAPONS[tier].goldCost ?? cost;
+      if (state.player.gold < goldNeeded) return state;
+      if (matCost && (res.forest < matCost || res.mountain < matCost || res.quarry < matCost || res.fishing < matCost)) return state;
+      const newRes = matCost ? { forest: res.forest - matCost, mountain: res.mountain - matCost, quarry: res.quarry - matCost, fishing: res.fishing - matCost } : state.meadowResources;
+      const p = { ...state.player, gold: state.player.gold - goldNeeded, equipment: { ...state.player.equipment, weaponTier: tier as WeaponTier } };
+      return grantNewTitles(addLog({ ...state, player: p, meadowResources: newRes ?? state.meadowResources }, `Equipped ${WEAPONS[tier].name}!`, 'system'));
     }
     case 'BUY_ARMOR': {
-      const { tier, cost } = action.payload;
-      if (state.player.gold < cost) return state;
-      const p = { ...state.player, gold: state.player.gold - cost, equipment: { ...state.player.equipment, armorTier: tier as ArmorTier } };
-      return grantNewTitles(addLog({ ...state, player: p }, `Equipped ${ARMORS[tier].name}!`, 'system'));
+      const { tier, cost, matCost } = action.payload;
+      const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      const goldNeeded = ARMORS[tier].goldCost ?? cost;
+      if (state.player.gold < goldNeeded) return state;
+      if (matCost && (res.forest < matCost || res.mountain < matCost || res.quarry < matCost || res.fishing < matCost)) return state;
+      const newRes = matCost ? { forest: res.forest - matCost, mountain: res.mountain - matCost, quarry: res.quarry - matCost, fishing: res.fishing - matCost } : state.meadowResources;
+      const p = { ...state.player, gold: state.player.gold - goldNeeded, equipment: { ...state.player.equipment, armorTier: tier as ArmorTier } };
+      return grantNewTitles(addLog({ ...state, player: p, meadowResources: newRes ?? state.meadowResources }, `Equipped ${ARMORS[tier].name}!`, 'system'));
     }
     case 'BUY_ACCESSORY': {
-      const { tier, cost } = action.payload;
-      if (state.player.gold < cost) return state;
+      const { tier, cost, matCost } = action.payload;
+      const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      const goldNeeded = ACCESSORIES[tier].goldCost ?? cost;
+      if (state.player.gold < goldNeeded) return state;
+      if (matCost && (res.forest < matCost || res.mountain < matCost || res.quarry < matCost || res.fishing < matCost)) return state;
+      const newRes = matCost ? { forest: res.forest - matCost, mountain: res.mountain - matCost, quarry: res.quarry - matCost, fishing: res.fishing - matCost } : state.meadowResources;
       const accessory = ACCESSORIES[tier];
       const prev = ACCESSORIES[state.player.equipment.accessoryTier];
       const hpDiff = accessory.hpBonus - prev.hpBonus;
       const p = {
         ...state.player,
-        gold: state.player.gold - cost,
+        gold: state.player.gold - goldNeeded,
         maxHp: state.player.maxHp + hpDiff,
         hp: Math.min(state.player.maxHp + hpDiff, state.player.hp + hpDiff),
         equipment: { ...state.player.equipment, accessoryTier: tier as AccessoryTier },
       };
-      return grantNewTitles(addLog({ ...state, player: p }, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system'));
+      return grantNewTitles(addLog({ ...state, player: p, meadowResources: newRes ?? state.meadowResources }, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system'));
     }
     case 'BUY_POTION': {
       const { cost } = action.payload;
