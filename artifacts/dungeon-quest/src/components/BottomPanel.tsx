@@ -1582,8 +1582,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <img
                   src={`${import.meta.env.BASE_URL}enemies/sky_fortress.webp`}
                   alt="Sky Fortress"
-                  className="w-24 h-24 object-cover rounded-xl flex-shrink-0"
-                  style={{ boxShadow: '0 0 20px rgba(56,189,248,0.3)', border: '1px solid rgba(56,189,248,0.3)' }}
+                  className="rounded-xl flex-shrink-0"
+                  style={{ width: '140px', height: 'auto', boxShadow: '0 0 20px rgba(56,189,248,0.3)', border: '1px solid rgba(56,189,248,0.3)' }}
                 />
                 <div className="flex flex-col gap-1 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
