@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "8d_RfzrhhEDuxi-UxqoPK"
+uri = "file://artifacts/dungeon-quest/public/game-shot-warrior.png"
+type = "image"
+title = "dark-fantasy-warrior"
+
+[[generated]]
+id = "NjY7Jyc9zr_-QgGoz8BZP"
+uri = "file://artifacts/dungeon-quest/public/game-shot-boss.png"
+type = "image"
+title = "skeleton-demon-boss"
+
+[[generated]]
+id = "BFO8zm1bwykEIgwTXxtWx"
+uri = "file://artifacts/dungeon-quest/public/game-shot-dragon.png"
+type = "image"
+title = "void-dragon"
+
+[[generated]]
+id = "O9lDUmemIVqeHlp6s0n2S"
+uri = "file://artifacts/dungeon-quest/public/game-shot-rogue.png"
+type = "image"
+title = "shadow-assassin"

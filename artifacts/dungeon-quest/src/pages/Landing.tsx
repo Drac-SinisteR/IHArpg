@@ -218,6 +218,40 @@ export function Landing() {
         </div>
       </section>
 
+      {/* Screenshot Gallery */}
+      <section className="relative z-10 px-6 pb-20">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-center text-3xl font-black text-amber-400 mb-2 tracking-wide uppercase">The World of IHAsolo</h2>
+          <p className="text-center text-slate-500 text-sm mb-8">Dark. Brutal. Beautiful.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[
+              { src: "game-shot-warrior.png",  label: "The Cursed Dungeon",    sub: "51 zones of escalating darkness" },
+              { src: "game-shot-boss.png",     label: "Demon Boss Encounter",  sub: "Every zone ends in a brutal fight" },
+              { src: "game-shot-dragon.png",   label: "The Sky Fortress",      sub: "Your endgame stronghold awaits" },
+              { src: "game-shot-rogue.png",    label: "Shadow Assassin",       sub: "450+ unique monsters to hunt" },
+            ].map((img) => (
+              <div key={img.src}
+                className="group relative overflow-hidden rounded-2xl border border-white/5 hover:border-amber-500/30 transition-all duration-500"
+                style={{ boxShadow: "0 4px 40px rgba(0,0,0,0.6)" }}
+              >
+                <img
+                  src={`${import.meta.env.BASE_URL}${img.src}`}
+                  alt={img.label}
+                  className="w-full aspect-video object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                <div className="absolute bottom-0 left-0 p-4">
+                  <p className="text-white font-bold text-sm">{img.label}</p>
+                  <p className="text-slate-400 text-xs">{img.sub}</p>
+                </div>
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                  style={{ boxShadow: "inset 0 0 40px rgba(201,162,39,0.08)" }} />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Features grid */}
       <section className="relative z-10 px-6 pb-24">
         <div className="max-w-6xl mx-auto">

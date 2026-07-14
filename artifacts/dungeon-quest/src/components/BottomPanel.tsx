@@ -1573,19 +1573,41 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Titles ── */}
                 <div id="guide-titles"><SectionTitle icon="🏆" color="text-yellow-300">Titles &amp; Bonding</SectionTitle></div>
                 <p className="text-xs text-slate-400 mb-2 leading-relaxed">
-                  There are <span className="text-yellow-300 font-semibold">200 Titles</span> to earn by meeting milestones — total kills, zone clears, deaths, rare enemy kills, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bonding</span> a title equips it and gradually unlocks its stat bonus the longer it stays bonded.
+                  There are <span className="text-yellow-300 font-semibold">200 Titles</span> to earn by hitting milestones — total kills, zone clears, deaths, rare enemy kills, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bond</span> a title to steadily unlock its powerful permanent stat bonus. All title bonuses are <span className="text-green-300 font-semibold">3× their base values</span> — greatly rewarding consistent play.
                 </p>
-                <div className="grid grid-cols-2 gap-2 mb-2">
+                <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
                     <p className="text-xs font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
-                    <p className="text-xs text-slate-400 leading-relaxed">Titles unlock automatically when you meet their hidden requirements in-game. Check the Titles tab to see your progress and any newly earned titles.</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Titles unlock automatically when you meet their requirements. Check the Titles tab to see all 200 titles, your progress, and newly earned ones.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-cyan-700/40 bg-cyan-900/10">
                     <p className="text-xs font-black text-cyan-300 mb-1">⚡ Bonding</p>
-                    <p className="text-xs text-slate-400 leading-relaxed">Bond one title at a time. The longer it stays bonded, the stronger its stat bonus grows. Swap titles anytime — bonding progress is saved per title.</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Bond one title at a time. Progress accrues while it stays bonded. Swap anytime — each title remembers its own bond progress independently.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-green-700/40 bg-green-900/10">
+                    <p className="text-xs font-black text-green-300 mb-1">⏱ Bond Time</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Bond time is <span className="text-white font-semibold">60% shorter</span> than before. Weaker titles bond in ~10 hours; powerful diamond titles take up to ~400 hours. Beyond Arena titles: <span className="text-white font-semibold">32h</span>. Void titles: <span className="text-white font-semibold">48h</span>.</p>
                   </div>
                 </div>
-                <Tip>Pick a title whose bonus complements your playstyle — ATK bonuses for offense, DEF for survivability in deep zones or the Pit.</Tip>
+                <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10 mb-2">
+                  <p className="text-xs font-black text-amber-300 mb-1.5">💡 Bonus Power — What 3× Means</p>
+                  <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
+                    {[
+                      ['ATK titles',   'e.g. +2 → +6 ATK'],
+                      ['DEF titles',   'e.g. +5 → +15 DEF'],
+                      ['HP titles',    'e.g. +100 → +300 HP'],
+                      ['Gold %',       'e.g. 5% → 15% gold'],
+                      ['XP %',         'e.g. 20% → 60% XP'],
+                      ['Crit chance',  'e.g. 0.5% → 1.5%'],
+                    ].map(([label, val]) => (
+                      <div key={label} className="flex justify-between text-[10px]">
+                        <span className="text-slate-400">{label}</span>
+                        <span className="text-green-300 font-bold">{val}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <Tip>Bond high-tier diamond titles (Pit God, Void Sovereign, Arena Sovereign) for their ATK+gold combos — the 3× multiplier makes them game-changing for late-game progression.</Tip>
 
                 {/* ── The Beyond ── */}
                 <div id="guide-beyond"><SectionTitle icon="🌌" color="text-violet-300">The Beyond</SectionTitle></div>
