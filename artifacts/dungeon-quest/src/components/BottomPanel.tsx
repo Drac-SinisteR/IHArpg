@@ -1571,6 +1571,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             <div className="flex flex-col gap-5">
 
               {/* ── Header card ── */}
+              {/* Full-width fortress image */}
+              <img
+                src={`${import.meta.env.BASE_URL}enemies/sky_fortress.webp`}
+                alt="Sky Fortress"
+                className="rounded-xl w-full"
+                style={{ height: 'auto', boxShadow: '0 0 24px rgba(56,189,248,0.35)', border: '1px solid rgba(56,189,248,0.35)' }}
+              />
+
               <div
                 className="rounded-2xl border px-5 py-4 flex items-center gap-5"
                 style={{
@@ -1579,12 +1587,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   boxShadow: '0 0 30px rgba(56,189,248,0.1)',
                 }}
               >
-                <img
-                  src={`${import.meta.env.BASE_URL}enemies/sky_fortress.webp`}
-                  alt="Sky Fortress"
-                  className="rounded-xl flex-shrink-0"
-                  style={{ width: '560px', height: 'auto', boxShadow: '0 0 20px rgba(56,189,248,0.3)', border: '1px solid rgba(56,189,248,0.3)' }}
-                />
                 <div className="flex flex-col gap-1 flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#7dd3fc' }}>Sky Fortress</span>
