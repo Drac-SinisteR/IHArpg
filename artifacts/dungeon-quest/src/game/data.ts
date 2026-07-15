@@ -1007,9 +1007,19 @@ export const RARITY_TIERS: RarityTier[] = [
   { name: 'Apocalyptic',  hpMult: 100.0, atkMult: 95.0,  defMult: 30.0,  rewardMult: 200,   textColor: 'text-red-200',     bgColor: 'bg-red-950/90',     borderColor: 'border-red-300',     glowColor: 'rgba(254,202,202,1.0)', emoji: '◈'  },
 ];
 
+// Weighted spawn chances per tier — each step roughly halves the odds.
+// Total weight ~10002; overall spawn rate is 5%.
+const RARITY_WEIGHTS = [5000, 2500, 1250, 625, 310, 155, 78, 39, 20, 10, 5, 3, 2, 1, 1, 1, 1, 1, 1];
+const RARITY_WEIGHT_TOTAL = RARITY_WEIGHTS.reduce((a, b) => a + b, 0);
+
 function applyRarity(enemy: EnemyStats): EnemyStats {
-  if (Math.random() >= 0.001) return enemy;
-  const tierIdx = Math.floor(Math.random() * RARITY_TIERS.length);
+  if (Math.random() >= 0.05) return enemy;          // 5% chance any rarity spawns
+  let roll = Math.random() * RARITY_WEIGHT_TOTAL;
+  let tierIdx = 0;
+  for (let i = 0; i < RARITY_WEIGHTS.length; i++) {
+    roll -= RARITY_WEIGHTS[i];
+    if (roll <= 0) { tierIdx = i; break; }
+  }
   const tier = RARITY_TIERS[tierIdx];
   const hp = Math.round(enemy.maxHp * tier.hpMult);
   return {
