@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
-import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { wSetTimeout, wClearTimer, wSetInterval } from '@/lib/workerTimer';
 import { useGame } from '@/game/useGame';
 import { ZONES, WEAPONS, ARMORS, ACCESSORIES, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS } from '@/game/data';
 import { HpBar } from './HpBar';
@@ -33,6 +33,21 @@ interface CombatZoneProps {
 export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: CombatZoneProps) {
   const { state, dispatch, handleAttack, handlePotion, locked, heroImage } = useGame();
   const { player, enemy, zone, phase } = state;
+
+  // Hold-to-use potion: fires once on press, then every 1s while held
+  const potionHoldRef = useRef<number | null>(null);
+  const stopPotionHold = useCallback(() => {
+    if (potionHoldRef.current !== null) {
+      wClearTimer(potionHoldRef.current);
+      potionHoldRef.current = null;
+    }
+  }, []);
+  const startPotionHold = useCallback(() => {
+    handlePotion();
+    potionHoldRef.current = wSetInterval(handlePotion, 1000);
+  }, [handlePotion]);
+  // Clean up on unmount
+  useEffect(() => stopPotionHold, [stopPotionHold]);
 
   // Auto-clear Sky Lock overlay after 3.5s
   useEffect(() => {
@@ -404,7 +419,9 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                 {locked ? '⚡…' : '⚔ ATK'}
               </button>
               <button
-                onClick={handlePotion}
+                onPointerDown={player.potions > 0 && player.hp < player.maxHp ? startPotionHold : undefined}
+                onPointerUp={stopPotionHold}
+                onPointerLeave={stopPotionHold}
                 disabled={player.potions <= 0 || player.hp >= player.maxHp}
                 className="flex-1 py-1 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
                   bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
