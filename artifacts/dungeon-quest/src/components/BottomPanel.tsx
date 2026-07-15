@@ -1592,12 +1592,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Titles ── */}
                 <div id="guide-titles"><SectionTitle icon="🏆" color="text-yellow-300">Titles &amp; Bonding</SectionTitle></div>
                 <p className="text-xs text-slate-400 mb-2 leading-relaxed">
-                  There are <span className="text-yellow-300 font-semibold">200 Titles</span> to earn by hitting milestones — total kills, zone clears, deaths, rare enemy kills, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bond</span> a title to steadily unlock its powerful permanent stat bonus. All title bonuses are <span className="text-green-300 font-semibold">3× their base values</span> — greatly rewarding consistent play.
+                  There are <span className="text-yellow-300 font-semibold">{TITLES.length} Titles</span> to earn by hitting milestones — total kills, zone clears, deaths, rare enemy kills, Sky Fortress levels, Foundation Stones, Meadow node levels, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bond</span> a title to steadily unlock its powerful permanent stat bonus. All title bonuses are <span className="text-green-300 font-semibold">3× their base values</span> — greatly rewarding consistent play.
                 </p>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
                     <p className="text-xs font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
-                    <p className="text-xs text-slate-400 leading-relaxed">Titles unlock automatically when you meet their requirements. Check the Titles tab to see all 200 titles, your progress, and newly earned ones.</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">Titles unlock automatically when you meet their requirements. Check the Titles tab to see all {TITLES.length} titles, your progress, and newly earned ones.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-cyan-700/40 bg-cyan-900/10">
                     <p className="text-xs font-black text-cyan-300 mb-1">⚡ Bonding</p>
@@ -2584,7 +2584,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
               {/* ── Titles Teaser ── */}
               <div className="px-3 py-2 rounded-lg border border-dashed border-yellow-700/40 bg-yellow-950/20 text-center">
-                <span className="text-xs text-yellow-500">🏆 {(state.earnedTitles ?? []).length} / 200 Titles Earned — see the Titles tab!</span>
+                <span className="text-xs text-yellow-500">🏆 {(state.earnedTitles ?? []).length} / {TITLES.length} Titles Earned — see the Titles tab!</span>
               </div>
 
             </div>

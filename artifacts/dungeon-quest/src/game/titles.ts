@@ -18,7 +18,8 @@ export type TitleReqType =
   | 'totalKills' | 'level' | 'maxZone' | 'timePlayed' | 'deaths'
   | 'souls' | 'pitBestWave' | 'weaponTier' | 'armorTier' | 'accessoryTier'
   | 'killsOfEnemy' | 'masteryMarks' | 'gold' | 'rarityKills'
-  | 'beyondArenaComplete';
+  | 'beyondArenaComplete'
+  | 'skyFortressLevel' | 'foundationStonesBought' | 'meadowNodeLevel';
 
 export interface TitleRequirement {
   type: TitleReqType;
@@ -292,6 +293,74 @@ export const TITLES: Title[] = [
   // ── THE VOID (VD001–VD002) ────────────────────────────────────────
   { id:'VD001', name:'Void Witness',  flavor:'Defeat Tarvokna, the Void Lord, at least once',   tier:'diamond', requirement:{type:'killsOfEnemy',value:1,    enemyName:'Tarvokna, the Void Lord'}, bonus:{defense:20,xpMult:0.20}, bondHours:48 },
   { id:'VD002', name:'Void Sovereign',flavor:'Kill Tarvokna, the Void Lord, 50,000 times',       tier:'diamond', requirement:{type:'killsOfEnemy',value:50_000,enemyName:'Tarvokna, the Void Lord'}, bonus:{attack:30, xpMult:0.30}, bondHours:48 },
+
+  // ── SKY FORTRESS LEVEL (SF001–SF008) ─────────────────────────────
+  { id:'SF001', name:'Fortress Unlocked',    flavor:'Raise your Sky Fortress to level 1',       tier:'bronze',   requirement:{type:'skyFortressLevel',value:1},   bonus:{defense:5,  maxHp:30} },
+  { id:'SF002', name:'Rising Ramparts',      flavor:'Raise your Sky Fortress to level 5',       tier:'bronze',   requirement:{type:'skyFortressLevel',value:5},   bonus:{defense:8,  maxHp:60} },
+  { id:'SF003', name:'Sky Bastion',          flavor:'Raise your Sky Fortress to level 10',      tier:'silver',   requirement:{type:'skyFortressLevel',value:10},  bonus:{defense:15, maxHp:120} },
+  { id:'SF004', name:'Fortified Horizon',    flavor:'Raise your Sky Fortress to level 25',      tier:'silver',   requirement:{type:'skyFortressLevel',value:25},  bonus:{defense:22, maxHp:200, attack:5} },
+  { id:'SF005', name:'High Tower Lord',      flavor:'Raise your Sky Fortress to level 50',      tier:'gold',     requirement:{type:'skyFortressLevel',value:50},  bonus:{defense:30, maxHp:350, attack:12} },
+  { id:'SF006', name:'Sky Sovereign',        flavor:'Raise your Sky Fortress to level 75',      tier:'gold',     requirement:{type:'skyFortressLevel',value:75},  bonus:{defense:42, maxHp:500, attack:18} },
+  { id:'SF007', name:'Fortress Eternal',     flavor:'Raise your Sky Fortress to level 100',     tier:'platinum', requirement:{type:'skyFortressLevel',value:100}, bonus:{defense:60, maxHp:750, attack:28, goldMult:0.03} },
+  { id:'SF008', name:'Keeper of the Skies',  flavor:'Raise your Sky Fortress to level 150',     tier:'diamond',  requirement:{type:'skyFortressLevel',value:150}, bonus:{defense:85, maxHp:1000,attack:45, xpMult:0.05} },
+
+  // ── FOUNDATION STONES BOUGHT (FS001–FS006) ───────────────────────
+  { id:'FS001', name:'Layer of Stone',       flavor:'Purchase 10 Foundation Stones',            tier:'bronze',   requirement:{type:'foundationStonesBought',value:10},   bonus:{defense:3,  maxHp:15} },
+  { id:'FS002', name:'Foundation Builder',   flavor:'Purchase 50 Foundation Stones',            tier:'bronze',   requirement:{type:'foundationStonesBought',value:50},   bonus:{defense:6,  maxHp:30} },
+  { id:'FS003', name:'Mason of the Sky',     flavor:'Purchase 150 Foundation Stones',           tier:'silver',   requirement:{type:'foundationStonesBought',value:150},  bonus:{defense:12, maxHp:75,  attack:3} },
+  { id:'FS004', name:'Grand Mason',          flavor:'Purchase 500 Foundation Stones',           tier:'silver',   requirement:{type:'foundationStonesBought',value:500},  bonus:{defense:20, maxHp:150, attack:8} },
+  { id:'FS005', name:'Master Builder',       flavor:'Purchase 1,000 Foundation Stones',         tier:'gold',     requirement:{type:'foundationStonesBought',value:1_000},bonus:{defense:32, maxHp:250, attack:15} },
+  { id:'FS006', name:'Architect of the Sky', flavor:'Purchase 2,500 Foundation Stones',         tier:'platinum', requirement:{type:'foundationStonesBought',value:2_500},bonus:{defense:50, maxHp:400, attack:25, goldMult:0.02} },
+
+  // ── MEADOW NODE LEVELS (MD001–MD008) — all four nodes ────────────
+  { id:'MD001', name:'Meadow Explorer',      flavor:'Raise all four gathering nodes to level 2',  tier:'bronze',   requirement:{type:'meadowNodeLevel',value:2},  bonus:{agility:1, maxHp:20} },
+  { id:'MD002', name:'Gatherer of the Green',flavor:'Raise all four gathering nodes to level 5',  tier:'bronze',   requirement:{type:'meadowNodeLevel',value:5},  bonus:{agility:1, maxHp:40} },
+  { id:'MD003', name:'Balanced Forager',     flavor:'Raise all four gathering nodes to level 10', tier:'silver',   requirement:{type:'meadowNodeLevel',value:10}, bonus:{agility:2, maxHp:75} },
+  { id:'MD004', name:'Meadow Keeper',        flavor:'Raise all four gathering nodes to level 15', tier:'silver',   requirement:{type:'meadowNodeLevel',value:15}, bonus:{agility:2, maxHp:100, defense:3} },
+  { id:'MD005', name:'Resource Master',      flavor:'Raise all four gathering nodes to level 20', tier:'gold',     requirement:{type:'meadowNodeLevel',value:20}, bonus:{agility:3, maxHp:150, defense:6} },
+  { id:'MD006', name:"Nature's Warden",      flavor:'Raise all four gathering nodes to level 30', tier:'gold',     requirement:{type:'meadowNodeLevel',value:30}, bonus:{agility:4, maxHp:200, defense:10, xpMult:0.02} },
+  { id:'MD007', name:'Eternal Harvester',    flavor:'Raise all four gathering nodes to level 50', tier:'platinum', requirement:{type:'meadowNodeLevel',value:50}, bonus:{agility:5, maxHp:300, defense:15, xpMult:0.04} },
+  { id:'MD008', name:'Meadow Sovereign',     flavor:'Raise all four gathering nodes to level 75', tier:'diamond',  requirement:{type:'meadowNodeLevel',value:75}, bonus:{agility:7, maxHp:500, defense:22, xpMult:0.07} },
+
+  // ── GOLD ON HAND — EXTENDED (GD007–GD010) ────────────────────────
+  { id:'GD007', name:'Merchant Prince',     flavor:'Hold 5,000,000 gold at once',               tier:'platinum', requirement:{type:'gold',value:5_000_000},   bonus:{goldMult:0.12, attack:30} },
+  { id:'GD008', name:'Gold Deity',          flavor:'Hold 10,000,000 gold at once',              tier:'diamond',  requirement:{type:'gold',value:10_000_000},  bonus:{goldMult:0.15, attack:50} },
+  { id:'GD009', name:'Vault Emperor',       flavor:'Hold 50,000,000 gold at once',              tier:'diamond',  requirement:{type:'gold',value:50_000_000},  bonus:{goldMult:0.20, attack:75, maxHp:300} },
+  { id:'GD010', name:'Infinite Coffers',    flavor:'Hold 100,000,000 gold at once',             tier:'diamond',  requirement:{type:'gold',value:100_000_000}, bonus:{goldMult:0.25, attack:100,maxHp:500} },
+
+  // ── PIT WAVES — EXTENDED (PT007–PT010) ───────────────────────────
+  { id:'PT007', name:'Pit Sovereign',       flavor:'Reach Pit wave 750',                        tier:'diamond',  requirement:{type:'pitBestWave',value:750},  bonus:{defense:90, attack:85, maxHp:600} },
+  { id:'PT008', name:'Eternal Pit Dweller', flavor:'Reach Pit wave 1,000',                      tier:'diamond',  requirement:{type:'pitBestWave',value:1_000},bonus:{defense:110,attack:100,maxHp:750, xpMult:0.05} },
+  { id:'PT009', name:'Pit Transcendent',    flavor:'Reach Pit wave 1,500',                      tier:'diamond',  requirement:{type:'pitBestWave',value:1_500},bonus:{defense:140,attack:130,maxHp:1000,goldMult:0.05} },
+  { id:'PT010', name:'Pit Omnipotent',      flavor:'Reach Pit wave 2,000',                      tier:'diamond',  requirement:{type:'pitBestWave',value:2_000},bonus:{defense:180,attack:160,maxHp:1500,critChance:0.005} },
+
+  // ── MASTERY MARKS — EXTENDED (MM007–MM009) ───────────────────────
+  { id:'MM007', name:'Mastery Overlord',    flavor:'Earn 75 mastery marks',                     tier:'diamond',  requirement:{type:'masteryMarks',value:75},  bonus:{critChance:0.025,attack:120,maxHp:600} },
+  { id:'MM008', name:'Mastery Sovereign',   flavor:'Earn 100 mastery marks',                    tier:'diamond',  requirement:{type:'masteryMarks',value:100}, bonus:{critChance:0.030,attack:150,maxHp:750} },
+  { id:'MM009', name:'Eternal Mastery God', flavor:'Earn 150 mastery marks',                    tier:'diamond',  requirement:{type:'masteryMarks',value:150}, bonus:{critChance:0.040,attack:200,maxHp:1000,goldMult:0.03} },
+
+  // ── WEAPON TIER — EXTENDED (WP007–WP009) ─────────────────────────
+  { id:'WP007', name:'Godlike Blade',       flavor:'Reach weapon tier 150',                     tier:'diamond',  requirement:{type:'weaponTier',value:150}, bonus:{attack:130,critChance:0.007} },
+  { id:'WP008', name:'Celestial Arsenal',   flavor:'Reach weapon tier 200',                     tier:'diamond',  requirement:{type:'weaponTier',value:200}, bonus:{attack:180,critChance:0.010} },
+  { id:'WP009', name:'Omniblade',           flavor:'Reach weapon tier 250',                     tier:'diamond',  requirement:{type:'weaponTier',value:250}, bonus:{attack:250,critChance:0.015,goldMult:0.02} },
+
+  // ── ARMOR TIER — EXTENDED (AR007–AR009) ──────────────────────────
+  { id:'AR007', name:'Godlike Ward',        flavor:'Reach armor tier 150',                      tier:'diamond',  requirement:{type:'armorTier',value:150}, bonus:{defense:130,maxHp:500} },
+  { id:'AR008', name:'Celestial Bastion',   flavor:'Reach armor tier 200',                      tier:'diamond',  requirement:{type:'armorTier',value:200}, bonus:{defense:180,maxHp:750} },
+  { id:'AR009', name:'Omni-Armor',          flavor:'Reach armor tier 250',                      tier:'diamond',  requirement:{type:'armorTier',value:250}, bonus:{defense:250,maxHp:1000,dodge:0.005} },
+
+  // ── ACCESSORY TIER — EXTENDED (AC006–AC008) ──────────────────────
+  { id:'AC006', name:'Sacred Relic',        flavor:'Reach accessory tier 150',                  tier:'diamond',  requirement:{type:'accessoryTier',value:150}, bonus:{maxHp:1500,defense:10} },
+  { id:'AC007', name:'Mythic Talisman',     flavor:'Reach accessory tier 200',                  tier:'diamond',  requirement:{type:'accessoryTier',value:200}, bonus:{maxHp:2000,defense:20,attack:10} },
+  { id:'AC008', name:'Eternal Relic',       flavor:'Reach accessory tier 250',                  tier:'diamond',  requirement:{type:'accessoryTier',value:250}, bonus:{maxHp:3000,defense:30,attack:20} },
+
+  // ── SOULS — EXTENDED (SL007–SL008) ───────────────────────────────
+  { id:'SL007', name:'Soul Devourer',       flavor:'Collect 10,000 souls',                      tier:'diamond',  requirement:{type:'souls',value:10_000}, bonus:{attack:120,maxHp:300,xpMult:0.05} },
+  { id:'SL008', name:'Soul Omnipotent',     flavor:'Collect 25,000 souls',                      tier:'diamond',  requirement:{type:'souls',value:25_000}, bonus:{attack:180,maxHp:500,xpMult:0.08} },
+
+  // ── RARITY KILLS — EXTENDED (RK008–RK009) ────────────────────────
+  { id:'RK008', name:'Supreme Hunter',      flavor:'Slay 25,000 rare+ enemies',                 tier:'diamond',  requirement:{type:'rarityKills',value:25_000}, bonus:{attack:90, maxHp:250,defense:8} },
+  { id:'RK009', name:'Mythic Destroyer',    flavor:'Slay 50,000 rare+ enemies',                 tier:'diamond',  requirement:{type:'rarityKills',value:50_000}, bonus:{attack:130,maxHp:400,defense:12,critChance:0.005} },
 ];
 
 // ── Helpers ─────────────────────────────────────────────────────
@@ -331,6 +400,12 @@ export function checkTitleRequirement(req: TitleRequirement, state: GameState): 
         }
       }
       return total >= req.value;
+    }
+    case 'skyFortressLevel':       return (state.skyFortressLevel ?? 0) >= req.value;
+    case 'foundationStonesBought': return (state.foundationStonesBought ?? 0) >= req.value;
+    case 'meadowNodeLevel': {
+      const n = state.meadowNodeLevel ?? { forest: 1, mountain: 1, quarry: 1, fishing: 1 };
+      return Math.min(n.forest, n.mountain, n.quarry, n.fishing) >= req.value;
     }
     default: return false;
   }

@@ -43,8 +43,8 @@ const FEATURES = [
     color: "border-fuchsia-700/30 hover:border-fuchsia-500/40",
   },
   {
-    icon: "🏆", title: "200 Titles & Bonding",
-    desc: "200 titles earned by hitting milestones — kill counts, zone clears, deaths, rare kills and more. Bond a title to steadily unlock its permanent stat bonus over time.",
+    icon: "🏆", title: "250+ Titles & Bonding",
+    desc: "250+ titles earned by hitting milestones — kill counts, zone clears, deaths, Sky Fortress levels, Meadow gathering, rare kills and more. Bond a title to steadily unlock its permanent stat bonus over time.",
     color: "border-amber-700/30 hover:border-amber-500/40",
   },
   {
@@ -170,7 +170,7 @@ export function Landing() {
           <span className="text-amber-400 font-semibold">51+ cursed zones</span>,{" "}
           <span className="text-red-400 font-semibold">450+ unique monsters</span>,{" "}
           a <span className="text-sky-400 font-semibold">Sky Fortress</span> to build,{" "}
-          <span className="text-purple-400 font-semibold">200 titles</span> to earn, and a live{" "}
+          <span className="text-purple-400 font-semibold">250+ titles</span> to earn, and a live{" "}
           <span className="text-orange-400 font-semibold">global leaderboard</span>. Hundreds more zones and enemies arriving soon.
         </p>
 
