@@ -1859,11 +1859,11 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
-                          className="text-[10px] font-black uppercase tracking-[0.2em]"
+                          className="text-xs font-black uppercase tracking-[0.2em]"
                           style={{ color: '#7dd3fc', textShadow: '0 0 12px rgba(56,189,248,1)' }}
                         >Sky Fortress</span>
                         <span
-                          className="text-[10px] font-black px-2 py-0.5 rounded-full border uppercase tracking-wide"
+                          className="text-xs font-black px-2 py-0.5 rounded-full border uppercase tracking-wide"
                           style={{
                             background: 'rgba(56,189,248,0.08)',
                             borderColor: 'rgba(125,211,252,0.5)',
@@ -1875,12 +1875,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.8)' }}>🪨</span>
+                        <span className="text-xs" style={{ color: '#bae6fd' }}>🪨</span>
                         <span
                           className="text-sm font-black tabular-nums font-mono"
                           style={{ color: '#38bdf8', textShadow: '0 0 14px rgba(56,189,248,1)' }}
                         >{sfMats.toLocaleString()}</span>
-                        <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.6)' }}>frags</span>
+                        <span className="text-xs" style={{ color: '#bae6fd' }}>frags</span>
                       </div>
                     </div>
                     <div
@@ -1905,28 +1905,28 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   >
                     <div className="flex items-center justify-between">
                       <div
-                        className="text-[10px] font-black uppercase tracking-[0.18em]"
+                        className="text-xs font-black uppercase tracking-[0.18em]"
                         style={{ color: '#7dd3fc', textShadow: '0 0 10px rgba(56,189,248,0.9)' }}
                       >⚙ Rebuild &amp; Upgrade</div>
                       <div className="flex items-center gap-1">
-                        <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.7)' }}>🪨</span>
+                        <span className="text-xs" style={{ color: '#fde68a' }}>🧱</span>
                         <span className="text-xs font-black font-mono tabular-nums" style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>
                           {stones.toLocaleString()}
                         </span>
-                        <span className="text-[9px]" style={{ color: 'rgba(148,163,184,0.55)' }}>stones</span>
+                        <span className="text-xs" style={{ color: '#fde68a' }}>stones</span>
                       </div>
                     </div>
                     {sfStoneReq !== null ? (
                       <>
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span style={{ color: 'rgba(148,163,184,0.85)' }}>
+                        <div className="flex items-center justify-between text-xs">
+                          <span style={{ color: '#e2e8f0' }}>
                             → Lv {sfLevel + 1}&nbsp;
-                            <span style={{ color: '#e2e8f0', textShadow: '0 0 6px rgba(255,255,255,0.4)' }}>
+                            <span style={{ color: '#ffffff', textShadow: '0 0 6px rgba(255,255,255,0.4)' }}>
                               {sfLevelName(sfLevel + 1)}
                             </span>
                           </span>
                           <span className="font-mono font-bold tabular-nums"
-                            style={{ color: canUpgrade ? '#34d399' : '#94a3b8', textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none' }}>
+                            style={{ color: canUpgrade ? '#34d399' : '#cbd5e1', textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none' }}>
                             {stones.toLocaleString()} / {sfStoneReq.toLocaleString()} 🧱
                           </span>
                         </div>
@@ -1971,33 +1971,33 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* Header */}
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <div className="text-[10px] font-black uppercase tracking-[0.2em]"
+                    <div className="text-xs font-black uppercase tracking-[0.2em]"
                       style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>🧱 Foundation Stones</div>
-                    <div className="text-[9px] mt-0.5" style={{ color: 'rgba(148,163,184,0.65)' }}>
+                    <div className="text-xs mt-0.5" style={{ color: '#cbd5e1' }}>
                       Buy with gathered materials · used to upgrade the Sky Fortress
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xl font-black font-mono tabular-nums"
                       style={{ color: '#fbbf24', textShadow: '0 0 18px rgba(251,191,36,0.9)' }}>{stones.toLocaleString()}</span>
-                    <span className="text-[10px]" style={{ color: 'rgba(148,163,184,0.6)' }}>stones</span>
+                    <span className="text-xs font-bold" style={{ color: '#fde68a' }}>stones</span>
                   </div>
                 </div>
 
                 {/* Cost tier info */}
-                <div className="flex items-center justify-between text-[10px] px-0.5">
-                  <div style={{ color: 'rgba(148,163,184,0.75)' }}>
+                <div className="flex items-center justify-between text-xs px-0.5">
+                  <div style={{ color: '#cbd5e1' }}>
                     Current cost:&nbsp;
-                    <span className="font-bold" style={{ color: '#e2e8f0' }}>{currentBuyCost.toLocaleString()}</span>
+                    <span className="font-bold" style={{ color: '#ffffff' }}>{currentBuyCost.toLocaleString()}</span>
                     &nbsp;of a <span className="font-bold text-amber-300">random</span> material
                   </div>
                   {nextTierBought && nextTierCost ? (
-                    <div style={{ color: 'rgba(148,163,184,0.55)' }}>
+                    <div style={{ color: '#cbd5e1' }}>
                       next tier @&nbsp;<span style={{ color: '#fbbf24' }}>{nextTierBought}</span>&nbsp;bought
                       &nbsp;→ <span style={{ color: '#f87171' }}>{nextTierCost.toLocaleString()}</span>
                     </div>
                   ) : (
-                    <div style={{ color: 'rgba(148,163,184,0.45)' }}>max cost tier</div>
+                    <div style={{ color: '#94a3b8' }}>max cost tier</div>
                   )}
                 </div>
 
@@ -2010,10 +2010,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div key={k} className="rounded-lg px-2 py-1.5 flex flex-col items-center gap-0.5"
                         style={{ background: enough ? 'rgba(5,46,22,0.4)' : 'rgba(255,255,255,0.03)', border: `1px solid ${enough ? 'rgba(52,211,153,0.3)' : 'rgba(255,255,255,0.07)'}` }}>
                         <span className="text-base">{resIcons[k]}</span>
-                        <span className="text-[9px] font-bold" style={{ color: enough ? '#6ee7b7' : 'rgba(148,163,184,0.6)' }}>
+                        <span className="text-xs font-bold" style={{ color: enough ? '#6ee7b7' : '#cbd5e1' }}>
                           {fmtG(amt)}
                         </span>
-                        <span className="text-[8px]" style={{ color: 'rgba(148,163,184,0.4)' }}>{resLabels[k]}</span>
+                        <span className="text-xs" style={{ color: '#94a3b8' }}>{resLabels[k]}</span>
                       </div>
                     );
                   })}
@@ -2041,8 +2041,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
 
                 {/* Tier guide */}
-                <div className="text-[9px] leading-relaxed" style={{ color: 'rgba(100,116,139,0.7)' }}>
-                  <span className="font-semibold" style={{ color: 'rgba(148,163,184,0.5)' }}>Cost tiers: </span>
+                <div className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>
+                  <span className="font-semibold" style={{ color: '#cbd5e1' }}>Cost tiers: </span>
                   0–99 → 10K · 100–499 → 50K · 500–999 → 100K · 1K–1999 → 250K · 2000+ → 500K
                 </div>
               </div>
@@ -2050,7 +2050,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               {/* ── SF Level Requirements Guide ── */}
               <div className="rounded-xl border px-3 py-2.5 flex flex-col gap-1"
                 style={{ background: 'rgba(10,15,30,0.5)', borderColor: 'rgba(56,189,248,0.18)' }}>
-                <div className="text-[9px] font-black uppercase tracking-widest mb-1" style={{ color: 'rgba(125,211,252,0.6)' }}>
+                <div className="text-xs font-black uppercase tracking-widest mb-1" style={{ color: '#7dd3fc' }}>
                   Upgrade Stone Requirements
                 </div>
                 <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
@@ -2059,23 +2059,23 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     const done = sfLevel > lv;
                     const current = sfLevel === lv;
                     return (
-                      <div key={lv} className="flex items-center justify-between text-[9px]"
-                        style={{ color: done ? 'rgba(52,211,153,0.5)' : current ? '#fbbf24' : 'rgba(148,163,184,0.45)' }}>
+                      <div key={lv} className="flex items-center justify-between text-xs"
+                        style={{ color: done ? '#34d399' : current ? '#fbbf24' : '#94a3b8' }}>
                         <span>{done ? '✓' : current ? '▶' : '·'} Lv {lv}→{lv+1}</span>
                         <span className="font-mono">{fmtG(req)}</span>
                       </div>
                     );
                   })}
                 </div>
-                <div className="text-[8px] mt-0.5" style={{ color: 'rgba(100,116,139,0.5)' }}>
+                <div className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>
                   Pattern doubles each level · 50 × 2^(n−1) · Max: Lv 1000
                 </div>
               </div>
 
               {/* ── Gates to Beyond ── */}
               <div className="flex flex-col gap-2">
-                <div className="text-xs font-black uppercase tracking-widest text-slate-400">🚪 Gates to Beyond</div>
-                <p className="text-xs text-slate-500 leading-relaxed mb-1">
+                <div className="text-xs font-black uppercase tracking-widest text-slate-200">🚪 Gates to Beyond</div>
+                <p className="text-xs text-slate-300 leading-relaxed mb-1">
                   Zones beyond the Sky Fortress are sealed. Zone 12 (Meadow) opens automatically — the rest require gathered materials, Skystone Fragments, Souls, and Gold.
                 </p>
                 <div className="flex flex-col gap-2">
@@ -2115,7 +2115,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           <span className="text-lg leading-none flex-shrink-0">{isOpen ? '✅' : allOk ? '🔓' : '🔒'}</span>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-mono font-bold text-slate-500">Z{g.zone}</span>
+                              <span className="text-xs font-mono font-bold text-slate-300">Z{g.zone}</span>
                               <span className="text-sm font-bold text-slate-200 truncate">{g.name}</span>
                               {isOpen && <span className="text-xs text-emerald-400 font-bold">Cleared</span>}
                               {g.free && !isOpen && <span className="text-xs text-green-400 font-bold">Auto-unlock on SF clear</span>}
@@ -2136,18 +2136,18 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             )}
                             {!g.free && (
                               <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
-                                <span className={`text-[11px] font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-500'}`}>🏰 Lv {g.sfReq}</span>
-                                <span className={`text-[11px] font-semibold ${matOk ? 'text-emerald-400' : 'text-slate-500'}`}>🪨 {fmtG(g.matReq)}</span>
-                                <span className={`text-[11px] font-semibold ${soulOk ? 'text-emerald-400' : 'text-slate-500'}`}>💀 {fmtG(g.soulReq)}</span>
-                                <span className={`text-[11px] font-semibold ${goldOk ? 'text-emerald-400' : 'text-slate-500'}`}>💰 {fmtG(g.goldReq)}</span>
+                                <span className={`text-xs font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-300'}`}>🏰 Lv {g.sfReq}</span>
+                                <span className={`text-xs font-semibold ${matOk ? 'text-emerald-400' : 'text-slate-300'}`}>🪨 {fmtG(g.matReq)}</span>
+                                <span className={`text-xs font-semibold ${soulOk ? 'text-emerald-400' : 'text-slate-300'}`}>💀 {fmtG(g.soulReq)}</span>
+                                <span className={`text-xs font-semibold ${goldOk ? 'text-emerald-400' : 'text-slate-300'}`}>💰 {fmtG(g.goldReq)}</span>
                               </div>
                             )}
                             {g.res && (
                               <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
-                                <span className={`text-[11px] font-semibold ${(mRes.forest??0)>=g.res.forest?'text-emerald-400':'text-slate-500'}`}>🌲 {fmtG(g.res.forest)} Lumber</span>
-                                <span className={`text-[11px] font-semibold ${(mRes.mountain??0)>=g.res.mountain?'text-emerald-400':'text-slate-500'}`}>⛰️ {fmtG(g.res.mountain)} Ore</span>
-                                <span className={`text-[11px] font-semibold ${(mRes.quarry??0)>=g.res.quarry?'text-emerald-400':'text-slate-500'}`}>🪨 {fmtG(g.res.quarry)} Stone</span>
-                                <span className={`text-[11px] font-semibold ${(mRes.fishing??0)>=g.res.fishing?'text-emerald-400':'text-slate-500'}`}>🐟 {fmtG(g.res.fishing)} Fish</span>
+                                <span className={`text-xs font-semibold ${(mRes.forest??0)>=g.res.forest?'text-emerald-400':'text-slate-300'}`}>🌲 {fmtG(g.res.forest)} Lumber</span>
+                                <span className={`text-xs font-semibold ${(mRes.mountain??0)>=g.res.mountain?'text-emerald-400':'text-slate-300'}`}>⛰️ {fmtG(g.res.mountain)} Ore</span>
+                                <span className={`text-xs font-semibold ${(mRes.quarry??0)>=g.res.quarry?'text-emerald-400':'text-slate-300'}`}>🪨 {fmtG(g.res.quarry)} Stone</span>
+                                <span className={`text-xs font-semibold ${(mRes.fishing??0)>=g.res.fishing?'text-emerald-400':'text-slate-300'}`}>🐟 {fmtG(g.res.fishing)} Fish</span>
                               </div>
                             )}
                           </div>
@@ -2156,8 +2156,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-slate-600 mt-1">
-                  🌿 Gather materials in the <span className="text-green-500 font-bold">Meadow</span> (Zone 12) · 🗺 Travel via <span className="text-slate-400 font-bold">Atlas</span> once unlocked.
+                <p className="text-xs text-slate-300 mt-1">
+                  🌿 Gather materials in the <span className="text-green-400 font-bold">Meadow</span> (Zone 12) · 🗺 Travel via <span className="text-slate-200 font-bold">Atlas</span> once unlocked.
                 </p>
               </div>
 
