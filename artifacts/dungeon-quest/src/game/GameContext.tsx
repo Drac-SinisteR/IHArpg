@@ -187,6 +187,24 @@ function loadSave(): GameState | null {
     saved.skyLockStruck = false; // never persist the overlay across sessions
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
+    // One-time migration: retroactively apply the extra ×2 for titles bonded before the ×3 change
+    if (!saved.titleBonusTripled) {
+      for (const titleId of (saved.bondedTitles ?? [])) {
+        const title = TITLES.find(t => t.id === titleId);
+        if (!title) continue;
+        const b = title.bonus;
+        if (b.attack)     saved.player.baseAttack  = (saved.player.baseAttack  ?? 0) + b.attack * 2;
+        if (b.defense)    saved.player.baseDefense = (saved.player.baseDefense ?? 0) + b.defense * 2;
+        if (b.maxHp)      { saved.player.maxHp += b.maxHp * 2; saved.player.hp = Math.min(saved.player.maxHp, saved.player.hp + b.maxHp * 2); }
+        if (b.critChance) saved.player.critChance  = Math.min(0.95, (saved.player.critChance ?? 0.05) + b.critChance * 2);
+        if (b.critDamage) saved.player.critDamage  = (saved.player.critDamage ?? 1.5) + b.critDamage * 2;
+        if (b.dodge)      saved.player.dodge       = Math.min(0.80, (saved.player.dodge ?? 0.03) + b.dodge * 2);
+        if (b.agility)    saved.player.agility     = (saved.player.agility ?? 3) + b.agility * 2;
+        if (b.goldMult)   saved.titleGoldMult = (saved.titleGoldMult ?? 0) + b.goldMult * 2;
+        if (b.xpMult)     saved.titleXpMult   = (saved.titleXpMult   ?? 0) + b.xpMult * 2;
+      }
+      saved.titleBonusTripled = true;
+    }
     return saved;
   } catch {
     return null;
@@ -214,15 +232,15 @@ function addFloat(state: GameState, value: number, isPlayer: boolean, isCrit: bo
 
 function fmtTitleBonus(b: TitleBonus): string {
   const parts: string[] = [];
-  if (b.attack)     parts.push(`+${b.attack} ATK`);
-  if (b.defense)    parts.push(`+${b.defense} DEF`);
-  if (b.maxHp)      parts.push(`+${b.maxHp} HP`);
-  if (b.critChance) parts.push(`+${(b.critChance * 100).toFixed(1)}% Crit`);
-  if (b.critDamage) parts.push(`+${(b.critDamage * 100).toFixed(0)}% Crit DMG`);
-  if (b.dodge)      parts.push(`+${(b.dodge * 100).toFixed(1)}% Dodge`);
-  if (b.goldMult)   parts.push(`+${(b.goldMult * 100).toFixed(0)}% Gold`);
-  if (b.xpMult)     parts.push(`+${(b.xpMult * 100).toFixed(0)}% XP`);
-  if (b.agility)    parts.push(`+${b.agility} Agility`);
+  if (b.attack)     parts.push(`+${b.attack * 3} ATK`);
+  if (b.defense)    parts.push(`+${b.defense * 3} DEF`);
+  if (b.maxHp)      parts.push(`+${b.maxHp * 3} HP`);
+  if (b.critChance) parts.push(`+${(b.critChance * 3 * 100).toFixed(1)}% Crit`);
+  if (b.critDamage) parts.push(`+${(b.critDamage * 3 * 100).toFixed(0)}% Crit DMG`);
+  if (b.dodge)      parts.push(`+${(b.dodge * 3 * 100).toFixed(1)}% Dodge`);
+  if (b.goldMult)   parts.push(`+${(b.goldMult * 3 * 100).toFixed(0)}% Gold`);
+  if (b.xpMult)     parts.push(`+${(b.xpMult * 3 * 100).toFixed(0)}% XP`);
+  if (b.agility)    parts.push(`+${b.agility * 3} Agility`);
   return parts.join(', ');
 }
 
@@ -254,15 +272,15 @@ function bondTitle(state: GameState, titleId: string): GameState {
   let titleGoldMult = state.titleGoldMult ?? 0;
   let titleXpMult   = state.titleXpMult   ?? 0;
 
-  if (b.attack)     p.baseAttack  = (p.baseAttack  ?? 0) + b.attack;
-  if (b.defense)    p.baseDefense = (p.baseDefense ?? 0) + b.defense;
-  if (b.maxHp)      { p.maxHp += b.maxHp; p.hp = Math.min(p.maxHp, p.hp + b.maxHp); }
-  if (b.critChance) p.critChance  = Math.min(0.95, (p.critChance ?? 0.05) + b.critChance);
-  if (b.critDamage) p.critDamage  = (p.critDamage ?? 1.5) + b.critDamage;
-  if (b.dodge)      p.dodge       = Math.min(0.80, (p.dodge ?? 0.03) + b.dodge);
-  if (b.agility)    p.agility     = (p.agility ?? 3) + b.agility;
-  if (b.goldMult)   titleGoldMult += b.goldMult;
-  if (b.xpMult)     titleXpMult   += b.xpMult;
+  if (b.attack)     p.baseAttack  = (p.baseAttack  ?? 0) + b.attack * 3;
+  if (b.defense)    p.baseDefense = (p.baseDefense ?? 0) + b.defense * 3;
+  if (b.maxHp)      { p.maxHp += b.maxHp * 3; p.hp = Math.min(p.maxHp, p.hp + b.maxHp * 3); }
+  if (b.critChance) p.critChance  = Math.min(0.95, (p.critChance ?? 0.05) + b.critChance * 3);
+  if (b.critDamage) p.critDamage  = (p.critDamage ?? 1.5) + b.critDamage * 3;
+  if (b.dodge)      p.dodge       = Math.min(0.80, (p.dodge ?? 0.03) + b.dodge * 3);
+  if (b.agility)    p.agility     = (p.agility ?? 3) + b.agility * 3;
+  if (b.goldMult)   titleGoldMult += b.goldMult * 3;
+  if (b.xpMult)     titleXpMult   += b.xpMult * 3;
 
   const earnedTitles = (state.earnedTitles ?? []).filter(id => id !== titleId);
   const bondedTitles = [...(state.bondedTitles ?? []), titleId];

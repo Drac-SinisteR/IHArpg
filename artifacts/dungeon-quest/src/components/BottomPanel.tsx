@@ -2676,15 +2676,15 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
           function fmtBonus(b: typeof TITLES[number]['bonus']): string {
             const p: string[] = [];
-            if (b.attack)     p.push(`+${b.attack} ATK`);
-            if (b.defense)    p.push(`+${b.defense} DEF`);
-            if (b.maxHp)      p.push(`+${fmtN(b.maxHp)} HP`);
-            if (b.critChance) p.push(`+${(b.critChance*100).toFixed(1)}% Crit`);
-            if (b.critDamage) p.push(`+${(b.critDamage*100).toFixed(0)}% CritDMG`);
-            if (b.dodge)      p.push(`+${(b.dodge*100).toFixed(1)}% Dodge`);
-            if (b.goldMult)   p.push(`+${(b.goldMult*100).toFixed(0)}% Gold`);
-            if (b.xpMult)     p.push(`+${(b.xpMult*100).toFixed(0)}% XP`);
-            if (b.agility)    p.push(`+${b.agility} Agi`);
+            if (b.attack)     p.push(`+${b.attack * 3} ATK`);
+            if (b.defense)    p.push(`+${b.defense * 3} DEF`);
+            if (b.maxHp)      p.push(`+${fmtN(b.maxHp * 3)} HP`);
+            if (b.critChance) p.push(`+${(b.critChance*3*100).toFixed(1)}% Crit`);
+            if (b.critDamage) p.push(`+${(b.critDamage*3*100).toFixed(0)}% CritDMG`);
+            if (b.dodge)      p.push(`+${(b.dodge*3*100).toFixed(1)}% Dodge`);
+            if (b.goldMult)   p.push(`+${(b.goldMult*3*100).toFixed(0)}% Gold`);
+            if (b.xpMult)     p.push(`+${(b.xpMult*3*100).toFixed(0)}% XP`);
+            if (b.agility)    p.push(`+${b.agility * 3} Agi`);
             return p.join(' · ');
           }
 
