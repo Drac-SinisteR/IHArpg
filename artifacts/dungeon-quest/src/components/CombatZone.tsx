@@ -139,7 +139,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
         </div>
 
         {/* Data */}
-        <div className="combat-data flex-1 flex flex-col justify-start gap-0.5 px-3 py-1 bg-black/25 backdrop-blur-sm min-w-0 overflow-hidden">
+        <div className="combat-data flex-1 flex flex-col justify-start gap-0.5 px-4 py-1.5 bg-black/25 backdrop-blur-sm min-w-0 overflow-hidden">
 
           {/* ── Unified stats + fortress + gathering panel ── */}
           {(() => {
@@ -153,31 +153,31 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
             const stone     = state.meadowResources?.quarry   ?? 0;
             const fish      = state.meadowResources?.fishing  ?? 0;
             return (
-              <div className="flex flex-col gap-0.5">
+              <div className="flex flex-col gap-1">
 
                 {/* ── Stats + fortress + resources: one unified card ── */}
-                <div className="rounded border border-white/10 bg-white/5 px-1.5 py-1 flex flex-col gap-0.5">
+                <div className="rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 flex flex-col gap-1">
 
                   {/* Level + combat stats */}
-                  <div className="flex items-start gap-1.5">
-                    <span className="text-[11px] px-1.5 py-0 bg-primary/20 text-primary rounded border border-primary/30 font-bold flex-shrink-0 mt-0.5 leading-5">
+                  <div className="flex items-start gap-2">
+                    <span className="text-sm px-2 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold flex-shrink-0 mt-0.5">
                       Lv.{player.level}
                     </span>
-                    <div className="grid grid-cols-4 gap-x-2 gap-y-0 flex-1 min-w-0">
+                    <div className="grid grid-cols-4 gap-x-3 gap-y-0.5 flex-1 min-w-0">
                       {[
-                        { label: '⚔ Atk',      value: player.baseAttack + (weapon?.attackBonus ?? 0), color: 'text-amber-400', hide: false },
-                        { label: '🛡 Def',      value: player.baseDefense + (armor?.defenseBonus ?? 0), color: 'text-blue-400', hide: false },
-                        { label: '🧪 Pots',     value: player.potions, color: 'text-emerald-400', hide: false },
-                        { label: '⚡ Agi',      value: player.agility ?? 3, color: 'text-emerald-300', hide: false },
+                        { label: '⚔ Attack',    value: player.baseAttack + (weapon?.attackBonus ?? 0), color: 'text-amber-400', hide: false },
+                        { label: '🛡 Defense',  value: player.baseDefense + (armor?.defenseBonus ?? 0), color: 'text-blue-400', hide: false },
+                        { label: '🧪 Potions',  value: player.potions, color: 'text-emerald-400', hide: false },
+                        { label: '⚡ Agility',  value: player.agility ?? 3, color: 'text-emerald-300', hide: false },
                         { label: '💨 Dodge',    value: `${Math.round((player.dodge ?? 0.03) * 100)}%`, color: 'text-cyan-400', hide: false },
                         { label: '🎯 Crit',     value: `${Math.round((player.critChance ?? 0.05) * 100)}%`, color: 'text-yellow-400', hide: false },
-                        { label: '💥 Crit×',   value: `×${(player.critDamage ?? 1.5).toFixed(1)}`, color: 'text-orange-400', hide: false },
-                        { label: '⚡ Surge',    value: atkBonusSecsLeft > 0 ? `+50(${atkBonusSecsLeft}s)` : '+50', color: 'text-amber-300 animate-pulse', hide: atkBonusSecsLeft <= 0 },
-                        { label: '⚡ BERSERK', value: zerkSecsLeft > 0 ? `×4(${zerkSecsLeft}s)` : '×4 spd', color: 'text-red-400 animate-pulse', hide: !zerkActive },
+                        { label: '💥 Crit Dmg', value: `×${(player.critDamage ?? 1.5).toFixed(1)}`, color: 'text-orange-400', hide: false },
+                        { label: '⚡ ATK Surge', value: atkBonusSecsLeft > 0 ? `+50 (${atkBonusSecsLeft}s)` : '+50', color: 'text-amber-300 animate-pulse', hide: atkBonusSecsLeft <= 0 },
+                        { label: '⚡ BERSERK', value: zerkSecsLeft > 0 ? `×4 spd (${zerkSecsLeft}s)` : '×4 spd', color: 'text-red-400 animate-pulse', hide: !zerkActive },
                       ].map(stat => (
                         <div key={stat.label} className={`flex flex-col leading-none ${stat.hide ? 'invisible' : ''}`}>
-                          <span className="text-[9px] text-slate-400 uppercase tracking-tight">{stat.label}</span>
-                          <span className={`text-xs font-bold ${stat.color}`}>{stat.value}</span>
+                          <span className="text-[10px] text-slate-300 uppercase tracking-wide">{stat.label}</span>
+                          <span className={`text-sm font-bold ${stat.color}`}>{stat.value}</span>
                         </div>
                       ))}
                     </div>
@@ -186,41 +186,41 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                   {/* Divider */}
                   <div className="border-t border-white/10" />
 
-                  {/* Fortress + gathering resources */}
-                  <div className="grid grid-cols-6 gap-x-1.5 gap-y-0">
+                  {/* Fortress + gathering resources — same label/value style as stats */}
+                  <div className="grid grid-cols-6 gap-x-2 gap-y-0.5">
                     {([
-                      { emoji: '🏰', label: 'Fort',   value: `Lv.${sfLevel}`, color: 'text-sky-300'     },
-                      { emoji: '🧱', label: 'Stones', value: fmtN(stones),    color: 'text-amber-300'   },
-                      { emoji: '🌲', label: 'Wood',   value: fmtN(wood),      color: 'text-emerald-300' },
-                      { emoji: '⛰️', label: 'Ore',    value: fmtN(ore),       color: 'text-slate-200'   },
-                      { emoji: '🪨', label: 'Stone',  value: fmtN(stone),     color: 'text-orange-300'  },
-                      { emoji: '🐟', label: 'Fish',   value: fmtN(fish),      color: 'text-cyan-300'    },
+                      { emoji: '🏰', label: 'Fortress', value: `Lv.${sfLevel}`, color: 'text-sky-300'     },
+                      { emoji: '🧱', label: 'Stones',   value: fmtN(stones),    color: 'text-amber-300'   },
+                      { emoji: '🌲', label: 'Wood',     value: fmtN(wood),      color: 'text-emerald-300' },
+                      { emoji: '⛰️', label: 'Ore',      value: fmtN(ore),       color: 'text-slate-200'   },
+                      { emoji: '🪨', label: 'Stone',    value: fmtN(stone),     color: 'text-orange-300'  },
+                      { emoji: '🐟', label: 'Fish',     value: fmtN(fish),      color: 'text-cyan-300'    },
                     ] as const).map(r => (
                       <div key={r.label} className="flex flex-col leading-none">
-                        <span className="text-[9px] text-slate-400 uppercase tracking-tight">{r.emoji}{r.label}</span>
-                        <span className={`text-xs font-bold tabular-nums ${r.color}`}>{r.value}</span>
+                        <span className="text-[10px] text-slate-300 uppercase tracking-wide">{r.emoji} {r.label}</span>
+                        <span className={`text-sm font-bold tabular-nums ${r.color}`}>{r.value}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
                 {/* ── Gear — below the unified panel ── */}
-                <div className="flex flex-wrap gap-0.5 leading-none">
-                  <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-amber-900/40 border border-amber-700/50">
-                    <span className="text-[10px]">{weapon.emoji}</span>
-                    <span className="text-[10px] font-semibold text-amber-100">{weapon.name}</span>
-                    <span className="text-[10px] font-bold text-amber-400">+{fmtN(weapon.attackBonus)}ATK</span>
+                <div className="flex flex-wrap gap-1 leading-none">
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-900/40 border border-amber-700/50">
+                    <span>{weapon.emoji}</span>
+                    <span className="text-[11px] font-semibold text-amber-100">{weapon.name}</span>
+                    <span className="text-[11px] font-bold text-amber-400">+{fmtN(weapon.attackBonus)} ATK</span>
                   </span>
-                  <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-blue-900/40 border border-blue-700/50">
-                    <span className="text-[10px]">{armor.emoji}</span>
-                    <span className="text-[10px] font-semibold text-blue-100">{armor.name}</span>
-                    <span className="text-[10px] font-bold text-blue-400">+{fmtN(armor.defenseBonus)}DEF</span>
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-900/40 border border-blue-700/50">
+                    <span>{armor.emoji}</span>
+                    <span className="text-[11px] font-semibold text-blue-100">{armor.name}</span>
+                    <span className="text-[11px] font-bold text-blue-400">+{fmtN(armor.defenseBonus)} DEF</span>
                   </span>
                   {player.equipment.accessoryTier > 0 && (
-                    <span className="inline-flex items-center gap-0.5 px-1 py-0.5 rounded bg-emerald-900/40 border border-emerald-700/50">
-                      <span className="text-[10px]">{accessory.emoji}</span>
-                      <span className="text-[10px] font-semibold text-emerald-100">{accessory.name}</span>
-                      <span className="text-[10px] font-bold text-emerald-400">+{fmtN(accessory.hpBonus)}HP</span>
+                    <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-900/40 border border-emerald-700/50">
+                      <span>{accessory.emoji}</span>
+                      <span className="text-[11px] font-semibold text-emerald-100">{accessory.name}</span>
+                      <span className="text-[11px] font-bold text-emerald-400">+{fmtN(accessory.hpBonus)} HP</span>
                     </span>
                   )}
                 </div>
