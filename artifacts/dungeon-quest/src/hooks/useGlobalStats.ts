@@ -11,6 +11,7 @@ export interface TodayPlayer {
   total_kills: number;
   furthest_zone_id: number;
   player_level: number;
+  current_zone_id: number;
   last_seen: string;
 }
 

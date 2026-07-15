@@ -120,14 +120,24 @@ function timeAgo(iso: string): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
+type BoardSort = 'kills' | 'level' | 'zone';
+
 function BoardsTab() {
   const { state } = useGame();
   const stats = useGlobalStats();
   const { topPlayer, totalDeaths, onlinePlayers, todayPlayers } = stats;
+  const [sortBy, setSortBy] = useState<BoardSort>('kills');
   const onlineSet = new Set(onlinePlayers.map(p => p.username));
   const DEV_ACCOUNTS = new Set(['1ManMonsteR', 'DracSinisteR', 'SilverDragoN']);
-  const rankedPlayers = todayPlayers.filter(p => !DEV_ACCOUNTS.has(p.username));
-  const devPlayers    = todayPlayers.filter(p =>  DEV_ACCOUNTS.has(p.username));
+
+  const sortFn = (a: (typeof todayPlayers)[0], b: (typeof todayPlayers)[0]) => {
+    if (sortBy === 'kills') return b.total_kills - a.total_kills;
+    if (sortBy === 'level') return b.player_level - a.player_level;
+    return b.furthest_zone_id - a.furthest_zone_id;
+  };
+
+  const rankedPlayers = todayPlayers.filter(p => !DEV_ACCOUNTS.has(p.username)).sort(sortFn);
+  const devPlayers    = todayPlayers.filter(p =>  DEV_ACCOUNTS.has(p.username)).sort(sortFn);
 
   const recordZone = ZONES[state.recordKillsZoneId ?? state.maxZoneReached] ?? ZONES[0];
 
@@ -183,12 +193,21 @@ function BoardsTab() {
           <span className="text-slate-600 normal-case tracking-normal font-semibold">({todayPlayers.length} player{todayPlayers.length !== 1 ? 's' : ''})</span>
         </div>
         <div className="rounded-xl border border-slate-700/40 overflow-hidden">
-          <div className="grid grid-cols-12 gap-1 px-3 py-1.5 bg-slate-800/60 text-[11px] uppercase tracking-widest font-bold text-slate-500">
+          <div className="grid grid-cols-12 gap-1 px-3 py-1.5 bg-slate-800/60 text-[11px] uppercase tracking-widest font-bold text-slate-500 select-none">
             <span className="col-span-4">Player</span>
-            <span className="col-span-1 text-center">Lv.</span>
-            <span className="col-span-2 text-right">Kills</span>
-            <span className="col-span-3 text-right">Favorite Zone</span>
-            <span className="col-span-2 text-right">Last Seen</span>
+            <button
+              onClick={() => setSortBy('level')}
+              className={`col-span-1 text-center cursor-pointer hover:text-indigo-400 transition-colors ${sortBy === 'level' ? 'text-indigo-400 underline underline-offset-2' : ''}`}
+            >Lv.{sortBy === 'level' && ' ▼'}</button>
+            <button
+              onClick={() => setSortBy('kills')}
+              className={`col-span-2 text-right cursor-pointer hover:text-amber-400 transition-colors ${sortBy === 'kills' ? 'text-amber-400 underline underline-offset-2' : ''}`}
+            >Kills{sortBy === 'kills' && ' ▼'}</button>
+            <button
+              onClick={() => setSortBy('zone')}
+              className={`col-span-3 text-right cursor-pointer hover:text-cyan-400 transition-colors ${sortBy === 'zone' ? 'text-cyan-400 underline underline-offset-2' : ''}`}
+            >Top Zone{sortBy === 'zone' && ' ▼'}</button>
+            <span className="col-span-2 text-right">Now In</span>
           </div>
           <div className="max-h-72 overflow-y-auto">
             {todayPlayers.length === 0 ? (
@@ -211,8 +230,8 @@ function BoardsTab() {
                       </span>
                       <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
                       <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
-                      <span className="col-span-3 text-right text-cyan-300 truncate">{getZoneName(p.furthest_zone_id)}</span>
-                      <span className="col-span-2 text-right text-slate-500 text-xs">{timeAgo(p.last_seen)}</span>
+                      <span className="col-span-3 text-right text-cyan-300 truncate text-xs">{getZoneName(p.furthest_zone_id)}</span>
+                      <span className="col-span-2 text-right text-emerald-400 truncate text-xs">{getZoneName(p.current_zone_id ?? 0)}</span>
                     </div>
                   );
                 })}
@@ -235,8 +254,8 @@ function BoardsTab() {
                           </span>
                           <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
                           <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
-                          <span className="col-span-3 text-right text-cyan-300 truncate">{getZoneName(p.furthest_zone_id)}</span>
-                          <span className="col-span-2 text-right text-slate-500 text-xs">{timeAgo(p.last_seen)}</span>
+                          <span className="col-span-3 text-right text-cyan-300 truncate text-xs">{getZoneName(p.furthest_zone_id)}</span>
+                          <span className="col-span-2 text-right text-emerald-400 truncate text-xs">{getZoneName(p.current_zone_id ?? 0)}</span>
                         </div>
                       );
                     })}

@@ -8,13 +8,14 @@ router.post("/sync", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
-  const { username, totalKills, totalDeaths, furthestZoneId, playerLevel, totalTimePlayed } = req.body as {
+  const { username, totalKills, totalDeaths, furthestZoneId, playerLevel, totalTimePlayed, currentZoneId } = req.body as {
     username: string;
     totalKills: number;
     totalDeaths: number;
     furthestZoneId: number;
     playerLevel?: number;
     totalTimePlayed?: number;
+    currentZoneId?: number;
   };
 
   if (typeof username !== "string" || !username.trim()) {
@@ -22,17 +23,18 @@ router.post("/sync", async (req, res): Promise<void> => {
   }
 
   await pool.query(
-    `INSERT INTO player_stats (user_id, username, total_kills, total_deaths, furthest_zone_id, player_level, total_time_played, last_seen)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, NOW())
+    `INSERT INTO player_stats (user_id, username, total_kills, total_deaths, furthest_zone_id, player_level, total_time_played, current_zone_id, last_seen)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
      ON CONFLICT (user_id) DO UPDATE SET
-       username         = EXCLUDED.username,
-       total_kills      = GREATEST(player_stats.total_kills, EXCLUDED.total_kills),
-       total_deaths     = GREATEST(player_stats.total_deaths, EXCLUDED.total_deaths),
-       furthest_zone_id = GREATEST(player_stats.furthest_zone_id, EXCLUDED.furthest_zone_id),
-       player_level     = GREATEST(player_stats.player_level, EXCLUDED.player_level),
+       username          = EXCLUDED.username,
+       total_kills       = GREATEST(player_stats.total_kills, EXCLUDED.total_kills),
+       total_deaths      = GREATEST(player_stats.total_deaths, EXCLUDED.total_deaths),
+       furthest_zone_id  = GREATEST(player_stats.furthest_zone_id, EXCLUDED.furthest_zone_id),
+       player_level      = GREATEST(player_stats.player_level, EXCLUDED.player_level),
        total_time_played = GREATEST(player_stats.total_time_played, EXCLUDED.total_time_played),
-       last_seen        = NOW()`,
-    [auth.userId, username.trim().slice(0, 30), totalKills, totalDeaths, furthestZoneId, playerLevel ?? 1, totalTimePlayed ?? 0],
+       current_zone_id   = EXCLUDED.current_zone_id,
+       last_seen         = NOW()`,
+    [auth.userId, username.trim().slice(0, 30), totalKills, totalDeaths, furthestZoneId, playerLevel ?? 1, totalTimePlayed ?? 0, currentZoneId ?? 0],
   );
 
   res.json({ ok: true });
@@ -56,7 +58,7 @@ router.get("/global", async (_req, res) => {
        ORDER BY total_kills DESC`,
     ),
     pool.query(
-      `SELECT username, total_kills, furthest_zone_id, player_level, last_seen
+      `SELECT username, total_kills, furthest_zone_id, player_level, current_zone_id, last_seen
        FROM player_stats
        WHERE last_seen > date_trunc('day', NOW())
        ORDER BY total_kills DESC

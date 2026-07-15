@@ -10,13 +10,14 @@ async function syncStats(
   furthestZoneId: number,
   playerLevel: number,
   totalTimePlayed: number,
+  currentZoneId: number,
 ) {
   try {
     await fetch(`/api/stats/sync`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ username, totalKills, totalDeaths, furthestZoneId, playerLevel, totalTimePlayed }),
+      body: JSON.stringify({ username, totalKills, totalDeaths, furthestZoneId, playerLevel, totalTimePlayed, currentZoneId }),
     });
   } catch {
     // silent — non-critical
@@ -53,6 +54,7 @@ export function useStatsSync() {
       s.maxZoneReached,
       s.player.level,
       liveTimeRef.current,
+      s.zone.zoneId,
     );
   };
 
