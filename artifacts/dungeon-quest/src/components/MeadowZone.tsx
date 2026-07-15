@@ -364,7 +364,8 @@ export function MeadowZone() {
                 </div>
               </div>
 
-              {/* Gather control */}
+              {/* Gather control — fixed height so card never resizes between states */}
+              <div style={{ minHeight: '52px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
               {isActive ? (
                 <div className="flex flex-col gap-1.5">
                   <div className="h-3 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
@@ -412,6 +413,7 @@ export function MeadowZone() {
                   ⚡ Auto Gather
                 </button>
               )}
+              </div>
             </div>
           );
         })}
