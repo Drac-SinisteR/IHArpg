@@ -381,9 +381,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         }
       }
 
-      // Material drop: non-normal rarity enemies always drop 1–5 of a random resource
+      // Material drop: non-normal rarity enemies have a 10% chance to drop 1–5 of a random resource
       let meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
-      if (state.enemy.rarityTier !== undefined && !state.enemy.isBoss) {
+      if (state.enemy.rarityTier !== undefined && !state.enemy.isBoss && Math.random() < 0.10) {
         const resList = ['forest', 'mountain', 'quarry', 'fishing'] as const;
         const resEmojis = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' } as const;
         const resLabels = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' } as const;
