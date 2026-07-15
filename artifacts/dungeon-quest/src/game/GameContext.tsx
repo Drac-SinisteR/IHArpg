@@ -378,6 +378,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         : (state.zoneBossKillCount ?? {});
       if (advanceZone) {
         zone = { zoneId: zone.zoneId + 1, killsInZone: 0 };
+      } else if (lockedLoop) {
+        zone = { ...zone, killsInZone: 0 };
       } else {
         zone = { ...zone, killsInZone: zone.killsInZone + 1 };
       }
