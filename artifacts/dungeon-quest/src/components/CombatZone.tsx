@@ -44,7 +44,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
   }, []);
   const startPotionHold = useCallback(() => {
     handlePotion();
-    potionHoldRef.current = wSetInterval(handlePotion, 1000);
+    potionHoldRef.current = wSetInterval(handlePotion, 100);
   }, [handlePotion]);
   // Clean up on unmount
   useEffect(() => stopPotionHold, [stopPotionHold]);
