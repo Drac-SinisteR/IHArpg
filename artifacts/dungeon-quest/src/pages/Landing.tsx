@@ -152,7 +152,7 @@ export function Landing() {
 
       {/* Hero */}
       <section className="relative z-10 flex flex-col items-center justify-center text-center pt-20 pb-16 px-6">
-        <div className="mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-semibold tracking-widest uppercase">
+        <div className="mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-sm font-semibold tracking-widest uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
           Live — Players Online Now
         </div>
@@ -165,7 +165,7 @@ export function Landing() {
           IHA<br />solo
         </h1>
 
-        <p className="text-lg sm:text-xl text-slate-400 max-w-2xl mb-3 leading-relaxed">
+        <p className="text-lg sm:text-xl text-slate-200 max-w-2xl mb-3 leading-relaxed">
           A solo dark-fantasy RPG with{" "}
           <span className="text-amber-400 font-semibold">51+ cursed zones</span>,{" "}
           <span className="text-red-400 font-semibold">450+ unique monsters</span>,{" "}
@@ -174,7 +174,7 @@ export function Landing() {
           <span className="text-orange-400 font-semibold">global leaderboard</span>. Hundreds more zones and enemies arriving soon.
         </p>
 
-        <p className="text-sm text-slate-600 mb-10">No party needed. Just you, your blade, and the darkness.</p>
+        <p className="text-sm text-slate-300 mb-10">No party needed. Just you, your blade, and the darkness.</p>
 
         <div className="flex flex-col sm:flex-row gap-4 items-center">
           <button
@@ -194,7 +194,7 @@ export function Landing() {
           </button>
         </div>
 
-        <div className="mt-16 flex flex-col items-center gap-2 text-slate-600 text-xs animate-bounce">
+        <div className="mt-16 flex flex-col items-center gap-2 text-slate-400 text-sm animate-bounce">
           <span>Scroll to explore</span>
           <span>↓</span>
         </div>
@@ -206,13 +206,13 @@ export function Landing() {
           {[
             { num: "51+",   label: "Danger Zones",       sub: "Hundreds More Coming",   color: "text-red-400" },
             { num: "450+",  label: "Huntable Monsters",  sub: "New types incoming",     color: "text-purple-400" },
-            { num: "200",   label: "Earnable Titles",    sub: "With permanent bonuses", color: "text-amber-400" },
+            { num: "250+",  label: "Earnable Titles",    sub: "With permanent bonuses", color: "text-amber-400" },
             { num: "1000",  label: "Gear Tiers",         sub: "Weapon · Armor · Jewelry", color: "text-sky-400" },
           ].map((s) => (
             <div key={s.label} className="flex flex-col items-center justify-center py-5 rounded-2xl border border-white/5 bg-white/[0.03]">
               <span className={`text-4xl font-black ${s.color}`}>{s.num}</span>
-              <span className="text-xs text-slate-400 mt-1 tracking-widest uppercase font-semibold">{s.label}</span>
-              <span className="text-[10px] text-slate-600 mt-0.5">{s.sub}</span>
+              <span className="text-sm text-slate-200 mt-1 tracking-widest uppercase font-semibold">{s.label}</span>
+              <span className="text-xs text-slate-300 mt-0.5">{s.sub}</span>
             </div>
           ))}
         </div>
@@ -222,7 +222,7 @@ export function Landing() {
       <section className="relative z-10 px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-center text-3xl font-black text-amber-400 mb-2 tracking-wide uppercase">The World of IHAsolo</h2>
-          <p className="text-center text-slate-500 text-sm mb-8">Dark. Brutal. Beautiful.</p>
+          <p className="text-center text-slate-300 text-base mb-8">Dark. Brutal. Beautiful.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { src: "game-shot-warrior.png",  label: "The Cursed Dungeon",    sub: "51 zones of escalating darkness" },
@@ -241,8 +241,8 @@ export function Landing() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                 <div className="absolute bottom-0 left-0 p-4">
-                  <p className="text-white font-bold text-sm">{img.label}</p>
-                  <p className="text-slate-400 text-xs">{img.sub}</p>
+                  <p className="text-white font-bold text-base">{img.label}</p>
+                  <p className="text-slate-300 text-sm">{img.sub}</p>
                 </div>
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
                   style={{ boxShadow: "inset 0 0 40px rgba(201,162,39,0.08)" }} />
@@ -256,7 +256,7 @@ export function Landing() {
       <section className="relative z-10 px-6 pb-24">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-center text-3xl font-black text-amber-400 mb-2 tracking-wide uppercase">Everything the Game Offers</h2>
-          <p className="text-center text-slate-500 text-sm mb-10">Deep systems, endless grind, growing world.</p>
+          <p className="text-center text-slate-300 text-base mb-10">Deep systems, endless grind, growing world.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {FEATURES.map((f) => (
               <div
@@ -264,8 +264,8 @@ export function Landing() {
                 className={`group p-6 rounded-2xl border bg-white/[0.02] hover:bg-white/[0.04] transition-all duration-300 ${f.color}`}
               >
                 <div className="text-3xl mb-3">{f.icon}</div>
-                <h3 className="font-bold text-white mb-1.5 group-hover:text-amber-400 transition-colors">{f.title}</h3>
-                <p className="text-slate-500 text-sm leading-relaxed">{f.desc}</p>
+                <h3 className="font-bold text-white mb-1.5 text-base group-hover:text-amber-400 transition-colors">{f.title}</h3>
+                <p className="text-slate-300 text-sm leading-relaxed">{f.desc}</p>
               </div>
             ))}
           </div>
@@ -277,14 +277,14 @@ export function Landing() {
         <div className="max-w-4xl mx-auto">
           <div className="rounded-3xl border border-violet-500/20 bg-violet-500/5 px-8 py-10 text-center"
             style={{ boxShadow: "0 0 60px rgba(139,92,246,0.06) inset" }}>
-            <p className="text-violet-400 text-xs font-semibold tracking-widest uppercase mb-3">The world keeps growing</p>
+            <p className="text-violet-400 text-sm font-semibold tracking-widest uppercase mb-3">The world keeps growing</p>
             <h2 className="text-3xl font-black text-white mb-2">Coming in Future Updates</h2>
-            <p className="text-slate-400 text-sm mb-8">IHAsolo is actively expanding — hundreds of new zones, new enemy factions, and new systems are in the pipeline.</p>
+            <p className="text-slate-300 text-base mb-8">IHAsolo is actively expanding — hundreds of new zones, new enemy factions, and new systems are in the pipeline.</p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               {COMING_SOON.map(c => (
                 <div key={c.label} className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-white/5 bg-white/[0.03]">
                   <span className="text-xl">{c.icon}</span>
-                  <span className="text-sm text-slate-300 font-semibold">{c.label}</span>
+                  <span className="text-sm text-slate-200 font-semibold">{c.label}</span>
                 </div>
               ))}
             </div>
@@ -296,9 +296,9 @@ export function Landing() {
       <section className="relative z-10 px-6 pb-24">
         <div className="max-w-2xl mx-auto text-center py-16 rounded-3xl border border-amber-500/20 bg-amber-500/5"
           style={{ boxShadow: "0 0 60px rgba(201,162,39,0.08) inset" }}>
-          <p className="text-amber-400 text-xs font-semibold tracking-widest uppercase mb-4">Your legend starts now</p>
+          <p className="text-amber-400 text-sm font-semibold tracking-widest uppercase mb-4">Your legend starts now</p>
           <h2 className="text-4xl font-black text-white mb-4">Ready to Grind?</h2>
-          <p className="text-slate-400 mb-8 text-sm">Free account. No credit card. Just you and the darkness — and a world that keeps growing.</p>
+          <p className="text-slate-300 mb-8 text-base">Free account. No credit card. Just you and the darkness — and a world that keeps growing.</p>
           <button
             onClick={() => setLocation("/sign-up")}
             className="px-12 py-4 rounded-xl font-black text-lg uppercase tracking-widest transition-all duration-300 hover:scale-105 hover:brightness-110"
@@ -310,7 +310,7 @@ export function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/5 py-6 text-center text-slate-700 text-xs">
+      <footer className="relative z-10 border-t border-white/5 py-6 text-center text-slate-400 text-sm">
         © 2026 IHAsolo · Forge your legend · More zones and enemies coming soon
       </footer>
 
