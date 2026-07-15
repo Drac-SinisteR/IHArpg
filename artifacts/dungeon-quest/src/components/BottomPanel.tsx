@@ -1522,7 +1522,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Sky Fortress ── */}
                 <div id="guide-skyfortress"><SectionTitle icon="🏰" color="text-sky-300">Sky Fortress</SectionTitle></div>
                 <p className="text-xs text-slate-400 mb-2 leading-relaxed">
-                  Defeat the <span className="text-sky-300 font-semibold">Zone 11 Boss</span> to permanently unlock your <span className="text-sky-300 font-semibold">Sky Fortress</span> — your endgame stronghold. Upgrade it to higher levels using <span className="text-amber-300 font-semibold">Foundation Stones 🪨</span> from the Sky Fortress tab. Each upgrade unlocks a new name and increases your prestige.
+                  Defeat the <span className="text-sky-300 font-semibold">Zone 11 Boss</span> to permanently unlock your <span className="text-sky-300 font-semibold">Sky Fortress</span> — your endgame stronghold. Upgrade it to higher levels using <span className="text-amber-300 font-semibold">Foundation Stones 🧱</span> from the Sky Fortress tab. Each upgrade unlocks a new name and increases your prestige.
                 </p>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-sky-700/40 bg-sky-900/10">
@@ -1530,7 +1530,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <p className="text-xs text-slate-400 leading-relaxed">Buy stones with gathered materials (one random resource per purchase). Stone cost scales with how many you've bought: 10K → 50K → 100K → 250K → 500K each.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
-                    <p className="text-xs font-black text-amber-300 mb-1">🪨 Stone Cost Tiers</p>
+                    <p className="text-xs font-black text-amber-300 mb-1">🧱 Stone Cost Tiers</p>
                     <div className="flex flex-col gap-0.5 mt-0.5">
                       <div className="flex justify-between text-[10px]"><span className="text-slate-400">0–99 bought</span><span className="text-amber-300 font-bold">10K each</span></div>
                       <div className="flex justify-between text-[10px]"><span className="text-slate-400">100–499</span><span className="text-amber-300 font-bold">50K each</span></div>
@@ -1927,7 +1927,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           </span>
                           <span className="font-mono font-bold tabular-nums"
                             style={{ color: canUpgrade ? '#34d399' : '#94a3b8', textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none' }}>
-                            {stones.toLocaleString()} / {sfStoneReq.toLocaleString()} 🪨
+                            {stones.toLocaleString()} / {sfStoneReq.toLocaleString()} 🧱
                           </span>
                         </div>
                         <div className="h-1.5 rounded-full overflow-hidden"
@@ -1972,7 +1972,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
                     <div className="text-[10px] font-black uppercase tracking-[0.2em]"
-                      style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>🪨 Foundation Stones</div>
+                      style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>🧱 Foundation Stones</div>
                     <div className="text-[9px] mt-0.5" style={{ color: 'rgba(148,163,184,0.65)' }}>
                       Buy with gathered materials · used to upgrade the Sky Fortress
                     </div>

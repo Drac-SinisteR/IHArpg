@@ -594,13 +594,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         gained++;
       }
       if (gained === 0) {
-        return addLog(state, `🪨 Not enough materials — stone costs ${stoneCost(bought0).toLocaleString()} of a random material.`, 'system');
+        return addLog(state, `🧱 Not enough materials — stone costs ${stoneCost(bought0).toLocaleString()} of a random material.`, 'system');
       }
       const spentDesc = Object.entries(spent).map(([k, v]) => `${(v as number).toLocaleString()} ${resNames[k]}`).join(', ');
       const totalStones = (state.foundationStones ?? 0) + gained;
       return addLog(
         { ...state, meadowResources: res, foundationStones: totalStones, foundationStonesBought: bought },
-        `🪨 Bought ${gained} Foundation Stone${gained > 1 ? 's' : ''}! (${spentDesc}) — You have ${totalStones.toLocaleString()} stones.`,
+        `🧱 Bought ${gained} Foundation Stone${gained > 1 ? 's' : ''}! (${spentDesc}) — You have ${totalStones.toLocaleString()} stones.`,
         'system'
       );
     }
