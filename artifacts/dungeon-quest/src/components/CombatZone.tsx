@@ -141,7 +141,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
         {/* Data */}
         <div className="combat-data flex-1 flex flex-col justify-start gap-0.5 px-4 py-1.5 bg-black/25 backdrop-blur-sm min-w-0 overflow-hidden">
 
-          {/* Row 1: level + stat grid — fixed 8 cells, always rendered */}
+          {/* Row 1: level + stat grid */}
           <div className="flex items-start gap-2">
             <span className="text-sm px-2 py-0.5 bg-primary/20 text-primary rounded border border-primary/30 font-bold flex-shrink-0 mt-0.5">
               Lv.{player.level}
@@ -159,7 +159,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                 { label: '⚡ BERSERK', value: zerkSecsLeft > 0 ? `×4 spd (${zerkSecsLeft}s)` : '×4 spd', color: 'text-red-400 animate-pulse', hide: !zerkActive },
               ].map(stat => (
                 <div key={stat.label} className={`flex flex-col leading-none ${stat.hide ? 'invisible' : ''}`}>
-                  <span className="text-[10px] text-slate-300 uppercase tracking-wide">{stat.label}</span>
+                  <span className="text-[10px] text-slate-200 uppercase tracking-wide">{stat.label}</span>
                   <span className={`text-sm font-bold ${stat.color}`}>{stat.value}</span>
                 </div>
               ))}
@@ -184,27 +184,66 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
             <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
           </div>
 
-          {/* Row 4: gear */}
-          <div className="flex flex-wrap gap-x-2 gap-y-0.5 text-sm text-slate-200 leading-tight">
-            {(() => {
-              const weapon    = WEAPONS[player.equipment.weaponTier];
-              const armor     = ARMORS[player.equipment.armorTier];
-              const accessory = ACCESSORIES[player.equipment.accessoryTier];
-              return (
-                <>
-                  <span title={`Weapon: ${weapon.name}`}>{weapon.emoji} <span className="text-slate-300">{weapon.name}</span></span>
-                  <span title={`Armor: ${armor.name}`}>{armor.emoji} <span className="text-slate-300">{armor.name}</span></span>
-                  {player.equipment.accessoryTier > 0 && (
-                    <span title={`Accessory: ${accessory.name}`}>{accessory.emoji} <span className="text-slate-300">{accessory.name}</span></span>
-                  )}
-                </>
-              );
-            })()}
-          </div>
+          {/* Row 4: Gear with bonuses */}
+          {(() => {
+            const weapon    = WEAPONS[player.equipment.weaponTier];
+            const armor     = ARMORS[player.equipment.armorTier];
+            const accessory = ACCESSORIES[player.equipment.accessoryTier];
+            return (
+              <div className="flex flex-wrap gap-1 leading-none">
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-900/40 border border-amber-700/50">
+                  <span>{weapon.emoji}</span>
+                  <span className="text-[11px] font-semibold text-amber-100">{weapon.name}</span>
+                  <span className="text-[11px] font-bold text-amber-400">+{fmtN(weapon.attackBonus)} ATK</span>
+                </span>
+                <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-900/40 border border-blue-700/50">
+                  <span>{armor.emoji}</span>
+                  <span className="text-[11px] font-semibold text-blue-100">{armor.name}</span>
+                  <span className="text-[11px] font-bold text-blue-400">+{fmtN(armor.defenseBonus)} DEF</span>
+                </span>
+                {player.equipment.accessoryTier > 0 && (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-900/40 border border-emerald-700/50">
+                    <span>{accessory.emoji}</span>
+                    <span className="text-[11px] font-semibold text-emerald-100">{accessory.name}</span>
+                    <span className="text-[11px] font-bold text-emerald-400">+{fmtN(accessory.hpBonus)} HP</span>
+                  </span>
+                )}
+              </div>
+            );
+          })()}
+
+          {/* Row 5: Resources strip */}
+          {(() => {
+            const sfLevel  = state.skyFortressLevel ?? 0;
+            const stones   = state.foundationStones ?? 0;
+            const wood     = state.meadowResources?.forest   ?? 0;
+            const ore      = state.meadowResources?.mountain ?? 0;
+            const stone    = state.meadowResources?.quarry   ?? 0;
+            const fish     = state.meadowResources?.fishing  ?? 0;
+            const resources = [
+              { emoji: '🏰', label: 'Fortress', value: `Lv.${sfLevel}`, color: 'text-sky-300',     bg: 'bg-sky-900/40',     border: 'border-sky-700/50' },
+              { emoji: '🪨', label: 'Stones',   value: fmtN(stones),    color: 'text-amber-300',   bg: 'bg-amber-900/40',   border: 'border-amber-700/50' },
+              { emoji: '🌲', label: 'Wood',     value: fmtN(wood),      color: 'text-emerald-300', bg: 'bg-emerald-900/40', border: 'border-emerald-700/50' },
+              { emoji: '⛰️', label: 'Ore',      value: fmtN(ore),       color: 'text-slate-200',   bg: 'bg-slate-700/40',   border: 'border-slate-500/50' },
+              { emoji: '🪨', label: 'Stone',    value: fmtN(stone),     color: 'text-orange-300',  bg: 'bg-orange-900/40',  border: 'border-orange-700/50' },
+              { emoji: '🐟', label: 'Fish',     value: fmtN(fish),      color: 'text-cyan-300',    bg: 'bg-cyan-900/40',    border: 'border-cyan-700/50' },
+            ];
+            return (
+              <div className="flex flex-wrap gap-1">
+                {resources.map(r => (
+                  <span key={r.label} className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded ${r.bg} border ${r.border}`}>
+                    <span className="text-[11px]">{r.emoji}</span>
+                    <span className="text-[10px] font-semibold text-white/70 uppercase tracking-wide">{r.label}</span>
+                    <span className={`text-[11px] font-bold tabular-nums ${r.color}`}>{r.value}</span>
+                  </span>
+                ))}
+              </div>
+            );
+          })()}
 
           {/* Row 6: charge bar — always rendered so height stays fixed */}
           <div className={playerDead ? 'invisible' : ''}>
-            <div className="flex justify-between text-sm text-slate-200 mb-0.5">
+            <div className="flex justify-between text-sm text-white mb-0.5">
               <span>⚡ Charge</span>
               <span className={locked ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>{locked ? 'charging…' : 'READY'}</span>
             </div>
