@@ -381,7 +381,20 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         }
       }
 
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials });
+      // Material drop: non-normal rarity enemies (rarityTier defined) have 10% chance to drop 1–5 of a random resource
+      let meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      if (state.enemy.rarityTier !== undefined && !state.enemy.isBoss && Math.random() < 0.10) {
+        const resList = ['forest', 'mountain', 'quarry', 'fishing'] as const;
+        const resEmojis = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' } as const;
+        const resLabels = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' } as const;
+        const picked = resList[Math.floor(Math.random() * resList.length)];
+        const amount = 1 + Math.floor(Math.random() * 5);
+        meadowResources = { ...meadowResources, [picked]: meadowResources[picked] + amount };
+        const tierName = RARITY_TIERS[state.enemy.rarityTier].name;
+        s = addLog(s, `${resEmojis[picked]} ${tierName} enemy dropped ${amount} ${resLabels[picked]}!`, 'system');
+      }
+
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
