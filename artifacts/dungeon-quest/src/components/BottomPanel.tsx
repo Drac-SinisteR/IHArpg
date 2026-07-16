@@ -818,7 +818,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           </div>
 
           {/* ── Sky Forge ──────────────────────────────────── */}
-          {(state.player.name === 'testIHAsolo' || state.zoneBossKilled?.[11] === true) && (() => {
+          {(state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.zoneBossKilled?.[11] === true) && (() => {
             const wTier = player.equipment.weaponTier;
             const aTier = player.equipment.armorTier;
             const xTier = player.equipment.accessoryTier;
