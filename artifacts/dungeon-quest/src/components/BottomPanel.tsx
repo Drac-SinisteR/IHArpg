@@ -1836,7 +1836,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const resLabels: Record<string,string> = { forest:'Lumber', mountain:'Ore', quarry:'Stone', fishing:'Fish' };
           const maxMat = Math.max(mRes.forest??0, mRes.mountain??0, mRes.quarry??0, mRes.fishing??0);
 
-          const fmtG = (n: number) => n >= 1e12 ? `${(n/1e12).toFixed(1)}T` : n >= 1e9 ? `${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n >= 1e3 ? `${(n/1e3).toFixed(0)}K` : String(n);
+          const fmtG = (n: number) => n.toLocaleString('en-US');
 
           return (
             <div className="flex flex-col gap-5">

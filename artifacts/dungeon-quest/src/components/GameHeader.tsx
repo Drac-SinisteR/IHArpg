@@ -10,20 +10,9 @@ function zoneLabel(zoneId: number): string {
   return ZONES[zoneId]?.name ?? `Zone ${zoneId + 1}`;
 }
 
-const fmtBig = (n: number): string => {
-  if (n >= 1e15) return `${(n / 1e15).toFixed(1)}Q`;
-  if (n >= 1e12) return `${(n / 1e12).toFixed(1)}T`;
-  if (n >= 1e9)  return `${(n / 1e9).toFixed(1)}B`;
-  if (n >= 1e6)  return `${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3)  return `${(n / 1e3).toFixed(1)}K`;
-  return n.toLocaleString();
-};
+const fmtBig = (n: number): string => n.toLocaleString('en-US');
 
-const fmtLvl = (n: number): string => {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(2)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(1)}K`;
-  return String(n);
-};
+const fmtLvl = (n: number): string => n.toLocaleString('en-US');
 
 const fmt = fmtBig;
 
