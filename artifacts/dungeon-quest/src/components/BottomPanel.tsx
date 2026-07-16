@@ -2105,7 +2105,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div className="flex flex-col gap-1.5">
                         {PORTAL_COSTS.map(p => {
                           const built        = pBuilt[p.zoneId] === true;
-                          const prevBossOk   = (state.zoneBossKilled ?? {})[p.zoneId - 1] === true;
+                          const prevBossOk   = isMeadowPlayer || (state.zoneBossKilled ?? {})[p.zoneId - 1] === true;
                           const sfOk         = sfLevel >= p.sfLvReq;
                           const matsOk       = sfMats >= p.sfMats;
                           const goldOk       = gold >= p.gold;

@@ -470,22 +470,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                   </button>
                 );
               }
-              return (
-                <button
-                  disabled
-                  title="Complete Sky Fortress to unlock"
-                  className="px-2.5 py-1 rounded-md text-xs font-semibold border whitespace-nowrap flex-shrink-0 cursor-not-allowed select-none"
-                  style={{
-                    background: 'rgba(10,12,20,0.4)',
-                    borderColor: 'rgba(71,85,105,0.3)',
-                    color: 'rgba(100,116,139,0.5)',
-                    filter: 'grayscale(1)',
-                    opacity: 0.45,
-                  }}
-                >
-                  🔒 Sky Fortress
-                </button>
-              );
+              return null;
             })()}
             {TABS.filter(t => t !== '🏰 Sky Fortress').map(tab => {
               if (tab === '💀 Souls' && maxZoneReached < 2) return null;
