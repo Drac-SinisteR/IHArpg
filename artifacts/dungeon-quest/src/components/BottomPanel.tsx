@@ -2104,14 +2104,16 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     {sfGateOk && (
                       <div className="flex flex-col gap-1.5">
                         {PORTAL_COSTS.map(p => {
-                          const built   = pBuilt[p.zoneId] === true;
-                          const sfOk    = sfLevel >= p.sfLvReq;
-                          const matsOk  = sfMats >= p.sfMats;
-                          const goldOk  = gold >= p.gold;
-                          const soulsOk = souls >= p.souls;
-                          const resOk   = (mRes.forest ?? 0) >= p.res.forest && (mRes.mountain ?? 0) >= p.res.mountain && (mRes.quarry ?? 0) >= p.res.quarry && (mRes.fishing ?? 0) >= p.res.fishing;
-                          const allOk   = sfOk && matsOk && goldOk && soulsOk && resOk;
-                          const zoneName = ZONES[p.zoneId]?.name ?? `Zone ${p.zoneId}`;
+                          const built        = pBuilt[p.zoneId] === true;
+                          const prevBossOk   = (state.zoneBossKilled ?? {})[p.zoneId - 1] === true;
+                          const sfOk         = sfLevel >= p.sfLvReq;
+                          const matsOk       = sfMats >= p.sfMats;
+                          const goldOk       = gold >= p.gold;
+                          const soulsOk      = souls >= p.souls;
+                          const resOk        = (mRes.forest ?? 0) >= p.res.forest && (mRes.mountain ?? 0) >= p.res.mountain && (mRes.quarry ?? 0) >= p.res.quarry && (mRes.fishing ?? 0) >= p.res.fishing;
+                          const allOk        = prevBossOk && sfOk && matsOk && goldOk && soulsOk && resOk;
+                          const prevZoneName = ZONES[p.zoneId - 1]?.name ?? `Zone ${p.zoneId - 1}`;
+                          const zoneName     = ZONES[p.zoneId]?.name ?? `Zone ${p.zoneId}`;
                           return (
                             <div
                               key={p.zoneId}
@@ -2122,14 +2124,19 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               }}
                             >
                               <div className="flex items-center gap-2">
-                                <span className="text-base leading-none flex-shrink-0">{built ? '🌀' : allOk ? '🔓' : '🔒'}</span>
+                                <span className="text-base leading-none flex-shrink-0">{built ? '🌀' : !prevBossOk ? '🔒' : allOk ? '🔓' : '⚙️'}</span>
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <span className="text-xs font-mono font-bold text-slate-300">Z{p.zoneId}</span>
                                     <span className="text-xs font-bold text-slate-200">{zoneName}</span>
                                     {built && <span className="text-xs font-bold" style={{ color: '#a78bfa' }}>Portal Active</span>}
                                   </div>
-                                  {!built && (
+                                  {!built && !prevBossOk && (
+                                    <div className="text-xs text-slate-400 mt-0.5">
+                                      ⚔️ Clear <span className="text-amber-400 font-semibold">{prevZoneName} (Z{p.zoneId - 1})</span> — meet kill quota &amp; defeat the boss first
+                                    </div>
+                                  )}
+                                  {!built && prevBossOk && (
                                     <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
                                       <span className={`text-xs font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-400'}`}>🏰 Lv {p.sfLvReq}</span>
                                       <span className={`text-xs font-semibold ${matsOk ? 'text-emerald-400' : 'text-slate-400'}`}>🪨 {fmtG(p.sfMats)}</span>
@@ -2139,7 +2146,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                     </div>
                                   )}
                                 </div>
-                                {!built && (
+                                {!built && prevBossOk && (
                                   <button
                                     onClick={() => dispatch({ type: 'BUILD_PORTAL', payload: { zoneId: p.zoneId } })}
                                     disabled={!allOk}

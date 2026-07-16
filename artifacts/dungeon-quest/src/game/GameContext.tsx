@@ -642,6 +642,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const cost = PORTAL_COSTS.find(p => p.zoneId === zoneId);
       if (!cost) return state;
       if ((state.portalsBuilt ?? {})[zoneId]) return state; // already built
+      // Must have met kill quota AND killed the boss of the previous zone first
+      const prevZoneId = zoneId - 1;
+      const prevBossKilled = (state.zoneBossKilled ?? {})[prevZoneId] === true;
+      if (!prevBossKilled) return addLog(state, `🌀 You must clear ${getZoneName(prevZoneId)} (Zone ${prevZoneId}) — meet its kill requirement and defeat its boss — before building this portal.`, 'system');
       if ((state.skyFortressLevel ?? 0) < cost.sfLvReq) return addLog(state, `🌀 Need Sky Fortress Lv ${cost.sfLvReq} to build this portal.`, 'system');
       if ((state.skyFortressMaterials ?? 0) < cost.sfMats) return addLog(state, `🌀 Need ${cost.sfMats.toLocaleString()} Skystone Fragments (have ${(state.skyFortressMaterials ?? 0).toLocaleString()}).`, 'system');
       if (state.player.gold < cost.gold) return addLog(state, `🌀 Need ${cost.gold.toLocaleString()} gold to build this portal.`, 'system');
