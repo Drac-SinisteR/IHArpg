@@ -351,7 +351,7 @@ function GameContent() {
         />
       )}
 
-      {state.zone.zoneId === 12 && state.player.name === 'testIHAsolo'
+      {state.zone.zoneId === 12 && (['testIHAsolo','1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name) || state.player.name.toLowerCase() === 'tester')
         ? <MeadowZone />
         : <CombatZone autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
       }

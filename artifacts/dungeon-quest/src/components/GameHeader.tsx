@@ -554,8 +554,8 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               </div>
             )}
 
-            {/* Online players */}
-            <div className="relative">
+            {/* Online players — hidden for dev accounts */}
+            {!(['testIHAsolo','1ManMonsteR','DracSinisteR','SilverDragoN'].includes(player.name) || player.name.toLowerCase() === 'tester') && <div className="relative">
               <button
                 ref={btnRef}
                 onClick={() => setShowOnline(v => !v)}
@@ -614,7 +614,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                   )}
                 </div>
               )}
-            </div>
+            </div>}
 
             {/* Chat */}
             <button

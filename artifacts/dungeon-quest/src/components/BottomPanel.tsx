@@ -322,7 +322,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {activeTab === '🗺 Atlas' && (() => {
           const bossKilled = state.zoneBossKilled ?? {};
           const maxReached = state.maxZoneReached ?? 0;
-          const isMeadowPlayer = state.player.name === 'testIHAsolo';
+          const isMeadowPlayer = ['testIHAsolo','1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
           const portalsBuilt = state.portalsBuilt ?? {};
           const completedZones  = ZONES.filter(z => z.id <= 12 && bossKilled[z.id] === true && (isMeadowPlayer || z.id !== 12));
           const inProgressZones = ZONES.filter(z => z.id <= 12 && z.id <= maxReached && !bossKilled[z.id] && (isMeadowPlayer || z.id !== 12));
@@ -1800,8 +1800,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {activeTab === '🏰 Sky Fortress' && (() => {
           const sfLevel = state.skyFortressLevel ?? 0;
           const sfMats  = state.skyFortressMaterials ?? 0;
-          const isMeadowPlayer = state.player.name === 'testIHAsolo';
-          const isTester    = isMeadowPlayer || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name.toLowerCase() === 'tester';
+          const isMeadowPlayer = ['testIHAsolo','1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
+          const isTester    = isMeadowPlayer;
           const stones      = state.foundationStones ?? 0;
           const stonesBought = state.foundationStonesBought ?? 0;
 
