@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { fmtN } from '@/lib/utils';
@@ -323,8 +323,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const bossKilled = state.zoneBossKilled ?? {};
           const maxReached = state.maxZoneReached ?? 0;
           const isMeadowPlayer = state.player.name === 'testIHAsolo';
-          const completedZones  = ZONES.filter(z => bossKilled[z.id] === true && (isMeadowPlayer || z.id !== 12));
-          const inProgressZones = ZONES.filter(z => z.id <= maxReached && !bossKilled[z.id] && (isMeadowPlayer || z.id !== 12));
+          const portalsBuilt = state.portalsBuilt ?? {};
+          const completedZones  = ZONES.filter(z => z.id <= 12 && bossKilled[z.id] === true && (isMeadowPlayer || z.id !== 12));
+          const inProgressZones = ZONES.filter(z => z.id <= 12 && z.id <= maxReached && !bossKilled[z.id] && (isMeadowPlayer || z.id !== 12));
+          const portalZones     = ZONES.filter(z => z.id >= 13 && z.id <= 50 && portalsBuilt[z.id] === true);
           const lockedZoneId = state.lockedZoneId ?? null;
           const lockedZone = lockedZoneId !== null ? (ZONES[lockedZoneId] ?? null) : null;
 
@@ -405,7 +407,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
                 <div className="flex-1 px-3 py-2 rounded-lg bg-slate-800/50 border border-slate-700/40">
                   <div className="text-xs text-slate-300 uppercase tracking-wide font-semibold mb-0.5">Zones Cleared</div>
-                  <div className="text-lg font-black tabular-nums text-emerald-400 font-mono">{completedZones.length} <span className="text-base text-slate-300 font-normal">/ {isMeadowPlayer ? ZONES.length : ZONES.length - 1}</span></div>
+                  <div className="text-lg font-black tabular-nums text-emerald-400 font-mono">{completedZones.length + portalZones.filter(z => bossKilled[z.id]).length} <span className="text-base text-slate-300 font-normal">/ {isMeadowPlayer ? ZONES.length : ZONES.length - 1}</span></div>
                 </div>
               </div>
 
@@ -427,7 +429,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               {/* Completed zones list */}
               <div className="flex flex-col gap-1">
                 <div className="text-xs font-bold uppercase tracking-widest text-slate-300 px-1 mb-0.5">
-                  Completed — {completedZones.length} / {ZONES.length}
+                  Completed — {completedZones.length} / 12
                 </div>
                 {completedZones.length === 0 ? (
                   <p className="text-sm text-slate-300 italic px-1">Defeat a zone boss to record it here.</p>
@@ -445,6 +447,28 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   })
                 )}
               </div>
+
+              {/* Available Portals */}
+              {portalZones.length > 0 && (
+                <div className="flex flex-col gap-1">
+                  <div className="text-xs font-bold uppercase tracking-widest px-1 mb-0.5 flex items-center gap-1.5"
+                    style={{ color: '#a78bfa' }}>
+                    🌀 Available Portals — {portalZones.length}
+                  </div>
+                  {portalZones.map(z => {
+                    const count = (state.zoneBossKillCount ?? {})[z.id] ?? 0;
+                    const cleared = bossKilled[z.id] === true;
+                    return (
+                      <ZoneRow key={z.id} z={z} lockable badge={
+                        <span className={`text-xs font-bold flex-shrink-0 flex items-center gap-1 ${lockedZoneId === z.id ? 'text-amber-400' : cleared ? 'text-emerald-500' : 'text-violet-400'}`}>
+                          {lockedZoneId === z.id ? '🔒' : cleared ? '✓' : '🌀'}
+                          {cleared && <span className="text-slate-300 font-normal">×{count}</span>}
+                        </span>
+                      } />
+                    );
+                  })}
+                </div>
+              )}
             </div>
           );
         })()}
@@ -1811,20 +1835,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const resLabels: Record<string,string> = { forest:'Lumber', mountain:'Ore', quarry:'Stone', fishing:'Fish' };
           const maxMat = Math.max(mRes.forest??0, mRes.mountain??0, mRes.quarry??0, mRes.fishing??0);
 
-          const GATES = [
-            { zone: 12, name: 'Meadow',           sfReq: 0,  matReq: 0,         soulReq: 0,          goldReq: 0,              free: true,
-              res: null },
-            { zone: 13, name: "Dragon's Lair",    sfReq: 2,  matReq: 5_000,     soulReq: 50_000,     goldReq: 50_000_000,     free: false,
-              res: { forest: 5_000,    mountain: 5_000,    quarry: 5_000,    fishing: 5_000    } },
-            { zone: 14, name: 'Abyssal Depths',   sfReq: 3,  matReq: 25_000,    soulReq: 500_000,    goldReq: 500_000_000,    free: false,
-              res: { forest: 25_000,   mountain: 25_000,   quarry: 25_000,   fishing: 25_000   } },
-            { zone: 15, name: 'Plague Wastes',    sfReq: 4,  matReq: 150_000,   soulReq: 3_000_000,  goldReq: 5_000_000_000,  free: false,
-              res: { forest: 150_000,  mountain: 150_000,  quarry: 150_000,  fishing: 150_000  } },
-            { zone: 16, name: 'Ancient Temple',   sfReq: 5,  matReq: 1_000_000, soulReq: 25_000_000, goldReq: 50_000_000_000, free: false,
-              res: { forest: 1_000_000, mountain: 1_000_000, quarry: 1_000_000, fishing: 1_000_000 } },
-          ];
-
-          const fmtG = (n: number) => n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n >= 1e3 ? `${(n/1e3).toFixed(0)}K` : String(n);
+          const fmtG = (n: number) => n >= 1e12 ? `${(n/1e12).toFixed(1)}T` : n >= 1e9 ? `${(n/1e9).toFixed(1)}B` : n >= 1e6 ? `${(n/1e6).toFixed(1)}M` : n >= 1e3 ? `${(n/1e3).toFixed(0)}K` : String(n);
 
           return (
             <div className="flex flex-col gap-5">
@@ -2072,94 +2083,93 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
               </div>
 
-              {/* ── Gates to Beyond ── */}
-              <div className="flex flex-col gap-2">
-                <div className="text-xs font-black uppercase tracking-widest text-slate-200">🚪 Gates to Beyond</div>
-                <p className="text-xs text-slate-300 leading-relaxed mb-1">
-                  Zones beyond the Sky Fortress are sealed. Zone 12 (Meadow) opens automatically — the rest require gathered materials, Skystone Fragments, Souls, and Gold.
-                </p>
-                <div className="flex flex-col gap-2">
-                  {GATES.filter(g => isMeadowPlayer || g.zone !== 12).map(g => {
-                    const mRes    = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
-                    const resOk   = g.res
-                      ? (mRes.forest   ?? 0) >= g.res.forest   &&
-                        (mRes.mountain ?? 0) >= g.res.mountain &&
-                        (mRes.quarry   ?? 0) >= g.res.quarry   &&
-                        (mRes.fishing  ?? 0) >= g.res.fishing
-                      : true;
-                    const matOk   = sfMats >= g.matReq;
-                    const soulOk  = (state.souls ?? 0) >= g.soulReq;
-                    const goldOk  = player.gold >= g.goldReq;
-                    const sfOk    = sfLevel >= g.sfReq;
-                    const sfGateOk = state.player.name === 'testIHAsolo' || (state.zoneBossKilled?.[11] === true);
-                    const allOk   = g.free ? sfGateOk : (matOk && soulOk && goldOk && sfOk && resOk);
-                    const isOpen  = (state.zoneBossKilled ?? {})[g.zone] === true;
-                    return (
-                      <div
-                        key={g.zone}
-                        className="rounded-xl border px-3 py-2.5"
-                        style={{
-                          background: isOpen
-                            ? 'rgba(2,60,40,0.3)'
-                            : allOk
-                            ? 'rgba(2,52,80,0.35)'
-                            : 'rgba(15,20,35,0.4)',
-                          borderColor: isOpen
-                            ? 'rgba(52,211,153,0.45)'
-                            : allOk
-                            ? 'rgba(56,189,248,0.45)'
-                            : 'rgba(71,85,105,0.25)',
-                        }}
-                      >
-                        <div className="flex items-center gap-3">
-                          <span className="text-lg leading-none flex-shrink-0">{isOpen ? '✅' : allOk ? '🔓' : '🔒'}</span>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 flex-wrap">
-                              <span className="text-xs font-mono font-bold text-slate-300">Z{g.zone}</span>
-                              <span className="text-sm font-bold text-slate-200 truncate">{g.name}</span>
-                              {isOpen && <span className="text-xs text-emerald-400 font-bold">Cleared</span>}
-                              {g.free && !isOpen && <span className="text-xs text-green-400 font-bold">Auto-unlock on SF clear</span>}
-                            </div>
-                            {g.free && allOk && (
-                              <button
-                                onClick={() => travelTo(g.zone)}
-                                className="mt-1.5 px-3 py-1 rounded-lg text-xs font-black uppercase tracking-widest transition-all active:scale-95"
-                                style={{
-                                  background: 'rgba(0,30,12,0.7)',
-                                  border: '1px solid rgba(74,222,128,0.6)',
-                                  color: '#4ade80',
-                                  boxShadow: '0 0 10px rgba(74,222,128,0.3)',
-                                }}
-                              >
-                                🌿 Enter Meadow
-                              </button>
-                            )}
-                            {!g.free && (
-                              <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-1">
-                                <span className={`text-xs font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-300'}`}>🏰 Lv {g.sfReq}</span>
-                                <span className={`text-xs font-semibold ${matOk ? 'text-emerald-400' : 'text-slate-300'}`}>🪨 {fmtG(g.matReq)}</span>
-                                <span className={`text-xs font-semibold ${soulOk ? 'text-emerald-400' : 'text-slate-300'}`}>💀 {fmtG(g.soulReq)}</span>
-                                <span className={`text-xs font-semibold ${goldOk ? 'text-emerald-400' : 'text-slate-300'}`}>💰 {fmtG(g.goldReq)}</span>
-                              </div>
-                            )}
-                            {g.res && (
-                              <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
-                                <span className={`text-xs font-semibold ${(mRes.forest??0)>=g.res.forest?'text-emerald-400':'text-slate-300'}`}>🌲 {fmtG(g.res.forest)} Lumber</span>
-                                <span className={`text-xs font-semibold ${(mRes.mountain??0)>=g.res.mountain?'text-emerald-400':'text-slate-300'}`}>⛰️ {fmtG(g.res.mountain)} Ore</span>
-                                <span className={`text-xs font-semibold ${(mRes.quarry??0)>=g.res.quarry?'text-emerald-400':'text-slate-300'}`}>🪨 {fmtG(g.res.quarry)} Stone</span>
-                                <span className={`text-xs font-semibold ${(mRes.fishing??0)>=g.res.fishing?'text-emerald-400':'text-slate-300'}`}>🐟 {fmtG(g.res.fishing)} Fish</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
+              {/* ── Portal Builder ── */}
+              {(() => {
+                const pBuilt   = state.portalsBuilt ?? {};
+                const mRes     = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+                const gold     = player.gold;
+                const souls    = state.souls ?? 0;
+                const sfGateOk = isMeadowPlayer || (state.zoneBossKilled?.[11] === true);
+                return (
+                  <div className="flex flex-col gap-2">
+                    <div className="text-xs font-black uppercase tracking-widest" style={{ color: '#a78bfa' }}>🌀 Portal Builder</div>
+                    <p className="text-xs text-slate-300 leading-relaxed mb-1">
+                      Build portals inside the Sky Fortress to unlock zones 13–50. Each portal is a one-time construction requiring Skystone Fragments, gathered materials, Gold, and Souls. Built portals appear in the <span className="text-violet-300 font-bold">Atlas</span>.
+                    </p>
+                    {!sfGateOk && (
+                      <div className="rounded-lg px-3 py-2 bg-slate-800/40 border border-slate-700/30 text-xs text-slate-300">
+                        🔒 Defeat the Sky Fortress boss (Zone 11) to unlock the Portal Builder.
                       </div>
-                    );
-                  })}
-                </div>
-                <p className="text-xs text-slate-300 mt-1">
-                  🌿 Gather materials in the <span className="text-green-400 font-bold">Meadow</span> (Zone 12) · 🗺 Travel via <span className="text-slate-200 font-bold">Atlas</span> once unlocked.
-                </p>
-              </div>
+                    )}
+                    {sfGateOk && (
+                      <div className="flex flex-col gap-1.5">
+                        {PORTAL_COSTS.map(p => {
+                          const built   = pBuilt[p.zoneId] === true;
+                          const sfOk    = sfLevel >= p.sfLvReq;
+                          const matsOk  = sfMats >= p.sfMats;
+                          const goldOk  = gold >= p.gold;
+                          const soulsOk = souls >= p.souls;
+                          const resOk   = (mRes.forest ?? 0) >= p.res.forest && (mRes.mountain ?? 0) >= p.res.mountain && (mRes.quarry ?? 0) >= p.res.quarry && (mRes.fishing ?? 0) >= p.res.fishing;
+                          const allOk   = sfOk && matsOk && goldOk && soulsOk && resOk;
+                          const zoneName = ZONES[p.zoneId]?.name ?? `Zone ${p.zoneId}`;
+                          return (
+                            <div
+                              key={p.zoneId}
+                              className="rounded-xl border px-3 py-2"
+                              style={{
+                                background: built ? 'rgba(88,28,135,0.25)' : allOk ? 'rgba(30,27,75,0.5)' : 'rgba(15,20,35,0.35)',
+                                borderColor: built ? 'rgba(167,139,250,0.5)' : allOk ? 'rgba(139,92,246,0.5)' : 'rgba(71,85,105,0.2)',
+                              }}
+                            >
+                              <div className="flex items-center gap-2">
+                                <span className="text-base leading-none flex-shrink-0">{built ? '🌀' : allOk ? '🔓' : '🔒'}</span>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className="text-xs font-mono font-bold text-slate-300">Z{p.zoneId}</span>
+                                    <span className="text-xs font-bold text-slate-200">{zoneName}</span>
+                                    {built && <span className="text-xs font-bold" style={{ color: '#a78bfa' }}>Portal Active</span>}
+                                  </div>
+                                  {!built && (
+                                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
+                                      <span className={`text-xs font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-400'}`}>🏰 Lv {p.sfLvReq}</span>
+                                      <span className={`text-xs font-semibold ${matsOk ? 'text-emerald-400' : 'text-slate-400'}`}>🪨 {fmtG(p.sfMats)}</span>
+                                      <span className={`text-xs font-semibold ${resOk ? 'text-emerald-400' : 'text-slate-400'}`}>🌲⛰️🪨🐟 ×{fmtG(p.res.forest)}</span>
+                                      <span className={`text-xs font-semibold ${goldOk ? 'text-emerald-400' : 'text-slate-400'}`}>💰 {fmtG(p.gold)}</span>
+                                      <span className={`text-xs font-semibold ${soulsOk ? 'text-emerald-400' : 'text-slate-400'}`}>💀 {fmtG(p.souls)}</span>
+                                    </div>
+                                  )}
+                                </div>
+                                {!built && (
+                                  <button
+                                    onClick={() => dispatch({ type: 'BUILD_PORTAL', payload: { zoneId: p.zoneId } })}
+                                    disabled={!allOk}
+                                    className="flex-shrink-0 px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed"
+                                    style={allOk ? {
+                                      background: 'rgba(88,28,135,0.5)',
+                                      border: '1px solid rgba(167,139,250,0.6)',
+                                      color: '#c4b5fd',
+                                      boxShadow: '0 0 10px rgba(139,92,246,0.3)',
+                                    } : {
+                                      background: 'rgba(255,255,255,0.03)',
+                                      border: '1px solid rgba(71,85,105,0.2)',
+                                      color: 'rgba(71,85,105,0.6)',
+                                    }}
+                                  >
+                                    Build
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <p className="text-xs text-slate-300 mt-1">
+                      🌿 Gather materials in the <span className="text-green-400 font-bold">Meadow</span> · 🪨 Farm Sky Fortress for Skystone Fragments · 💀 Earn Souls in the Pit
+                    </p>
+                  </div>
+                );
+              })()}
 
             </div>
           );

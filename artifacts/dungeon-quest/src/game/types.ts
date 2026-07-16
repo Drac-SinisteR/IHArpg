@@ -160,6 +160,7 @@ export interface GameState {
   skyLockStruck?: boolean;
   foundationStones?: number;
   foundationStonesBought?: number;
+  portalsBuilt?: Record<number, boolean>;
 }
 
 export type GameAction =
@@ -202,4 +203,5 @@ export type GameAction =
   | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean } }
   | { type: 'SKY_LOCK_STRIKE'; payload: { enemy: EnemyStats } }
   | { type: 'CLEAR_SKY_LOCK_STRIKE' }
-  | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } };
+  | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } }
+  | { type: 'BUILD_PORTAL'; payload: { zoneId: number } };

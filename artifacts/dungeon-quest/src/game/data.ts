@@ -721,6 +721,30 @@ export const BEYOND_ARENA_FIGHTERS: EnemyTemplate[] = [
   { name: 'Giest Talok, Paliden of Iserak', emoji: '🛡️', category: 'humanoid', baseLevel: 700, levelVariance: 0 },
 ];
 
+/* ── Portal Costs (zones 13–50) ─────────────────────────────────── */
+export interface PortalCost {
+  zoneId: number;
+  sfLvReq: number;
+  sfMats: number;
+  res: { forest: number; mountain: number; quarry: number; fishing: number };
+  gold: number;
+  souls: number;
+}
+
+export const PORTAL_COSTS: PortalCost[] = (() => {
+  const result: PortalCost[] = [];
+  for (let z = 13; z <= 50; z++) {
+    const t = z - 12; // 1–38
+    const sfLvReq  = Math.min(999, t * 2);
+    const sfMats   = Math.round(5_000 * Math.pow(1.22, t - 1));
+    const gold     = Math.round(50_000_000 * Math.pow(1.3, t - 1));
+    const souls    = Math.round(50_000 * Math.pow(1.22, t - 1));
+    const each     = sfMats;
+    result.push({ zoneId: z, sfLvReq, sfMats, res: { forest: each, mountain: each, quarry: each, fishing: each }, gold, souls });
+  }
+  return result;
+})();
+
 export const ALL_ENEMY_TEMPLATES = [
   ...Object.values(ZONE_ENEMIES).flat(),
   ...DARK_WOODS_BOSS_TEMPLATES,

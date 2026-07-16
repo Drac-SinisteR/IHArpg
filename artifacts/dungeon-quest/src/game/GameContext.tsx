@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS, getZoneName } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
@@ -98,6 +98,7 @@ function createInitialState(): GameState {
     meadowResources:  { forest: 0, mountain: 0, quarry: 0, fishing: 0 },
     meadowActiveNode: null,
     meadowGatherStart: null,
+    portalsBuilt: {},
   };
 }
 
@@ -187,6 +188,7 @@ function loadSave(): GameState | null {
     saved.skyLockStruck = false; // never persist the overlay across sessions
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
+    if (!saved.portalsBuilt) saved.portalsBuilt = {};
     // One-time migration: retroactively apply the extra ×2 for titles bonded before the ×3 change
     if (!saved.titleBonusTripled) {
       for (const titleId of (saved.bondedTitles ?? [])) {
@@ -635,6 +637,33 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         'system'
       );
     }
+    case 'BUILD_PORTAL': {
+      const { zoneId } = action.payload;
+      const cost = PORTAL_COSTS.find(p => p.zoneId === zoneId);
+      if (!cost) return state;
+      if ((state.portalsBuilt ?? {})[zoneId]) return state; // already built
+      if ((state.skyFortressLevel ?? 0) < cost.sfLvReq) return addLog(state, `🌀 Need Sky Fortress Lv ${cost.sfLvReq} to build this portal.`, 'system');
+      if ((state.skyFortressMaterials ?? 0) < cost.sfMats) return addLog(state, `🌀 Need ${cost.sfMats.toLocaleString()} Skystone Fragments (have ${(state.skyFortressMaterials ?? 0).toLocaleString()}).`, 'system');
+      if (state.player.gold < cost.gold) return addLog(state, `🌀 Need ${cost.gold.toLocaleString()} gold to build this portal.`, 'system');
+      if ((state.souls ?? 0) < cost.souls) return addLog(state, `🌀 Need ${cost.souls.toLocaleString()} souls to build this portal.`, 'system');
+      const mRes = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+      if ((mRes.forest ?? 0) < cost.res.forest || (mRes.mountain ?? 0) < cost.res.mountain || (mRes.quarry ?? 0) < cost.res.quarry || (mRes.fishing ?? 0) < cost.res.fishing) {
+        return addLog(state, `🌀 Not enough gathered materials to build this portal.`, 'system');
+      }
+      const portalsBuilt = { ...(state.portalsBuilt ?? {}), [zoneId]: true };
+      const newPlayer = { ...state.player, gold: state.player.gold - cost.gold };
+      const newRes = {
+        forest:   (mRes.forest   ?? 0) - cost.res.forest,
+        mountain: (mRes.mountain ?? 0) - cost.res.mountain,
+        quarry:   (mRes.quarry   ?? 0) - cost.res.quarry,
+        fishing:  (mRes.fishing  ?? 0) - cost.res.fishing,
+      };
+      return addLog(
+        { ...state, player: newPlayer, souls: (state.souls ?? 0) - cost.souls, skyFortressMaterials: (state.skyFortressMaterials ?? 0) - cost.sfMats, meadowResources: newRes, portalsBuilt },
+        `🌀 Portal to ${getZoneName(zoneId)} constructed! Find it in the Atlas.`,
+        'system'
+      );
+    }
     case 'SKY_LOCK_STRIKE': {
       const struckPlayer = { ...state.player, hp: 1 };
       return addLog(
@@ -934,15 +963,17 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
               zoneData &&
               newKillsInZone >= zoneData.killsToAdvance &&
               state.zone.zoneId < ZONES.length - 1;
+            const nextCandidateId = state.zone.zoneId + 1;
+            const portalGated = nextCandidateId >= 13 && nextCandidateId <= 50 && !(state.portalsBuilt ?? {})[nextCandidateId];
             const zoneLocked = state.lockedZoneId === state.zone.zoneId;
-            const advanceZone = wouldAdvance && !zoneLocked;
-            const nextZoneId = advanceZone ? state.zone.zoneId + 1 : state.zone.zoneId;
-            // When locked and quota is hit, reset killsInZone to loop the zone
-            const nextKillsInZone = advanceZone ? 0 : (wouldAdvance && zoneLocked ? 0 : newKillsInZone);
+            const advanceZone = wouldAdvance && !zoneLocked && !portalGated;
+            const nextZoneId = advanceZone ? nextCandidateId : state.zone.zoneId;
+            // When locked or portal-gated and quota is hit, loop the zone
+            const nextKillsInZone = advanceZone ? 0 : (wouldAdvance && (zoneLocked || portalGated) ? 0 : newKillsInZone);
             const nextEnemy = state.targetEnemyName
               ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
               : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts);
-            dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone, lockedLoop: !!(wouldAdvance && zoneLocked) } });
+            dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone, lockedLoop: !!(wouldAdvance && (zoneLocked || portalGated)) } });
           }
           lockedRef.current = false;
         }, d(1200));
