@@ -376,7 +376,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Sky Fortress materials: 1% drop from Zone 11 kills; always for testIHAsolo
       let skyFortressMaterials = state.skyFortressMaterials ?? 0;
       if (state.zone.zoneId === 11 && !state.enemy.isBoss) {
-        const isTester = state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name === 'TESTER';
+        const isTester = state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name.toLowerCase() === 'tester';
         if (isTester || Math.random() < 0.01) {
           skyFortressMaterials += 1;
           s = addLog(s, `🪨 Skystone Fragment found! (${skyFortressMaterials} total)`, 'system');

@@ -818,7 +818,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           </div>
 
           {/* ── Sky Forge ──────────────────────────────────── */}
-          {(state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name === 'TESTER' || state.zoneBossKilled?.[11] === true) && (() => {
+          {(state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name.toLowerCase() === 'tester' || state.zoneBossKilled?.[11] === true) && (() => {
             const wTier = player.equipment.weaponTier;
             const aTier = player.equipment.armorTier;
             const xTier = player.equipment.accessoryTier;
@@ -1801,7 +1801,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const sfLevel = state.skyFortressLevel ?? 0;
           const sfMats  = state.skyFortressMaterials ?? 0;
           const isMeadowPlayer = state.player.name === 'testIHAsolo';
-          const isTester    = isMeadowPlayer || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name === 'TESTER';
+          const isTester    = isMeadowPlayer || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name.toLowerCase() === 'tester';
           const stones      = state.foundationStones ?? 0;
           const stonesBought = state.foundationStonesBought ?? 0;
 
