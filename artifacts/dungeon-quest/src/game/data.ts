@@ -1044,9 +1044,9 @@ export function zoneBaseLevel(zoneId: number): number {
   if (zoneId === 0) return 0;
   if (zoneId === 100) return 0; // Beyond Arena — baseLevel IS the level
   if (zoneId === TRAINING_DUMMY_ZONE_ID) return 0;
-  if (zoneId <= 7) return Math.round(25 * Math.pow(2, zoneId - 1));
-  // After zone 7 (base 1600), grow linearly by +500 per zone instead of doubling
-  return 1600 + (zoneId - 7) * 500;
+  if (zoneId <= 6) return Math.round(25 * Math.pow(2, zoneId - 1));
+  // After zone 6 (base 800), grow linearly by +250 per zone for a gradual arc
+  return 800 + (zoneId - 6) * 250;
 }
 
 /** +9% HP per level above 1000 */
