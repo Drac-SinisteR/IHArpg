@@ -1982,13 +1982,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                 {/* Header */}
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div>
-                    <div className="text-xs font-black uppercase tracking-[0.2em]"
-                      style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>🧱 Foundation Stones</div>
-                    <div className="text-xs mt-0.5" style={{ color: '#cbd5e1' }}>
-                      Buy with gathered materials · used to upgrade the Sky Fortress
-                    </div>
-                  </div>
+                  <div className="text-xs font-black uppercase tracking-[0.2em]"
+                    style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>🧱 Foundation Stones</div>
                   <div className="flex items-center gap-2">
                     <span className="text-xl font-black font-mono tabular-nums"
                       style={{ color: '#fbbf24', textShadow: '0 0 18px rgba(251,191,36,0.9)' }}>{stones.toLocaleString()}</span>
@@ -1996,93 +1991,73 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                 </div>
 
-                {/* Cost tier info */}
-                <div className="flex items-center justify-between text-xs px-0.5">
-                  <div style={{ color: '#cbd5e1' }}>
-                    Current cost:&nbsp;
-                    <span className="font-bold" style={{ color: '#ffffff' }}>{currentBuyCost.toLocaleString()}</span>
-                    &nbsp;of a <span className="font-bold text-amber-300">random</span> material
-                  </div>
-                  {nextTierBought && nextTierCost ? (
-                    <div style={{ color: '#cbd5e1' }}>
-                      next tier @&nbsp;<span style={{ color: '#fbbf24' }}>{nextTierBought}</span>&nbsp;bought
-                      &nbsp;→ <span style={{ color: '#f87171' }}>{nextTierCost.toLocaleString()}</span>
-                    </div>
-                  ) : (
-                    <div style={{ color: '#94a3b8' }}>max cost tier</div>
-                  )}
-                </div>
-
-                {/* Resource bar */}
-                <div className="grid grid-cols-4 gap-1.5">
-                  {(['forest','mountain','quarry','fishing'] as const).map(k => {
-                    const amt = mRes[k] ?? 0;
-                    const enough = amt >= currentBuyCost;
-                    return (
-                      <div key={k} className="rounded-lg px-2 py-1.5 flex flex-col items-center gap-0.5"
-                        style={{ background: enough ? 'rgba(5,46,22,0.4)' : 'rgba(255,255,255,0.03)', border: `1px solid ${enough ? 'rgba(52,211,153,0.3)' : 'rgba(255,255,255,0.07)'}` }}>
-                        <span className="text-base">{resIcons[k]}</span>
-                        <span className="text-xs font-bold" style={{ color: enough ? '#6ee7b7' : '#cbd5e1' }}>
-                          {fmtG(amt)}
-                        </span>
-                        <span className="text-xs" style={{ color: '#94a3b8' }}>{resLabels[k]}</span>
+                {/* Cost info — shows which resource is next */}
+                {(() => {
+                  const resOrder = ['forest','mountain','quarry','fishing'] as const;
+                  const nextKey  = resOrder[stonesBought % 4];
+                  const nextAmt  = mRes[nextKey] ?? 0;
+                  const canBuy   = nextAmt >= currentBuyCost;
+                  return (
+                    <>
+                      <div className="flex items-center justify-between text-xs px-0.5">
+                        <div style={{ color: '#cbd5e1' }}>
+                          Next:&nbsp;
+                          <span className="font-bold" style={{ color: '#ffffff' }}>{resIcons[nextKey]} {resLabels[nextKey]}</span>
+                          &nbsp;×&nbsp;<span className="font-bold text-amber-300">{currentBuyCost.toLocaleString()}</span>
+                        </div>
+                        {nextTierBought && nextTierCost ? (
+                          <div style={{ color: '#94a3b8' }}>
+                            tier up @&nbsp;<span style={{ color: '#fbbf24' }}>{nextTierBought}</span>&nbsp;→ <span style={{ color: '#f87171' }}>{nextTierCost.toLocaleString()}</span>
+                          </div>
+                        ) : (
+                          <div style={{ color: '#94a3b8' }}>max tier</div>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
 
-                {/* Buy buttons */}
-                <div className="flex gap-2">
-                  {([1, 10, 100] as const).map(qty => {
-                    const canBuy = maxMat >= currentBuyCost;
-                    return (
-                      <button key={qty}
-                        onClick={() => dispatch({ type: 'BUY_FOUNDATION_STONE', payload: { quantity: qty } })}
-                        disabled={!canBuy}
-                        className="flex-1 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
-                        style={canBuy ? {
-                          background: 'rgba(92,58,0,0.35)', borderColor: 'rgba(251,191,36,0.55)', color: '#fbbf24',
-                          boxShadow: '0 0 14px rgba(251,191,36,0.25)', textShadow: '0 0 8px rgba(251,191,36,0.8)',
-                        } : {
-                          background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(71,85,105,0.2)', color: 'rgba(71,85,105,0.6)',
-                        }}>
-                        ×{qty}
-                      </button>
-                    );
-                  })}
-                </div>
+                      {/* Resource bar — highlights the next required resource */}
+                      <div className="grid grid-cols-4 gap-1.5">
+                        {resOrder.map(k => {
+                          const amt    = mRes[k] ?? 0;
+                          const isNext = k === nextKey;
+                          const enough = isNext && amt >= currentBuyCost;
+                          return (
+                            <div key={k} className="rounded-lg px-2 py-1.5 flex flex-col items-center gap-0.5"
+                              style={{
+                                background: enough ? 'rgba(5,46,22,0.4)' : isNext ? 'rgba(92,58,0,0.2)' : 'rgba(255,255,255,0.03)',
+                                border: `1px solid ${enough ? 'rgba(52,211,153,0.35)' : isNext ? 'rgba(251,191,36,0.35)' : 'rgba(255,255,255,0.06)'}`,
+                              }}>
+                              <span className="text-base">{resIcons[k]}</span>
+                              <span className="text-xs font-bold" style={{ color: enough ? '#6ee7b7' : isNext ? '#fbbf24' : '#64748b' }}>
+                                {fmtG(amt)}
+                              </span>
+                              <span className="text-xs" style={{ color: isNext ? '#94a3b8' : '#475569' }}>{resLabels[k]}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
 
-                {/* Tier guide */}
-                <div className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>
-                  <span className="font-semibold" style={{ color: '#cbd5e1' }}>Cost tiers: </span>
-                  0–99 → 10K · 100–499 → 50K · 500–999 → 100K · 1K–1999 → 250K · 2000+ → 500K
-                </div>
+                      {/* Buy buttons */}
+                      <div className="flex gap-2">
+                        {([1, 10, 100] as const).map(qty => (
+                          <button key={qty}
+                            onClick={() => dispatch({ type: 'BUY_FOUNDATION_STONE', payload: { quantity: qty } })}
+                            disabled={!canBuy}
+                            className="flex-1 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                            style={canBuy ? {
+                              background: 'rgba(92,58,0,0.35)', borderColor: 'rgba(251,191,36,0.55)', color: '#fbbf24',
+                              boxShadow: '0 0 14px rgba(251,191,36,0.25)', textShadow: '0 0 8px rgba(251,191,36,0.8)',
+                            } : {
+                              background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(71,85,105,0.2)', color: 'rgba(71,85,105,0.6)',
+                            }}>
+                            ×{qty}
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  );
+                })()}
               </div>
 
-              {/* ── SF Level Requirements Guide ── */}
-              <div className="rounded-xl border px-3 py-2.5 flex flex-col gap-1"
-                style={{ background: 'rgba(10,15,30,0.5)', borderColor: 'rgba(56,189,248,0.18)' }}>
-                <div className="text-xs font-black uppercase tracking-widest mb-1" style={{ color: '#7dd3fc' }}>
-                  Upgrade Stone Requirements
-                </div>
-                <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
-                  {[1,2,3,4,5,6,7,8,9,10].map(lv => {
-                    const req = lv === 0 ? 25 : Math.floor(50 * Math.pow(2, lv - 1));
-                    const done = sfLevel > lv;
-                    const current = sfLevel === lv;
-                    return (
-                      <div key={lv} className="flex items-center justify-between text-xs"
-                        style={{ color: done ? '#34d399' : current ? '#fbbf24' : '#94a3b8' }}>
-                        <span>{done ? '✓' : current ? '▶' : '·'} Lv {lv}→{lv+1}</span>
-                        <span className="font-mono">{fmtG(req)}</span>
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>
-                  Pattern doubles each level · 50 × 2^(n−1) · Max: Lv 1000
-                </div>
-              </div>
 
               {/* ── Portal Builder ── */}
               {(() => {
@@ -2094,9 +2069,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 return (
                   <div className="flex flex-col gap-2">
                     <div className="text-xs font-black uppercase tracking-widest" style={{ color: '#a78bfa' }}>🌀 Portal Builder</div>
-                    <p className="text-xs text-slate-300 leading-relaxed mb-1">
-                      Build portals inside the Sky Fortress to unlock zones 13–50. Each portal is a one-time construction requiring Skystone Fragments, gathered materials, Gold, and Souls. Built portals appear in the <span className="text-violet-300 font-bold">Atlas</span>.
-                    </p>
                     {!sfGateOk && (
                       <div className="rounded-lg px-3 py-2 bg-slate-800/40 border border-slate-700/30 text-xs text-slate-300">
                         🔒 Defeat the Sky Fortress boss (Zone 11) to unlock the Portal Builder.

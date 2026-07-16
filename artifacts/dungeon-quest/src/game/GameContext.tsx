@@ -610,13 +610,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const resKeys: (keyof typeof res)[] = ['forest', 'mountain', 'quarry', 'fishing'];
       const resNames: Record<string, string> = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
+      const resIcons: Record<string, string> = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' };
       const stoneCost = (b: number) => b < 100 ? 10_000 : b < 500 ? 50_000 : b < 1000 ? 100_000 : b < 2000 ? 250_000 : 500_000;
       let bought = bought0;
       let gained = 0;
       const spent: Partial<Record<string, number>> = {};
       for (let i = 0; i < quantity; i++) {
         const cost   = stoneCost(bought);
-        const chosen = resKeys[Math.floor(Math.random() * resKeys.length)];
+        const chosen = resKeys[bought % resKeys.length]; // sequential: lumber→ore→stone→fish→repeat
         if (res[chosen] < cost) break;
         res[chosen] -= cost;
         spent[chosen] = (spent[chosen] ?? 0) + cost;
@@ -624,7 +625,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         gained++;
       }
       if (gained === 0) {
-        return addLog(state, `🧱 Not enough materials — stone costs ${stoneCost(bought0).toLocaleString()} of a random material.`, 'system');
+        const nextRes = resKeys[bought0 % resKeys.length];
+        return addLog(state, `🧱 Not enough ${resIcons[nextRes]} ${resNames[nextRes]} — need ${stoneCost(bought0).toLocaleString()} to buy the next stone.`, 'system');
       }
       const spentDesc = Object.entries(spent).map(([k, v]) => `${(v as number).toLocaleString()} ${resNames[k]}`).join(', ');
       const totalStones = (state.foundationStones ?? 0) + gained;
