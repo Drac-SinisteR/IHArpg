@@ -373,14 +373,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         newLevel = levelResult.newLevel;
         s = addLog(s, `LEVEL UP! You reached level ${newLevel}! Stats increased!`, 'level-up');
       }
-      // Sky Fortress materials: 1% drop from Zone 11 kills; always for testIHAsolo
+      // Skystone Fragments: 1% drop from any normal enemy in Zone 11+
       let skyFortressMaterials = state.skyFortressMaterials ?? 0;
-      if (state.zone.zoneId === 11 && !state.enemy.isBoss) {
-        const isTester = state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name.toLowerCase() === 'tester';
-        if (isTester || Math.random() < 0.01) {
-          skyFortressMaterials += 1;
-          s = addLog(s, `🪨 Skystone Fragment found! (${skyFortressMaterials} total)`, 'system');
-        }
+      if (state.zone.zoneId >= 11 && !state.enemy.isBoss && Math.random() < 0.01) {
+        skyFortressMaterials += 1;
+        s = addLog(s, `🪨 Skystone Fragment found! (${skyFortressMaterials} total)`, 'system');
       }
 
       // Material drop: non-normal rarity enemies have a 10% chance to drop 1–5 of a random resource
