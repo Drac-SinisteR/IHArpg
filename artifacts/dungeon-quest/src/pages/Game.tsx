@@ -336,6 +336,7 @@ function GameContent() {
           state.player.name === '1ManMonsteR' ||
           state.player.name === 'DracSinisteR' ||
           state.player.name === 'SilverDragoN' ||
+          state.player.name === 'TESTER' ||
           (state.zoneBossKilled?.[11] === true)
         }
       />
