@@ -1801,6 +1801,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const sfLevel = state.skyFortressLevel ?? 0;
           const sfMats  = state.skyFortressMaterials ?? 0;
           const isMeadowPlayer = state.player.name === 'testIHAsolo';
+          const isTester    = isMeadowPlayer || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN';
           const stones      = state.foundationStones ?? 0;
           const stonesBought = state.foundationStonesBought ?? 0;
 
@@ -2089,7 +2090,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 const mRes     = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
                 const gold     = player.gold;
                 const souls    = state.souls ?? 0;
-                const sfGateOk = isMeadowPlayer || (state.zoneBossKilled?.[11] === true);
+                const sfGateOk = isTester || (state.zoneBossKilled?.[11] === true);
                 return (
                   <div className="flex flex-col gap-2">
                     <div className="text-xs font-black uppercase tracking-widest" style={{ color: '#a78bfa' }}>🌀 Portal Builder</div>
@@ -2105,7 +2106,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div className="flex flex-col gap-1.5">
                         {PORTAL_COSTS.map(p => {
                           const built        = pBuilt[p.zoneId] === true;
-                          const prevBossOk   = isMeadowPlayer || (state.zoneBossKilled ?? {})[p.zoneId - 1] === true;
+                          const prevBossOk   = isTester || (state.zoneBossKilled ?? {})[p.zoneId - 1] === true;
                           const sfOk         = sfLevel >= p.sfLvReq;
                           const matsOk       = sfMats >= p.sfMats;
                           const goldOk       = gold >= p.gold;

@@ -333,6 +333,9 @@ function GameContent() {
         onChatToggle={() => setChatOpen(o => !o)}
         skyFortressUnlocked={
           state.player.name === 'testIHAsolo' ||
+          state.player.name === '1ManMonsteR' ||
+          state.player.name === 'DracSinisteR' ||
+          state.player.name === 'SilverDragoN' ||
           (state.zoneBossKilled?.[11] === true)
         }
       />
