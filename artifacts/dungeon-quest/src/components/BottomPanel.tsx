@@ -494,7 +494,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             if (huntSort === 'abc')   return a.name.localeCompare(b.name);
             if (huntSort === 'type') {
               const diff = (TYPE_ORDER[a.category] ?? 99) - (TYPE_ORDER[b.category] ?? 99);
-              return diff !== 0 ? diff : a.name.localeCompare(b.name);
+              if (diff !== 0) return diff;
+              // Within same type: enemies in or near current zone first
+              const zA = ENEMY_ZONE_MAP[a.name] ?? 99;
+              const zB = ENEMY_ZONE_MAP[b.name] ?? 99;
+              const cur = zone.zoneId;
+              const distA = Math.abs(zA - cur);
+              const distB = Math.abs(zB - cur);
+              return distA - distB || a.name.localeCompare(b.name);
             }
             if (huntSort === '123') {
               const la = zoneBaseLevel(ENEMY_ZONE_MAP[a.name] ?? 0) + a.baseLevel;
