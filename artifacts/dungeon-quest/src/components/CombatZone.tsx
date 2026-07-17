@@ -191,7 +191,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                         { label: '⚡ BERSERK', value: zerkSecsLeft > 0 ? `×4 spd (${zerkSecsLeft}s)` : '×4 spd', color: 'text-red-400 animate-pulse', hide: !zerkActive },
                       ].map(stat => (
                         <div key={stat.label} className={`flex flex-col leading-none ${stat.hide ? 'invisible' : ''}`}>
-                          <span className="text-[10px] text-slate-300 uppercase tracking-wide">{stat.label}</span>
+                          <span className="text-[12px] text-slate-300 uppercase tracking-wide">{stat.label}</span>
                           <span className={`text-sm font-bold ${stat.color}`}>{stat.value}</span>
                         </div>
                       ))}
@@ -212,7 +212,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                       { emoji: '🐟', label: 'Fish',     value: fmtN(fish),      color: 'text-cyan-300'    },
                     ] as const).map(r => (
                       <div key={r.label} className="flex flex-col leading-none">
-                        <span className="text-[10px] text-slate-300 uppercase tracking-wide">{r.emoji} {r.label}</span>
+                        <span className="text-[12px] text-slate-300 uppercase tracking-wide">{r.emoji} {r.label}</span>
                         <span className={`text-sm font-bold tabular-nums ${r.color}`}>{r.value}</span>
                       </div>
                     ))}
@@ -223,19 +223,19 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                 <div className="flex flex-wrap gap-1 leading-none">
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-900/40 border border-amber-700/50">
                     <span>{weapon.emoji}</span>
-                    <span className="text-[11px] font-semibold text-amber-100">{weapon.name}</span>
-                    <span className="text-[11px] font-bold text-amber-400">+{fmtN(weapon.attackBonus)} ATK</span>
+                    <span className="text-[13px] font-semibold text-amber-100">{weapon.name}</span>
+                    <span className="text-[13px] font-bold text-amber-400">+{fmtN(weapon.attackBonus)} ATK</span>
                   </span>
                   <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-blue-900/40 border border-blue-700/50">
                     <span>{armor.emoji}</span>
-                    <span className="text-[11px] font-semibold text-blue-100">{armor.name}</span>
-                    <span className="text-[11px] font-bold text-blue-400">+{fmtN(armor.defenseBonus)} DEF</span>
+                    <span className="text-[13px] font-semibold text-blue-100">{armor.name}</span>
+                    <span className="text-[13px] font-bold text-blue-400">+{fmtN(armor.defenseBonus)} DEF</span>
                   </span>
                   {player.equipment.accessoryTier > 0 && (
                     <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-900/40 border border-emerald-700/50">
                       <span>{accessory.emoji}</span>
-                      <span className="text-[11px] font-semibold text-emerald-100">{accessory.name}</span>
-                      <span className="text-[11px] font-bold text-emerald-400">+{fmtN(accessory.hpBonus)} HP</span>
+                      <span className="text-[13px] font-semibold text-emerald-100">{accessory.name}</span>
+                      <span className="text-[13px] font-bold text-emerald-400">+{fmtN(accessory.hpBonus)} HP</span>
                     </span>
                   )}
                 </div>
@@ -381,14 +381,14 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
               <div className="flex flex-col gap-1">
                 {/* Bonus label — always reserves space so grid never shifts */}
                 <div className={`min-h-[20px] ${bonus && bonus.mult > 1 ? '' : 'invisible pointer-events-none'}`}>
-                  <div className={`self-start text-[10px] font-bold px-2 py-0.5 rounded border border-amber-600/50 bg-amber-900/30 ${bonus?.color ?? ''}`}>
+                  <div className={`self-start text-[12px] font-bold px-2 py-0.5 rounded border border-amber-600/50 bg-amber-900/30 ${bonus?.color ?? ''}`}>
                     💰 {bonus?.label ?? '—'} Gold &amp; XP
                   </div>
                 </div>
                 <div className="grid grid-cols-5 gap-1">
                   {stats.map(s => (
                     <div key={s.label} className="flex flex-col items-center py-1.5 rounded-lg border border-green-700/40 bg-green-900/20">
-                      <span className="text-[10px] text-green-400/70 uppercase tracking-wide font-semibold leading-none mb-0.5">{s.label}</span>
+                      <span className="text-[12px] text-green-400/70 uppercase tracking-wide font-semibold leading-none mb-0.5">{s.label}</span>
                       <span className="text-sm font-black text-green-300 tabular-nums leading-none">{fmtN(s.value as number)}</span>
                     </div>
                   ))}
@@ -414,7 +414,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
             <button
               onClick={handleAttack}
               disabled={locked || autoAttack}
-              className="py-1 px-2 rounded font-bold text-[10px] uppercase tracking-wide
+              className="py-1 px-2 rounded font-bold text-[12px] uppercase tracking-wide
                 bg-primary text-primary-foreground border border-primary/50
                 hover:brightness-110 active:scale-95
                 disabled:opacity-40 disabled:cursor-not-allowed
@@ -427,7 +427,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
               onPointerUp={stopPotionHold}
               onPointerLeave={stopPotionHold}
               disabled={player.potions <= 0 || player.hp >= player.maxHp}
-              className="py-1 px-2 rounded font-bold text-[10px] uppercase tracking-wide
+              className="py-1 px-2 rounded font-bold text-[12px] uppercase tracking-wide
                 bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
                 hover:brightness-110 active:scale-95
                 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
@@ -436,7 +436,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
             </button>
             <button
               onClick={() => setAutoAttack(a => !a)}
-              className={`py-1 px-2 rounded font-bold text-[10px] uppercase tracking-wide
+              className={`py-1 px-2 rounded font-bold text-[12px] uppercase tracking-wide
                 border transition-all duration-150 active:scale-95
                 ${autoAttack
                   ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-sm shadow-amber-500/20'

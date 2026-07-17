@@ -6,7 +6,7 @@ import { fmtN } from '@/lib/utils';
 function SectionHeader({ label }: { label: string }) {
   return (
     <div
-      className="px-4 pt-3 pb-1 text-[12px] font-semibold uppercase tracking-widest border-b"
+      className="px-4 pt-3 pb-1 text-[14px] font-semibold uppercase tracking-widest border-b"
       style={{ color: '#94a3b8', borderColor: 'rgba(255,255,255,0.06)' }}
     >
       {label}
@@ -20,9 +20,9 @@ function StatRow({
   return (
     <div className="flex items-center px-4 py-[5px]">
       <span className="text-base mr-2 flex-shrink-0 w-5 text-center leading-none">{icon}</span>
-      <span className="text-[12px] flex-1" style={{ color: '#94a3b8' }}>{label}</span>
+      <span className="text-[14px] flex-1" style={{ color: '#94a3b8' }}>{label}</span>
       <span
-        className="text-[13px] font-bold tabular-nums"
+        className="text-[15px] font-bold tabular-nums"
         style={{ color: valueColor ?? '#e2e8f0' }}
       >
         {value}
@@ -60,7 +60,7 @@ export function PlayerStatsPanel() {
 
       {/* XP bar */}
       <div className="px-4 pt-1 pb-2">
-        <div className="flex justify-between text-[12px] mb-1" style={{ color: '#94a3b8' }}>
+        <div className="flex justify-between text-[14px] mb-1" style={{ color: '#94a3b8' }}>
           <span>XP</span>
           <span className="tabular-nums" style={{ color: '#94a3b8' }}>{fmtN(player.xp)} / {fmtN(player.xpToNext)}</span>
         </div>
@@ -104,7 +104,7 @@ export function PlayerStatsPanel() {
 
 function GearRow({ emoji, name, bonus, bonusColor }: { emoji: string; name: string; bonus: string; bonusColor: string }) {
   return (
-    <div className="flex items-center gap-2 text-[12px]">
+    <div className="flex items-center gap-2 text-[14px]">
       <span className="flex-shrink-0">{emoji}</span>
       <span className="flex-1 truncate" style={{ color: '#94a3b8' }}>{name}</span>
       <span className="font-bold flex-shrink-0" style={{ color: bonusColor }}>{bonus}</span>

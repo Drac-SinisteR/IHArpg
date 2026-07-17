@@ -27,7 +27,7 @@ function FloatingNumberItem({ num, onDone }: { num: FloatingNumber; onDone: (id:
             {num.value}
           </span>
           <span
-            className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded"
+            className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5 rounded"
             style={{
               background: num.isPlayer ? 'rgba(239,68,68,0.3)' : 'rgba(234,179,8,0.3)',
               border: `1px solid ${num.isPlayer ? 'rgba(239,68,68,0.6)' : 'rgba(234,179,8,0.6)'}`,

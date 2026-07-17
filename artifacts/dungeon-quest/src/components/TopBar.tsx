@@ -55,12 +55,12 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-7 h-7 opacity-90" />
         <div className="flex flex-col leading-none">
           <span
-            className="font-bold text-[15px] tracking-tight"
+            className="font-bold text-[17px] tracking-tight"
             style={{ color: '#e2e8f0', fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
           >
             IHAsolo
           </span>
-          <span className="text-[11px] uppercase tracking-widest" style={{ color: '#94a3b8' }}>Browser MMO</span>
+          <span className="text-[13px] uppercase tracking-widest" style={{ color: '#94a3b8' }}>Browser MMO</span>
         </div>
       </div>
 
@@ -71,15 +71,15 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         {ev.active ? (
           <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
             style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
-            <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>🌙 Weekend Event</span>
-            <span className="text-[12px] font-semibold" style={{ color: '#f59e0b' }}>×5 XP &amp; Gold</span>
-            <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>ends {ev.endsIn}</span>
+            <span className="text-[14px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>🌙 Weekend Event</span>
+            <span className="text-[14px] font-semibold" style={{ color: '#f59e0b' }}>×5 XP &amp; Gold</span>
+            <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>ends {ev.endsIn}</span>
           </div>
         ) : (
           <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
             style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.06)' }}>
-            <span className="text-[12px]" style={{ color: '#94a3b8' }}>🌙 Next event in</span>
-            <span className="text-[12px] tabular-nums font-medium" style={{ color: '#94a3b8' }}>{ev.startsIn}</span>
+            <span className="text-[14px]" style={{ color: '#94a3b8' }}>🌙 Next event in</span>
+            <span className="text-[14px] tabular-nums font-medium" style={{ color: '#94a3b8' }}>{ev.startsIn}</span>
           </div>
         )}
 
@@ -87,9 +87,9 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         {boostActive && (
           <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
             style={{ background: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.3)' }}>
-            <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
-            <span className="text-[12px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
-            <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
+            <span className="text-[14px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
+            <span className="text-[14px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
+            <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
           </div>
         )}
 
@@ -100,7 +100,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         {isBoostDev && (
           <button
             onClick={() => activateBoost(player.name)}
-            className="px-2 py-1 rounded text-[10px] font-bold border transition-all"
+            className="px-2 py-1 rounded text-[12px] font-bold border transition-all"
             style={{
               background: 'rgba(99,102,241,0.1)',
               borderColor: 'rgba(99,102,241,0.3)',
@@ -117,7 +117,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               const active = speedMultiplier === s;
               return (
                 <button key={s} onClick={() => onSpeedChange(s)}
-                  className="text-[10px] font-bold px-1.5 py-0.5 rounded transition-all"
+                  className="text-[12px] font-bold px-1.5 py-0.5 rounded transition-all"
                   style={{
                     background: active ? 'rgba(245,158,11,0.2)' : 'transparent',
                     color: active ? '#f59e0b' : '#94a3b8',

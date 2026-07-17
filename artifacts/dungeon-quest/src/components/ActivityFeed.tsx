@@ -49,7 +49,7 @@ function timeAgo(ts: number): string {
 
 function SectionHeader({ label, dot }: { label: string; dot?: string }) {
   return (
-    <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest border-b flex-shrink-0 flex items-center gap-1.5"
+    <div className="px-3 py-1.5 text-[12px] font-semibold uppercase tracking-widest border-b flex-shrink-0 flex items-center gap-1.5"
       style={{ color: '#94a3b8', borderColor: 'rgba(255,255,255,0.06)', background: '#0d1117' }}>
       {dot && <span className={`w-1.5 h-1.5 rounded-full inline-block ${dot}`} />}
       {label}
@@ -74,17 +74,17 @@ export function ActivityFeed() {
       <div ref={feedRef} className="overflow-y-auto"
         style={{ maxHeight: '160px', scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
         {activities.length === 0 ? (
-          <div className="px-3 py-3 text-[11px]" style={{ color: '#94a3b8' }}>No activity yet…</div>
+          <div className="px-3 py-3 text-[13px]" style={{ color: '#94a3b8' }}>No activity yet…</div>
         ) : (
           activities.map((entry, i) => (
             <div key={entry.id} className="flex items-start gap-2 px-3 py-1.5 border-b"
               style={{ borderColor: 'rgba(255,255,255,0.04)', opacity: i === 0 ? 1 : i < 4 ? 0.85 : 0.65 }}>
-              <span className="text-[10px] flex-shrink-0 mt-0.5" style={{ color: '#94a3b8' }}>{ICON_MAP[entry.type]}</span>
-              <span className="text-[11px] flex-1 min-w-0 break-words leading-snug" style={{ color: COLOR_MAP[entry.type] }}>
+              <span className="text-[12px] flex-shrink-0 mt-0.5" style={{ color: '#94a3b8' }}>{ICON_MAP[entry.type]}</span>
+              <span className="text-[13px] flex-1 min-w-0 break-words leading-snug" style={{ color: COLOR_MAP[entry.type] }}>
                 {entry.text}
               </span>
               {entry.timestamp && (
-                <span className="text-[10px] flex-shrink-0 mt-0.5 tabular-nums whitespace-nowrap" style={{ color: '#94a3b8' }}>
+                <span className="text-[12px] flex-shrink-0 mt-0.5 tabular-nums whitespace-nowrap" style={{ color: '#94a3b8' }}>
                   {timeAgo(entry.timestamp)}
                 </span>
               )}
@@ -111,7 +111,7 @@ export function RecentLoot() {
       <SectionHeader label="Recent Loot" />
       <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
         {lootEntries.length === 0 ? (
-          <div className="px-3 py-2 text-[11px]" style={{ color: '#94a3b8' }}>No loot yet…</div>
+          <div className="px-3 py-2 text-[13px]" style={{ color: '#94a3b8' }}>No loot yet…</div>
         ) : (
           lootEntries.map((entry, i) => {
             const icon = LOOT_ICONS[i % LOOT_ICONS.length];
@@ -120,10 +120,10 @@ export function RecentLoot() {
             return (
               <div key={entry.id} className="flex items-start gap-2 px-3 py-1.5 border-b"
                 style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
-                <span className="text-[14px] flex-shrink-0 mt-0.5">{icon}</span>
+                <span className="text-[16px] flex-shrink-0 mt-0.5">{icon}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[11px] break-words font-medium leading-snug" style={{ color: '#cbd5e1' }}>{short}</div>
-                  <div className="text-[10px] flex items-center gap-2 mt-0.5" style={{ color: '#94a3b8' }}>
+                  <div className="text-[13px] break-words font-medium leading-snug" style={{ color: '#cbd5e1' }}>{short}</div>
+                  <div className="text-[12px] flex items-center gap-2 mt-0.5" style={{ color: '#94a3b8' }}>
                     <span>{rarity}</span>
                     {entry.timestamp && (
                       <span className="tabular-nums">{timeAgo(entry.timestamp)}</span>
@@ -157,8 +157,8 @@ export function RecentCombatLog() {
         {recent.map((entry, i) => (
           <div key={entry.id} className="flex items-start gap-1.5 px-3 py-1 border-b"
             style={{ borderColor: 'rgba(255,255,255,0.04)', opacity: i === 0 ? 1 : i < 6 ? 0.9 : 0.7 }}>
-            <span className="text-[10px] flex-shrink-0 mt-0.5" style={{ color: '#94a3b8' }}>{ICON_MAP[entry.type]}</span>
-            <span className="text-[11px] flex-1 min-w-0 break-words leading-snug" style={{ color: COLOR_MAP[entry.type] }}>
+            <span className="text-[12px] flex-shrink-0 mt-0.5" style={{ color: '#94a3b8' }}>{ICON_MAP[entry.type]}</span>
+            <span className="text-[13px] flex-1 min-w-0 break-words leading-snug" style={{ color: COLOR_MAP[entry.type] }}>
               {entry.text}
             </span>
           </div>

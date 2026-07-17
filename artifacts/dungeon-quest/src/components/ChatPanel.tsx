@@ -94,10 +94,10 @@ export function ChatPanel({ username }: ChatPanelProps) {
         className="flex-shrink-0 px-4 py-1.5 flex items-center gap-2 border-b"
         style={{ borderColor: 'rgba(99,102,241,0.2)' }}
       >
-        <span className="text-[11px] font-black uppercase tracking-widest text-indigo-300" style={{ textShadow: '0 0 8px rgba(129,140,248,0.5)' }}>
+        <span className="text-[13px] font-black uppercase tracking-widest text-indigo-300" style={{ textShadow: '0 0 8px rgba(129,140,248,0.5)' }}>
           💬 World Chat
         </span>
-        <span className="text-[12px] text-slate-400 font-semibold">last 50 · 200 char</span>
+        <span className="text-[14px] text-slate-400 font-semibold">last 50 · 200 char</span>
       </div>
 
       {/* Messages */}
@@ -117,7 +117,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
                 {msg.username}
               </span>
               <span className="text-slate-300 flex-1 break-words min-w-0">{msg.message}</span>
-              <span className="text-[11px] text-slate-400 flex-shrink-0 mt-0.5">{timeAgo(msg.created_at)}</span>
+              <span className="text-[13px] text-slate-400 flex-shrink-0 mt-0.5">{timeAgo(msg.created_at)}</span>
             </div>
           ))
         )}
@@ -146,7 +146,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
               onFocus={e => (e.target.style.borderColor = 'rgba(129,140,248,0.7)')}
               onBlur={e => (e.target.style.borderColor = error ? 'rgba(239,68,68,0.5)' : 'rgba(99,102,241,0.35)')}
             />
-            <span className="text-[11px] text-slate-400 tabular-nums flex-shrink-0">{input.length}/200</span>
+            <span className="text-[13px] text-slate-400 tabular-nums flex-shrink-0">{input.length}/200</span>
             <button
               type="submit"
               disabled={!input.trim() || sending}
@@ -164,7 +164,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
         ) : (
           <div className="flex-1 text-xs text-slate-400 text-center py-1">Set your hero name to chat</div>
         )}
-        {error && <span className="text-[10px] text-red-400">{error}</span>}
+        {error && <span className="text-[12px] text-red-400">{error}</span>}
       </form>
     </div>
   );

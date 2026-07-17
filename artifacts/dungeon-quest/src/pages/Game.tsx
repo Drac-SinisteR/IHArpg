@@ -206,19 +206,19 @@ function ZoneEventRow() {
 
         {/* Line 1: label · name · difficulty · pit badge */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[12px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>{zoneLabel}</span>
-          <span className="text-[14px] font-bold leading-none" style={{ color: '#e2e8f0' }}>{zoneName}</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold"
+          <span className="text-[14px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>{zoneLabel}</span>
+          <span className="text-[16px] font-bold leading-none" style={{ color: '#e2e8f0' }}>{zoneName}</span>
+          <span className="text-[12px] px-1.5 py-0.5 rounded font-semibold"
             style={{ background: 'rgba(52,211,153,0.12)', color: '#34d399', border: '1px solid rgba(52,211,153,0.2)' }}>
             {difficulty}
           </span>
           {state.pitMode && (
-            <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold"
+            <span className="text-[12px] px-1.5 py-0.5 rounded font-semibold"
               style={{ background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}>
               PIT MODE
             </span>
           )}
-          <span className="text-[12px] leading-snug" style={{ color: '#94a3b8' }}>{description}</span>
+          <span className="text-[14px] leading-snug" style={{ color: '#94a3b8' }}>{description}</span>
         </div>
 
         {/* Line 2: kills/gather progress + HP bar */}
@@ -226,7 +226,7 @@ function ZoneEventRow() {
           {zone.zoneId === 12 ? (
             /* Meadow: gather session progress */
             <div className="flex items-center gap-1.5 flex-shrink-0">
-              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>
+              <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>
                 🌿 <span style={{ color: '#4ade80', fontWeight: 700 }}>{fmtN(state.meadowGatherCount ?? 0)}</span>/{fmtN(100_000)}
               </span>
               <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', width: '64px' }}>
@@ -237,7 +237,7 @@ function ZoneEventRow() {
           ) : !pitMode && zoneData?.killsToAdvance ? (
             /* Combat zones: kill progress */
             <div className="flex items-center gap-1.5 flex-shrink-0">
-              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>
+              <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>
                 ☠ <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>/{fmtN(zoneData.killsToAdvance)}
               </span>
               <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', width: '64px' }}>
@@ -247,11 +247,11 @@ function ZoneEventRow() {
             </div>
           ) : null}
           <div className="flex items-center gap-1.5 flex-1 min-w-0">
-            <span className="text-[12px] flex-shrink-0" style={{ color: '#94a3b8' }}>❤ HP</span>
+            <span className="text-[14px] flex-shrink-0" style={{ color: '#94a3b8' }}>❤ HP</span>
             <div className="flex-1 min-w-0">
               <HpBar current={state.player.hp} max={state.player.maxHp} size="sm" showText={false} />
             </div>
-            <span className="text-[12px] tabular-nums flex-shrink-0" style={{ color: '#94a3b8' }}>{fmtN(state.player.hp)}/{fmtN(state.player.maxHp)}</span>
+            <span className="text-[14px] tabular-nums flex-shrink-0" style={{ color: '#94a3b8' }}>{fmtN(state.player.hp)}/{fmtN(state.player.maxHp)}</span>
           </div>
         </div>
 
@@ -300,7 +300,7 @@ function TabsStrip({ activeTab, onTabChange, skyFortressUnlocked, maxZoneReached
           <button
             key={tab}
             onClick={() => onTabChange(isActive ? null : tab)}
-            className="flex-shrink-0 px-3 h-full text-[12px] font-medium whitespace-nowrap border-r transition-all"
+            className="flex-shrink-0 px-3 h-full text-[14px] font-medium whitespace-nowrap border-r transition-all"
             style={{
               borderColor: 'rgba(255,255,255,0.06)',
               background: isActive ? 'rgba(255,255,255,0.06)' : 'transparent',
@@ -436,17 +436,17 @@ function GameContent() {
           style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
           {ev.active ? (
             <>
-              <div className="text-[12px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT #2</div>
-              <div className="text-[28px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
-              <div className="text-[12px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
-              <div className="text-[12px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+              <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT #2</div>
+              <div className="text-[30px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
+              <div className="text-[14px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
+              <div className="text-[14px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
             </>
           ) : (
             <>
-              <div className="text-[12px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
-              <div className="text-[22px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
-              <div className="text-[12px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
-              <div className="text-[12px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+              <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
+              <div className="text-[24px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
+              <div className="text-[14px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
+              <div className="text-[14px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
             </>
           )}
         </div>

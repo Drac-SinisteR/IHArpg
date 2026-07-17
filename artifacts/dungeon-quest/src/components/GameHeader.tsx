@@ -92,7 +92,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
         const ev = getEventCountdown();
         return ev.active ? (
           <div
-            className="w-full text-center py-0.5 text-[10px] font-black uppercase tracking-[0.2em] event-text-shimmer"
+            className="w-full text-center py-0.5 text-[12px] font-black uppercase tracking-[0.2em] event-text-shimmer"
             style={{ background: 'linear-gradient(90deg, transparent, rgba(251,191,36,0.12), transparent)', color: '#fde047', borderBottom: '1px solid rgba(251,191,36,0.2)' }}
           >
             ⚡ BONUS WEEKEND EVENT ACTIVE — ×5 XP &amp; ×5 GOLD ⚡
@@ -102,7 +102,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
       {boostActive && (
         <div
-          className="w-full text-center py-0.5 text-[10px] font-black uppercase tracking-[0.18em]"
+          className="w-full text-center py-0.5 text-[12px] font-black uppercase tracking-[0.18em]"
           style={{
             background: 'linear-gradient(90deg, transparent, rgba(139,92,246,0.18), transparent)',
             color: '#c4b5fd',
@@ -121,7 +121,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           {/* Brand row */}
           <div className="flex items-center gap-1.5">
             <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-5 h-5 flex-shrink-0" />
-            <span className="text-[11px] font-black tracking-widest uppercase" style={{ color: '#c9a227', textShadow: '0 0 10px rgba(201,162,39,0.7)' }}>
+            <span className="text-[13px] font-black tracking-widest uppercase" style={{ color: '#c9a227', textShadow: '0 0 10px rgba(201,162,39,0.7)' }}>
               IHAsolo
             </span>
           </div>
@@ -135,7 +135,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               {player.name}
             </span>
             <span
-              className="text-[11px] font-black px-2 py-0.5 rounded-full border flex-shrink-0 leading-none"
+              className="text-[13px] font-black px-2 py-0.5 rounded-full border flex-shrink-0 leading-none"
               style={{
                 background: 'rgba(99,102,241,0.25)',
                 borderColor: 'rgba(129,140,248,0.6)',
@@ -150,7 +150,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
           {/* Gold — own row so large numbers never clip */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[9px] font-black uppercase tracking-widest text-amber-600/80 flex-shrink-0">💰 Gold</span>
+            <span className="text-[11px] font-black uppercase tracking-widest text-amber-600/80 flex-shrink-0">💰 Gold</span>
             <span
               className="font-mono font-black text-amber-300 text-sm tabular-nums leading-none truncate"
               style={{ textShadow: '0 0 10px rgba(251,191,36,0.7)' }}
@@ -161,7 +161,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
           {/* XP bar */}
           <div className="header-xp-row mt-0.5">
-            <div className="flex justify-between text-[10px] font-semibold mb-0.5">
+            <div className="flex justify-between text-[12px] font-semibold mb-0.5">
               <span className="text-indigo-300 font-black">✨ XP</span>
               <span className="font-mono text-slate-300 tabular-nums">{fmtBig(player.xp)}<span className="text-slate-600 mx-0.5">/</span>{fmtBig(player.xpToNext)}</span>
             </div>
@@ -200,7 +200,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             <>
               <div className="flex items-center gap-2">
                 <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, transparent, #ef4444)' }} />
-                <span className="text-[10px] font-black uppercase tracking-[0.25em]" style={{ color: '#f87171', textShadow: '0 0 12px rgba(239,68,68,1)' }}>
+                <span className="text-[12px] font-black uppercase tracking-[0.25em]" style={{ color: '#f87171', textShadow: '0 0 12px rgba(239,68,68,1)' }}>
                   ⚔ THE PIT
                 </span>
                 <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, #ef4444, transparent)' }} />
@@ -212,7 +212,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 WAVE {pitWave}
               </div>
               <span
-                className="text-[11px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
+                className="text-[13px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
                 style={{ background: 'rgba(153,27,27,0.5)', borderColor: 'rgba(252,165,165,0.7)', color: '#fca5a5', textShadow: '0 0 10px rgba(252,165,165,0.8)', boxShadow: '0 0 12px rgba(239,68,68,0.3)' }}
               >
                 Endless Combat
@@ -222,7 +222,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             <>
               <div className="flex items-center gap-2">
                 <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, transparent, #fbbf24)' }} />
-                <span className="text-[10px] font-black uppercase tracking-[0.25em]" style={{ color: '#fde68a', textShadow: '0 0 12px rgba(251,191,36,1)' }}>
+                <span className="text-[12px] font-black uppercase tracking-[0.25em]" style={{ color: '#fde68a', textShadow: '0 0 12px rgba(251,191,36,1)' }}>
                   🌟 THE BEYOND
                 </span>
                 <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, #fbbf24, transparent)' }} />
@@ -234,7 +234,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 Combat Arena
               </div>
               <span
-                className="text-[11px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
+                className="text-[13px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
                 style={{ background: 'rgba(120,53,15,0.5)', borderColor: 'rgba(251,191,36,0.8)', color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.9)', boxShadow: '0 0 14px rgba(251,191,36,0.35)' }}
               >
                 Extreme Difficulty
@@ -244,7 +244,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             <>
               <div className="flex items-center gap-2">
                 <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, transparent, #c084fc)' }} />
-                <span className="text-[10px] font-black uppercase tracking-[0.25em]" style={{ color: '#e9d5ff', textShadow: '0 0 12px rgba(192,132,252,1)' }}>
+                <span className="text-[12px] font-black uppercase tracking-[0.25em]" style={{ color: '#e9d5ff', textShadow: '0 0 12px rgba(192,132,252,1)' }}>
                   🌟 THE BEYOND
                 </span>
                 <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, #c084fc, transparent)' }} />
@@ -256,7 +256,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 The Void
               </div>
               <span
-                className="text-[11px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
+                className="text-[13px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
                 style={{ background: 'rgba(59,7,100,0.6)', borderColor: 'rgba(192,132,252,0.8)', color: '#c084fc', textShadow: '0 0 10px rgba(192,132,252,0.9)', boxShadow: '0 0 14px rgba(168,85,247,0.4)' }}
               >
                 ??? Difficulty
@@ -266,7 +266,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             <>
               <div className="flex items-center gap-2">
                 <div className="h-px w-6 opacity-50" style={{ background: 'linear-gradient(90deg, transparent, #38bdf8)' }} />
-                <span className="text-[10px] font-black uppercase tracking-[0.22em]" style={{ color: '#7dd3fc', textShadow: '0 0 10px rgba(56,189,248,0.9)' }}>
+                <span className="text-[12px] font-black uppercase tracking-[0.22em]" style={{ color: '#7dd3fc', textShadow: '0 0 10px rgba(56,189,248,0.9)' }}>
                   Zone {zone.zoneId + 1}
                 </span>
                 <div className="h-px w-6 opacity-50" style={{ background: 'linear-gradient(90deg, #38bdf8, transparent)' }} />
@@ -279,7 +279,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               </div>
               <div className="flex items-center gap-2">
                 <span
-                  className="text-[11px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wide"
+                  className="text-[13px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wide"
                   style={{
                     background: 'rgba(8,100,145,0.4)',
                     borderColor: 'rgba(34,211,238,0.7)',
@@ -334,7 +334,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 {/* Label row — mirrors zone's divider line pattern */}
                 <div className="flex items-center gap-2">
                   <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, transparent, #fbbf24)' }} />
-                  <span className="text-[10px] font-black uppercase tracking-[0.25em] event-title" style={{ color: '#fde68a' }}>
+                  <span className="text-[12px] font-black uppercase tracking-[0.25em] event-title" style={{ color: '#fde68a' }}>
                     ⚡ BONUS WEEKEND
                   </span>
                   <div className="h-px w-8 opacity-60" style={{ background: 'linear-gradient(90deg, #fbbf24, transparent)' }} />
@@ -350,14 +350,14 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
                 {/* Pill badge — same style as zone difficulty badge */}
                 <span
-                  className="event-badge text-[11px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
+                  className="event-badge text-[13px] font-black px-3 py-1 rounded-full border uppercase tracking-widest"
                   style={{ background: 'rgba(120,53,15,0.5)', borderColor: 'rgba(251,191,36,0.8)', color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.9)', boxShadow: '0 0 14px rgba(251,191,36,0.35)' }}
                 >
                   ⚡ Live Now
                 </span>
 
                 {/* Countdown */}
-                <span className="text-[12px] font-bold tabular-nums font-mono" style={{ color: '#fca5a5' }}>
+                <span className="text-[14px] font-bold tabular-nums font-mono" style={{ color: '#fca5a5' }}>
                   Ends in {ev.endsIn}
                 </span>
               </div>
@@ -393,7 +393,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               <div className="flex items-center gap-2">
                 <div className="h-px w-6 opacity-50" style={{ background: `linear-gradient(90deg, transparent, ${isFirstEver ? '#fbbf24' : '#818cf8'})` }} />
                 <span
-                  className="text-[10px] font-black uppercase tracking-[0.22em]"
+                  className="text-[12px] font-black uppercase tracking-[0.22em]"
                   style={{ color: isFirstEver ? '#fde68a' : '#a5b4fc', textShadow: isFirstEver ? '0 0 10px rgba(251,191,36,0.9)' : '0 0 10px rgba(99,102,241,0.9)' }}
                 >
                   🌙 Event #{evNum}
@@ -404,7 +404,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               {/* First-ever badge */}
               {isFirstEver && (
                 <span
-                  className="text-[9px] font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-full"
+                  className="text-[11px] font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-full"
                   style={{ background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.5)', color: '#fde047', textShadow: '0 0 8px rgba(251,191,36,0.8)' }}
                 >
                   🎉 First Ever!
@@ -421,13 +421,13 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
               {/* Pill badge */}
               <span
-                className="text-[11px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wide"
+                className="text-[13px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wide"
                 style={{ background: 'rgba(30,27,75,0.5)', borderColor: 'rgba(129,140,248,0.6)', color: '#a5b4fc', textShadow: '0 0 8px rgba(129,140,248,0.7)', boxShadow: '0 0 10px rgba(99,102,241,0.25)' }}
               >
                 ×5 XP &amp; ×5 Gold
               </span>
 
-              <span className="text-[11px] font-bold" style={{ color: '#39ff14', textShadow: '0 0 8px rgba(57,255,20,0.85), 0 0 18px rgba(57,255,20,0.45)' }}>
+              <span className="text-[13px] font-bold" style={{ color: '#39ff14', textShadow: '0 0 8px rgba(57,255,20,0.85), 0 0 18px rgba(57,255,20,0.45)' }}>
                 Fri 5pm → Sun 11pm ET
               </span>
             </div>
@@ -527,7 +527,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                     <button
                       key={s}
                       onClick={() => onSpeedChange(s)}
-                      className="text-[10px] font-black px-1.5 py-0.5 rounded-lg border transition-all"
+                      className="text-[12px] font-black px-1.5 py-0.5 rounded-lg border transition-all"
                       style={{
                         background: active ? 'rgba(234,179,8,0.3)' : 'rgba(20,20,40,0.5)',
                         borderColor: active ? 'rgba(234,179,8,0.8)' : 'rgba(100,100,140,0.4)',
@@ -585,7 +585,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                     <div className="px-3 py-4 text-center text-xs text-slate-600">No one online right now</div>
                   ) : (
                     <>
-                      <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-[9px] uppercase tracking-widest font-bold text-slate-600 border-b" style={{ borderColor: 'rgba(52,211,153,0.08)' }}>
+                      <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-[11px] uppercase tracking-widest font-bold text-slate-600 border-b" style={{ borderColor: 'rgba(52,211,153,0.08)' }}>
                         <span>Player</span>
                         <span className="text-center">Kills</span>
                         <span className="text-right">Furthest Zone</span>
@@ -594,8 +594,8 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                         {onlinePlayers.map((p, i) => (
                           <li key={i} className="grid grid-cols-3 items-center px-3 py-1.5 hover:bg-emerald-950/40 transition-colors gap-1">
                             <span className="text-xs font-bold text-slate-100 truncate">{p.username}</span>
-                            <span className="text-[10px] font-mono font-semibold text-amber-400 text-center">{fmt(p.total_kills)}</span>
-                            <span className="text-[10px] font-semibold text-emerald-500 text-right truncate">{zoneLabel(p.furthest_zone_id)}</span>
+                            <span className="text-[12px] font-mono font-semibold text-amber-400 text-center">{fmt(p.total_kills)}</span>
+                            <span className="text-[12px] font-semibold text-emerald-500 text-right truncate">{zoneLabel(p.furthest_zone_id)}</span>
                           </li>
                         ))}
                       </ul>

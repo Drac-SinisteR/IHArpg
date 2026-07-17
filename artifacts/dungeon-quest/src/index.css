@@ -171,6 +171,9 @@
 }
 
 @layer base {
+  html {
+    font-size: 106.25%;
+  }
   * {
     @apply border-border;
   }

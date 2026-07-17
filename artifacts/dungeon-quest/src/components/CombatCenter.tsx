@@ -131,40 +131,40 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
       >
         {/* Name + badges row */}
         <div className="flex items-center gap-1.5 flex-wrap mb-1">
-          <span className="text-[15px] font-bold leading-tight" style={{ color: rarity ? rarity.glowColor : '#e2e8f0' }}>
+          <span className="text-[17px] font-bold leading-tight" style={{ color: rarity ? rarity.glowColor : '#e2e8f0' }}>
             {enemy.name}
           </span>
-          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded tabular-nums"
+          <span className="text-[12px] font-semibold px-1.5 py-0.5 rounded tabular-nums"
             style={{ background: 'rgba(239,68,68,0.12)', color: '#f87171', border: '1px solid rgba(239,68,68,0.18)' }}>
             Lv.{enemy.level}
           </span>
-          <span className="text-[10px] capitalize px-1.5 py-0.5 rounded"
+          <span className="text-[12px] capitalize px-1.5 py-0.5 rounded"
             style={{ background: 'rgba(255,255,255,0.07)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.12)' }}>
             {enemy.category}
           </span>
           {rarity && (
-            <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor}`}>
+            <span className={`text-[11px] font-bold uppercase px-1.5 py-0.5 rounded border ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor}`}>
               {rarity.emoji} {rarity.name}
             </span>
           )}
           {enemy.isBoss && (
-            <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border"
+            <span className="text-[11px] font-bold uppercase px-1.5 py-0.5 rounded border"
               style={{ background: 'rgba(127,29,29,0.6)', color: '#fca5a5', borderColor: 'rgba(239,68,68,0.5)' }}>
               {enemy.bossLabel}
             </span>
           )}
           {kills > 0 && (
-            <span className="text-[9px] tabular-nums ml-auto" style={{ color: '#94a3b8' }}>💀 ×{fmtN(kills)}</span>
+            <span className="text-[11px] tabular-nums ml-auto" style={{ color: '#94a3b8' }}>💀 ×{fmtN(kills)}</span>
           )}
         </div>
 
         {/* HP bar row */}
         <div className="flex items-center gap-2">
           {bonus && bonus.mult > 1 && (
-            <span className={`text-[10px] font-bold flex-shrink-0 ${bonus.color}`}>+{bonus.label}</span>
+            <span className={`text-[12px] font-bold flex-shrink-0 ${bonus.color}`}>+{bonus.label}</span>
           )}
           <div className="flex-1 min-w-0">
-            <div className="flex justify-between text-[10px] mb-0.5" style={{ color: '#94a3b8' }}>
+            <div className="flex justify-between text-[12px] mb-0.5" style={{ color: '#94a3b8' }}>
               <span>HP</span>
               <span className="tabular-nums font-medium" style={{ color: '#e2e8f0' }}>{fmtN(enemy.hp)}/{fmtN(enemy.maxHp)}</span>
             </div>
@@ -183,7 +183,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             <button
               onClick={handleAttack}
               disabled={locked || autoAttack}
-              className="py-1.5 px-2 rounded text-[10px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
                 background: locked || autoAttack ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
                 color: '#a5b4fc',
@@ -197,7 +197,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               onPointerUp={stopPotionHold}
               onPointerLeave={stopPotionHold}
               disabled={player.potions <= 0 || player.hp >= player.maxHp}
-              className="py-1.5 px-2 rounded text-[10px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+              className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
               style={{
                 background: 'rgba(16,185,129,0.1)',
                 color: '#34d399',
@@ -208,7 +208,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             </button>
             <button
               onClick={() => setAutoAttack(a => !a)}
-              className="py-1.5 px-2 rounded text-[10px] font-bold transition-all active:scale-95"
+              className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
               style={{
                 background: autoAttack ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)',
                 color: autoAttack ? '#f59e0b' : '#64748b',
@@ -242,18 +242,18 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           style={{ background: 'rgba(13,17,23,0.65)', borderLeft: '1px solid rgba(255,255,255,0.06)', width: '58px' }}
         >
           <div className="flex flex-col items-center gap-0.5">
-            <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#6ee7b7' }}>HP</span>
-            <span className="text-[11px] font-black tabular-nums text-center leading-tight" style={{ color: '#4ade80' }}>{fmtN(enemy.maxHp)}</span>
+            <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#6ee7b7' }}>HP</span>
+            <span className="text-[13px] font-black tabular-nums text-center leading-tight" style={{ color: '#4ade80' }}>{fmtN(enemy.maxHp)}</span>
           </div>
           <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
           <div className="flex flex-col items-center gap-0.5">
-            <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#fca5a5' }}>ATK</span>
-            <span className="text-[11px] font-black tabular-nums text-center leading-tight" style={{ color: '#f87171' }}>{fmtN(enemy.attack)}</span>
+            <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#fca5a5' }}>ATK</span>
+            <span className="text-[13px] font-black tabular-nums text-center leading-tight" style={{ color: '#f87171' }}>{fmtN(enemy.attack)}</span>
           </div>
           <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
           <div className="flex flex-col items-center gap-0.5">
-            <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#93c5fd' }}>DEF</span>
-            <span className="text-[11px] font-black tabular-nums text-center leading-tight" style={{ color: '#60a5fa' }}>{fmtN(enemy.defense)}</span>
+            <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#93c5fd' }}>DEF</span>
+            <span className="text-[13px] font-black tabular-nums text-center leading-tight" style={{ color: '#60a5fa' }}>{fmtN(enemy.defense)}</span>
           </div>
         </div>
       </div>
