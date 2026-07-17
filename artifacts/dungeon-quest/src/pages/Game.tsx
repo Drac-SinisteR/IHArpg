@@ -10,6 +10,7 @@ import { RecentLoot, RecentCombatLog } from '@/components/ActivityFeed';
 import { MeadowZone } from '@/components/MeadowZone';
 import { BottomPanel } from '@/components/BottomPanel';
 import { ChatPanel } from '@/components/ChatPanel';
+import { HpBar } from '@/components/HpBar';
 import { TABS, type Tab } from '@/game/tabs';
 import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID } from '@/game/data';
 import { fmtN } from '@/lib/utils';
@@ -231,6 +232,14 @@ function ZoneEventRow() {
             </div>
           </div>
         )}
+        {/* Player HP bar */}
+        <div className="mt-2">
+          <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
+            <span>❤ HP</span>
+            <span className="tabular-nums font-medium" style={{ color: '#e2e8f0' }}>{fmtN(state.player.hp)} / {fmtN(state.player.maxHp)}</span>
+          </div>
+          <HpBar current={state.player.hp} max={state.player.maxHp} size="sm" showText={false} />
+        </div>
       </div>
 
       {/* Event panel */}
