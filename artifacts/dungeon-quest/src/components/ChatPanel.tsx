@@ -83,25 +83,25 @@ export function ChatPanel({ username }: ChatPanelProps) {
 
   return (
     <div
-      className="border-t"
+      className="flex flex-col h-full"
       style={{
         background: 'linear-gradient(180deg, rgba(8,10,26,0.97) 0%, rgba(12,14,32,0.98) 100%)',
-        borderColor: 'rgba(99,102,241,0.3)',
+        borderTop: '1px solid rgba(99,102,241,0.3)',
       }}
     >
       {/* Header */}
       <div
-        className="px-4 py-2 flex items-center gap-2 border-b"
+        className="flex-shrink-0 px-4 py-1.5 flex items-center gap-2 border-b"
         style={{ borderColor: 'rgba(99,102,241,0.2)' }}
       >
         <span className="text-[11px] font-black uppercase tracking-widest text-indigo-300" style={{ textShadow: '0 0 8px rgba(129,140,248,0.5)' }}>
           💬 World Chat
         </span>
-        <span className="text-[10px] text-slate-600 font-semibold">last 50 messages · 200 char limit</span>
+        <span className="text-[10px] text-slate-500 font-semibold">last 50 · 200 char</span>
       </div>
 
       {/* Messages */}
-      <div className="h-40 overflow-y-auto px-3 py-2 flex flex-col gap-1" style={{ scrollbarWidth: 'thin' }}>
+      <div className="flex-1 min-h-0 overflow-y-auto px-3 py-1.5 flex flex-col gap-0.5" style={{ scrollbarWidth: 'thin' }}>
         {messages.length === 0 ? (
           <div className="flex items-center justify-center h-full text-xs text-slate-600">No messages yet — say hello!</div>
         ) : (
@@ -127,7 +127,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
       {/* Input */}
       <form
         onSubmit={handleSend}
-        className="flex items-center gap-2 px-3 py-2 border-t"
+        className="flex-shrink-0 flex items-center gap-2 px-3 py-1.5 border-t"
         style={{ borderColor: 'rgba(99,102,241,0.15)' }}
       >
         {canSend ? (
