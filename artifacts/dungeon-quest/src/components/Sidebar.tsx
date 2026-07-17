@@ -22,8 +22,6 @@ export const Sidebar = React.memo(function Sidebar({
   const { onlinePlayers } = useGlobalStats();
   const { player } = state;
 
-  const xpPct = player.xpToNext > 0 ? Math.min(1, player.xp / player.xpToNext) : 0;
-
   function nav(tab: Tab | null) {
     onTabChange(activeTab === tab ? null : tab);
   }
@@ -47,15 +45,6 @@ export const Sidebar = React.memo(function Sidebar({
             Lv. {fmtN(player.level)}
           </span>
           <span className="text-[14px]" style={{ color: '#94a3b8' }}>{getTier(player.level)}</span>
-        </div>
-        <div className="w-full">
-          <div className="flex justify-between text-[14px] mb-1" style={{ color: '#94a3b8' }}>
-            <span>XP</span>
-            <span className="tabular-nums">{fmtN(player.xp)} / {fmtN(player.xpToNext)}</span>
-          </div>
-          <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${xpPct * 100}%`, background: '#6366f1' }} />
-          </div>
         </div>
       </div>
 
