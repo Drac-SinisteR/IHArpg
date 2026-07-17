@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
 import { fmtN } from '@/lib/utils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
+import { getEventCountdown } from '@/lib/eventUtils';
 
 const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
 
@@ -35,6 +36,8 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
   const isBoostDev = player.name === 'DracSinisteR' || player.name === 'SilverDragoN';
   const isSpeedDev = player.name === '1ManMonsteR' || player.name === 'SilverDragoN' || player.name === 'DracSinisteR';
 
+  const ev = getEventCountdown();
+
   return (
     <div
       className="flex-shrink-0 flex items-center gap-0 border-b"
@@ -61,25 +64,43 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         </div>
       </div>
 
-      {/* Center — empty space (event info is in the zone panel below) */}
-      <div className="flex-1 flex items-center gap-3 px-4 min-w-0">
-        {boostActive && (
-          <div
-            className="flex items-center gap-2 px-3 py-1 rounded border text-xs font-bold"
-            style={{ background: 'rgba(99,102,241,0.08)', borderColor: 'rgba(99,102,241,0.3)', color: '#a5b4fc' }}
-          >
-            ⚡ BOOST ×6 &nbsp;·&nbsp; {fmtRemaining(boostRemainingMs)}
+      {/* Center — events + boosts */}
+      <div className="flex-1 flex items-center gap-2 px-4 min-w-0 overflow-hidden">
+
+        {/* Weekend event */}
+        {ev.active ? (
+          <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
+            style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
+            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>🌙 Weekend Event</span>
+            <span className="text-[10px] font-semibold" style={{ color: '#f59e0b' }}>×5 XP &amp; Gold</span>
+            <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>ends {ev.endsIn}</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
+            style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.06)' }}>
+            <span className="text-[10px]" style={{ color: '#334155' }}>🌙 Next event in</span>
+            <span className="text-[10px] tabular-nums font-medium" style={{ color: '#475569' }}>{ev.startsIn}</span>
           </div>
         )}
+
+        {/* IHA Global Boost */}
+        {boostActive && (
+          <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
+            style={{ background: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.3)' }}>
+            <span className="text-[10px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
+            <span className="text-[10px] font-semibold" style={{ color: '#818cf8' }}>×6 XP &amp; Gold</span>
+            <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{fmtRemaining(boostRemainingMs)}</span>
+          </div>
+        )}
+
       </div>
 
-      {/* Right cluster — gold, level, speed, options */}
+      {/* Right — dev controls only */}
       <div className="flex items-center gap-1 px-3 h-full">
-        {/* Dev boost */}
         {isBoostDev && (
           <button
             onClick={() => activateBoost(player.name)}
-            className="px-2 py-1 rounded text-[10px] font-bold border transition-all mr-1"
+            className="px-2 py-1 rounded text-[10px] font-bold border transition-all"
             style={{
               background: 'rgba(99,102,241,0.1)',
               borderColor: 'rgba(99,102,241,0.3)',
@@ -90,9 +111,8 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           </button>
         )}
 
-        {/* Speed (dev only) */}
         {isSpeedDev && (
-          <div className="flex items-center gap-0.5 mr-2">
+          <div className="flex items-center gap-0.5">
             {SPEED_STEPS.map(s => {
               const active = speedMultiplier === s;
               return (
@@ -110,7 +130,6 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
             })}
           </div>
         )}
-
       </div>
     </div>
   );
