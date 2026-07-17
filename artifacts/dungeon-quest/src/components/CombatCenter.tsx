@@ -158,16 +158,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           )}
         </div>
 
-        {/* Inline stats + HP bar row */}
+        {/* HP bar row */}
         <div className="flex items-center gap-2">
-          <div className="flex gap-2 text-[11px] font-semibold tabular-nums flex-shrink-0">
-            <span style={{ color: '#4ade80' }}>❤ {fmtN(enemy.maxHp)}</span>
-            <span style={{ color: '#f87171' }}>⚔ {fmtN(enemy.attack)}</span>
-            <span style={{ color: '#60a5fa' }}>🛡 {fmtN(enemy.defense)}</span>
-            {bonus && bonus.mult > 1 && (
-              <span className={`font-bold ${bonus.color}`}>+{bonus.label}</span>
-            )}
-          </div>
+          {bonus && bonus.mult > 1 && (
+            <span className={`text-[10px] font-bold flex-shrink-0 ${bonus.color}`}>+{bonus.label}</span>
+          )}
           <div className="flex-1 min-w-0">
             <div className="flex justify-between text-[10px] mb-0.5" style={{ color: '#94a3b8' }}>
               <span>HP</span>
@@ -178,18 +173,44 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         </div>
       </div>
 
-      {/* ── Enemy image ── */}
-      <div className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden">
-        {ENEMY_IMAGES[enemy.name] ? (
-          <img
-            src={ENEMY_IMAGES[enemy.name]}
-            alt={enemy.name}
-            className="absolute inset-0 w-full h-full object-contain select-none"
-          />
-        ) : (
-          <EnemySprite emoji={enemy.emoji} category={enemy.category} phase={phase} isDead={enemyDead} />
-        )}
-        <FloatingNumbers isPlayer={false} />
+      {/* ── Enemy image + right stats ── */}
+      <div className="relative flex-1 min-h-0 flex overflow-hidden">
+        {/* Image */}
+        <div className="relative flex-1 min-w-0">
+          {ENEMY_IMAGES[enemy.name] ? (
+            <img
+              src={ENEMY_IMAGES[enemy.name]}
+              alt={enemy.name}
+              className="absolute inset-0 w-full h-full object-contain select-none"
+            />
+          ) : (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <EnemySprite emoji={enemy.emoji} category={enemy.category} phase={phase} isDead={enemyDead} />
+            </div>
+          )}
+          <FloatingNumbers isPlayer={false} />
+        </div>
+
+        {/* Stats column — right of image */}
+        <div
+          className="flex-shrink-0 flex flex-col justify-center gap-3 px-2.5 py-3"
+          style={{ background: 'rgba(13,17,23,0.65)', borderLeft: '1px solid rgba(255,255,255,0.06)', width: '58px' }}
+        >
+          <div className="flex flex-col items-center gap-0.5">
+            <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#6ee7b7' }}>HP</span>
+            <span className="text-[11px] font-black tabular-nums text-center leading-tight" style={{ color: '#4ade80' }}>{fmtN(enemy.maxHp)}</span>
+          </div>
+          <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+          <div className="flex flex-col items-center gap-0.5">
+            <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#fca5a5' }}>ATK</span>
+            <span className="text-[11px] font-black tabular-nums text-center leading-tight" style={{ color: '#f87171' }}>{fmtN(enemy.attack)}</span>
+          </div>
+          <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+          <div className="flex flex-col items-center gap-0.5">
+            <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#93c5fd' }}>DEF</span>
+            <span className="text-[11px] font-black tabular-nums text-center leading-tight" style={{ color: '#60a5fa' }}>{fmtN(enemy.defense)}</span>
+          </div>
+        </div>
       </div>
 
       {/* ── Action buttons ── */}
