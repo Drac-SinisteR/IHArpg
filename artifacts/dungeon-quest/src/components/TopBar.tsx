@@ -52,13 +52,13 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
     >
       {/* Branding — matches sidebar width */}
       <div
-        className="flex items-center justify-center px-1 flex-shrink-0 h-full border-r md:w-[260px] w-auto"
+        className="flex items-center justify-center px-1 flex-shrink-0 h-full border-r md:w-[260px] w-auto overflow-visible"
         style={{ borderColor: 'rgba(255,255,255,0.08)' }}
       >
         <img
           src={`${import.meta.env.BASE_URL}game-logo.webp`}
           alt="Incremental Hero Adventure"
-          style={{ height: '118px', width: '100%', objectFit: 'contain' }}
+          style={{ height: '160px', width: '100%', objectFit: 'contain' }}
           className="select-none"
         />
       </div>
