@@ -119,11 +119,13 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
         <div className="flex flex-col gap-1 min-w-0">
 
           {/* Brand row */}
-          <div className="flex items-center gap-1.5">
-            <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-5 h-5 flex-shrink-0" />
-            <span className="text-[13px] font-black tracking-widest uppercase" style={{ color: '#c9a227', textShadow: '0 0 10px rgba(201,162,39,0.7)' }}>
-              IHAsolo
-            </span>
+          <div className="flex items-center">
+            <img
+              src={`${import.meta.env.BASE_URL}game-logo.webp`}
+              alt="Incremental Hero Adventure"
+              className="flex-shrink-0 select-none"
+              style={{ height: '44px', width: 'auto', objectFit: 'contain' }}
+            />
           </div>
 
           {/* Name + level pill */}
