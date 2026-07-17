@@ -187,7 +187,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         {/* Button column — left of image */}
         {!playerDead && (
           <div className="flex flex-col gap-2 justify-center px-1.5 py-2 flex-shrink-0 border-r"
-            style={{ background: 'rgba(13,17,23,0.7)', borderColor: 'rgba(255,255,255,0.06)' }}>
+            style={{ background: 'rgba(13,17,23,0.7)', borderColor: 'rgba(255,255,255,0.06)', width: '90px', minWidth: '90px' }}>
             <button
               onClick={handleAttack}
               disabled={locked || autoAttack}
@@ -247,7 +247,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         {/* Stats column — right of image */}
         <div
           className="flex-shrink-0 flex flex-col justify-center gap-3 px-2 py-3"
-          style={{ background: 'rgba(13,17,23,0.65)', borderLeft: '1px solid rgba(255,255,255,0.06)', width: '68px', minWidth: '68px' }}
+          style={{ background: 'rgba(13,17,23,0.65)', borderLeft: '1px solid rgba(255,255,255,0.06)', width: '90px', minWidth: '90px' }}
         >
           <div className="flex flex-col items-center gap-0.5">
             <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#6ee7b7' }}>HP</span>

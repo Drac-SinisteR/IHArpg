@@ -389,7 +389,7 @@ function GameContent() {
             </div>
 
             {/* World Chat */}
-            <div className="flex-shrink-0 border-t chat-panel-wrapper" style={{ borderColor: 'rgba(255,255,255,0.08)', height: '170px' }}>
+            <div className="flex-shrink-0 border-t chat-panel-wrapper" style={{ borderColor: 'rgba(255,255,255,0.08)', height: '196px' }}>
               <ChatPanel username={state.player.name} />
             </div>
 
