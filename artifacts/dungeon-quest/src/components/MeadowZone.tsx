@@ -272,12 +272,6 @@ export function MeadowZone() {
               Auto Gather · 10s{autoNode && <span style={{ color: '#4ade80', fontWeight: 700 }}>· AUTO ON</span>}
             </div>
           </div>
-          <div className="ml-auto flex gap-3 text-xs text-slate-200 font-semibold">
-            <span>🌲 {fmtRes(resources.forest)}</span>
-            <span>⛰️ {fmtRes(resources.mountain)}</span>
-            <span>🪨 {fmtRes(resources.quarry)}</span>
-            <span>🐟 {fmtRes(resources.fishing)}</span>
-          </div>
         </div>
       </div>
 
