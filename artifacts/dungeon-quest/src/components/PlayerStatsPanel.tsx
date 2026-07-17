@@ -3,10 +3,18 @@ import { WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
 import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
 
+function fmtC(n: number): string {
+  if (n >= 1_000_000_000_000) return (n / 1_000_000_000_000).toFixed(1).replace(/\.0$/, '') + 'T';
+  if (n >= 1_000_000_000)     return (n / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'B';
+  if (n >= 1_000_000)         return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 10_000)            return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return fmtN(n);
+}
+
 function SectionHeader({ label }: { label: string }) {
   return (
     <div
-      className="px-4 pt-3 pb-1 text-[14px] font-semibold uppercase tracking-widest border-b"
+      className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-widest border-b"
       style={{ color: '#94a3b8', borderColor: 'rgba(255,255,255,0.06)' }}
     >
       {label}
@@ -18,11 +26,11 @@ function StatRow({
   icon, label, value, valueColor,
 }: { icon: string; label: string; value: string | number; valueColor?: string }) {
   return (
-    <div className="flex items-center px-4 py-[5px]">
-      <span className="text-base mr-2 flex-shrink-0 w-5 text-center leading-none">{icon}</span>
-      <span className="text-[14px] flex-1" style={{ color: '#94a3b8' }}>{label}</span>
+    <div className="flex items-center px-3 py-[3px]">
+      <span className="text-sm mr-1.5 flex-shrink-0 w-4 text-center leading-none">{icon}</span>
+      <span className="text-[12px] flex-1 leading-tight" style={{ color: '#94a3b8' }}>{label}</span>
       <span
-        className="text-[15px] font-bold tabular-nums"
+        className="text-[12px] font-bold tabular-nums"
         style={{ color: valueColor ?? '#e2e8f0' }}
       >
         {value}
@@ -56,45 +64,44 @@ export function PlayerStatsPanel() {
         scrollbarColor: 'rgba(255,255,255,0.06) transparent',
       }}
     >
-      <SectionHeader label="Your Stats" />
+      <SectionHeader label="Stats" />
 
-      {/* XP bar */}
-      <div className="px-4 pt-1 pb-2">
-        <div className="flex justify-between text-[14px] mb-1" style={{ color: '#94a3b8' }}>
+      <div className="px-3 pt-1 pb-1.5">
+        <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
           <span>XP</span>
-          <span className="tabular-nums" style={{ color: '#94a3b8' }}>{fmtN(player.xp)} / {fmtN(player.xpToNext)}</span>
+          <span className="tabular-nums">{fmtC(player.xp)} / {fmtC(player.xpToNext)}</span>
         </div>
         <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
       </div>
 
-      <div className="mx-4 my-0.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+      <div className="mx-3 my-0.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
 
-      <StatRow icon="⚔" label="Attack"   value={fmtN(totalAtk)}                           valueColor="#ffffff" />
-      <StatRow icon="🛡" label="Defense"  value={fmtN(totalDef)}                           valueColor="#ffffff" />
-      <StatRow icon="🧪" label="Potions"  value={fmtN(player.potions)}                     valueColor="#ffffff" />
-      <StatRow icon="⚡" label="Agility"  value={player.agility}                           valueColor="#ffffff" />
+      <StatRow icon="⚔"  label="ATK"    value={fmtC(totalAtk)}                            valueColor="#ffffff" />
+      <StatRow icon="🛡"  label="DEF"    value={fmtC(totalDef)}                            valueColor="#ffffff" />
+      <StatRow icon="🧪"  label="Pots"   value={fmtN(player.potions)}                      valueColor="#ffffff" />
+      <StatRow icon="⚡"  label="Agil"   value={player.agility}                            valueColor="#ffffff" />
 
-      <div className="mx-4 my-1.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+      <div className="mx-3 my-1 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
 
-      <StatRow icon="💨" label="Dodge"   value={`${Math.round(player.dodge * 100)}%`}      valueColor="#ffffff" />
-      <StatRow icon="🎯" label="Crit C"  value={`${Math.round(player.critChance * 100)}%`} valueColor="#ffffff" />
-      <StatRow icon="💥" label="Crit D"  value={`×${player.critDamage.toFixed(1)}`}        valueColor="#ffffff" />
+      <StatRow icon="💨"  label="Dodge"  value={`${Math.round(player.dodge * 100)}%`}      valueColor="#ffffff" />
+      <StatRow icon="🎯"  label="Crit%"  value={`${Math.round(player.critChance * 100)}%`} valueColor="#ffffff" />
+      <StatRow icon="💥"  label="Crit×"  value={`×${player.critDamage.toFixed(1)}`}        valueColor="#ffffff" />
 
       <SectionHeader label="Resources" />
 
-      <StatRow icon="🏰" label="Fortress"   value={`Lv. ${sfLevel}`}  valueColor="#38bdf8" />
-      <StatRow icon="🌲" label="Wood"       value={fmtN(wood)}        valueColor="#86efac" />
-      <StatRow icon="⛰" label="Ore"        value={fmtN(ore)}         valueColor="#cbd5e1" />
-      <StatRow icon="🪨" label="Stone"      value={fmtN(stone)}       valueColor="#fdba74" />
-      <StatRow icon="🐟" label="Fish"       value={fmtN(fish)}        valueColor="#67e8f9" />
+      <StatRow icon="🏰"  label="Fort."  value={`Lv.${sfLevel}`}  valueColor="#38bdf8" />
+      <StatRow icon="🌲"  label="Wood"   value={fmtC(wood)}        valueColor="#86efac" />
+      <StatRow icon="⛰"   label="Ore"    value={fmtC(ore)}         valueColor="#cbd5e1" />
+      <StatRow icon="🪨"  label="Stone"  value={fmtC(stone)}       valueColor="#fdba74" />
+      <StatRow icon="🐟"  label="Fish"   value={fmtC(fish)}        valueColor="#67e8f9" />
 
-      <SectionHeader label="Equipment" />
+      <SectionHeader label="Equip" />
 
-      <div className="px-4 py-2 flex flex-col gap-1.5">
-        <GearRow emoji={weapon.emoji} name={weapon.name} bonus={`+${fmtN(weapon.attackBonus)} ATK`} bonusColor="#f59e0b" />
-        <GearRow emoji={armor.emoji}  name={armor.name}  bonus={`+${fmtN(armor.defenseBonus)} DEF`} bonusColor="#60a5fa" />
+      <div className="px-3 py-1.5 flex flex-col gap-1">
+        <GearRow slot="W" name={weapon.name}    bonus={`+${fmtC(weapon.attackBonus)} ATK`}      bonusColor="#f59e0b" />
+        <GearRow slot="A" name={armor.name}     bonus={`+${fmtC(armor.defenseBonus)} DEF`}      bonusColor="#60a5fa" />
         {player.equipment.accessoryTier > 0 && (
-          <GearRow emoji={accessory.emoji} name={accessory.name} bonus={`+${fmtN(accessory.hpBonus)} HP`} bonusColor="#34d399" />
+          <GearRow slot="J" name={accessory.name} bonus={`+${fmtC(accessory.hpBonus)} HP`}      bonusColor="#34d399" />
         )}
       </div>
 
@@ -102,12 +109,17 @@ export function PlayerStatsPanel() {
   );
 }
 
-function GearRow({ emoji, name, bonus, bonusColor }: { emoji: string; name: string; bonus: string; bonusColor: string }) {
+function GearRow({ slot, name, bonus, bonusColor }: { slot: string; name: string; bonus: string; bonusColor: string }) {
   return (
-    <div className="flex items-center gap-2 text-[14px]">
-      <span className="flex-shrink-0">{emoji}</span>
+    <div className="flex items-center gap-1.5 text-[12px]">
+      <span
+        className="flex-shrink-0 w-4 h-4 flex items-center justify-center rounded text-[10px] font-black leading-none"
+        style={{ background: 'rgba(255,255,255,0.08)', color: '#94a3b8' }}
+      >
+        {slot}
+      </span>
       <span className="flex-1 truncate" style={{ color: '#94a3b8' }}>{name}</span>
-      <span className="font-bold flex-shrink-0" style={{ color: bonusColor }}>{bonus}</span>
+      <span className="font-bold flex-shrink-0 tabular-nums" style={{ color: bonusColor }}>{bonus}</span>
     </div>
   );
 }
