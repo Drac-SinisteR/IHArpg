@@ -90,15 +90,13 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
             </div>
           )}
-          {/* Zone info */}
+          {/* Zone info — styled same as event line */}
           {zoneData && (
-            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
-              style={{ background: 'rgba(34,211,238,0.04)', borderColor: 'rgba(34,211,238,0.2)' }}>
-              <span className="text-[12px] font-bold tabular-nums" style={{ color: '#7dd3fc' }}>Zone {zoneId + 1}</span>
-              <span className="text-[12px]" style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>
-              <span className="text-[12px] font-semibold" style={{ color: '#e0f7ff' }}>{zoneData.name}</span>
-              <span className="text-[12px]" style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>
-              <span className="text-[12px] font-medium" style={{ color: '#67e8f9' }}>{zoneData.difficulty}</span>
+            <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
+              style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
+              <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>Zone {zoneId + 1}</span>
+              <span className="text-[12px] font-semibold" style={{ color: '#f59e0b' }}>{zoneData.name}</span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{zoneData.difficulty}</span>
             </div>
           )}
         </div>
