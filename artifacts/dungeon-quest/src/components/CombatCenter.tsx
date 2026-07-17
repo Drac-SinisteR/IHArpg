@@ -229,7 +229,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         )}
 
         {/* Image */}
-        <div className="relative flex-1 min-w-0">
+        <div className={`relative flex-1 min-w-0${player.maxHp > 0 && player.hp / player.maxHp < 0.4 && !enemyDead ? ' danger-border-blink' : ''}`}>
           {ENEMY_IMAGES[enemy.name] ? (
             <img
               src={ENEMY_IMAGES[enemy.name]}
