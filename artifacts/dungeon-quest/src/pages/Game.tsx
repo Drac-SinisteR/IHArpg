@@ -364,7 +364,7 @@ function GameContent() {
       <UsernameModal />
 
       {/* ── Left+Center column (top bar + body) ── */}
-      <div className="flex flex-col flex-1 min-w-0 min-h-0">
+      <div className="flex flex-col flex-1 min-w-0 min-h-0 mobile-safe-bottom">
 
         {/* Top bar */}
         <div className="relative flex-shrink-0">
@@ -420,7 +420,7 @@ function GameContent() {
             </div>
 
             {/* World Chat */}
-            <div className="flex-shrink-0 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)', height: '170px' }}>
+            <div className="flex-shrink-0 border-t chat-panel-wrapper" style={{ borderColor: 'rgba(255,255,255,0.08)', height: '170px' }}>
               <ChatPanel username={state.player.name} />
             </div>
 
@@ -429,7 +429,7 @@ function GameContent() {
       </div>
 
       {/* ── Right sidebar — full height, flush to top ── */}
-      <div className="flex flex-col flex-shrink-0 border-l overflow-hidden"
+      <div className="hidden md:flex flex-col flex-shrink-0 border-l overflow-hidden"
         style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
         {/* Event box */}
         <div className="flex flex-col items-center justify-center px-4 py-3 flex-shrink-0 border-b"
@@ -456,7 +456,37 @@ function GameContent() {
         </div>
       </div>
 
+      {/* ── Mobile bottom nav (hidden on md+) ── */}
+      <MobileNav activeTab={activeTab} onTabChange={setActiveTab} />
+
       {state.phase === 'player-dead' && <GameOver />}
+    </div>
+  );
+}
+
+function MobileNav({ activeTab, onTabChange }: { activeTab: Tab | null; onTabChange: (t: Tab | null) => void }) {
+  function nav(tab: Tab | null) { onTabChange(activeTab === tab ? null : tab); }
+  const items: { label: string; icon: string; tab: Tab | null }[] = [
+    { label: 'Play',  icon: '⚔',  tab: null },
+    { label: 'Stats', icon: '📊',  tab: '📊 Status' },
+    { label: 'Shop',  icon: '🏪',  tab: '🏪 Shop' },
+    { label: 'Atlas', icon: '🗺',  tab: '🗺 Atlas' },
+    { label: 'Log',   icon: '📜',  tab: '📜 Log' },
+  ];
+  return (
+    <div className="flex md:hidden fixed bottom-0 left-0 right-0 border-t z-50"
+      style={{ background: '#0d1117', borderColor: 'rgba(255,255,255,0.12)', height: '52px' }}>
+      {items.map(({ label, icon, tab }) => {
+        const active = activeTab === tab;
+        return (
+          <button key={label} onClick={() => nav(tab)}
+            className="flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors"
+            style={{ color: active ? '#818cf8' : '#64748b', background: active ? 'rgba(99,102,241,0.1)' : 'transparent' }}>
+            <span style={{ fontSize: '19px', lineHeight: 1 }}>{icon}</span>
+            <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

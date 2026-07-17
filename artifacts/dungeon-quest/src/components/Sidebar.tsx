@@ -30,7 +30,7 @@ export const Sidebar = React.memo(function Sidebar({
 
   return (
     <aside
-      className="flex flex-col flex-shrink-0 border-r"
+      className="hidden md:flex flex-col flex-shrink-0 border-r"
       style={{ width: '160px', background: '#0d1117', borderColor: 'rgba(255,255,255,0.08)' }}
     >
       {/* Player card */}

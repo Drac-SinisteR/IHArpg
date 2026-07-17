@@ -49,8 +49,8 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
     >
       {/* Branding — matches sidebar width */}
       <div
-        className="flex items-center gap-2.5 px-4 flex-shrink-0 h-full border-r"
-        style={{ width: '160px', borderColor: 'rgba(255,255,255,0.08)' }}
+        className="flex items-center gap-2.5 px-4 flex-shrink-0 h-full border-r md:w-[160px] w-auto"
+        style={{ borderColor: 'rgba(255,255,255,0.08)' }}
       >
         <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-7 h-7 opacity-90" />
         <div className="flex flex-col leading-none">

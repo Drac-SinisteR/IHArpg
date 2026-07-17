@@ -633,6 +633,14 @@
   .bottom-panel-content { padding-left: 10px !important; padding-right: 10px !important; }
 }
 
+/* ── Mobile layout (portrait phones < 768px) ─────────────────── */
+@media (max-width: 767px) {
+  /* Shrink chat panel so the mobile nav doesn't cover it */
+  .chat-panel-wrapper { height: 110px !important; }
+  /* Push left+center column content above the fixed bottom nav */
+  .mobile-safe-bottom { padding-bottom: 52px; }
+}
+
 /* ── Crit effects ─────────────────────────────────────────────── */
 @keyframes float-crit {
   0%   { transform: translateY(0)    scale(1.1); opacity: 1; }
