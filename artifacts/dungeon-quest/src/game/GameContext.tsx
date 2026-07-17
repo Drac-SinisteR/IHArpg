@@ -98,6 +98,7 @@ function createInitialState(): GameState {
     meadowResources:  { forest: 0, mountain: 0, quarry: 0, fishing: 0 },
     meadowActiveNode: null,
     meadowGatherStart: null,
+    meadowGatherCount: 0,
     portalsBuilt: {},
   };
 }
@@ -185,6 +186,7 @@ function loadSave(): GameState | null {
     if (!saved.meadowResources)    saved.meadowResources    = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
     if (saved.meadowActiveNode === undefined) saved.meadowActiveNode = null;
     if (saved.meadowGatherStart === undefined) saved.meadowGatherStart = null;
+    if (saved.meadowGatherCount == null) saved.meadowGatherCount = 0;
     saved.skyLockStruck = false; // never persist the overlay across sessions
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
@@ -688,8 +690,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const node = state.meadowActiveNode as 'forest' | 'mountain' | 'quarry' | 'fishing' | null;
       if (!node) return state;
       const { amount, success } = action.payload;
+      const MEADOW_GATHER_LIMIT = 100_000;
+      const newGatherCount = (state.meadowGatherCount ?? 0) + 1;
+      const hitLimit = newGatherCount >= MEADOW_GATHER_LIMIT;
+
       if (!success) {
-        return { ...state, meadowActiveNode: null, meadowGatherStart: null };
+        if (hitLimit) {
+          return addLog(
+            { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: 0,
+              zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
+            '🌿 100,000 gathers complete! Returning to Dark Woods…', 'zone'
+          );
+        }
+        return { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: newGatherCount };
       }
       const nodeLevel  = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
       const nodeXp     = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
@@ -705,8 +718,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       nodeXp[node]     = finalXp;
       const rNames = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
       const lvlMsg = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node Lv ${newLevel}!` : '';
+      if (hitLimit) {
+        return addLog(
+          { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: 0,
+            meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
+            zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
+          '🌿 100,000 gathers complete! Returning to Dark Woods…', 'zone'
+        );
+      }
       return addLog(
-        { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp },
+        { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: newGatherCount,
+          meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp },
         `🌿 +${amount} ${rNames[node]}${lvlMsg}`,
         'system'
       );

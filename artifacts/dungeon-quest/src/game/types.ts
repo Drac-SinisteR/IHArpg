@@ -157,6 +157,7 @@ export interface GameState {
   meadowResources?: { forest: number; mountain: number; quarry: number; fishing: number };
   meadowActiveNode?: string | null;
   meadowGatherStart?: number | null;
+  meadowGatherCount?: number;
   skyLockStruck?: boolean;
   foundationStones?: number;
   foundationStonesBought?: number;

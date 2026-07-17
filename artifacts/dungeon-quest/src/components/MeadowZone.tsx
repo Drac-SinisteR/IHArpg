@@ -263,20 +263,43 @@ export function MeadowZone() {
       </div>
 
       {/* ── Zone header ── */}
-      <div className="flex items-center gap-3 px-4 py-2 border-b" style={{ background: 'rgba(0,0,0,0.45)', borderColor: 'rgba(74,222,128,0.18)' }}>
-        <span className="text-xl leading-none">🌿</span>
-        <div>
-          <div className="text-sm font-black uppercase tracking-widest" style={{ color: '#4ade80', textShadow: '0 0 12px rgba(74,222,128,0.6)' }}>Meadow</div>
-          <div className="text-xs text-slate-300 uppercase tracking-wide flex items-center gap-1.5">
-            Auto Gather · 10s{autoNode && <span style={{ color: '#4ade80', fontWeight: 700 }}>· AUTO ON</span>}
+      <div className="flex flex-col border-b" style={{ background: 'rgba(0,0,0,0.45)', borderColor: 'rgba(74,222,128,0.18)' }}>
+        <div className="flex items-center gap-3 px-4 py-2">
+          <span className="text-xl leading-none">🌿</span>
+          <div>
+            <div className="text-sm font-black uppercase tracking-widest" style={{ color: '#4ade80', textShadow: '0 0 12px rgba(74,222,128,0.6)' }}>Meadow</div>
+            <div className="text-xs text-slate-300 uppercase tracking-wide flex items-center gap-1.5">
+              Auto Gather · 10s{autoNode && <span style={{ color: '#4ade80', fontWeight: 700 }}>· AUTO ON</span>}
+            </div>
+          </div>
+          <div className="ml-auto flex gap-3 text-xs text-slate-200 font-semibold">
+            <span>🌲 {fmtRes(resources.forest)}</span>
+            <span>⛰️ {fmtRes(resources.mountain)}</span>
+            <span>🪨 {fmtRes(resources.quarry)}</span>
+            <span>🐟 {fmtRes(resources.fishing)}</span>
           </div>
         </div>
-        <div className="ml-auto flex gap-3 text-xs text-slate-200 font-semibold">
-          <span>🌲 {fmtRes(resources.forest)}</span>
-          <span>⛰️ {fmtRes(resources.mountain)}</span>
-          <span>🪨 {fmtRes(resources.quarry)}</span>
-          <span>🐟 {fmtRes(resources.fishing)}</span>
-        </div>
+        {/* Gather session progress */}
+        {(() => {
+          const gatherCount = state.meadowGatherCount ?? 0;
+          const pct = Math.min(100, (gatherCount / 100_000) * 100);
+          const remaining = 100_000 - gatherCount;
+          return (
+            <div className="px-4 pb-2 flex flex-col gap-1">
+              <div className="flex justify-between text-xs font-semibold" style={{ color: '#94a3b8' }}>
+                <span>Session Progress</span>
+                <span className="tabular-nums" style={{ color: '#4ade80' }}>{fmtRes(gatherCount)} <span style={{ color: '#64748b' }}>/ 100,000</span></span>
+              </div>
+              <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
+                <div className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${pct}%`, background: 'linear-gradient(90deg,rgba(74,222,128,0.5),#4ade80)', boxShadow: '0 0 6px rgba(74,222,128,0.5)' }} />
+              </div>
+              <div className="text-[10px] text-center" style={{ color: '#64748b' }}>
+                {fmtRes(remaining)} gathers until returning to Dark Woods
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* ── Node cards ── */}
