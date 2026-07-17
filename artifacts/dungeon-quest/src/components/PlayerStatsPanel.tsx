@@ -58,16 +58,16 @@ export function PlayerStatsPanel() {
     >
       <SectionHeader label="Your Stats" />
 
-      <StatRow icon="⚔" label="Attack"      value={fmtN(totalAtk)}                                      valueColor="#f59e0b" />
-      <StatRow icon="🛡" label="Defense"     value={fmtN(totalDef)}                                      valueColor="#60a5fa" />
-      <StatRow icon="🧪" label="Potions"     value={fmtN(player.potions)}                                valueColor="#34d399" />
-      <StatRow icon="⚡" label="Agility"     value={player.agility}                                      valueColor="#34d399" />
+      <StatRow icon="⚔" label="Attack"   value={fmtN(totalAtk)}                           valueColor="#ffffff" />
+      <StatRow icon="🛡" label="Defense"  value={fmtN(totalDef)}                           valueColor="#ffffff" />
+      <StatRow icon="🧪" label="Potions"  value={fmtN(player.potions)}                     valueColor="#ffffff" />
+      <StatRow icon="⚡" label="Agility"  value={player.agility}                           valueColor="#ffffff" />
 
       <div className="mx-4 my-1.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
 
-      <StatRow icon="💨" label="Dodge"       value={`${Math.round(player.dodge * 100)}%`}                valueColor="#22d3ee" />
-      <StatRow icon="🎯" label="Crit Chance" value={`${Math.round(player.critChance * 100)}%`}           valueColor="#facc15" />
-      <StatRow icon="💥" label="Crit Damage" value={`×${player.critDamage.toFixed(1)}`}                  valueColor="#fb923c" />
+      <StatRow icon="💨" label="Dodge"   value={`${Math.round(player.dodge * 100)}%`}      valueColor="#ffffff" />
+      <StatRow icon="🎯" label="Crit C"  value={`${Math.round(player.critChance * 100)}%`} valueColor="#ffffff" />
+      <StatRow icon="💥" label="Crit D"  value={`×${player.critDamage.toFixed(1)}`}        valueColor="#ffffff" />
 
       {/* HP + XP bars */}
       <div className="px-4 pt-3 pb-1">
