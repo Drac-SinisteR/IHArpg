@@ -642,9 +642,8 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
 };
 
 const DARK_WOODS_BOSS_TEMPLATES: EnemyTemplate[] = [
-  { name: 'Goblin Wolf Rider Mid',   emoji: '🐺', category: 'humanoid', baseLevel: 3, levelVariance: 0, isBoss: true },
-  { name: 'Goblin Wolf Rider Mid 2', emoji: '🐺', category: 'humanoid', baseLevel: 3, levelVariance: 0, isBoss: true },
-  { name: 'Goblin Wolf Rider Boss',  emoji: '🐺', category: 'humanoid', baseLevel: 5, levelVariance: 0, isBoss: true },
+  { name: 'Goblin Wolf Rider Mid',  emoji: '🐺', category: 'humanoid', baseLevel: 3, levelVariance: 0, isBoss: true },
+  { name: 'Goblin Wolf Rider Boss', emoji: '🐺', category: 'humanoid', baseLevel: 5, levelVariance: 0, isBoss: true },
 ];
 
 const DARK_CAVE_BOSS_TEMPLATES: EnemyTemplate[] = [
@@ -1184,7 +1183,8 @@ function spawnDarkCaveBoss(): EnemyStats {
   };
 }
 
-function spawnDarkWoodsMidBoss(name: 'Goblin Wolf Rider Mid' | 'Goblin Wolf Rider Mid 2'): EnemyStats {
+function spawnDarkWoodsMidBoss(): EnemyStats {
+  const name = 'Goblin Wolf Rider Mid';
   const level = 3;
   const baseHp = Math.round((15 + level * 5 + 2.5) * 1.05 * 3);
   const hp = baseHp * 100;
@@ -1495,7 +1495,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
 
   // Mid-boss: 0.01% chance on any normal kill
   if (Math.random() < 0.0001) {
-    if (zoneId === 0) return spawnDarkWoodsMidBoss(Math.random() < 0.5 ? 'Goblin Wolf Rider Mid' : 'Goblin Wolf Rider Mid 2');
+    if (zoneId === 0) return spawnDarkWoodsMidBoss();
     if (zoneId === 1) return spawnDarkCaveMidBoss(Math.random() < 0.5 ? 'Crimson Bat Mid' : 'Bat Goddess Mid');
     if (zoneId === 2) return spawnGraveyardMidBoss(Math.random() < 0.5 ? 'Bone Priest Mid' : 'Reaper Mid');
     if (zoneId === 3) return spawnHauntedCastleMidBoss(Math.random() < 0.5 ? 'Lightning Master Mid' : 'Water Summoner Mid');
