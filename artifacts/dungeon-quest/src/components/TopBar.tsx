@@ -63,31 +63,31 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
       {/* Center — events + boosts */}
       <div className="flex-1 flex items-center gap-2 px-4 min-w-0 overflow-hidden">
 
-        {/* Weekend event */}
-        {ev.active ? (
-          <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
-            style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
-            <span className="text-[14px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>🌙 Weekend Event</span>
-            <span className="text-[14px] font-semibold" style={{ color: '#f59e0b' }}>×5 XP &amp; Gold</span>
-            <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>ends {ev.endsIn}</span>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
-            style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.06)' }}>
-            <span className="text-[14px]" style={{ color: '#94a3b8' }}>🌙 Next event in</span>
-            <span className="text-[14px] tabular-nums font-medium" style={{ color: '#94a3b8' }}>{ev.startsIn}</span>
-          </div>
-        )}
-
-        {/* IHA Global Boost */}
-        {boostActive && (
-          <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
-            style={{ background: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.3)' }}>
-            <span className="text-[14px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
-            <span className="text-[14px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
-            <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
-          </div>
-        )}
+        {/* Weekend event + Boost — stacked 2 lines */}
+        <div className="flex flex-col justify-center gap-1">
+          {ev.active ? (
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
+              style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
+              <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>🌙 Weekend Event</span>
+              <span className="text-[12px] font-semibold" style={{ color: '#f59e0b' }}>×5 XP &amp; Gold</span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>ends {ev.endsIn}</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
+              style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.06)' }}>
+              <span className="text-[12px]" style={{ color: '#94a3b8' }}>🌙 Next event in</span>
+              <span className="text-[12px] tabular-nums font-medium" style={{ color: '#94a3b8' }}>{ev.startsIn}</span>
+            </div>
+          )}
+          {boostActive && (
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
+              style={{ background: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.3)' }}>
+              <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
+              <span className="text-[12px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
+            </div>
+          )}
+        </div>
 
       </div>
 
