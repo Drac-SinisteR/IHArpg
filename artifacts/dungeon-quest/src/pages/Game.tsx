@@ -254,6 +254,11 @@ function ZoneEventRow() {
             <span className="text-[14px] tabular-nums flex-shrink-0" style={{ color: '#94a3b8' }}>{fmtN(state.player.hp)}/{fmtN(state.player.maxHp)}</span>
           </div>
         </div>
+        {/* Gold — below HP bar */}
+        <div className="flex items-center gap-1.5 mt-1">
+          <span className="text-[14px] flex-shrink-0" style={{ color: '#94a3b8' }}>💰 Gold</span>
+          <span className="text-[14px] tabular-nums font-bold" style={{ color: '#f59e0b' }}>{fmtN(state.player.gold)}</span>
+        </div>
 
       </div>
     </div>
