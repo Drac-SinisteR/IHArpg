@@ -139,7 +139,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             Lv.{enemy.level}
           </span>
           <span className="text-[10px] capitalize px-1.5 py-0.5 rounded"
-            style={{ background: 'rgba(255,255,255,0.04)', color: '#64748b', border: '1px solid rgba(255,255,255,0.07)' }}>
+            style={{ background: 'rgba(255,255,255,0.07)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.12)' }}>
             {enemy.category}
           </span>
           {rarity && (
@@ -160,18 +160,18 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
         {/* Inline stats + HP bar row */}
         <div className="flex items-center gap-2">
-          <div className="flex gap-2 text-[10px] tabular-nums flex-shrink-0">
-            <span style={{ color: '#86efac' }}>❤ {fmtN(enemy.maxHp)}</span>
-            <span style={{ color: '#fca5a5' }}>⚔ {fmtN(enemy.attack)}</span>
-            <span style={{ color: '#93c5fd' }}>🛡 {fmtN(enemy.defense)}</span>
+          <div className="flex gap-2 text-[11px] font-semibold tabular-nums flex-shrink-0">
+            <span style={{ color: '#4ade80' }}>❤ {fmtN(enemy.maxHp)}</span>
+            <span style={{ color: '#f87171' }}>⚔ {fmtN(enemy.attack)}</span>
+            <span style={{ color: '#60a5fa' }}>🛡 {fmtN(enemy.defense)}</span>
             {bonus && bonus.mult > 1 && (
               <span className={`font-bold ${bonus.color}`}>+{bonus.label}</span>
             )}
           </div>
           <div className="flex-1 min-w-0">
-            <div className="flex justify-between text-[9px] mb-0.5" style={{ color: '#475569' }}>
+            <div className="flex justify-between text-[10px] mb-0.5" style={{ color: '#94a3b8' }}>
               <span>HP</span>
-              <span className="tabular-nums">{fmtN(enemy.hp)}/{fmtN(enemy.maxHp)}</span>
+              <span className="tabular-nums font-medium" style={{ color: '#e2e8f0' }}>{fmtN(enemy.hp)}/{fmtN(enemy.maxHp)}</span>
             </div>
             <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
           </div>

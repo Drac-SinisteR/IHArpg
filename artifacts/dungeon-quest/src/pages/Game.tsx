@@ -12,6 +12,7 @@ import { BottomPanel } from '@/components/BottomPanel';
 import { ChatPanel } from '@/components/ChatPanel';
 import { TABS, type Tab } from '@/game/tabs';
 import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID } from '@/game/data';
+import { fmtN } from '@/lib/utils';
 import { getEventCountdown } from '@/lib/eventUtils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { GameOver } from './GameOver';
@@ -216,7 +217,20 @@ function ZoneEventRow() {
             </span>
           )}
         </div>
-        <div className="text-[11px] leading-relaxed" style={{ color: '#475569' }}>{description}</div>
+        <div className="text-[11px] leading-relaxed mb-2" style={{ color: '#475569' }}>{description}</div>
+        {!pitMode && zoneData?.killsToAdvance && (
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] tabular-nums font-medium" style={{ color: '#94a3b8' }}>
+              ☠ <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>
+              <span style={{ color: '#334155' }}> / </span>
+              <span>{fmtN(zoneData.killsToAdvance)}</span> kills
+            </span>
+            <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', maxWidth: '100px' }}>
+              <div className="h-full rounded-full transition-all duration-700"
+                style={{ width: `${Math.min(100, (zone.killsInZone / zoneData.killsToAdvance) * 100)}%`, background: '#6366f1' }} />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Event panel */}
