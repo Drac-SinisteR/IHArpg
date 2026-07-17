@@ -32,7 +32,7 @@ export const Sidebar = React.memo(function Sidebar({
       style={{ width: '160px', background: '#0d1117', borderColor: 'rgba(255,255,255,0.08)' }}
     >
       {/* Player card */}
-      <div className="relative flex flex-col items-center justify-center gap-1 px-3 py-3 border-b overflow-hidden" style={{ borderColor: 'rgba(255,255,255,0.08)', minHeight: '150px' }}>
+      <div className="relative flex flex-col items-center justify-center gap-1 px-3 py-3 border-b overflow-hidden" style={{ borderColor: 'rgba(255,255,255,0.08)', minHeight: '210px' }}>
         {/* Emblem — faded into background */}
         <img
           src={`${import.meta.env.BASE_URL}game-emblem.webp`}
