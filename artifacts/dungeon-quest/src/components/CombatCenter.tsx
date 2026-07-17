@@ -124,126 +124,57 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         </div>
       )}
 
-      {/* ── Zone header ── */}
+      {/* ── Enemy header (compact) ── */}
       <div
-        className="flex-shrink-0 flex items-center justify-between px-4 py-2 border-b"
-        style={{ background: 'rgba(13,17,23,0.85)', borderColor: 'rgba(255,255,255,0.08)' }}
+        className="flex-shrink-0 px-3 pt-2 pb-1.5 border-b"
+        style={{ background: 'rgba(13,17,23,0.82)', borderColor: 'rgba(255,255,255,0.07)' }}
       >
-        <div className="flex flex-col min-w-0">
-          <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: '#475569' }}>
-            {zoneLabel}
-          </span>
-          <span className="text-[17px] font-bold leading-tight truncate" style={{ color: '#e2e8f0' }}>
-            {zoneName}
-          </span>
-          {!pitMode && zoneData.difficulty && (
-            <span className="text-[11px]" style={{ color: '#64748b' }}>{zoneData.difficulty}</span>
-          )}
-        </div>
-        {!pitMode && killsToAdvance < Infinity && (
-          <div className="flex flex-col items-end gap-1 flex-shrink-0">
-            <span className="text-[11px] font-medium tabular-nums" style={{ color: '#94a3b8' }}>
-              <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>
-              <span style={{ color: '#334155' }}> / </span>
-              {fmtN(killsToAdvance)}
-            </span>
-            <div className="w-28 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-              <div
-                className="h-full rounded-full transition-all duration-700"
-                style={{
-                  width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%`,
-                  background: '#6366f1',
-                }}
-              />
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ── Enemy header ── */}
-      <div
-        className="flex-shrink-0 px-4 py-2 border-b"
-        style={{ background: 'rgba(13,17,23,0.75)', borderColor: 'rgba(255,255,255,0.06)' }}
-      >
-        {/* Name row */}
-        <div className="flex items-center gap-2 flex-wrap mb-1.5">
-          <span
-            className="text-[17px] font-bold"
-            style={{ color: rarity ? rarity.glowColor : '#e2e8f0' }}
-          >
+        {/* Name + badges row */}
+        <div className="flex items-center gap-1.5 flex-wrap mb-1">
+          <span className="text-[15px] font-bold leading-tight" style={{ color: rarity ? rarity.glowColor : '#e2e8f0' }}>
             {enemy.name}
           </span>
-          <span
-            className="text-[11px] font-semibold px-2 py-0.5 rounded"
-            style={{ background: 'rgba(239,68,68,0.12)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}
-          >
-            Lv. {enemy.level}
+          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded tabular-nums"
+            style={{ background: 'rgba(239,68,68,0.12)', color: '#f87171', border: '1px solid rgba(239,68,68,0.18)' }}>
+            Lv.{enemy.level}
           </span>
-          <span
-            className="text-[11px] capitalize px-2 py-0.5 rounded"
-            style={{ background: 'rgba(255,255,255,0.05)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.08)' }}
-          >
+          <span className="text-[10px] capitalize px-1.5 py-0.5 rounded"
+            style={{ background: 'rgba(255,255,255,0.04)', color: '#64748b', border: '1px solid rgba(255,255,255,0.07)' }}>
             {enemy.category}
           </span>
-          {killBonus > 0 && (
-            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded"
-              style={{ background: 'rgba(52,211,153,0.1)', color: '#34d399', border: '1px solid rgba(52,211,153,0.2)' }}>
-              +{killBonus} lvl
-            </span>
-          )}
-          {kills > 0 && (
-            <span className="text-[10px] tabular-nums" style={{ color: '#334155' }}>💀 ×{fmtN(kills)}</span>
-          )}
           {rarity && (
-            <span
-              className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border animate-pulse ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor}`}
-            >
+            <span className={`text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor}`}>
               {rarity.emoji} {rarity.name}
             </span>
           )}
           {enemy.isBoss && (
-            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded border animate-pulse"
+            <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded border"
               style={{ background: 'rgba(127,29,29,0.6)', color: '#fca5a5', borderColor: 'rgba(239,68,68,0.5)' }}>
               {enemy.bossLabel}
             </span>
           )}
+          {kills > 0 && (
+            <span className="text-[9px] tabular-nums ml-auto" style={{ color: '#334155' }}>💀 ×{fmtN(kills)}</span>
+          )}
         </div>
 
-        {/* Bonus badge */}
-        {bonus && bonus.mult > 1 && (
-          <div className={`text-[11px] font-bold px-2 py-0.5 mb-1.5 rounded inline-block ${bonus.color}`}
-            style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)' }}>
-            +{bonus.label} Gold &amp; XP
+        {/* Inline stats + HP bar row */}
+        <div className="flex items-center gap-2">
+          <div className="flex gap-2 text-[10px] tabular-nums flex-shrink-0">
+            <span style={{ color: '#86efac' }}>❤ {fmtN(enemy.maxHp)}</span>
+            <span style={{ color: '#fca5a5' }}>⚔ {fmtN(enemy.attack)}</span>
+            <span style={{ color: '#93c5fd' }}>🛡 {fmtN(enemy.defense)}</span>
+            {bonus && bonus.mult > 1 && (
+              <span className={`font-bold ${bonus.color}`}>+{bonus.label}</span>
+            )}
           </div>
-        )}
-
-        {/* HP bar */}
-        <div className="flex justify-between text-[11px] mb-1" style={{ color: '#64748b' }}>
-          <span>HP</span>
-          <span className="tabular-nums font-medium" style={{ color: '#94a3b8' }}>
-            {fmtN(enemy.hp)} / {fmtN(enemy.maxHp)}
-          </span>
-        </div>
-        <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
-
-        {/* Stat table */}
-        <div className="flex gap-1 mt-2">
-          {[
-            { label: 'HP',     value: fmtN(enemy.maxHp),    color: '#86efac' },
-            { label: 'ATK',    value: fmtN(enemy.attack),   color: '#fca5a5' },
-            { label: 'DEF',    value: fmtN(enemy.defense),  color: '#93c5fd' },
-            { label: '~Gold',  value: fmtN(approxGold),     color: '#fcd34d' },
-            { label: '~XP',    value: fmtN(approxXp),       color: '#a5b4fc' },
-          ].map(s => (
-            <div
-              key={s.label}
-              className="flex-1 flex flex-col items-center py-1.5 rounded"
-              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
-            >
-              <span className="text-[9px] font-semibold uppercase tracking-wide" style={{ color: '#475569' }}>{s.label}</span>
-              <span className="text-[12px] font-bold tabular-nums mt-0.5" style={{ color: s.color }}>{s.value}</span>
+          <div className="flex-1 min-w-0">
+            <div className="flex justify-between text-[9px] mb-0.5" style={{ color: '#475569' }}>
+              <span>HP</span>
+              <span className="tabular-nums">{fmtN(enemy.hp)}/{fmtN(enemy.maxHp)}</span>
             </div>
-          ))}
+            <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
+          </div>
         </div>
       </div>
 

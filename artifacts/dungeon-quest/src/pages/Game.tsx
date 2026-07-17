@@ -393,7 +393,7 @@ function GameContent() {
                 <>
                   {/* Left stats column */}
                   <div className="flex flex-col flex-shrink-0 border-r overflow-hidden"
-                    style={{ width: '195px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
+                    style={{ width: '160px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
                     <PlayerStatsPanel />
                   </div>
                   {/* Combat */}
