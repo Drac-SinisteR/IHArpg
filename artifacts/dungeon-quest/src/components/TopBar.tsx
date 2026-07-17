@@ -1,7 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { HpBar } from './HpBar';
-import { getEventCountdown } from '@/lib/eventUtils';
 import { fmtN } from '@/lib/utils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 
@@ -34,7 +32,6 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
     return () => clearInterval(id);
   }, []);
 
-  const ev = getEventCountdown();
   const isBoostDev = player.name === 'DracSinisteR' || player.name === 'SilverDragoN';
   const isSpeedDev = player.name === '1ManMonsteR' || player.name === 'SilverDragoN' || player.name === 'DracSinisteR';
 
@@ -64,16 +61,8 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         </div>
       </div>
 
-      {/* Center — event / boost info */}
+      {/* Center — empty space (event info is in the zone panel below) */}
       <div className="flex-1 flex items-center gap-3 px-4 min-w-0">
-        {ev.active && (
-          <div
-            className="flex items-center gap-2 px-3 py-1 rounded border text-xs font-bold"
-            style={{ background: 'rgba(245,158,11,0.08)', borderColor: 'rgba(245,158,11,0.25)', color: '#f59e0b' }}
-          >
-            ⚡ EVENT — ×5 XP &amp; GOLD &nbsp;·&nbsp; {ev.endsIn}
-          </div>
-        )}
         {boostActive && (
           <div
             className="flex items-center gap-2 px-3 py-1 rounded border text-xs font-bold"
