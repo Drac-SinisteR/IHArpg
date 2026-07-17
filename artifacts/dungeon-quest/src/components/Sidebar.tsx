@@ -32,14 +32,22 @@ export const Sidebar = React.memo(function Sidebar({
       style={{ width: '160px', background: '#0d1117', borderColor: 'rgba(255,255,255,0.08)' }}
     >
       {/* Player card */}
-      <div className="flex flex-col items-center gap-2 px-3 pt-4 pb-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
-        <div className="w-12 h-12 rounded-full overflow-hidden flex items-center justify-center border-2 flex-shrink-0"
-          style={{ borderColor: 'rgba(255,255,255,0.15)', background: '#1a1f2e' }}>
-          {heroImage
-            ? <img src={heroImage} alt="Hero" className="w-full h-full object-cover" />
-            : <span style={{ fontSize: '22px' }}>⚔</span>}
-        </div>
-        <div className="flex flex-col items-center gap-1 w-full">
+      <div className="relative flex flex-col items-center gap-1 px-3 pt-3 pb-3 border-b overflow-hidden" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+        {/* Emblem — faded into background */}
+        <img
+          src={`${import.meta.env.BASE_URL}game-emblem.webp`}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+          style={{ opacity: 0.12, maskImage: 'radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 100%)', WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 100%)' }}
+        />
+        {/* Hero avatar (only when set) */}
+        {heroImage && (
+          <div className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 border" style={{ borderColor: 'rgba(255,255,255,0.15)' }}>
+            <img src={heroImage} alt="Hero" className="w-full h-full object-cover" />
+          </div>
+        )}
+        <div className="relative flex flex-col items-center gap-1 w-full">
           <span className="text-[15px] font-semibold truncate w-full text-center" style={{ color: '#e2e8f0' }}>{player.name}</span>
           <span className="text-[13px] font-semibold px-2 py-0.5 rounded" style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
             Lv. {fmtN(player.level)}
