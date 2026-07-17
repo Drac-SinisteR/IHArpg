@@ -294,9 +294,6 @@ export function MeadowZone() {
                 <div className="h-full rounded-full transition-all duration-500"
                   style={{ width: `${pct}%`, background: 'linear-gradient(90deg,rgba(74,222,128,0.5),#4ade80)', boxShadow: '0 0 6px rgba(74,222,128,0.5)' }} />
               </div>
-              <div className="text-[10px] text-center" style={{ color: '#64748b' }}>
-                {fmtRes(remaining)} gathers until returning to Dark Woods
-              </div>
             </div>
           );
         })()}
@@ -440,11 +437,6 @@ export function MeadowZone() {
         })}
       </div>
 
-      {/* ── Footer ── */}
-      <div className="px-4 py-2 border-t text-xs text-slate-300 text-center font-medium"
-        style={{ borderColor: 'rgba(74,222,128,0.1)', background: 'rgba(0,0,0,0.3)' }}>
-        1% fail · 5% crit ×2 · 0.1% OMEGA ×15 · Gather materials to unlock Sky Fortress gates
-      </div>
 
     </div>
   );
