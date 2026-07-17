@@ -4,6 +4,7 @@ import { useClerk } from '@clerk/react';
 import { type Tab } from '@/game/tabs';
 import { fmtN } from '@/lib/utils';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
+import { ZONES } from '@/game/data';
 
 interface SidebarProps {
   activeTab: Tab | null;
@@ -21,6 +22,9 @@ export const Sidebar = React.memo(function Sidebar({
   const { signOut } = useClerk();
   const { onlinePlayers } = useGlobalStats();
   const { player } = state;
+  const zoneData = ZONES[state.zone.zoneId];
+  const killsToAdvance = zoneData?.killsToAdvance ?? Infinity;
+  const killsInZone = state.zone.killsInZone;
 
   const xpPct = player.xpToNext > 0 ? Math.min(1, player.xp / player.xpToNext) : 0;
 
@@ -46,7 +50,13 @@ export const Sidebar = React.memo(function Sidebar({
           <span className="text-[11px] font-semibold px-2 py-0.5 rounded" style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
             Lv. {fmtN(player.level)}
           </span>
-          <span className="text-[10px]" style={{ color: '#475569' }}>{getTier(player.level)}</span>
+          {killsToAdvance < Infinity ? (
+            <span className="text-[10px] tabular-nums" style={{ color: '#475569' }}>
+              ☠ {fmtN(killsInZone)} / {fmtN(killsToAdvance)}
+            </span>
+          ) : (
+            <span className="text-[10px]" style={{ color: '#475569' }}>☠ {fmtN(killsInZone)} kills</span>
+          )}
         </div>
         <div className="flex items-center justify-between w-full text-[11px]">
           <span style={{ color: '#64748b' }}>⚙ Gold</span>
@@ -124,16 +134,6 @@ export const Sidebar = React.memo(function Sidebar({
   );
 });
 
-function getTier(level: number): string {
-  if (level < 10) return 'Novice';
-  if (level < 25) return 'Apprentice';
-  if (level < 50) return 'Journeyman';
-  if (level < 100) return 'Veteran';
-  if (level < 200) return 'Elite';
-  if (level < 500) return 'Champion';
-  if (level < 1000) return 'Legend';
-  return 'Mythic';
-}
 
 function Divider({ label }: { label: string }) {
   return (
