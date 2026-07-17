@@ -263,14 +263,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         className={`flex-shrink-0 px-3 py-2 border-t ${playerDead ? 'invisible' : ''}`}
         style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(255,255,255,0.05)' }}
       >
-        <div className="flex justify-between text-[11px] mb-1">
-          <span style={{ color: '#94a3b8' }}>
-            {weapon.emoji} {weapon.name}
-          </span>
-          <span style={{ color: locked ? '#f59e0b' : '#34d399', fontWeight: 600 }}>
-            {locked ? 'charging…' : 'READY'}
-          </span>
-        </div>
+
         <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
           <div
             key={chargeKey}
