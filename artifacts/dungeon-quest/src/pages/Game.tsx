@@ -400,7 +400,7 @@ function GameContent() {
             {/* Content area: stats + combat (or tab panel) */}
             <div className="flex flex-1 min-h-0 min-w-0">
               {activeTab !== null ? (
-                <div className="flex-1 min-h-0 overflow-hidden">
+                <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
                   <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
                 </div>
               ) : (
