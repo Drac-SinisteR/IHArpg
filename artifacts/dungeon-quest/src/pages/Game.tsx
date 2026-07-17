@@ -306,7 +306,7 @@ function GameContent() {
               {/* LEFT COL — player stats */}
               <div
                 className="game-col-left flex flex-col border-r overflow-hidden"
-                style={{ width: '200px', minWidth: '200px', borderColor: 'rgba(255,255,255,0.07)', background: 'rgba(4,6,16,0.85)' }}
+                style={{ width: '200px', minWidth: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}
               >
                 <PlayerStatsPanel />
               </div>

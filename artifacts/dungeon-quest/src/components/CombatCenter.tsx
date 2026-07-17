@@ -35,10 +35,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
   const potionHoldRef = useRef<number | null>(null);
   const stopPotionHold = useCallback(() => {
-    if (potionHoldRef.current !== null) {
-      wClearTimer(potionHoldRef.current);
-      potionHoldRef.current = null;
-    }
+    if (potionHoldRef.current !== null) { wClearTimer(potionHoldRef.current); potionHoldRef.current = null; }
   }, []);
   const startPotionHold = useCallback(() => {
     handlePotion();
@@ -51,15 +48,6 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     const t = wSetTimeout(() => dispatch({ type: 'CLEAR_SKY_LOCK_STRIKE' }), 3500);
     return () => wClearTimer(t);
   }, [state.skyLockStruck, dispatch]);
-
-  const [atkBonusSecsLeft, setAtkBonusSecsLeft] = useState(0);
-  useEffect(() => {
-    if (!state.atkBonusExpiry) { setAtkBonusSecsLeft(0); return; }
-    const tick = () => setAtkBonusSecsLeft(Math.max(0, Math.ceil((state.atkBonusExpiry! - Date.now()) / 1000)));
-    tick();
-    const id = setInterval(tick, 500);
-    return () => clearInterval(id);
-  }, [state.atkBonusExpiry]);
 
   const [zerkSecsLeft, setZerkSecsLeft] = useState(0);
   useEffect(() => {
@@ -90,23 +78,30 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     return () => wClearTimer(id);
   }, [autoAttack, locked, playerDead, handleAttack, zerkActive, speedMultiplier]);
 
-  const zoneData   = ZONES[zone.zoneId] ?? ZONES[0];
-  const zoneBg     = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
-  const pitMode    = state.pitMode;
-  const rarity     = enemy.rarityTier !== undefined ? RARITY_TIERS[enemy.rarityTier] : null;
-  const weapon     = WEAPONS[player.equipment.weaponTier];
-  const killsToAdvance = pitMode ? Infinity : (zoneData.killsToAdvance ?? Infinity);
-  const kills = state.enemyKillCounts?.[enemy.name] ?? 0;
-  const killBonus = Math.floor(kills / 500);
+  const zoneData        = ZONES[zone.zoneId] ?? ZONES[0];
+  const zoneBg          = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
+  const pitMode         = state.pitMode;
+  const rarity          = enemy.rarityTier !== undefined ? RARITY_TIERS[enemy.rarityTier] : null;
+  const weapon          = WEAPONS[player.equipment.weaponTier];
+  const killsToAdvance  = pitMode ? Infinity : (zoneData.killsToAdvance ?? Infinity);
+  const kills           = state.enemyKillCounts?.[enemy.name] ?? 0;
+  const killBonus       = Math.floor(kills / 500);
+  const rewardMult      = enemy.rewardMult ?? 1;
+  const bonus           = ENEMY_REWARD_BONUS[enemy.name];
+  const bonusMult       = bonus?.mult ?? 1;
+  const approxGold      = Math.round((5 + enemy.level * 3) * 0.5 * rewardMult * bonusMult);
+  const approxXp        = Math.round((10 + enemy.level * 5) * 0.5 * rewardMult * bonusMult);
 
-  const rewardMult = enemy.rewardMult ?? 1;
-  const bonus      = ENEMY_REWARD_BONUS[enemy.name];
-  const bonusMult  = bonus?.mult ?? 1;
-  const approxGold = Math.round((5 + enemy.level * 3) * 0.5 * rewardMult * bonusMult);
-  const approxXp   = Math.round((10 + enemy.level * 5) * 0.5 * rewardMult * bonusMult);
+  const zoneName = pitMode ? `WAVE ${state.pitWave}` :
+    zone.zoneId === BEYOND_ARENA_ID ? 'Combat Arena' :
+    zone.zoneId === VOID_ZONE_ID ? 'The Void' :
+    zoneData.name;
+  const zoneLabel = pitMode ? '⚔ THE PIT' :
+    zone.zoneId === BEYOND_ARENA_ID || zone.zoneId === VOID_ZONE_ID ? '🌟 THE BEYOND' :
+    `ZONE ${zone.zoneId + 1}`;
 
   return (
-    <div className={`combat-center-col flex flex-col h-full relative overflow-hidden ${zoneBg}`}>
+    <div className={`flex flex-col h-full relative overflow-hidden ${zoneBg}`}>
 
       {/* Sky Lock overlay */}
       {state.skyLockStruck && (
@@ -123,38 +118,41 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
       {/* Level-up banner */}
       {state.justLeveledUp && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-6 py-2 bg-yellow-400/20 border border-yellow-400/50 rounded-full level-up-glow pointer-events-none">
-          <span className="text-yellow-300 font-bold text-sm tracking-wide">⬆ Level {state.newLevel}! ⬆</span>
+        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-6 py-2 rounded-full level-up-glow pointer-events-none"
+          style={{ background: 'rgba(234,179,8,0.15)', border: '1px solid rgba(234,179,8,0.4)' }}>
+          <span className="text-sm font-bold" style={{ color: '#fde047' }}>⬆ Level {state.newLevel}!</span>
         </div>
       )}
 
       {/* ── Zone header ── */}
       <div
-        className="flex-shrink-0 px-4 py-2 flex items-center justify-between border-b"
-        style={{ background: 'rgba(0,0,0,0.45)', borderColor: 'rgba(255,255,255,0.08)' }}
+        className="flex-shrink-0 flex items-center justify-between px-4 py-2 border-b"
+        style={{ background: 'rgba(13,17,23,0.85)', borderColor: 'rgba(255,255,255,0.08)' }}
       >
-        <div className="flex flex-col">
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400">
-            {pitMode ? '⚔ THE PIT' : zone.zoneId === BEYOND_ARENA_ID ? '🌟 THE BEYOND' : zone.zoneId === VOID_ZONE_ID ? '🌟 THE BEYOND' : `Zone ${zone.zoneId + 1}`}
+        <div className="flex flex-col min-w-0">
+          <span className="text-[10px] font-semibold uppercase tracking-widest" style={{ color: '#475569' }}>
+            {zoneLabel}
           </span>
-          <span className="text-lg font-black text-white leading-tight" style={{ textShadow: '0 0 12px rgba(255,255,255,0.3)' }}>
-            {pitMode ? `WAVE ${state.pitWave}` : zone.zoneId === BEYOND_ARENA_ID ? 'Combat Arena' : zone.zoneId === VOID_ZONE_ID ? 'The Void' : zoneData.name}
+          <span className="text-[17px] font-bold leading-tight truncate" style={{ color: '#e2e8f0' }}>
+            {zoneName}
           </span>
+          {!pitMode && zoneData.difficulty && (
+            <span className="text-[11px]" style={{ color: '#64748b' }}>{zoneData.difficulty}</span>
+          )}
         </div>
         {!pitMode && killsToAdvance < Infinity && (
-          <div className="flex flex-col items-end gap-1">
-            <span className="text-xs font-mono tabular-nums text-slate-300">
-              <span className="text-amber-300 font-bold">{fmtN(zone.killsInZone)}</span>
-              <span className="text-slate-500 mx-0.5">/</span>
+          <div className="flex flex-col items-end gap-1 flex-shrink-0">
+            <span className="text-[11px] font-medium tabular-nums" style={{ color: '#94a3b8' }}>
+              <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>
+              <span style={{ color: '#334155' }}> / </span>
               {fmtN(killsToAdvance)}
             </span>
-            <div className="w-24 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(4,8,20,0.95)' }}>
+            <div className="w-28 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className="h-full rounded-full transition-all duration-700"
                 style={{
                   width: `${Math.min(100, (zone.killsInZone / killsToAdvance) * 100)}%`,
-                  background: 'linear-gradient(90deg, #0e7490, #06b6d4, #38bdf8)',
-                  boxShadow: '0 0 8px rgba(6,182,212,0.8)',
+                  background: '#6366f1',
                 }}
               />
             </div>
@@ -162,76 +160,95 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         )}
       </div>
 
-      {/* ── Enemy name + badges ── */}
-      <div className="flex-shrink-0 px-4 py-2 flex items-center gap-2 flex-wrap" style={{ background: 'rgba(0,0,0,0.3)' }}>
-        <span className={`font-black text-base ${rarity ? rarity.textColor : 'text-white'}`}
-          style={rarity ? { textShadow: `0 0 10px ${rarity.glowColor}` } : { textShadow: '0 0 8px rgba(255,255,255,0.3)' }}>
-          {enemy.name}
-        </span>
-        <span className="text-xs px-2 py-0.5 bg-red-900/50 text-red-300 rounded border border-red-700/40 font-bold">
-          Lv. {enemy.level}
-        </span>
-        <span className="text-xs px-2 py-0.5 bg-slate-800/60 text-slate-300 rounded border border-slate-600/40 capitalize">
-          {enemy.category}
-        </span>
-        {killBonus > 0 && (
-          <span className="text-xs px-1.5 py-0.5 bg-green-900/50 text-green-300 rounded border border-green-600/60 font-bold">
-            +{killBonus} lvl
+      {/* ── Enemy header ── */}
+      <div
+        className="flex-shrink-0 px-4 py-2 border-b"
+        style={{ background: 'rgba(13,17,23,0.75)', borderColor: 'rgba(255,255,255,0.06)' }}
+      >
+        {/* Name row */}
+        <div className="flex items-center gap-2 flex-wrap mb-1.5">
+          <span
+            className="text-[17px] font-bold"
+            style={{ color: rarity ? rarity.glowColor : '#e2e8f0' }}
+          >
+            {enemy.name}
           </span>
-        )}
-        {kills > 0 && killBonus === 0 && (
-          <span className="text-xs px-1.5 py-0.5 bg-slate-800/50 text-slate-300 rounded border border-slate-600/40 tabular-nums">
-            💀 ×{fmtN(kills)}
+          <span
+            className="text-[11px] font-semibold px-2 py-0.5 rounded"
+            style={{ background: 'rgba(239,68,68,0.12)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}
+          >
+            Lv. {enemy.level}
           </span>
-        )}
-        {kills > 0 && killBonus > 0 && (
-          <span className="text-xs px-1.5 py-0.5 bg-slate-800/50 text-slate-300 rounded border border-slate-600/40 tabular-nums">
-            💀 ×{fmtN(kills)}
+          <span
+            className="text-[11px] capitalize px-2 py-0.5 rounded"
+            style={{ background: 'rgba(255,255,255,0.05)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.08)' }}
+          >
+            {enemy.category}
           </span>
-        )}
-        {rarity && (
-          <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide border ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor} animate-pulse`}
-            style={{ textShadow: `0 0 8px ${rarity.glowColor}` }}>
-            {rarity.emoji} {rarity.name}
-          </div>
-        )}
-        {enemy.isBoss && (
-          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-extrabold uppercase tracking-wide border bg-red-950/90 text-red-200 border-red-500 animate-pulse">
-            {enemy.bossLabel}
-          </div>
-        )}
-      </div>
+          {killBonus > 0 && (
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded"
+              style={{ background: 'rgba(52,211,153,0.1)', color: '#34d399', border: '1px solid rgba(52,211,153,0.2)' }}>
+              +{killBonus} lvl
+            </span>
+          )}
+          {kills > 0 && (
+            <span className="text-[10px] tabular-nums" style={{ color: '#334155' }}>💀 ×{fmtN(kills)}</span>
+          )}
+          {rarity && (
+            <span
+              className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded border animate-pulse ${rarity.bgColor} ${rarity.textColor} ${rarity.borderColor}`}
+            >
+              {rarity.emoji} {rarity.name}
+            </span>
+          )}
+          {enemy.isBoss && (
+            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded border animate-pulse"
+              style={{ background: 'rgba(127,29,29,0.6)', color: '#fca5a5', borderColor: 'rgba(239,68,68,0.5)' }}>
+              {enemy.bossLabel}
+            </span>
+          )}
+        </div>
 
-      {/* ── Enemy HP bar ── */}
-      <div className="flex-shrink-0 px-4 py-1" style={{ background: 'rgba(0,0,0,0.3)' }}>
+        {/* Bonus badge */}
         {bonus && bonus.mult > 1 && (
-          <div className={`text-[10px] font-bold px-2 py-0.5 mb-1 rounded border border-amber-600/50 bg-amber-900/30 inline-block ${bonus.color}`}>
-            💰 {bonus.label} Gold &amp; XP
+          <div className={`text-[11px] font-bold px-2 py-0.5 mb-1.5 rounded inline-block ${bonus.color}`}
+            style={{ background: 'rgba(245,158,11,0.1)', border: '1px solid rgba(245,158,11,0.2)' }}>
+            +{bonus.label} Gold &amp; XP
           </div>
         )}
-        <div className="flex justify-between text-xs text-white mb-1">
-          <span>❤️ HP</span>
-          <span className="font-mono tabular-nums">{fmtN(enemy.hp)} / {fmtN(enemy.maxHp)}</span>
+
+        {/* HP bar */}
+        <div className="flex justify-between text-[11px] mb-1" style={{ color: '#64748b' }}>
+          <span>HP</span>
+          <span className="tabular-nums font-medium" style={{ color: '#94a3b8' }}>
+            {fmtN(enemy.hp)} / {fmtN(enemy.maxHp)}
+          </span>
         </div>
         <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
-        {/* Enemy stat row */}
-        <div className="flex gap-2 mt-1.5">
+
+        {/* Stat table */}
+        <div className="flex gap-1 mt-2">
           {[
-            { label: 'ATK',   value: enemy.attack },
-            { label: 'DEF',   value: enemy.defense },
-            { label: '~Gold', value: approxGold },
-            { label: '~XP',   value: approxXp },
+            { label: 'HP',     value: fmtN(enemy.maxHp),    color: '#86efac' },
+            { label: 'ATK',    value: fmtN(enemy.attack),   color: '#fca5a5' },
+            { label: 'DEF',    value: fmtN(enemy.defense),  color: '#93c5fd' },
+            { label: '~Gold',  value: fmtN(approxGold),     color: '#fcd34d' },
+            { label: '~XP',    value: fmtN(approxXp),       color: '#a5b4fc' },
           ].map(s => (
-            <div key={s.label} className="flex-1 flex flex-col items-center py-1 rounded border border-green-700/30 bg-green-900/15">
-              <span className="text-[9px] text-green-400/60 uppercase font-semibold">{s.label}</span>
-              <span className="text-xs font-black text-green-300 tabular-nums">{fmtN(s.value)}</span>
+            <div
+              key={s.label}
+              className="flex-1 flex flex-col items-center py-1.5 rounded"
+              style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}
+            >
+              <span className="text-[9px] font-semibold uppercase tracking-wide" style={{ color: '#475569' }}>{s.label}</span>
+              <span className="text-[12px] font-bold tabular-nums mt-0.5" style={{ color: s.color }}>{s.value}</span>
             </div>
           ))}
         </div>
       </div>
 
       {/* ── Enemy image ── */}
-      <div className="relative flex-1 flex items-center justify-center overflow-hidden min-h-[160px]">
+      <div className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden">
         {ENEMY_IMAGES[enemy.name] ? (
           <img
             src={ENEMY_IMAGES[enemy.name]}
@@ -246,64 +263,79 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
       {/* ── Action buttons ── */}
       {!playerDead && (
-        <div className="flex-shrink-0 px-3 py-2 flex gap-2" style={{ background: 'rgba(0,0,0,0.5)', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+        <div
+          className="flex-shrink-0 px-3 py-2 flex gap-2 border-t"
+          style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(255,255,255,0.06)' }}
+        >
+          {/* Attack */}
           <button
             onClick={handleAttack}
             disabled={locked || autoAttack}
-            className="flex-1 py-2 rounded-lg font-black text-sm uppercase tracking-wide
-              bg-primary text-primary-foreground border border-primary/50
-              hover:brightness-110 active:scale-95
-              disabled:opacity-40 disabled:cursor-not-allowed
-              transition-all duration-150 shadow-md shadow-primary/20"
+            className="flex-1 py-2 rounded text-[13px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{
+              background: locked || autoAttack ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
+              color: '#a5b4fc',
+              border: '1px solid rgba(99,102,241,0.35)',
+            }}
           >
-            {locked ? '⚡ …' : '⚔ Attack'}
+            {locked ? '…' : '⚔ Attack'}
           </button>
+
+          {/* Potion */}
           <button
             onPointerDown={player.potions > 0 && player.hp < player.maxHp ? startPotionHold : undefined}
             onPointerUp={stopPotionHold}
             onPointerLeave={stopPotionHold}
             disabled={player.potions <= 0 || player.hp >= player.maxHp}
-            className="flex-1 py-2 rounded-lg font-black text-sm uppercase tracking-wide
-              bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
-              hover:brightness-110 active:scale-95
-              disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
+            className="flex-1 py-2 rounded text-[13px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+            style={{
+              background: 'rgba(16,185,129,0.1)',
+              color: '#34d399',
+              border: '1px solid rgba(16,185,129,0.2)',
+            }}
           >
-            🧪 {player.potions}
+            🧪 {fmtN(player.potions)}
           </button>
+
+          {/* Auto Attack */}
           <button
             onClick={() => setAutoAttack(a => !a)}
-            className={`flex-1 py-2 rounded-lg font-black text-sm uppercase tracking-wide border transition-all duration-150 active:scale-95
-              ${autoAttack
-                ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
-                : 'bg-slate-700/60 text-white border-slate-600/50 hover:brightness-110'}`}
+            className="flex-1 py-2 rounded text-[13px] font-bold transition-all active:scale-95"
+            style={{
+              background: autoAttack ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)',
+              color: autoAttack ? '#f59e0b' : '#64748b',
+              border: autoAttack ? '1px solid rgba(245,158,11,0.35)' : '1px solid rgba(255,255,255,0.08)',
+            }}
           >
-            {autoAttack ? '⚡ ON' : '💤 Auto'}
+            {autoAttack ? '⚡ Auto ON' : 'Auto Off'}
           </button>
         </div>
       )}
 
-      {/* ── Charge bar ── */}
+      {/* ── Weapon / Charge bar ── */}
       <div
-        className={`flex-shrink-0 px-3 py-2 ${playerDead ? 'invisible' : ''}`}
-        style={{ background: 'rgba(0,0,0,0.4)', borderTop: '1px solid rgba(255,255,255,0.06)' }}
+        className={`flex-shrink-0 px-3 py-2 border-t ${playerDead ? 'invisible' : ''}`}
+        style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(255,255,255,0.05)' }}
       >
-        <div className="flex justify-between text-xs text-white mb-1">
-          <span className="flex items-center gap-1.5">
-            <span>{weapon.emoji}</span>
-            <span className="text-amber-200 text-[11px]">{weapon.name}</span>
+        <div className="flex justify-between text-[11px] mb-1">
+          <span style={{ color: '#64748b' }}>
+            {weapon.emoji} {weapon.name}
           </span>
-          <span className={locked ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>
+          <span style={{ color: locked ? '#f59e0b' : '#34d399', fontWeight: 600 }}>
             {locked ? 'charging…' : 'READY'}
           </span>
         </div>
-        <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(15,23,42,0.85)', boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.6)' }}>
+        <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
           <div
             key={chargeKey}
-            className={`h-full rounded-full ${locked ? 'attack-charge-bar' : 'bar-shimmer'}`}
+            className={locked ? 'attack-charge-bar' : 'bar-shimmer'}
             style={{
+              height: '100%',
+              borderRadius: '9999px',
               width: locked ? undefined : '100%',
-              background: locked ? 'linear-gradient(90deg,#92400e,#f59e0b,#fbbf24)' : 'linear-gradient(90deg,#065f46,#10b981,#34d399)',
-              boxShadow: locked ? '0 0 8px rgba(245,158,11,0.7)' : '0 0 6px rgba(16,185,129,0.6)',
+              background: locked
+                ? 'linear-gradient(90deg, #92400e, #f59e0b, #fbbf24)'
+                : 'linear-gradient(90deg, #065f46, #10b981, #34d399)',
             }}
           />
         </div>
