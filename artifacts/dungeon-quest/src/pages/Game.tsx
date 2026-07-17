@@ -416,7 +416,7 @@ function GameContent() {
                 <>
                   {/* Left stats column */}
                   <div className="flex flex-col flex-shrink-0 border-r overflow-hidden"
-                    style={{ width: '160px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
+                    style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
                     <PlayerStatsPanel />
                   </div>
                   {/* Combat */}
@@ -441,8 +441,12 @@ function GameContent() {
             className="flex flex-col flex-shrink-0 border-l overflow-hidden"
             style={{ width: '218px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}
           >
-            <RecentLoot />
-            <RecentCombatLog />
+            <div style={{ flex: 7, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+              <RecentLoot />
+            </div>
+            <div style={{ flex: 3, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+              <RecentCombatLog />
+            </div>
           </div>
 
         </div>

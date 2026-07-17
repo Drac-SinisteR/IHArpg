@@ -102,14 +102,14 @@ export function RecentLoot() {
 
   const lootEntries = state.combatLog
     .filter(e => e.type === 'enemy-death')
-    .slice(0, 4);
+    .slice(0, 12);
 
   const LOOT_ICONS = ['🗡', '🪙', '📦', '💎', '🔮', '🪬', '⚗', '📜'];
 
   return (
-    <div className="flex flex-col border-t" style={{ background: '#0d1117', borderColor: 'rgba(255,255,255,0.06)' }}>
+    <div className="flex flex-col h-full border-t" style={{ background: '#0d1117', borderColor: 'rgba(255,255,255,0.06)' }}>
       <SectionHeader label="Recent Loot" />
-      <div style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
+      <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
         {lootEntries.length === 0 ? (
           <div className="px-3 py-2 text-[11px]" style={{ color: '#94a3b8' }}>No loot yet…</div>
         ) : (
@@ -134,14 +134,6 @@ export function RecentLoot() {
             );
           })
         )}
-      </div>
-      <div className="px-3 py-1.5 border-b" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
-        <button className="w-full py-1 text-[11px] font-medium rounded border transition-all"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', color: '#94a3b8', background: 'transparent' }}
-          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#94a3b8'; }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#475569'; }}>
-          View All Loot
-        </button>
       </div>
     </div>
   );
@@ -171,14 +163,6 @@ export function RecentCombatLog() {
             </span>
           </div>
         ))}
-      </div>
-      <div className="px-3 py-2 flex-shrink-0 border-t" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-        <button className="w-full py-1.5 text-[11px] font-medium rounded border transition-all"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', color: '#94a3b8', background: 'transparent' }}
-          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#94a3b8'; }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#475569'; }}>
-          View Full Log
-        </button>
       </div>
     </div>
   );
