@@ -42,6 +42,126 @@ uri = "file://attached_assets/ihasolo-banner-tall.png"
 type = "image"
 title = "ihasolo-tall-banner"
 
+[[generated]]
+id = "SWNzZNfkowZT2Mk-Yiz3K"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_0.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "jBMnTfYanF2rmmGOsTrhG"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_1.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "4fzmljQ0zl5RAxZS4oE7h"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_2.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "lvZbUKZguLlCuZ4EturUw"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_3.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "c7N7QuSAV5BZlAhN838nx"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_4.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "K0brHLJ9O4S-ZEtMXou2q"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_5.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "REY6Dx3cpOFDy5Ri37SNQ"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_6.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ThKYn_7fuupblHd0ISi1S"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_7.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "57watjz3w-CGHtKef-bft"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_8.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Ae-VXJeIn6A5ltEWslXyM"
+uri = "file://artifacts/dungeon-quest/public/shop/wpn_9.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "iAL4o-aJwyMkZIT4XL7w_"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_0.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "09IJ3O2wN4sXoW9RD-ikf"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_1.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "KU13f2swRw9IDtxoz7VGl"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_2.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "f_tgwUWiUGOYuHNQGLbQd"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_3.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "eA_0TWYeOw9n6ZWKE66dB"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_4.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "Lsf25wvo3PHLKktyAVD_n"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_5.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "BBTMgbeuAaIA3O6WzzDB6"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_6.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "7mN9BMlc1l4Nyq8b5eHxF"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_7.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "39BxYCtyNBXUGT3Ivxsso"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_8.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "cLDEWAEjZ-IuGnHP_zvJa"
+uri = "file://artifacts/dungeon-quest/public/shop/arm_9.png"
+type = "image"
+title = "generated_image"
+
 [[outputs]]
 id = "coPnZLZrND3jdJ5a03K2w"
 uri = "file://attached_assets/ihasolo-banner-wide.png"

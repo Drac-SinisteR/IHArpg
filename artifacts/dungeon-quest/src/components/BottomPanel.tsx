@@ -34,13 +34,29 @@ function Chip({ active, onClick, children, title }: { active: boolean; onClick: 
   );
 }
 
+/* ── shop image helpers ───────────────────────────────────────────── */
+const BASE = import.meta.env.BASE_URL;
+function weaponImg(tier: number): string {
+  if (tier <= 0) return '';
+  const idx = tier > 100 ? 9 : Math.floor((tier - 1) / 10) % 10;
+  return `${BASE}shop/wpn_${idx}.png`;
+}
+function armorImg(tier: number): string {
+  if (tier <= 0) return '';
+  const idx = tier > 100 ? 9 : Math.floor((tier - 1) / 10) % 10;
+  return `${BASE}shop/arm_${idx}.png`;
+}
+
 /* ── shop item ────────────────────────────────────────────────────── */
-function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
-  emoji: string; name: string; sub: string; cost: number; canAfford: boolean; maxed: boolean; onClick: () => void;
+function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image }: {
+  emoji: string; name: string; sub: string; cost: number; canAfford: boolean; maxed: boolean; onClick: () => void; image?: string;
 }) {
+  const icon = image
+    ? <img src={image} alt={name} className="w-14 h-14 object-contain drop-shadow-lg" />
+    : <span className="text-4xl">{emoji}</span>;
   if (maxed) return (
     <div className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-slate-800/20 border border-slate-700/20 opacity-40">
-      <span className="text-4xl">{emoji}</span>
+      {icon}
       <span className="text-sm text-slate-300 font-semibold">MAX</span>
     </div>
   );
@@ -52,7 +68,7 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
         hover:bg-slate-700/60 hover:border-slate-500/50 disabled:opacity-30 disabled:cursor-not-allowed
         transition-all duration-100 active:scale-95"
     >
-      <span className="text-4xl">{emoji}</span>
+      {icon}
       <span className="text-sm font-semibold text-slate-200 leading-tight text-center">{name}</span>
       <span className="text-sm text-slate-300">{sub}</span>
       <span className={`text-sm font-bold ${canAfford ? 'text-amber-400' : 'text-slate-400'}`}>{fmtN(cost)}💰</span>
@@ -61,14 +77,17 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick }: {
 }
 
 /* ── sky forge shop item ──────────────────────────────────────────── */
-function SkyShopItem({ emoji, name, stat, matCost, goldCost, canAffordGold, canAffordMat, maxed, onClick }: {
+function SkyShopItem({ emoji, name, stat, matCost, goldCost, canAffordGold, canAffordMat, maxed, onClick, image }: {
   emoji: string; name: string; stat: string; matCost: number; goldCost: number;
-  canAffordGold: boolean; canAffordMat: boolean; maxed: boolean; onClick: () => void;
+  canAffordGold: boolean; canAffordMat: boolean; maxed: boolean; onClick: () => void; image?: string;
 }) {
   const canAfford = canAffordGold && canAffordMat;
+  const icon = image
+    ? <img src={image} alt={name} className="w-12 h-12 object-contain drop-shadow-lg" style={{ filter: 'drop-shadow(0 0 8px rgba(250,204,21,0.5))' }} />
+    : <span className="text-3xl">{emoji}</span>;
   if (maxed) return (
     <div className="flex flex-col items-center gap-1 p-2.5 rounded-lg bg-yellow-900/10 border border-yellow-700/20 opacity-40">
-      <span className="text-3xl">{emoji}</span>
+      {icon}
       <span className="text-xs text-yellow-300 font-bold">MAX</span>
     </div>
   );
@@ -80,7 +99,7 @@ function SkyShopItem({ emoji, name, stat, matCost, goldCost, canAffordGold, canA
         hover:bg-yellow-900/25 hover:border-yellow-600/40 disabled:opacity-30 disabled:cursor-not-allowed
         transition-all duration-100 active:scale-95"
     >
-      <span className="text-3xl">{emoji}</span>
+      {icon}
       <span className="text-xs font-semibold text-yellow-100 leading-tight text-center">{name}</span>
       <span className="text-xs text-yellow-300/80">{stat}</span>
       <span className={`text-xs font-bold ${canAffordMat ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -734,6 +753,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             <div className="grid grid-cols-6 gap-2 flex-1">
               <ShopItem
                 emoji={nextWeapon?.emoji ?? weapon.emoji}
+                image={weaponImg(nextWeapon?.tier ?? weapon.tier)}
                 name={nextWeapon?.name ?? weapon.name}
                 sub={nextWeapon ? `+${nextWeapon.attackBonus - weapon.attackBonus} ATK` : `+${weapon.attackBonus} ATK`}
                 cost={nextWeapon?.cost ?? 0}
@@ -743,6 +763,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               />
               <ShopItem
                 emoji={nextArmor?.emoji ?? armor.emoji}
+                image={armorImg(nextArmor?.tier ?? armor.tier)}
                 name={nextArmor?.name ?? armor.name}
                 sub={nextArmor ? `+${nextArmor.defenseBonus - armor.defenseBonus} DEF` : `+${armor.defenseBonus} DEF`}
                 cost={nextArmor?.cost ?? 0}
@@ -844,6 +865,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   {/* Sky Weapon */}
                   <SkyShopItem
                     emoji={skyW?.emoji ?? weapon.emoji}
+                    image={weaponImg(skyW?.tier ?? weapon.tier)}
                     name={skyW?.name ?? weapon.name}
                     stat={skyW ? `+${fmtN(skyW.attackBonus - weapon.attackBonus)} ATK` : `+${fmtN(weapon.attackBonus)} ATK`}
                     matCost={skyW?.matCost ?? 0}
@@ -856,6 +878,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   {/* Sky Armor */}
                   <SkyShopItem
                     emoji={skyA?.emoji ?? armor.emoji}
+                    image={armorImg(skyA?.tier ?? armor.tier)}
                     name={skyA?.name ?? armor.name}
                     stat={skyA ? `+${fmtN(skyA.defenseBonus - armor.defenseBonus)} DEF` : `+${fmtN(armor.defenseBonus)} DEF`}
                     matCost={skyA?.matCost ?? 0}
