@@ -49,6 +49,7 @@ export interface ZoneData {
   id: number;
   name: string;
   difficulty: string;
+  desc: string;
   killsToAdvance: number;
   bgGradient: string;
   borderColor: string;

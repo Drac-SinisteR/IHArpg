@@ -96,7 +96,9 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>Zone {zoneId + 1}</span>
               <span className="text-[12px] font-semibold" style={{ color: '#f59e0b' }}>{zoneData.name}</span>
-              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{zoneData.difficulty}</span>
+              <span className="text-[12px] font-medium" style={{ color: '#94a3b8' }}>{zoneData.difficulty}</span>
+              <span className="text-[12px]" style={{ color: 'rgba(255,255,255,0.2)' }}>·</span>
+              <span className="text-[12px] italic" style={{ color: '#64748b' }}>{zoneData.desc}</span>
             </div>
           )}
         </div>
