@@ -175,6 +175,51 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
       {/* ── Enemy image + right stats ── */}
       <div className="relative flex-1 min-h-0 flex overflow-hidden">
+
+        {/* Button column — left of image */}
+        {!playerDead && (
+          <div className="flex flex-col gap-2 justify-center px-1.5 py-2 flex-shrink-0 border-r"
+            style={{ background: 'rgba(13,17,23,0.7)', borderColor: 'rgba(255,255,255,0.06)' }}>
+            <button
+              onClick={handleAttack}
+              disabled={locked || autoAttack}
+              className="py-1.5 px-2 rounded text-[10px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              style={{
+                background: locked || autoAttack ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
+                color: '#a5b4fc',
+                border: '1px solid rgba(99,102,241,0.35)',
+              }}
+            >
+              {locked ? '…' : '⚔ ATK'}
+            </button>
+            <button
+              onPointerDown={player.potions > 0 && player.hp < player.maxHp ? startPotionHold : undefined}
+              onPointerUp={stopPotionHold}
+              onPointerLeave={stopPotionHold}
+              disabled={player.potions <= 0 || player.hp >= player.maxHp}
+              className="py-1.5 px-2 rounded text-[10px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+              style={{
+                background: 'rgba(16,185,129,0.1)',
+                color: '#34d399',
+                border: '1px solid rgba(16,185,129,0.2)',
+              }}
+            >
+              🧪 {fmtN(player.potions)}
+            </button>
+            <button
+              onClick={() => setAutoAttack(a => !a)}
+              className="py-1.5 px-2 rounded text-[10px] font-bold transition-all active:scale-95"
+              style={{
+                background: autoAttack ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)',
+                color: autoAttack ? '#f59e0b' : '#64748b',
+                border: autoAttack ? '1px solid rgba(245,158,11,0.35)' : '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              {autoAttack ? '⚡ ON' : 'AUTO'}
+            </button>
+          </div>
+        )}
+
         {/* Image */}
         <div className="relative flex-1 min-w-0">
           {ENEMY_IMAGES[enemy.name] ? (
@@ -212,57 +257,6 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           </div>
         </div>
       </div>
-
-      {/* ── Action buttons ── */}
-      {!playerDead && (
-        <div
-          className="flex-shrink-0 px-2 py-1 flex gap-1.5 border-t"
-          style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(255,255,255,0.06)' }}
-        >
-          {/* Attack */}
-          <button
-            onClick={handleAttack}
-            disabled={locked || autoAttack}
-            className="flex-1 py-1 rounded text-[11px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{
-              background: locked || autoAttack ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
-              color: '#a5b4fc',
-              border: '1px solid rgba(99,102,241,0.35)',
-            }}
-          >
-            {locked ? '…' : '⚔ Attack'}
-          </button>
-
-          {/* Potion */}
-          <button
-            onPointerDown={player.potions > 0 && player.hp < player.maxHp ? startPotionHold : undefined}
-            onPointerUp={stopPotionHold}
-            onPointerLeave={stopPotionHold}
-            disabled={player.potions <= 0 || player.hp >= player.maxHp}
-            className="flex-1 py-1 rounded text-[11px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
-            style={{
-              background: 'rgba(16,185,129,0.1)',
-              color: '#34d399',
-              border: '1px solid rgba(16,185,129,0.2)',
-            }}
-          >
-            🧪 {fmtN(player.potions)}
-          </button>
-
-          {/* Auto Attack */}
-          <button
-            onClick={() => setAutoAttack(a => !a)}
-            className="flex-1 py-1 rounded text-[11px] font-bold transition-all active:scale-95"
-            style={{
-              background: autoAttack ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)',
-              color: autoAttack ? '#f59e0b' : '#64748b',
-              border: autoAttack ? '1px solid rgba(245,158,11,0.35)' : '1px solid rgba(255,255,255,0.08)',
-            }}
-          >
-            {autoAttack ? '⚡ Auto ON' : 'Auto Off'}
-          </button>
-        </div>
-      )}
 
       {/* ── Weapon / Charge bar ── */}
       <div
