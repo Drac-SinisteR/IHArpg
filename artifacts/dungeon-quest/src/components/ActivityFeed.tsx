@@ -118,18 +118,18 @@ export function RecentLoot() {
             const short = entry.text.replace(/^You defeated /, '').split(',')[0];
             const rarity = i === 0 ? 'Common' : 'Currency';
             return (
-              <div key={entry.id} className="flex items-center gap-2 px-3 py-1.5 border-b"
+              <div key={entry.id} className="flex items-start gap-2 px-3 py-1.5 border-b"
                 style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
-                <span className="text-[14px] flex-shrink-0">{icon}</span>
+                <span className="text-[14px] flex-shrink-0 mt-0.5">{icon}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-[11px] truncate font-medium" style={{ color: '#cbd5e1' }}>{short}</div>
-                  <div className="text-[10px]" style={{ color: '#94a3b8' }}>{rarity}</div>
+                  <div className="text-[11px] break-words font-medium leading-snug" style={{ color: '#cbd5e1' }}>{short}</div>
+                  <div className="text-[10px] flex items-center gap-2 mt-0.5" style={{ color: '#94a3b8' }}>
+                    <span>{rarity}</span>
+                    {entry.timestamp && (
+                      <span className="tabular-nums">{timeAgo(entry.timestamp)}</span>
+                    )}
+                  </div>
                 </div>
-                {entry.timestamp && (
-                  <span className="text-[10px] flex-shrink-0 tabular-nums" style={{ color: '#94a3b8' }}>
-                    {timeAgo(entry.timestamp)}
-                  </span>
-                )}
               </div>
             );
           })
