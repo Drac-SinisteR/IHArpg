@@ -88,7 +88,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
             style={{ background: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.3)' }}>
             <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
-            <span className="text-[12px] font-semibold" style={{ color: '#818cf8' }}>×6 XP &amp; Gold</span>
+            <span className="text-[12px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
             <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
           </div>
         )}
