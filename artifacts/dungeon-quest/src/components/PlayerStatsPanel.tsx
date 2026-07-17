@@ -98,22 +98,6 @@ export function PlayerStatsPanel() {
         )}
       </div>
 
-      {/* View Full Stats CTA */}
-      <div className="px-4 pb-4 mt-auto pt-2">
-        <button
-          className="w-full py-2 rounded text-[11px] font-semibold border transition-all"
-          style={{
-            background: 'transparent',
-            borderColor: 'rgba(255,255,255,0.1)',
-            color: '#94a3b8',
-          }}
-          onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#e2e8f0'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.2)'; }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#64748b'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.1)'; }}
-          onClick={() => {}}
-        >
-          View Full Stats
-        </button>
-      </div>
     </div>
   );
 }
