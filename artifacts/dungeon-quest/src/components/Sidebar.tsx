@@ -39,7 +39,7 @@ export const Sidebar = React.memo(function Sidebar({
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
-          style={{ opacity: 0.45 }}
+          style={{ opacity: 0.45, transform: 'scale(1.5)', transformOrigin: 'center center' }}
         />
         {/* Hero avatar (only when set) */}
         {heroImage && (
