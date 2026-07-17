@@ -111,14 +111,14 @@ export function PlayerStatsPanel() {
 
 function GearRow({ slot, name, bonus, bonusColor }: { slot: string; name: string; bonus: string; bonusColor: string }) {
   return (
-    <div className="flex items-center gap-1.5 text-[12px]">
+    <div className="flex items-center justify-between text-[12px]">
       <span
         className="flex-shrink-0 w-4 h-4 flex items-center justify-center rounded text-[10px] font-black leading-none"
         style={{ background: 'rgba(255,255,255,0.08)', color: '#94a3b8' }}
       >
         {slot}
       </span>
-      <span className="font-bold flex-shrink-0 tabular-nums" style={{ color: bonusColor }}>{bonus}</span>
+      <span className="font-bold tabular-nums" style={{ color: bonusColor }}>{bonus}</span>
     </div>
   );
 }
