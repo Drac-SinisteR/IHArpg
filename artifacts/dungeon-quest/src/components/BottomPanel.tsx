@@ -677,7 +677,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                     <span className="text-xs font-bold text-violet-300">🛡 {alloc!.shield} placed</span>
                                   )}
                                   {(alloc?.hp ?? 0) > 0 && (
-                                    <span className="text-xs font-bold text-violet-400">💔 −{alloc!.hp}% HP</span>
+                                    <span className="text-xs font-bold text-violet-400">💔 −{alloc!.hp}% enemy HP</span>
                                   )}
                                 </div>
                               )}
@@ -2438,7 +2438,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 const buckets: { cat: Cat; icon: string; label: string }[] = [
                   { cat: 'xp',    icon: '⭐', label: 'XP'     },
                   { cat: 'gold',  icon: '💰', label: 'Gold'   },
-                  { cat: 'hp',    icon: '💔', label: 'HP −1%' },
+                  { cat: 'hp',    icon: '💔', label: 'Foe −1%' },
                   { cat: 'shield',icon: '🛡', label: 'Shield' },
                 ];
 
@@ -2451,12 +2451,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           {totalAvail} to spend
                         </span>
                       )}
-                      {totalHpMarks > 0 && (
-                        <span className="text-xs text-red-400 ml-auto">−{totalHpMarks}% Max HP</span>
-                      )}
                     </div>
                     <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                      Marks are earned per enemy (every 50,000 kills). Each mark can only be spent on the enemy it came from — boosting XP/Gold when fighting it, adding a death shield against it, or sacrificing 1% Max HP globally.
+                      Marks are earned per enemy (every 50,000 kills). Each mark can only be spent on the enemy it came from — boosting XP/Gold when fighting it, adding a death shield against it, or reducing that enemy's HP by 1% when it spawns.
                     </p>
                     <div className="flex flex-col gap-2">
                       {enemyNames.map(name => {
@@ -2504,7 +2501,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                     onClick={() => dispatch({ type: 'ALLOCATE_MASTERY_MARK', payload: { enemyName: name, category: cat } })}
                                     disabled={!canPlace}
                                     title={
-                                      hpCapped ? 'HP sacrifice capped at −60%'
+                                      hpCapped ? 'Enemy HP reduction capped at −60%'
                                       : avail <= 0 ? 'No marks available for this enemy'
                                       : `Place 1 mark → ${label}`
                                     }

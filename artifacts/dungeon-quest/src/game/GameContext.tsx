@@ -419,7 +419,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const newRecordOnClear = (advanceZone || lockedLoop) && completedKills > state.recordKillsInZone;
       const recordKillsInZone = newRecordOnClear ? completedKills : state.recordKillsInZone;
       const recordKillsZoneId = newRecordOnClear ? prevZoneId : state.recordKillsZoneId;
-      let s: GameState = { ...state, enemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
+      // Apply per-enemy HP reduction from mastery mark hp allocations
+      const hpMarks = (state.masteryMarkAllocations?.[enemy.name]?.hp ?? 0);
+      const spawnEnemy = hpMarks > 0
+        ? { ...enemy, maxHp: Math.max(1, Math.floor(enemy.maxHp * (1 - 0.01 * hpMarks))), hp: Math.max(1, Math.floor(enemy.maxHp * (1 - 0.01 * hpMarks))) }
+        : enemy;
+      let s: GameState = { ...state, enemy: spawnEnemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
       if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
       if (lockedLoop) {
         const runCount = zoneBossKillCount[prevZoneId] ?? 1;
@@ -452,12 +457,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (category === 'hp') {
         const totalHpMarks = Object.values(prevAlloc).reduce((sum, a) => sum + (a?.hp ?? 0), 0);
         if (totalHpMarks >= 60) return state;
-        const reduction = Math.max(1, Math.floor(state.player.maxHp * 0.01));
-        const newMaxHp = Math.max(1, state.player.maxHp - reduction);
-        const newHp = Math.min(state.player.hp, newMaxHp);
         const newAlloc = { ...prevAlloc, [enemyName]: { ...ea, hp: ea.hp + 1 } };
-        let s = addLog(state, `⚜ Mark → HP Sacrifice (via ${enemyName}): Max HP −${reduction} (total −${totalHpMarks + 1}%, now ${newMaxHp})`, 'system');
-        return { ...s, masteryMarkPools: newPools, masteryMarkAllocations: newAlloc, player: { ...state.player, maxHp: newMaxHp, hp: newHp } };
+        const newMarks = ea.hp + 1;
+        let s = addLog(state, `⚜ Mark → HP Reduction vs ${enemyName}: ${newMarks}% less HP when ${enemyName} spawns`, 'system');
+        return { ...s, masteryMarkPools: newPools, masteryMarkAllocations: newAlloc };
       }
       if (category === 'shield') {
         const newAlloc = { ...prevAlloc, [enemyName]: { ...ea, shield: ea.shield + 1 } };
@@ -759,8 +762,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const { nextEnemy } = action.payload;
       const pitWave = state.pitWave + 1;
       const pitSoulsThisRun = state.pitSoulsThisRun + 1;
-      let s = addLog(state, `Wave ${pitWave} — ${nextEnemy.name} (Lv.${pitWave}) rises!`, 'system');
-      return { ...s, enemy: nextEnemy, phase: 'idle', pitWave, pitSoulsThisRun, justLeveledUp: false, playerJustCritted: false };
+      const pitHpMarks = (state.masteryMarkAllocations?.[nextEnemy.name]?.hp ?? 0);
+      const pitSpawnEnemy = pitHpMarks > 0
+        ? { ...nextEnemy, maxHp: Math.max(1, Math.floor(nextEnemy.maxHp * (1 - 0.01 * pitHpMarks))), hp: Math.max(1, Math.floor(nextEnemy.maxHp * (1 - 0.01 * pitHpMarks))) }
+        : nextEnemy;
+      let s = addLog(state, `Wave ${pitWave} — ${pitSpawnEnemy.name} (Lv.${pitWave}) rises!`, 'system');
+      return { ...s, enemy: pitSpawnEnemy, phase: 'idle', pitWave, pitSoulsThisRun, justLeveledUp: false, playerJustCritted: false };
     }
     case 'PIT_PLAYER_DIED': {
       const soulsEarned = state.pitSoulsThisRun;
