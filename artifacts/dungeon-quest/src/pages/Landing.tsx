@@ -138,12 +138,8 @@ export function Landing() {
 
       {/* Header */}
       <header className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/5">
-        <div className="flex items-center gap-2.5">
-          <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-9 h-9" />
-          <div className="flex flex-col leading-none">
-            <span className="font-black text-amber-400 tracking-widest text-sm uppercase" style={{ fontFamily: "Georgia, serif", fontStyle: "italic" }}>IHAsolo</span>
-            <span className="text-[9px] text-slate-500 uppercase tracking-widest">Dark Fantasy RPG</span>
-          </div>
+        <div className="flex items-center">
+          <img src={`${import.meta.env.BASE_URL}game-logo.webp`} alt="Incremental Hero Adventure" style={{ height: '48px', width: 'auto', objectFit: 'contain' }} />
         </div>
         <div className="flex items-center gap-2">
           <span className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400 px-3 py-1.5 rounded-full border border-white/5 bg-white/[0.02]">
