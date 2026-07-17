@@ -111,42 +111,6 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           </div>
         )}
 
-        {/* Gold */}
-        <div
-          className="flex items-center gap-1.5 px-3 py-1 rounded border"
-          style={{ background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(255,255,255,0.08)' }}
-        >
-          <span style={{ color: '#f59e0b', fontSize: '12px' }}>⚡</span>
-          <span className="font-bold tabular-nums text-sm" style={{ color: '#f1f5f9' }}>
-            {fmtN(player.gold)}
-          </span>
-        </div>
-
-        {/* Level badge */}
-        <div
-          className="flex items-center gap-1.5 px-3 py-1 rounded border ml-1"
-          style={{ background: 'rgba(16,185,129,0.1)', borderColor: 'rgba(16,185,129,0.25)', color: '#34d399' }}
-        >
-          <span className="text-xs font-bold">🛡</span>
-          <span className="font-bold tabular-nums text-sm">{fmtN(player.level)}</span>
-        </div>
-
-        {/* Options */}
-        <button
-          onClick={onOptions}
-          className="w-8 h-8 flex items-center justify-center rounded ml-1 transition-all"
-          style={{
-            background: optionsOpen ? 'rgba(255,255,255,0.08)' : 'transparent',
-            color: optionsOpen ? '#e2e8f0' : '#475569',
-            border: '1px solid transparent',
-          }}
-          title="Options"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
-          </svg>
-        </button>
       </div>
     </div>
   );
