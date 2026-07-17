@@ -3,6 +3,7 @@ import { useGame } from '@/game/useGame';
 import { fmtN } from '@/lib/utils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { getEventCountdown } from '@/lib/eventUtils';
+import { ZONES } from '@/game/data';
 
 const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
 
@@ -26,6 +27,8 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
   const { state } = useGame();
   const { player } = state;
   const { active: boostActive, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
+  const zoneId = state.zone?.zoneId ?? 0;
+  const zoneData = ZONES[zoneId];
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -85,6 +88,17 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
               <span className="text-[12px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
               <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
+            </div>
+          )}
+          {/* Zone info */}
+          {zoneData && (
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
+              style={{ background: 'rgba(34,211,238,0.04)', borderColor: 'rgba(34,211,238,0.2)' }}>
+              <span className="text-[12px] font-bold tabular-nums" style={{ color: '#7dd3fc' }}>Zone {zoneId + 1}</span>
+              <span className="text-[12px]" style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>
+              <span className="text-[12px] font-semibold" style={{ color: '#e0f7ff' }}>{zoneData.name}</span>
+              <span className="text-[12px]" style={{ color: 'rgba(255,255,255,0.15)' }}>·</span>
+              <span className="text-[12px] font-medium" style={{ color: '#67e8f9' }}>{zoneData.difficulty}</span>
             </div>
           )}
         </div>
