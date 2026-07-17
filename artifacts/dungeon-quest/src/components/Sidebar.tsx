@@ -39,7 +39,7 @@ export const Sidebar = React.memo(function Sidebar({
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
-          style={{ opacity: 0.12, maskImage: 'radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 100%)', WebkitMaskImage: 'radial-gradient(ellipse 80% 80% at 50% 40%, black 30%, transparent 100%)' }}
+          style={{ opacity: 0.35, transform: 'scale(1.25)', maskImage: 'radial-gradient(ellipse 90% 90% at 50% 45%, black 40%, transparent 100%)', WebkitMaskImage: 'radial-gradient(ellipse 90% 90% at 50% 45%, black 40%, transparent 100%)' }}
         />
         {/* Hero avatar (only when set) */}
         {heroImage && (
