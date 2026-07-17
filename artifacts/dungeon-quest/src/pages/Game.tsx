@@ -221,9 +221,21 @@ function ZoneEventRow() {
           <span className="text-[10px] leading-snug" style={{ color: '#64748b' }}>{description}</span>
         </div>
 
-        {/* Line 2: kills progress + HP bar */}
+        {/* Line 2: kills/gather progress + HP bar */}
         <div className="flex items-center gap-3 mt-1.5">
-          {!pitMode && zoneData?.killsToAdvance && (
+          {zone.zoneId === 12 ? (
+            /* Meadow: gather session progress */
+            <div className="flex items-center gap-1.5 flex-shrink-0">
+              <span className="text-[10px] tabular-nums" style={{ color: '#94a3b8' }}>
+                🌿 <span style={{ color: '#4ade80', fontWeight: 700 }}>{fmtN(state.meadowGatherCount ?? 0)}</span>/{fmtN(100_000)}
+              </span>
+              <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', width: '64px' }}>
+                <div className="h-full rounded-full transition-all duration-700"
+                  style={{ width: `${Math.min(100, ((state.meadowGatherCount ?? 0) / 100_000) * 100)}%`, background: '#4ade80' }} />
+              </div>
+            </div>
+          ) : !pitMode && zoneData?.killsToAdvance ? (
+            /* Combat zones: kill progress */
             <div className="flex items-center gap-1.5 flex-shrink-0">
               <span className="text-[10px] tabular-nums" style={{ color: '#94a3b8' }}>
                 ☠ <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>/{fmtN(zoneData.killsToAdvance)}
@@ -233,7 +245,7 @@ function ZoneEventRow() {
                   style={{ width: `${Math.min(100, (zone.killsInZone / zoneData.killsToAdvance) * 100)}%`, background: '#6366f1' }} />
               </div>
             </div>
-          )}
+          ) : null}
           <div className="flex items-center gap-1.5 flex-1 min-w-0">
             <span className="text-[10px] flex-shrink-0" style={{ color: '#94a3b8' }}>❤ HP</span>
             <div className="flex-1 min-w-0">

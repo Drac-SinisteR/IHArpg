@@ -279,24 +279,6 @@ export function MeadowZone() {
             <span>🐟 {fmtRes(resources.fishing)}</span>
           </div>
         </div>
-        {/* Gather session progress */}
-        {(() => {
-          const gatherCount = state.meadowGatherCount ?? 0;
-          const pct = Math.min(100, (gatherCount / 100_000) * 100);
-          const remaining = 100_000 - gatherCount;
-          return (
-            <div className="px-4 pb-2 flex flex-col gap-1">
-              <div className="flex justify-between text-xs font-semibold" style={{ color: '#94a3b8' }}>
-                <span>Session Progress</span>
-                <span className="tabular-nums" style={{ color: '#4ade80' }}>{fmtRes(gatherCount)} <span style={{ color: '#64748b' }}>/ 100,000</span></span>
-              </div>
-              <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
-                <div className="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${pct}%`, background: 'linear-gradient(90deg,rgba(74,222,128,0.5),#4ade80)', boxShadow: '0 0 6px rgba(74,222,128,0.5)' }} />
-              </div>
-            </div>
-          );
-        })()}
       </div>
 
       {/* ── Node cards ── */}
