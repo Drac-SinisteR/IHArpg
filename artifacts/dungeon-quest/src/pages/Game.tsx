@@ -6,7 +6,6 @@ import { TopBar } from '@/components/TopBar';
 import { Sidebar } from '@/components/Sidebar';
 import { PlayerStatsPanel } from '@/components/PlayerStatsPanel';
 import { CombatCenter } from '@/components/CombatCenter';
-import { RecentLoot, RecentCombatLog } from '@/components/ActivityFeed';
 import { MeadowZone } from '@/components/MeadowZone';
 import { BottomPanel } from '@/components/BottomPanel';
 import { ChatPanel } from '@/components/ChatPanel';
@@ -436,18 +435,6 @@ function GameContent() {
 
           </div>
 
-          {/* ── Right panel ── */}
-          <div
-            className="flex flex-col flex-shrink-0 border-l overflow-hidden"
-            style={{ width: '218px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}
-          >
-            <div style={{ flex: 7, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-              <RecentLoot />
-            </div>
-            <div style={{ flex: 3, overflow: 'hidden', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-              <RecentCombatLog />
-            </div>
-          </div>
 
         </div>
       </div>
