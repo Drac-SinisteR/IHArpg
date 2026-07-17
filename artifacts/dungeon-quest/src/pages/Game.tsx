@@ -200,47 +200,50 @@ function ZoneEventRow() {
   const ev = getEventCountdown();
 
   return (
-    <div className="flex flex-shrink-0 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)', minHeight: '100px' }}>
-      {/* Zone panel */}
-      <div className="flex flex-col justify-center px-4 py-3 border-r" style={{ minWidth: '240px', flex: 1, borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(13,17,23,0.6)' }}>
-        <div className="text-[10px] font-semibold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>{zoneLabel}</div>
-        <div className="text-[22px] font-bold leading-tight mb-1" style={{ color: '#e2e8f0' }}>{zoneName}</div>
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-[11px] px-2 py-0.5 rounded font-medium"
+    <div className="flex flex-shrink-0 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+      {/* Zone panel — compact 2-line layout */}
+      <div className="flex flex-col justify-center px-4 py-2 flex-1" style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(13,17,23,0.6)' }}>
+
+        {/* Line 1: label · name · difficulty · pit badge */}
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#64748b' }}>{zoneLabel}</span>
+          <span className="text-[14px] font-bold leading-none" style={{ color: '#e2e8f0' }}>{zoneName}</span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold"
             style={{ background: 'rgba(52,211,153,0.12)', color: '#34d399', border: '1px solid rgba(52,211,153,0.2)' }}>
             {difficulty}
           </span>
           {state.pitMode && (
-            <span className="text-[11px] px-2 py-0.5 rounded font-medium"
+            <span className="text-[10px] px-1.5 py-0.5 rounded font-semibold"
               style={{ background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}>
               PIT MODE
             </span>
           )}
+          <span className="text-[10px] leading-snug" style={{ color: '#64748b' }}>{description}</span>
         </div>
-        <div className="text-[11px] leading-relaxed mb-2" style={{ color: '#94a3b8' }}>{description}</div>
-        {!pitMode && zoneData?.killsToAdvance && (
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] tabular-nums font-medium" style={{ color: '#94a3b8' }}>
-              ☠ <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>
-              <span style={{ color: '#94a3b8' }}> / </span>
-              <span>{fmtN(zoneData.killsToAdvance)}</span> kills
-            </span>
-            <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', maxWidth: '100px' }}>
-              <div className="h-full rounded-full transition-all duration-700"
-                style={{ width: `${Math.min(100, (zone.killsInZone / zoneData.killsToAdvance) * 100)}%`, background: '#6366f1' }} />
-            </div>
-          </div>
-        )}
-        {/* Player HP bar */}
-        <div className="mt-2">
-          <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
-            <span>❤ HP</span>
-            <span className="tabular-nums font-medium" style={{ color: '#e2e8f0' }}>{fmtN(state.player.hp)} / {fmtN(state.player.maxHp)}</span>
-          </div>
-          <HpBar current={state.player.hp} max={state.player.maxHp} size="sm" showText={false} />
-        </div>
-      </div>
 
+        {/* Line 2: kills progress + HP bar */}
+        <div className="flex items-center gap-3 mt-1.5">
+          {!pitMode && zoneData?.killsToAdvance && (
+            <div className="flex items-center gap-1.5 flex-shrink-0">
+              <span className="text-[10px] tabular-nums" style={{ color: '#94a3b8' }}>
+                ☠ <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>/{fmtN(zoneData.killsToAdvance)}
+              </span>
+              <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', width: '64px' }}>
+                <div className="h-full rounded-full transition-all duration-700"
+                  style={{ width: `${Math.min(100, (zone.killsInZone / zoneData.killsToAdvance) * 100)}%`, background: '#6366f1' }} />
+              </div>
+            </div>
+          )}
+          <div className="flex items-center gap-1.5 flex-1 min-w-0">
+            <span className="text-[10px] flex-shrink-0" style={{ color: '#94a3b8' }}>❤ HP</span>
+            <div className="flex-1 min-w-0">
+              <HpBar current={state.player.hp} max={state.player.maxHp} size="sm" showText={false} />
+            </div>
+            <span className="text-[10px] tabular-nums flex-shrink-0" style={{ color: '#94a3b8' }}>{fmtN(state.player.hp)}/{fmtN(state.player.maxHp)}</span>
+          </div>
+        </div>
+
+      </div>
     </div>
   );
 }
