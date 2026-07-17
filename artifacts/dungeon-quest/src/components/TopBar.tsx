@@ -42,7 +42,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
     <div
       className="flex-shrink-0 flex items-center gap-0 border-b"
       style={{
-        height: '48px',
+        height: '68px',
         background: '#0d1117',
         borderColor: 'rgba(255,255,255,0.08)',
       }}
@@ -55,7 +55,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         <img
           src={`${import.meta.env.BASE_URL}game-logo.webp`}
           alt="Incremental Hero Adventure"
-          style={{ height: '38px', width: 'auto', objectFit: 'contain' }}
+          style={{ height: '56px', width: 'auto', objectFit: 'contain' }}
           className="select-none"
         />
       </div>
