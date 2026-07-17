@@ -7,6 +7,14 @@ import { FloatingNumbers } from './FloatingNumbers';
 import { EnemySprite } from './CharacterSprite';
 import { fmtN } from '@/lib/utils';
 
+function fmtC(n: number): string {
+  if (n >= 1_000_000_000_000) return (n / 1_000_000_000_000).toFixed(1).replace(/\.0$/, '') + 'T';
+  if (n >= 1_000_000_000)     return (n / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'B';
+  if (n >= 1_000_000)         return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (n >= 10_000)            return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
+  return n.toLocaleString();
+}
+
 const ZONE_BG_CLASSES = [
   'zone-forest','zone-cave','zone-castle','zone-demon',
   'zone-tundra','zone-volcanic','zone-sunken','zone-swamp',
@@ -238,22 +246,22 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
         {/* Stats column — right of image */}
         <div
-          className="flex-shrink-0 flex flex-col justify-center gap-3 px-2.5 py-3"
-          style={{ background: 'rgba(13,17,23,0.65)', borderLeft: '1px solid rgba(255,255,255,0.06)', width: '58px' }}
+          className="flex-shrink-0 flex flex-col justify-center gap-3 px-2 py-3"
+          style={{ background: 'rgba(13,17,23,0.65)', borderLeft: '1px solid rgba(255,255,255,0.06)', width: '68px', minWidth: '68px' }}
         >
           <div className="flex flex-col items-center gap-0.5">
             <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#6ee7b7' }}>HP</span>
-            <span className="text-[13px] font-black tabular-nums text-center leading-tight" style={{ color: '#4ade80' }}>{fmtN(enemy.maxHp)}</span>
+            <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#4ade80' }}>{fmtC(enemy.maxHp)}</span>
           </div>
           <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
           <div className="flex flex-col items-center gap-0.5">
             <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#fca5a5' }}>ATK</span>
-            <span className="text-[13px] font-black tabular-nums text-center leading-tight" style={{ color: '#f87171' }}>{fmtN(enemy.attack)}</span>
+            <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#f87171' }}>{fmtC(enemy.attack)}</span>
           </div>
           <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
           <div className="flex flex-col items-center gap-0.5">
             <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#93c5fd' }}>DEF</span>
-            <span className="text-[13px] font-black tabular-nums text-center leading-tight" style={{ color: '#60a5fa' }}>{fmtN(enemy.defense)}</span>
+            <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#60a5fa' }}>{fmtC(enemy.defense)}</span>
           </div>
         </div>
       </div>
