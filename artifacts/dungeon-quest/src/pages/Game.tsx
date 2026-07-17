@@ -241,24 +241,6 @@ function ZoneEventRow() {
         </div>
       </div>
 
-      {/* Event panel */}
-      <div className="flex flex-col items-center justify-center px-4 py-3 flex-shrink-0" style={{ width: '200px', background: 'rgba(13,17,23,0.4)' }}>
-        {ev.active ? (
-          <>
-            <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT #2</div>
-            <div className="text-[28px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
-            <div className="text-[12px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
-            <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
-          </>
-        ) : (
-          <>
-            <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
-            <div className="text-[22px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
-            <div className="text-[11px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
-            <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
-          </>
-        )}
-      </div>
     </div>
   );
 }
@@ -412,19 +394,11 @@ function GameContent() {
                   <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
                 </div>
               ) : (
-                <>
-                  {/* Left stats column */}
-                  <div className="flex flex-col flex-shrink-0 border-r overflow-hidden"
-                    style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
-                    <PlayerStatsPanel />
-                  </div>
-                  {/* Combat */}
-                  <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-                    {isMeadowZone ? <MeadowZone /> : (
-                      <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
-                    )}
-                  </div>
-                </>
+                <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
+                  {isMeadowZone ? <MeadowZone /> : (
+                    <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
+                  )}
+                </div>
               )}
             </div>
 
@@ -435,6 +409,38 @@ function GameContent() {
 
           </div>
 
+          {/* ── Right sidebar: event box + player stats ── */}
+          {(() => {
+            const ev = getEventCountdown();
+            return (
+              <div className="flex flex-col flex-shrink-0 border-l overflow-hidden"
+                style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
+                {/* Event box */}
+                <div className="flex flex-col items-center justify-center px-4 py-3 flex-shrink-0 border-b"
+                  style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
+                  {ev.active ? (
+                    <>
+                      <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT #2</div>
+                      <div className="text-[28px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
+                      <div className="text-[12px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
+                      <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
+                      <div className="text-[22px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
+                      <div className="text-[11px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
+                      <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+                    </>
+                  )}
+                </div>
+                {/* Player stats */}
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  <PlayerStatsPanel />
+                </div>
+              </div>
+            );
+          })()}
 
         </div>
       </div>
