@@ -370,6 +370,8 @@ function GameContent() {
           onTabChange={setActiveTab}
           onOptions={() => setOptionsOpen(o => !o)}
           heroImage={heroImage}
+          skyFortressUnlocked={skyFortressUnlocked}
+          maxZoneReached={state.maxZoneReached}
         />
 
         {/* Center + Right */}
@@ -380,14 +382,6 @@ function GameContent() {
 
             {/* Zone + Event row */}
             <ZoneEventRow />
-
-            {/* Tabs strip */}
-            <TabsStrip
-              activeTab={activeTab}
-              onTabChange={setActiveTab}
-              skyFortressUnlocked={skyFortressUnlocked}
-              maxZoneReached={state.maxZoneReached}
-            />
 
             {/* Content area: stats + combat (or tab panel) */}
             <div className="flex flex-1 min-h-0 min-w-0">
