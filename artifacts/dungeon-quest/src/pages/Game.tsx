@@ -178,50 +178,14 @@ function ZoneEventRow() {
 
   const pitMode = state.pitMode;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
-  const zoneName = pitMode ? `WAVE ${state.pitWave}` :
-    zone.zoneId === BEYOND_ARENA_ID ? 'Combat Arena' :
-    zone.zoneId === VOID_ZONE_ID ? 'The Void' :
-    zoneData.name;
-  const zoneLabel = pitMode ? 'THE PIT' :
-    (zone.zoneId === BEYOND_ARENA_ID || zone.zoneId === VOID_ZONE_ID) ? 'THE BEYOND' :
-    `ZONE ${zone.zoneId + 1}`;
-  const difficulty = pitMode ? 'Challenge Mode' : zoneData.difficulty;
-
-  const ZONE_DESCRIPTIONS: Record<string, string> = {
-    'Dark Woods': 'The woods are quiet… too quiet. Something watches you.',
-    'Dark Cave': 'Dripping water echoes. Eyes gleam in the darkness.',
-    'Graveyard': 'The restless dead stir beneath crumbling headstones.',
-    'Haunted Castle': 'Shadows move on their own. The castle breathes.',
-    'Demon Realm': 'Reality warps. The air burns with sulfur.',
-    'Frozen Tundra': 'Bitter winds howl across an endless white wasteland.',
-  };
-  const description = ZONE_DESCRIPTIONS[zoneData?.name ?? ''] ?? `${difficulty} territory. Danger lurks at every turn.`;
-
   const ev = getEventCountdown();
 
   return (
     <div className="flex flex-shrink-0 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
-      {/* Zone panel — compact 2-line layout */}
+      {/* Zone panel — kills/HP only */}
       <div className="flex flex-col justify-center px-4 py-2 flex-1" style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(13,17,23,0.6)' }}>
 
-        {/* Line 1: label · name · difficulty · pit badge */}
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-[14px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>{zoneLabel}</span>
-          <span className="text-[16px] font-bold leading-none" style={{ color: '#e2e8f0' }}>{zoneName}</span>
-          <span className="text-[12px] px-1.5 py-0.5 rounded font-semibold"
-            style={{ background: 'rgba(52,211,153,0.12)', color: '#34d399', border: '1px solid rgba(52,211,153,0.2)' }}>
-            {difficulty}
-          </span>
-          {state.pitMode && (
-            <span className="text-[12px] px-1.5 py-0.5 rounded font-semibold"
-              style={{ background: 'rgba(239,68,68,0.1)', color: '#f87171', border: '1px solid rgba(239,68,68,0.2)' }}>
-              PIT MODE
-            </span>
-          )}
-          <span className="text-[14px] leading-snug" style={{ color: '#94a3b8' }}>{description}</span>
-        </div>
-
-        {/* Line 2: kills/gather progress + HP bar */}
+        {/* Kills/gather progress + HP bar */}
         <div className="flex items-center gap-3 mt-1.5">
           {zone.zoneId === 12 ? (
             /* Meadow: gather session progress */
