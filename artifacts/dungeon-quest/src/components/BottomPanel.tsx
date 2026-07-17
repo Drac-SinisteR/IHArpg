@@ -2396,16 +2396,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                 </div>
                 <div>
-                  <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">⏱ Time</div>
                   <div className="flex flex-col gap-1">
-                    <div className="px-3 py-2 rounded-lg bg-indigo-950/40 border border-indigo-700/40">
-                      <div className="text-xs text-indigo-400 uppercase tracking-wide font-semibold mb-0.5">{player.name}'s Total Played</div>
-                      <div className="text-base font-black text-indigo-200 tabular-nums font-mono">{fmtTime(liveTotalTimePlayed)}</div>
-                    </div>
-                    <div className="px-3 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/40">
-                      <div className="text-xs text-slate-300 uppercase tracking-wide font-semibold mb-0.5">This Session</div>
-                      <div className="text-base font-bold text-slate-300 tabular-nums font-mono">{fmtTime(sessionSeconds)}</div>
-                    </div>
                     <StatPill icon="🗡" label="Zone" value={getZoneName(zone.zoneId)} color="text-slate-200" />
                     <StatPill icon="🧪" label="Potions" value={String(player.potions)} color="text-emerald-300" />
                     <StatPill icon="💰" label="Gold" value={fmtN(player.gold)} color="text-amber-300" />
