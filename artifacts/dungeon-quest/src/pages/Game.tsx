@@ -342,55 +342,57 @@ function GameContent() {
     (['testIHAsolo','1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name) ||
     state.player.name.toLowerCase() === 'tester');
 
+  const ev = getEventCountdown();
+
   return (
     <div
-      className={`flex flex-col ${!animationsEnabled ? 'animations-off' : ''}`}
+      className={`flex flex-row ${!animationsEnabled ? 'animations-off' : ''}`}
       style={{ height: '100dvh', overflow: 'hidden', background: '#0d1117' }}
     >
       <UsernameModal />
 
-      {/* Top bar */}
-      <div className="relative flex-shrink-0">
-        <TopBar
-          onOptions={() => setOptionsOpen(o => !o)}
-          optionsOpen={optionsOpen}
-          speedMultiplier={speedMultiplier}
-          onSpeedChange={setSpeedMultiplier}
-        />
-        {optionsOpen && (
-          <OptionsPanel
-            animationsEnabled={animationsEnabled}
-            soundsEnabled={soundsEnabled}
-            onToggleAnimations={toggleAnimations}
-            onToggleSounds={toggleSounds}
-            onClose={() => setOptionsOpen(false)}
+      {/* ── Left+Center column (top bar + body) ── */}
+      <div className="flex flex-col flex-1 min-w-0 min-h-0">
+
+        {/* Top bar */}
+        <div className="relative flex-shrink-0">
+          <TopBar
+            onOptions={() => setOptionsOpen(o => !o)}
+            optionsOpen={optionsOpen}
+            speedMultiplier={speedMultiplier}
+            onSpeedChange={setSpeedMultiplier}
           />
-        )}
-      </div>
+          {optionsOpen && (
+            <OptionsPanel
+              animationsEnabled={animationsEnabled}
+              soundsEnabled={soundsEnabled}
+              onToggleAnimations={toggleAnimations}
+              onToggleSounds={toggleSounds}
+              onClose={() => setOptionsOpen(false)}
+            />
+          )}
+        </div>
 
-      {/* Body */}
-      <div className="flex flex-1 min-h-0">
+        {/* Body */}
+        <div className="flex flex-1 min-h-0">
 
-        {/* Sidebar */}
-        <Sidebar
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          onOptions={() => setOptionsOpen(o => !o)}
-          heroImage={heroImage}
-          skyFortressUnlocked={skyFortressUnlocked}
-          maxZoneReached={state.maxZoneReached}
-        />
+          {/* Sidebar */}
+          <Sidebar
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            onOptions={() => setOptionsOpen(o => !o)}
+            heroImage={heroImage}
+            skyFortressUnlocked={skyFortressUnlocked}
+            maxZoneReached={state.maxZoneReached}
+          />
 
-        {/* Center + Right */}
-        <div className="flex flex-1 min-w-0 min-h-0">
-
-          {/* ── Center column ── */}
+          {/* Center column */}
           <div className="flex flex-col flex-1 min-w-0 min-h-0">
 
             {/* Zone + Event row */}
             <ZoneEventRow />
 
-            {/* Content area: stats + combat (or tab panel) */}
+            {/* Content area */}
             <div className="flex flex-1 min-h-0 min-w-0">
               {activeTab !== null ? (
                 <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
@@ -405,46 +407,40 @@ function GameContent() {
               )}
             </div>
 
-            {/* World Chat — always visible */}
+            {/* World Chat */}
             <div className="flex-shrink-0 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)', height: '170px' }}>
               <ChatPanel username={state.player.name} />
             </div>
 
           </div>
+        </div>
+      </div>
 
-          {/* ── Right sidebar: event box + player stats ── */}
-          {(() => {
-            const ev = getEventCountdown();
-            return (
-              <div className="flex flex-col flex-shrink-0 border-l overflow-hidden"
-                style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
-                {/* Event box */}
-                <div className="flex flex-col items-center justify-center px-4 py-3 flex-shrink-0 border-b"
-                  style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
-                  {ev.active ? (
-                    <>
-                      <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT #2</div>
-                      <div className="text-[28px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
-                      <div className="text-[12px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
-                      <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
-                    </>
-                  ) : (
-                    <>
-                      <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
-                      <div className="text-[22px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
-                      <div className="text-[11px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
-                      <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
-                    </>
-                  )}
-                </div>
-                {/* Player stats */}
-                <div className="flex-1 min-h-0 overflow-hidden">
-                  <PlayerStatsPanel />
-                </div>
-              </div>
-            );
-          })()}
-
+      {/* ── Right sidebar — full height, flush to top ── */}
+      <div className="flex flex-col flex-shrink-0 border-l overflow-hidden"
+        style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
+        {/* Event box */}
+        <div className="flex flex-col items-center justify-center px-4 py-3 flex-shrink-0 border-b"
+          style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
+          {ev.active ? (
+            <>
+              <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT #2</div>
+              <div className="text-[28px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
+              <div className="text-[12px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
+              <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+            </>
+          ) : (
+            <>
+              <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
+              <div className="text-[22px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
+              <div className="text-[11px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
+              <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+            </>
+          )}
+        </div>
+        {/* Player stats */}
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <PlayerStatsPanel />
         </div>
       </div>
 
