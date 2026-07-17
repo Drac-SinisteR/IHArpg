@@ -7,7 +7,7 @@ function SectionHeader({ label }: { label: string }) {
   return (
     <div
       className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest border-b"
-      style={{ color: '#475569', borderColor: 'rgba(255,255,255,0.06)' }}
+      style={{ color: '#94a3b8', borderColor: 'rgba(255,255,255,0.06)' }}
     >
       {label}
     </div>
@@ -20,7 +20,7 @@ function StatRow({
   return (
     <div className="flex items-center px-4 py-[5px]">
       <span className="text-base mr-2 flex-shrink-0 w-5 text-center leading-none">{icon}</span>
-      <span className="text-[12px] flex-1" style={{ color: '#64748b' }}>{label}</span>
+      <span className="text-[12px] flex-1" style={{ color: '#94a3b8' }}>{label}</span>
       <span
         className="text-[13px] font-bold tabular-nums"
         style={{ color: valueColor ?? '#e2e8f0' }}
@@ -72,14 +72,14 @@ export function PlayerStatsPanel() {
       {/* HP + XP bars */}
       <div className="px-4 pt-3 pb-1">
         <div className="mb-2">
-          <div className="flex justify-between text-[11px] mb-1" style={{ color: '#64748b' }}>
+          <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
             <span>HP</span>
             <span className="tabular-nums" style={{ color: '#94a3b8' }}>{fmtN(player.hp)} / {fmtN(player.maxHp)}</span>
           </div>
           <HpBar current={player.hp} max={player.maxHp} size="sm" showText={false} />
         </div>
         <div>
-          <div className="flex justify-between text-[11px] mb-1" style={{ color: '#64748b' }}>
+          <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
             <span>XP</span>
             <span className="tabular-nums" style={{ color: '#94a3b8' }}>{fmtN(player.xp)} / {fmtN(player.xpToNext)}</span>
           </div>
@@ -112,7 +112,7 @@ export function PlayerStatsPanel() {
           style={{
             background: 'transparent',
             borderColor: 'rgba(255,255,255,0.1)',
-            color: '#64748b',
+            color: '#94a3b8',
           }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#e2e8f0'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.2)'; }}
           onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#64748b'; (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.1)'; }}

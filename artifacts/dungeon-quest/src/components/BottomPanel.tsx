@@ -1785,6 +1785,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 })()}
                 <Tip>The best time to push a new zone, farm gear, or grind rare enemies is during the event — XP and Gold gains are 5× faster. Plan your biggest grinds for the weekend.</Tip>
 
+                {/* ── Special Thanks ── */}
+                <div className="mt-4 rounded-2xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
+                  <p className="text-xs font-black uppercase tracking-widest text-amber-400 mb-1">✨ Special Thanks</p>
+                  <p className="text-xs text-slate-200 leading-relaxed">
+                    A huge shoutout to <span className="font-bold text-amber-300">Flashy</span> for suggesting we mellow out the layout and streamline the UI — cleaner panels, a slimmer sidebar, and an overall much easier-on-the-eyes experience. Your feedback shaped how the game looks today. 🙏
+                  </p>
+                </div>
+
                 {/* ── Footer ── */}
                 <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2">
                   <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="w-4 h-4 opacity-40" />

@@ -203,7 +203,7 @@ function ZoneEventRow() {
     <div className="flex flex-shrink-0 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)', minHeight: '100px' }}>
       {/* Zone panel */}
       <div className="flex flex-col justify-center px-4 py-3 border-r" style={{ minWidth: '240px', flex: 1, borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(13,17,23,0.6)' }}>
-        <div className="text-[10px] font-semibold uppercase tracking-widest mb-0.5" style={{ color: '#475569' }}>{zoneLabel}</div>
+        <div className="text-[10px] font-semibold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>{zoneLabel}</div>
         <div className="text-[22px] font-bold leading-tight mb-1" style={{ color: '#e2e8f0' }}>{zoneName}</div>
         <div className="flex items-center gap-2 mb-2">
           <span className="text-[11px] px-2 py-0.5 rounded font-medium"
@@ -217,12 +217,12 @@ function ZoneEventRow() {
             </span>
           )}
         </div>
-        <div className="text-[11px] leading-relaxed mb-2" style={{ color: '#475569' }}>{description}</div>
+        <div className="text-[11px] leading-relaxed mb-2" style={{ color: '#94a3b8' }}>{description}</div>
         {!pitMode && zoneData?.killsToAdvance && (
           <div className="flex items-center gap-2">
             <span className="text-[11px] tabular-nums font-medium" style={{ color: '#94a3b8' }}>
               ☠ <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>
-              <span style={{ color: '#334155' }}> / </span>
+              <span style={{ color: '#94a3b8' }}> / </span>
               <span>{fmtN(zoneData.killsToAdvance)}</span> kills
             </span>
             <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', maxWidth: '100px' }}>
@@ -237,17 +237,17 @@ function ZoneEventRow() {
       <div className="flex flex-col items-center justify-center px-4 py-3 flex-shrink-0" style={{ width: '200px', background: 'rgba(13,17,23,0.4)' }}>
         {ev.active ? (
           <>
-            <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#475569' }}>🌙 EVENT #2</div>
+            <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT #2</div>
             <div className="text-[28px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
             <div className="text-[12px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
-            <div className="text-[10px]" style={{ color: '#475569' }}>Fri 5pm – Sun 11pm ET</div>
+            <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
           </>
         ) : (
           <>
-            <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#475569' }}>NEXT EVENT</div>
-            <div className="text-[22px] font-black tabular-nums leading-none mb-1" style={{ color: '#64748b' }}>{ev.startsIn}</div>
-            <div className="text-[11px] font-bold mb-1" style={{ color: '#475569' }}>×5 XP &amp; ×5 GOLD</div>
-            <div className="text-[10px]" style={{ color: '#334155' }}>Fri 5pm – Sun 11pm ET</div>
+            <div className="text-[10px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
+            <div className="text-[22px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
+            <div className="text-[11px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
+            <div className="text-[10px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
           </>
         )}
       </div>

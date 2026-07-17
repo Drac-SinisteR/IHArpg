@@ -154,7 +154,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             </span>
           )}
           {kills > 0 && (
-            <span className="text-[9px] tabular-nums ml-auto" style={{ color: '#334155' }}>💀 ×{fmtN(kills)}</span>
+            <span className="text-[9px] tabular-nums ml-auto" style={{ color: '#94a3b8' }}>💀 ×{fmtN(kills)}</span>
           )}
         </div>
 
@@ -249,7 +249,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(255,255,255,0.05)' }}
       >
         <div className="flex justify-between text-[11px] mb-1">
-          <span style={{ color: '#64748b' }}>
+          <span style={{ color: '#94a3b8' }}>
             {weapon.emoji} {weapon.name}
           </span>
           <span style={{ color: locked ? '#f59e0b' : '#34d399', fontWeight: 600 }}>

@@ -323,10 +323,10 @@ export function MeadowZone() {
               <div className="flex items-center gap-2">
                 <span className="text-2xl leading-none select-none flex-shrink-0">{node.emoji}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="font-black text-sm leading-tight truncate" style={{ color: isOther ? '#475569' : node.color }}>
+                  <div className="font-black text-sm leading-tight truncate" style={{ color: isOther ? '#64748b' : node.color }}>
                     {node.label} Node
                   </div>
-                  <div className="text-xs font-medium" style={{ color: isOther ? '#475569' : 'rgba(203,213,225,0.85)' }}>
+                  <div className="text-xs font-medium" style={{ color: isOther ? '#64748b' : 'rgba(203,213,225,0.85)' }}>
                     +{node.resource} · {minYield}–{maxYield}/gather
                   </div>
                 </div>
@@ -337,13 +337,13 @@ export function MeadowZone() {
                   </span>
                 )}
                 <div className="text-xs font-black px-2 py-0.5 rounded-full border flex-shrink-0"
-                  style={{ borderColor: isOther ? 'rgba(71,85,105,0.4)' : node.border, color: isOther ? '#475569' : node.color, background: 'rgba(0,0,0,0.5)' }}>
+                  style={{ borderColor: isOther ? 'rgba(71,85,105,0.4)' : node.border, color: isOther ? '#64748b' : node.color, background: 'rgba(0,0,0,0.5)' }}>
                   Lv {level}
                 </div>
               </div>
 
               {/* Resource count */}
-              <div className="text-lg font-black leading-none tabular-nums" style={{ color: isOther ? '#334155' : node.color }}>
+              <div className="text-lg font-black leading-none tabular-nums" style={{ color: isOther ? '#64748b' : node.color }}>
                 {fmtRes(res)} <span className="text-xs font-semibold opacity-80">{node.resource}</span>
               </div>
 
@@ -404,7 +404,7 @@ export function MeadowZone() {
                   style={{
                     background: isOther ? 'rgba(0,0,0,0.2)' : 'rgba(0,20,8,0.65)',
                     border: `1px solid ${isOther ? 'rgba(71,85,105,0.2)' : node.border}`,
-                    color: isOther ? '#475569' : node.color,
+                    color: isOther ? '#64748b' : node.color,
                     boxShadow: isOther ? 'none' : `0 0 14px ${node.glow}`,
                   }}
                 >
