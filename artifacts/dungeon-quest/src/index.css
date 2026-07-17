@@ -535,6 +535,12 @@
   background: radial-gradient(ellipse at center, hsl(355 80% 3%) 0%, hsl(10 60% 4%) 100%);
 }
 
+/* ── Header grid (desktop) ─────────────────────────────────────── */
+/* Defined here so @media can override it; was previously inline.    */
+.header-inner {
+  grid-template-columns: minmax(190px,1.1fr) minmax(0,1.4fr) auto minmax(0,2.2fr);
+}
+
 /* ── Combat zone stable sizing ─────────────────────────────────── */
 /* Enemy image: fixed height so the image container never collapses  */
 .combat-enemy-img { min-height: 260px; }
@@ -563,6 +569,68 @@
   .bottom-panel-outer    { height: auto !important; }
   .bottom-panel-content  { display: none !important; }
   .bottom-panel-tabs     { padding: 3px 8px !important; }
+}
+
+/* ── Mobile portrait (narrow phones ≤ 600px) ───────────────────── */
+@media (max-width: 600px) {
+
+  /* ── Header: 2-row stacked layout ── */
+  /* Row 1: player stats | zone info   */
+  /* Row 2: tab buttons (full width)   */
+  .header-inner {
+    grid-template-columns: 1fr auto !important;
+    grid-template-rows: auto auto !important;
+    gap: 4px 6px !important;
+    padding: 6px 10px !important;
+  }
+
+  /* Zone col: right side of row 1, compact */
+  .header-zone-col {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    padding: 4px 8px !important;
+    min-width: 0 !important;
+  }
+  /* Shrink the large zone/pit/beyond name text on mobile */
+  .header-zone-col .text-3xl { font-size: 1rem    !important; line-height: 1.2 !important; }
+  .header-zone-col .text-4xl { font-size: 1.1rem  !important; line-height: 1.2 !important; }
+
+  /* Event box: hidden on mobile (top banner already shows event) */
+  .header-event-col { display: none !important; }
+
+  /* Tab col: spans full width on row 2 */
+  .header-tab-col {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    min-width: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Tab buttons row: scroll horizontally instead of wrapping */
+  .header-tab-buttons {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    padding-bottom: 2px !important;
+  }
+  .header-tab-buttons::-webkit-scrollbar { display: none !important; }
+
+  /* ── Combat: reduce hero image width so data panel has room ── */
+  .combat-hero-img {
+    width: 100px !important;
+    min-width: 100px !important;
+    min-height: 110px !important;
+  }
+  .combat-enemy-img { min-height: 180px !important; }
+  .combat-outer     { min-height: 300px !important; }
+
+  /* Data panels: tighter padding on mobile */
+  .combat-data      { padding-left: 8px !important; padding-right: 8px !important; }
+  .combat-enemy-data{ padding-left: 10px !important; padding-right: 10px !important; }
+
+  /* ── BottomPanel: smaller horizontal padding ── */
+  .bottom-panel-content { padding-left: 10px !important; padding-right: 10px !important; }
 }
 
 /* ── Crit effects ─────────────────────────────────────────────── */

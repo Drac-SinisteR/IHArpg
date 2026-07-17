@@ -113,7 +113,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           ⚡ {boostActivatedBy} ACTIVATED ×6 SPEED BOOST FOR ALL — {fmtRemaining(boostRemainingMs)} REMAINING ⚡
         </div>
       )}
-      <div className="header-inner px-4 py-2 grid gap-3 items-center" style={{ gridTemplateColumns: 'minmax(190px,1.1fr) minmax(0,1.4fr) auto minmax(0,2.2fr)' }}>
+      <div className="header-inner px-4 py-2 grid gap-3 items-center">
 
         {/* ── Left — brand + player stats ── */}
         <div className="flex flex-col gap-1 min-w-0">
@@ -171,7 +171,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
         {/* Center — zone / pit / beyond */}
         <div
-          className="flex flex-col items-center gap-1.5 text-center px-4 py-2 rounded-2xl relative"
+          className="header-zone-col flex flex-col items-center gap-1.5 text-center px-4 py-2 rounded-2xl relative"
           style={{
             background: pitMode
               ? 'linear-gradient(180deg, rgba(120,10,10,0.45) 0%, rgba(60,5,5,0.3) 100%)'
@@ -318,7 +318,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
         </div>
 
         {/* Event box — 3rd column, same card language as zone box */}
-        {(() => {
+        <div className="header-event-col">{(() => {
           const ev = getEventCountdown();
           if (ev.active) {
             return (
@@ -432,13 +432,13 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               </span>
             </div>
           );
-        })()}
+        })()}</div>
 
         {/* Right — tab buttons + utility row */}
-        <div className="flex flex-col gap-1 min-w-0 justify-center">
+        <div className="header-tab-col flex flex-col gap-1 min-w-0 justify-center">
 
           {/* ── Tab buttons (flex-wrap) + red ✕ clear ── */}
-          <div className="flex flex-wrap gap-1 items-center">
+          <div className="header-tab-buttons flex flex-wrap gap-1 items-center">
             {/* Sky Fortress — locked/shadowed until unlocked */}
             {(() => {
               const isSkyActive = activeTab === '🏰 Sky Fortress';
