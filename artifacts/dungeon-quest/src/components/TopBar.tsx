@@ -52,16 +52,12 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         className="flex items-center gap-2.5 px-4 flex-shrink-0 h-full border-r md:w-[160px] w-auto"
         style={{ borderColor: 'rgba(255,255,255,0.08)' }}
       >
-        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-7 h-7 opacity-90" />
-        <div className="flex flex-col leading-none">
-          <span
-            className="font-bold text-[17px] tracking-tight"
-            style={{ color: '#e2e8f0', fontFamily: 'Georgia, "Times New Roman", serif', fontStyle: 'italic' }}
-          >
-            IHAsolo
-          </span>
-          <span className="text-[13px] uppercase tracking-widest" style={{ color: '#94a3b8' }}>Browser MMO</span>
-        </div>
+        <img
+          src={`${import.meta.env.BASE_URL}game-logo.webp`}
+          alt="Incremental Hero Adventure"
+          style={{ height: '38px', width: 'auto', objectFit: 'contain' }}
+          className="select-none"
+        />
       </div>
 
       {/* Center — events + boosts */}
