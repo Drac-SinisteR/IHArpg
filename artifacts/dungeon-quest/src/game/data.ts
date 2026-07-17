@@ -808,7 +808,7 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Goblin Warrior':          '/enemies/goblin warrior.jpg',
   'Amber Wolf':              '/enemies/amber wolf.jpg',
   'Goblin Zerker':           '/enemies/goblin zerker.jpg',
-  'Mystical Wolf':           '/enemies/mystical wolf.webp',
+  'Mystical Wolf':           '/enemies/mystical wolf.jpg',
   'Goblin Elder':            '/enemies/goblin elder.jpg',
   'Fiery Wolf':              '/enemies/fiery wolf.jpg',
   'Dire Wolf':               '/enemies/dire wolf.jpg',
