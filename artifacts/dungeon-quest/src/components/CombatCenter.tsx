@@ -195,14 +195,14 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
       {/* ── Action buttons ── */}
       {!playerDead && (
         <div
-          className="flex-shrink-0 px-3 py-2 flex gap-2 border-t"
+          className="flex-shrink-0 px-2 py-1 flex gap-1.5 border-t"
           style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(255,255,255,0.06)' }}
         >
           {/* Attack */}
           <button
             onClick={handleAttack}
             disabled={locked || autoAttack}
-            className="flex-1 py-2 rounded text-[13px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="flex-1 py-1 rounded text-[11px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
             style={{
               background: locked || autoAttack ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
               color: '#a5b4fc',
@@ -218,7 +218,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             onPointerUp={stopPotionHold}
             onPointerLeave={stopPotionHold}
             disabled={player.potions <= 0 || player.hp >= player.maxHp}
-            className="flex-1 py-2 rounded text-[13px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+            className="flex-1 py-1 rounded text-[11px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
             style={{
               background: 'rgba(16,185,129,0.1)',
               color: '#34d399',
@@ -231,7 +231,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           {/* Auto Attack */}
           <button
             onClick={() => setAutoAttack(a => !a)}
-            className="flex-1 py-2 rounded text-[13px] font-bold transition-all active:scale-95"
+            className="flex-1 py-1 rounded text-[11px] font-bold transition-all active:scale-95"
             style={{
               background: autoAttack ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)',
               color: autoAttack ? '#f59e0b' : '#64748b',
