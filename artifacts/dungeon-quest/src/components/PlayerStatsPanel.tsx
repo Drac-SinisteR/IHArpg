@@ -58,19 +58,8 @@ export function PlayerStatsPanel() {
     >
       <SectionHeader label="Your Stats" />
 
-      <StatRow icon="⚔" label="Attack"   value={fmtN(totalAtk)}                           valueColor="#ffffff" />
-      <StatRow icon="🛡" label="Defense"  value={fmtN(totalDef)}                           valueColor="#ffffff" />
-      <StatRow icon="🧪" label="Potions"  value={fmtN(player.potions)}                     valueColor="#ffffff" />
-      <StatRow icon="⚡" label="Agility"  value={player.agility}                           valueColor="#ffffff" />
-
-      <div className="mx-4 my-1.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
-
-      <StatRow icon="💨" label="Dodge"   value={`${Math.round(player.dodge * 100)}%`}      valueColor="#ffffff" />
-      <StatRow icon="🎯" label="Crit C"  value={`${Math.round(player.critChance * 100)}%`} valueColor="#ffffff" />
-      <StatRow icon="💥" label="Crit D"  value={`×${player.critDamage.toFixed(1)}`}        valueColor="#ffffff" />
-
       {/* HP + XP bars */}
-      <div className="px-4 pt-3 pb-1">
+      <div className="px-4 pt-1 pb-2">
         <div className="mb-2">
           <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
             <span>HP</span>
@@ -86,6 +75,19 @@ export function PlayerStatsPanel() {
           <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
         </div>
       </div>
+
+      <div className="mx-4 my-0.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+
+      <StatRow icon="⚔" label="Attack"   value={fmtN(totalAtk)}                           valueColor="#ffffff" />
+      <StatRow icon="🛡" label="Defense"  value={fmtN(totalDef)}                           valueColor="#ffffff" />
+      <StatRow icon="🧪" label="Potions"  value={fmtN(player.potions)}                     valueColor="#ffffff" />
+      <StatRow icon="⚡" label="Agility"  value={player.agility}                           valueColor="#ffffff" />
+
+      <div className="mx-4 my-1.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+
+      <StatRow icon="💨" label="Dodge"   value={`${Math.round(player.dodge * 100)}%`}      valueColor="#ffffff" />
+      <StatRow icon="🎯" label="Crit C"  value={`${Math.round(player.critChance * 100)}%`} valueColor="#ffffff" />
+      <StatRow icon="💥" label="Crit D"  value={`×${player.critDamage.toFixed(1)}`}        valueColor="#ffffff" />
 
       <SectionHeader label="Resources" />
 
