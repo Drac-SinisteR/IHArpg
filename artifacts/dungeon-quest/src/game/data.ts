@@ -811,8 +811,7 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Goblin Elder':            '/enemies/goblin elder.jpg',
   'Fiery Wolf':              '/enemies/fiery wolf.jpg',
   'Dire Wolf':               '/enemies/dire wolf.jpg',
-  'Goblin Wolf Rider Mid':   '/enemies/goblin wolf rider mid boss.webp',
-  'Goblin Wolf Rider Mid 2': '/enemies/goblin wolf rider mid 2 boss.webp',
+  'Goblin Wolf Rider Mid':   '/enemies/goblin wolf rider mid boss.jpg',
   'Goblin Wolf Rider Boss':  '/enemies/goblin wolf rider boss.jpg',
   // Dark Cave — bats
   'Bat Swarm':               '/enemies/bat swarm.webp',
