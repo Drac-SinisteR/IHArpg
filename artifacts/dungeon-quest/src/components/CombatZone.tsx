@@ -253,6 +253,12 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
             <HpBar current={player.hp} max={player.maxHp} size="sm" showText={false} />
           </div>
 
+          {/* Gold — under HP bar */}
+          <div className="flex items-center justify-between text-sm">
+            <span className="font-semibold" style={{ color: '#94a3b8' }}>💰 Gold</span>
+            <span className="font-mono tabular-nums font-bold" style={{ color: '#f59e0b' }}>{fmtN(player.gold)}</span>
+          </div>
+
           {/* XP bar */}
           <div>
             <div className="flex justify-between text-base text-white mb-0.5">

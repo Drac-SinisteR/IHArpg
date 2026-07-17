@@ -48,10 +48,6 @@ export const Sidebar = React.memo(function Sidebar({
           </span>
           <span className="text-[14px]" style={{ color: '#94a3b8' }}>{getTier(player.level)}</span>
         </div>
-        <div className="flex items-center justify-between w-full text-[13px]">
-          <span style={{ color: '#94a3b8' }}>⚙ Gold</span>
-          <span className="font-bold tabular-nums" style={{ color: '#f59e0b' }}>{fmtN(player.gold)}</span>
-        </div>
         <div className="w-full">
           <div className="flex justify-between text-[14px] mb-1" style={{ color: '#94a3b8' }}>
             <span>XP</span>
