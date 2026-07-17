@@ -46,14 +46,14 @@ export const Sidebar = React.memo(function Sidebar({
           <span className="text-[11px] font-semibold px-2 py-0.5 rounded" style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
             Lv. {fmtN(player.level)}
           </span>
-          <span className="text-[10px]" style={{ color: '#94a3b8' }}>{getTier(player.level)}</span>
+          <span className="text-[12px]" style={{ color: '#94a3b8' }}>{getTier(player.level)}</span>
         </div>
         <div className="flex items-center justify-between w-full text-[11px]">
           <span style={{ color: '#94a3b8' }}>⚙ Gold</span>
           <span className="font-bold tabular-nums" style={{ color: '#f59e0b' }}>{fmtN(player.gold)}</span>
         </div>
         <div className="w-full">
-          <div className="flex justify-between text-[10px] mb-1" style={{ color: '#94a3b8' }}>
+          <div className="flex justify-between text-[12px] mb-1" style={{ color: '#94a3b8' }}>
             <span>XP</span>
             <span className="tabular-nums">{fmtN(player.xp)} / {fmtN(player.xpToNext)}</span>
           </div>
@@ -106,7 +106,7 @@ export const Sidebar = React.memo(function Sidebar({
           className="w-full flex items-center gap-2 px-3 py-2 text-[12px] transition-all"
           style={{ color: '#94a3b8' }}
           onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#ef4444'; }}
-          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#475569'; }}
+          onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = '#94a3b8'; }}
         >
           <span className="w-4 flex-shrink-0 flex items-center justify-center">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -139,7 +139,7 @@ function getTier(level: number): string {
 function Divider({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2 px-3 pt-2 pb-0.5">
-      {label && <span className="text-[9px] font-semibold uppercase tracking-widest flex-shrink-0" style={{ color: '#94a3b8' }}>{label}</span>}
+      {label && <span className="text-[11px] font-semibold uppercase tracking-widest flex-shrink-0" style={{ color: '#94a3b8' }}>{label}</span>}
       <div className="flex-1 h-px" style={{ background: 'rgba(255,255,255,0.05)' }} />
     </div>
   );
@@ -151,11 +151,11 @@ function NavBtn({ icon, label, active, onClick }: { icon: React.ReactNode; label
       className="w-full flex items-center gap-2 px-3 py-[7px] text-[12px] font-medium transition-all text-left"
       style={{
         background: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-        color: active ? '#e2e8f0' : '#64748b',
+        color: active ? '#e2e8f0' : '#94a3b8',
         borderLeft: active ? '2px solid #6366f1' : '2px solid transparent',
       }}
-      onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.color = '#94a3b8'; }}
-      onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.color = '#64748b'; }}
+      onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.color = '#e2e8f0'; }}
+      onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.color = '#94a3b8'; }}
     >
       <span className="w-4 flex-shrink-0 flex items-center justify-center">{icon}</span>
       <span className="truncate">{label}</span>
