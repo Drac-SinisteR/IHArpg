@@ -58,22 +58,13 @@ export function PlayerStatsPanel() {
     >
       <SectionHeader label="Your Stats" />
 
-      {/* HP + XP bars */}
+      {/* XP bar */}
       <div className="px-4 pt-1 pb-2">
-        <div className="mb-2">
-          <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
-            <span>HP</span>
-            <span className="tabular-nums" style={{ color: '#94a3b8' }}>{fmtN(player.hp)} / {fmtN(player.maxHp)}</span>
-          </div>
-          <HpBar current={player.hp} max={player.maxHp} size="sm" showText={false} />
+        <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
+          <span>XP</span>
+          <span className="tabular-nums" style={{ color: '#94a3b8' }}>{fmtN(player.xp)} / {fmtN(player.xpToNext)}</span>
         </div>
-        <div>
-          <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
-            <span>XP</span>
-            <span className="tabular-nums" style={{ color: '#94a3b8' }}>{fmtN(player.xp)} / {fmtN(player.xpToNext)}</span>
-          </div>
-          <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
-        </div>
+        <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
       </div>
 
       <div className="mx-4 my-0.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
