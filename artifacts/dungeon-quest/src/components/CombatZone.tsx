@@ -404,48 +404,49 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
             </span>
           </div>
 
-          {/* Action buttons */}
-          {!playerDead && (
-            <div className="flex gap-1.5 mt-1">
-              <button
-                onClick={handleAttack}
-                disabled={locked || autoAttack}
-                className="flex-1 py-1 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
-                  bg-primary text-primary-foreground border border-primary/50
-                  hover:brightness-110 active:scale-95
-                  disabled:opacity-40 disabled:cursor-not-allowed
-                  transition-all duration-150 shadow-md shadow-primary/20"
-              >
-                {locked ? '⚡…' : '⚔ ATK'}
-              </button>
-              <button
-                onPointerDown={player.potions > 0 && player.hp < player.maxHp ? startPotionHold : undefined}
-                onPointerUp={stopPotionHold}
-                onPointerLeave={stopPotionHold}
-                disabled={player.potions <= 0 || player.hp >= player.maxHp}
-                className="flex-1 py-1 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
-                  bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
-                  hover:brightness-110 active:scale-95
-                  disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
-              >
-                🧪 {player.potions}
-              </button>
-              <button
-                onClick={() => setAutoAttack(a => !a)}
-                className={`flex-1 py-1 px-2 rounded-lg font-bold text-xs uppercase tracking-wide
-                  border transition-all duration-150 active:scale-95
-                  ${autoAttack
-                    ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
-                    : 'bg-slate-700/60 text-white border-slate-600/50 hover:brightness-110'
-                  }`}
-              >
-                {autoAttack ? '⚡ ON' : '💤 AUTO'}
-              </button>
-            </div>
-          )}
         </div>
           );
         })()}
+
+        {/* Action buttons — vertical column left of enemy image */}
+        {!playerDead && (
+          <div className="flex flex-col gap-2 justify-center px-2 py-3 flex-shrink-0" style={{ background: 'rgba(0,0,0,0.2)' }}>
+            <button
+              onClick={handleAttack}
+              disabled={locked || autoAttack}
+              className="py-2 px-3 rounded-lg font-bold text-xs uppercase tracking-wide
+                bg-primary text-primary-foreground border border-primary/50
+                hover:brightness-110 active:scale-95
+                disabled:opacity-40 disabled:cursor-not-allowed
+                transition-all duration-150 shadow-md shadow-primary/20"
+            >
+              {locked ? '⚡…' : '⚔ ATK'}
+            </button>
+            <button
+              onPointerDown={player.potions > 0 && player.hp < player.maxHp ? startPotionHold : undefined}
+              onPointerUp={stopPotionHold}
+              onPointerLeave={stopPotionHold}
+              disabled={player.potions <= 0 || player.hp >= player.maxHp}
+              className="py-2 px-3 rounded-lg font-bold text-xs uppercase tracking-wide
+                bg-emerald-800/60 text-emerald-300 border border-emerald-700/50
+                hover:brightness-110 active:scale-95
+                disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
+            >
+              🧪 {player.potions}
+            </button>
+            <button
+              onClick={() => setAutoAttack(a => !a)}
+              className={`py-2 px-3 rounded-lg font-bold text-xs uppercase tracking-wide
+                border transition-all duration-150 active:scale-95
+                ${autoAttack
+                  ? 'bg-amber-600/80 text-amber-100 border-amber-500/70 shadow-md shadow-amber-500/20'
+                  : 'bg-slate-700/60 text-white border-slate-600/50 hover:brightness-110'
+                }`}
+            >
+              {autoAttack ? '⚡ ON' : '💤 AUTO'}
+            </button>
+          </div>
+        )}
 
         {/* Image */}
         <div className="combat-enemy-img w-64 sm:w-[352px] flex-shrink-0 relative flex items-center justify-center bg-black/10 overflow-hidden">
