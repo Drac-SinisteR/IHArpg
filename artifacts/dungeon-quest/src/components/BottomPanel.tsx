@@ -876,7 +876,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     const count = getPotionCount(player, pt.tier);
                     const locked = player.level < pt.minLevel;
                     const accent = TIER_ACCENTS[i] ?? '#34d399';
-                    const shortName = pt.name.replace(' HP Potion', '').replace('HP Potion', 'HP');
+                    const shortName = pt.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
                     return (
                       <ShopItem
                         key={pt.tier}
@@ -2577,7 +2577,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       >
                         <span className="text-lg leading-none">{pt.emoji}</span>
                         <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5 text-center">
-                          {pt.name.replace(' HP Potion', '').replace('HP Potion', 'HP')}
+                          {pt.label.replace(' HP Potion', '').replace('HP Potion', 'HP')}
                         </span>
                         <span className={`text-sm font-black tabular-nums ${count > 0 ? col.text : 'text-slate-500'}`}>{fmtN(count)}</span>
                         {locked
