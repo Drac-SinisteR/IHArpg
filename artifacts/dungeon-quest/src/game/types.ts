@@ -150,6 +150,7 @@ export interface GameState {
   titleBonusTripled?: boolean;
   zoneBossKilled: Record<number, boolean>;
   zerkExpiry: number | null;
+  selectedPotionTier: number;
   pitCrystalBuysToday: number;
   pitCrystalResetDate: string;
   zerkBuysToday: number;
@@ -179,7 +180,9 @@ export type GameAction =
   | { type: 'BUY_WEAPON'; payload: { tier: WeaponTier; cost: number; matCost?: number } }
   | { type: 'BUY_ARMOR'; payload: { tier: ArmorTier; cost: number; matCost?: number } }
   | { type: 'BUY_ACCESSORY'; payload: { tier: AccessoryTier; cost: number; matCost?: number } }
-  | { type: 'BUY_POTION'; payload: { cost: number } }
+  | { type: 'BUY_POTION'; payload: { cost: number; potionTier?: number } }
+  | { type: 'SET_POTION_TIER'; payload: { tier: number } }
+  | { type: 'UPGRADE_POTIONS'; payload: { fromTier: number } }
   | { type: 'DISMISS_FLOAT'; payload: { id: number } }
   | { type: 'SET_PHASE'; payload: GamePhase }
   | { type: 'SET_TARGET_ENEMY'; payload: { name: string | null } }

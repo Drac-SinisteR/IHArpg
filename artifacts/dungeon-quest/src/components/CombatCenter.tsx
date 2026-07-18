@@ -201,8 +201,14 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               {locked ? '…' : '⚔ ATK'}
             </button>
             {(() => {
-              const totalPotions = player.potions + (player.midPotions ?? 0) + (player.largePotions ?? 0) + (player.superPotions ?? 0);
-              const hasPotions = totalPotions > 0;
+              const sel = state.selectedPotionTier ?? 0;
+              const counts = [player.potions, player.midPotions ?? 0, player.largePotions ?? 0, player.superPotions ?? 0];
+              const selCount = sel > 0 ? counts[sel - 1] : 0;
+              const totalPotions = counts.reduce((a, b) => a + b, 0);
+              const hasPotions = sel > 0 ? selCount > 0 : totalPotions > 0;
+              const EMOJIS = ['🧪','🧪','🍶','⚗️','🔮'];
+              const emoji = EMOJIS[sel] ?? '🧪';
+              const displayCount = sel > 0 ? selCount : totalPotions;
               return (
                 <button
                   onPointerDown={hasPotions && player.hp < player.maxHp ? startPotionHold : undefined}
@@ -216,7 +222,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                     border: '1px solid rgba(16,185,129,0.2)',
                   }}
                 >
-                  🧪 {fmtN(totalPotions)}
+                  {emoji} {fmtN(displayCount)}
                 </button>
               );
             })()}

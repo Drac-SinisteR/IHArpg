@@ -82,6 +82,7 @@ function createInitialState(): GameState {
     masteryShieldCount: 0,
     pitCrystals: 0,
     zerkExpiry: null,
+    selectedPotionTier: 0,
     pitCrystalBuysToday: 0,
     pitCrystalResetDate: '',
     zerkBuysToday: 0,
@@ -170,6 +171,7 @@ function loadSave(): GameState | null {
     if (saved.masteryShieldCount == null) saved.masteryShieldCount = 0;
     if (saved.pitCrystals == null)   saved.pitCrystals    = 0;
     if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
+    if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     if (!saved.earnedTitles)              saved.earnedTitles = [];
     if (saved.equippedTitleId === undefined) saved.equippedTitleId = null;
@@ -511,11 +513,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) awaits!`, 'system');
       return s;
     }
+    case 'SET_POTION_TIER':
+      return { ...state, selectedPotionTier: action.payload.tier };
     case 'USE_POTION': {
       const pl = state.player;
       if (pl.hp >= pl.maxHp) return state;
-      // Use best available tier first
-      const bestTier =
+      const sel = state.selectedPotionTier ?? 0;
+      // Use selected tier if available, else fall back to best available
+      const selectedHas = sel > 0 ? getPotionCount(pl, sel) > 0 : false;
+      const bestTier = selectedHas ? POTION_TIERS[sel - 1] :
         (pl.superPotions ?? 0) > 0 ? POTION_TIERS[3] :
         (pl.largePotions ?? 0) > 0 ? POTION_TIERS[2] :
         (pl.midPotions   ?? 0) > 0 ? POTION_TIERS[1] :

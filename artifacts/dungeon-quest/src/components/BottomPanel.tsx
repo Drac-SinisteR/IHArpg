@@ -2416,8 +2416,86 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
           const maxZoneName = ZONES[maxZoneReached]?.name ?? 'Dark Woods';
 
+          const selectedTier = state.selectedPotionTier ?? 0;
+          const potionCounts = [
+            player.potions,
+            player.midPotions ?? 0,
+            player.largePotions ?? 0,
+            player.superPotions ?? 0,
+          ];
+
           return (
             <div className="flex flex-col gap-3">
+
+              {/* ── Potion Selector ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">🧪 Potion Selection</div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {/* Auto option */}
+                  {(() => {
+                    const isSelected = selectedTier === 0;
+                    const total = potionCounts.reduce((a, b) => a + b, 0);
+                    return (
+                      <button
+                        key="auto"
+                        onClick={() => dispatch({ type: 'SET_POTION_TIER', payload: { tier: 0 } })}
+                        className="flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg border transition-all"
+                        style={{
+                          background: isSelected ? 'rgba(99,102,241,0.2)' : 'rgba(30,41,59,0.4)',
+                          borderColor: isSelected ? 'rgba(99,102,241,0.7)' : 'rgba(71,85,105,0.4)',
+                          boxShadow: isSelected ? '0 0 8px rgba(99,102,241,0.3)' : 'none',
+                        }}
+                      >
+                        <span className="text-lg leading-none">⚡</span>
+                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5">Auto</span>
+                        <span className="text-sm font-black tabular-nums text-indigo-300">{fmtN(total)}</span>
+                        <span className="text-[9px] text-slate-400 leading-tight">best first</span>
+                      </button>
+                    );
+                  })()}
+                  {/* One button per tier */}
+                  {POTION_TIERS.map((pt, i) => {
+                    const count = potionCounts[i];
+                    const isSelected = selectedTier === pt.tier;
+                    const locked = player.level < pt.minLevel;
+                    const tierColors: Record<number, { border: string; glow: string; text: string }> = {
+                      1: { border: 'rgba(52,211,153,0.7)',  glow: 'rgba(52,211,153,0.3)',  text: 'text-emerald-300' },
+                      2: { border: 'rgba(96,165,250,0.7)',  glow: 'rgba(96,165,250,0.3)',  text: 'text-blue-300'    },
+                      3: { border: 'rgba(251,146,60,0.7)',  glow: 'rgba(251,146,60,0.3)',  text: 'text-orange-300'  },
+                      4: { border: 'rgba(192,132,252,0.7)', glow: 'rgba(192,132,252,0.3)', text: 'text-purple-300'  },
+                    };
+                    const col = tierColors[pt.tier] ?? tierColors[1];
+                    return (
+                      <button
+                        key={pt.tier}
+                        onClick={() => !locked && dispatch({ type: 'SET_POTION_TIER', payload: { tier: pt.tier } })}
+                        disabled={locked}
+                        className="flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg border transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={{
+                          background: isSelected ? `rgba(30,41,59,0.8)` : 'rgba(30,41,59,0.4)',
+                          borderColor: isSelected ? col.border : 'rgba(71,85,105,0.4)',
+                          boxShadow: isSelected ? `0 0 8px ${col.glow}` : 'none',
+                        }}
+                      >
+                        <span className="text-lg leading-none">{pt.emoji}</span>
+                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5 text-center">
+                          {pt.name.replace(' HP Potion', '').replace('HP Potion', 'HP')}
+                        </span>
+                        <span className={`text-sm font-black tabular-nums ${count > 0 ? col.text : 'text-slate-500'}`}>{fmtN(count)}</span>
+                        {locked
+                          ? <span className="text-[9px] text-slate-500 leading-tight">Lv.{fmtN(pt.minLevel)}</span>
+                          : <span className="text-[9px] text-slate-400 leading-tight">+{pt.restore >= 1000 ? `${pt.restore/1000}k` : pt.restore} HP</span>
+                        }
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedTier > 0 && potionCounts[selectedTier - 1] === 0 && (
+                  <div className="mt-1.5 px-2 py-1 rounded bg-amber-900/30 border border-amber-600/30 text-xs text-amber-300">
+                    ⚠ No {POTION_TIERS[selectedTier - 1]?.name}s — will auto-use best available
+                  </div>
+                )}
+              </div>
 
               {/* ── Stat Breakdown ── */}
               <div>
