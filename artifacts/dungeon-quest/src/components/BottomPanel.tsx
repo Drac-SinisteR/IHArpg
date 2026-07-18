@@ -337,6 +337,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const { player, zone, maxZoneReached, targetEnemyName, masteryShields } = state;
 
   const setActiveTab = onTabChange;
+  const upgradeLastFiredRef = useRef<Record<number, number>>({});
   const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills' | 'fewest'>('kills');
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
@@ -932,7 +933,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <button
                         key={fromTierDef.tier}
                         disabled={!canUpgrade || locked}
-                        onClick={() => dispatch({ type: 'UPGRADE_POTIONS', payload: { fromTier: fromTierDef.tier } })}
+                        onClick={() => {
+                          const now = Date.now();
+                          const last = upgradeLastFiredRef.current[fromTierDef.tier] ?? 0;
+                          if (now - last < 600) return;
+                          upgradeLastFiredRef.current[fromTierDef.tier] = now;
+                          dispatch({ type: 'UPGRADE_POTIONS', payload: { fromTier: fromTierDef.tier } });
+                        }}
                         className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all active:scale-[0.98] disabled:cursor-not-allowed"
                         style={{
                           background: canUpgrade && !locked ? `${accent}10` : 'rgba(15,20,30,0.5)',
