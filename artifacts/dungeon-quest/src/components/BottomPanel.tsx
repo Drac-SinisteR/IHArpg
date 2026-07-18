@@ -926,8 +926,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     const locked = player.level < nextTierDef.minLevel;
                     const pct = Math.min(100, Math.round(have / need * 100));
                     const accent = TIER_ACCENTS[i] ?? '#34d399';
-                    const fromShort = fromTierDef.name.replace(' HP Potion', '').replace('HP Potion', 'HP');
-                    const toShort   = nextTierDef.name.replace(' HP Potion', '').replace('HP Potion', 'HP');
+                    const fromShort = fromTierDef.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
+                    const toShort   = nextTierDef.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
                     return (
                       <button
                         key={fromTierDef.tier}
