@@ -375,15 +375,15 @@ function GameContent() {
 
             {/* Content area */}
             <div className="flex flex-1 min-h-0 min-w-0">
-              {activeTab !== null ? (
+              {/* Always mounted so auto-attack/gather keeps running — hidden when a tab is open */}
+              <div className={activeTab !== null ? 'hidden' : 'flex flex-col flex-1 min-w-0 overflow-hidden'}>
+                {isMeadowZone ? <MeadowZone /> : (
+                  <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
+                )}
+              </div>
+              {activeTab !== null && (
                 <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
                   <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
-                </div>
-              ) : (
-                <div className="flex flex-col flex-1 min-w-0 overflow-hidden">
-                  {isMeadowZone ? <MeadowZone /> : (
-                    <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
-                  )}
                 </div>
               )}
             </div>
