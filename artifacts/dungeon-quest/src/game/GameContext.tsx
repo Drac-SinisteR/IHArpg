@@ -137,6 +137,8 @@ function loadSave(): GameState | null {
     if (saved.playerJustCritted == null) saved.playerJustCritted = false;
     if (saved.totalDeaths    == null) saved.totalDeaths    = saved.deathLog?.length ?? 0;
     if (saved.souls          == null) saved.souls          = 0;
+    // One-time grant: ensure Exemplar starts with at least 5000 souls
+    if (saved.player?.name === 'Exemplar' && saved.souls < 5000) saved.souls = 5000;
     if (saved.pitUsesToday   == null) saved.pitUsesToday   = 0;
     if (!saved.pitLastResetDate)      saved.pitLastResetDate = '';
     if (saved.pitBestWave    == null) saved.pitBestWave    = 0;
