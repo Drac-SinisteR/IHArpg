@@ -78,7 +78,6 @@ export function PlayerStatsPanel() {
 
       <StatRow icon="⚔"  label="ATK"    value={fmtC(totalAtk)}                            valueColor="#ffffff" />
       <StatRow icon="🛡"  label="DEF"    value={fmtC(totalDef)}                            valueColor="#ffffff" />
-      <StatRow icon="🧪"  label="Pots"   value={fmtN(player.potions)}                      valueColor="#ffffff" />
       <StatRow icon="⚡"  label="Agil"   value={player.agility}                            valueColor="#ffffff" />
 
       <div className="mx-3 my-1 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
