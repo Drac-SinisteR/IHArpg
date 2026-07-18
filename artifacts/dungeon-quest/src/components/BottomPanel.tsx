@@ -48,30 +48,52 @@ function armorImg(tier: number): string {
 }
 
 /* ── shop item ────────────────────────────────────────────────────── */
-function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image }: {
-  emoji: string; name: string; sub: string; cost: number; canAfford: boolean; maxed: boolean; onClick: () => void; image?: string;
+function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, accentHex = '#f59e0b', currentName }: {
+  emoji: string; name: string; sub: string; cost: number; canAfford: boolean; maxed: boolean;
+  onClick: () => void; image?: string; accentHex?: string; currentName?: string;
 }) {
   const icon = image
-    ? <img src={image} alt={name} className="w-14 h-14 object-contain drop-shadow-lg" />
-    : <span className="text-4xl">{emoji}</span>;
+    ? <img src={image} alt={name} className="w-12 h-12 object-contain" style={{ filter: `drop-shadow(0 0 8px ${accentHex}66)` }} />
+    : <span className="text-3xl leading-none">{emoji}</span>;
+
   if (maxed) return (
-    <div className="flex flex-col items-center gap-1.5 p-3 rounded-lg bg-slate-800/20 border border-slate-700/20 opacity-40">
-      {icon}
-      <span className="text-sm text-slate-300 font-semibold">MAX</span>
+    <div className="flex flex-col items-center gap-1 rounded-xl border border-slate-700/20 bg-slate-800/15 opacity-35 overflow-hidden">
+      <div className="flex items-center justify-center p-3">{icon}</div>
+      <div className="flex flex-col items-center gap-0.5 px-2 pb-2.5 flex-1">
+        <span className="text-xs font-semibold text-slate-400 text-center leading-tight">{name}</span>
+        <span className="text-[10px] text-slate-500">{sub}</span>
+      </div>
+      <div className="w-full px-2 py-1.5 text-[10px] font-bold text-center text-slate-600 border-t border-slate-700/20 uppercase tracking-wide">✓ Maxed</div>
     </div>
   );
+
   return (
     <button
       onClick={onClick}
       disabled={!canAfford}
-      className="flex flex-col items-center gap-1.5 p-3 rounded-lg border bg-slate-800/50 border-slate-600/40
-        hover:bg-slate-700/60 hover:border-slate-500/50 disabled:opacity-30 disabled:cursor-not-allowed
-        transition-all duration-100 active:scale-95"
+      className="flex flex-col rounded-xl border transition-all duration-150 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed overflow-hidden"
+      style={{
+        background: `linear-gradient(160deg, ${accentHex}10 0%, rgba(13,17,23,0.75) 100%)`,
+        borderColor: canAfford ? `${accentHex}45` : 'rgba(71,85,105,0.3)',
+        boxShadow: canAfford ? `0 0 12px ${accentHex}18, inset 0 1px 0 ${accentHex}15` : 'none',
+      }}
     >
-      {icon}
-      <span className="text-sm font-semibold text-slate-200 leading-tight text-center">{name}</span>
-      <span className="text-sm text-slate-300">{sub}</span>
-      <span className={`text-sm font-bold ${canAfford ? 'text-amber-400' : 'text-slate-400'}`}>{fmtN(cost)}💰</span>
+      <div className="flex items-center justify-center px-3 pt-3 pb-2">{icon}</div>
+      <div className="flex flex-col items-center gap-0.5 px-2 pb-2.5 flex-1">
+        <span className="text-xs font-bold text-slate-100 text-center leading-tight">{name}</span>
+        <span className="text-xs font-black tabular-nums" style={{ color: accentHex }}>{sub}</span>
+        {currentName && <span className="text-[10px] text-slate-500 mt-0.5 text-center leading-tight">↑ {currentName}</span>}
+      </div>
+      <div
+        className="w-full px-2 py-1.5 text-xs font-bold text-center transition-colors"
+        style={{
+          borderTop: `1px solid ${accentHex}20`,
+          color: canAfford ? '#f59e0b' : '#475569',
+          background: canAfford ? `${accentHex}08` : 'transparent',
+        }}
+      >
+        💰 {fmtN(cost)}
+      </div>
     </button>
   );
 }
@@ -82,32 +104,51 @@ function SkyShopItem({ emoji, name, stat, matCost, goldCost, canAffordGold, canA
   canAffordGold: boolean; canAffordMat: boolean; maxed: boolean; onClick: () => void; image?: string;
 }) {
   const canAfford = canAffordGold && canAffordMat;
+  const accent = '#fbbf24';
   const icon = image
-    ? <img src={image} alt={name} className="w-12 h-12 object-contain drop-shadow-lg" style={{ filter: 'drop-shadow(0 0 8px rgba(250,204,21,0.5))' }} />
-    : <span className="text-3xl">{emoji}</span>;
+    ? <img src={image} alt={name} className="w-11 h-11 object-contain" style={{ filter: 'drop-shadow(0 0 10px rgba(250,204,21,0.55))' }} />
+    : <span className="text-3xl leading-none">{emoji}</span>;
+
   if (maxed) return (
-    <div className="flex flex-col items-center gap-1 p-2.5 rounded-lg bg-yellow-900/10 border border-yellow-700/20 opacity-40">
-      {icon}
-      <span className="text-xs text-yellow-300 font-bold">MAX</span>
+    <div className="flex flex-col items-center gap-1 rounded-xl border border-yellow-800/20 bg-yellow-900/10 opacity-35 overflow-hidden">
+      <div className="flex items-center justify-center p-3">{icon}</div>
+      <div className="flex flex-col items-center gap-0.5 px-2 pb-2">
+        <span className="text-xs font-semibold text-yellow-200 text-center leading-tight">{name}</span>
+        <span className="text-[10px] text-yellow-600 font-bold uppercase tracking-wide">{stat}</span>
+      </div>
+      <div className="w-full px-2 py-1.5 text-[10px] font-bold text-center text-yellow-700 border-t border-yellow-800/20 uppercase tracking-wide">✓ Maxed</div>
     </div>
   );
+
   return (
     <button
       onClick={onClick}
       disabled={!canAfford}
-      className="flex flex-col items-center gap-1 p-2.5 rounded-lg border bg-yellow-900/10 border-yellow-700/30
-        hover:bg-yellow-900/25 hover:border-yellow-600/40 disabled:opacity-30 disabled:cursor-not-allowed
-        transition-all duration-100 active:scale-95"
+      className="flex flex-col rounded-xl border transition-all duration-150 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed overflow-hidden"
+      style={{
+        background: `linear-gradient(160deg, rgba(251,191,36,0.10) 0%, rgba(13,17,23,0.75) 100%)`,
+        borderColor: canAfford ? 'rgba(251,191,36,0.45)' : 'rgba(120,90,20,0.3)',
+        boxShadow: canAfford ? '0 0 14px rgba(251,191,36,0.18), inset 0 1px 0 rgba(251,191,36,0.12)' : 'none',
+      }}
     >
-      {icon}
-      <span className="text-xs font-semibold text-yellow-100 leading-tight text-center">{name}</span>
-      <span className="text-xs text-yellow-300/80">{stat}</span>
-      <span className={`text-xs font-bold ${canAffordMat ? 'text-emerald-400' : 'text-rose-400'}`}>
-        🌲⛰️🪨🐟 ×{fmtN(matCost)}
-      </span>
-      <span className={`text-xs font-bold ${canAffordGold ? 'text-amber-400' : 'text-slate-400'}`}>
-        {fmtN(goldCost)}💰
-      </span>
+      <div className="flex items-center justify-center px-3 pt-3 pb-1.5">{icon}</div>
+      <div className="flex flex-col items-center gap-0.5 px-2 pb-2 flex-1">
+        <span className="text-xs font-bold text-yellow-100 text-center leading-tight">{name}</span>
+        <span className="text-xs font-black text-yellow-300 tabular-nums">{stat}</span>
+        <span className={`text-[10px] font-bold mt-0.5 ${canAffordMat ? 'text-emerald-400' : 'text-rose-400'}`}>
+          🌲⛰️🪨🐟 ×{fmtN(matCost)}
+        </span>
+      </div>
+      <div
+        className="w-full px-2 py-1.5 text-xs font-bold text-center transition-colors"
+        style={{
+          borderTop: `1px solid ${accent}22`,
+          color: canAffordGold ? '#f59e0b' : '#475569',
+          background: canAffordGold ? 'rgba(251,191,36,0.06)' : 'transparent',
+        }}
+      >
+        💰 {fmtN(goldCost)}
+      </div>
     </button>
   );
 }
@@ -747,217 +788,274 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         })()}
 
         {/* ── Shop ────────────────────────────────────────── */}
-        {activeTab === '🏪 Shop' && (
-          <>
-          <div className="flex items-start gap-3">
-            <div className="grid grid-cols-6 gap-2 flex-1">
-              <ShopItem
-                emoji={nextWeapon?.emoji ?? weapon.emoji}
-                image={weaponImg(nextWeapon?.tier ?? weapon.tier)}
-                name={nextWeapon?.name ?? weapon.name}
-                sub={nextWeapon ? `+${nextWeapon.attackBonus - weapon.attackBonus} ATK` : `+${weapon.attackBonus} ATK`}
-                cost={nextWeapon?.cost ?? 0}
-                canAfford={!!nextWeapon && player.gold >= nextWeapon.cost}
-                maxed={!nextWeapon}
-                onClick={() => nextWeapon && dispatch({ type: 'BUY_WEAPON', payload: { tier: (player.equipment.weaponTier + 1) as WeaponTier, cost: nextWeapon.cost } })}
-              />
-              <ShopItem
-                emoji={nextArmor?.emoji ?? armor.emoji}
-                image={armorImg(nextArmor?.tier ?? armor.tier)}
-                name={nextArmor?.name ?? armor.name}
-                sub={nextArmor ? `+${nextArmor.defenseBonus - armor.defenseBonus} DEF` : `+${armor.defenseBonus} DEF`}
-                cost={nextArmor?.cost ?? 0}
-                canAfford={!!nextArmor && player.gold >= nextArmor.cost}
-                maxed={!nextArmor}
-                onClick={() => nextArmor && dispatch({ type: 'BUY_ARMOR', payload: { tier: (player.equipment.armorTier + 1) as ArmorTier, cost: nextArmor.cost } })}
-              />
-              <ShopItem
-                emoji={nextAccessory?.emoji ?? accessory.emoji}
-                name={nextAccessory?.name ?? accessory.name}
-                sub={nextAccessory ? `+${nextAccessory.hpBonus - accessory.hpBonus} MaxHP` : `+${accessory.hpBonus} MaxHP`}
-                cost={nextAccessory?.cost ?? 0}
-                canAfford={!!nextAccessory && player.gold >= nextAccessory.cost}
-                maxed={!nextAccessory}
-                onClick={() => nextAccessory && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: (player.equipment.accessoryTier + 1) as AccessoryTier, cost: nextAccessory.cost } })}
-              />
-              {/* ── Potion shop — all 4 tiers ── */}
-              {POTION_TIERS.map((pt) => {
-                const count = getPotionCount(player, pt.tier);
-                const locked = player.level < pt.minLevel;
-                return (
+        {activeTab === '🏪 Shop' && (() => {
+          const today = new Date().toISOString().split('T')[0];
+          const pitResetDay   = today !== state.pitCrystalResetDate;
+          const pitBuysToday  = pitResetDay ? 0 : (state.pitCrystalBuysToday ?? 0);
+          const pitCrystalsHeld = state.pitCrystals ?? 0;
+          const pitCost       = player.level >= 500 ? 25_000_000 : player.level >= 100 ? 10_000_000 : 1_000_000;
+          const pitMaxed      = pitCrystalsHeld >= 20;
+          const pitLimitReached = pitBuysToday >= 5;
+          const zerkActive    = !!(state.zerkExpiry && state.zerkExpiry > Date.now());
+          const zerkResetDay  = today !== state.zerkResetDate;
+          const zerkBuysToday = zerkResetDay ? 0 : (state.zerkBuysToday ?? 0);
+          const zerkCost      = player.level >= 500 ? 5_000_000 : player.level >= 100 ? 2_000_000 : 500_000;
+          const zerkLimitReached = zerkBuysToday >= 5;
+
+          const TIER_ACCENTS = ['#34d399', '#60a5fa', '#fb923c', '#c084fc'];
+
+          const skyVisible = state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR'
+            || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN'
+            || state.player.name.toLowerCase() === 'tester' || state.zoneBossKilled?.[11] === true;
+
+          return (
+            <div className="flex flex-col gap-3">
+
+              {/* ── Wallet bar ── */}
+              <div
+                className="flex items-center gap-4 px-4 py-2 rounded-xl border"
+                style={{ background: 'rgba(15,20,30,0.6)', borderColor: 'rgba(245,158,11,0.2)', boxShadow: 'inset 0 1px 0 rgba(245,158,11,0.08)' }}
+              >
+                <span className="text-sm font-black text-amber-400 tabular-nums">💰 {fmtN(player.gold)}</span>
+                {pitCrystalsHeld > 0 && (
+                  <span className="text-sm font-bold text-cyan-300 tabular-nums">💎 {pitCrystalsHeld} crystal{pitCrystalsHeld !== 1 ? 's' : ''}</span>
+                )}
+                {zerkActive && (
+                  <span className="text-xs font-bold text-red-400 animate-pulse uppercase tracking-wide">⚡ Berserk Active</span>
+                )}
+                <span className="ml-auto text-xs text-slate-500 uppercase tracking-widest">Lv. {fmtN(player.level)}</span>
+              </div>
+
+              {/* ── Equipment ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-2">⚔ Equipment</div>
+                <div className="grid grid-cols-3 gap-2">
                   <ShopItem
-                    key={pt.tier}
-                    emoji={pt.emoji}
-                    name={pt.label}
-                    sub={locked ? `Unlocks at Lv.${pt.minLevel}` : `+${pt.restore.toLocaleString()} HP · ${count} held`}
-                    cost={pt.cost}
-                    canAfford={!locked && player.gold >= pt.cost}
-                    maxed={locked}
-                    onClick={() => !locked && dispatch({ type: 'BUY_POTION', payload: { cost: pt.cost, potionTier: pt.tier } })}
+                    emoji={nextWeapon?.emoji ?? weapon.emoji}
+                    image={weaponImg(nextWeapon?.tier ?? weapon.tier)}
+                    name={nextWeapon?.name ?? weapon.name}
+                    sub={nextWeapon ? `+${fmtN(nextWeapon.attackBonus - weapon.attackBonus)} ATK` : `+${fmtN(weapon.attackBonus)} ATK`}
+                    cost={nextWeapon?.cost ?? 0}
+                    canAfford={!!nextWeapon && player.gold >= nextWeapon.cost}
+                    maxed={!nextWeapon}
+                    accentHex="#f59e0b"
+                    currentName={weapon.name}
+                    onClick={() => nextWeapon && dispatch({ type: 'BUY_WEAPON', payload: { tier: (player.equipment.weaponTier + 1) as WeaponTier, cost: nextWeapon.cost } })}
                   />
-                );
-              })}
-              {/* ── Potion Upgrade section ── */}
-              <div className="col-span-full mt-1 mb-0.5 px-2">
-                <div className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#94a3b8' }}>⚗ Potion Upgrades</div>
-                <div className="flex flex-col gap-2">
-                  {POTION_TIERS.slice(0, 3).map((fromTierDef) => {
+                  <ShopItem
+                    emoji={nextArmor?.emoji ?? armor.emoji}
+                    image={armorImg(nextArmor?.tier ?? armor.tier)}
+                    name={nextArmor?.name ?? armor.name}
+                    sub={nextArmor ? `+${fmtN(nextArmor.defenseBonus - armor.defenseBonus)} DEF` : `+${fmtN(armor.defenseBonus)} DEF`}
+                    cost={nextArmor?.cost ?? 0}
+                    canAfford={!!nextArmor && player.gold >= nextArmor.cost}
+                    maxed={!nextArmor}
+                    accentHex="#60a5fa"
+                    currentName={armor.name}
+                    onClick={() => nextArmor && dispatch({ type: 'BUY_ARMOR', payload: { tier: (player.equipment.armorTier + 1) as ArmorTier, cost: nextArmor.cost } })}
+                  />
+                  <ShopItem
+                    emoji={nextAccessory?.emoji ?? accessory.emoji}
+                    name={nextAccessory?.name ?? accessory.name}
+                    sub={nextAccessory ? `+${fmtN(nextAccessory.hpBonus - accessory.hpBonus)} MaxHP` : `+${fmtN(accessory.hpBonus)} MaxHP`}
+                    cost={nextAccessory?.cost ?? 0}
+                    canAfford={!!nextAccessory && player.gold >= nextAccessory.cost}
+                    maxed={!nextAccessory}
+                    accentHex="#34d399"
+                    currentName={accessory.name}
+                    onClick={() => nextAccessory && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: (player.equipment.accessoryTier + 1) as AccessoryTier, cost: nextAccessory.cost } })}
+                  />
+                </div>
+              </div>
+
+              {/* ── Consumables ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-2">🧪 Consumables</div>
+                <div className="grid grid-cols-6 gap-2">
+                  {POTION_TIERS.map((pt, i) => {
+                    const count = getPotionCount(player, pt.tier);
+                    const locked = player.level < pt.minLevel;
+                    const accent = TIER_ACCENTS[i] ?? '#34d399';
+                    const shortName = pt.name.replace(' HP Potion', '').replace('HP Potion', 'HP');
+                    return (
+                      <ShopItem
+                        key={pt.tier}
+                        emoji={pt.emoji}
+                        name={shortName}
+                        sub={locked ? `Lv.${fmtN(pt.minLevel)}` : `${fmtN(count)} held`}
+                        cost={pt.cost}
+                        canAfford={!locked && player.gold >= pt.cost}
+                        maxed={locked}
+                        accentHex={accent}
+                        onClick={() => !locked && dispatch({ type: 'BUY_POTION', payload: { cost: pt.cost, potionTier: pt.tier } })}
+                      />
+                    );
+                  })}
+                  <ShopItem
+                    emoji="💎"
+                    name="Pit Crystal"
+                    sub={pitMaxed ? `${pitCrystalsHeld}/20` : pitLimitReached ? '5/day max' : `${pitBuysToday}/5 today`}
+                    cost={pitCost}
+                    canAfford={player.gold >= pitCost && !pitLimitReached && !pitMaxed}
+                    maxed={pitMaxed}
+                    accentHex="#22d3ee"
+                    onClick={() => dispatch({ type: 'BUY_PIT_CRYSTAL' })}
+                  />
+                  <ShopItem
+                    emoji="⚡"
+                    name="Berserk"
+                    sub={zerkActive ? 'Active!' : zerkLimitReached ? '5/day max' : `×4 spd (${zerkBuysToday}/5)`}
+                    cost={zerkCost}
+                    canAfford={player.gold >= zerkCost && !zerkLimitReached}
+                    maxed={false}
+                    accentHex="#f87171"
+                    onClick={() => dispatch({ type: 'BUY_ZERK_POTION' })}
+                  />
+                </div>
+              </div>
+
+              {/* ── Potion Upgrades ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-2">⚗ Potion Upgrades</div>
+                <div className="flex flex-col gap-1.5">
+                  {POTION_TIERS.slice(0, 3).map((fromTierDef, i) => {
                     const nextTierDef = POTION_TIERS[fromTierDef.tier];
                     const have = getPotionCount(player, fromTierDef.tier);
                     const need = nextTierDef.upgradeFrom;
                     const canUpgrade = have >= need;
                     const locked = player.level < nextTierDef.minLevel;
+                    const pct = Math.min(100, Math.round(have / need * 100));
+                    const accent = TIER_ACCENTS[i] ?? '#34d399';
+                    const fromShort = fromTierDef.name.replace(' HP Potion', '').replace('HP Potion', 'HP');
+                    const toShort   = nextTierDef.name.replace(' HP Potion', '').replace('HP Potion', 'HP');
                     return (
                       <button
                         key={fromTierDef.tier}
                         disabled={!canUpgrade || locked}
                         onClick={() => dispatch({ type: 'UPGRADE_POTIONS', payload: { fromTier: fromTierDef.tier } })}
-                        className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg border transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all active:scale-[0.98] disabled:cursor-not-allowed"
                         style={{
-                          background: canUpgrade && !locked ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.03)',
-                          borderColor: canUpgrade && !locked ? 'rgba(16,185,129,0.35)' : 'rgba(255,255,255,0.08)',
+                          background: canUpgrade && !locked ? `${accent}10` : 'rgba(15,20,30,0.5)',
+                          borderColor: canUpgrade && !locked ? `${accent}40` : 'rgba(71,85,105,0.25)',
+                          boxShadow: canUpgrade && !locked ? `0 0 12px ${accent}14` : 'none',
+                          opacity: locked ? 0.4 : 1,
                         }}
                       >
-                        <span className="text-[12px]">
-                          {fromTierDef.emoji} <span style={{ color: '#e2e8f0' }}>{need}×</span>{' '}
-                          <span style={{ color: '#94a3b8' }}>{fromTierDef.label}</span>
-                        </span>
-                        <span className="text-[12px]" style={{ color: '#64748b' }}>→</span>
-                        <span className="text-[12px]">
-                          {nextTierDef.emoji} <span style={{ color: '#4ade80' }}>1×</span>{' '}
-                          <span style={{ color: '#e2e8f0' }}>{nextTierDef.label}</span>
-                        </span>
-                        <span className="text-[11px] tabular-nums ml-auto" style={{ color: canUpgrade ? '#4ade80' : '#64748b' }}>
-                          {have}/{need}
-                        </span>
+                        {/* From */}
+                        <span className="text-lg leading-none shrink-0">{fromTierDef.emoji}</span>
+                        <span className="text-xs text-slate-300 font-semibold shrink-0 w-12 text-left leading-tight">{fromShort}</span>
+                        {/* Progress */}
+                        <div className="flex-1 flex flex-col gap-1 min-w-0">
+                          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(71,85,105,0.4)' }}>
+                            <div
+                              className="h-full rounded-full transition-all duration-300"
+                              style={{ width: `${pct}%`, background: canUpgrade ? accent : '#475569' }}
+                            />
+                          </div>
+                          <span className="text-[10px] tabular-nums" style={{ color: canUpgrade ? accent : '#64748b' }}>
+                            {fmtN(have)} / {fmtN(need)}
+                          </span>
+                        </div>
+                        {/* Arrow */}
+                        <span className="text-slate-600 text-xs shrink-0">→</span>
+                        {/* To */}
+                        <span className="text-lg leading-none shrink-0">{nextTierDef.emoji}</span>
+                        <span className="text-xs text-slate-300 font-semibold shrink-0 w-10 text-left leading-tight">{toShort}</span>
+                        {/* Badge */}
+                        {!locked && (
+                          <span
+                            className="text-[10px] font-black uppercase tracking-wider shrink-0 px-2 py-0.5 rounded-lg transition-all"
+                            style={{
+                              background: canUpgrade ? `${accent}22` : 'rgba(71,85,105,0.2)',
+                              color: canUpgrade ? accent : '#475569',
+                              border: `1px solid ${canUpgrade ? accent + '44' : '#47556930'}`,
+                            }}
+                          >
+                            {canUpgrade ? 'Upgrade' : `${pct}%`}
+                          </span>
+                        )}
+                        {locked && (
+                          <span className="text-[10px] text-slate-600 shrink-0">Lv.{fmtN(nextTierDef.minLevel)}</span>
+                        )}
                       </button>
                     );
                   })}
                 </div>
               </div>
-              {(() => {
-                const today = new Date().toISOString().split('T')[0];
-                const pitResetDay = today !== state.pitCrystalResetDate;
-                const pitBuysToday = pitResetDay ? 0 : (state.pitCrystalBuysToday ?? 0);
-                const pitCrystalsHeld = state.pitCrystals ?? 0;
-                const pitCost = player.level >= 500 ? 25_000_000 : player.level >= 100 ? 10_000_000 : 1_000_000;
-                const pitMaxed = pitCrystalsHeld >= 20;
-                const pitLimitReached = pitBuysToday >= 5;
-                return (
-                  <ShopItem
-                    emoji="💎"
-                    name="Pit Crystal"
-                    sub={pitMaxed ? `${pitCrystalsHeld}/20 held` : pitLimitReached ? 'Limit 5/day reached' : `${pitBuysToday}/5 today`}
-                    cost={pitCost}
-                    canAfford={player.gold >= pitCost && !pitLimitReached}
-                    maxed={pitMaxed}
-                    onClick={() => dispatch({ type: 'BUY_PIT_CRYSTAL' })}
-                  />
-                );
-              })()}
-              {(() => {
-                const zerkActive = !!(state.zerkExpiry && state.zerkExpiry > Date.now());
-                const today = new Date().toISOString().split('T')[0];
-                const zerkResetDay = today !== state.zerkResetDate;
-                const zerkBuysToday = zerkResetDay ? 0 : (state.zerkBuysToday ?? 0);
-                const zerkCost = player.level >= 500 ? 5_000_000 : player.level >= 100 ? 2_000_000 : 500_000;
-                const zerkLimitReached = zerkBuysToday >= 5;
-                return (
-                  <ShopItem
-                    emoji="⚡"
-                    name="Zerk Potion"
-                    sub={zerkActive ? '⚡ ACTIVE' : zerkLimitReached ? 'Limit 5/day reached' : `×4 spd 10m (${zerkBuysToday}/5)`}
-                    cost={zerkCost}
-                    canAfford={player.gold >= zerkCost && !zerkLimitReached}
-                    maxed={false}
-                    onClick={() => dispatch({ type: 'BUY_ZERK_POTION' })}
-                  />
-                );
-              })()}
-            </div>
-            <div className="text-sm text-slate-200 flex flex-col gap-1.5 pt-2 flex-shrink-0">
-              <span>💰 Gold: <span className="text-amber-400 font-bold">{fmtN(player.gold)}</span></span>
-              {(state.pitCrystals ?? 0) > 0 && (
-                <span>💎 Crystals: <span className="text-cyan-300 font-bold">{state.pitCrystals}</span></span>
-              )}
-              {!!(state.zerkExpiry && state.zerkExpiry > Date.now()) && (
-                <span>⚡ Zerk: <span className="text-red-400 font-bold animate-pulse">ACTIVE</span></span>
-              )}
-            </div>
-          </div>
 
-          {/* ── Sky Forge ──────────────────────────────────── */}
-          {(state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR' || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN' || state.player.name.toLowerCase() === 'tester' || state.zoneBossKilled?.[11] === true) && (() => {
-            const wTier = player.equipment.weaponTier;
-            const aTier = player.equipment.armorTier;
-            const xTier = player.equipment.accessoryTier;
-            const skyW = wTier >= 100 && wTier < 1000 ? WEAPONS[wTier + 1] : null;
-            const skyA = aTier >= 100 && aTier < 1000 ? ARMORS[aTier + 1] : null;
-            const skyX = xTier >= 100 && xTier < 1000 ? ACCESSORIES[xTier + 1] : null;
-            const mRes = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
-            const minMat = Math.min(mRes.forest ?? 0, mRes.mountain ?? 0, mRes.quarry ?? 0, mRes.fishing ?? 0);
-            return (
-              <div className="mt-3 pt-3 border-t border-yellow-800/30">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-widest text-yellow-400/80">✨ Sky Forge</span>
-                  <span className="text-xs text-slate-300">Tier {Math.max(wTier, aTier, xTier) + 1} · requires gathered materials</span>
-                </div>
-                <div className="grid grid-cols-6 gap-2">
-                  {/* Sky Weapon */}
-                  <SkyShopItem
-                    emoji={skyW?.emoji ?? weapon.emoji}
-                    image={weaponImg(skyW?.tier ?? weapon.tier)}
-                    name={skyW?.name ?? weapon.name}
-                    stat={skyW ? `+${fmtN(skyW.attackBonus - weapon.attackBonus)} ATK` : `+${fmtN(weapon.attackBonus)} ATK`}
-                    matCost={skyW?.matCost ?? 0}
-                    goldCost={skyW?.goldCost ?? 0}
-                    canAffordGold={!!skyW && player.gold >= (skyW.goldCost ?? 0)}
-                    canAffordMat={!!skyW && minMat >= (skyW.matCost ?? 0)}
-                    maxed={wTier >= 1000}
-                    onClick={() => skyW && dispatch({ type: 'BUY_WEAPON', payload: { tier: wTier + 1 as WeaponTier, cost: 0, matCost: skyW.matCost } })}
-                  />
-                  {/* Sky Armor */}
-                  <SkyShopItem
-                    emoji={skyA?.emoji ?? armor.emoji}
-                    image={armorImg(skyA?.tier ?? armor.tier)}
-                    name={skyA?.name ?? armor.name}
-                    stat={skyA ? `+${fmtN(skyA.defenseBonus - armor.defenseBonus)} DEF` : `+${fmtN(armor.defenseBonus)} DEF`}
-                    matCost={skyA?.matCost ?? 0}
-                    goldCost={skyA?.goldCost ?? 0}
-                    canAffordGold={!!skyA && player.gold >= (skyA.goldCost ?? 0)}
-                    canAffordMat={!!skyA && minMat >= (skyA.matCost ?? 0)}
-                    maxed={aTier >= 1000}
-                    onClick={() => skyA && dispatch({ type: 'BUY_ARMOR', payload: { tier: aTier + 1 as ArmorTier, cost: 0, matCost: skyA.matCost } })}
-                  />
-                  {/* Sky Accessory */}
-                  <SkyShopItem
-                    emoji={skyX?.emoji ?? accessory.emoji}
-                    name={skyX?.name ?? accessory.name}
-                    stat={skyX ? `+${fmtN(skyX.hpBonus - accessory.hpBonus)} MaxHP` : `+${fmtN(accessory.hpBonus)} MaxHP`}
-                    matCost={skyX?.matCost ?? 0}
-                    goldCost={skyX?.goldCost ?? 0}
-                    canAffordGold={!!skyX && player.gold >= (skyX.goldCost ?? 0)}
-                    canAffordMat={!!skyX && minMat >= (skyX.matCost ?? 0)}
-                    maxed={xTier >= 1000}
-                    onClick={() => skyX && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: xTier + 1 as AccessoryTier, cost: 0, matCost: skyX.matCost } })}
-                  />
-                  {/* Material balance hint */}
-                  <div className="col-span-3 flex flex-col justify-center gap-1 px-2">
-                    <span className="text-xs text-slate-300 leading-relaxed">
-                      🌲 Lumber <span className="text-slate-300 font-bold tabular-nums">{fmtN(mRes.forest ?? 0)}</span>
-                      {' · '}⛰️ Ore <span className="text-slate-300 font-bold tabular-nums">{fmtN(mRes.mountain ?? 0)}</span>
-                    </span>
-                    <span className="text-xs text-slate-300 leading-relaxed">
-                      🪨 Stone <span className="text-slate-300 font-bold tabular-nums">{fmtN(mRes.quarry ?? 0)}</span>
-                      {' · '}🐟 Fish <span className="text-slate-300 font-bold tabular-nums">{fmtN(mRes.fishing ?? 0)}</span>
-                    </span>
+              {/* ── Sky Forge ── */}
+              {skyVisible && (() => {
+                const wTier = player.equipment.weaponTier;
+                const aTier = player.equipment.armorTier;
+                const xTier = player.equipment.accessoryTier;
+                const skyW = wTier >= 100 && wTier < 1000 ? WEAPONS[wTier + 1] : null;
+                const skyA = aTier >= 100 && aTier < 1000 ? ARMORS[aTier + 1] : null;
+                const skyX = xTier >= 100 && xTier < 1000 ? ACCESSORIES[xTier + 1] : null;
+                const mRes = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+                const minMat = Math.min(mRes.forest ?? 0, mRes.mountain ?? 0, mRes.quarry ?? 0, mRes.fishing ?? 0);
+                return (
+                  <div className="pt-3 border-t" style={{ borderColor: 'rgba(251,191,36,0.15)' }}>
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(251,191,36,0.85)' }}>✨ Sky Forge</span>
+                      <span className="text-xs text-slate-500">Tier {Math.max(wTier, aTier, xTier) + 1} · requires gathered materials</span>
+                    </div>
+                    <div className="grid grid-cols-6 gap-2">
+                      <SkyShopItem
+                        emoji={skyW?.emoji ?? weapon.emoji}
+                        image={weaponImg(skyW?.tier ?? weapon.tier)}
+                        name={skyW?.name ?? weapon.name}
+                        stat={skyW ? `+${fmtN(skyW.attackBonus - weapon.attackBonus)} ATK` : `+${fmtN(weapon.attackBonus)} ATK`}
+                        matCost={skyW?.matCost ?? 0}
+                        goldCost={skyW?.goldCost ?? 0}
+                        canAffordGold={!!skyW && player.gold >= (skyW.goldCost ?? 0)}
+                        canAffordMat={!!skyW && minMat >= (skyW.matCost ?? 0)}
+                        maxed={wTier >= 1000}
+                        onClick={() => skyW && dispatch({ type: 'BUY_WEAPON', payload: { tier: wTier + 1 as WeaponTier, cost: 0, matCost: skyW.matCost } })}
+                      />
+                      <SkyShopItem
+                        emoji={skyA?.emoji ?? armor.emoji}
+                        image={armorImg(skyA?.tier ?? armor.tier)}
+                        name={skyA?.name ?? armor.name}
+                        stat={skyA ? `+${fmtN(skyA.defenseBonus - armor.defenseBonus)} DEF` : `+${fmtN(armor.defenseBonus)} DEF`}
+                        matCost={skyA?.matCost ?? 0}
+                        goldCost={skyA?.goldCost ?? 0}
+                        canAffordGold={!!skyA && player.gold >= (skyA.goldCost ?? 0)}
+                        canAffordMat={!!skyA && minMat >= (skyA.matCost ?? 0)}
+                        maxed={aTier >= 1000}
+                        onClick={() => skyA && dispatch({ type: 'BUY_ARMOR', payload: { tier: aTier + 1 as ArmorTier, cost: 0, matCost: skyA.matCost } })}
+                      />
+                      <SkyShopItem
+                        emoji={skyX?.emoji ?? accessory.emoji}
+                        name={skyX?.name ?? accessory.name}
+                        stat={skyX ? `+${fmtN(skyX.hpBonus - accessory.hpBonus)} MaxHP` : `+${fmtN(accessory.hpBonus)} MaxHP`}
+                        matCost={skyX?.matCost ?? 0}
+                        goldCost={skyX?.goldCost ?? 0}
+                        canAffordGold={!!skyX && player.gold >= (skyX.goldCost ?? 0)}
+                        canAffordMat={!!skyX && minMat >= (skyX.matCost ?? 0)}
+                        maxed={xTier >= 1000}
+                        onClick={() => skyX && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: xTier + 1 as AccessoryTier, cost: 0, matCost: skyX.matCost } })}
+                      />
+                      <div className="col-span-3 flex flex-col justify-center gap-1.5 px-3 rounded-xl border border-yellow-800/20 bg-yellow-900/8">
+                        {[
+                          { emoji: '🌲', label: 'Lumber',  val: mRes.forest   ?? 0 },
+                          { emoji: '⛰️', label: 'Ore',     val: mRes.mountain ?? 0 },
+                          { emoji: '🪨', label: 'Stone',   val: mRes.quarry   ?? 0 },
+                          { emoji: '🐟', label: 'Fish',    val: mRes.fishing  ?? 0 },
+                        ].map(r => (
+                          <div key={r.label} className="flex items-center gap-1.5">
+                            <span className="text-sm leading-none">{r.emoji}</span>
+                            <span className="text-xs text-slate-400 w-12">{r.label}</span>
+                            <span className="text-xs font-bold tabular-nums text-slate-200">{fmtN(r.val)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
-            );
-          })()}
-          </>
-        )}
+                );
+              })()}
+            </div>
+          );
+        })()}
 
         {/* ── Kill Log ────────────────────────────────────── */}
         {activeTab === '☠ Kill Log' && (() => {
