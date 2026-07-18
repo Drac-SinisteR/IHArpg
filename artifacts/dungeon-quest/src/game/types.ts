@@ -194,6 +194,7 @@ export type GameAction =
   | { type: 'PIT_START'; payload: { enemy: EnemyStats; today: string } }
   | { type: 'PIT_NEXT_WAVE'; payload: { nextEnemy: EnemyStats } }
   | { type: 'PIT_PLAYER_DIED'; payload: { damage: number } }
+  | { type: 'PIT_ESCAPE' }
   | { type: 'MASTERY_SHIELD_BLOCK'; payload: { enemyName: string } }
   | { type: 'CHECK_TITLES'; payload: { effectiveTimePlayed: number } }
   | { type: 'EQUIP_TITLE'; payload: { titleId: string } }

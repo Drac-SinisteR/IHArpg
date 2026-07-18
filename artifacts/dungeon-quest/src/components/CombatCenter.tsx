@@ -185,7 +185,97 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
       <div className="relative flex-1 min-h-0 flex overflow-hidden">
 
         {/* Button column — left of image */}
-        {!playerDead && (
+        {pitMode ? (
+          <div className="flex flex-col gap-1.5 justify-center px-1.5 py-2 flex-shrink-0 border-r"
+            style={{ background: 'rgba(13,17,23,0.75)', borderColor: 'rgba(168,85,247,0.2)', width: '108px', minWidth: '108px' }}>
+
+            {/* Wave counter */}
+            <div className="flex flex-col items-center gap-0 pt-0.5">
+              <span className="text-[9px] uppercase tracking-widest font-black" style={{ color: '#a78bfa' }}>WAVE</span>
+              <span className="text-[42px] font-black tabular-nums leading-none" style={{ color: '#e879f9', textShadow: '0 0 18px rgba(232,121,249,0.55)' }}>
+                {state.pitWave}
+              </span>
+            </div>
+
+            <div className="h-px w-full" style={{ background: 'rgba(168,85,247,0.2)' }} />
+
+            {/* Best / Last */}
+            <div className="flex flex-col gap-1 px-0.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] uppercase tracking-wider font-bold" style={{ color: '#fbbf24' }}>BEST</span>
+                <span className="text-[15px] font-black tabular-nums" style={{ color: '#fbbf24' }}>
+                  {state.pitBestWave > 0 ? state.pitBestWave : '—'}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] uppercase tracking-wider font-bold" style={{ color: '#94a3b8' }}>LAST</span>
+                <span className="text-[15px] font-black tabular-nums" style={{ color: '#94a3b8' }}>
+                  {state.pitRunHistory[0]?.wave ?? '—'}
+                </span>
+              </div>
+            </div>
+
+            <div className="h-px w-full" style={{ background: 'rgba(168,85,247,0.2)' }} />
+
+            {/* Escape button */}
+            <button
+              onClick={() => dispatch({ type: 'PIT_ESCAPE' })}
+              className="py-1.5 px-1 rounded text-[11px] font-black transition-all active:scale-95"
+              style={{ background: 'rgba(239,68,68,0.15)', color: '#f87171', border: '1px solid rgba(239,68,68,0.35)' }}
+            >
+              🚪 ESCAPE
+            </button>
+
+            <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+
+            {/* Combat buttons */}
+            <button
+              onClick={handleAttack}
+              disabled={locked || autoAttack}
+              className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+              style={{
+                background: locked || autoAttack ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
+                color: '#a5b4fc',
+                border: '1px solid rgba(99,102,241,0.35)',
+              }}
+            >
+              {locked ? '…' : '⚔ ATK'}
+            </button>
+            {(() => {
+              const sel = state.selectedPotionTier ?? 0;
+              const counts = [player.potions, player.midPotions ?? 0, player.largePotions ?? 0, player.superPotions ?? 0];
+              const selCount = sel > 0 ? counts[sel - 1] : 0;
+              const totalPotions = counts.reduce((a, b) => a + b, 0);
+              const hasPotions = sel > 0 ? selCount > 0 : totalPotions > 0;
+              const EMOJIS = ['🧪','🧪','🍶','⚗️','🔮'];
+              const emoji = EMOJIS[sel] ?? '🧪';
+              const displayCount = sel > 0 ? selCount : totalPotions;
+              return (
+                <button
+                  onPointerDown={hasPotions && player.hp < player.maxHp ? startPotionHold : undefined}
+                  onPointerUp={stopPotionHold}
+                  onPointerLeave={stopPotionHold}
+                  disabled={!hasPotions || player.hp >= player.maxHp}
+                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                  style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }}
+                >
+                  {emoji} {fmtN(displayCount)}
+                </button>
+              );
+            })()}
+            <button
+              onClick={() => setAutoAttack(a => !a)}
+              className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
+              style={{
+                background: autoAttack ? 'rgba(245,158,11,0.2)' : 'rgba(255,255,255,0.04)',
+                color: autoAttack ? '#f59e0b' : '#64748b',
+                border: autoAttack ? '1px solid rgba(245,158,11,0.35)' : '1px solid rgba(255,255,255,0.08)',
+              }}
+            >
+              {autoAttack ? '⚡ ON' : 'AUTO'}
+            </button>
+          </div>
+        ) : !playerDead && (
           <div className="flex flex-col gap-2 justify-center px-1.5 py-2 flex-shrink-0 border-r"
             style={{ background: 'rgba(13,17,23,0.7)', borderColor: 'rgba(255,255,255,0.06)', width: '90px', minWidth: '90px' }}>
             <button
@@ -216,11 +306,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                   onPointerLeave={stopPotionHold}
                   disabled={!hasPotions || player.hp >= player.maxHp}
                   className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
-                  style={{
-                    background: 'rgba(16,185,129,0.1)',
-                    color: '#34d399',
-                    border: '1px solid rgba(16,185,129,0.2)',
-                  }}
+                  style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }}
                 >
                   {emoji} {fmtN(displayCount)}
                 </button>

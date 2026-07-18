@@ -145,7 +145,8 @@ function loadSave(): GameState | null {
     if (saved.pitMode        == null) saved.pitMode        = false;
     if (saved.pitWave        == null) saved.pitWave        = 0;
     if (saved.pitSoulsThisRun == null) saved.pitSoulsThisRun = 0;
-    if (saved.pitMode) { saved.pitMode = false; saved.pitWave = 0; saved.pitSoulsThisRun = 0; }
+    // Restore pit state across refresh — but ensure phase is resumable
+    if (saved.pitMode && saved.phase === 'enemy-dead') saved.phase = 'idle';
     if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     if (!saved.masteryShields)       saved.masteryShields = {};
@@ -861,6 +862,27 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pitRunHistory = [runRecord, ...state.pitRunHistory].slice(0, 10);
       let s = addLog(state, `💀 Slain in the Pit at wave ${state.pitWave}! +${soulsEarned} soul${soulsEarned !== 1 ? 's' : ''} collected.`, 'player-death');
       return grantNewTitles({ ...s, phase: 'player-dead', player: { ...state.player, hp: 0 }, pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitMaxDamage: 0, pitBestWave, souls, deathLog, pitRunHistory, totalDeaths: (state.totalDeaths ?? 0) + 1 });
+    }
+    case 'PIT_ESCAPE': {
+      const soulsEarned = state.pitSoulsThisRun;
+      const soulsLost   = Math.floor(soulsEarned * 0.25);
+      const soulsKept   = soulsEarned - soulsLost;
+      const souls       = state.souls + soulsKept;
+      const pitBestWave = Math.max(state.pitBestWave, state.pitWave);
+      const runRecord   = {
+        wave:          state.pitWave,
+        soulsEarned:   soulsKept,
+        killedBy:      'Escaped',
+        killedByEmoji: '🚪',
+        maxDamage:     state.pitMaxDamage,
+        date:          new Date().toISOString().split('T')[0],
+      };
+      const pitRunHistory = [runRecord, ...state.pitRunHistory].slice(0, 10);
+      const msg = soulsLost > 0
+        ? `🚪 Escaped the Pit at wave ${state.pitWave}. −${soulsLost} soul${soulsLost !== 1 ? 's' : ''} lost (25%). +${soulsKept} kept.`
+        : `🚪 Escaped the Pit at wave ${state.pitWave}. No souls lost.`;
+      let s = addLog(state, msg, 'system');
+      return { ...s, phase: 'idle', pitMode: false, pitWave: 0, pitSoulsThisRun: 0, pitMaxDamage: 0, pitBestWave, souls, pitRunHistory };
     }
     case 'CHECK_TITLES': {
       const effective = Math.max(state.totalTimePlayed ?? 0, action.payload.effectiveTimePlayed);
