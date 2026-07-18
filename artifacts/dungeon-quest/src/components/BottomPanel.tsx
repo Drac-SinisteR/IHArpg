@@ -52,6 +52,7 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, ac
   emoji: string; name: string; sub: string; cost: number; canAfford: boolean; maxed: boolean;
   onClick: () => void; image?: string; accentHex?: string; currentName?: string;
 }) {
+  const lastFiredRef = useRef(0);
   const icon = image
     ? <img src={image} alt={name} className="w-12 h-12 object-contain" style={{ filter: `drop-shadow(0 0 8px ${accentHex}66)` }} />
     : <span className="text-3xl leading-none">{emoji}</span>;
@@ -69,7 +70,12 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, ac
 
   return (
     <button
-      onClick={onClick}
+      onClick={() => {
+        const now = Date.now();
+        if (now - lastFiredRef.current < 600) return;
+        lastFiredRef.current = now;
+        onClick();
+      }}
       disabled={!canAfford}
       className="flex flex-col rounded-xl border transition-all duration-150 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed overflow-hidden"
       style={{
