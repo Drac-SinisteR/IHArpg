@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
@@ -26,6 +26,9 @@ function createInitialPlayer(): PlayerStats {
     critDamage: 1.5,
     gold: 0,
     potions: 1,
+    midPotions: 0,
+    largePotions: 0,
+    superPotions: 0,
     equipment: { weaponTier: 0, armorTier: 0, accessoryTier: 0 },
     totalKills: 0,
   };
@@ -509,12 +512,25 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return s;
     }
     case 'USE_POTION': {
-      if (state.player.potions <= 0 || state.player.hp >= state.player.maxHp) return state;
-      const potionTier = getPotionTier(state.player.level);
-      const heal = Math.min(potionTier.restore, state.player.maxHp - state.player.hp);
-      const p = { ...state.player, hp: state.player.hp + heal, potions: state.player.potions - 1 };
-      let s: GameState = { ...state, player: p };
-      return addLog(s, `You drink a ${potionTier.label} and recover ${heal} HP!`, 'heal');
+      const pl = state.player;
+      if (pl.hp >= pl.maxHp) return state;
+      // Use best available tier first
+      const bestTier =
+        (pl.superPotions ?? 0) > 0 ? POTION_TIERS[3] :
+        (pl.largePotions ?? 0) > 0 ? POTION_TIERS[2] :
+        (pl.midPotions   ?? 0) > 0 ? POTION_TIERS[1] :
+        pl.potions > 0             ? POTION_TIERS[0] : null;
+      if (!bestTier) return state;
+      const heal = Math.min(bestTier.restore, pl.maxHp - pl.hp);
+      const p = {
+        ...pl,
+        hp: pl.hp + heal,
+        potions:      bestTier.tier === 1 ? pl.potions - 1      : pl.potions,
+        midPotions:   bestTier.tier === 2 ? (pl.midPotions ?? 0) - 1   : (pl.midPotions ?? 0),
+        largePotions: bestTier.tier === 3 ? (pl.largePotions ?? 0) - 1 : (pl.largePotions ?? 0),
+        superPotions: bestTier.tier === 4 ? (pl.superPotions ?? 0) - 1 : (pl.superPotions ?? 0),
+      };
+      return addLog({ ...state, player: p }, `You drink a ${bestTier.label} and recover ${heal} HP!`, 'heal');
     }
     case 'BUY_WEAPON': {
       const { tier, cost, matCost } = action.payload;
@@ -556,10 +572,39 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return grantNewTitles(addLog({ ...state, player: p, meadowResources: newRes ?? state.meadowResources }, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system'));
     }
     case 'BUY_POTION': {
-      const { cost } = action.payload;
+      const { cost, potionTier } = action.payload;
       if (state.player.gold < cost) return state;
-      const p = { ...state.player, gold: state.player.gold - cost, potions: state.player.potions + 1 };
-      return addLog({ ...state, player: p }, `Purchased a Health Potion! (${p.potions} in stock)`, 'heal');
+      const pl = state.player;
+      const p = {
+        ...pl,
+        gold: pl.gold - cost,
+        potions:      potionTier === 1 ? pl.potions + 1      : pl.potions,
+        midPotions:   potionTier === 2 ? (pl.midPotions ?? 0) + 1   : (pl.midPotions ?? 0),
+        largePotions: potionTier === 3 ? (pl.largePotions ?? 0) + 1 : (pl.largePotions ?? 0),
+        superPotions: potionTier === 4 ? (pl.superPotions ?? 0) + 1 : (pl.superPotions ?? 0),
+      };
+      const tierDef = POTION_TIERS[(potionTier ?? 1) - 1];
+      return addLog({ ...state, player: p }, `Purchased a ${tierDef.label}!`, 'heal');
+    }
+    case 'UPGRADE_POTIONS': {
+      const { fromTier } = action.payload;
+      const pl = state.player;
+      const tierDef = POTION_TIERS[fromTier - 1];
+      const nextTierDef = POTION_TIERS[fromTier];
+      if (!nextTierDef) return state;
+      const needed = nextTierDef.upgradeFrom;
+      const have = getPotionCount(pl, fromTier);
+      if (have < needed) return addLog(state, `Need ${needed}× ${tierDef.label} to upgrade. You have ${have}.`, 'system');
+      const p = {
+        ...pl,
+        potions:      fromTier === 1 ? pl.potions - needed                       : pl.potions,
+        midPotions:   fromTier === 1 ? (pl.midPotions   ?? 0) + 1
+                    : fromTier === 2 ? (pl.midPotions   ?? 0) - needed           : (pl.midPotions   ?? 0),
+        largePotions: fromTier === 2 ? (pl.largePotions ?? 0) + 1
+                    : fromTier === 3 ? (pl.largePotions ?? 0) - needed           : (pl.largePotions ?? 0),
+        superPotions: fromTier === 3 ? (pl.superPotions ?? 0) + 1               : (pl.superPotions ?? 0),
+      };
+      return addLog({ ...state, player: p }, `✨ Upgraded ${needed}× ${tierDef.label} → 1× ${nextTierDef.label}!`, 'heal');
     }
     case 'BUY_PIT_CRYSTAL': {
       const level = state.player.level;

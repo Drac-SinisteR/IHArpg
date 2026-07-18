@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { wSetTimeout, wClearTimer, wSetInterval } from '@/lib/workerTimer';
 import { useGame } from '@/game/useGame';
-import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID } from '@/game/data';
+import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID, getPotionCount } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { EnemySprite } from './CharacterSprite';
@@ -200,20 +200,26 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             >
               {locked ? '…' : '⚔ ATK'}
             </button>
-            <button
-              onPointerDown={player.potions > 0 && player.hp < player.maxHp ? startPotionHold : undefined}
-              onPointerUp={stopPotionHold}
-              onPointerLeave={stopPotionHold}
-              disabled={player.potions <= 0 || player.hp >= player.maxHp}
-              className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
-              style={{
-                background: 'rgba(16,185,129,0.1)',
-                color: '#34d399',
-                border: '1px solid rgba(16,185,129,0.2)',
-              }}
-            >
-              🧪 {fmtN(player.potions)}
-            </button>
+            {(() => {
+              const totalPotions = player.potions + (player.midPotions ?? 0) + (player.largePotions ?? 0) + (player.superPotions ?? 0);
+              const hasPotions = totalPotions > 0;
+              return (
+                <button
+                  onPointerDown={hasPotions && player.hp < player.maxHp ? startPotionHold : undefined}
+                  onPointerUp={stopPotionHold}
+                  onPointerLeave={stopPotionHold}
+                  disabled={!hasPotions || player.hp >= player.maxHp}
+                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                  style={{
+                    background: 'rgba(16,185,129,0.1)',
+                    color: '#34d399',
+                    border: '1px solid rgba(16,185,129,0.2)',
+                  }}
+                >
+                  🧪 {fmtN(totalPotions)}
+                </button>
+              );
+            })()}
             <button
               onClick={() => setAutoAttack(a => !a)}
               className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"

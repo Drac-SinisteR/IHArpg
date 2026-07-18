@@ -23,6 +23,9 @@ export interface PlayerStats {
   critDamage: number;
   gold: number;
   potions: number;
+  midPotions: number;
+  largePotions: number;
+  superPotions: number;
   equipment: Equipment;
   totalKills: number;
 }

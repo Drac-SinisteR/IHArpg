@@ -1693,12 +1693,25 @@ export const ACCESSORIES: AccessoryInfo[] = Array.from({ length: 1001 }, (_, i) 
 
 export const MAX_POTIONS = 3;
 
-export interface PotionTier { restore: number; cost: number; label: string; }
+export interface PotionTier { tier: number; restore: number; cost: number; label: string; emoji: string; minLevel: number; upgradeFrom: number; }
+export const POTION_TIERS: PotionTier[] = [
+  { tier: 1, label: 'HP Potion',       emoji: '🧪', restore:    500, cost:    50, minLevel:    1, upgradeFrom:   0 },
+  { tier: 2, label: 'Mid HP Potion',   emoji: '🍶', restore:   2500, cost:  1000, minLevel:  300, upgradeFrom: 100 },
+  { tier: 3, label: 'Large HP Potion', emoji: '⚗️',  restore:  10000, cost: 10000, minLevel: 1001, upgradeFrom: 100 },
+  { tier: 4, label: 'Super HP Potion', emoji: '🔮', restore: 100000, cost: 100000, minLevel: 5000, upgradeFrom: 100 },
+];
 export function getPotionTier(playerLevel: number): PotionTier {
-  if (playerLevel >= 1000) return { restore: 1500, cost: 2000, label: 'Grand Potion' };
-  if (playerLevel >= 300)  return { restore:  250, cost:  500, label: 'Super Potion' };
-  return                          { restore:   40, cost:   30, label: 'Potion'       };
+  if (playerLevel >= 5000) return POTION_TIERS[3];
+  if (playerLevel >= 1001) return POTION_TIERS[2];
+  if (playerLevel >= 300)  return POTION_TIERS[1];
+  return                          POTION_TIERS[0];
+}
+export function getPotionCount(player: { potions: number; midPotions?: number; largePotions?: number; superPotions?: number }, tier: number): number {
+  if (tier === 4) return player.superPotions ?? 0;
+  if (tier === 3) return player.largePotions ?? 0;
+  if (tier === 2) return player.midPotions ?? 0;
+  return player.potions;
 }
 
-export const POTION_COST    = 30;
-export const POTION_RESTORE = 40;
+export const POTION_COST    = 50;
+export const POTION_RESTORE = 500;

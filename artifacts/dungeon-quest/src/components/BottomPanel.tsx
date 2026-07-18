@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { fmtN } from '@/lib/utils';
@@ -780,20 +780,61 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 maxed={!nextAccessory}
                 onClick={() => nextAccessory && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: (player.equipment.accessoryTier + 1) as AccessoryTier, cost: nextAccessory.cost } })}
               />
-              {(() => {
-                const pt = getPotionTier(player.level);
+              {/* ── Potion shop — all 4 tiers ── */}
+              {POTION_TIERS.map((pt) => {
+                const count = getPotionCount(player, pt.tier);
+                const locked = player.level < pt.minLevel;
                 return (
                   <ShopItem
-                    emoji="🧪"
+                    key={pt.tier}
+                    emoji={pt.emoji}
                     name={pt.label}
-                    sub={`+${pt.restore} HP`}
+                    sub={locked ? `Unlocks at Lv.${pt.minLevel}` : `+${pt.restore.toLocaleString()} HP · ${count} held`}
                     cost={pt.cost}
-                    canAfford={player.gold >= pt.cost}
-                    maxed={false}
-                    onClick={() => dispatch({ type: 'BUY_POTION', payload: { cost: pt.cost } })}
+                    canAfford={!locked && player.gold >= pt.cost}
+                    maxed={locked}
+                    onClick={() => !locked && dispatch({ type: 'BUY_POTION', payload: { cost: pt.cost, potionTier: pt.tier } })}
                   />
                 );
-              })()}
+              })}
+              {/* ── Potion Upgrade section ── */}
+              <div className="col-span-full mt-1 mb-0.5 px-2">
+                <div className="text-[11px] font-bold uppercase tracking-widest mb-2" style={{ color: '#94a3b8' }}>⚗ Potion Upgrades</div>
+                <div className="flex flex-col gap-2">
+                  {POTION_TIERS.slice(0, 3).map((fromTierDef) => {
+                    const nextTierDef = POTION_TIERS[fromTierDef.tier];
+                    const have = getPotionCount(player, fromTierDef.tier);
+                    const need = nextTierDef.upgradeFrom;
+                    const canUpgrade = have >= need;
+                    const locked = player.level < nextTierDef.minLevel;
+                    return (
+                      <button
+                        key={fromTierDef.tier}
+                        disabled={!canUpgrade || locked}
+                        onClick={() => dispatch({ type: 'UPGRADE_POTIONS', payload: { fromTier: fromTierDef.tier } })}
+                        className="flex items-center justify-between gap-3 px-3 py-2 rounded-lg border transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={{
+                          background: canUpgrade && !locked ? 'rgba(16,185,129,0.12)' : 'rgba(255,255,255,0.03)',
+                          borderColor: canUpgrade && !locked ? 'rgba(16,185,129,0.35)' : 'rgba(255,255,255,0.08)',
+                        }}
+                      >
+                        <span className="text-[12px]">
+                          {fromTierDef.emoji} <span style={{ color: '#e2e8f0' }}>{need}×</span>{' '}
+                          <span style={{ color: '#94a3b8' }}>{fromTierDef.label}</span>
+                        </span>
+                        <span className="text-[12px]" style={{ color: '#64748b' }}>→</span>
+                        <span className="text-[12px]">
+                          {nextTierDef.emoji} <span style={{ color: '#4ade80' }}>1×</span>{' '}
+                          <span style={{ color: '#e2e8f0' }}>{nextTierDef.label}</span>
+                        </span>
+                        <span className="text-[11px] tabular-nums ml-auto" style={{ color: canUpgrade ? '#4ade80' : '#64748b' }}>
+                          {have}/{need}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               {(() => {
                 const today = new Date().toISOString().split('T')[0];
                 const pitResetDay = today !== state.pitCrystalResetDate;
