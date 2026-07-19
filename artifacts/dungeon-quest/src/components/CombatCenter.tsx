@@ -326,29 +326,6 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 </div>
               </div>
 
-              {/* Possible drops — discovery system: ❓ until first found */}
-              <div>
-                <div className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>What you can find</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {FIELD_NODE_DROPS[fn.type as 'forest'|'mountain'|'quarry'|'fishing'].map((d, i) => {
-                    const found = (state.discoveredMaterials ?? []).includes(d.key);
-                    return found ? (
-                      <span key={d.key}
-                        title={`${d.label} · ${d.rarity.replace(/_/g, ' ')} · ${FIELD_DROP_RATES[d.rarity]} drop rate`}
-                        style={{ fontSize: '15px', filter: `drop-shadow(0 0 4px ${d.color})` }}>
-                        {d.emoji}
-                      </span>
-                    ) : (
-                      <span key={d.key}
-                        title={`Item ${i + 1} of 10 — not yet discovered`}
-                        style={{ fontSize: '15px', filter: 'grayscale(1)', opacity: 0.3 }}>
-                        ❓
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-
               <div className="h-px w-full" style={{ background: `${nInfo.color}22` }} />
 
               {/* Gather button — matching Meadow's Auto Gather style */}
