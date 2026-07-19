@@ -1922,7 +1922,20 @@ export interface ZoneTowerUpgrade {
   maxLevel: number;
   effectPerLevel: string;
   accentColor: string;
-  costs: ZoneTowerUpgradeCost[];
+  getCost: (level: number) => ZoneTowerUpgradeCost;
+}
+
+// Gold cost for buying the upgrade that takes you FROM level → level+1
+// Level is 0-indexed (0 = buying first level, 99 = buying level 100)
+// Curve: 1M × 1.25^level
+// Lv1: 1M · Lv10: 7.5M · Lv25: 264M · Lv50: 70B · Lv75: 18.6T · Lv100: 4.9Q
+function _towerGold(level: number): number {
+  return Math.floor(1_000_000 * Math.pow(1.25, level));
+}
+
+// Material qty that scales with level: 200 × 1.12^level
+function _matQty(level: number): number {
+  return Math.max(1, Math.floor(200 * Math.pow(1.12, level)));
 }
 
 export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
@@ -1931,63 +1944,67 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     emoji: '🛡',
     label: 'Fortify',
     desc: 'Weaken zone enemies — they spawn with reduced max HP.',
-    maxLevel: 5,
-    effectPerLevel: 'Enemy HP −5% per level',
+    maxLevel: 100,
+    effectPerLevel: 'Enemy HP −0.5% per level',
     accentColor: '#f87171',
-    costs: [
-      { gold: 25_000,     mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 50 }] },
-      { gold: 100_000,    mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 150 }, { key: 'coal_seam', emoji: '⚫', label: 'Coal Seam', qty: 25 }] },
-      { gold: 500_000,    mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 300 }, { key: 'coal_seam', emoji: '⚫', label: 'Coal Seam', qty: 75 }] },
-      { gold: 2_000_000,  mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 600 }, { key: 'coal_seam', emoji: '⚫', label: 'Coal Seam', qty: 150 }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: 30 }] },
-      { gold: 10_000_000, mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 1000 }, { key: 'coal_seam', emoji: '⚫', label: 'Coal Seam', qty: 300 }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: 75 }] },
-    ],
+    getCost: (level) => {
+      const q = _matQty(level);
+      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'iron_chunk',  emoji: '🪨', label: 'Iron Chunk',   qty: q }] };
+      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'iron_chunk',  emoji: '🪨', label: 'Iron Chunk',   qty: q }, { key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: Math.floor(q * 0.3) }] };
+      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: q }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: Math.floor(q * 0.2) }] };
+      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: q }, { key: 'frost_vein',   emoji: '❄️', label: 'Frost Vein',  qty: Math.floor(q * 0.15) }] };
+      return              { gold: _towerGold(level), mats: [{ key: 'frost_vein',   emoji: '❄️', label: 'Frost Vein',  qty: q }, { key: 'thunder_ore',  emoji: '⚡', label: 'Thunder Ore', qty: Math.floor(q * 0.1) }] };
+    },
   },
   {
     key: 'plunder',
     emoji: '💰',
     label: 'Plunder',
     desc: 'Extract more gold from slain enemies in this zone.',
-    maxLevel: 5,
-    effectPerLevel: 'Gold per kill +10% per level',
+    maxLevel: 100,
+    effectPerLevel: 'Gold per kill +1% per level',
     accentColor: '#fbbf24',
-    costs: [
-      { gold: 25_000,     mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 50 }] },
-      { gold: 100_000,    mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 150 }, { key: 'forest_herb', emoji: '🌿', label: 'Forest Herb', qty: 25 }] },
-      { gold: 500_000,    mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 300 }, { key: 'forest_herb', emoji: '🌿', label: 'Forest Herb', qty: 75 }] },
-      { gold: 2_000_000,  mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 600 }, { key: 'forest_herb', emoji: '🌿', label: 'Forest Herb', qty: 150 }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: 30 }] },
-      { gold: 10_000_000, mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 1000 }, { key: 'forest_herb', emoji: '🌿', label: 'Forest Herb', qty: 300 }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: 75 }] },
-    ],
+    getCost: (level) => {
+      const q = _matQty(level);
+      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: q }] };
+      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: q }, { key: 'forest_herb',  emoji: '🌿', label: 'Forest Herb',  qty: Math.floor(q * 0.3) }] };
+      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'forest_herb',  emoji: '🌿', label: 'Forest Herb',  qty: q }, { key: 'dusk_mushroom',emoji: '🍄', label: 'Dusk Mushroom', qty: Math.floor(q * 0.2) }] };
+      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'dusk_mushroom',emoji: '🍄', label: 'Dusk Mushroom', qty: q }, { key: 'bloodbloom',   emoji: '🌸', label: 'Bloodbloom',   qty: Math.floor(q * 0.15) }] };
+      return              { gold: _towerGold(level), mats: [{ key: 'bloodbloom',   emoji: '🌸', label: 'Bloodbloom',   qty: q }, { key: 'beast_claw',   emoji: '🐾', label: 'Beast Claw',   qty: Math.floor(q * 0.1) }] };
+    },
   },
   {
     key: 'insight',
     emoji: '⭐',
     label: 'Insight',
     desc: 'Sharpen your understanding of this zone, gaining more XP per kill.',
-    maxLevel: 5,
-    effectPerLevel: 'XP per kill +10% per level',
+    maxLevel: 100,
+    effectPerLevel: 'XP per kill +1% per level',
     accentColor: '#a78bfa',
-    costs: [
-      { gold: 25_000,     mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 50 }] },
-      { gold: 100_000,    mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 150 }, { key: 'flint_shard', emoji: '🔸', label: 'Flint Shard', qty: 25 }] },
-      { gold: 500_000,    mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 300 }, { key: 'flint_shard', emoji: '🔸', label: 'Flint Shard', qty: 75 }] },
-      { gold: 2_000_000,  mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 600 }, { key: 'flint_shard', emoji: '🔸', label: 'Flint Shard', qty: 150 }, { key: 'amber_chunk', emoji: '🟠', label: 'Amber Chunk', qty: 30 }] },
-      { gold: 10_000_000, mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 1000 }, { key: 'flint_shard', emoji: '🔸', label: 'Flint Shard', qty: 300 }, { key: 'amber_chunk', emoji: '🟠', label: 'Amber Chunk', qty: 75 }] },
-    ],
+    getCost: (level) => {
+      const q = _matQty(level);
+      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'common_stone',  emoji: '🧱', label: 'Common Stone',  qty: q }] };
+      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'common_stone',  emoji: '🧱', label: 'Common Stone',  qty: q }, { key: 'flint_shard',  emoji: '🔸', label: 'Flint Shard',  qty: Math.floor(q * 0.3) }] };
+      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'flint_shard',   emoji: '🔸', label: 'Flint Shard',   qty: q }, { key: 'amber_chunk',  emoji: '🟠', label: 'Amber Chunk',  qty: Math.floor(q * 0.2) }] };
+      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'amber_chunk',   emoji: '🟠', label: 'Amber Chunk',   qty: q }, { key: 'sapphire_dust',emoji: '💙', label: 'Sapphire Dust', qty: Math.floor(q * 0.15) }] };
+      return              { gold: _towerGold(level), mats: [{ key: 'sapphire_dust', emoji: '💙', label: 'Sapphire Dust', qty: q }, { key: 'shattered_prism',emoji:'🌟', label: 'Shattered Prism', qty: Math.floor(q * 0.1) }] };
+    },
   },
   {
     key: 'node_lure',
     emoji: '🧲',
     label: 'Node Lure',
     desc: 'Attract more gathering nodes to this zone after each battle.',
-    maxLevel: 5,
-    effectPerLevel: 'Node spawn chance +1% per level',
+    maxLevel: 100,
+    effectPerLevel: 'Node spawn chance +0.1% per level',
     accentColor: '#34d399',
-    costs: [
-      { gold: 25_000,     mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 50 }] },
-      { gold: 100_000,    mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 150 }, { key: 'marsh_shrimp', emoji: '🦐', label: 'Marsh Shrimp', qty: 25 }] },
-      { gold: 500_000,    mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 300 }, { key: 'marsh_shrimp', emoji: '🦐', label: 'Marsh Shrimp', qty: 75 }] },
-      { gold: 2_000_000,  mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 600 }, { key: 'marsh_shrimp', emoji: '🦐', label: 'Marsh Shrimp', qty: 150 }, { key: 'deepwater_fish', emoji: '🐠', label: 'Deepwater Fish', qty: 30 }] },
-      { gold: 10_000_000, mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 1000 }, { key: 'marsh_shrimp', emoji: '🦐', label: 'Marsh Shrimp', qty: 300 }, { key: 'deepwater_fish', emoji: '🐠', label: 'Deepwater Fish', qty: 75 }] },
-    ],
+    getCost: (level) => {
+      const q = _matQty(level);
+      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'river_fish',     emoji: '🐟', label: 'River Fish',     qty: q }] };
+      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'river_fish',     emoji: '🐟', label: 'River Fish',     qty: q }, { key: 'marsh_shrimp',  emoji: '🦐', label: 'Marsh Shrimp',  qty: Math.floor(q * 0.3) }] };
+      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'marsh_shrimp',   emoji: '🦐', label: 'Marsh Shrimp',   qty: q }, { key: 'deepwater_fish',emoji: '🐠', label: 'Deepwater Fish', qty: Math.floor(q * 0.2) }] };
+      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'deepwater_fish', emoji: '🐠', label: 'Deepwater Fish', qty: q }, { key: 'dark_squid',     emoji: '🦑', label: 'Dark Squid',     qty: Math.floor(q * 0.15) }] };
+      return              { gold: _towerGold(level), mats: [{ key: 'dark_squid',     emoji: '🦑', label: 'Dark Squid',     qty: q }, { key: 'abyssal_crawler',emoji:'🐙', label: 'Abyssal Crawler', qty: Math.floor(q * 0.1) }] };
+    },
   },
 ];

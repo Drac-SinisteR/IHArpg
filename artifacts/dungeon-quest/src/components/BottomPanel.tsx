@@ -2461,7 +2461,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {ZONE_TOWER_UPGRADES.map(upg => {
                   const curLevel = zoneUpgMap[upg.key] ?? 0;
                   const maxed = curLevel >= upg.maxLevel;
-                  const cost = maxed ? null : upg.costs[curLevel];
+                  const cost = maxed ? null : upg.getCost(curLevel);
                   const canAffordGold = cost ? player.gold >= cost.gold : false;
                   const matAffordability = cost
                     ? cost.mats.map(m => ({ ...m, have: fm[m.key] ?? 0, canAfford: (fm[m.key] ?? 0) >= m.qty }))
@@ -2487,17 +2487,20 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             <div className="text-[10px] mt-0.5" style={{ color: '#64748b' }}>{upg.desc}</div>
                           </div>
                         </div>
-                        {/* Level pips */}
-                        <div className="flex items-center gap-1 flex-shrink-0 mt-1">
-                          {Array.from({ length: upg.maxLevel }).map((_, i) => (
-                            <div key={i} className="rounded-full"
+                        {/* Level counter + progress bar */}
+                        <div className="flex flex-col items-end gap-1 flex-shrink-0 mt-0.5">
+                          <span className="text-[11px] font-black tabular-nums" style={{ color: maxed ? upg.accentColor : '#94a3b8' }}>
+                            {maxed ? 'MAX' : `${curLevel} / ${upg.maxLevel}`}
+                          </span>
+                          <div className="rounded-full overflow-hidden" style={{ width: '80px', height: '5px', background: 'rgba(255,255,255,0.07)' }}>
+                            <div className="h-full rounded-full transition-all duration-300"
                               style={{
-                                width: '10px', height: '10px',
-                                background: i < curLevel ? upg.accentColor : 'rgba(255,255,255,0.08)',
-                                boxShadow: i < curLevel ? `0 0 6px ${upg.accentColor}88` : 'none',
+                                width: `${(curLevel / upg.maxLevel) * 100}%`,
+                                background: upg.accentColor,
+                                boxShadow: curLevel > 0 ? `0 0 6px ${upg.accentColor}99` : 'none',
                               }}
                             />
-                          ))}
+                          </div>
                         </div>
                       </div>
 

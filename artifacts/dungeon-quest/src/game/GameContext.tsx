@@ -345,8 +345,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const _zoneUpg   = (state.zoneUpgrades ?? {})[state.zone.zoneId] ?? {};
       const insightLv  = _zoneUpg['insight']  ?? 0;
       const plunderLv  = _zoneUpg['plunder']  ?? 0;
-      const xpGain     = Math.floor(action.payload.xpGain   * xpMult * (1 + 0.10 * insightLv));
-      const goldGain   = Math.floor(action.payload.goldGain * goldMult * (1 + 0.10 * plunderLv));
+      const xpGain     = Math.floor(action.payload.xpGain   * xpMult * (1 + 0.01 * insightLv));
+      const goldGain   = Math.floor(action.payload.goldGain * goldMult * (1 + 0.01 * plunderLv));
       let p = { ...state.player };
       p.xp += xpGain;
       p.gold += goldGain;
@@ -425,7 +425,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const existingNodes = (state.fieldNodes ?? []).filter(n => Date.now() < n.expiresAt);
       let fieldNodes = [...existingNodes];
       const nodeLureLv = (_zoneUpg['node_lure'] ?? 0);
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.01 + 0.01 * nodeLureLv)) {
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.01 + 0.001 * nodeLureLv)) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
@@ -473,7 +473,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         : enemy;
       const fortifyLv = (state.zoneUpgrades ?? {})[zone.zoneId]?.['fortify'] ?? 0;
       const spawnEnemy = fortifyLv > 0
-        ? { ...afterMarks, maxHp: Math.max(1, Math.floor(afterMarks.maxHp * (1 - 0.05 * fortifyLv))), hp: Math.max(1, Math.floor(afterMarks.maxHp * (1 - 0.05 * fortifyLv))) }
+        ? { ...afterMarks, maxHp: Math.max(1, Math.floor(afterMarks.maxHp * (1 - 0.005 * fortifyLv))), hp: Math.max(1, Math.floor(afterMarks.maxHp * (1 - 0.005 * fortifyLv))) }
         : afterMarks;
       let s: GameState = { ...state, enemy: spawnEnemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
       if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
@@ -829,7 +829,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const curZoneMap = curZoneUpgrades[zoneId] ?? {};
       const curLevel = curZoneMap[upgradeKey] ?? 0;
       if (curLevel >= upg.maxLevel) return state;
-      const cost = upg.costs[curLevel];
+      const cost = upg.getCost(curLevel);
       if (state.player.gold < cost.gold) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
       for (const mat of cost.mats) {
