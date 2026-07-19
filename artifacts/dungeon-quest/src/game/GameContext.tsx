@@ -407,7 +407,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
       // Field node: 1% chance per enemy kill (not boss, not pit, no existing node)
       let fieldNode = state.fieldNode ?? null;
-      if (!state.pitMode && !state.enemy.isBoss && !fieldNode && Math.random() < 0.01) {
+      if (!state.pitMode && !state.enemy.isBoss && !fieldNode && Math.random() < 1) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const tier = rollFieldNodeTier();
