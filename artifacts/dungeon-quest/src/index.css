@@ -301,6 +301,14 @@
   white-space: nowrap;
 }
 
+@keyframes gather-summary-countdown {
+  from { width: 100%; }
+  to   { width: 0%; }
+}
+.gather-summary-countdown {
+  animation: gather-summary-countdown 20s linear forwards;
+}
+
 @keyframes level-up-glow {
   0%, 100% { box-shadow: 0 0 8px 2px hsl(43 90% 55% / 0.3); }
   50% { box-shadow: 0 0 24px 8px hsl(43 90% 55% / 0.7); }

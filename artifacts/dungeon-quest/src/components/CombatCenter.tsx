@@ -32,6 +32,8 @@ const ZONE_BG_CLASSES = [
 ];
 
 interface FieldPopup { id: number; amount: number; outcome: 'normal' | 'crit' | 'omega' | 'fail' }
+interface GatherSession { type: string; tier: number; startedAt: number; omegas: number; crits: number; fails: number }
+type GatherSummary = GatherSession & { gathered: number; endedAt: number }
 
 interface CombatCenterProps {
   autoAttack: boolean;
@@ -76,6 +78,9 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   fieldNodeRef.current = state.fieldNode;
   const meadowNodeLevelRef = useRef(state.meadowNodeLevel);
   meadowNodeLevelRef.current = state.meadowNodeLevel;
+  const prevFieldNodeRef = useRef(state.fieldNode);
+  const gatherSessionRef = useRef<GatherSession | null>(null);
+  const [gatherSummary, setGatherSummary] = useState<GatherSummary | null>(null);
 
   useEffect(() => {
     const fn = state.fieldNode;
@@ -92,8 +97,31 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   }, [state.fieldNode?.expiresAt, state.fieldNode?.active, dispatch]);
 
   useEffect(() => {
-    if (!state.fieldNode) { setFieldAutoGather(false); setFieldPopups([]); }
+    const prev = prevFieldNodeRef.current;
+    prevFieldNodeRef.current = state.fieldNode;
+    if (!prev?.active && state.fieldNode?.active) {
+      gatherSessionRef.current = {
+        type: state.fieldNode.type, tier: state.fieldNode.tier,
+        startedAt: Date.now(), omegas: 0, crits: 0, fails: 0,
+      };
+    } else if (prev?.active && !state.fieldNode) {
+      if (gatherSessionRef.current) {
+        setGatherSummary({ ...gatherSessionRef.current, gathered: prev.gathered, endedAt: Date.now() });
+        gatherSessionRef.current = null;
+      }
+      setFieldAutoGather(false);
+      setFieldPopups([]);
+    } else if (!state.fieldNode) {
+      setFieldAutoGather(false);
+      setFieldPopups([]);
+    }
   }, [state.fieldNode]);
+
+  useEffect(() => {
+    if (!gatherSummary) return;
+    const id = wSetTimeout(() => setGatherSummary(null), 20000);
+    return () => wClearTimer(id);
+  }, [gatherSummary]);
 
   const handleGather = useCallback(() => {
     const fn = fieldNodeRef.current;
@@ -108,6 +136,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     const base = Math.max(1, Math.floor(Math.random() * gatherLevel * 2) + 1);
     const amount = outcome === 'omega' ? base * 15 : outcome === 'crit' ? base * 2 : outcome === 'fail' ? 0 : base;
     dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount } });
+    if (gatherSessionRef.current) {
+      if (outcome === 'omega') gatherSessionRef.current.omegas++;
+      else if (outcome === 'crit') gatherSessionRef.current.crits++;
+      else if (outcome === 'fail') gatherSessionRef.current.fails++;
+    }
     const popId = ++fieldPopupCounter.current;
     setFieldPopups(prev => [...prev, { id: popId, amount, outcome }]);
     const dur = outcome === 'omega' ? 2500 : outcome === 'crit' ? 2000 : 1200;
@@ -133,12 +166,14 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   const autoRef = useRef(autoAttack);
   autoRef.current = autoAttack;
 
+  const gatheringActive = !!state.fieldNode?.active || !!gatherSummary;
+
   useEffect(() => {
-    if (!autoAttack || locked || playerDead) return;
+    if (!autoAttack || locked || playerDead || gatheringActive) return;
     const delay = Math.max(50, Math.round((zerkActive ? 125 : 500) / speedMultiplier));
     const id = wSetTimeout(() => { if (autoRef.current) handleAttack(); }, delay);
     return () => wClearTimer(id);
-  }, [autoAttack, locked, playerDead, handleAttack, zerkActive, speedMultiplier]);
+  }, [autoAttack, locked, playerDead, gatheringActive, handleAttack, zerkActive, speedMultiplier]);
 
   const zoneData        = ZONES[zone.zoneId] ?? ZONES[0];
   const zoneBg          = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
@@ -253,6 +288,114 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                   🚪 Leave
                 </button>
               </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* ── Node session summary overlay ── */}
+      {gatherSummary && (() => {
+        const nInfo = GATHER_NODE_INFO[gatherSummary.type];
+        const tierDef = FIELD_NODE_TIERS[gatherSummary.tier - 1];
+        const elapsed = gatherSummary.endedAt - gatherSummary.startedAt;
+        const mins = Math.floor(elapsed / 60000);
+        const secs = Math.floor((elapsed % 60000) / 1000);
+        const timeStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+        return (
+          <div
+            className="absolute inset-0 z-[35] flex flex-col items-center justify-center"
+            style={{ background: 'rgba(13,17,23,0.93)', backdropFilter: 'blur(4px)' }}
+          >
+            <div
+              className="flex flex-col items-center gap-3 px-6 py-5 rounded-2xl w-full max-w-[290px]"
+              style={{ background: 'rgba(8,10,15,0.9)', border: `2px solid ${nInfo.color}44`, boxShadow: `0 0 50px ${nInfo.glow}55` }}
+            >
+              {/* Node identity */}
+              <div className="flex items-center gap-3 w-full">
+                <span style={{ fontSize: '34px', lineHeight: 1, filter: `drop-shadow(0 0 12px ${nInfo.color})` }}>{nInfo.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-black uppercase tracking-wider leading-tight" style={{ color: tierDef.color }}>{tierDef.label}</div>
+                  <div className="text-xs font-bold" style={{ color: nInfo.color }}>{nInfo.label} Node · Tier {gatherSummary.tier}</div>
+                </div>
+                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-lg flex-shrink-0"
+                  style={{ background: 'rgba(74,222,128,0.12)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.28)' }}>
+                  DONE
+                </span>
+              </div>
+
+              <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
+
+              {/* Main stats */}
+              <div className="w-full flex justify-around items-center">
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="text-3xl font-black tabular-nums" style={{ color: nInfo.color, textShadow: `0 0 14px ${nInfo.glow}` }}>+{gatherSummary.gathered}</span>
+                  <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: '#64748b' }}>{nInfo.resource}</span>
+                </div>
+                <div className="w-px self-stretch" style={{ background: 'rgba(255,255,255,0.07)' }} />
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="text-xl font-black" style={{ color: '#e2e8f0' }}>⏱ {timeStr}</span>
+                  <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: '#64748b' }}>time spent</span>
+                </div>
+              </div>
+
+              {/* Special outcomes */}
+              {(gatherSummary.omegas > 0 || gatherSummary.crits > 0 || gatherSummary.fails > 0) && (
+                <>
+                  <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
+                  <div className="w-full flex flex-col gap-1.5">
+                    {gatherSummary.omegas > 0 && (
+                      <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg"
+                        style={{ background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.28)' }}>
+                        <span style={{ fontSize: '20px' }}>⚡</span>
+                        <div>
+                          <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#fde047' }}>Omega Load{gatherSummary.omegas > 1 ? 's' : ''}!</div>
+                          <div className="text-[10px] font-bold" style={{ color: '#fbbf24' }}>{gatherSummary.omegas}× triggered · ×15 bonus each</div>
+                        </div>
+                      </div>
+                    )}
+                    {gatherSummary.crits > 0 && (
+                      <div className="flex items-center gap-2.5 px-3 py-1.5 rounded-lg"
+                        style={{ background: 'rgba(134,239,172,0.1)', border: '1px solid rgba(134,239,172,0.28)' }}>
+                        <span style={{ fontSize: '18px' }}>✦</span>
+                        <div>
+                          <div className="text-[11px] font-black uppercase tracking-wider" style={{ color: '#86efac' }}>Critical Gathers</div>
+                          <div className="text-[10px] font-bold" style={{ color: '#4ade80' }}>{gatherSummary.crits}× triggered · ×2 bonus each</div>
+                        </div>
+                      </div>
+                    )}
+                    {gatherSummary.fails > 0 && (
+                      <div className="flex items-center gap-2 px-3 py-1 rounded-lg"
+                        style={{ background: 'rgba(239,68,68,0.07)', border: '1px solid rgba(239,68,68,0.18)' }}>
+                        <span style={{ fontSize: '14px', color: '#f87171' }}>✕</span>
+                        <div className="text-[10px] font-medium" style={{ color: '#94a3b8' }}>
+                          {gatherSummary.fails} attempt{gatherSummary.fails > 1 ? 's' : ''} missed
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+
+              <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
+
+              {/* 20s countdown */}
+              <div className="w-full">
+                <div className="text-[10px] text-center mb-1.5 font-bold uppercase tracking-wider" style={{ color: '#334155' }}>
+                  Combat resumes automatically in 20s
+                </div>
+                <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                  <div className="gather-summary-countdown h-full rounded-full"
+                    style={{ background: `linear-gradient(90deg, ${nInfo.color}, ${nInfo.color}77)` }} />
+                </div>
+              </div>
+
+              <button
+                onClick={() => setGatherSummary(null)}
+                className="w-full py-2.5 rounded-xl text-sm font-black uppercase tracking-wider active:scale-95 transition-all"
+                style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.14)', color: '#e2e8f0' }}
+              >
+                ⚔ Resume Combat
+              </button>
             </div>
           </div>
         );
