@@ -33,7 +33,7 @@ const ZONE_BG_CLASSES = [
 
 interface FieldPopup { id: number; amount: number; outcome: 'normal' | 'crit' | 'omega' | 'fail'; materialEmoji: string; materialLabel: string; materialColor: string }
 interface SessionDrop { emoji: string; label: string; rarity: string; color: string; qty: number }
-interface GatherSession { type: string; tier: number; startedAt: number; omegas: number; crits: number; fails: number; drops: Record<string, SessionDrop> }
+interface GatherSession { type: string; tier: number; startedAt: number; omegas: number; crits: number; fails: number; drops: Record<string, SessionDrop>; totalGathered: number }
 type GatherSummary = GatherSession & { gathered: number; endedAt: number }
 
 interface CombatCenterProps {
@@ -71,52 +71,49 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     return () => clearInterval(id);
   }, [state.zerkExpiry]);
 
-  const [nodeSecsLeft, setNodeSecsLeft] = useState(0);
+  const [_nodeTick, setNodeTick] = useState(0);
   const [fieldAutoGather, setFieldAutoGather] = useState(false);
   const [fieldPopups, setFieldPopups] = useState<FieldPopup[]>([]);
   const fieldPopupCounter = useRef(0);
-  const fieldNodeRef = useRef(state.fieldNode);
-  fieldNodeRef.current = state.fieldNode;
+  const activeNode = (state.fieldNodes ?? []).find(n => n.active) ?? null;
+  const fieldNodeRef = useRef(activeNode);
+  fieldNodeRef.current = activeNode;
+  const fieldNodesRef = useRef(state.fieldNodes ?? []);
+  fieldNodesRef.current = state.fieldNodes ?? [];
   const meadowNodeLevelRef = useRef(state.meadowNodeLevel);
   meadowNodeLevelRef.current = state.meadowNodeLevel;
-  const prevFieldNodeRef = useRef(state.fieldNode);
+  const prevActiveRef = useRef<typeof activeNode>(null);
   const gatherSessionRef = useRef<GatherSession | null>(null);
   const [gatherSummary, setGatherSummary] = useState<GatherSummary | null>(null);
 
   useEffect(() => {
-    const fn = state.fieldNode;
-    if (!fn || fn.active) { setNodeSecsLeft(0); return; }
-    const expiresAt = fn.expiresAt;
-    const tick = () => {
-      const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
-      setNodeSecsLeft(left);
-      if (left <= 0) dispatch({ type: 'FIELD_NODE_EXPIRE' });
-    };
-    tick();
-    const id = setInterval(tick, 1000);
+    const id = setInterval(() => {
+      setNodeTick(t => t + 1);
+      const now = Date.now();
+      fieldNodesRef.current.filter(n => !n.active && now > n.expiresAt).forEach(n => {
+        dispatch({ type: 'FIELD_NODE_EXPIRE', payload: { id: n.id } });
+      });
+    }, 1000);
     return () => clearInterval(id);
-  }, [state.fieldNode?.expiresAt, state.fieldNode?.active, dispatch]);
+  }, [dispatch]);
 
   useEffect(() => {
-    const prev = prevFieldNodeRef.current;
-    prevFieldNodeRef.current = state.fieldNode;
-    if (!prev?.active && state.fieldNode?.active) {
+    const prev = prevActiveRef.current;
+    prevActiveRef.current = activeNode;
+    if (!prev?.active && activeNode?.active) {
       gatherSessionRef.current = {
-        type: state.fieldNode.type, tier: state.fieldNode.tier,
-        startedAt: Date.now(), omegas: 0, crits: 0, fails: 0, drops: {},
+        type: activeNode.type, tier: activeNode.tier,
+        startedAt: Date.now(), omegas: 0, crits: 0, fails: 0, drops: {}, totalGathered: 0,
       };
-    } else if (prev?.active && !state.fieldNode) {
+    } else if (prev?.active && !activeNode?.active) {
       if (gatherSessionRef.current) {
-        setGatherSummary({ ...gatherSessionRef.current, gathered: prev.gathered, endedAt: Date.now() });
+        setGatherSummary({ ...gatherSessionRef.current, gathered: gatherSessionRef.current.totalGathered, endedAt: Date.now() });
         gatherSessionRef.current = null;
       }
       setFieldAutoGather(false);
       setFieldPopups([]);
-    } else if (!state.fieldNode) {
-      setFieldAutoGather(false);
-      setFieldPopups([]);
     }
-  }, [state.fieldNode]);
+  }, [activeNode?.active, activeNode?.id]);
 
   useEffect(() => {
     if (!gatherSummary) return;
@@ -142,6 +139,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
       else if (outcome === 'crit') gatherSessionRef.current.crits++;
       else if (outcome === 'fail') gatherSessionRef.current.fails++;
       if (amount > 0) {
+        gatherSessionRef.current.totalGathered += amount;
         const d = gatherSessionRef.current.drops;
         if (d[material.key]) d[material.key] = { ...d[material.key], qty: d[material.key].qty + amount };
         else d[material.key] = { emoji: material.emoji, label: material.label, rarity: material.rarity, color: material.color, qty: amount };
@@ -154,10 +152,10 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   }, [dispatch]);
 
   useEffect(() => {
-    if (!fieldAutoGather || !state.fieldNode?.active) return;
+    if (!fieldAutoGather || !activeNode) return;
     const id = wSetInterval(handleGather, 1500);
     return () => wClearTimer(id);
-  }, [fieldAutoGather, state.fieldNode?.active, handleGather]);
+  }, [fieldAutoGather, !!activeNode, handleGather]);
 
   const [chargeKey, setChargeKey] = useState(0);
   const prevLockedRef = useRef(locked);
@@ -172,7 +170,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   const autoRef = useRef(autoAttack);
   autoRef.current = autoAttack;
 
-  const gatheringActive = !!state.fieldNode?.active || !!gatherSummary;
+  const gatheringActive = !!activeNode || !!gatherSummary;
 
   useEffect(() => {
     if (!autoAttack || locked || playerDead || gatheringActive) return;
@@ -228,8 +226,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
       )}
 
       {/* ── Field node full-screen gathering overlay ── */}
-      {state.fieldNode?.active && (() => {
-        const fn = state.fieldNode;
+      {activeNode && (() => {
+        const fn = activeNode;
         const nInfo = GATHER_NODE_INFO[fn.type];
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         const gatherLevel = Math.max(1, (state.meadowNodeLevel ?? {})[fn.type] ?? 1);
@@ -387,7 +385,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
       {/* ── Node session summary overlay ── */}
       {gatherSummary && (() => {
-        const nInfo = GATHER_NODE_INFO[gatherSummary.type];
+        const nInfo = GATHER_NODE_INFO[gatherSummary.type as 'forest'|'mountain'|'quarry'|'fishing'];
         const tierDef = FIELD_NODE_TIERS[gatherSummary.tier - 1];
         const elapsed = gatherSummary.endedAt - gatherSummary.startedAt;
         const mins = Math.floor(elapsed / 60000);
@@ -725,36 +723,45 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           )}
           <FloatingNumbers isPlayer={false} />
 
-          {/* Field node icon — appears on the right edge of the image when a node is waiting */}
-          {state.fieldNode && !state.fieldNode.active && (() => {
-            const fn = state.fieldNode;
-            const nInfo = GATHER_NODE_INFO[fn.type];
-            const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
-            const mins = Math.floor(nodeSecsLeft / 60);
-            const secs = nodeSecsLeft % 60;
-            const timeStr = `${mins}:${String(secs).padStart(2, '0')}`;
-            return (
-              <button
-                onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE' })}
-                className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col items-center gap-0.5 cursor-pointer select-none"
-                style={{ zIndex: 10 }}
-                title={`${tierDef.label} ${nInfo.label} Node — Click to gather! Expires in ${timeStr}`}
-              >
-                <div
-                  className="animate-pulse rounded-xl px-1.5 py-1.5 flex flex-col items-center gap-0.5"
-                  style={{
-                    background: 'rgba(13,17,23,0.75)',
-                    border: `2px solid ${nInfo.color}`,
-                    boxShadow: `0 0 14px ${nInfo.glow}, 0 0 28px ${nInfo.glow}`,
-                  }}
-                >
-                  <span style={{ fontSize: '26px', lineHeight: 1, filter: `drop-shadow(0 0 8px ${nInfo.color})` }}>{nInfo.emoji}</span>
-                  <span className="text-[9px] font-black uppercase tracking-widest leading-none" style={{ color: tierDef.color }}>{tierDef.label}</span>
-                </div>
-                <span className="text-[9px] font-bold tabular-nums" style={{ color: '#94a3b8' }}>{timeStr}</span>
-              </button>
-            );
-          })()}
+          {/* ── Multi-node panel — right edge of enemy image, up to 8 simultaneous nodes ── */}
+          {!gatheringActive && (state.fieldNodes ?? []).filter(n => !n.active).length > 0 && (
+            <div
+              className="absolute right-0 top-0 h-full flex flex-col gap-1 py-1 px-0.5"
+              style={{ width: '54px', zIndex: 10, background: 'linear-gradient(to left, rgba(13,17,23,0.9) 55%, transparent 100%)', pointerEvents: 'none' }}
+            >
+              {(state.fieldNodes ?? []).filter(n => !n.active).map(n => {
+                const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
+                const tierDef = FIELD_NODE_TIERS[n.tier - 1];
+                const secsLeft = Math.max(0, Math.ceil((n.expiresAt - Date.now()) / 1000));
+                const mins = Math.floor(secsLeft / 60);
+                const secs = secsLeft % 60;
+                const timeStr = `${mins}:${String(secs).padStart(2, '0')}`;
+                const isUrgent = secsLeft < 60;
+                const pct = Math.min(100, Math.max(0, (n.expiresAt - Date.now()) / (10 * 60 * 1000) * 100));
+                return (
+                  <button
+                    key={n.id}
+                    onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
+                    className={`flex-1 flex flex-col items-center justify-center gap-px rounded-lg select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
+                    style={{
+                      pointerEvents: 'auto',
+                      background: 'rgba(10,14,20,0.92)',
+                      border: `1px solid ${isUrgent ? '#ef4444' : nInfo.color}`,
+                      boxShadow: `0 0 ${isUrgent ? 14 : 8}px ${isUrgent ? 'rgba(239,68,68,0.55)' : nInfo.glow}`,
+                    }}
+                    title={`${tierDef.label} ${nInfo.label} Node — ${timeStr} left. Click to gather!`}
+                  >
+                    <span style={{ fontSize: '17px', lineHeight: 1, filter: `drop-shadow(0 0 5px ${nInfo.color})` }}>{nInfo.emoji}</span>
+                    <span className="text-[7px] font-black uppercase tracking-wide leading-none" style={{ color: isUrgent ? '#fca5a5' : tierDef.color }}>{tierDef.label[0]}{n.tier}</span>
+                    <span className="text-[7px] tabular-nums font-bold leading-none" style={{ color: isUrgent ? '#fca5a5' : '#64748b' }}>{timeStr}</span>
+                    <div style={{ width: '70%', height: '2px', background: 'rgba(255,255,255,0.08)', borderRadius: '1px', overflow: 'hidden' }}>
+                      <div style={{ width: `${pct}%`, height: '100%', background: isUrgent ? '#ef4444' : nInfo.color, borderRadius: '1px', transition: 'width 1s linear' }} />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Stats column — right of image */}

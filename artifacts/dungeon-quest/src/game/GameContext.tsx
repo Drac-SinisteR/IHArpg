@@ -105,6 +105,7 @@ function createInitialState(): GameState {
     meadowGatherCount: 0,
     portalsBuilt: {},
     fieldMaterials: {},
+    fieldNodes: [],
   };
 }
 
@@ -201,8 +202,15 @@ function loadSave(): GameState | null {
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
     if (!saved.portalsBuilt) saved.portalsBuilt = {};
-    if (saved.fieldNode === undefined) saved.fieldNode = null;
-    if (saved.fieldNode && Date.now() > saved.fieldNode.expiresAt) saved.fieldNode = null;
+    // Migrate from old single fieldNode → fieldNodes array
+    if (!saved.fieldNodes) {
+      saved.fieldNodes = (saved as any).fieldNode && Date.now() < (saved as any).fieldNode.expiresAt
+        ? [{ ...(saved as any).fieldNode, id: 'migrated-' + Date.now().toString(36), active: false }]
+        : [];
+    } else {
+      saved.fieldNodes = saved.fieldNodes.filter((n: any) => Date.now() < n.expiresAt);
+    }
+    (saved as any).fieldNode = undefined;
     // One-time migration: retroactively apply the extra ×2 for titles bonded before the ×3 change
     if (!saved.titleBonusTripled) {
       for (const titleId of (saved.bondedTitles ?? [])) {
@@ -407,9 +415,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         s = addLog(s, `${resEmojis[picked]} ${tierName} enemy dropped ${amount} ${resLabels[picked]}!`, 'system');
       }
 
-      // Field node: 1% chance per enemy kill (not boss, not pit, no existing node)
-      let fieldNode = state.fieldNode ?? null;
-      if (!state.pitMode && !state.enemy.isBoss && !fieldNode && Math.random() < 1) {
+      // Field node: spawns per enemy kill, up to 8 simultaneous nodes
+      const existingNodes = (state.fieldNodes ?? []).filter(n => Date.now() < n.expiresAt);
+      let fieldNodes = [...existingNodes];
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < 1) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const tier = rollFieldNodeTier();
@@ -418,12 +427,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
         const levelBonus = Math.floor(state.player.level / 10);
         const attempts = baseAttempts * 10 + gatherLevel + levelBonus;
-        fieldNode = { type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false };
+        const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+        fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
         const nInfo = GATHER_NODE_INFO[type];
-        s = addLog(s, `${nInfo.emoji} A ${tierDef.label} ${nInfo.label} node emerged nearby! Click the glowing icon to gather.`, 'system');
+        s = addLog(s, `${nInfo.emoji} A ${tierDef.label} ${nInfo.label} node emerged! [${fieldNodes.length}/8 nodes active]`, 'system');
       }
 
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNode });
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -756,12 +766,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CLEAR_SKY_LOCK_STRIKE':
       return { ...state, skyLockStruck: false };
-    case 'FIELD_NODE_ACTIVATE':
-      if (!state.fieldNode) return state;
-      return { ...state, fieldNode: { ...state.fieldNode, active: true } };
+    case 'FIELD_NODE_ACTIVATE': {
+      const activatedNodes = (state.fieldNodes ?? []).map(n =>
+        n.id === action.payload.id ? { ...n, active: true } : { ...n, active: false }
+      );
+      return { ...state, fieldNodes: activatedNodes };
+    }
     case 'FIELD_NODE_GATHER': {
-      const fn = state.fieldNode;
-      if (!fn?.active) return state;
+      const fn = (state.fieldNodes ?? []).find(n => n.active);
+      if (!fn) return state;
       const nInfo = GATHER_NODE_INFO[fn.type];
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const baseKey = FIELD_NODE_DROPS[fn.type as 'forest'|'mountain'|'quarry'|'fishing'][0].key;
@@ -784,13 +797,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, fieldNode: null, meadowResources, fieldMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
+        return { ...s, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
       }
-      return { ...s, fieldNode: { ...fn, attemptsLeft: newLeft, gathered: newGathered }, meadowResources, fieldMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
+      return { ...s, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
     }
     case 'FIELD_NODE_LEAVE':
+      return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
     case 'FIELD_NODE_EXPIRE':
-      return { ...state, fieldNode: null };
+      return { ...state, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== action.payload.id) };
     case 'START_GATHER': {
       if (state.meadowActiveNode) return state;
       return { ...state, meadowActiveNode: action.payload.node, meadowGatherStart: Date.now() };
