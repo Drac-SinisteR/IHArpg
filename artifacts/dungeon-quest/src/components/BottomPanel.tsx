@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
@@ -2427,6 +2427,165 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             </div>
           </div>
         )}
+
+        {/* ══════════════════════════════════════════════════════
+            🏰 ZONE TOWER TAB
+        ════════════════════════════════════════════════════════ */}
+        {activeTab === '🏰 Zone Tower' && (() => {
+          const { zone, player } = state;
+          const zoneName = getZoneName(zone.zoneId);
+          const zoneLabel = `ZONE ${zone.zoneId + 1}`;
+          const zoneUpgMap = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
+          const fm = state.fieldMaterials ?? {};
+
+          return (
+            <div className="flex flex-col gap-0 min-h-full" style={{ background: 'rgba(6,9,18,0.7)' }}>
+              {/* Header */}
+              <div className="flex-shrink-0 px-5 pt-5 pb-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.07)' }}>
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded"
+                    style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.25)' }}>
+                    {zoneLabel}
+                  </span>
+                  <h2 className="text-xl font-black tracking-tight" style={{ color: '#fbbf24', textShadow: '0 0 16px rgba(251,191,36,0.35)' }}>
+                    🏰 {zoneName} Tower
+                  </h2>
+                </div>
+                <p className="text-[11px] leading-relaxed" style={{ color: '#475569' }}>
+                  Permanent per-zone upgrades — affects only this zone. Costs gold plus gathered materials (often from other zones).
+                </p>
+              </div>
+
+              {/* Upgrade grid */}
+              <div className="flex-1 p-4 grid grid-cols-1 gap-3">
+                {ZONE_TOWER_UPGRADES.map(upg => {
+                  const curLevel = zoneUpgMap[upg.key] ?? 0;
+                  const maxed = curLevel >= upg.maxLevel;
+                  const cost = maxed ? null : upg.costs[curLevel];
+                  const canAffordGold = cost ? player.gold >= cost.gold : false;
+                  const matAffordability = cost
+                    ? cost.mats.map(m => ({ ...m, have: fm[m.key] ?? 0, canAfford: (fm[m.key] ?? 0) >= m.qty }))
+                    : [];
+                  const canAfford = canAffordGold && matAffordability.every(m => m.canAfford);
+
+                  return (
+                    <div key={upg.key} className="rounded-xl border p-4 flex flex-col gap-3"
+                      style={{
+                        background: maxed ? 'rgba(251,191,36,0.04)' : 'rgba(13,17,23,0.9)',
+                        borderColor: maxed ? 'rgba(251,191,36,0.35)' : `${upg.accentColor}22`,
+                        boxShadow: maxed ? `0 0 20px ${upg.accentColor}18` : 'none',
+                      }}>
+
+                      {/* Top row: icon + name + level pips */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="text-3xl leading-none" style={{ filter: `drop-shadow(0 0 8px ${upg.accentColor}88)` }}>
+                            {upg.emoji}
+                          </span>
+                          <div>
+                            <div className="text-[15px] font-black leading-tight" style={{ color: upg.accentColor }}>{upg.label}</div>
+                            <div className="text-[10px] mt-0.5" style={{ color: '#64748b' }}>{upg.desc}</div>
+                          </div>
+                        </div>
+                        {/* Level pips */}
+                        <div className="flex items-center gap-1 flex-shrink-0 mt-1">
+                          {Array.from({ length: upg.maxLevel }).map((_, i) => (
+                            <div key={i} className="rounded-full"
+                              style={{
+                                width: '10px', height: '10px',
+                                background: i < curLevel ? upg.accentColor : 'rgba(255,255,255,0.08)',
+                                boxShadow: i < curLevel ? `0 0 6px ${upg.accentColor}88` : 'none',
+                              }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* Current effect + max label */}
+                      <div className="flex items-center justify-between">
+                        <div className="text-[11px] font-semibold" style={{ color: '#94a3b8' }}>
+                          {curLevel > 0 ? (
+                            <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>{upg.effectPerLevel.replace('per level', `×${curLevel}`)}</span></span>
+                          ) : (
+                            <span style={{ color: '#475569' }}>Not yet purchased for this zone</span>
+                          )}
+                        </div>
+                        {maxed && (
+                          <span className="text-[10px] font-black uppercase tracking-wide px-2 py-0.5 rounded-full"
+                            style={{ background: 'rgba(251,191,36,0.15)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.3)' }}>
+                            MAX
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Cost + buy (if not maxed) */}
+                      {!maxed && cost && (
+                        <div className="border-t pt-3 flex flex-col gap-2" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+                          <div className="text-[9px] font-black uppercase tracking-widest mb-1" style={{ color: '#334155' }}>
+                            Level {curLevel + 1} cost
+                          </div>
+                          {/* Gold cost */}
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[12px]">💰</span>
+                            <span className="text-[11px] font-bold tabular-nums" style={{ color: canAffordGold ? '#fbbf24' : '#ef4444' }}>
+                              {fmtN(cost.gold)} gold
+                            </span>
+                            <span className="text-[10px] ml-1" style={{ color: '#334155' }}>
+                              (have {fmtN(player.gold)})
+                            </span>
+                          </div>
+                          {/* Material costs */}
+                          {matAffordability.map(m => (
+                            <div key={m.key} className="flex items-center gap-1.5">
+                              <span className="text-[12px]">{m.emoji}</span>
+                              <span className="text-[11px] font-bold tabular-nums" style={{ color: m.canAfford ? '#94a3b8' : '#ef4444' }}>
+                                {fmtN(m.qty)} {m.label}
+                              </span>
+                              <span className="text-[10px] ml-1" style={{ color: '#334155' }}>
+                                (have {fmtN(m.have)})
+                              </span>
+                            </div>
+                          ))}
+                          {/* Buy button */}
+                          <button
+                            disabled={!canAfford}
+                            onClick={() => dispatch({ type: 'ZONE_TOWER_UPGRADE', payload: { zoneId: zone.zoneId, upgradeKey: upg.key } })}
+                            className="mt-1 w-full py-2 rounded-lg text-[12px] font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                            style={{
+                              background: canAfford ? `${upg.accentColor}22` : 'rgba(255,255,255,0.04)',
+                              color: canAfford ? upg.accentColor : '#475569',
+                              border: `1px solid ${canAfford ? upg.accentColor + '55' : 'rgba(255,255,255,0.08)'}`,
+                            }}
+                          >
+                            {canAfford ? `⬆ Upgrade to Level ${curLevel + 1}` : '✕ Cannot Afford'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Zone upgrade summary footer */}
+              {Object.keys(zoneUpgMap).length > 0 && (
+                <div className="flex-shrink-0 px-5 py-3 border-t" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+                  <div className="text-[9px] font-black uppercase tracking-widest mb-2" style={{ color: '#334155' }}>Active in {zoneName}</div>
+                  <div className="flex flex-wrap gap-2">
+                    {ZONE_TOWER_UPGRADES.filter(u => (zoneUpgMap[u.key] ?? 0) > 0).map(u => {
+                      const lv = zoneUpgMap[u.key]!;
+                      return (
+                        <span key={u.key} className="text-[10px] font-bold px-2 py-1 rounded-lg"
+                          style={{ background: `${u.accentColor}14`, color: u.accentColor, border: `1px solid ${u.accentColor}33` }}>
+                          {u.emoji} {u.label} Lv.{lv}
+                        </span>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* ── Souls / Pit ─────────────────────────────────── */}
         {activeTab === '💀 Souls' && (() => {

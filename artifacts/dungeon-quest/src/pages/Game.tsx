@@ -170,7 +170,7 @@ function UsernameModal() {
 
 /* ── Zone + Event panels ──────────────────────────────────────── */
 
-function ZoneEventRow() {
+function ZoneEventRow({ onTower }: { onTower: () => void }) {
   const { state } = useGame();
   const { zone } = state;
   const [, setTick] = useState(0);
@@ -180,13 +180,39 @@ function ZoneEventRow() {
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
   const ev = getEventCountdown();
 
+  const zoneName = pitMode ? `Wave ${state.pitWave}` :
+    zone.zoneId === BEYOND_ARENA_ID ? 'Combat Arena' :
+    zone.zoneId === VOID_ZONE_ID ? 'The Void' :
+    zoneData.name;
+  const zoneLabel = pitMode ? '⚔ THE PIT' :
+    (zone.zoneId === BEYOND_ARENA_ID || zone.zoneId === VOID_ZONE_ID) ? '🌟 THE BEYOND' :
+    `ZONE ${zone.zoneId + 1}`;
+
   return (
     <div className="flex flex-shrink-0 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
       {/* Zone panel — kills/HP only */}
       <div className="flex flex-col justify-center px-4 py-2 flex-1" style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(13,17,23,0.6)' }}>
 
+        {/* Zone name row + Tower button */}
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded"
+              style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.25)' }}>
+              {zoneLabel}
+            </span>
+            <span className="text-[13px] font-bold" style={{ color: '#e2e8f0' }}>{zoneName}</span>
+          </div>
+          <button
+            onClick={onTower}
+            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wide transition-all active:scale-95"
+            style={{ background: 'rgba(250,204,21,0.08)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.2)' }}
+          >
+            🏰 Tower
+          </button>
+        </div>
+
         {/* Kills/gather progress + HP bar */}
-        <div className="flex items-center gap-3 mt-1.5">
+        <div className="flex items-center gap-3">
           {zone.zoneId === 12 ? (
             /* Meadow: gather session progress */
             <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -371,7 +397,7 @@ function GameContent() {
           <div className="flex flex-col flex-1 min-w-0 min-h-0">
 
             {/* Zone + Event row */}
-            <ZoneEventRow />
+            <ZoneEventRow onTower={() => setActiveTab('🏰 Zone Tower')} />
 
             {/* Content area */}
             <div className="flex flex-1 min-h-0 min-w-0">

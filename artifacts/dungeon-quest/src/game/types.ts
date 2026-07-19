@@ -180,6 +180,7 @@ export interface GameState {
   fieldNodes?: FieldNode[];
   fieldMaterials?: Record<string, number>;
   discoveredMaterials?: string[];
+  zoneUpgrades?: Record<number, Record<string, number>>;
 }
 
 export type GameAction =
@@ -230,4 +231,5 @@ export type GameAction =
   | { type: 'FIELD_NODE_ACTIVATE'; payload: { id: string } }
   | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string } }
   | { type: 'FIELD_NODE_LEAVE' }
-  | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } };
+  | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } }
+  | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } };

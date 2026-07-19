@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, ZONE_TOWER_UPGRADES } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
@@ -107,6 +107,7 @@ function createInitialState(): GameState {
     fieldMaterials: {},
     fieldNodes: [],
     discoveredMaterials: [],
+    zoneUpgrades: {},
   };
 }
 
@@ -337,12 +338,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...s, phase: 'enemy-attacking' };
     }
     case 'ENEMY_DIED': {
-      // Apply per-enemy mastery mark XP/gold multipliers
+      // Apply per-enemy mastery mark XP/gold multipliers + zone tower upgrades
       const enemyAlloc = state.masteryMarkAllocations?.[state.enemy.name];
-      const xpMult   = 1 + 0.01 * (enemyAlloc?.xp   ?? 0);
-      const goldMult = 1 + 0.01 * (enemyAlloc?.gold ?? 0);
-      const xpGain   = Math.floor(action.payload.xpGain   * xpMult);
-      const goldGain = Math.floor(action.payload.goldGain * goldMult);
+      const xpMult     = 1 + 0.01 * (enemyAlloc?.xp   ?? 0);
+      const goldMult   = 1 + 0.01 * (enemyAlloc?.gold ?? 0);
+      const _zoneUpg   = (state.zoneUpgrades ?? {})[state.zone.zoneId] ?? {};
+      const insightLv  = _zoneUpg['insight']  ?? 0;
+      const plunderLv  = _zoneUpg['plunder']  ?? 0;
+      const xpGain     = Math.floor(action.payload.xpGain   * xpMult * (1 + 0.10 * insightLv));
+      const goldGain   = Math.floor(action.payload.goldGain * goldMult * (1 + 0.10 * plunderLv));
       let p = { ...state.player };
       p.xp += xpGain;
       p.gold += goldGain;
@@ -420,7 +424,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Field node: spawns per enemy kill, up to 8 simultaneous nodes
       const existingNodes = (state.fieldNodes ?? []).filter(n => Date.now() < n.expiresAt);
       let fieldNodes = [...existingNodes];
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < 0.01) {
+      const nodeLureLv = (_zoneUpg['node_lure'] ?? 0);
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.01 + 0.01 * nodeLureLv)) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
@@ -461,11 +466,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const newRecordOnClear = (advanceZone || lockedLoop) && completedKills > state.recordKillsInZone;
       const recordKillsInZone = newRecordOnClear ? completedKills : state.recordKillsInZone;
       const recordKillsZoneId = newRecordOnClear ? prevZoneId : state.recordKillsZoneId;
-      // Apply per-enemy HP reduction from mastery mark hp allocations
+      // Apply per-enemy HP reduction from mastery mark hp allocations + zone fortify
       const hpMarks = (state.masteryMarkAllocations?.[enemy.name]?.hp ?? 0);
-      const spawnEnemy = hpMarks > 0
+      const afterMarks = hpMarks > 0
         ? { ...enemy, maxHp: Math.max(1, Math.floor(enemy.maxHp * (1 - 0.01 * hpMarks))), hp: Math.max(1, Math.floor(enemy.maxHp * (1 - 0.01 * hpMarks))) }
         : enemy;
+      const fortifyLv = (state.zoneUpgrades ?? {})[zone.zoneId]?.['fortify'] ?? 0;
+      const spawnEnemy = fortifyLv > 0
+        ? { ...afterMarks, maxHp: Math.max(1, Math.floor(afterMarks.maxHp * (1 - 0.05 * fortifyLv))), hp: Math.max(1, Math.floor(afterMarks.maxHp * (1 - 0.05 * fortifyLv))) }
+        : afterMarks;
       let s: GameState = { ...state, enemy: spawnEnemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
       if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
       if (lockedLoop) {
@@ -812,6 +821,32 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
     case 'FIELD_NODE_EXPIRE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== action.payload.id) };
+    case 'ZONE_TOWER_UPGRADE': {
+      const { zoneId, upgradeKey } = action.payload;
+      const upg = ZONE_TOWER_UPGRADES.find(u => u.key === upgradeKey);
+      if (!upg) return state;
+      const curZoneUpgrades = state.zoneUpgrades ?? {};
+      const curZoneMap = curZoneUpgrades[zoneId] ?? {};
+      const curLevel = curZoneMap[upgradeKey] ?? 0;
+      if (curLevel >= upg.maxLevel) return state;
+      const cost = upg.costs[curLevel];
+      if (state.player.gold < cost.gold) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const mat of cost.mats) {
+        if ((fm[mat.key] ?? 0) < mat.qty) return state;
+      }
+      for (const mat of cost.mats) {
+        fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - mat.qty);
+      }
+      const player = { ...state.player, gold: state.player.gold - cost.gold };
+      const newZoneMap = { ...curZoneMap, [upgradeKey]: curLevel + 1 };
+      const zoneUpgrades = { ...curZoneUpgrades, [zoneId]: newZoneMap };
+      return addLog(
+        { ...state, player, fieldMaterials: fm, zoneUpgrades },
+        `🏰 ${upg.emoji} ${upg.label} upgraded to level ${curLevel + 1} in ${getZoneName(zoneId)}!`,
+        'system'
+      );
+    }
     case 'START_GATHER': {
       if (state.meadowActiveNode) return state;
       return { ...state, meadowActiveNode: action.payload.node, meadowGatherStart: Date.now() };

@@ -1906,3 +1906,88 @@ export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
   49: ['mountain', 'quarry', 'forest'],    // Origin — origin of all things
   50: ['mountain', 'quarry'],              // (Overflow / endgame)
 };
+
+/* ── Zone Tower upgrades ─────────────────────────────────────── */
+
+export interface ZoneTowerUpgradeCost {
+  gold: number;
+  mats: Array<{ key: string; emoji: string; label: string; qty: number }>;
+}
+
+export interface ZoneTowerUpgrade {
+  key: string;
+  emoji: string;
+  label: string;
+  desc: string;
+  maxLevel: number;
+  effectPerLevel: string;
+  accentColor: string;
+  costs: ZoneTowerUpgradeCost[];
+}
+
+export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
+  {
+    key: 'fortify',
+    emoji: '🛡',
+    label: 'Fortify',
+    desc: 'Weaken zone enemies — they spawn with reduced max HP.',
+    maxLevel: 5,
+    effectPerLevel: 'Enemy HP −5% per level',
+    accentColor: '#f87171',
+    costs: [
+      { gold: 25_000,     mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 50 }] },
+      { gold: 100_000,    mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 150 }, { key: 'coal_seam', emoji: '⚫', label: 'Coal Seam', qty: 25 }] },
+      { gold: 500_000,    mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 300 }, { key: 'coal_seam', emoji: '⚫', label: 'Coal Seam', qty: 75 }] },
+      { gold: 2_000_000,  mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 600 }, { key: 'coal_seam', emoji: '⚫', label: 'Coal Seam', qty: 150 }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: 30 }] },
+      { gold: 10_000_000, mats: [{ key: 'iron_chunk', emoji: '🪨', label: 'Iron Chunk', qty: 1000 }, { key: 'coal_seam', emoji: '⚫', label: 'Coal Seam', qty: 300 }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: 75 }] },
+    ],
+  },
+  {
+    key: 'plunder',
+    emoji: '💰',
+    label: 'Plunder',
+    desc: 'Extract more gold from slain enemies in this zone.',
+    maxLevel: 5,
+    effectPerLevel: 'Gold per kill +10% per level',
+    accentColor: '#fbbf24',
+    costs: [
+      { gold: 25_000,     mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 50 }] },
+      { gold: 100_000,    mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 150 }, { key: 'forest_herb', emoji: '🌿', label: 'Forest Herb', qty: 25 }] },
+      { gold: 500_000,    mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 300 }, { key: 'forest_herb', emoji: '🌿', label: 'Forest Herb', qty: 75 }] },
+      { gold: 2_000_000,  mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 600 }, { key: 'forest_herb', emoji: '🌿', label: 'Forest Herb', qty: 150 }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: 30 }] },
+      { gold: 10_000_000, mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber', qty: 1000 }, { key: 'forest_herb', emoji: '🌿', label: 'Forest Herb', qty: 300 }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: 75 }] },
+    ],
+  },
+  {
+    key: 'insight',
+    emoji: '⭐',
+    label: 'Insight',
+    desc: 'Sharpen your understanding of this zone, gaining more XP per kill.',
+    maxLevel: 5,
+    effectPerLevel: 'XP per kill +10% per level',
+    accentColor: '#a78bfa',
+    costs: [
+      { gold: 25_000,     mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 50 }] },
+      { gold: 100_000,    mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 150 }, { key: 'flint_shard', emoji: '🔸', label: 'Flint Shard', qty: 25 }] },
+      { gold: 500_000,    mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 300 }, { key: 'flint_shard', emoji: '🔸', label: 'Flint Shard', qty: 75 }] },
+      { gold: 2_000_000,  mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 600 }, { key: 'flint_shard', emoji: '🔸', label: 'Flint Shard', qty: 150 }, { key: 'amber_chunk', emoji: '🟠', label: 'Amber Chunk', qty: 30 }] },
+      { gold: 10_000_000, mats: [{ key: 'common_stone', emoji: '🧱', label: 'Common Stone', qty: 1000 }, { key: 'flint_shard', emoji: '🔸', label: 'Flint Shard', qty: 300 }, { key: 'amber_chunk', emoji: '🟠', label: 'Amber Chunk', qty: 75 }] },
+    ],
+  },
+  {
+    key: 'node_lure',
+    emoji: '🧲',
+    label: 'Node Lure',
+    desc: 'Attract more gathering nodes to this zone after each battle.',
+    maxLevel: 5,
+    effectPerLevel: 'Node spawn chance +1% per level',
+    accentColor: '#34d399',
+    costs: [
+      { gold: 25_000,     mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 50 }] },
+      { gold: 100_000,    mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 150 }, { key: 'marsh_shrimp', emoji: '🦐', label: 'Marsh Shrimp', qty: 25 }] },
+      { gold: 500_000,    mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 300 }, { key: 'marsh_shrimp', emoji: '🦐', label: 'Marsh Shrimp', qty: 75 }] },
+      { gold: 2_000_000,  mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 600 }, { key: 'marsh_shrimp', emoji: '🦐', label: 'Marsh Shrimp', qty: 150 }, { key: 'deepwater_fish', emoji: '🐠', label: 'Deepwater Fish', qty: 30 }] },
+      { gold: 10_000_000, mats: [{ key: 'river_fish', emoji: '🐟', label: 'River Fish', qty: 1000 }, { key: 'marsh_shrimp', emoji: '🦐', label: 'Marsh Shrimp', qty: 300 }, { key: 'deepwater_fish', emoji: '🐠', label: 'Deepwater Fish', qty: 75 }] },
+    ],
+  },
+];
