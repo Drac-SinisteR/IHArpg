@@ -82,7 +82,9 @@ export const Sidebar = React.memo(function Sidebar({
 
         {/* Gathering */}
         <Divider label="Gathering" />
-        <NavBtn icon={<BagIcon />}    label="Inventorium" active={activeTab === '🎒 Inventorium'}    onClick={() => nav('🎒 Inventorium')} />
+        <NavBtn icon={<BagIcon />}      label="Inventorium" active={activeTab === '🎒 Inventorium'}  onClick={() => nav('🎒 Inventorium')} />
+        <NavBtn icon={<CraftIcon />}    label="Crafting"    active={activeTab === '⚒ Crafting'}      onClick={() => nav('⚒ Crafting')} />
+        <NavBtn icon={<MarketIcon />}   label="Market"      active={activeTab === '🏬 Market'}        onClick={() => nav('🏬 Market')} />
 
         {/* Progression */}
         <Divider label="Character" />
@@ -192,3 +194,5 @@ function BoardIcon()  { return <svg width="13" height="13" viewBox="0 0 24 24" f
 function GuideIcon()  { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>; }
 function GearIcon()   { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>; }
 function BagIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>; }
+function CraftIcon()  { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>; }
+function MarketIcon() { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg>; }

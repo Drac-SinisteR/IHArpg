@@ -12,6 +12,8 @@ export const TABS = [
   '📘 Guide',
   '🏰 Sky Fortress',
   '🎒 Inventorium',
+  '⚒ Crafting',
+  '🏬 Market',
 ] as const;
 
 export type Tab = typeof TABS[number];
