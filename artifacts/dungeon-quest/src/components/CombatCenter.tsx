@@ -717,8 +717,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         {/* ── Node sigil column — sits between image and stats, max 4 shown ── */}
         {!gatheringActive && (state.fieldNodes ?? []).filter(n => !n.active).length > 0 && (
           <div
-            className="flex-shrink-0 flex flex-col gap-2 py-2 px-2"
-            style={{ width: '100px', background: 'rgba(8,11,20,0.85)', borderLeft: '1px solid rgba(255,255,255,0.05)', borderRight: '1px solid rgba(255,255,255,0.05)' }}
+            className="flex-shrink-0 flex flex-col gap-2 py-3 px-2"
+            style={{ width: '130px', background: 'rgba(6,9,18,0.92)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}
           >
             {(state.fieldNodes ?? []).filter(n => !n.active).slice(0, 4).map(n => {
               const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
@@ -730,46 +730,45 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               const isUrgent = secsLeft < 60;
               const pct = Math.min(100, Math.max(0, (n.expiresAt - Date.now()) / (10 * 60 * 1000) * 100));
               const accentColor = isUrgent ? '#ef4444' : nInfo.color;
-              const glowColor   = isUrgent ? 'rgba(239,68,68,0.55)' : nInfo.glow;
+              const glowColor   = isUrgent ? 'rgba(239,68,68,0.4)' : nInfo.glow;
               return (
                 <button
                   key={n.id}
                   onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
-                  className={`relative flex-shrink-0 flex flex-row items-center gap-2 w-full px-2 select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
+                  className={`relative flex-shrink-0 flex flex-row items-center w-full select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
                   style={{
-                    height: '52px',
-                    background: 'linear-gradient(135deg, #0d1528 0%, #080c18 100%)',
-                    border: `1px solid ${accentColor}66`,
-                    boxShadow: `0 0 10px ${glowColor}, inset 0 1px 0 rgba(201,162,39,0.1)`,
-                    borderRadius: '6px',
+                    height: '54px',
+                    gap: '10px',
+                    paddingLeft: '10px',
+                    paddingRight: '10px',
+                    background: '#0a0f1e',
+                    border: `1px solid ${accentColor}55`,
+                    borderRadius: '8px',
+                    boxShadow: `0 0 12px ${glowColor}`,
                   }}
                   title={`${tierDef.label} ${nInfo.label} Node — ${timeStr} left. Click to gather!`}
                 >
-                  {/* Node emoji */}
-                  <span style={{ fontSize: '24px', lineHeight: 1, flexShrink: 0, filter: `drop-shadow(0 0 6px ${accentColor})` }}>
+                  {/* Emoji */}
+                  <span style={{ fontSize: '26px', lineHeight: 1, flexShrink: 0, filter: `drop-shadow(0 0 7px ${accentColor})` }}>
                     {nInfo.emoji}
                   </span>
 
-                  {/* Text block */}
-                  <div className="flex flex-col items-start min-w-0 flex-1">
-                    <span style={{ fontSize: '10px', fontWeight: 900, letterSpacing: '0.04em', textTransform: 'uppercase', color: isUrgent ? '#fca5a5' : '#c9a227', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+                  {/* Labels */}
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', flex: 1, minWidth: 0, gap: '1px' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, color: isUrgent ? '#fca5a5' : accentColor, lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: '0.02em' }}>
                       {nInfo.label}
                     </span>
-                    <span style={{ fontSize: '10px', fontWeight: 700, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 600, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1, whiteSpace: 'nowrap' }}>
                       {tierDef.label}
                     </span>
-                    <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.02em', color: isUrgent ? '#ef4444' : '#cbd5e1', lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
+                    <span style={{ fontSize: '12px', fontWeight: 800, color: isUrgent ? '#ef4444' : '#e2e8f0', lineHeight: 1, fontVariantNumeric: 'tabular-nums', letterSpacing: '0.03em' }}>
                       {timeStr}
                     </span>
                   </div>
 
-                  {/* Progress bar along bottom */}
-                  <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', background: 'rgba(255,255,255,0.06)', borderRadius: '0 0 6px 6px', overflow: 'hidden' }}>
-                    <div style={{
-                      width: `${pct}%`, height: '100%',
-                      background: isUrgent ? '#ef4444' : accentColor,
-                      transition: 'width 1s linear',
-                    }} />
+                  {/* Bottom progress bar */}
+                  <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', background: 'rgba(255,255,255,0.05)', borderRadius: '0 0 8px 8px', overflow: 'hidden' }}>
+                    <div style={{ width: `${pct}%`, height: '100%', background: accentColor, transition: 'width 1s linear' }} />
                   </div>
                 </button>
               );
