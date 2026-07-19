@@ -413,7 +413,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         const tier = rollFieldNodeTier();
         const tierDef = FIELD_NODE_TIERS[tier - 1];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
-        const attempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1)) + gatherLevel;
+        const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
+        const levelBonus = Math.floor(state.player.level / 10);
+        const attempts = baseAttempts * 10 + gatherLevel + levelBonus;
         fieldNode = { type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false };
         const nInfo = GATHER_NODE_INFO[type];
         s = addLog(s, `${nInfo.emoji} A ${tierDef.label} ${nInfo.label} node emerged nearby! Click the glowing icon to gather.`, 'system');
@@ -763,7 +765,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       meadowResources[fn.type] += action.payload.amount;
       const newLeft = fn.attemptsLeft - 1;
       const newGathered = fn.gathered + action.payload.amount;
-      let s = addLog(state, `${nInfo.emoji} Gathered ${action.payload.amount} ${nInfo.resource}! (${newGathered} total)`, 'heal');
+      let s = state;
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');

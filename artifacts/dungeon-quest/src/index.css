@@ -288,6 +288,19 @@
   100% { transform: translateY(-65px) scale(0.8); opacity: 0; }
 }
 
+@keyframes field-node-float {
+  0%   { opacity: 0; transform: translateY(0px) scale(0.7); }
+  12%  { opacity: 1; transform: translateY(-14px) scale(1.15); }
+  70%  { opacity: 1; transform: translateY(-52px) scale(1); }
+  100% { opacity: 0; transform: translateY(-80px) scale(0.85); }
+}
+.field-node-popup {
+  animation: field-node-float 1.2s ease-out forwards;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 @keyframes level-up-glow {
   0%, 100% { box-shadow: 0 0 8px 2px hsl(43 90% 55% / 0.3); }
   50% { box-shadow: 0 0 24px 8px hsl(43 90% 55% / 0.7); }
