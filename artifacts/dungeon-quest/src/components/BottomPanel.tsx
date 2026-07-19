@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
@@ -2634,6 +2634,76 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <span className="text-sm font-bold text-orange-300 tabular-nums">×{(player.critDamage ?? 1.5).toFixed(2)}</span>
                     </div>
                   </div>
+                </div>
+              </div>
+
+              {/* ── Gathering Skills ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: '#c9a227' }}>🌿 Gathering Skills</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['forest', 'mountain', 'quarry', 'fishing'] as const).map(nodeType => {
+                    const nInfo   = GATHER_NODE_INFO[nodeType];
+                    const lvl     = (state.meadowNodeLevel ?? {})[nodeType] ?? 1;
+                    const xp      = (state.meadowNodeXp   ?? {})[nodeType] ?? 0;
+                    const xpReq   = Math.floor(41 * Math.pow(2, lvl - 1));
+                    const xpPct   = Math.min(100, (xp / xpReq) * 100);
+                    const drops   = FIELD_NODE_DROPS[nodeType];
+                    const discovered = state.discoveredMaterials ?? [];
+                    const foundDrops = drops.filter(d => discovered.includes(d.key));
+                    const remaining  = drops.length - foundDrops.length;
+                    return (
+                      <div key={nodeType} className="flex flex-col gap-2 px-3 py-2.5 rounded-xl border bg-slate-900/60"
+                        style={{ borderColor: `${nInfo.color}30` }}>
+                        {/* Header */}
+                        <div className="flex items-center gap-2">
+                          <span style={{ fontSize: '20px', filter: `drop-shadow(0 0 6px ${nInfo.color})`, lineHeight: 1 }}>{nInfo.emoji}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: nInfo.color }}>{nInfo.label}</div>
+                            <div className="text-[10px] text-slate-500 leading-none mt-0.5">Gathering</div>
+                          </div>
+                          <div className="flex flex-col items-end">
+                            <span className="text-base font-black tabular-nums leading-none" style={{ color: nInfo.color }}>Lv.{lvl}</span>
+                          </div>
+                        </div>
+
+                        {/* XP bar */}
+                        <div>
+                          <div className="flex justify-between text-[9px] mb-0.5" style={{ color: '#475569' }}>
+                            <span>XP to next</span>
+                            <span className="tabular-nums">{xp} / {xpReq}</span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                            <div className="h-full rounded-full transition-all duration-500"
+                              style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nInfo.color}88, ${nInfo.color})` }} />
+                          </div>
+                        </div>
+
+                        {/* Discovered drops */}
+                        {foundDrops.length > 0 ? (
+                          <div className="flex flex-col gap-0.5">
+                            <div className="text-[9px] uppercase tracking-widest font-bold mb-0.5" style={{ color: '#334155' }}>Drops found</div>
+                            {foundDrops.map(d => (
+                              <div key={d.key} className="flex items-center justify-between">
+                                <span className="text-[10px] font-bold truncate" style={{ color: d.color }}>{d.emoji} {d.label}</span>
+                                <span className="text-[10px] tabular-nums font-bold ml-1 flex-shrink-0" style={{ color: '#64748b' }}>{FIELD_DROP_RATES[d.rarity]}</span>
+                              </div>
+                            ))}
+                            {remaining > 0 && (
+                              <div className="text-[9px] italic mt-0.5" style={{ color: '#1e293b' }}>+{remaining} undiscovered…</div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-[10px] italic" style={{ color: '#1e3a2e' }}>Gather from this node to reveal drops</div>
+                        )}
+
+                        {/* Upgrades — coming soon */}
+                        <div className="text-[9px] font-bold uppercase tracking-widest border-t pt-1.5"
+                          style={{ color: '#1e293b', borderColor: 'rgba(255,255,255,0.04)' }}>
+                          🔒 Upgrades — coming soon
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
