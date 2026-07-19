@@ -106,6 +106,7 @@ function createInitialState(): GameState {
     portalsBuilt: {},
     fieldMaterials: {},
     fieldNodes: [],
+    discoveredMaterials: [],
   };
 }
 
@@ -198,6 +199,7 @@ function loadSave(): GameState | null {
     if (saved.meadowGatherStart === undefined) saved.meadowGatherStart = null;
     if (saved.meadowGatherCount == null) saved.meadowGatherCount = 0;
     if (!saved.fieldMaterials) saved.fieldMaterials = {};
+    if (!saved.discoveredMaterials) saved.discoveredMaterials = [];
     saved.skyLockStruck = false; // never persist the overlay across sessions
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
@@ -793,13 +795,18 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       else { nodeXp[gType] = newXp; }
       const newLeft = fn.attemptsLeft - 1;
       const newGathered = fn.gathered + action.payload.amount;
+      // Discovery: record first time a material is found
+      const discoveredMaterials = [...(state.discoveredMaterials ?? [])];
+      if (action.payload.amount > 0 && !discoveredMaterials.includes(action.payload.materialKey)) {
+        discoveredMaterials.push(action.payload.materialKey);
+      }
       let s = state;
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
+        return { ...s, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
       }
-      return { ...s, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
+      return { ...s, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };

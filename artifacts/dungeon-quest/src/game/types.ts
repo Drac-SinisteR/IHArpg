@@ -179,6 +179,7 @@ export interface GameState {
   portalsBuilt?: Record<number, boolean>;
   fieldNodes?: FieldNode[];
   fieldMaterials?: Record<string, number>;
+  discoveredMaterials?: string[];
 }
 
 export type GameAction =

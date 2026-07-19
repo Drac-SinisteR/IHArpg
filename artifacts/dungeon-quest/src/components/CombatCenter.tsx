@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { wSetTimeout, wClearTimer, wSetInterval } from '@/lib/workerTimer';
 import { useGame } from '@/game/useGame';
-import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID, getPotionCount, GATHER_NODE_INFO, FIELD_NODE_TIERS, FIELD_NODE_DROPS, rollFieldDrop } from '@/game/data';
+import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID, getPotionCount, GATHER_NODE_INFO, FIELD_NODE_TIERS, FIELD_NODE_DROPS, FIELD_DROP_RATES, rollFieldDrop } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { EnemySprite } from './CharacterSprite';
@@ -326,16 +326,26 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 </div>
               </div>
 
-              {/* Possible drops — 10 items with opacity by rarity */}
+              {/* Possible drops — discovery system: ❓ until first found */}
               <div>
                 <div className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>What you can find</div>
                 <div className="flex flex-wrap gap-1.5">
-                  {FIELD_NODE_DROPS[fn.type as 'forest'|'mountain'|'quarry'|'fishing'].map(d => (
-                    <span key={d.key} title={`${d.label} · ${d.rarity.replace(/_/g,' ')}`}
-                      style={{ fontSize: '15px', opacity: d.rarity === 'common' ? 1 : d.rarity === 'uncommon' ? 0.8 : d.rarity === 'rare' ? 0.65 : d.rarity === 'very_rare' ? 0.5 : d.rarity === 'ultra_rare' ? 0.38 : 0.25, filter: d.rarity === 'legendary' ? `drop-shadow(0 0 5px ${d.color})` : 'none' }}>
-                      {d.emoji}
-                    </span>
-                  ))}
+                  {FIELD_NODE_DROPS[fn.type as 'forest'|'mountain'|'quarry'|'fishing'].map((d, i) => {
+                    const found = (state.discoveredMaterials ?? []).includes(d.key);
+                    return found ? (
+                      <span key={d.key}
+                        title={`${d.label} · ${d.rarity.replace(/_/g, ' ')} · ${FIELD_DROP_RATES[d.rarity]} drop rate`}
+                        style={{ fontSize: '15px', filter: `drop-shadow(0 0 4px ${d.color})` }}>
+                        {d.emoji}
+                      </span>
+                    ) : (
+                      <span key={d.key}
+                        title={`Item ${i + 1} of 10 — not yet discovered`}
+                        style={{ fontSize: '15px', filter: 'grayscale(1)', opacity: 0.3 }}>
+                        ❓
+                      </span>
+                    );
+                  })}
                 </div>
               </div>
 
