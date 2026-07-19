@@ -420,7 +420,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Field node: spawns per enemy kill, up to 8 simultaneous nodes
       const existingNodes = (state.fieldNodes ?? []).filter(n => Date.now() < n.expiresAt);
       let fieldNodes = [...existingNodes];
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < 1) {
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < 0.01) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const tier = rollFieldNodeTier();
