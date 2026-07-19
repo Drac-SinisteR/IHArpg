@@ -227,19 +227,25 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         const nInfo = GATHER_NODE_INFO[fn.type];
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         const gatherLevel = Math.max(1, (state.meadowNodeLevel ?? {})[fn.type] ?? 1);
+        const gatherXp    = (state.meadowNodeXp ?? {})[fn.type] ?? 0;
+        const xpRequired  = Math.floor(41 * Math.pow(2, gatherLevel - 1));
+        const xpPct       = Math.min(100, (gatherXp / xpRequired) * 100);
+        const minYield    = gatherLevel;
+        const maxYield    = gatherLevel % 2 === 0 ? Math.floor(gatherLevel * 2.5) : gatherLevel * 2 + 1;
+        const border      = `${nInfo.color}88`;
         return (
           <div
-            className="absolute inset-0 z-30 flex flex-col items-center justify-center"
-            style={{ background: `radial-gradient(ellipse at 50% 42%, ${nInfo.glow} 0%, rgba(13,17,23,0.97) 65%)`, backdropFilter: 'blur(2px)' }}
+            className="absolute inset-0 z-30 flex flex-col items-center justify-center p-4"
+            style={{ background: 'rgba(0,10,5,0.93)', backdropFilter: 'blur(3px)' }}
           >
             {/* Floating number popups */}
             <div className="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
               {fieldPopups.map(p => {
-                const isFail = p.outcome === 'fail';
+                const isFail  = p.outcome === 'fail';
                 const isOmega = p.outcome === 'omega';
-                const isCrit = p.outcome === 'crit';
+                const isCrit  = p.outcome === 'crit';
                 const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : nInfo.color;
-                const popSize = isOmega ? 30 : isCrit ? 24 : isFail ? 14 : 18;
+                const popSize  = isOmega ? 30 : isCrit ? 24 : isFail ? 14 : 18;
                 const popLabel = isFail ? '✕ Miss!' : `+${p.amount}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
                 return (
                   <div key={p.id} className="field-node-popup absolute"
@@ -249,43 +255,110 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 );
               })}
             </div>
-            {/* Gathering card */}
+
+            {/* ── Meadow-style node card ── */}
             <div
-              className="relative flex flex-col items-center gap-3 px-6 py-5 rounded-2xl w-full max-w-[280px]"
-              style={{ background: 'rgba(8,10,15,0.88)', border: `2px solid ${nInfo.color}55`, boxShadow: `0 0 60px ${nInfo.glow}, 0 0 120px ${nInfo.glow}44` }}
+              className="relative rounded-2xl flex flex-col gap-2.5 p-4 w-full max-w-[300px]"
+              style={{
+                background: 'rgba(0,18,8,0.90)',
+                border: `1px solid ${border}`,
+                boxShadow: `0 0 36px ${nInfo.glow}, inset 0 0 24px rgba(0,0,0,0.6)`,
+                zIndex: 2,
+              }}
             >
-              <span style={{ fontSize: '68px', lineHeight: 1, filter: `drop-shadow(0 0 28px ${nInfo.color})` }}>{nInfo.emoji}</span>
-              <div className="text-center">
-                <div className="text-lg font-black uppercase tracking-widest" style={{ color: tierDef.color, textShadow: `0 0 14px ${tierDef.color}88` }}>{tierDef.label}</div>
-                <div className="text-sm font-bold" style={{ color: nInfo.color }}>{nInfo.label} Node · Tier {fn.tier}</div>
-                <div className="text-xs mt-0.5" style={{ color: '#4a5568' }}>Gather Lv.{gatherLevel} · Player Lv.{player.level}</div>
+              {/* Header row — emoji + name + badges */}
+              <div className="flex items-center gap-2">
+                <span className="text-[28px] leading-none select-none flex-shrink-0"
+                  style={{ filter: `drop-shadow(0 0 10px ${nInfo.color})` }}>
+                  {nInfo.emoji}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="font-black text-sm leading-tight uppercase tracking-wide truncate" style={{ color: nInfo.color }}>
+                    {nInfo.label} Node
+                  </div>
+                  <div className="text-xs font-medium" style={{ color: 'rgba(203,213,225,0.7)' }}>
+                    +{nInfo.resource} · {minYield}–{maxYield}/gather
+                  </div>
+                </div>
+                {fieldAutoGather && (
+                  <span className="flex-shrink-0 text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full"
+                    style={{ background: 'rgba(74,222,128,0.18)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.45)' }}>
+                    AUTO
+                  </span>
+                )}
+                <div className="text-xs font-black px-2 py-0.5 rounded-full border flex-shrink-0"
+                  style={{ borderColor: border, color: nInfo.color, background: 'rgba(0,0,0,0.55)' }}>
+                  Lv {gatherLevel}
+                </div>
               </div>
-              <div className="flex flex-col items-center">
-                <span className="text-4xl font-black tabular-nums" style={{ color: nInfo.color, textShadow: `0 0 20px ${nInfo.glow}` }}>+{fn.gathered}</span>
-                <span className="text-xs font-bold uppercase tracking-widest" style={{ color: '#64748b' }}>{nInfo.resource} gathered</span>
+
+              {/* Tier + player level sub-row */}
+              <div className="flex items-center gap-2 -mt-1">
+                <span className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-md"
+                  style={{ background: `${tierDef.color}22`, color: tierDef.color, border: `1px solid ${tierDef.color}44` }}>
+                  {tierDef.label} · T{fn.tier}
+                </span>
+                <span className="text-[10px] font-medium" style={{ color: '#475569' }}>
+                  Player Lv.{player.level}
+                </span>
               </div>
+
+              <div className="h-px w-full" style={{ background: `${nInfo.color}22` }} />
+
+              {/* Gathered this session */}
+              <div className="text-[22px] font-black leading-none tabular-nums" style={{ color: nInfo.color }}>
+                +{fn.gathered} <span className="text-sm font-semibold opacity-70">{nInfo.resource}</span>
+              </div>
+
+              {/* XP bar — identical to Meadow */}
+              <div>
+                <div className="flex justify-between text-xs mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.75)' }}>
+                  <span>Gather XP</span>
+                  <span className="tabular-nums">{gatherXp} / {xpRequired}</span>
+                </div>
+                <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
+                  <div className="h-full rounded-full"
+                    style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nInfo.color}66, ${nInfo.color})`, transition: 'width 0.3s ease' }} />
+                </div>
+              </div>
+
+              <div className="h-px w-full" style={{ background: `${nInfo.color}22` }} />
+
+              {/* Gather button — matching Meadow's Auto Gather style */}
               <button
                 onClick={handleGather}
                 disabled={fieldAutoGather}
-                className="w-full py-3 rounded-xl text-[15px] font-black uppercase tracking-wider active:scale-95 transition-all disabled:opacity-40"
-                style={{ background: `linear-gradient(135deg, ${nInfo.color}55, ${nInfo.color}22)`, border: `2px solid ${nInfo.color}`, color: nInfo.color, boxShadow: `0 0 24px ${nInfo.glow}` }}
+                className="py-2.5 rounded-xl text-sm font-black uppercase tracking-widest transition-all duration-200 active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                style={{
+                  background: fieldAutoGather ? 'rgba(0,0,0,0.25)' : 'rgba(0,20,8,0.65)',
+                  border: `1px solid ${fieldAutoGather ? 'rgba(71,85,105,0.2)' : border}`,
+                  color: fieldAutoGather ? '#64748b' : nInfo.color,
+                  boxShadow: fieldAutoGather ? 'none' : `0 0 14px ${nInfo.glow}`,
+                }}
               >
-                ⛏ GATHER
+                ⛏ Gather
               </button>
-              <div className="flex gap-2 w-full">
+
+              {/* AUTO + Leave row */}
+              <div className="flex gap-2">
                 <button
                   onClick={() => setFieldAutoGather(a => !a)}
-                  className="flex-1 py-2 rounded-xl text-sm font-black uppercase active:scale-95 transition-all"
-                  style={{ background: fieldAutoGather ? `${nInfo.color}33` : 'rgba(255,255,255,0.07)', border: `1px solid ${fieldAutoGather ? nInfo.color + '88' : 'rgba(255,255,255,0.14)'}`, color: fieldAutoGather ? nInfo.color : '#64748b' }}
+                  className="flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95"
+                  style={{
+                    background: fieldAutoGather ? 'rgba(74,222,128,0.15)' : 'rgba(0,20,8,0.5)',
+                    border: `1px solid ${fieldAutoGather ? 'rgba(74,222,128,0.45)' : border}`,
+                    color: fieldAutoGather ? '#4ade80' : nInfo.color,
+                    boxShadow: fieldAutoGather ? '0 0 14px rgba(74,222,128,0.3)' : 'none',
+                  }}
                 >
-                  ⚡ AUTO {fieldAutoGather ? 'ON' : 'OFF'}
+                  ⚡ Auto {fieldAutoGather ? 'On' : 'Off'}
                 </button>
                 <button
                   onClick={() => { setFieldAutoGather(false); dispatch({ type: 'FIELD_NODE_LEAVE' }); }}
-                  className="flex-1 py-2 rounded-xl text-sm font-black uppercase active:scale-95 transition-all"
-                  style={{ background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', color: '#f87171' }}
+                  className="flex-1 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95"
+                  style={{ background: 'rgba(100,0,0,0.35)', border: '1px solid rgba(239,68,68,0.35)', color: '#fca5a5' }}
                 >
-                  🚪 Leave
+                  ◼ Leave
                 </button>
               </div>
             </div>

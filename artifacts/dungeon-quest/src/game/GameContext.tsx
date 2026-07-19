@@ -763,15 +763,24 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const nInfo = GATHER_NODE_INFO[fn.type];
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       meadowResources[fn.type] += action.payload.amount;
+      // Grant XP to gather skill (tier amount per gather)
+      const nodeXp    = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
+      const nodeLevel = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
+      const gType = fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing';
+      const curLv  = nodeLevel[gType];
+      const xpReq  = Math.floor(41 * Math.pow(2, curLv - 1));
+      const newXp  = nodeXp[gType] + fn.tier;
+      if (newXp >= xpReq) { nodeLevel[gType] = curLv + 1; nodeXp[gType] = newXp - xpReq; }
+      else { nodeXp[gType] = newXp; }
       const newLeft = fn.attemptsLeft - 1;
       const newGathered = fn.gathered + action.payload.amount;
       let s = state;
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, fieldNode: null, meadowResources };
+        return { ...s, fieldNode: null, meadowResources, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
       }
-      return { ...s, fieldNode: { ...fn, attemptsLeft: newLeft, gathered: newGathered }, meadowResources };
+      return { ...s, fieldNode: { ...fn, attemptsLeft: newLeft, gathered: newGathered }, meadowResources, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
     }
     case 'FIELD_NODE_LEAVE':
     case 'FIELD_NODE_EXPIRE':
