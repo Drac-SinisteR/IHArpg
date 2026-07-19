@@ -9,6 +9,7 @@ import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBo
 import type { TitleTier } from '@/game/titles';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
 import { TABS, type Tab } from '@/game/tabs';
+import { MarketTab } from './MarketTab';
 
 const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   const map: Record<string, number> = {};
@@ -2406,39 +2407,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {/* ══════════════════════════════════════════════════════
             🏬 MARKET TAB
         ════════════════════════════════════════════════════════ */}
-        {activeTab === '🏬 Market' && (
-          <div className="flex flex-col items-center justify-center gap-6 py-16 px-6 text-center">
-            <div className="relative">
-              <div className="text-7xl leading-none" style={{ filter: 'drop-shadow(0 0 24px rgba(52,211,153,0.4))' }}>🏬</div>
-              <div className="absolute -top-1 -right-2 text-xl animate-bounce">✨</div>
-            </div>
-            <div>
-              <div className="text-2xl font-black uppercase tracking-widest mb-2" style={{ color: '#34d399' }}>Market</div>
-              <div className="text-sm font-semibold uppercase tracking-widest mb-4" style={{ color: '#475569' }}>Coming Soon</div>
-              <p className="text-sm leading-relaxed max-w-xs" style={{ color: '#64748b' }}>
-                Trade gathered materials and crafted goods with other players. The market stalls are being set up — open for business soon.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2 w-full max-w-xs">
-              {[
-                { icon: '🤝', label: 'Player Trading',     desc: 'List & buy goods from other hunters' },
-                { icon: '📈', label: 'Price History',      desc: 'Track market trends over time' },
-                { icon: '📦', label: 'Bulk Orders',        desc: 'Post buy/sell orders for materials' },
-              ].map(r => (
-                <div key={r.label} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border"
-                  style={{ background: 'rgba(52,211,153,0.04)', borderColor: 'rgba(52,211,153,0.12)' }}>
-                  <span className="text-xl">{r.icon}</span>
-                  <div className="flex-1 text-left">
-                    <div className="text-xs font-bold uppercase tracking-wide" style={{ color: '#34d399' }}>{r.label}</div>
-                    <div className="text-[11px]" style={{ color: '#475569' }}>{r.desc}</div>
-                  </div>
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
-                    style={{ background: 'rgba(52,211,153,0.1)', color: '#064e3b' }}>Soon</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {activeTab === '🏬 Market' && <MarketTab />}
 
         {/* ══════════════════════════════════════════════════════
             🏰 ZONE TOWER TAB

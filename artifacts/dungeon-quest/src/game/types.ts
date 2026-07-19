@@ -234,4 +234,6 @@ export type GameAction =
   | { type: 'FIELD_NODE_LEAVE' }
   | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } }
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }
-  | { type: 'DISMISS_RARE_TOAST' };
+  | { type: 'DISMISS_RARE_TOAST' }
+  | { type: 'MARKET_LIST_ITEM'; payload: { itemKey: string; qty: number } }
+  | { type: 'MARKET_BUY_ITEM';  payload: { itemKey: string; qty: number; costGold: number } };

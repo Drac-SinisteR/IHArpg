@@ -932,6 +932,48 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'DISMISS_RARE_TOAST':
       return { ...state, rareDropToast: null };
+
+    case 'MARKET_LIST_ITEM': {
+      const { itemKey, qty } = action.payload;
+      if (itemKey.startsWith('potion_t')) {
+        const tier = parseInt(itemKey.slice(-1), 10);
+        const pl = { ...state.player };
+        if (tier === 1) pl.potions      = Math.max(0, pl.potions - qty);
+        if (tier === 2) pl.midPotions   = Math.max(0, (pl.midPotions ?? 0) - qty);
+        if (tier === 3) pl.largePotions = Math.max(0, (pl.largePotions ?? 0) - qty);
+        if (tier === 4) pl.superPotions = Math.max(0, (pl.superPotions ?? 0) - qty);
+        return { ...state, player: pl };
+      }
+      return {
+        ...state,
+        fieldMaterials: {
+          ...(state.fieldMaterials ?? {}),
+          [itemKey]: Math.max(0, (state.fieldMaterials?.[itemKey] ?? 0) - qty),
+        },
+      };
+    }
+
+    case 'MARKET_BUY_ITEM': {
+      const { itemKey, qty, costGold } = action.payload;
+      const pl = { ...state.player, gold: state.player.gold - costGold };
+      if (itemKey.startsWith('potion_t')) {
+        const tier = parseInt(itemKey.slice(-1), 10);
+        if (tier === 1) pl.potions      = pl.potions + qty;
+        if (tier === 2) pl.midPotions   = (pl.midPotions ?? 0) + qty;
+        if (tier === 3) pl.largePotions = (pl.largePotions ?? 0) + qty;
+        if (tier === 4) pl.superPotions = (pl.superPotions ?? 0) + qty;
+        return { ...state, player: pl };
+      }
+      return {
+        ...state,
+        player: pl,
+        fieldMaterials: {
+          ...(state.fieldMaterials ?? {}),
+          [itemKey]: (state.fieldMaterials?.[itemKey] ?? 0) + qty,
+        },
+      };
+    }
+
     case 'DISMISS_FLOAT':
       return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };
     case 'SET_PHASE':
