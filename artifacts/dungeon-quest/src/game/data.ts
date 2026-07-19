@@ -1826,56 +1826,57 @@ export function rollFieldDrop(nodeType: GatherNodeKey): FieldDropItem {
   return drops.find(d => r < d.weight) ?? drops[drops.length - 1];
 }
 
+// Each zone has 1–3 node types. Only Meadow (zone 11) has all 4.
 export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
-  0:  ['forest'],
-  1:  ['quarry'],
-  2:  ['quarry'],
-  3:  ['quarry', 'mountain'],
-  4:  ['mountain'],
-  5:  ['mountain', 'fishing'],
-  6:  ['mountain', 'quarry'],
-  7:  ['fishing'],
-  8:  ['fishing', 'forest'],
-  9:  ['quarry'],
-  10: ['quarry', 'mountain'],
-  11: ['mountain'],
-  12: ['forest', 'fishing'],
-  13: ['mountain', 'quarry'],
-  14: ['fishing'],
-  15: ['quarry'],
-  16: ['quarry', 'forest'],
-  17: ['mountain'],
-  18: ['mountain'],
-  19: ['quarry'],
-  20: ['mountain', 'quarry'],
-  21: ['quarry'],
-  22: ['fishing'],
-  23: ['quarry'],
-  24: ['mountain'],
-  25: ['mountain', 'quarry'],
-  26: ['fishing', 'mountain'],
-  27: ['quarry'],
-  28: ['quarry'],
-  29: ['mountain', 'quarry'],
-  30: ['mountain'],
-  31: ['forest', 'fishing'],
-  32: ['mountain'],
-  33: ['quarry'],
-  34: ['quarry'],
-  35: ['quarry'],
-  36: ['mountain', 'quarry'],
-  37: ['quarry'],
-  38: ['mountain'],
-  39: ['mountain'],
-  40: ['quarry'],
-  41: ['mountain', 'quarry'],
-  42: ['quarry'],
-  43: ['quarry'],
-  44: ['quarry'],
-  45: ['quarry'],
-  46: ['quarry'],
-  47: ['mountain', 'quarry'],
-  48: ['quarry'],
-  49: ['mountain', 'quarry'],
-  50: ['mountain', 'quarry', 'forest', 'fishing'],
+  0:  ['forest'],                          // Whispering Woods
+  1:  ['quarry', 'mountain'],              // Cave
+  2:  ['quarry'],                          // Castle
+  3:  ['quarry', 'mountain'],              // Demon
+  4:  ['mountain', 'fishing'],             // Tundra — frozen peaks & ice lakes
+  5:  ['mountain', 'quarry'],              // Volcanic — lava rock & obsidian
+  6:  ['fishing', 'quarry'],               // Sunken — underwater ruins & shellstone
+  7:  ['fishing', 'forest'],               // Swamp — murky water & swamp trees
+  8:  ['forest', 'quarry'],               // Shadow — shadow-wood & dark stone
+  9:  ['quarry', 'mountain'],              // Crystal — gem mines & crystal peaks
+  10: ['mountain', 'forest'],              // Sky — cloud peaks & sky-canopy
+  11: ['forest', 'mountain', 'quarry', 'fishing'], // Meadow — ALL 4 (unique)
+  12: ['mountain', 'quarry'],              // Dragon — rocky lair & dragon-stone
+  13: ['quarry', 'mountain'],              // Abyss — dark stone depths
+  14: ['forest', 'fishing'],               // Plague — diseased woods & plague swamps
+  15: ['quarry', 'mountain'],              // Temple — ancient stonework
+  16: ['quarry'],                          // Void — void-stone
+  17: ['mountain', 'quarry'],              // Celestial — divine peaks
+  18: ['quarry', 'mountain'],              // Chaos — crumbling earth & chaos-rock
+  19: ['mountain', 'quarry'],              // Infernal — hellstone mountains
+  20: ['quarry', 'mountain'],              // Astral — astral-stone
+  21: ['quarry', 'fishing'],               // Blood — bloodstone & crimson rivers
+  22: ['quarry', 'mountain'],              // Nexus — nexus-stone
+  23: ['mountain', 'quarry'],              // Iron — iron mines & ore veins
+  24: ['mountain', 'quarry'],              // Purgatory — purgatory rock
+  25: ['mountain', 'fishing'],             // Eternalfrost — frozen peaks & ice fishing
+  26: ['forest', 'quarry'],                // Ghostrealm — spirit-wood & haunted stone
+  27: ['quarry', 'forest'],               // Necropolis — bone quarry & dead trees
+  28: ['mountain', 'quarry'],              // Lavathrone — volcanic mountain
+  29: ['mountain', 'quarry'],              // Stormcitadel — storm peaks & stone
+  30: ['forest', 'fishing'],               // Jungle — dense jungle & jungle rivers
+  31: ['forest', 'mountain'],              // Dread — dread peaks & withered forest
+  32: ['quarry', 'mountain'],              // Shattered — shattered rock & broken peaks
+  33: ['quarry'],                          // Twilight Abyss — abyss-stone
+  34: ['quarry', 'mountain'],              // Underworld Gate — underworld stone
+  35: ['quarry', 'mountain', 'forest'],    // Empire — mixed empire resources
+  36: ['quarry'],                          // Warprift — rift-stone
+  37: ['mountain', 'quarry'],              // Titans — titan peaks
+  38: ['mountain', 'forest', 'quarry'],    // God's Domain — divine mountain & sacred grove
+  39: ['quarry'],                          // Omega Waste — waste-stone
+  40: ['mountain', 'quarry'],              // Soulforge — forge-metal peaks
+  41: ['mountain', 'quarry'],              // Demon Lord — demon domain rock
+  42: ['quarry', 'mountain'],              // Void Lord — void-stone peaks
+  43: ['quarry'],                          // Dimbreak — dim-stone
+  44: ['mountain', 'quarry', 'forest'],    // Eternity — eternal mixed terrain
+  45: ['quarry'],                          // Absolute Void — void-stone
+  46: ['forest', 'mountain', 'quarry'],    // Creation — primordial mixed terrain
+  47: ['quarry', 'mountain'],              // Final Abyss — deep stone
+  48: ['mountain', 'quarry'],              // Singular — singular peak
+  49: ['mountain', 'quarry', 'forest'],    // Origin — origin of all things
+  50: ['mountain', 'quarry'],              // (Overflow / endgame)
 };
