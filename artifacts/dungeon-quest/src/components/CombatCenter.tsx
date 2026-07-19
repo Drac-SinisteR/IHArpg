@@ -407,17 +407,17 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             style={{ background: 'rgba(13,17,23,0.88)', backdropFilter: 'blur(3px)' }}
           >
             <div
-              className="flex flex-col items-center gap-1.5 px-4 py-3 rounded-xl w-full max-w-[260px]"
-              style={{ background: 'rgba(8,10,15,0.95)', border: `1px solid ${nInfo.color}44`, boxShadow: `0 0 30px ${nInfo.glow}44` }}
+              className="flex flex-col items-center gap-2.5 px-5 py-4 rounded-2xl w-full max-w-[280px]"
+              style={{ background: 'rgba(8,10,15,0.95)', border: `1px solid ${nInfo.color}44`, boxShadow: `0 0 40px ${nInfo.glow}44` }}
             >
               {/* Header row */}
-              <div className="flex items-center gap-2 w-full">
-                <span style={{ fontSize: '22px', lineHeight: 1, filter: `drop-shadow(0 0 8px ${nInfo.color})` }}>{nInfo.emoji}</span>
+              <div className="flex items-center gap-2.5 w-full">
+                <span style={{ fontSize: '30px', lineHeight: 1, filter: `drop-shadow(0 0 10px ${nInfo.color})` }}>{nInfo.emoji}</span>
                 <div className="flex-1 min-w-0 leading-tight">
-                  <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: tierDef.color }}>{tierDef.label}</span>
-                  <span className="text-[10px] font-bold ml-1.5" style={{ color: nInfo.color }}>{nInfo.label} · T{gatherSummary.tier}</span>
+                  <div className="text-xs font-black uppercase tracking-wider" style={{ color: tierDef.color }}>{tierDef.label}</div>
+                  <div className="text-xs font-bold" style={{ color: nInfo.color }}>{nInfo.label} · Tier {gatherSummary.tier}</div>
                 </div>
-                <span className="text-[8px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded flex-shrink-0"
+                <span className="text-[9px] font-black uppercase tracking-widest px-2 py-1 rounded-lg flex-shrink-0"
                   style={{ background: 'rgba(74,222,128,0.12)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.28)' }}>
                   DONE
                 </span>
@@ -425,36 +425,36 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
               <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
 
-              {/* Main stats — compact single row */}
-              <div className="w-full flex justify-around items-center py-0.5">
-                <div className="flex flex-col items-center">
-                  <span className="text-xl font-black tabular-nums leading-tight" style={{ color: nInfo.color, textShadow: `0 0 10px ${nInfo.glow}` }}>+{gatherSummary.gathered}</span>
-                  <span className="text-[8px] uppercase tracking-widest font-bold" style={{ color: '#64748b' }}>{nInfo.resource}</span>
+              {/* Main stats */}
+              <div className="w-full flex justify-around items-center py-1">
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="text-2xl font-black tabular-nums leading-tight" style={{ color: nInfo.color, textShadow: `0 0 12px ${nInfo.glow}` }}>+{gatherSummary.gathered}</span>
+                  <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#64748b' }}>{nInfo.resource}</span>
                 </div>
                 <div className="w-px self-stretch" style={{ background: 'rgba(255,255,255,0.07)' }} />
-                <div className="flex flex-col items-center">
-                  <span className="text-sm font-black leading-tight" style={{ color: '#e2e8f0' }}>⏱ {timeStr}</span>
-                  <span className="text-[8px] uppercase tracking-widest font-bold" style={{ color: '#64748b' }}>elapsed</span>
+                <div className="flex flex-col items-center gap-0.5">
+                  <span className="text-base font-black leading-tight" style={{ color: '#e2e8f0' }}>⏱ {timeStr}</span>
+                  <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#64748b' }}>elapsed</span>
                 </div>
               </div>
 
               {/* Special outcomes — inline chips */}
               {(gatherSummary.omegas > 0 || gatherSummary.crits > 0 || gatherSummary.fails > 0) && (
-                <div className="w-full flex flex-wrap gap-1">
+                <div className="w-full flex flex-wrap gap-1.5">
                   {gatherSummary.omegas > 0 && (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-black"
+                    <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black"
                       style={{ background: 'rgba(251,191,36,0.12)', color: '#fde047', border: '1px solid rgba(251,191,36,0.28)' }}>
                       ⚡ {gatherSummary.omegas}× Omega
                     </span>
                   )}
                   {gatherSummary.crits > 0 && (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-black"
+                    <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black"
                       style={{ background: 'rgba(134,239,172,0.1)', color: '#86efac', border: '1px solid rgba(134,239,172,0.28)' }}>
                       ✦ {gatherSummary.crits}× Crit
                     </span>
                   )}
                   {gatherSummary.fails > 0 && (
-                    <span className="flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-bold"
+                    <span className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold"
                       style={{ background: 'rgba(239,68,68,0.07)', color: '#f87171', border: '1px solid rgba(239,68,68,0.18)' }}>
                       ✕ {gatherSummary.fails} missed
                     </span>
@@ -462,19 +462,19 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 </div>
               )}
 
-              {/* Materials — compact two-column grid */}
+              {/* Materials — two-column grid */}
               {Object.keys(gatherSummary.drops).length > 0 && (() => {
                 const rarityOrder = ['legendary','ancient','mythic','ultra_rare','scarce','very_rare','epic','rare','uncommon','common'];
                 const sorted = Object.entries(gatherSummary.drops).sort((a, b) => rarityOrder.indexOf(a[1].rarity) - rarityOrder.indexOf(b[1].rarity));
                 return (
                   <>
                     <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
-                    <div className="w-full grid grid-cols-2 gap-x-2 gap-y-0.5">
-                      <div className="col-span-2 text-[8px] font-bold uppercase tracking-widest" style={{ color: '#475569' }}>Items collected</div>
+                    <div className="w-full grid grid-cols-2 gap-x-3 gap-y-1">
+                      <div className="col-span-2 text-[9px] font-bold uppercase tracking-widest" style={{ color: '#475569' }}>Items collected</div>
                       {sorted.map(([key, d]) => (
                         <div key={key} className="flex items-center justify-between">
-                          <span className="text-[9px] font-bold truncate" style={{ color: d.color }}>{d.emoji} {d.label}</span>
-                          <span className="text-[9px] font-black tabular-nums ml-1 flex-shrink-0" style={{ color: d.color }}>×{d.qty}</span>
+                          <span className="text-[10px] font-bold truncate" style={{ color: d.color }}>{d.emoji} {d.label}</span>
+                          <span className="text-[10px] font-black tabular-nums ml-1 flex-shrink-0" style={{ color: d.color }}>×{d.qty}</span>
                         </div>
                       ))}
                     </div>
@@ -485,14 +485,14 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
 
               {/* Countdown + dismiss */}
-              <div className="w-full flex items-center gap-2">
-                <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+              <div className="w-full flex items-center gap-2.5">
+                <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
                   <div className="gather-summary-countdown h-full rounded-full"
                     style={{ background: `linear-gradient(90deg, ${nInfo.color}, ${nInfo.color}77)` }} />
                 </div>
                 <button
                   onClick={() => setGatherSummary(null)}
-                  className="flex-shrink-0 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider active:scale-95 transition-all"
+                  className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider active:scale-95 transition-all"
                   style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.14)', color: '#e2e8f0' }}
                 >
                   ⚔ Resume
