@@ -181,6 +181,7 @@ export interface GameState {
   fieldMaterials?: Record<string, number>;
   discoveredMaterials?: string[];
   zoneUpgrades?: Record<number, Record<string, number>>;
+  rareDropToast?: { key: string; emoji: string; label: string; rarity: string; color: string; qty: number; xpBonus: number } | null;
 }
 
 export type GameAction =
@@ -232,4 +233,5 @@ export type GameAction =
   | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string } }
   | { type: 'FIELD_NODE_LEAVE' }
   | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } }
-  | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } };
+  | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }
+  | { type: 'DISMISS_RARE_TOAST' };

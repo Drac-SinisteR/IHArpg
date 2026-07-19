@@ -16,6 +16,7 @@ import { fmtN } from '@/lib/utils';
 import { getEventCountdown } from '@/lib/eventUtils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { GameOver } from './GameOver';
+import { RareDropPopup } from '@/components/RareDropPopup';
 import { motion } from 'framer-motion';
 import { useClerk } from '@clerk/react';
 
@@ -379,6 +380,9 @@ function GameContent() {
             />
           )}
         </div>
+
+        {/* Rare drop popup — fixed overlay, sits above everything */}
+        <RareDropPopup />
 
         {/* Body */}
         <div className="flex flex-1 min-h-0">

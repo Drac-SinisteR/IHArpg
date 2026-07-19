@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, ZONE_TOWER_UPGRADES } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
@@ -108,6 +108,7 @@ function createInitialState(): GameState {
     fieldNodes: [],
     discoveredMaterials: [],
     zoneUpgrades: {},
+    rareDropToast: null,
   };
 }
 
@@ -202,6 +203,7 @@ function loadSave(): GameState | null {
     if (!saved.fieldMaterials) saved.fieldMaterials = {};
     if (!saved.discoveredMaterials) saved.discoveredMaterials = [];
     saved.skyLockStruck = false; // never persist the overlay across sessions
+    saved.rareDropToast = null;  // never persist toasts across sessions
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
     if (!saved.portalsBuilt) saved.portalsBuilt = {};
@@ -802,20 +804,31 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const newXp  = nodeXp[gType] + fn.tier;
       if (newXp >= xpReq) { nodeLevel[gType] = curLv + 1; nodeXp[gType] = newXp - xpReq; }
       else { nodeXp[gType] = newXp; }
-      const newLeft = fn.attemptsLeft - 1;
-      const newGathered = fn.gathered + action.payload.amount;
       // Discovery: record first time a material is found
       const discoveredMaterials = [...(state.discoveredMaterials ?? [])];
       if (action.payload.amount > 0 && !discoveredMaterials.includes(action.payload.materialKey)) {
         discoveredMaterials.push(action.payload.materialKey);
       }
+      // Rare drop detection: T2-T10 items show popup + award bonus gather XP
+      const droppedItem = FIELD_DROP_BY_KEY[action.payload.materialKey];
+      let rareDropToast: GameState['rareDropToast'] = state.rareDropToast ?? null;
+      if (droppedItem && droppedItem.rarity !== 'common' && action.payload.amount > 0) {
+        const xpBonus = RARE_DROP_XP_BONUS[droppedItem.rarity] ?? 5;
+        const bonusXpNew = nodeXp[gType] + xpBonus;
+        const bonusXpReq = Math.floor(41 * Math.pow(2, nodeLevel[gType] - 1));
+        if (bonusXpNew >= bonusXpReq) { nodeLevel[gType] += 1; nodeXp[gType] = bonusXpNew - bonusXpReq; }
+        else { nodeXp[gType] = bonusXpNew; }
+        rareDropToast = { key: droppedItem.key, emoji: droppedItem.emoji, label: droppedItem.label, rarity: droppedItem.rarity, color: droppedItem.color, qty: action.payload.amount, xpBonus };
+      }
+      const newLeft = fn.attemptsLeft - 1;
+      const newGathered = fn.gathered + action.payload.amount;
       let s = state;
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
+        return { ...s, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast };
       }
-      return { ...s, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
+      return { ...s, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
@@ -883,21 +896,42 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       nodeXp[node]     = finalXp;
       const rNames = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
       const lvlMsg = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node Lv ${newLevel}!` : '';
+      // Roll rare drop bonus (1% chance per meadow gather — T2-T10 only)
+      const meadowRareDrop = rollFieldDrop(node);
+      const fieldMaterials = { ...(state.fieldMaterials ?? {}) };
+      const discoveredMaterials = [...(state.discoveredMaterials ?? [])];
+      let rareDropToast: GameState['rareDropToast'] = null;
+      if (meadowRareDrop.rarity !== 'common') {
+        fieldMaterials[meadowRareDrop.key] = (fieldMaterials[meadowRareDrop.key] ?? 0) + 1;
+        if (!discoveredMaterials.includes(meadowRareDrop.key)) discoveredMaterials.push(meadowRareDrop.key);
+        const xpBonus = RARE_DROP_XP_BONUS[meadowRareDrop.rarity] ?? 5;
+        rareDropToast = { key: meadowRareDrop.key, emoji: meadowRareDrop.emoji, label: meadowRareDrop.label, rarity: meadowRareDrop.rarity, color: meadowRareDrop.color, qty: 1, xpBonus };
+        // Apply bonus gather XP
+        const bonusXpNew = nodeXp[node] + xpBonus;
+        const bonusXpReq = Math.floor(41 * Math.pow(2, nodeLevel[node] - 1));
+        if (bonusXpNew >= bonusXpReq) { nodeLevel[node] += 1; nodeXp[node] = bonusXpNew - bonusXpReq; }
+        else { nodeXp[node] = bonusXpNew; }
+      }
+      const logMsg = `🌿 +${amount} ${rNames[node]}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''}${lvlMsg}`;
       if (hitLimit) {
         return addLog(
           { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: 0,
             meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
+            fieldMaterials, discoveredMaterials, rareDropToast,
             zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
           '🌿 100,000 gathers complete! Returning to Dark Woods…', 'zone'
         );
       }
       return addLog(
         { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: newGatherCount,
-          meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp },
-        `🌿 +${amount} ${rNames[node]}${lvlMsg}`,
+          meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
+          fieldMaterials, discoveredMaterials, rareDropToast },
+        logMsg,
         'system'
       );
     }
+    case 'DISMISS_RARE_TOAST':
+      return { ...state, rareDropToast: null };
     case 'DISMISS_FLOAT':
       return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };
     case 'SET_PHASE':

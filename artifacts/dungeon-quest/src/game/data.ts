@@ -1778,71 +1778,72 @@ export const FIELD_DROP_RARITY_COLORS: Record<string, string> = {
 };
 
 // Display drop rate label per rarity tier
-// T1=99% · T2-T10 share the remaining 1% with exponential decay
+// T1=99% · T2-T10 share the remaining 1%, increasingly rare
 export const FIELD_DROP_RATES: Record<string, string> = {
-  common:       '99.7%',
-  uncommon:   '0.16%',
-  rare:       '0.07%',
-  epic:       '0.03%',
-  very_rare:  '0.015%',
-  scarce:     '0.009%',
-  ultra_rare: '0.006%',
-  mythic:     '0.004%',
-  ancient:    '0.003%',
-  legendary:  '0.003%',
+  common:      '99%',
+  uncommon:   '0.40%',
+  rare:       '0.20%',
+  epic:       '0.13%',
+  very_rare:  '0.09%',
+  scarce:     '0.06%',
+  ultra_rare: '0.05%',
+  mythic:     '0.03%',
+  ancient:    '0.03%',
+  legendary:  '0.01%',
 };
 
-// 10 items per node — T1 common=99%, T2-T10 share the remaining 1%
-// Cumulative: T1=0.9900 | T2=0.9940 | T3=0.9965 | T4=0.9978 | T5=0.9986
-//             T6=0.9991 | T7=0.99945 | T8=0.9997 | T9=0.9999 | T10=1.0000
+// 10 items per node — T1 (wood/ore/stone/fish) = exactly 99%, T2-T10 share remaining 1%
+// Cumulative: T1=0.9900 | T2=0.9940 | T3=0.9960 | T4=0.9973 | T5=0.9982
+//             T6=0.9988 | T7=0.9993 | T8=0.9996 | T9=0.9999 | T10=1.0000
+// T2+ are rare finds — they trigger a popup notification + bonus gather XP
 export const FIELD_NODE_DROPS: Record<GatherNodeKey, FieldDropItem[]> = {
   forest: [
-    { key: 'rough_lumber',     label: 'Rough Lumber',      emoji: '🪵', rarity: 'common',     color: '#94a3b8', weight: 0.99700, minQty: 3, maxQty: 8 },
-    { key: 'forest_herb',      label: 'Forest Herb',       emoji: '🌿', rarity: 'uncommon',   color: '#4ade80', weight: 0.99860, minQty: 2, maxQty: 5 },
-    { key: 'dusk_mushroom',    label: 'Dusk Mushroom',     emoji: '🍄', rarity: 'rare',       color: '#60a5fa', weight: 0.99930, minQty: 1, maxQty: 3 },
-    { key: 'bloodbloom',       label: 'Bloodbloom',        emoji: '🌸', rarity: 'epic',       color: '#a78bfa', weight: 0.99960, minQty: 1, maxQty: 2 },
-    { key: 'beast_claw',       label: 'Beast Claw',        emoji: '🐾', rarity: 'very_rare',  color: '#e879f9', weight: 0.99975, minQty: 1, maxQty: 1 },
-    { key: 'ancient_bark',     label: 'Ancient Bark',      emoji: '🌳', rarity: 'scarce',     color: '#f59e0b', weight: 0.99984, minQty: 1, maxQty: 1 },
-    { key: 'wisp_essence',     label: 'Wisp Essence',      emoji: '💫', rarity: 'ultra_rare', color: '#fb923c', weight: 0.99990, minQty: 1, maxQty: 1 },
-    { key: 'bone_fungus',      label: 'Bone Fungus',       emoji: '🦴', rarity: 'mythic',     color: '#f87171', weight: 0.99994, minQty: 1, maxQty: 1 },
-    { key: 'shadowwood_heart', label: 'Shadowwood Heart',  emoji: '🌑', rarity: 'ancient',    color: '#fde047', weight: 0.99997, minQty: 1, maxQty: 1 },
-    { key: 'forest_god_tear',  label: "Forest God's Tear", emoji: '☄️', rarity: 'legendary',  color: '#f1f5f9', weight: 1.00000, minQty: 1, maxQty: 1 },
+    { key: 'rough_lumber',     label: 'Rough Lumber',      emoji: '🪵', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 3, maxQty: 8 },
+    { key: 'forest_herb',      label: 'Forest Herb',       emoji: '🌿', rarity: 'uncommon',   color: '#4ade80', weight: 0.9940, minQty: 2, maxQty: 5 },
+    { key: 'dusk_mushroom',    label: 'Dusk Mushroom',     emoji: '🍄', rarity: 'rare',       color: '#60a5fa', weight: 0.9960, minQty: 1, maxQty: 3 },
+    { key: 'bloodbloom',       label: 'Bloodbloom',        emoji: '🌸', rarity: 'epic',       color: '#a78bfa', weight: 0.9973, minQty: 1, maxQty: 2 },
+    { key: 'beast_claw',       label: 'Beast Claw',        emoji: '🐾', rarity: 'very_rare',  color: '#e879f9', weight: 0.9982, minQty: 1, maxQty: 1 },
+    { key: 'ancient_bark',     label: 'Ancient Bark',      emoji: '🌳', rarity: 'scarce',     color: '#f59e0b', weight: 0.9988, minQty: 1, maxQty: 1 },
+    { key: 'wisp_essence',     label: 'Wisp Essence',      emoji: '💫', rarity: 'ultra_rare', color: '#fb923c', weight: 0.9993, minQty: 1, maxQty: 1 },
+    { key: 'bone_fungus',      label: 'Bone Fungus',       emoji: '🦴', rarity: 'mythic',     color: '#f87171', weight: 0.9996, minQty: 1, maxQty: 1 },
+    { key: 'shadowwood_heart', label: 'Shadowwood Heart',  emoji: '🌑', rarity: 'ancient',    color: '#fde047', weight: 0.9999, minQty: 1, maxQty: 1 },
+    { key: 'forest_god_tear',  label: "Forest God's Tear", emoji: '☄️', rarity: 'legendary',  color: '#f1f5f9', weight: 1.0000, minQty: 1, maxQty: 1 },
   ],
   mountain: [
-    { key: 'iron_chunk',       label: 'Iron Chunk',        emoji: '🪨', rarity: 'common',     color: '#94a3b8', weight: 0.99700, minQty: 3, maxQty: 8 },
-    { key: 'coal_seam',        label: 'Coal Seam',         emoji: '⚫', rarity: 'uncommon',   color: '#4ade80', weight: 0.99860, minQty: 2, maxQty: 5 },
-    { key: 'steel_scrap',      label: 'Steel Scrap',       emoji: '🔩', rarity: 'rare',       color: '#60a5fa', weight: 0.99930, minQty: 1, maxQty: 3 },
-    { key: 'frost_vein',       label: 'Frost Vein',        emoji: '❄️', rarity: 'epic',       color: '#a78bfa', weight: 0.99960, minQty: 1, maxQty: 2 },
-    { key: 'silver_dust',      label: 'Silver Dust',       emoji: '✨', rarity: 'very_rare',  color: '#e879f9', weight: 0.99975, minQty: 1, maxQty: 1 },
-    { key: 'mana_stone',       label: 'Mana Stone',        emoji: '🔮', rarity: 'scarce',     color: '#f59e0b', weight: 0.99984, minQty: 1, maxQty: 1 },
-    { key: 'gold_nugget',      label: 'Gold Nugget',       emoji: '🥇', rarity: 'ultra_rare', color: '#fb923c', weight: 0.99990, minQty: 1, maxQty: 1 },
-    { key: 'thunder_ore',      label: 'Thunder Ore',       emoji: '⚡', rarity: 'mythic',     color: '#f87171', weight: 0.99994, minQty: 1, maxQty: 1 },
-    { key: 'dragonsteel_ore',  label: 'Dragonsteel Ore',   emoji: '💎', rarity: 'ancient',    color: '#fde047', weight: 0.99997, minQty: 1, maxQty: 1 },
-    { key: 'volcano_core',     label: 'Volcano Core',      emoji: '🌋', rarity: 'legendary',  color: '#f1f5f9', weight: 1.00000, minQty: 1, maxQty: 1 },
+    { key: 'iron_chunk',       label: 'Iron Chunk',        emoji: '🪨', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 3, maxQty: 8 },
+    { key: 'coal_seam',        label: 'Coal Seam',         emoji: '⚫', rarity: 'uncommon',   color: '#4ade80', weight: 0.9940, minQty: 2, maxQty: 5 },
+    { key: 'steel_scrap',      label: 'Steel Scrap',       emoji: '🔩', rarity: 'rare',       color: '#60a5fa', weight: 0.9960, minQty: 1, maxQty: 3 },
+    { key: 'frost_vein',       label: 'Frost Vein',        emoji: '❄️', rarity: 'epic',       color: '#a78bfa', weight: 0.9973, minQty: 1, maxQty: 2 },
+    { key: 'silver_dust',      label: 'Silver Dust',       emoji: '✨', rarity: 'very_rare',  color: '#e879f9', weight: 0.9982, minQty: 1, maxQty: 1 },
+    { key: 'mana_stone',       label: 'Mana Stone',        emoji: '🔮', rarity: 'scarce',     color: '#f59e0b', weight: 0.9988, minQty: 1, maxQty: 1 },
+    { key: 'gold_nugget',      label: 'Gold Nugget',       emoji: '🥇', rarity: 'ultra_rare', color: '#fb923c', weight: 0.9993, minQty: 1, maxQty: 1 },
+    { key: 'thunder_ore',      label: 'Thunder Ore',       emoji: '⚡', rarity: 'mythic',     color: '#f87171', weight: 0.9996, minQty: 1, maxQty: 1 },
+    { key: 'dragonsteel_ore',  label: 'Dragonsteel Ore',   emoji: '💎', rarity: 'ancient',    color: '#fde047', weight: 0.9999, minQty: 1, maxQty: 1 },
+    { key: 'volcano_core',     label: 'Volcano Core',      emoji: '🌋', rarity: 'legendary',  color: '#f1f5f9', weight: 1.0000, minQty: 1, maxQty: 1 },
   ],
   quarry: [
-    { key: 'common_stone',    label: 'Common Stone',       emoji: '🧱', rarity: 'common',     color: '#94a3b8', weight: 0.99700, minQty: 3, maxQty: 8 },
-    { key: 'flint_shard',     label: 'Flint Shard',        emoji: '🔸', rarity: 'uncommon',   color: '#4ade80', weight: 0.99860, minQty: 2, maxQty: 5 },
-    { key: 'amber_chunk',     label: 'Amber Chunk',        emoji: '🟠', rarity: 'rare',       color: '#60a5fa', weight: 0.99930, minQty: 1, maxQty: 3 },
-    { key: 'sapphire_dust',   label: 'Sapphire Dust',      emoji: '💙', rarity: 'epic',       color: '#a78bfa', weight: 0.99960, minQty: 1, maxQty: 2 },
-    { key: 'blood_ruby',      label: 'Blood Ruby',         emoji: '🔴', rarity: 'very_rare',  color: '#e879f9', weight: 0.99975, minQty: 1, maxQty: 1 },
-    { key: 'void_quartz',     label: 'Void Quartz',        emoji: '💜', rarity: 'scarce',     color: '#f59e0b', weight: 0.99984, minQty: 1, maxQty: 1 },
-    { key: 'star_crystal',    label: 'Star Crystal',       emoji: '⭐', rarity: 'ultra_rare', color: '#fb923c', weight: 0.99990, minQty: 1, maxQty: 1 },
-    { key: 'shattered_prism', label: 'Shattered Prism',    emoji: '🌟', rarity: 'mythic',     color: '#f87171', weight: 0.99994, minQty: 1, maxQty: 1 },
-    { key: 'titan_gem',       label: 'Titan Gem',          emoji: '💠', rarity: 'ancient',    color: '#fde047', weight: 0.99997, minQty: 1, maxQty: 1 },
-    { key: 'world_stone',     label: 'World Stone',        emoji: '🔱', rarity: 'legendary',  color: '#f1f5f9', weight: 1.00000, minQty: 1, maxQty: 1 },
+    { key: 'common_stone',    label: 'Common Stone',       emoji: '🧱', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 3, maxQty: 8 },
+    { key: 'flint_shard',     label: 'Flint Shard',        emoji: '🔸', rarity: 'uncommon',   color: '#4ade80', weight: 0.9940, minQty: 2, maxQty: 5 },
+    { key: 'amber_chunk',     label: 'Amber Chunk',        emoji: '🟠', rarity: 'rare',       color: '#60a5fa', weight: 0.9960, minQty: 1, maxQty: 3 },
+    { key: 'sapphire_dust',   label: 'Sapphire Dust',      emoji: '💙', rarity: 'epic',       color: '#a78bfa', weight: 0.9973, minQty: 1, maxQty: 2 },
+    { key: 'blood_ruby',      label: 'Blood Ruby',         emoji: '🔴', rarity: 'very_rare',  color: '#e879f9', weight: 0.9982, minQty: 1, maxQty: 1 },
+    { key: 'void_quartz',     label: 'Void Quartz',        emoji: '💜', rarity: 'scarce',     color: '#f59e0b', weight: 0.9988, minQty: 1, maxQty: 1 },
+    { key: 'star_crystal',    label: 'Star Crystal',       emoji: '⭐', rarity: 'ultra_rare', color: '#fb923c', weight: 0.9993, minQty: 1, maxQty: 1 },
+    { key: 'shattered_prism', label: 'Shattered Prism',    emoji: '🌟', rarity: 'mythic',     color: '#f87171', weight: 0.9996, minQty: 1, maxQty: 1 },
+    { key: 'titan_gem',       label: 'Titan Gem',          emoji: '💠', rarity: 'ancient',    color: '#fde047', weight: 0.9999, minQty: 1, maxQty: 1 },
+    { key: 'world_stone',     label: 'World Stone',        emoji: '🔱', rarity: 'legendary',  color: '#f1f5f9', weight: 1.0000, minQty: 1, maxQty: 1 },
   ],
   fishing: [
-    { key: 'river_fish',       label: 'River Fish',        emoji: '🐟', rarity: 'common',     color: '#94a3b8', weight: 0.99700, minQty: 3, maxQty: 8 },
-    { key: 'marsh_shrimp',     label: 'Marsh Shrimp',      emoji: '🦐', rarity: 'uncommon',   color: '#4ade80', weight: 0.99860, minQty: 2, maxQty: 5 },
-    { key: 'deepwater_fish',   label: 'Deepwater Fish',    emoji: '🐠', rarity: 'rare',       color: '#60a5fa', weight: 0.99930, minQty: 1, maxQty: 3 },
-    { key: 'dark_squid',       label: 'Dark Squid',        emoji: '🦑', rarity: 'epic',       color: '#a78bfa', weight: 0.99960, minQty: 1, maxQty: 2 },
-    { key: 'pearl_shell',      label: 'Pearl Shell',       emoji: '🐚', rarity: 'very_rare',  color: '#e879f9', weight: 0.99975, minQty: 1, maxQty: 1 },
-    { key: 'tidal_rune',       label: 'Tidal Rune',        emoji: '🌊', rarity: 'scarce',     color: '#f59e0b', weight: 0.99984, minQty: 1, maxQty: 1 },
-    { key: 'abyssal_crawler',  label: 'Abyssal Crawler',   emoji: '🐙', rarity: 'ultra_rare', color: '#fb923c', weight: 0.99990, minQty: 1, maxQty: 1 },
-    { key: 'void_shark_fin',   label: 'Void Shark Fin',    emoji: '🦈', rarity: 'mythic',     color: '#f87171', weight: 0.99994, minQty: 1, maxQty: 1 },
-    { key: 'sea_dragon_scale', label: 'Sea Dragon Scale',  emoji: '🐉', rarity: 'ancient',    color: '#fde047', weight: 0.99997, minQty: 1, maxQty: 1 },
-    { key: 'leviathan_tooth',  label: 'Leviathan Tooth',   emoji: '⚓', rarity: 'legendary',  color: '#f1f5f9', weight: 1.00000, minQty: 1, maxQty: 1 },
+    { key: 'river_fish',       label: 'River Fish',        emoji: '🐟', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 3, maxQty: 8 },
+    { key: 'marsh_shrimp',     label: 'Marsh Shrimp',      emoji: '🦐', rarity: 'uncommon',   color: '#4ade80', weight: 0.9940, minQty: 2, maxQty: 5 },
+    { key: 'deepwater_fish',   label: 'Deepwater Fish',    emoji: '🐠', rarity: 'rare',       color: '#60a5fa', weight: 0.9960, minQty: 1, maxQty: 3 },
+    { key: 'dark_squid',       label: 'Dark Squid',        emoji: '🦑', rarity: 'epic',       color: '#a78bfa', weight: 0.9973, minQty: 1, maxQty: 2 },
+    { key: 'pearl_shell',      label: 'Pearl Shell',       emoji: '🐚', rarity: 'very_rare',  color: '#e879f9', weight: 0.9982, minQty: 1, maxQty: 1 },
+    { key: 'tidal_rune',       label: 'Tidal Rune',        emoji: '🌊', rarity: 'scarce',     color: '#f59e0b', weight: 0.9988, minQty: 1, maxQty: 1 },
+    { key: 'abyssal_crawler',  label: 'Abyssal Crawler',   emoji: '🐙', rarity: 'ultra_rare', color: '#fb923c', weight: 0.9993, minQty: 1, maxQty: 1 },
+    { key: 'void_shark_fin',   label: 'Void Shark Fin',    emoji: '🦈', rarity: 'mythic',     color: '#f87171', weight: 0.9996, minQty: 1, maxQty: 1 },
+    { key: 'sea_dragon_scale', label: 'Sea Dragon Scale',  emoji: '🐉', rarity: 'ancient',    color: '#fde047', weight: 0.9999, minQty: 1, maxQty: 1 },
+    { key: 'leviathan_tooth',  label: 'Leviathan Tooth',   emoji: '⚓', rarity: 'legendary',  color: '#f1f5f9', weight: 1.0000, minQty: 1, maxQty: 1 },
   ],
 };
 
@@ -1851,6 +1852,22 @@ export function rollFieldDrop(nodeType: GatherNodeKey): FieldDropItem {
   const r = Math.random();
   return drops.find(d => r < d.weight) ?? drops[drops.length - 1];
 }
+
+export const FIELD_DROP_BY_KEY: Record<string, FieldDropItem> = Object.fromEntries(
+  Object.values(FIELD_NODE_DROPS).flat().map(item => [item.key, item])
+);
+
+export const RARE_DROP_XP_BONUS: Record<string, number> = {
+  uncommon:    5,
+  rare:       15,
+  epic:       30,
+  very_rare:  50,
+  scarce:     75,
+  ultra_rare: 100,
+  mythic:     200,
+  ancient:    500,
+  legendary: 1000,
+};
 
 // Each zone has 1–3 node types. Only Meadow (zone 11) has all 4.
 export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
