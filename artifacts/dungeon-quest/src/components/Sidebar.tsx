@@ -80,6 +80,10 @@ export const Sidebar = React.memo(function Sidebar({
           <NavBtn icon={<FortIcon />}  label="Sky Fortress" active={activeTab === '🏰 Sky Fortress'}    onClick={() => nav('🏰 Sky Fortress')} />
         )}
 
+        {/* Gathering */}
+        <Divider label="Gathering" />
+        <NavBtn icon={<BagIcon />}    label="Inventorium" active={activeTab === '🎒 Inventorium'}    onClick={() => nav('🎒 Inventorium')} />
+
         {/* Progression */}
         <Divider label="Character" />
         <NavBtn icon={<StatusIcon />}  label="Status"       active={activeTab === '📊 Status'}          onClick={() => nav('📊 Status')} />
@@ -187,3 +191,4 @@ function ShopIcon()   { return <svg width="13" height="13" viewBox="0 0 24 24" f
 function BoardIcon()  { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>; }
 function GuideIcon()  { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>; }
 function GearIcon()   { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>; }
+function BagIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>; }

@@ -1,0 +1,183 @@
+import { useGame } from '@/game/useGame';
+import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, type GatherNodeKey, type FieldDropItem } from '@/game/data';
+import { fmtN } from '@/lib/utils';
+
+const NODE_KEYS: GatherNodeKey[] = ['forest', 'mountain', 'quarry', 'fishing'];
+
+const RARITY_ORDER: Record<string, number> = {
+  common: 0, uncommon: 1, rare: 2, epic: 3, very_rare: 4,
+  scarce: 5, ultra_rare: 6, mythic: 7, ancient: 8, legendary: 9,
+};
+
+export function InventoriumTab() {
+  const { state } = useGame();
+  const fieldMaterials = state.fieldMaterials ?? {};
+  const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+
+  const dropLookup: Record<string, { item: FieldDropItem; nodeType: GatherNodeKey }> = {};
+  for (const nodeType of NODE_KEYS) {
+    for (const item of FIELD_NODE_DROPS[nodeType]) {
+      dropLookup[item.key] = { item, nodeType };
+    }
+  }
+
+  const grouped: Record<GatherNodeKey, Array<{ item: FieldDropItem; qty: number }>> = {
+    forest: [], mountain: [], quarry: [], fishing: [],
+  };
+  for (const [key, qty] of Object.entries(fieldMaterials)) {
+    if (qty > 0 && dropLookup[key]) {
+      const { item, nodeType } = dropLookup[key];
+      grouped[nodeType].push({ item, qty });
+    }
+  }
+  for (const nk of NODE_KEYS) {
+    grouped[nk].sort((a, b) => RARITY_ORDER[a.item.rarity] - RARITY_ORDER[b.item.rarity]);
+  }
+
+  const totalDiscovered = Object.values(fieldMaterials).filter(q => q > 0).length;
+  const totalPossible = 40;
+  const totalQty = Object.values(fieldMaterials).reduce((s, q) => s + q, 0)
+    + Object.values(meadowResources).reduce((s, q) => s + q, 0);
+
+  return (
+    <div className="flex flex-col gap-4 pb-6">
+
+      {/* ── Header ───────────────────────────────────────────── */}
+      <div className="flex items-start justify-between gap-3 pt-1">
+        <div>
+          <h2 className="text-base font-black uppercase tracking-widest leading-tight" style={{ color: '#e2e8f0' }}>
+            🎒 Inventorium
+          </h2>
+          <p className="text-[11px] mt-0.5" style={{ color: '#475569' }}>
+            Gathered &amp; dropped materials — used for crafting &amp; trading
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-1 flex-shrink-0 text-right">
+          <span className="text-[11px] font-bold px-2 py-0.5 rounded-full"
+            style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8' }}>
+            {totalDiscovered}/{totalPossible} found
+          </span>
+          <span className="text-[10px]" style={{ color: '#334155' }}>
+            {fmtN(totalQty)} total items
+          </span>
+        </div>
+      </div>
+
+      {/* ── Base Resources ───────────────────────────────────── */}
+      <div className="rounded-xl p-3" style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(255,255,255,0.06)' }}>
+        <div className="text-[10px] font-bold uppercase tracking-widest mb-2.5" style={{ color: '#475569' }}>
+          Base Resources
+        </div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {NODE_KEYS.map(nk => {
+            const nInfo = GATHER_NODE_INFO[nk];
+            const qty = meadowResources[nk];
+            return (
+              <div key={nk} className="flex items-center gap-2 px-3 py-2 rounded-lg"
+                style={{ background: `${nInfo.color}0d`, border: `1px solid ${nInfo.color}26` }}>
+                <span className="text-xl leading-none flex-shrink-0"
+                  style={{ filter: `drop-shadow(0 0 7px ${nInfo.color})` }}>
+                  {nInfo.emoji}
+                </span>
+                <div>
+                  <div className="text-[11px] font-semibold leading-tight" style={{ color: nInfo.color }}>
+                    {nInfo.resource}
+                  </div>
+                  <div className="text-sm font-black tabular-nums" style={{ color: '#e2e8f0' }}>
+                    {fmtN(qty)}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Discovered Field Materials by node type ───────────── */}
+      {NODE_KEYS.map(nk => {
+        const nInfo = GATHER_NODE_INFO[nk];
+        const items = grouped[nk];
+        const nodeTotal = FIELD_NODE_DROPS[nk].length;
+        const nodeFound = items.length;
+
+        return (
+          <div key={nk} className="rounded-xl p-3"
+            style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(255,255,255,0.06)' }}>
+
+            {/* Node header */}
+            <div className="flex items-center gap-2 mb-2.5">
+              <span className="text-base leading-none"
+                style={{ filter: `drop-shadow(0 0 5px ${nInfo.color})` }}>
+                {nInfo.emoji}
+              </span>
+              <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: nInfo.color }}>
+                {nInfo.label} Materials
+              </span>
+              <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                style={{ background: `${nInfo.color}18`, color: nInfo.color }}>
+                {nodeFound}/{nodeTotal}
+              </span>
+            </div>
+
+            {items.length === 0 ? (
+              <div className="text-xs italic px-1" style={{ color: '#334155' }}>
+                Nothing found yet — gather at {nInfo.label} nodes to discover materials
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1.5">
+                {items.map(({ item, qty }) => (
+                  <div key={item.key}
+                    className="flex items-center gap-3 px-2.5 py-2 rounded-lg"
+                    style={{ background: `${item.color}0a`, border: `1px solid ${item.color}22` }}>
+
+                    {/* Emoji */}
+                    <span className="text-2xl leading-none flex-shrink-0"
+                      style={{ filter: `drop-shadow(0 0 6px ${item.color})` }}>
+                      {item.emoji}
+                    </span>
+
+                    {/* Name + rarity */}
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-bold leading-tight truncate" style={{ color: '#e2e8f0' }}>
+                        {item.label}
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-0.5">
+                        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
+                          style={{ background: `${item.color}22`, color: item.color }}>
+                          {item.rarity.replace(/_/g, ' ')}
+                        </span>
+                        <span className="text-[10px]" style={{ color: '#475569' }}>
+                          {FIELD_DROP_RATES[item.rarity]} drop rate
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Quantity */}
+                    <div className="flex-shrink-0 text-right">
+                      <div className="text-lg font-black tabular-nums leading-none"
+                        style={{ color: item.color, textShadow: `0 0 10px ${item.color}66` }}>
+                        ×{fmtN(qty)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+
+      {/* ── Coming Soon footer ───────────────────────────────── */}
+      <div className="rounded-xl p-4 text-center"
+        style={{ background: 'rgba(15,23,42,0.4)', border: '1px dashed rgba(255,255,255,0.05)' }}>
+        <div className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: '#334155' }}>
+          ⚒ Crafting &nbsp;·&nbsp; 🛒 Player Market
+        </div>
+        <div className="text-[11px]" style={{ color: '#1e293b' }}>
+          Coming soon — craft gear from your materials and trade with other players
+        </div>
+      </div>
+
+    </div>
+  );
+}

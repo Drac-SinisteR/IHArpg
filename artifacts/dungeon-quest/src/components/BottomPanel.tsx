@@ -3,6 +3,7 @@ import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
+import { InventoriumTab } from './InventoriumTab';
 import { fmtN } from '@/lib/utils';
 import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses, getBondHours } from '@/game/titles';
 import type { TitleTier } from '@/game/titles';
@@ -2347,6 +2348,11 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
         {/* ── Combat Log ──────────────────────────────────── */}
         {activeTab === '📜 Log' && <CombatLog />}
+
+        {/* ════════════════════════════════════════════════════════
+            🎒 INVENTORIUM TAB
+        ════════════════════════════════════════════════════════ */}
+        {activeTab === '🎒 Inventorium' && <InventoriumTab />}
 
         {/* ── Souls / Pit ─────────────────────────────────── */}
         {activeTab === '💀 Souls' && (() => {
