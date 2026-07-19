@@ -185,7 +185,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             </span>
           )}
           {kills > 0 && (
-            <span className="text-[11px] tabular-nums ml-auto" style={{ color: '#94a3b8' }}>💀 ×{fmtN(kills)}</span>
+            <span className="text-[14px] font-black tabular-nums ml-auto" style={{ color: '#cbd5e1' }}>💀 <span style={{ color: '#e2e8f0' }}>{fmtN(kills)}</span></span>
           )}
         </div>
 
