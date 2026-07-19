@@ -1737,16 +1737,20 @@ export const FIELD_NODE_TIERS = [
   { tier: 8, min: 15, max: 30, label: 'Legendary', color: '#fde047' },
 ];
 
-export function rollFieldNodeTier(): number {
+export function rollFieldNodeTier(gatherLevel: number = 1): number {
   const r = Math.random();
-  if (r < 0.005) return 8;
-  if (r < 0.020) return 7;
-  if (r < 0.060) return 6;
-  if (r < 0.130) return 5;
-  if (r < 0.250) return 4;
-  if (r < 0.450) return 3;
-  if (r < 0.700) return 2;
-  return 1;
+  let base: number;
+  if (r < 0.005) base = 8;
+  else if (r < 0.020) base = 7;
+  else if (r < 0.060) base = 6;
+  else if (r < 0.130) base = 5;
+  else if (r < 0.250) base = 4;
+  else if (r < 0.450) base = 3;
+  else if (r < 0.700) base = 2;
+  else base = 1;
+  // Every 10 gathering levels shifts the tier floor up by 1 (capped at 10)
+  const levelBonus = Math.floor((gatherLevel - 1) / 10);
+  return Math.min(10, base + levelBonus);
 }
 
 export interface FieldDropItem {

@@ -423,11 +423,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < 0.01) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
-        const tier = rollFieldNodeTier();
-        const tierDef = FIELD_NODE_TIERS[tier - 1];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
+        const tier = rollFieldNodeTier(gatherLevel);
+        const tierDef = FIELD_NODE_TIERS[tier - 1];
         const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
-        const levelBonus = Math.floor(state.player.level / 10);
+        const levelBonus = Math.floor(gatherLevel / 10);
         const attempts = baseAttempts * 10 + gatherLevel + levelBonus;
         const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
         fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
