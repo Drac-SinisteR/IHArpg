@@ -131,7 +131,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     else if (r < 0.051) outcome = 'crit';
     else if (r < 0.061) outcome = 'fail';
     else outcome = 'normal';
-    const base = material.minQty + Math.floor(Math.random() * (material.maxQty - material.minQty + 1));
+    const base = Math.max(1, Math.floor((material.minQty + Math.floor(Math.random() * (material.maxQty - material.minQty + 1))) * 0.5));
     const amount = outcome === 'omega' ? base * 15 : outcome === 'crit' ? base * 2 : outcome === 'fail' ? 0 : base;
     dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount, materialKey: material.key } });
     if (gatherSessionRef.current) {
