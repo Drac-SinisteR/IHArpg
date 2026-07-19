@@ -1740,13 +1740,13 @@ export const FIELD_NODE_TIERS = [
 export function rollFieldNodeTier(gatherLevel: number = 1): number {
   const r = Math.random();
   let base: number;
-  if (r < 0.005) base = 8;
-  else if (r < 0.020) base = 7;
-  else if (r < 0.060) base = 6;
-  else if (r < 0.130) base = 5;
-  else if (r < 0.250) base = 4;
-  else if (r < 0.450) base = 3;
-  else if (r < 0.700) base = 2;
+  if (r < 0.0002) base = 8;
+  else if (r < 0.001)  base = 7;
+  else if (r < 0.003)  base = 6;
+  else if (r < 0.010)  base = 5;
+  else if (r < 0.030)  base = 4;
+  else if (r < 0.070)  base = 3;
+  else if (r < 0.150)  base = 2;
   else base = 1;
   // Every 10 gathering levels shifts the tier floor up by 1 (capped at 10)
   const levelBonus = Math.floor((gatherLevel - 1) / 10);
