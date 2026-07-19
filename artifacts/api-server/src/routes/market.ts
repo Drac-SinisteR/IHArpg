@@ -21,7 +21,7 @@ async function ensureTable() {
       qty          BIGINT       NOT NULL,
       price_gold   BIGINT       NOT NULL,
       created_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
-      expires_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW() + INTERVAL '48 hours',
+      expires_at   TIMESTAMPTZ  NOT NULL DEFAULT NOW() + INTERVAL '90 days',
       sold_at      TIMESTAMPTZ,
       buyer_id     VARCHAR(255),
       buyer_name   VARCHAR(50)
@@ -97,8 +97,8 @@ router.post("/list", async (req, res): Promise<void> => {
 
   const result = await pool.query(
     `INSERT INTO market_listings
-       (seller_id, seller_name, item_key, item_label, item_emoji, item_rarity, item_color, category, qty, price_gold)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+       (seller_id, seller_name, item_key, item_label, item_emoji, item_rarity, item_color, category, qty, price_gold, expires_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, NOW() + INTERVAL '90 days')
      RETURNING id`,
     [
       auth.userId, sellerName.slice(0, 30), itemKey.slice(0, 100),

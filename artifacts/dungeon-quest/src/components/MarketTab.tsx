@@ -140,7 +140,7 @@ export function MarketTab() {
             ← Back
           </button>
           <span className="text-sm font-black" style={{ color: '#34d399' }}>List an Item</span>
-          <span className="ml-auto text-xs font-semibold" style={{ color: '#94a3b8' }}>Max 10 listings · 48h expiry</span>
+          <span className="ml-auto text-xs font-semibold" style={{ color: '#94a3b8' }}>Max 10 listings · 90 day expiry</span>
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3">
@@ -363,7 +363,7 @@ export function MarketTab() {
 
       {/* Footer hint */}
       <div className="flex-shrink-0 px-4 py-2 border-t flex items-center justify-between" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-        <span className="text-[10px]" style={{ color: '#64748b' }}>Listings expire after 48 hours · Max 10 active</span>
+        <span className="text-[10px]" style={{ color: '#64748b' }}>Listings stay until sold · expire after 90 days</span>
         <span className="text-[10px] font-bold px-2 py-0.5 rounded" style={{ background: 'rgba(139,92,246,0.10)', color: '#a78bfa', border: '1px solid rgba(139,92,246,0.2)' }}>
           ⚡ Perks &amp; Buffs — soon
         </span>
