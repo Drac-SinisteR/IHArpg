@@ -736,8 +736,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           {/* ── Multi-node sigil panel — dark-fantasy badge style ── */}
           {!gatheringActive && (state.fieldNodes ?? []).filter(n => !n.active).length > 0 && (
             <div
-              className="absolute right-0 top-0 h-full flex flex-col gap-1.5 py-2 px-1"
-              style={{ width: '58px', zIndex: 10, background: 'linear-gradient(to left, rgba(8,11,20,0.95) 60%, transparent 100%)', pointerEvents: 'none' }}
+              className="absolute right-0 top-0 flex flex-col gap-1.5 py-2 px-1"
+              style={{ width: '58px', zIndex: 10, background: 'none', pointerEvents: 'none' }}
             >
               {(state.fieldNodes ?? []).filter(n => !n.active).map(n => {
                 const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
@@ -754,8 +754,9 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                   <button
                     key={n.id}
                     onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
-                    className={`relative flex-1 flex flex-col items-center justify-center select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
+                    className={`relative flex-shrink-0 flex flex-col items-center justify-center select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
                     style={{
+                      height: '62px',
                       pointerEvents: 'auto',
                       background: 'linear-gradient(160deg, #0d1528 0%, #080c18 100%)',
                       border: `1px solid ${accentColor}55`,
