@@ -1715,3 +1715,90 @@ export function getPotionCount(player: { potions: number; midPotions?: number; l
 
 export const POTION_COST    = 50;
 export const POTION_RESTORE = 500;
+
+/* ── Field Gathering Nodes ─────────────────────────────────────────── */
+export type GatherNodeKey = 'forest' | 'mountain' | 'quarry' | 'fishing';
+
+export const GATHER_NODE_INFO: Record<GatherNodeKey, { label: string; resource: string; emoji: string; color: string; glow: string }> = {
+  forest:   { label: 'Forest',   resource: 'Lumber', emoji: '🌲', color: '#4ade80', glow: 'rgba(74,222,128,0.6)'  },
+  mountain: { label: 'Mountain', resource: 'Ore',    emoji: '⛰️', color: '#94a3b8', glow: 'rgba(148,163,184,0.6)' },
+  quarry:   { label: 'Quarry',   resource: 'Stone',  emoji: '🪨', color: '#fb923c', glow: 'rgba(251,146,60,0.6)'  },
+  fishing:  { label: 'Fishing',  resource: 'Fish',   emoji: '🐟', color: '#38bdf8', glow: 'rgba(56,189,248,0.6)'  },
+};
+
+export const FIELD_NODE_TIERS = [
+  { tier: 1, min: 1,  max: 3,  label: 'Crude',     color: '#94a3b8' },
+  { tier: 2, min: 2,  max: 5,  label: 'Rough',     color: '#4ade80' },
+  { tier: 3, min: 3,  max: 7,  label: 'Common',    color: '#60a5fa' },
+  { tier: 4, min: 4,  max: 9,  label: 'Sturdy',    color: '#a78bfa' },
+  { tier: 5, min: 5,  max: 12, label: 'Fine',      color: '#f59e0b' },
+  { tier: 6, min: 7,  max: 15, label: 'Rich',      color: '#fb923c' },
+  { tier: 7, min: 10, max: 20, label: 'Prime',     color: '#e879f9' },
+  { tier: 8, min: 15, max: 30, label: 'Legendary', color: '#fde047' },
+];
+
+export function rollFieldNodeTier(): number {
+  const r = Math.random();
+  if (r < 0.005) return 8;
+  if (r < 0.020) return 7;
+  if (r < 0.060) return 6;
+  if (r < 0.130) return 5;
+  if (r < 0.250) return 4;
+  if (r < 0.450) return 3;
+  if (r < 0.700) return 2;
+  return 1;
+}
+
+export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
+  0:  ['forest'],
+  1:  ['quarry'],
+  2:  ['quarry'],
+  3:  ['quarry', 'mountain'],
+  4:  ['mountain'],
+  5:  ['mountain', 'fishing'],
+  6:  ['mountain', 'quarry'],
+  7:  ['fishing'],
+  8:  ['fishing', 'forest'],
+  9:  ['quarry'],
+  10: ['quarry', 'mountain'],
+  11: ['mountain'],
+  12: ['forest', 'fishing'],
+  13: ['mountain', 'quarry'],
+  14: ['fishing'],
+  15: ['quarry'],
+  16: ['quarry', 'forest'],
+  17: ['mountain'],
+  18: ['mountain'],
+  19: ['quarry'],
+  20: ['mountain', 'quarry'],
+  21: ['quarry'],
+  22: ['fishing'],
+  23: ['quarry'],
+  24: ['mountain'],
+  25: ['mountain', 'quarry'],
+  26: ['fishing', 'mountain'],
+  27: ['quarry'],
+  28: ['quarry'],
+  29: ['mountain', 'quarry'],
+  30: ['mountain'],
+  31: ['forest', 'fishing'],
+  32: ['mountain'],
+  33: ['quarry'],
+  34: ['quarry'],
+  35: ['quarry'],
+  36: ['mountain', 'quarry'],
+  37: ['quarry'],
+  38: ['mountain'],
+  39: ['mountain'],
+  40: ['quarry'],
+  41: ['mountain', 'quarry'],
+  42: ['quarry'],
+  43: ['quarry'],
+  44: ['quarry'],
+  45: ['quarry'],
+  46: ['quarry'],
+  47: ['mountain', 'quarry'],
+  48: ['quarry'],
+  49: ['mountain', 'quarry'],
+  50: ['mountain', 'quarry', 'forest', 'fishing'],
+};

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, rollFieldNodeTier } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
@@ -199,6 +199,8 @@ function loadSave(): GameState | null {
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
     if (!saved.portalsBuilt) saved.portalsBuilt = {};
+    if (saved.fieldNode === undefined) saved.fieldNode = null;
+    if (saved.fieldNode && Date.now() > saved.fieldNode.expiresAt) saved.fieldNode = null;
     // One-time migration: retroactively apply the extra ×2 for titles bonded before the ×3 change
     if (!saved.titleBonusTripled) {
       for (const titleId of (saved.bondedTitles ?? [])) {
@@ -403,7 +405,21 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         s = addLog(s, `${resEmojis[picked]} ${tierName} enemy dropped ${amount} ${resLabels[picked]}!`, 'system');
       }
 
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources });
+      // Field node: 1% chance per enemy kill (not boss, not pit, no existing node)
+      let fieldNode = state.fieldNode ?? null;
+      if (!state.pitMode && !state.enemy.isBoss && !fieldNode && Math.random() < 0.01) {
+        const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
+        const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
+        const tier = rollFieldNodeTier();
+        const tierDef = FIELD_NODE_TIERS[tier - 1];
+        const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
+        const attempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1)) + gatherLevel;
+        fieldNode = { type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false };
+        const nInfo = GATHER_NODE_INFO[type];
+        s = addLog(s, `${nInfo.emoji} A ${tierDef.label} ${nInfo.label} node emerged nearby! Click the glowing icon to gather.`, 'system');
+      }
+
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNode });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -736,6 +752,28 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CLEAR_SKY_LOCK_STRIKE':
       return { ...state, skyLockStruck: false };
+    case 'FIELD_NODE_ACTIVATE':
+      if (!state.fieldNode) return state;
+      return { ...state, fieldNode: { ...state.fieldNode, active: true } };
+    case 'FIELD_NODE_GATHER': {
+      const fn = state.fieldNode;
+      if (!fn?.active) return state;
+      const nInfo = GATHER_NODE_INFO[fn.type];
+      const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      meadowResources[fn.type] += action.payload.amount;
+      const newLeft = fn.attemptsLeft - 1;
+      const newGathered = fn.gathered + action.payload.amount;
+      let s = addLog(state, `${nInfo.emoji} Gathered ${action.payload.amount} ${nInfo.resource}! (${newGathered} total)`, 'heal');
+      if (newLeft <= 0) {
+        const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
+        s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
+        return { ...s, fieldNode: null, meadowResources };
+      }
+      return { ...s, fieldNode: { ...fn, attemptsLeft: newLeft, gathered: newGathered }, meadowResources };
+    }
+    case 'FIELD_NODE_LEAVE':
+    case 'FIELD_NODE_EXPIRE':
+      return { ...state, fieldNode: null };
     case 'START_GATHER': {
       if (state.meadowActiveNode) return state;
       return { ...state, meadowActiveNode: action.payload.node, meadowGatherStart: Date.now() };

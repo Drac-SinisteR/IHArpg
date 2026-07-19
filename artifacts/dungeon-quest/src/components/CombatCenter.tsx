@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { wSetTimeout, wClearTimer, wSetInterval } from '@/lib/workerTimer';
 import { useGame } from '@/game/useGame';
-import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID, getPotionCount } from '@/game/data';
+import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID, getPotionCount, GATHER_NODE_INFO, FIELD_NODE_TIERS } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { EnemySprite } from './CharacterSprite';
@@ -65,6 +65,29 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
   }, [state.zerkExpiry]);
+
+  const [nodeSecsLeft, setNodeSecsLeft] = useState(0);
+  useEffect(() => {
+    const fn = state.fieldNode;
+    if (!fn || fn.active) { setNodeSecsLeft(0); return; }
+    const expiresAt = fn.expiresAt;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
+      setNodeSecsLeft(left);
+      if (left <= 0) dispatch({ type: 'FIELD_NODE_EXPIRE' });
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [state.fieldNode?.expiresAt, state.fieldNode?.active, dispatch]);
+
+  const handleGather = useCallback(() => {
+    const fn = state.fieldNode;
+    if (!fn?.active) return;
+    const gatherLevel = Math.max(1, (state.meadowNodeLevel ?? {})[fn.type] ?? 1);
+    const amount = Math.max(1, Math.floor(Math.random() * gatherLevel * 2) + 1);
+    dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount } });
+  }, [state.fieldNode, state.meadowNodeLevel, dispatch]);
 
   const [chargeKey, setChargeKey] = useState(0);
   const prevLockedRef = useRef(locked);
@@ -340,28 +363,104 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             </div>
           )}
           <FloatingNumbers isPlayer={false} />
+
+          {/* Field node icon — appears on the right edge of the image when a node is waiting */}
+          {state.fieldNode && !state.fieldNode.active && (() => {
+            const fn = state.fieldNode;
+            const nInfo = GATHER_NODE_INFO[fn.type];
+            const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
+            const mins = Math.floor(nodeSecsLeft / 60);
+            const secs = nodeSecsLeft % 60;
+            const timeStr = `${mins}:${String(secs).padStart(2, '0')}`;
+            return (
+              <button
+                onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE' })}
+                className="absolute right-1 top-1/2 -translate-y-1/2 flex flex-col items-center gap-0.5 cursor-pointer select-none"
+                style={{ zIndex: 10 }}
+                title={`${tierDef.label} ${nInfo.label} Node — Click to gather! Expires in ${timeStr}`}
+              >
+                <div
+                  className="animate-pulse rounded-xl px-1.5 py-1.5 flex flex-col items-center gap-0.5"
+                  style={{
+                    background: 'rgba(13,17,23,0.75)',
+                    border: `2px solid ${nInfo.color}`,
+                    boxShadow: `0 0 14px ${nInfo.glow}, 0 0 28px ${nInfo.glow}`,
+                  }}
+                >
+                  <span style={{ fontSize: '26px', lineHeight: 1, filter: `drop-shadow(0 0 8px ${nInfo.color})` }}>{nInfo.emoji}</span>
+                  <span className="text-[9px] font-black uppercase tracking-widest leading-none" style={{ color: tierDef.color }}>{tierDef.label}</span>
+                </div>
+                <span className="text-[9px] font-bold tabular-nums" style={{ color: '#94a3b8' }}>{timeStr}</span>
+              </button>
+            );
+          })()}
         </div>
 
-        {/* Stats column — right of image */}
-        <div
-          className="flex-shrink-0 flex flex-col justify-center gap-3 px-2 py-3"
-          style={{ background: 'rgba(13,17,23,0.65)', borderLeft: '1px solid rgba(255,255,255,0.06)', width: '90px', minWidth: '90px' }}
-        >
-          <div className="flex flex-col items-center gap-0.5">
-            <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#6ee7b7' }}>HP</span>
-            <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#4ade80' }}>{fmtC(enemy.maxHp)}</span>
+        {/* Stats column — right of image (replaced by gathering panel when node is active) */}
+        {state.fieldNode?.active ? (() => {
+          const fn = state.fieldNode;
+          const nInfo = GATHER_NODE_INFO[fn.type];
+          const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
+          const gatherLevel = Math.max(1, (state.meadowNodeLevel ?? {})[fn.type] ?? 1);
+          return (
+            <div
+              className="flex-shrink-0 flex flex-col items-center justify-between py-2 px-1 gap-1"
+              style={{ background: 'rgba(13,17,23,0.85)', borderLeft: `1px solid ${nInfo.color}44`, width: '90px', minWidth: '90px' }}
+            >
+              <div className="flex flex-col items-center gap-0.5 w-full">
+                <span style={{ fontSize: '28px', lineHeight: 1, filter: `drop-shadow(0 0 10px ${nInfo.color})` }}>{nInfo.emoji}</span>
+                <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: nInfo.color }}>{nInfo.label}</span>
+                <span className="text-[9px] font-bold" style={{ color: tierDef.color }}>{tierDef.label} T{fn.tier}</span>
+                <span className="text-[9px]" style={{ color: '#64748b' }}>Lv.{gatherLevel}</span>
+              </div>
+              <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+              <button
+                onClick={handleGather}
+                className="w-full py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wide active:scale-95 transition-all"
+                style={{
+                  background: `linear-gradient(135deg, ${nInfo.color}33, ${nInfo.color}22)`,
+                  border: `1px solid ${nInfo.color}66`,
+                  color: nInfo.color,
+                  boxShadow: `0 0 8px ${nInfo.glow}`,
+                }}
+              >
+                ⛏ Gather
+              </button>
+              <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+              <div className="flex flex-col items-center gap-0">
+                <span className="text-[10px] font-black tabular-nums" style={{ color: nInfo.color }}>+{fn.gathered}</span>
+                <span className="text-[9px]" style={{ color: '#64748b' }}>{nInfo.resource}</span>
+              </div>
+              <button
+                onClick={() => dispatch({ type: 'FIELD_NODE_LEAVE' })}
+                className="w-full py-0.5 rounded text-[9px] font-bold uppercase tracking-wide active:scale-95 transition-all"
+                style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)', color: '#f87171' }}
+              >
+                Leave
+              </button>
+            </div>
+          );
+        })() : (
+          <div
+            className="flex-shrink-0 flex flex-col justify-center gap-3 px-2 py-3"
+            style={{ background: 'rgba(13,17,23,0.65)', borderLeft: '1px solid rgba(255,255,255,0.06)', width: '90px', minWidth: '90px' }}
+          >
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#6ee7b7' }}>HP</span>
+              <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#4ade80' }}>{fmtC(enemy.maxHp)}</span>
+            </div>
+            <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#fca5a5' }}>ATK</span>
+              <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#f87171' }}>{fmtC(enemy.attack)}</span>
+            </div>
+            <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#93c5fd' }}>DEF</span>
+              <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#60a5fa' }}>{fmtC(enemy.defense)}</span>
+            </div>
           </div>
-          <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
-          <div className="flex flex-col items-center gap-0.5">
-            <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#fca5a5' }}>ATK</span>
-            <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#f87171' }}>{fmtC(enemy.attack)}</span>
-          </div>
-          <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
-          <div className="flex flex-col items-center gap-0.5">
-            <span className="text-[11px] uppercase tracking-widest font-bold" style={{ color: '#93c5fd' }}>DEF</span>
-            <span className="text-[13px] font-black tabular-nums text-center leading-tight w-full truncate" style={{ color: '#60a5fa' }}>{fmtC(enemy.defense)}</span>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* ── Weapon / Charge bar ── */}

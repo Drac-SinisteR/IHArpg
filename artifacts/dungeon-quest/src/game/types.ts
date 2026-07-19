@@ -102,6 +102,15 @@ export interface DeathLogEntry {
   rarityTier?: number;
 }
 
+export interface FieldNode {
+  type: 'forest' | 'mountain' | 'quarry' | 'fishing';
+  tier: number;
+  attemptsLeft: number;
+  gathered: number;
+  expiresAt: number;
+  active: boolean;
+}
+
 export interface GameState {
   player: PlayerStats;
   enemy: EnemyStats;
@@ -167,6 +176,7 @@ export interface GameState {
   foundationStones?: number;
   foundationStonesBought?: number;
   portalsBuilt?: Record<number, boolean>;
+  fieldNode?: FieldNode | null;
 }
 
 export type GameAction =
@@ -213,4 +223,8 @@ export type GameAction =
   | { type: 'SKY_LOCK_STRIKE'; payload: { enemy: EnemyStats } }
   | { type: 'CLEAR_SKY_LOCK_STRIKE' }
   | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } }
-  | { type: 'BUILD_PORTAL'; payload: { zoneId: number } };
+  | { type: 'BUILD_PORTAL'; payload: { zoneId: number } }
+  | { type: 'FIELD_NODE_ACTIVATE' }
+  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number } }
+  | { type: 'FIELD_NODE_LEAVE' }
+  | { type: 'FIELD_NODE_EXPIRE' };
