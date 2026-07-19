@@ -733,11 +733,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           )}
           <FloatingNumbers isPlayer={false} />
 
-          {/* ── Multi-node panel — right edge of enemy image, up to 8 simultaneous nodes ── */}
+          {/* ── Multi-node sigil panel — dark-fantasy badge style ── */}
           {!gatheringActive && (state.fieldNodes ?? []).filter(n => !n.active).length > 0 && (
             <div
-              className="absolute right-0 top-0 h-full flex flex-col gap-1 py-1 px-0.5"
-              style={{ width: '54px', zIndex: 10, background: 'linear-gradient(to left, rgba(13,17,23,0.9) 55%, transparent 100%)', pointerEvents: 'none' }}
+              className="absolute right-0 top-0 h-full flex flex-col gap-1.5 py-2 px-1"
+              style={{ width: '58px', zIndex: 10, background: 'linear-gradient(to left, rgba(8,11,20,0.95) 60%, transparent 100%)', pointerEvents: 'none' }}
             >
               {(state.fieldNodes ?? []).filter(n => !n.active).map(n => {
                 const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
@@ -748,24 +748,68 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 const timeStr = `${mins}:${String(secs).padStart(2, '0')}`;
                 const isUrgent = secsLeft < 60;
                 const pct = Math.min(100, Math.max(0, (n.expiresAt - Date.now()) / (10 * 60 * 1000) * 100));
+                const accentColor = isUrgent ? '#ef4444' : nInfo.color;
+                const glowColor  = isUrgent ? 'rgba(239,68,68,0.55)' : nInfo.glow;
                 return (
                   <button
                     key={n.id}
                     onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
-                    className={`flex-1 flex flex-col items-center justify-center gap-px rounded-lg select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
+                    className={`relative flex-1 flex flex-col items-center justify-center select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
                     style={{
                       pointerEvents: 'auto',
-                      background: 'rgba(10,14,20,0.92)',
-                      border: `1px solid ${isUrgent ? '#ef4444' : nInfo.color}`,
-                      boxShadow: `0 0 ${isUrgent ? 14 : 8}px ${isUrgent ? 'rgba(239,68,68,0.55)' : nInfo.glow}`,
+                      background: 'linear-gradient(160deg, #0d1528 0%, #080c18 100%)',
+                      border: `1px solid ${accentColor}55`,
+                      boxShadow: `0 0 14px ${glowColor}, inset 0 0 14px rgba(0,0,0,0.7), inset 0 1px 0 rgba(201,162,39,0.08)`,
+                      clipPath: 'polygon(0 7px, 7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px))',
                     }}
                     title={`${tierDef.label} ${nInfo.label} Node — ${timeStr} left. Click to gather!`}
                   >
-                    <span style={{ fontSize: '17px', lineHeight: 1, filter: `drop-shadow(0 0 5px ${nInfo.color})` }}>{nInfo.emoji}</span>
-                    <span className="text-[7px] font-black uppercase tracking-wide leading-none" style={{ color: isUrgent ? '#fca5a5' : tierDef.color }}>{tierDef.label[0]}{n.tier}</span>
-                    <span className="text-[7px] tabular-nums font-bold leading-none" style={{ color: isUrgent ? '#fca5a5' : '#64748b' }}>{timeStr}</span>
-                    <div style={{ width: '70%', height: '2px', background: 'rgba(255,255,255,0.08)', borderRadius: '1px', overflow: 'hidden' }}>
-                      <div style={{ width: `${pct}%`, height: '100%', background: isUrgent ? '#ef4444' : nInfo.color, borderRadius: '1px', transition: 'width 1s linear' }} />
+                    {/* Inner inset frame */}
+                    <div style={{
+                      position: 'absolute', inset: 3, pointerEvents: 'none',
+                      border: `1px solid ${accentColor}22`,
+                      clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))',
+                    }} />
+
+                    {/* Gold top-rule */}
+                    <div style={{
+                      position: 'absolute', top: 6, left: '18%', right: '18%', height: '1px',
+                      background: `linear-gradient(90deg, transparent, #c9a22766, transparent)`,
+                    }} />
+
+                    {/* Node emoji */}
+                    <span style={{ fontSize: '19px', lineHeight: 1, zIndex: 1, filter: `drop-shadow(0 0 8px ${accentColor}) drop-shadow(0 0 3px ${accentColor})` }}>
+                      {nInfo.emoji}
+                    </span>
+
+                    {/* Tier label — gold like the logo */}
+                    <span style={{ fontSize: '7px', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: isUrgent ? '#fca5a5' : '#c9a227', lineHeight: 1, zIndex: 1, marginTop: '2px' }}>
+                      T·{n.tier}
+                    </span>
+
+                    {/* Countdown */}
+                    <span style={{ fontSize: '7px', fontWeight: 700, letterSpacing: '0.03em', color: isUrgent ? '#ef4444' : '#475569', lineHeight: 1, zIndex: 1 }}>
+                      {timeStr}
+                    </span>
+
+                    {/* Gold bottom-rule */}
+                    <div style={{
+                      position: 'absolute', bottom: 6, left: '18%', right: '18%', height: '1px',
+                      background: `linear-gradient(90deg, transparent, #c9a22766, transparent)`,
+                    }} />
+
+                    {/* Progress bar */}
+                    <div style={{
+                      position: 'absolute', bottom: 3, left: '12%', right: '12%',
+                      height: '2px', background: 'rgba(255,255,255,0.05)', overflow: 'hidden',
+                    }}>
+                      <div style={{
+                        width: `${pct}%`, height: '100%',
+                        background: isUrgent
+                          ? 'linear-gradient(90deg, #7f1d1d, #ef4444)'
+                          : `linear-gradient(90deg, ${accentColor}88, ${accentColor})`,
+                        transition: 'width 1s linear',
+                      }} />
                     </div>
                   </button>
                 );
