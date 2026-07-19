@@ -717,8 +717,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         {/* ── Node sigil column — sits between image and stats, max 4 shown ── */}
         {!gatheringActive && (state.fieldNodes ?? []).filter(n => !n.active).length > 0 && (
           <div
-            className="flex-shrink-0 flex flex-col gap-1.5 py-2 px-1.5"
-            style={{ width: '72px', background: 'rgba(8,11,20,0.85)', borderLeft: '1px solid rgba(255,255,255,0.05)', borderRight: '1px solid rgba(255,255,255,0.05)' }}
+            className="flex-shrink-0 flex flex-col gap-2 py-2 px-2"
+            style={{ width: '100px', background: 'rgba(8,11,20,0.85)', borderLeft: '1px solid rgba(255,255,255,0.05)', borderRight: '1px solid rgba(255,255,255,0.05)' }}
           >
             {(state.fieldNodes ?? []).filter(n => !n.active).slice(0, 4).map(n => {
               const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
@@ -735,49 +735,39 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 <button
                   key={n.id}
                   onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
-                  className={`relative flex-shrink-0 flex flex-col items-center justify-center w-full select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
+                  className={`relative flex-shrink-0 flex flex-row items-center gap-2 w-full px-2 select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
                   style={{
-                    height: '68px',
-                    background: 'linear-gradient(160deg, #0d1528 0%, #080c18 100%)',
+                    height: '52px',
+                    background: 'linear-gradient(135deg, #0d1528 0%, #080c18 100%)',
                     border: `1px solid ${accentColor}66`,
-                    boxShadow: `0 0 12px ${glowColor}, inset 0 0 10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(201,162,39,0.1)`,
-                    clipPath: 'polygon(0 7px, 7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px))',
+                    boxShadow: `0 0 10px ${glowColor}, inset 0 1px 0 rgba(201,162,39,0.1)`,
+                    borderRadius: '6px',
                   }}
                   title={`${tierDef.label} ${nInfo.label} Node — ${timeStr} left. Click to gather!`}
                 >
-                  {/* Inner inset frame */}
-                  <div style={{
-                    position: 'absolute', inset: 3, pointerEvents: 'none',
-                    border: `1px solid ${accentColor}25`,
-                    clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))',
-                  }} />
-
-                  {/* Gold top-rule */}
-                  <div style={{ position: 'absolute', top: 7, left: '20%', right: '20%', height: '1px', background: 'linear-gradient(90deg, transparent, #c9a22788, transparent)' }} />
-
                   {/* Node emoji */}
-                  <span style={{ fontSize: '22px', lineHeight: 1, zIndex: 1, filter: `drop-shadow(0 0 8px ${accentColor}) drop-shadow(0 0 3px ${accentColor})` }}>
+                  <span style={{ fontSize: '24px', lineHeight: 1, flexShrink: 0, filter: `drop-shadow(0 0 6px ${accentColor})` }}>
                     {nInfo.emoji}
                   </span>
 
-                  {/* Tier label */}
-                  <span style={{ fontSize: '9px', fontWeight: 900, letterSpacing: '0.07em', textTransform: 'uppercase', color: isUrgent ? '#fca5a5' : '#c9a227', lineHeight: 1, zIndex: 1, marginTop: '3px' }}>
-                    T·{n.tier}
-                  </span>
+                  {/* Text block */}
+                  <div className="flex flex-col items-start min-w-0 flex-1">
+                    <span style={{ fontSize: '10px', fontWeight: 900, letterSpacing: '0.04em', textTransform: 'uppercase', color: isUrgent ? '#fca5a5' : '#c9a227', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+                      {nInfo.label}
+                    </span>
+                    <span style={{ fontSize: '10px', fontWeight: 700, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1.2, whiteSpace: 'nowrap' }}>
+                      {tierDef.label}
+                    </span>
+                    <span style={{ fontSize: '11px', fontWeight: 800, letterSpacing: '0.02em', color: isUrgent ? '#ef4444' : '#cbd5e1', lineHeight: 1.2, fontVariantNumeric: 'tabular-nums' }}>
+                      {timeStr}
+                    </span>
+                  </div>
 
-                  {/* Countdown */}
-                  <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.02em', color: isUrgent ? '#ef4444' : '#94a3b8', lineHeight: 1, zIndex: 1 }}>
-                    {timeStr}
-                  </span>
-
-                  {/* Gold bottom-rule */}
-                  <div style={{ position: 'absolute', bottom: 7, left: '20%', right: '20%', height: '1px', background: 'linear-gradient(90deg, transparent, #c9a22788, transparent)' }} />
-
-                  {/* Progress bar */}
-                  <div style={{ position: 'absolute', bottom: 3, left: '10%', right: '10%', height: '2px', background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+                  {/* Progress bar along bottom */}
+                  <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', background: 'rgba(255,255,255,0.06)', borderRadius: '0 0 6px 6px', overflow: 'hidden' }}>
                     <div style={{
                       width: `${pct}%`, height: '100%',
-                      background: isUrgent ? 'linear-gradient(90deg, #7f1d1d, #ef4444)' : `linear-gradient(90deg, ${accentColor}88, ${accentColor})`,
+                      background: isUrgent ? '#ef4444' : accentColor,
                       transition: 'width 1s linear',
                     }} />
                   </div>
