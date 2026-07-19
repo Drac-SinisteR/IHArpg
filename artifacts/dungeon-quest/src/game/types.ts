@@ -177,6 +177,7 @@ export interface GameState {
   foundationStonesBought?: number;
   portalsBuilt?: Record<number, boolean>;
   fieldNode?: FieldNode | null;
+  fieldMaterials?: Record<string, number>;
 }
 
 export type GameAction =
@@ -225,6 +226,6 @@ export type GameAction =
   | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } }
   | { type: 'BUILD_PORTAL'; payload: { zoneId: number } }
   | { type: 'FIELD_NODE_ACTIVATE' }
-  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number } }
+  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string } }
   | { type: 'FIELD_NODE_LEAVE' }
   | { type: 'FIELD_NODE_EXPIRE' };

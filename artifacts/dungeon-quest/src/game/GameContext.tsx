@@ -104,6 +104,7 @@ function createInitialState(): GameState {
     meadowGatherStart: null,
     meadowGatherCount: 0,
     portalsBuilt: {},
+    fieldMaterials: {},
   };
 }
 
@@ -195,6 +196,7 @@ function loadSave(): GameState | null {
     if (saved.meadowActiveNode === undefined) saved.meadowActiveNode = null;
     if (saved.meadowGatherStart === undefined) saved.meadowGatherStart = null;
     if (saved.meadowGatherCount == null) saved.meadowGatherCount = 0;
+    if (!saved.fieldMaterials) saved.fieldMaterials = {};
     saved.skyLockStruck = false; // never persist the overlay across sessions
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
@@ -763,6 +765,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const nInfo = GATHER_NODE_INFO[fn.type];
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       meadowResources[fn.type] += action.payload.amount;
+      const fieldMaterials = { ...(state.fieldMaterials ?? {}) };
+      if (action.payload.amount > 0)
+        fieldMaterials[action.payload.materialKey] = (fieldMaterials[action.payload.materialKey] ?? 0) + action.payload.amount;
       // Grant XP to gather skill (tier amount per gather)
       const nodeXp    = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
       const nodeLevel = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
@@ -778,9 +783,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, fieldNode: null, meadowResources, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
+        return { ...s, fieldNode: null, meadowResources, fieldMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
       }
-      return { ...s, fieldNode: { ...fn, attemptsLeft: newLeft, gathered: newGathered }, meadowResources, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
+      return { ...s, fieldNode: { ...fn, attemptsLeft: newLeft, gathered: newGathered }, meadowResources, fieldMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel };
     }
     case 'FIELD_NODE_LEAVE':
     case 'FIELD_NODE_EXPIRE':

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { wSetTimeout, wClearTimer, wSetInterval } from '@/lib/workerTimer';
 import { useGame } from '@/game/useGame';
-import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID, getPotionCount, GATHER_NODE_INFO, FIELD_NODE_TIERS } from '@/game/data';
+import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID, getPotionCount, GATHER_NODE_INFO, FIELD_NODE_TIERS, FIELD_NODE_DROPS, rollFieldDrop } from '@/game/data';
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
 import { EnemySprite } from './CharacterSprite';
@@ -31,8 +31,9 @@ const ZONE_BG_CLASSES = [
   'zone-singular','zone-origin',
 ];
 
-interface FieldPopup { id: number; amount: number; outcome: 'normal' | 'crit' | 'omega' | 'fail' }
-interface GatherSession { type: string; tier: number; startedAt: number; omegas: number; crits: number; fails: number }
+interface FieldPopup { id: number; amount: number; outcome: 'normal' | 'crit' | 'omega' | 'fail'; materialEmoji: string; materialLabel: string; materialColor: string }
+interface SessionDrop { emoji: string; label: string; rarity: string; color: string; qty: number }
+interface GatherSession { type: string; tier: number; startedAt: number; omegas: number; crits: number; fails: number; drops: Record<string, SessionDrop> }
 type GatherSummary = GatherSession & { gathered: number; endedAt: number }
 
 interface CombatCenterProps {
@@ -102,7 +103,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     if (!prev?.active && state.fieldNode?.active) {
       gatherSessionRef.current = {
         type: state.fieldNode.type, tier: state.fieldNode.tier,
-        startedAt: Date.now(), omegas: 0, crits: 0, fails: 0,
+        startedAt: Date.now(), omegas: 0, crits: 0, fails: 0, drops: {},
       };
     } else if (prev?.active && !state.fieldNode) {
       if (gatherSessionRef.current) {
@@ -126,23 +127,28 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   const handleGather = useCallback(() => {
     const fn = fieldNodeRef.current;
     if (!fn?.active) return;
-    const gatherLevel = Math.max(1, (meadowNodeLevelRef.current ?? {})[fn.type] ?? 1);
+    const material = rollFieldDrop(fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing');
     const r = Math.random();
     let outcome: FieldPopup['outcome'];
     if (r < 0.001) outcome = 'omega';
     else if (r < 0.051) outcome = 'crit';
     else if (r < 0.061) outcome = 'fail';
     else outcome = 'normal';
-    const base = Math.max(1, Math.floor(Math.random() * gatherLevel * 2) + 1);
+    const base = material.minQty + Math.floor(Math.random() * (material.maxQty - material.minQty + 1));
     const amount = outcome === 'omega' ? base * 15 : outcome === 'crit' ? base * 2 : outcome === 'fail' ? 0 : base;
-    dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount } });
+    dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount, materialKey: material.key } });
     if (gatherSessionRef.current) {
       if (outcome === 'omega') gatherSessionRef.current.omegas++;
       else if (outcome === 'crit') gatherSessionRef.current.crits++;
       else if (outcome === 'fail') gatherSessionRef.current.fails++;
+      if (amount > 0) {
+        const d = gatherSessionRef.current.drops;
+        if (d[material.key]) d[material.key] = { ...d[material.key], qty: d[material.key].qty + amount };
+        else d[material.key] = { emoji: material.emoji, label: material.label, rarity: material.rarity, color: material.color, qty: amount };
+      }
     }
     const popId = ++fieldPopupCounter.current;
-    setFieldPopups(prev => [...prev, { id: popId, amount, outcome }]);
+    setFieldPopups(prev => [...prev, { id: popId, amount, outcome, materialEmoji: material.emoji, materialLabel: material.label, materialColor: material.color }]);
     const dur = outcome === 'omega' ? 2500 : outcome === 'crit' ? 2000 : 1200;
     setTimeout(() => setFieldPopups(prev => prev.filter(p => p.id !== popId)), dur);
   }, [dispatch]);
@@ -244,12 +250,12 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 const isFail  = p.outcome === 'fail';
                 const isOmega = p.outcome === 'omega';
                 const isCrit  = p.outcome === 'crit';
-                const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : nInfo.color;
-                const popSize  = isOmega ? 30 : isCrit ? 24 : isFail ? 14 : 18;
-                const popLabel = isFail ? '✕ Miss!' : `+${p.amount}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
+                const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : p.materialColor;
+                const popSize  = isOmega ? 20 : isCrit ? 17 : isFail ? 13 : 14;
+                const popLabel = isFail ? '✕ Miss!' : `+${p.amount} ${p.materialEmoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
                 return (
                   <div key={p.id} className="field-node-popup absolute"
-                    style={{ color: popColor, fontSize: `${popSize}px`, fontWeight: 900, textShadow: `0 0 14px ${popColor}` }}>
+                    style={{ color: popColor, fontSize: `${popSize}px`, fontWeight: 900, textShadow: `0 0 12px ${popColor}`, whiteSpace: 'nowrap' }}>
                     {popLabel}
                   </div>
                 );
@@ -319,6 +325,19 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
                   <div className="h-full rounded-full"
                     style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nInfo.color}66, ${nInfo.color})`, transition: 'width 0.3s ease' }} />
+                </div>
+              </div>
+
+              {/* Possible drops — 10 items with opacity by rarity */}
+              <div>
+                <div className="text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>What you can find</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {FIELD_NODE_DROPS[fn.type as 'forest'|'mountain'|'quarry'|'fishing'].map(d => (
+                    <span key={d.key} title={`${d.label} · ${d.rarity.replace(/_/g,' ')}`}
+                      style={{ fontSize: '15px', opacity: d.rarity === 'common' ? 1 : d.rarity === 'uncommon' ? 0.8 : d.rarity === 'rare' ? 0.65 : d.rarity === 'very_rare' ? 0.5 : d.rarity === 'ultra_rare' ? 0.38 : 0.25, filter: d.rarity === 'legendary' ? `drop-shadow(0 0 5px ${d.color})` : 'none' }}>
+                      {d.emoji}
+                    </span>
+                  ))}
                 </div>
               </div>
 
@@ -448,6 +467,29 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                   </div>
                 </>
               )}
+
+              {/* Materials obtained this session */}
+              {Object.keys(gatherSummary.drops).length > 0 && (() => {
+                const rarityOrder = ['legendary','ultra_rare','very_rare','rare','uncommon','common'];
+                const sorted = Object.entries(gatherSummary.drops).sort((a, b) => rarityOrder.indexOf(a[1].rarity) - rarityOrder.indexOf(b[1].rarity));
+                return (
+                  <>
+                    <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
+                    <div className="w-full flex flex-col gap-1">
+                      <div className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#64748b' }}>Items collected</div>
+                      {sorted.map(([key, d]) => (
+                        <div key={key} className="flex items-center justify-between text-xs">
+                          <span className="font-bold" style={{ color: d.color }}>
+                            {d.emoji} {d.label}
+                            <span className="ml-1.5 text-[9px] uppercase tracking-widest opacity-60">{d.rarity.replace(/_/g,' ')}</span>
+                          </span>
+                          <span className="font-black tabular-nums" style={{ color: d.color }}>×{d.qty}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                );
+              })()}
 
               <div className="h-px w-full" style={{ background: 'rgba(255,255,255,0.07)' }} />
 
