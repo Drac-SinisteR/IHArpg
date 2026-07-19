@@ -428,7 +428,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         const tierDef = FIELD_NODE_TIERS[tier - 1];
         const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
         const levelBonus = Math.floor(gatherLevel / 10);
-        const attempts = baseAttempts * 10 + gatherLevel + levelBonus;
+        const attempts = Math.min(100, baseAttempts + gatherLevel + levelBonus);
         const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
         fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
         const nInfo = GATHER_NODE_INFO[type];
