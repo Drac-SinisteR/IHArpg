@@ -718,7 +718,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         {!gatheringActive && (state.fieldNodes ?? []).filter(n => !n.active).length > 0 && (
           <div
             className="flex-shrink-0 flex flex-col gap-2 py-3 px-2"
-            style={{ width: '130px', background: 'rgba(6,9,18,0.92)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}
+            style={{ width: '155px', background: 'rgba(6,9,18,0.92)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}
           >
             {(state.fieldNodes ?? []).filter(n => !n.active).slice(0, 4).map(n => {
               const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
