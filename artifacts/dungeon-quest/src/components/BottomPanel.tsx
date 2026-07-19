@@ -1708,9 +1708,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Gathering ── */}
                 <div id="guide-gathering"><SectionTitle icon="🌿" color="text-emerald-300">Gathering &amp; The Meadow</SectionTitle></div>
                 <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  After unlocking <span className="text-emerald-300 font-semibold">Zone 12 — The Meadow</span>, you can gather four types of materials from resource nodes. Each node levels up as you gather, producing more material per session. Materials are used to buy Foundation Stones and unlock Sky Forge upgrades.
+                  After unlocking <span className="text-emerald-300 font-semibold">Zone 12 — The Meadow</span>, you can gather four types of materials from resource nodes. Each node levels up as you gather, producing more material and attempts per session. Materials are used to buy Foundation Stones and unlock Sky Forge upgrades.
                 </p>
-                <div className="grid grid-cols-4 gap-2 mb-2">
+                <div className="grid grid-cols-4 gap-2 mb-3">
                   {[
                     { icon: '🌲', name: 'Forest',   label: 'Lumber',  color: 'text-emerald-300', border: 'border-emerald-700/40', bg: 'bg-emerald-900/15' },
                     { icon: '⛰️', name: 'Mountain', label: 'Ore',     color: 'text-stone-300',   border: 'border-stone-600/40',   bg: 'bg-stone-800/20'  },
@@ -1724,7 +1724,19 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     </div>
                   ))}
                 </div>
-                <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together.</Tip>
+
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
+                    <p className="text-xs font-black text-emerald-300 mb-1">⚔️ Field Nodes</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Defeating enemies has a small chance to spawn a <span className="text-emerald-200 font-semibold">Field Node</span> mid-combat — matching the resource types available in that zone. Up to 8 nodes can be active at once. Field nodes expire after 10 minutes if not gathered.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
+                    <p className="text-xs font-black text-yellow-300 mb-1">✨ Rare Drops</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Most gathers yield <span className="text-emerald-200 font-semibold">T1 materials</span>, but occasionally you'll uncover a <span className="text-yellow-200 font-semibold">higher-tier rare find</span> — from Uncommon up to Legendary. Rare finds trigger a glowing popup notification and award <span className="text-yellow-200 font-semibold">bonus Gather XP</span> on top of the usual gain.</p>
+                  </div>
+                </div>
+
+                <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together. Field nodes found during combat use the same rare-drop system as Meadow gathering.</Tip>
 
                 {/* ── Sky Fortress ── */}
                 <div id="guide-skyfortress"><SectionTitle icon="🏰" color="text-sky-300">Sky Fortress</SectionTitle></div>

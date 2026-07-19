@@ -28,8 +28,8 @@ const FEATURES = [
     color: "border-sky-700/30 hover:border-sky-500/50",
   },
   {
-    icon: "🌿", title: "Gathering & Crafting",
-    desc: "Enter The Meadow (Zone 12) to harvest Lumber, Ore, Stone, and Fish from four leveling resource nodes. Materials feed your Foundation Stones and Sky Forge upgrades.",
+    icon: "🌿", title: "Gathering & Rare Finds",
+    desc: "Harvest Lumber, Ore, Stone, and Fish from leveling resource nodes in The Meadow. Enemies also spawn field nodes mid-combat — gather them for bonus materials. Rare higher-tier drops trigger a glowing popup and award bonus Gather XP.",
     color: "border-emerald-700/30 hover:border-emerald-500/50",
   },
   {
