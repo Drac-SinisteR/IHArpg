@@ -11,7 +11,7 @@ import { BottomPanel } from '@/components/BottomPanel';
 import { ChatPanel } from '@/components/ChatPanel';
 import { HpBar } from '@/components/HpBar';
 import { TABS, type Tab } from '@/game/tabs';
-import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID } from '@/game/data';
+import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID, ZONE_TOWER_UPGRADES } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 import { getEventCountdown } from '@/lib/eventUtils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
@@ -174,6 +174,13 @@ function UsernameModal() {
 function ZoneEventRow({ onTower }: { onTower: () => void }) {
   const { state } = useGame();
   const { zone } = state;
+
+  const towerPct = (() => {
+    const upgMap = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
+    const totalLevels = ZONE_TOWER_UPGRADES.reduce((s, u) => s + (upgMap[u.key] ?? 0), 0);
+    const maxLevels   = ZONE_TOWER_UPGRADES.reduce((s, u) => s + u.maxLevel, 0);
+    return maxLevels > 0 ? Math.floor((totalLevels / maxLevels) * 100) : 0;
+  })();
   const [, setTick] = useState(0);
   useEffect(() => { const id = setInterval(() => setTick(n => n + 1), 1000); return () => clearInterval(id); }, []);
 
@@ -205,10 +212,16 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
           </div>
           <button
             onClick={onTower}
-            className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wide transition-all active:scale-95"
+            className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wide transition-all active:scale-95"
             style={{ background: 'rgba(250,204,21,0.08)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.2)' }}
           >
             🏰 Tower
+            <span
+              className="tabular-nums"
+              style={{ color: towerPct >= 100 ? '#4ade80' : '#94a3b8', fontWeight: 700, fontSize: '9px', letterSpacing: 0 }}
+            >
+              {towerPct}%
+            </span>
           </button>
         </div>
 
