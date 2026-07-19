@@ -712,91 +712,80 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           )}
           <FloatingNumbers isPlayer={false} />
 
-          {/* ── Multi-node sigil panel — dark-fantasy badge style ── */}
-          {!gatheringActive && (state.fieldNodes ?? []).filter(n => !n.active).length > 0 && (
-            <div
-              className="absolute right-0 top-0 flex flex-col gap-1.5 py-2 px-1"
-              style={{ width: '58px', zIndex: 10, background: 'none', pointerEvents: 'none' }}
-            >
-              {(state.fieldNodes ?? []).filter(n => !n.active).map(n => {
-                const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
-                const tierDef = FIELD_NODE_TIERS[n.tier - 1];
-                const secsLeft = Math.max(0, Math.ceil((n.expiresAt - Date.now()) / 1000));
-                const mins = Math.floor(secsLeft / 60);
-                const secs = secsLeft % 60;
-                const timeStr = `${mins}:${String(secs).padStart(2, '0')}`;
-                const isUrgent = secsLeft < 60;
-                const pct = Math.min(100, Math.max(0, (n.expiresAt - Date.now()) / (10 * 60 * 1000) * 100));
-                const accentColor = isUrgent ? '#ef4444' : nInfo.color;
-                const glowColor  = isUrgent ? 'rgba(239,68,68,0.55)' : nInfo.glow;
-                return (
-                  <button
-                    key={n.id}
-                    onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
-                    className={`relative flex-shrink-0 flex flex-col items-center justify-center select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
-                    style={{
-                      height: '62px',
-                      pointerEvents: 'auto',
-                      background: 'linear-gradient(160deg, #0d1528 0%, #080c18 100%)',
-                      border: `1px solid ${accentColor}55`,
-                      boxShadow: `0 0 14px ${glowColor}, inset 0 0 14px rgba(0,0,0,0.7), inset 0 1px 0 rgba(201,162,39,0.08)`,
-                      clipPath: 'polygon(0 7px, 7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px))',
-                    }}
-                    title={`${tierDef.label} ${nInfo.label} Node — ${timeStr} left. Click to gather!`}
-                  >
-                    {/* Inner inset frame */}
-                    <div style={{
-                      position: 'absolute', inset: 3, pointerEvents: 'none',
-                      border: `1px solid ${accentColor}22`,
-                      clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))',
-                    }} />
-
-                    {/* Gold top-rule */}
-                    <div style={{
-                      position: 'absolute', top: 6, left: '18%', right: '18%', height: '1px',
-                      background: `linear-gradient(90deg, transparent, #c9a22766, transparent)`,
-                    }} />
-
-                    {/* Node emoji */}
-                    <span style={{ fontSize: '19px', lineHeight: 1, zIndex: 1, filter: `drop-shadow(0 0 8px ${accentColor}) drop-shadow(0 0 3px ${accentColor})` }}>
-                      {nInfo.emoji}
-                    </span>
-
-                    {/* Tier label — gold like the logo */}
-                    <span style={{ fontSize: '7px', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: isUrgent ? '#fca5a5' : '#c9a227', lineHeight: 1, zIndex: 1, marginTop: '2px' }}>
-                      T·{n.tier}
-                    </span>
-
-                    {/* Countdown */}
-                    <span style={{ fontSize: '7px', fontWeight: 700, letterSpacing: '0.03em', color: isUrgent ? '#ef4444' : '#475569', lineHeight: 1, zIndex: 1 }}>
-                      {timeStr}
-                    </span>
-
-                    {/* Gold bottom-rule */}
-                    <div style={{
-                      position: 'absolute', bottom: 6, left: '18%', right: '18%', height: '1px',
-                      background: `linear-gradient(90deg, transparent, #c9a22766, transparent)`,
-                    }} />
-
-                    {/* Progress bar */}
-                    <div style={{
-                      position: 'absolute', bottom: 3, left: '12%', right: '12%',
-                      height: '2px', background: 'rgba(255,255,255,0.05)', overflow: 'hidden',
-                    }}>
-                      <div style={{
-                        width: `${pct}%`, height: '100%',
-                        background: isUrgent
-                          ? 'linear-gradient(90deg, #7f1d1d, #ef4444)'
-                          : `linear-gradient(90deg, ${accentColor}88, ${accentColor})`,
-                        transition: 'width 1s linear',
-                      }} />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
+
+        {/* ── Node sigil column — sits between image and stats, max 4 shown ── */}
+        {!gatheringActive && (state.fieldNodes ?? []).filter(n => !n.active).length > 0 && (
+          <div
+            className="flex-shrink-0 flex flex-col gap-1.5 py-2 px-1.5"
+            style={{ width: '72px', background: 'rgba(8,11,20,0.85)', borderLeft: '1px solid rgba(255,255,255,0.05)', borderRight: '1px solid rgba(255,255,255,0.05)' }}
+          >
+            {(state.fieldNodes ?? []).filter(n => !n.active).slice(0, 4).map(n => {
+              const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
+              const tierDef = FIELD_NODE_TIERS[n.tier - 1];
+              const secsLeft = Math.max(0, Math.ceil((n.expiresAt - Date.now()) / 1000));
+              const mins = Math.floor(secsLeft / 60);
+              const secs = secsLeft % 60;
+              const timeStr = `${mins}:${String(secs).padStart(2, '0')}`;
+              const isUrgent = secsLeft < 60;
+              const pct = Math.min(100, Math.max(0, (n.expiresAt - Date.now()) / (10 * 60 * 1000) * 100));
+              const accentColor = isUrgent ? '#ef4444' : nInfo.color;
+              const glowColor   = isUrgent ? 'rgba(239,68,68,0.55)' : nInfo.glow;
+              return (
+                <button
+                  key={n.id}
+                  onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
+                  className={`relative flex-shrink-0 flex flex-col items-center justify-center w-full select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
+                  style={{
+                    height: '68px',
+                    background: 'linear-gradient(160deg, #0d1528 0%, #080c18 100%)',
+                    border: `1px solid ${accentColor}66`,
+                    boxShadow: `0 0 12px ${glowColor}, inset 0 0 10px rgba(0,0,0,0.6), inset 0 1px 0 rgba(201,162,39,0.1)`,
+                    clipPath: 'polygon(0 7px, 7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px))',
+                  }}
+                  title={`${tierDef.label} ${nInfo.label} Node — ${timeStr} left. Click to gather!`}
+                >
+                  {/* Inner inset frame */}
+                  <div style={{
+                    position: 'absolute', inset: 3, pointerEvents: 'none',
+                    border: `1px solid ${accentColor}25`,
+                    clipPath: 'polygon(0 4px, 4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px))',
+                  }} />
+
+                  {/* Gold top-rule */}
+                  <div style={{ position: 'absolute', top: 7, left: '20%', right: '20%', height: '1px', background: 'linear-gradient(90deg, transparent, #c9a22788, transparent)' }} />
+
+                  {/* Node emoji */}
+                  <span style={{ fontSize: '22px', lineHeight: 1, zIndex: 1, filter: `drop-shadow(0 0 8px ${accentColor}) drop-shadow(0 0 3px ${accentColor})` }}>
+                    {nInfo.emoji}
+                  </span>
+
+                  {/* Tier label */}
+                  <span style={{ fontSize: '9px', fontWeight: 900, letterSpacing: '0.07em', textTransform: 'uppercase', color: isUrgent ? '#fca5a5' : '#c9a227', lineHeight: 1, zIndex: 1, marginTop: '3px' }}>
+                    T·{n.tier}
+                  </span>
+
+                  {/* Countdown */}
+                  <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.02em', color: isUrgent ? '#ef4444' : '#94a3b8', lineHeight: 1, zIndex: 1 }}>
+                    {timeStr}
+                  </span>
+
+                  {/* Gold bottom-rule */}
+                  <div style={{ position: 'absolute', bottom: 7, left: '20%', right: '20%', height: '1px', background: 'linear-gradient(90deg, transparent, #c9a22788, transparent)' }} />
+
+                  {/* Progress bar */}
+                  <div style={{ position: 'absolute', bottom: 3, left: '10%', right: '10%', height: '2px', background: 'rgba(255,255,255,0.07)', overflow: 'hidden' }}>
+                    <div style={{
+                      width: `${pct}%`, height: '100%',
+                      background: isUrgent ? 'linear-gradient(90deg, #7f1d1d, #ef4444)' : `linear-gradient(90deg, ${accentColor}88, ${accentColor})`,
+                      transition: 'width 1s linear',
+                    }} />
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Stats column — right of image */}
         <div
