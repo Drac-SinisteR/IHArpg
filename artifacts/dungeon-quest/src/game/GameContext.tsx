@@ -1385,7 +1385,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
       const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult);
       const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult);
-      const goblinTier = GOBLIN_BASE_LEVELS[state.enemy.name] ?? 0;
+      const goblinTier = state.enemy.name.includes('Goblin') ? (GOBLIN_BASE_LEVELS[state.enemy.name] ?? 0) : 0;
       const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.05)
         ? GOBLIN_BLOOD_BY_TIER[goblinTier].key
         : undefined;
