@@ -20,26 +20,26 @@ const RARITY_ORDER: Record<string, number> = {
 
 /* ── palette ──────────────────────────────────────────────────────────────── */
 const C = {
-  bg0:    '#010408',
-  bg1:    '#050d1a',
-  bg2:    '#081222',
-  panel:  '#060f1e',
-  border: 'rgba(0,200,255,0.10)',
-  borderHi: 'rgba(0,200,255,0.35)',
-  cyan:   '#00c8ff',
-  cyanDim:'rgba(0,200,255,0.12)',
-  cyanGlow:'rgba(0,200,255,0.25)',
-  blue:   '#3b82f6',
+  bg0:    '#060101',
+  bg1:    '#0e0202',
+  bg2:    '#130303',
+  panel:  '#0a0101',
+  border: 'rgba(180,20,20,0.15)',
+  borderHi: 'rgba(220,38,38,0.50)',
+  cyan:   '#ef4444',
+  cyanDim:'rgba(220,38,38,0.14)',
+  cyanGlow:'rgba(220,38,38,0.30)',
+  blue:   '#f87171',
   indigo: '#818cf8',
   gold:   '#f59e0b',
   goldDim:'rgba(245,158,11,0.12)',
-  red:    '#ef4444',
-  redDim: 'rgba(239,68,68,0.12)',
+  red:    '#b91c1c',
+  redDim: 'rgba(185,28,28,0.18)',
   green:  '#10b981',
   greenDim:'rgba(16,185,129,0.10)',
-  textPrimary: '#dbeafe',
-  textSub:     '#93c5fd',
-  textMuted:   '#1e3a5f',
+  textPrimary: '#ffffff',
+  textSub:     '#fca5a5',
+  textMuted:   '#4a1515',
 };
 
 /* ── small reusable pieces ────────────────────────────────────────────────── */
@@ -181,8 +181,8 @@ export function MarketTab() {
     <div className="flex flex-col h-full" style={{
       background: C.bg0,
       backgroundImage: `
-        linear-gradient(rgba(0,200,255,0.015) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0,200,255,0.015) 1px, transparent 1px)
+        linear-gradient(rgba(180,20,20,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(180,20,20,0.06) 1px, transparent 1px)
       `,
       backgroundSize: '32px 32px',
     }}>
