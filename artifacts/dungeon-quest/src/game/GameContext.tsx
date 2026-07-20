@@ -808,16 +808,25 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const fn = (state.fieldNodes ?? []).find(n => n.active);
       if (!fn) return state;
       const nInfo = GATHER_NODE_INFO[fn.type];
+      const gType = fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing';
+      // Apply Meadow Tower gathering bonuses — global effect on all gathering of this resource type
+      const meadowUpg = (state.zoneUpgrades ?? {})[12] ?? {};
+      const fBaseLv = (meadowUpg[`${gType}_base`] ?? 0) as number;
+      const fTwinLv = (meadowUpg[`${gType}_twin`] ?? 0) as number;
+      const fZerkLv = (meadowUpg[`${gType}_zerk`] ?? 0) as number;
+      const fVeinLv = (meadowUpg[`${gType}_vein`] ?? 0) as number;
+      let finalAmount = action.payload.amount;
+      if (fBaseLv > 0 && finalAmount > 0) finalAmount = Math.ceil(finalAmount * (1 + 0.05 * fBaseLv));
+      if (fTwinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fTwinLv) finalAmount *= 2;
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
-      const baseKey = FIELD_NODE_DROPS[fn.type as 'forest'|'mountain'|'quarry'|'fishing'][0].key;
-      if (action.payload.materialKey === baseKey) meadowResources[fn.type] += action.payload.amount;
+      const baseKey = FIELD_NODE_DROPS[gType][0].key;
+      if (action.payload.materialKey === baseKey) meadowResources[gType] += finalAmount;
       const fieldMaterials = { ...(state.fieldMaterials ?? {}) };
-      if (action.payload.amount > 0)
-        fieldMaterials[action.payload.materialKey] = (fieldMaterials[action.payload.materialKey] ?? 0) + action.payload.amount;
+      if (finalAmount > 0)
+        fieldMaterials[action.payload.materialKey] = (fieldMaterials[action.payload.materialKey] ?? 0) + finalAmount;
       // Grant XP to gather skill (tier amount per gather)
       const nodeXp    = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
       const nodeLevel = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
-      const gType = fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing';
       const curLv  = nodeLevel[gType];
       const xpReq  = Math.floor(41 * Math.pow(2, curLv - 1));
       const newXp  = nodeXp[gType] + fn.tier;
@@ -825,29 +834,50 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       else { nodeXp[gType] = newXp; }
       // Discovery: record first time a material is found
       const discoveredMaterials = [...(state.discoveredMaterials ?? [])];
-      if (action.payload.amount > 0 && !discoveredMaterials.includes(action.payload.materialKey)) {
+      if (finalAmount > 0 && !discoveredMaterials.includes(action.payload.materialKey)) {
         discoveredMaterials.push(action.payload.materialKey);
       }
       // Rare drop detection: T2-T10 items show popup + award bonus gather XP
       const droppedItem = FIELD_DROP_BY_KEY[action.payload.materialKey];
       let rareDropToast: GameState['rareDropToast'] = state.rareDropToast ?? null;
-      if (droppedItem && droppedItem.rarity !== 'common' && action.payload.amount > 0) {
+      if (droppedItem && droppedItem.rarity !== 'common' && finalAmount > 0) {
         const xpBonus = RARE_DROP_XP_BONUS[droppedItem.rarity] ?? 5;
         const bonusXpNew = nodeXp[gType] + xpBonus;
         const bonusXpReq = Math.floor(41 * Math.pow(2, nodeLevel[gType] - 1));
         if (bonusXpNew >= bonusXpReq) { nodeLevel[gType] += 1; nodeXp[gType] = bonusXpNew - bonusXpReq; }
         else { nodeXp[gType] = bonusXpNew; }
-        rareDropToast = { key: droppedItem.key, emoji: droppedItem.emoji, label: droppedItem.label, rarity: droppedItem.rarity, color: droppedItem.color, qty: action.payload.amount, xpBonus };
+        rareDropToast = { key: droppedItem.key, emoji: droppedItem.emoji, label: droppedItem.label, rarity: droppedItem.rarity, color: droppedItem.color, qty: finalAmount, xpBonus };
+      }
+      // Rich Vein: extra rare drop roll from Meadow Tower upgrade
+      if (fVeinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fVeinLv) {
+        const bonusDrop = rollFieldDrop(gType);
+        if (bonusDrop.rarity !== 'common') {
+          fieldMaterials[bonusDrop.key] = (fieldMaterials[bonusDrop.key] ?? 0) + 1;
+          if (!discoveredMaterials.includes(bonusDrop.key)) discoveredMaterials.push(bonusDrop.key);
+          if (!rareDropToast) {
+            const xpB = RARE_DROP_XP_BONUS[bonusDrop.rarity] ?? 5;
+            rareDropToast = { key: bonusDrop.key, emoji: bonusDrop.emoji, label: bonusDrop.label, rarity: bonusDrop.rarity, color: bonusDrop.color, qty: 1, xpBonus: xpB };
+            const bxNew = nodeXp[gType] + xpB;
+            const bxReq = Math.floor(41 * Math.pow(2, nodeLevel[gType] - 1));
+            if (bxNew >= bxReq) { nodeLevel[gType] += 1; nodeXp[gType] = bxNew - bxReq; }
+            else { nodeXp[gType] = bxNew; }
+          }
+        }
+      }
+      // Zerk Rush: chance to trigger 2-min rush from any gather of this type
+      let meadowRushUntil = state.meadowRushUntil ?? 0;
+      if (fZerkLv > 0 && meadowRushUntil < Date.now() && Math.random() < 0.003 * fZerkLv) {
+        meadowRushUntil = Date.now() + 120_000;
       }
       const newLeft = fn.attemptsLeft - 1;
-      const newGathered = fn.gathered + action.payload.amount;
+      const newGathered = fn.gathered + finalAmount;
       let s = state;
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast };
+        return { ...s, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, meadowRushUntil };
       }
-      return { ...s, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast };
+      return { ...s, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, meadowRushUntil };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
