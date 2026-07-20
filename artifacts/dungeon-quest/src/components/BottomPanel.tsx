@@ -1536,6 +1536,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: 'Bosses',    anchor: 'bosses'    },
                       { label: 'Shop',      anchor: 'shop'      },
                       { label: 'Gathering', anchor: 'gathering' },
+                      { label: '🏬 Market', anchor: 'market' },
                       { label: '🏰 Sky Fortress', anchor: 'skyfortress' },
                       { label: '✨ Sky Forge',     anchor: 'skyforge'   },
                       { label: 'The Pit',   anchor: 'pit'       },
@@ -1729,7 +1730,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
                     <p className="text-xs font-black text-emerald-300 mb-1">⚔️ Field Nodes</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Defeating enemies has a small chance to spawn a <span className="text-emerald-200 font-semibold">Field Node</span> mid-combat — matching the resource types available in that zone. Up to 8 nodes can be active at once. Field nodes expire after 10 minutes if not gathered.</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Defeating enemies has a small chance to spawn a <span className="text-emerald-200 font-semibold">Field Node</span> mid-combat. Tap <span className="text-white font-semibold">Gather</span> on the node to activate it — you immediately receive <span className="text-yellow-200 font-semibold">×2 the normal gather attempts</span> before combat resumes. Up to 8 nodes can be active at once; they expire after 10 minutes if untouched.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
                     <p className="text-xs font-black text-yellow-300 mb-1">✨ Rare Drops</p>
@@ -1738,6 +1739,31 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
 
                 <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together. Field nodes found during combat use the same rare-drop system as Meadow gathering.</Tip>
+
+                {/* ── Player Market ── */}
+                <div id="guide-market"><SectionTitle icon="🏬" color="text-red-300">Player Market</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  The <span className="text-red-300 font-semibold">Player Market</span> is a live player-to-player exchange — buy and sell gathered materials, potions, and loot directly with other adventurers. Access it from the <span className="text-white font-semibold">🏬 Market</span> tab at the bottom of the screen.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="p-2.5 rounded-xl border border-red-700/40 bg-red-900/10">
+                    <p className="text-xs font-black text-red-300 mb-1">📋 Listing Items</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Open the <span className="text-white font-semibold">Sell</span> tab, pick an item from your inventory, set a quantity and a price per unit in gold, then confirm. Your listing goes live instantly. You can have up to <span className="text-white font-semibold">10 active listings</span> at once.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-red-700/40 bg-red-900/10">
+                    <p className="text-xs font-black text-red-300 mb-1">🛒 Buying Items</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Browse the <span className="text-white font-semibold">All</span> or <span className="text-white font-semibold">Materials / Potions</span> tabs to see what others are selling. Each row shows the item, rarity, seller, quantity, and price per unit. Hit <span className="text-white font-semibold">BUY</span> to instantly purchase — gold is deducted and the item lands in your inventory.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
+                    <p className="text-xs font-black text-amber-300 mb-1">⏳ Listing Expiry</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Listings stay live for <span className="text-white font-semibold">90 days</span>. If your item doesn't sell, open the <span className="text-white font-semibold">My Listings</span> tab and hit <span className="text-white font-semibold">✗ CANCEL</span> to pull it back to your inventory at any time.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
+                    <p className="text-xs font-black text-emerald-300 mb-1">💡 Tips</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Rare-tier materials (Scarce and above) fetch far more than base T1 resources. Check the market before crafting Foundation Stones — you may be able to sell surplus stock for a premium and buy what you need cheaper.</p>
+                  </div>
+                </div>
+                <Tip>The Market is fully live — no cooldowns, no fees. Price is set by the seller; the buyer pays exactly what is listed. Keep an eye on My Listings to cancel and relist at a better price if the market shifts.</Tip>
 
                 {/* ── Sky Fortress ── */}
                 <div id="guide-skyfortress"><SectionTitle icon="🏰" color="text-sky-300">Sky Fortress</SectionTitle></div>

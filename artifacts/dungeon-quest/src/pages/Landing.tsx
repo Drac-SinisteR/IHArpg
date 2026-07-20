@@ -29,7 +29,7 @@ const FEATURES = [
   },
   {
     icon: "🌿", title: "Gathering & Rare Finds",
-    desc: "Harvest Lumber, Ore, Stone, and Fish from leveling resource nodes in The Meadow. Enemies also spawn field nodes mid-combat — gather them for bonus materials. Rare higher-tier drops trigger a glowing popup and award bonus Gather XP.",
+    desc: "Harvest Lumber, Ore, Stone, and Fish from leveling resource nodes in The Meadow. Enemies also spawn field nodes mid-combat — tap one to start gathering and get ×2 the normal attempts. Rare higher-tier drops trigger a glowing popup and award bonus Gather XP.",
     color: "border-emerald-700/30 hover:border-emerald-500/50",
   },
   {
@@ -51,6 +51,11 @@ const FEATURES = [
     icon: "🌌", title: "The Beyond",
     desc: "After clearing all 51 zones, secret realms open. Fight legendary warriors in the Combat Arena or face Tarvokna, the Void Lord (Lv.10,000) in The Void.",
     color: "border-violet-700/30 hover:border-violet-500/50",
+  },
+  {
+    icon: "🏬", title: "Player Market — Live Now",
+    desc: "Buy and sell gathered materials and loot directly with other players. List items at your price, browse the exchange by category, and let listings sit for up to 90 days. A true player-driven economy.",
+    color: "border-red-700/30 hover:border-red-500/50",
   },
   {
     icon: "📊", title: "Global Leaderboard",
@@ -183,6 +188,7 @@ export function Landing() {
           <span className="text-amber-400 font-semibold">51+ cursed zones</span>,{" "}
           <span className="text-red-400 font-semibold">450+ unique monsters</span>,{" "}
           a <span className="text-sky-400 font-semibold">Sky Fortress</span> to build,{" "}
+          a live <span className="text-red-400 font-semibold">Player Market</span>,{" "}
           <span className="text-purple-400 font-semibold">250+ titles</span> to earn, and a live{" "}
           <span className="text-orange-400 font-semibold">global leaderboard</span>.
         </p>
