@@ -1543,6 +1543,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: 'Titles',    anchor: 'titles'    },
                       { label: 'Beyond',    anchor: 'beyond'    },
                       { label: '⚡ Event',  anchor: 'event'     },
+                      { label: '🌑 Shadow', anchor: 'shadow'    },
                     ].map(s => (
                       <a key={s.anchor} href={`#guide-${s.anchor}`}
                         className="text-xs px-2 py-0.5 rounded border border-slate-500/60 text-slate-200 hover:text-white hover:border-amber-400/60 transition-colors bg-slate-800/60">
@@ -2006,6 +2007,27 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   );
                 })()}
                 <Tip>The best time to push a new zone, farm gear, or grind rare enemies is during the event — XP and Gold gains are 5× faster. Plan your biggest grinds for the weekend.</Tip>
+
+                {/* ── Shadow Mode ── */}
+                <div id="guide-shadow"><SectionTitle icon="🌑" color="text-red-400">Shadow Mode — Relax &amp; Auto in the Dark</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-3 leading-relaxed">
+                  See the glowing <span className="text-red-400 font-semibold">🌑 Shadow button</span> fixed in the bottom-right corner of your screen? That's Shadow Mode. One tap plunges the entire game into near-total darkness — a deep black and dark gray shroud that dims everything on your monitor. The Shadow button itself stays fully lit with its eerie cosmic red glow, so you can always find it.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="p-2.5 rounded-xl border border-red-900/50 bg-red-950/20">
+                    <p className="text-xs font-black text-red-400 mb-1">🌑 What It Does</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Casts a near-black overlay across the whole game — brightness drops to almost nothing, colors are desaturated to dark gray. Your screen becomes dramatically easier on your eyes. Great for late-night sessions or just vibing while the AUTO grind runs itself.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-slate-700/40 bg-slate-800/20">
+                    <p className="text-xs font-black text-slate-300 mb-1">☀️ How to Use It</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Tap <span className="text-red-400 font-semibold">Shadow</span> to cast the darkness — the button switches to <span className="text-slate-200 font-semibold">Resume</span>. Tap again to lift the shadow and restore full brightness. The game keeps running underneath; AUTO attack, gathering, and all timers continue uninterrupted.</p>
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl border border-red-900/40 bg-black/30 mb-2">
+                  <p className="text-xs font-black text-red-300 mb-1.5">💡 The IHA Shadow Experience</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">Enable AUTO attack, turn on Shadow Mode, sit back, and let IHAsolo do the grind for you — invisible in the dark, quietly slaying enemies, farming gold, and racking up kills. Check back whenever you like. Tap <span className="text-slate-200 font-semibold">Resume</span> to see your progress, then dive back into the shadows.</p>
+                </div>
+                <Tip>Shadow Mode is purely cosmetic — it doesn't pause or slow the game. Everything runs at full speed in the background. Perfect for AFK grinding during a long session or before bed.</Tip>
 
                 {/* ── Special Thanks ── */}
                 <div className="mt-4 rounded-2xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
