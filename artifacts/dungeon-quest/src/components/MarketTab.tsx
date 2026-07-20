@@ -176,24 +176,19 @@ export function MarketTab() {
 
   const closeSell = () => { setShowSell(false); setSelected(null); setSellQty(''); setSellPrice(''); };
 
-  /* ─── shared wrapper ────────────────────────────────────────────────────── */
-  const Shell = ({ children }: { children: React.ReactNode }) => (
-    <div className="flex flex-col h-full" style={{
-      background: C.bg0,
-      backgroundImage: `
-        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
-      `,
-      backgroundSize: '32px 32px',
-    }}>
-      {children}
-    </div>
-  );
+  const shellStyle: React.CSSProperties = {
+    background: C.bg0,
+    backgroundImage: `
+      linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
+    `,
+    backgroundSize: '32px 32px',
+  };
 
   /* ─── sell panel ────────────────────────────────────────────────────────── */
   if (showSell) {
     return (
-      <Shell>
+      <div className="flex flex-col h-full" style={shellStyle}>
         {/* header */}
         <div className="flex-shrink-0 px-4 py-3" style={{ background: C.bg1, borderBottom: `1px solid ${C.borderHi}`, boxShadow: `0 1px 0 ${C.cyanGlow}` }}>
           <div className="flex items-center gap-3">
@@ -334,13 +329,13 @@ export function MarketTab() {
             </div>
           )}
         </div>
-      </Shell>
+      </div>
     );
   }
 
   /* ─── browse panel ──────────────────────────────────────────────────────── */
   return (
-    <Shell>
+    <div className="flex flex-col h-full" style={shellStyle}>
       {/* header */}
       <div className="flex-shrink-0" style={{ background: C.bg1, borderBottom: `1px solid ${C.borderHi}`, boxShadow: `0 1px 0 ${C.cyanGlow}` }}>
         <div className="px-4 pt-3 pb-2">
@@ -518,6 +513,6 @@ export function MarketTab() {
           </span>
         </div>
       </div>
-    </Shell>
+    </div>
   );
 }
