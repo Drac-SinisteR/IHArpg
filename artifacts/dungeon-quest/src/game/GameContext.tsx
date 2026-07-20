@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
@@ -461,7 +461,18 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         s = addLog(s, `${nInfo.emoji} A ${tierDef.label} ${nInfo.label} node emerged! [${fieldNodes.length}/8 nodes active]`, 'system');
       }
 
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes });
+      // Goblin Blood drop
+      let fieldMaterials = { ...(state.fieldMaterials ?? {}) };
+      let discoveredMaterials = [...(state.discoveredMaterials ?? [])];
+      if (action.payload.goblinBloodKey) {
+        const key = action.payload.goblinBloodKey;
+        fieldMaterials[key] = (fieldMaterials[key] ?? 0) + 1;
+        if (!discoveredMaterials.includes(key)) discoveredMaterials.push(key);
+        const bloodItem = GOBLIN_BLOOD_BY_KEY[key];
+        if (bloodItem) s = addLog(s, `🩸 ${bloodItem.label} dropped from ${state.enemy.name}!`, 'system');
+      }
+
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -1374,8 +1385,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
       const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult);
       const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult);
+      const goblinTier = GOBLIN_BASE_LEVELS[state.enemy.name] ?? 0;
+      const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.05)
+        ? GOBLIN_BLOOD_BY_TIER[goblinTier].key
+        : undefined;
       wSetTimeout(() => {
-        dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain } });
+        dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain, goblinBloodKey } });
         wSetTimeout(() => {
           if (skyLockStrike) {
             const zone0Enemy = spawnEnemy(0, 0, state.enemyKillCounts);

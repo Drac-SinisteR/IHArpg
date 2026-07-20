@@ -1927,6 +1927,45 @@ export const RARE_DROP_XP_BONUS: Record<string, number> = {
   legendary: 1000,
 };
 
+// ── Goblin Blood — zone drop from T5+ goblins (5% chance per kill) ────────
+export const GOBLIN_BASE_LEVELS: Record<string, number> = {
+  'Goblin Scout':           1,
+  'Goblin':                 1,
+  'Crazed Goblin':          2,
+  'Goblin Miner':           2,
+  'Rabid Goblin':           2,
+  'Goblin Rogue':           3,
+  'Goblin Thief':           3,
+  'Goblin Hunter':          3,
+  'Goblin Warrior':         4,
+  'Goblin Zerker':          4,
+  'Dark Goblin':            4,
+  'Goblin Wolf Tamer':      4,
+  'Goblin Elder':           5,
+  'Goblin Warg Rider':      5,
+  'Goblin Wolf Rider Mid':  5,
+  'Goblin Wolf Rider Boss': 5,
+};
+
+export interface GoblinBloodItem {
+  key: string;
+  label: string;
+  emoji: string;
+  rarity: string;
+  color: string;
+  dropNote: string;
+}
+
+export const GOBLIN_BLOOD_BY_TIER: Record<number, GoblinBloodItem> = {
+  5: { key: 'goblin_blood_t5', label: 'Goblin Blood T5', emoji: '🩸', rarity: 'uncommon', color: '#ef4444', dropNote: 'T5 Goblin (5%)' },
+  6: { key: 'goblin_blood_t6', label: 'Goblin Blood T6', emoji: '🩸', rarity: 'rare',     color: '#f97316', dropNote: 'T6 Goblin (5%)' },
+  7: { key: 'goblin_blood_t7', label: 'Goblin Blood T7', emoji: '🩸', rarity: 'epic',     color: '#a855f7', dropNote: 'T7 Goblin (5%)' },
+};
+
+export const GOBLIN_BLOOD_BY_KEY: Record<string, GoblinBloodItem> = Object.fromEntries(
+  Object.values(GOBLIN_BLOOD_BY_TIER).map(b => [b.key, b])
+);
+
 // Each zone has 1–3 node types. Only Meadow (zone 11) has all 4.
 export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
   0:  ['forest'],                          // Whispering Woods
