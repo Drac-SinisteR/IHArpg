@@ -404,11 +404,9 @@ export function MarketTab() {
         <div className="flex-shrink-0 flex items-center gap-2 px-3 py-1"
           style={{ borderBottom: `1px solid ${C.border}` }}>
           <div className="w-7 flex-shrink-0" />
-          <div className="flex-1">
-            <TechLabel>Item</TechLabel>
-          </div>
-          <div className="w-20 text-right"><TechLabel>Qty</TechLabel></div>
-          <div className="w-24 text-right"><TechLabel>Price ea.</TechLabel></div>
+          <div className="flex-1"><TechLabel>Item · Rarity · Seller</TechLabel></div>
+          <div className="flex-shrink-0 pl-1"><TechLabel>Qty</TechLabel></div>
+          <div className="flex-shrink-0 pl-2"><TechLabel>Price ea.</TechLabel></div>
           <div className="w-20 flex-shrink-0" />
         </div>
       )}
@@ -449,31 +447,29 @@ export function MarketTab() {
                   {/* emoji */}
                   <span className="text-lg leading-none w-7 text-center flex-shrink-0">{listing.item_emoji}</span>
 
-                  {/* name + meta */}
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-black truncate" style={{ color: C.textPrimary }}>
+                  {/* name · rarity · seller · qty · price — all one line */}
+                  <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                    <span className="text-xs font-black truncate shrink" style={{ color: C.textPrimary }}>
                       {listing.item_label}
-                    </div>
-                    <div className="flex items-center gap-1.5 mt-0.5">
-                      <span className="text-[8px] font-black uppercase tracking-wider px-1 py-px"
-                        style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
-                        {listing.item_rarity.replace(/_/g,' ')}
-                      </span>
-                      <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: C.textMuted }}>
-                        {listing.seller_name}
-                      </span>
-                    </div>
+                    </span>
+                    <span className="text-[8px] font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
+                      style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
+                      {listing.item_rarity.replace(/_/g,' ')}
+                    </span>
+                    <span className="text-[9px] uppercase tracking-widest font-bold flex-shrink-0" style={{ color: C.textMuted }}>
+                      {listing.seller_name}
+                    </span>
                   </div>
 
                   {/* qty */}
-                  <div className="w-20 text-right">
+                  <div className="flex-shrink-0 text-right pl-1">
                     <span className="text-xs font-black tabular-nums font-mono" style={{ color: C.textSub }}>
                       ×{fmtN(listing.qty)}
                     </span>
                   </div>
 
                   {/* price */}
-                  <div className="w-24 text-right">
+                  <div className="flex-shrink-0 text-right pl-2">
                     <span className="text-xs font-black tabular-nums font-mono" style={{ color: C.gold }}>
                       {fmtN(Number(listing.price_gold))} ◈
                     </span>
