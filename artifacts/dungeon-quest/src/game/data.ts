@@ -1928,6 +1928,7 @@ export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
 
 export interface ZoneTowerUpgradeCost {
   gold: number;
+  souls?: number;
   mats: Array<{ key: string; emoji: string; label: string; qty: number }>;
 }
 
@@ -1944,16 +1945,73 @@ export interface ZoneTowerUpgrade {
   getCost: (level: number) => ZoneTowerUpgradeCost;
 }
 
-// Gold cost for buying the upgrade that takes you FROM level → level+1
-// Curve: 1M × 1.25^level
+// Gold: 100K base, +5% per level (100K@0 → 163K@10 → 1.15M@50 → 13M@100 → 480B@200)
 function _towerGold(level: number): number {
-  return Math.floor(1_000_000 * Math.pow(1.25, level));
+  return Math.floor(100_000 * Math.pow(1.05, level));
+}
+// Basic resource: 1 000 at lv 0, +4% per level
+function _matQty(level: number): number {
+  return Math.max(1, Math.floor(1_000 * Math.pow(1.04, level)));
+}
+// Souls: 0 below lv 100, doubles every 50 levels above that
+function _soulsCost(level: number): number {
+  if (level < 100) return 0;
+  return Math.floor(Math.pow(2, Math.floor((level - 100) / 50)));
+}
+// Shared cost factory — covers lv 0–999 with 11 material-tier breakpoints
+function _upgCost(
+  level: number,
+  goldMult: number,
+  tiers: Array<{ key: string; emoji: string; label: string }>,
+): ZoneTowerUpgradeCost {
+  const [t1, t2, t3, t4, t5] = tiers;
+  const g = Math.floor(_towerGold(level) * goldMult);
+  const q = _matQty(level);
+  const souls = _soulsCost(level);
+  let mats: ZoneTowerUpgradeCost['mats'];
+  if      (level < 10)  mats = [{ ...t1, qty: q }];
+  else if (level < 25)  mats = [{ ...t1, qty: q }, { ...t2, qty: 1 }];
+  else if (level < 50)  mats = [{ ...t1, qty: q }, { ...t2, qty: 3 }];
+  else if (level < 75)  mats = [{ ...t1, qty: q }, { ...t2, qty: 5 }, { ...t3, qty: 1 }];
+  else if (level < 100) mats = [{ ...t1, qty: q }, { ...t3, qty: 3 }];
+  else if (level < 150) mats = [{ ...t1, qty: q }, { ...t3, qty: 5 }, { ...t4, qty: 1 }];
+  else if (level < 200) mats = [{ ...t1, qty: q }, { ...t4, qty: 3 }];
+  else if (level < 300) mats = [{ ...t1, qty: q }, { ...t4, qty: 5 }, { ...t5, qty: 1 }];
+  else if (level < 500) mats = [{ ...t1, qty: q }, { ...t5, qty: 3 }];
+  else if (level < 750) mats = [{ ...t1, qty: q }, { ...t5, qty: 5 }];
+  else                  mats = [{ ...t1, qty: Math.floor(q * 2) }, { ...t5, qty: 5 }];
+  return souls > 0 ? { gold: g, souls, mats } : { gold: g, mats };
 }
 
-// Material qty that scales with level: 200 × 1.12^level
-function _matQty(level: number): number {
-  return Math.max(1, Math.floor(200 * Math.pow(1.12, level)));
-}
+// Per-node material tier tables (T1 common → T5 legendary)
+const _forestT = [
+  { key: 'rough_lumber',  emoji: '🪵', label: 'Rough Lumber'  },
+  { key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb'   },
+  { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom' },
+  { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom'    },
+  { key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw'    },
+];
+const _mountT = [
+  { key: 'iron_chunk',   emoji: '🪨', label: 'Iron Chunk'   },
+  { key: 'coal_seam',    emoji: '⚫', label: 'Coal Seam'    },
+  { key: 'steel_scrap',  emoji: '🔩', label: 'Steel Scrap'  },
+  { key: 'frost_vein',   emoji: '❄️', label: 'Frost Vein'   },
+  { key: 'thunder_ore',  emoji: '⚡', label: 'Thunder Ore'  },
+];
+const _quarryT = [
+  { key: 'common_stone',    emoji: '🧱', label: 'Common Stone'    },
+  { key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard'     },
+  { key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk'     },
+  { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust'   },
+  { key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism' },
+];
+const _fishT = [
+  { key: 'river_fish',      emoji: '🐟', label: 'River Fish'      },
+  { key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp'    },
+  { key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish'  },
+  { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid'      },
+  { key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler' },
+];
 
 export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
 
@@ -1962,43 +2020,22 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     key: 'fortify', type: 'combat',
     emoji: '🛡', label: 'Fortify',
     desc: 'Weaken zone enemies — they spawn with reduced max HP.',
-    maxLevel: 100, effectPerLevel: 'Enemy HP −0.5% per level', accentColor: '#f87171',
-    getCost: (level) => {
-      const q = _matQty(level);
-      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'iron_chunk',  emoji: '🪨', label: 'Iron Chunk',   qty: q }] };
-      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'iron_chunk',  emoji: '🪨', label: 'Iron Chunk',   qty: q }, { key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: q }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: q }, { key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: Math.floor(q * 0.15) }] };
-      return              { gold: _towerGold(level), mats: [{ key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: q }, { key: 'thunder_ore', emoji: '⚡', label: 'Thunder Ore', qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Enemy HP −0.5% per level', accentColor: '#f87171',
+    getCost: (level) => _upgCost(level, 1, _mountT),
   },
   {
     key: 'plunder', type: 'combat',
     emoji: '💰', label: 'Plunder',
     desc: 'Extract more gold from slain enemies in this zone.',
-    maxLevel: 100, effectPerLevel: 'Gold per kill +1% per level', accentColor: '#fbbf24',
-    getCost: (level) => {
-      const q = _matQty(level);
-      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber',  qty: q }] };
-      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'rough_lumber', emoji: '🪵', label: 'Rough Lumber',  qty: q }, { key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb',   qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'forest_herb',  emoji: '🌿', label: 'Forest Herb',   qty: q }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'dusk_mushroom',emoji: '🍄', label: 'Dusk Mushroom', qty: q }, { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: Math.floor(q * 0.15) }] };
-      return              { gold: _towerGold(level), mats: [{ key: 'bloodbloom',   emoji: '🌸', label: 'Bloodbloom',    qty: q }, { key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw',    qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Gold per kill +1% per level', accentColor: '#fbbf24',
+    getCost: (level) => _upgCost(level, 1, _forestT),
   },
   {
     key: 'insight', type: 'combat',
     emoji: '⭐', label: 'Insight',
     desc: 'Sharpen your understanding of this zone, gaining more XP per kill.',
-    maxLevel: 100, effectPerLevel: 'XP per kill +1% per level', accentColor: '#a78bfa',
-    getCost: (level) => {
-      const q = _matQty(level);
-      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'common_stone',    emoji: '🧱', label: 'Common Stone',    qty: q }] };
-      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'common_stone',    emoji: '🧱', label: 'Common Stone',    qty: q }, { key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard',     qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard',     qty: q }, { key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: q }, { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: Math.floor(q * 0.15) }] };
-      return              { gold: _towerGold(level), mats: [{ key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: q }, { key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism', qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'XP per kill +1% per level', accentColor: '#a78bfa',
+    getCost: (level) => _upgCost(level, 1, _quarryT),
   },
 
   // ── Meadow gathering upgrades — Forest Node ──────────────────────────────
@@ -2006,60 +2043,29 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     key: 'forest_base', type: 'gather', group: 'forest',
     emoji: '🌾', label: 'Forest Abundance',
     desc: 'Boosts base Lumber yield per gather tick.',
-    maxLevel: 100, effectPerLevel: 'Base yield +5% per level', accentColor: '#4ade80',
-    getCost: (level) => {
-      const q = _matQty(level);
-      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'rough_lumber',  emoji: '🪵', label: 'Rough Lumber',  qty: q }] };
-      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'rough_lumber',  emoji: '🪵', label: 'Rough Lumber',  qty: q }, { key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb',   qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb',   qty: q }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: q }, { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: Math.floor(q * 0.15) }] };
-      return              { gold: _towerGold(level), mats: [{ key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: q }, { key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw',    qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Base yield +5% per level', accentColor: '#4ade80',
+    getCost: (level) => _upgCost(level, 1, _forestT),
   },
   {
     key: 'forest_twin', type: 'gather', group: 'forest',
     emoji: '⚡', label: 'Forest Twin Harvest',
     desc: 'Chance to harvest Lumber twice in a single gather tick.',
-    maxLevel: 100, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 1.5);
-      if (level < 10)  return { gold: g, mats: [{ key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb',   qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb',   qty: q }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: q }, { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: q }, { key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw',    qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw',    qty: q }, { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
+    getCost: (level) => _upgCost(level, 1.5, _forestT),
   },
   {
     key: 'forest_zerk', type: 'gather', group: 'forest',
     emoji: '🔥', label: 'Forest Zerk Rush',
     desc: 'Chance to enter a frenzied Lumber rush — ticks every 3s for 2 min.',
-    maxLevel: 100, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 2);
-      if (level < 10)  return { gold: g, mats: [{ key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: q }, { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: q }, { key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw',    qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw',    qty: q }, { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw',    qty: q }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
+    getCost: (level) => _upgCost(level, 2, _forestT),
   },
   {
     key: 'forest_vein', type: 'gather', group: 'forest',
     emoji: '💎', label: 'Forest Rich Vein',
     desc: 'Uncovers richer veins — extra rare drop roll each Forest gather.',
-    maxLevel: 100, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 1.2);
-      if (level < 10)  return { gold: g, mats: [{ key: 'rough_lumber',  emoji: '🪵', label: 'Rough Lumber',  qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb',   qty: q }, { key: 'rough_lumber',  emoji: '🪵', label: 'Rough Lumber',  qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: q }, { key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb',   qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: q }, { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom', qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw',    qty: q }, { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom',    qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
+    getCost: (level) => _upgCost(level, 1.2, _forestT),
   },
 
   // ── Meadow gathering upgrades — Mountain Node ─────────────────────────────
@@ -2067,60 +2073,29 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     key: 'mountain_base', type: 'gather', group: 'mountain',
     emoji: '🌾', label: 'Mountain Abundance',
     desc: 'Boosts base Ore yield per gather tick.',
-    maxLevel: 100, effectPerLevel: 'Base yield +5% per level', accentColor: '#94a3b8',
-    getCost: (level) => {
-      const q = _matQty(level);
-      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'iron_chunk',  emoji: '🪨', label: 'Iron Chunk',  qty: q }] };
-      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'iron_chunk',  emoji: '🪨', label: 'Iron Chunk',  qty: q }, { key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: q }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: q }, { key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: Math.floor(q * 0.15) }] };
-      return              { gold: _towerGold(level), mats: [{ key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: q }, { key: 'thunder_ore', emoji: '⚡', label: 'Thunder Ore', qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Base yield +5% per level', accentColor: '#94a3b8',
+    getCost: (level) => _upgCost(level, 1, _mountT),
   },
   {
     key: 'mountain_twin', type: 'gather', group: 'mountain',
     emoji: '⚡', label: 'Mountain Twin Harvest',
     desc: 'Chance to harvest Ore twice in a single gather tick.',
-    maxLevel: 100, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 1.5);
-      if (level < 10)  return { gold: g, mats: [{ key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: q }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: q }, { key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: q }, { key: 'thunder_ore', emoji: '⚡', label: 'Thunder Ore', qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'thunder_ore', emoji: '⚡', label: 'Thunder Ore', qty: q }, { key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
+    getCost: (level) => _upgCost(level, 1.5, _mountT),
   },
   {
     key: 'mountain_zerk', type: 'gather', group: 'mountain',
     emoji: '🔥', label: 'Mountain Zerk Rush',
     desc: 'Chance to enter a frenzied Ore rush — ticks every 3s for 2 min.',
-    maxLevel: 100, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 2);
-      if (level < 10)  return { gold: g, mats: [{ key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: q }, { key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: q }, { key: 'thunder_ore', emoji: '⚡', label: 'Thunder Ore', qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'thunder_ore', emoji: '⚡', label: 'Thunder Ore', qty: q }, { key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'thunder_ore', emoji: '⚡', label: 'Thunder Ore', qty: q }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
+    getCost: (level) => _upgCost(level, 2, _mountT),
   },
   {
     key: 'mountain_vein', type: 'gather', group: 'mountain',
     emoji: '💎', label: 'Mountain Rich Vein',
     desc: 'Uncovers richer veins — extra rare drop roll each Mountain gather.',
-    maxLevel: 100, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 1.2);
-      if (level < 10)  return { gold: g, mats: [{ key: 'iron_chunk',  emoji: '🪨', label: 'Iron Chunk',  qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: q }, { key: 'iron_chunk',  emoji: '🪨', label: 'Iron Chunk',  qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: q }, { key: 'coal_seam',   emoji: '⚫', label: 'Coal Seam',   qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: q }, { key: 'steel_scrap', emoji: '🔩', label: 'Steel Scrap', qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'thunder_ore', emoji: '⚡', label: 'Thunder Ore', qty: q }, { key: 'frost_vein',  emoji: '❄️', label: 'Frost Vein',  qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
+    getCost: (level) => _upgCost(level, 1.2, _mountT),
   },
 
   // ── Meadow gathering upgrades — Quarry Node ───────────────────────────────
@@ -2128,60 +2103,29 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     key: 'quarry_base', type: 'gather', group: 'quarry',
     emoji: '🌾', label: 'Quarry Abundance',
     desc: 'Boosts base Stone yield per gather tick.',
-    maxLevel: 100, effectPerLevel: 'Base yield +5% per level', accentColor: '#fb923c',
-    getCost: (level) => {
-      const q = _matQty(level);
-      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'common_stone',    emoji: '🧱', label: 'Common Stone',    qty: q }] };
-      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'common_stone',    emoji: '🧱', label: 'Common Stone',    qty: q }, { key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard',     qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard',     qty: q }, { key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: q }, { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: Math.floor(q * 0.15) }] };
-      return              { gold: _towerGold(level), mats: [{ key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: q }, { key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism', qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Base yield +5% per level', accentColor: '#fb923c',
+    getCost: (level) => _upgCost(level, 1, _quarryT),
   },
   {
     key: 'quarry_twin', type: 'gather', group: 'quarry',
     emoji: '⚡', label: 'Quarry Twin Harvest',
     desc: 'Chance to harvest Stone twice in a single gather tick.',
-    maxLevel: 100, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 1.5);
-      if (level < 10)  return { gold: g, mats: [{ key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard',     qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard',     qty: q }, { key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: q }, { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: q }, { key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism', qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism', qty: q }, { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
+    getCost: (level) => _upgCost(level, 1.5, _quarryT),
   },
   {
     key: 'quarry_zerk', type: 'gather', group: 'quarry',
     emoji: '🔥', label: 'Quarry Zerk Rush',
     desc: 'Chance to enter a frenzied Stone rush — ticks every 3s for 2 min.',
-    maxLevel: 100, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 2);
-      if (level < 10)  return { gold: g, mats: [{ key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: q }, { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: q }, { key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism', qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism', qty: q }, { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism', qty: q }, { key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
+    getCost: (level) => _upgCost(level, 2, _quarryT),
   },
   {
     key: 'quarry_vein', type: 'gather', group: 'quarry',
     emoji: '💎', label: 'Quarry Rich Vein',
     desc: 'Uncovers richer veins — extra rare drop roll each Quarry gather.',
-    maxLevel: 100, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 1.2);
-      if (level < 10)  return { gold: g, mats: [{ key: 'common_stone',    emoji: '🧱', label: 'Common Stone',    qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard',     qty: q }, { key: 'common_stone',    emoji: '🧱', label: 'Common Stone',    qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: q }, { key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard',     qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: q }, { key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk',     qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism', qty: q }, { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust',   qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
+    getCost: (level) => _upgCost(level, 1.2, _quarryT),
   },
 
   // ── Meadow gathering upgrades — Fishing Node ──────────────────────────────
@@ -2189,59 +2133,28 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     key: 'fishing_base', type: 'gather', group: 'fishing',
     emoji: '🌾', label: 'Fishing Abundance',
     desc: 'Boosts base Fish yield per gather tick.',
-    maxLevel: 100, effectPerLevel: 'Base yield +5% per level', accentColor: '#38bdf8',
-    getCost: (level) => {
-      const q = _matQty(level);
-      if (level < 10)  return { gold: _towerGold(level), mats: [{ key: 'river_fish',      emoji: '🐟', label: 'River Fish',      qty: q }] };
-      if (level < 25)  return { gold: _towerGold(level), mats: [{ key: 'river_fish',      emoji: '🐟', label: 'River Fish',      qty: q }, { key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp',    qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: _towerGold(level), mats: [{ key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp',    qty: q }, { key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: _towerGold(level), mats: [{ key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: q }, { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: Math.floor(q * 0.15) }] };
-      return              { gold: _towerGold(level), mats: [{ key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: q }, { key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler', qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Base yield +5% per level', accentColor: '#38bdf8',
+    getCost: (level) => _upgCost(level, 1, _fishT),
   },
   {
     key: 'fishing_twin', type: 'gather', group: 'fishing',
     emoji: '⚡', label: 'Fishing Twin Harvest',
     desc: 'Chance to harvest Fish twice in a single gather tick.',
-    maxLevel: 100, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 1.5);
-      if (level < 10)  return { gold: g, mats: [{ key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp',    qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp',    qty: q }, { key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: q }, { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: q }, { key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler', qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler', qty: q }, { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
+    getCost: (level) => _upgCost(level, 1.5, _fishT),
   },
   {
     key: 'fishing_zerk', type: 'gather', group: 'fishing',
     emoji: '🔥', label: 'Fishing Zerk Rush',
     desc: 'Chance to enter a frenzied Fish rush — ticks every 3s for 2 min.',
-    maxLevel: 100, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 2);
-      if (level < 10)  return { gold: g, mats: [{ key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: q }, { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: q }, { key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler', qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler', qty: q }, { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler', qty: q }, { key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
+    getCost: (level) => _upgCost(level, 2, _fishT),
   },
   {
     key: 'fishing_vein', type: 'gather', group: 'fishing',
     emoji: '💎', label: 'Fishing Rich Vein',
     desc: 'Uncovers richer veins — extra rare drop roll each Fishing gather.',
-    maxLevel: 100, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
-    getCost: (level) => {
-      const q = _matQty(level);
-      const g = Math.floor(_towerGold(level) * 1.2);
-      if (level < 10)  return { gold: g, mats: [{ key: 'river_fish',      emoji: '🐟', label: 'River Fish',      qty: q }] };
-      if (level < 25)  return { gold: g, mats: [{ key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp',    qty: q }, { key: 'river_fish',      emoji: '🐟', label: 'River Fish',      qty: Math.floor(q * 0.3) }] };
-      if (level < 50)  return { gold: g, mats: [{ key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: q }, { key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp',    qty: Math.floor(q * 0.2) }] };
-      if (level < 75)  return { gold: g, mats: [{ key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: q }, { key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish',  qty: Math.floor(q * 0.15) }] };
-      return              { gold: g, mats: [{ key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler', qty: q }, { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid',      qty: Math.floor(q * 0.1) }] };
-    },
+    maxLevel: 1000, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
+    getCost: (level) => _upgCost(level, 1.2, _fishT),
   },
 ];

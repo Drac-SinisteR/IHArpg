@@ -2535,10 +2535,11 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   const maxed = curLevel >= upg.maxLevel;
                   const cost = maxed ? null : upg.getCost(curLevel);
                   const canAffordGold = cost ? player.gold >= cost.gold : false;
+                  const canAffordSouls = cost ? (cost.souls ? (state.souls ?? 0) >= cost.souls : true) : false;
                   const matAffordability = cost
                     ? cost.mats.map(m => ({ ...m, have: fm[m.key] ?? 0, canAfford: (fm[m.key] ?? 0) >= m.qty }))
                     : [];
-                  const canAfford = canAffordGold && matAffordability.every(m => m.canAfford);
+                  const canAfford = canAffordGold && canAffordSouls && matAffordability.every(m => m.canAfford);
 
                   return (
                     <div key={upg.key}>
@@ -2616,6 +2617,18 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               (have {fmtN(player.gold)})
                             </span>
                           </div>
+                          {/* Souls cost */}
+                          {cost.souls != null && cost.souls > 0 && (
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm">💀</span>
+                              <span className="text-sm font-bold tabular-nums" style={{ color: canAffordSouls ? '#c084fc' : '#ef4444' }}>
+                                {fmtN(cost.souls)} souls
+                              </span>
+                              <span className="text-xs ml-1" style={{ color: '#94a3b8' }}>
+                                (have {fmtN(state.souls ?? 0)})
+                              </span>
+                            </div>
+                          )}
                           {/* Material costs */}
                           {matAffordability.map(m => (
                             <div key={m.key} className="flex items-center gap-2">

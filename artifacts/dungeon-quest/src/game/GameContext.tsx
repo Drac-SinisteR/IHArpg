@@ -893,6 +893,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (curLevel >= upg.maxLevel) return state;
       const cost = upg.getCost(curLevel);
       if (state.player.gold < cost.gold) return state;
+      if (cost.souls && (state.souls ?? 0) < cost.souls) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
       for (const mat of cost.mats) {
         if ((fm[mat.key] ?? 0) < mat.qty) return state;
@@ -901,10 +902,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - mat.qty);
       }
       const player = { ...state.player, gold: state.player.gold - cost.gold };
+      const souls = cost.souls ? (state.souls ?? 0) - cost.souls : (state.souls ?? 0);
       const newZoneMap = { ...curZoneMap, [upgradeKey]: curLevel + 1 };
       const zoneUpgrades = { ...curZoneUpgrades, [zoneId]: newZoneMap };
       return addLog(
-        { ...state, player, fieldMaterials: fm, zoneUpgrades },
+        { ...state, player, souls, fieldMaterials: fm, zoneUpgrades },
         `🏰 ${upg.emoji} ${upg.label} upgraded to level ${curLevel + 1} in ${getZoneName(zoneId)}!`,
         'system'
       );
