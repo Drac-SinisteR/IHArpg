@@ -38,8 +38,8 @@ const C = {
   green:  '#10b981',
   greenDim:'rgba(16,185,129,0.10)',
   textPrimary: '#ffffff',
-  textSub:     '#fca5a5',
-  textMuted:   '#4a1515',
+  textSub:     '#fda4a4',
+  textMuted:   '#9ca3af',
 };
 
 /* ── small reusable pieces ────────────────────────────────────────────────── */
