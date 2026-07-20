@@ -397,9 +397,36 @@ function CraftingTab() {
             Crafting
           </h2>
         </div>
-        <p className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>
+        <p className="text-xs leading-relaxed mb-3" style={{ color: '#94a3b8' }}>
           Combine zone drops into powerful consumables and upgrades.
         </p>
+        {/* Crafting XP / Level bar */}
+        {(() => {
+          const cLvl = state.player.craftingLevel ?? 1;
+          const cXp  = state.player.craftingXp    ?? 0;
+          const xpNeeded = cLvl * 50;
+          const pct = Math.min(100, (cXp / xpNeeded) * 100);
+          return (
+            <div className="rounded-xl border px-3 py-2.5" style={{ background: 'rgba(251,146,60,0.06)', borderColor: 'rgba(251,146,60,0.25)' }}>
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base">⚗</span>
+                  <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Crafting</span>
+                  <span className="text-base font-black tabular-nums ml-1" style={{ color: '#fdba74' }}>Lv.{cLvl}</span>
+                </div>
+                <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{cXp} / {xpNeeded} XP</span>
+              </div>
+              <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                <div className="h-full rounded-full transition-all duration-500"
+                  style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
+              </div>
+              <div className="flex justify-between mt-1" style={{ color: '#475569' }}>
+                <span className="text-[9px]">4–11 XP on success · 2 XP on fail (25% chance)</span>
+                <span className="text-[9px]">{xpNeeded - cXp} to next level</span>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">
@@ -3484,6 +3511,46 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     );
                   })}
                 </div>
+              </div>
+
+              {/* ── Crafting Skill ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: '#fb923c' }}>⚗ Crafting Skill</div>
+                {(() => {
+                  const cLvl = player.craftingLevel ?? 1;
+                  const cXp  = player.craftingXp    ?? 0;
+                  const xpNeeded = cLvl * 50;
+                  const pct = Math.min(100, (cXp / xpNeeded) * 100);
+                  return (
+                    <div className="flex flex-col gap-2 px-3 py-2.5 rounded-xl border bg-slate-900/60"
+                      style={{ borderColor: 'rgba(251,146,60,0.25)' }}>
+                      <div className="flex items-center gap-2">
+                        <span style={{ fontSize: '20px', filter: 'drop-shadow(0 0 6px #fb923c)', lineHeight: 1 }}>⚗</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: '#fb923c' }}>Alchemy</div>
+                          <div className="text-[10px] text-slate-500 leading-none mt-0.5">Crafting</div>
+                        </div>
+                        <div className="flex flex-col items-end">
+                          <span className="text-base font-black tabular-nums leading-none" style={{ color: '#fb923c' }}>Lv.{cLvl}</span>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="flex justify-between text-[9px] mb-0.5" style={{ color: '#475569' }}>
+                          <span>XP to next level</span>
+                          <span className="tabular-nums">{cXp} / {xpNeeded}</span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                          <div className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #c2410cc0, #fb923c)' }} />
+                        </div>
+                      </div>
+                      <div className="flex justify-between text-[9px]" style={{ color: '#475569' }}>
+                        <span>4–11 XP on success</span>
+                        <span>2 XP on fail (25% chance)</span>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* ── Equipped ── */}

@@ -32,6 +32,8 @@ function createInitialPlayer(): PlayerStats {
     superPotions: 0,
     equipment: { weaponTier: 0, armorTier: 0, accessoryTier: 0 },
     totalKills: 0,
+    craftingXp: 0,
+    craftingLevel: 1,
   };
 }
 
@@ -204,6 +206,8 @@ function loadSave(): GameState | null {
     if (!saved.fieldMaterials) saved.fieldMaterials = {};
     if (!saved.discoveredMaterials) saved.discoveredMaterials = [];
     if (saved.meadowPotionExpiry === undefined) saved.meadowPotionExpiry = null;
+    if (saved.player.craftingXp    == null) saved.player.craftingXp    = 0;
+    if (saved.player.craftingLevel == null) saved.player.craftingLevel = 1;
     saved.skyLockStruck = false; // never persist the overlay across sessions
     saved.rareDropToast = null;  // never persist toasts across sessions
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
@@ -1134,16 +1138,39 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       for (const ing of recipe.ingredients) {
         if ((fm[ing.key] ?? 0) < ing.qty) return state;
       }
+      // Always consume ingredients
       for (const ing of recipe.ingredients) {
         fm[ing.key] = Math.max(0, (fm[ing.key] ?? 0) - ing.qty);
+      }
+      // 25% chance to fail — gives 2 XP, no item produced
+      const failed = Math.random() < 0.25;
+      const xpGain = failed ? 2 : (Math.floor(Math.random() * 8) + 4); // fail=2, success=4-11
+      // Apply crafting XP & level-up
+      let cXp   = (state.player.craftingXp    ?? 0) + xpGain;
+      let cLvl  = (state.player.craftingLevel  ?? 1);
+      let leveledUp = false;
+      let xpNeeded = cLvl * 50;
+      while (cXp >= xpNeeded) {
+        cXp -= xpNeeded;
+        cLvl++;
+        xpNeeded = cLvl * 50;
+        leveledUp = true;
+      }
+      const pl = { ...state.player, craftingXp: cXp, craftingLevel: cLvl };
+      if (failed) {
+        return addLog(
+          { ...state, player: pl, fieldMaterials: fm },
+          `💥 Craft failed! Ingredients lost. +${xpGain} crafting XP${leveledUp ? ` ⬆ Crafting Level ${cLvl}!` : ''}`,
+          'system'
+        );
       }
       const potionKey = `craft_potion_t${recipe.tier}`;
       fm[potionKey] = (fm[potionKey] ?? 0) + 1;
       const discovered = state.discoveredMaterials ?? [];
       const discoveredMaterials = discovered.includes(potionKey) ? discovered : [...discovered, potionKey];
       return addLog(
-        { ...state, fieldMaterials: fm, discoveredMaterials },
-        `🧪 ${recipe.label} crafted! Check your Inventorium to use it.`,
+        { ...state, player: pl, fieldMaterials: fm, discoveredMaterials },
+        `🧪 ${recipe.label} crafted! +${xpGain} crafting XP${leveledUp ? ` ⬆ Crafting Level ${cLvl}!` : ''} — check Inventorium to use it.`,
         'system'
       );
     }
