@@ -9,7 +9,7 @@ const FEATURES = [
   },
   {
     icon: "🗺️", title: "51 Zones + Hundreds More",
-    desc: "Fight through Dark Woods all the way to the Origin of All. Defeat each Zone Boss to unlock the next world. Hundreds of new zones and enemies arriving in upcoming updates.",
+    desc: "Fight through Dark Woods all the way to the Origin of All. Defeat each Zone Boss to unlock the next world. 🔒 Lock a zone to loop it indefinitely for focused grinding — unlock with one tap to advance again.",
     color: "border-cyan-700/30 hover:border-cyan-500/50",
   },
   {
@@ -170,6 +170,9 @@ export function Landing() {
 
       {/* Hero */}
       <section className="relative z-10 flex flex-col items-center justify-center text-center pt-20 pb-16 px-6">
+        <div className="mb-3 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-red-500/50 bg-red-500/10 text-red-300 text-xs font-bold tracking-widest uppercase">
+          🔄 Early Access Beta — Refresh often for the latest updates
+        </div>
         <div className="mb-6 inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/8 text-amber-400 text-xs font-bold tracking-widest uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
           Free to Play · No Download Required

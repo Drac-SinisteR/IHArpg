@@ -1531,6 +1531,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     {[
                       { label: 'Combat',    anchor: 'combat'    },
                       { label: 'Zones',     anchor: 'zones'     },
+                      { label: '🔒 Zone Lock', anchor: 'zonelock' },
                       { label: 'Rarities',  anchor: 'rarities'  },
                       { label: 'Stats',     anchor: 'stats'     },
                       { label: 'Bosses',    anchor: 'bosses'    },
@@ -1641,6 +1642,27 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </table>
                 </div>
 
+                {/* ── Zone Lock ── */}
+                <div id="guide-zonelock"><SectionTitle icon="🔒" color="text-amber-300">Zone Lock</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  Every zone row has a <span className="text-amber-300 font-semibold">🔒 lock button</span> in its header. Locking a zone tells the game to <span className="text-white font-semibold">loop that zone indefinitely</span> — after each kill the next enemy respawns there, and the auto-advance that would move you to the next zone is disabled. A banner at the top of the combat area reminds you which zone is locked.
+                </p>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
+                    <p className="text-xs font-black text-amber-300 mb-1">🔒 How to Lock</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Open the <span className="text-white font-semibold">🗺 Atlas</span> tab, find any cleared zone, and click the <span className="text-amber-200 font-semibold">🔒</span> icon on its row. The icon turns amber to confirm the lock is active.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
+                    <p className="text-xs font-black text-emerald-300 mb-1">✅ Best Use Cases</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Farm a specific enemy for kill-bonus milestones (500 / 50,000 kills), grind gold from high-value enemies, or stack field-node gather attempts in a favourite zone.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
+                    <p className="text-xs font-black text-slate-200 mb-1">🔓 How to Unlock</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Click the same 🔒 button again, or tap the <span className="text-amber-200 font-semibold">× Unlock</span> button in the amber banner that appears above the combat area whenever a zone is locked.</p>
+                  </div>
+                </div>
+                <Tip>Zone Lock does not affect any progression counters — kills, XP, gold, and materials all count normally while locked.</Tip>
+
                 {/* ── Rarity ── */}
                 <div id="guide-rarities"><SectionTitle icon="✦" color="text-purple-300">Rarity System</SectionTitle></div>
                 <p className="text-xs text-slate-300 mb-2 leading-relaxed">
@@ -1729,7 +1751,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 mb-3">
+                <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
                     <p className="text-xs font-black text-emerald-300 mb-1">⚔️ Field Nodes</p>
                     <p className="text-xs text-slate-300 leading-relaxed">Defeating enemies has a small chance to spawn a <span className="text-emerald-200 font-semibold">Field Node</span> mid-combat. Tap <span className="text-white font-semibold">Gather</span> on the node to activate it — you immediately receive <span className="text-yellow-200 font-semibold">×2 the normal gather attempts</span> before combat resumes. Up to 8 nodes can be active at once; they expire after 10 minutes if untouched.</p>
@@ -1740,7 +1762,19 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                 </div>
 
-                <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together. Field nodes found during combat use the same rare-drop system as Meadow gathering.</Tip>
+                <div className="p-2.5 rounded-xl border border-indigo-700/40 bg-indigo-900/10 mb-2">
+                  <p className="text-xs font-black text-indigo-300 mb-1">🏰 Zone Tower — Field Node Upgrades</p>
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Each zone's <span className="text-white font-semibold">Tower tab</span> has two upgrades that boost field-node gathering in that zone:
+                  </p>
+                  <div className="flex flex-col gap-0.5 mt-1.5">
+                    <div className="flex justify-between text-xs"><span className="text-slate-300">🌿 Node Attunement (node_spawn)</span><span className="text-indigo-300 font-bold">+0.01% spawn chance per level</span></div>
+                    <div className="flex justify-between text-xs"><span className="text-slate-300">🪨 Node Fortification (node_size)</span><span className="text-indigo-300 font-bold">+1 gather attempt per level</span></div>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">Early levels (0–9) cost Meadow resources (Wood, Ore, Stone, Fish) instead of field materials — so you can start upgrading right after unlocking Zone 12.</p>
+                </div>
+
+                <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together. Field nodes found during combat use the same rare-drop system as Meadow gathering. 🔒 Zone Lock a favourite zone to maximise field-node frequency per session.</Tip>
 
                 {/* ── Player Market ── */}
                 <div id="guide-market"><SectionTitle icon="🏬" color="text-red-300">Player Market</SectionTitle></div>
