@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
-import { FIELD_DROP_BY_KEY, POTION_TIERS, GATHER_NODE_INFO, MEADOW_POTION_ITEM_BY_KEY } from '@/game/data';
+import { FIELD_DROP_BY_KEY, POTION_TIERS, GATHER_NODE_INFO, MEADOW_POTION_ITEM_BY_KEY, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 import { useMarket } from '@/hooks/useMarket';
 import type { MarketListing, MarketTransaction, MarketBuyOrder } from '@/hooks/useMarket';
@@ -163,9 +163,22 @@ export function MarketTab() {
     for (const [key, qty] of Object.entries(state.fieldMaterials ?? {})) {
       if (qty <= 0) continue;
       const def = FIELD_DROP_BY_KEY[key];
-      if (!def) continue;
-      out.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
-        color: def.color, category: def.rarity === 'common' ? 'common' : 'rare', ownedQty: qty });
+      if (def) {
+        out.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
+          color: def.color, category: def.rarity === 'common' ? 'common' : 'rare', ownedQty: qty });
+        continue;
+      }
+      const blood = GOBLIN_BLOOD_BY_KEY[key] ?? DEMON_BLOOD_BY_KEY[key];
+      if (blood) {
+        out.push({ key, label: blood.label, emoji: blood.emoji, rarity: blood.rarity,
+          color: blood.color, category: 'rare', ownedQty: qty });
+        continue;
+      }
+      const oculus = OCULUS_BY_KEY[key];
+      if (oculus) {
+        out.push({ key, label: oculus.label, emoji: oculus.emoji, rarity: oculus.rarity,
+          color: oculus.color, category: 'rare', ownedQty: qty });
+      }
     }
     const potions = [
       { tier: 1, qty: state.player.potions },
@@ -199,6 +212,18 @@ export function MarketTab() {
     for (const [key, def] of Object.entries(FIELD_DROP_BY_KEY)) {
       items.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
         color: def.color, category: (def.rarity === 'common' ? 'common' : 'rare'), ownedQty: 0 });
+    }
+    for (const [key, def] of Object.entries(GOBLIN_BLOOD_BY_KEY)) {
+      items.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
+        color: def.color, category: 'rare', ownedQty: 0 });
+    }
+    for (const [key, def] of Object.entries(DEMON_BLOOD_BY_KEY)) {
+      items.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
+        color: def.color, category: 'rare', ownedQty: 0 });
+    }
+    for (const [key, def] of Object.entries(OCULUS_BY_KEY)) {
+      items.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
+        color: def.color, category: 'rare', ownedQty: 0 });
     }
     for (let tier = 1; tier <= 4; tier++) {
       const def = POTION_TIERS[tier - 1];
