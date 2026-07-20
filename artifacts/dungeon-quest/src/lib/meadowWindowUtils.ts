@@ -23,8 +23,8 @@ function fmtCountdown(totalSec: number): string {
   return `${sec}s`;
 }
 
-// EVENT OVERRIDE — Meadow open to all players
-const MEADOW_EVENT_OVERRIDE = true;
+// EVENT OVERRIDE — set true to open Meadow all day for all players
+const MEADOW_EVENT_OVERRIDE = false;
 
 export function isMeadowWindowActive(): boolean {
   if (MEADOW_EVENT_OVERRIDE) return true;
