@@ -781,7 +781,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, skyLockStruck: false };
     case 'FIELD_NODE_ACTIVATE': {
       const activatedNodes = (state.fieldNodes ?? []).map(n =>
-        n.id === action.payload.id ? { ...n, active: true } : { ...n, active: false }
+        n.id === action.payload.id
+          ? { ...n, active: true, attemptsLeft: n.attemptsLeft * 2 }
+          : { ...n, active: false }
       );
       return { ...state, fieldNodes: activatedNodes };
     }
