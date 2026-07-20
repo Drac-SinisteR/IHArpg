@@ -96,9 +96,11 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           {mw.active ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(74,222,128,0.07)', borderColor: 'rgba(74,222,128,0.30)' }}>
-              <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#4ade80' }}>🌿 Meadow Window</span>
+              <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#4ade80' }}>🌿 {mw.windowLabel}</span>
               <span className="text-[12px] font-semibold" style={{ color: '#86efac' }}>Gather · No Combat</span>
-              <span className="text-[12px] tabular-nums" style={{ color: '#e2e8f0' }}>ends in {mw.endsIn}</span>
+              {mw.endsIn ? (
+                <span className="text-[12px] tabular-nums" style={{ color: '#e2e8f0' }}>ends in {mw.endsIn}</span>
+              ) : null}
             </div>
           ) : (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"

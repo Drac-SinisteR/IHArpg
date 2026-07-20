@@ -48,8 +48,8 @@ export function getMeadowWindowInfo(): {
   if (MEADOW_EVENT_OVERRIDE) {
     return {
       active: true,
-      windowLabel: '🎉 Event — All Day',
-      endsIn: 'Event active',
+      windowLabel: '🎉 All-Day Event',
+      endsIn: '',
       startsIn: '',
       nextWindowLabel: '',
     };
