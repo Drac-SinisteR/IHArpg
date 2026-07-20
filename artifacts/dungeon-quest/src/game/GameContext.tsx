@@ -693,6 +693,23 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, lockedZoneId: action.payload.zoneId };
     case 'UNLOCK_ZONE':
       return { ...state, lockedZoneId: null };
+    case 'LOCK_ADVANCE_ZONE': {
+      const { nextEnemy } = action.payload;
+      const prevZoneId = state.zone.zoneId;
+      const nextZoneId = prevZoneId + 1;
+      const zoneBossKilled = { ...state.zoneBossKilled, [prevZoneId]: true };
+      const zoneBossKillCount = { ...(state.zoneBossKillCount ?? {}), [prevZoneId]: ((state.zoneBossKillCount ?? {})[prevZoneId] ?? 0) + 1 };
+      const zone = { zoneId: nextZoneId, killsInZone: 0 };
+      const maxZoneReached = Math.max(state.maxZoneReached, nextZoneId);
+      const fortifyLv = (state.zoneUpgrades ?? {})[nextZoneId]?.['fortify'] ?? 0;
+      const spawnEn = fortifyLv > 0
+        ? { ...nextEnemy, maxHp: Math.max(1, Math.floor(nextEnemy.maxHp * (1 - 0.005 * fortifyLv))), hp: Math.max(1, Math.floor(nextEnemy.maxHp * (1 - 0.005 * fortifyLv))) }
+        : nextEnemy;
+      let s: GameState = { ...state, lockedZoneId: null, zone, enemy: spawnEn, phase: 'idle', maxZoneReached, zoneBossKilled, zoneBossKillCount, justLeveledUp: false, playerJustCritted: false };
+      s = addLog(s, `🔓 Zone unlocked — advancing to ${getZoneName(nextZoneId)}!`, 'zone');
+      s = addLog(s, `A ${spawnEn.name} (Lv.${spawnEn.level}) appears!`, 'system');
+      return grantNewTitles(s);
+    }
     case 'BUY_ZERK_POTION': {
       const level = state.player.level;
       const cost = level >= 500 ? 5_000_000 : level >= 100 ? 2_000_000 : 500_000;

@@ -220,6 +220,7 @@ export type GameAction =
   | { type: 'BUY_ZERK_POTION' }
   | { type: 'LOCK_ZONE'; payload: { zoneId: number } }
   | { type: 'UNLOCK_ZONE' }
+  | { type: 'LOCK_ADVANCE_ZONE'; payload: { nextEnemy: EnemyStats } }
   | { type: 'ALLOCATE_MASTERY_MARK'; payload: { enemyName: string; category: 'xp' | 'gold' | 'hp' | 'shield' } }
   | { type: 'CLEAR_ZERK' }
   | { type: 'COLLECT_SKY_MATERIAL'; payload: { amount: number } }

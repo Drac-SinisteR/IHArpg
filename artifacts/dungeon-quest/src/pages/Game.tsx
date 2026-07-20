@@ -174,7 +174,7 @@ function UsernameModal() {
 /* ── Zone + Event panels ──────────────────────────────────────── */
 
 function ZoneEventRow({ onTower }: { onTower: () => void }) {
-  const { state } = useGame();
+  const { state, dispatch } = useGame();
   const { zone } = state;
 
   const towerPct = (() => {
@@ -200,12 +200,38 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
     (zone.zoneId === BEYOND_ARENA_ID || zone.zoneId === VOID_ZONE_ID) ? '🌟 THE BEYOND' :
     `ZONE ${zone.zoneId + 1}`;
 
+  // Lock logic — only for normal combat zones (not Meadow/Pit/Beyond/Void/last zone)
+  const isNormalZone = !pitMode && zone.zoneId !== 12 && zone.zoneId !== BEYOND_ARENA_ID && zone.zoneId !== VOID_ZONE_ID && zone.zoneId < ZONES.length - 1;
+  const isLocked = state.lockedZoneId === zone.zoneId;
+  // "Requirement met" = zone has been cleared at least once (locked loop or advance) OR cleared previously
+  const reqMet = isNormalZone && (
+    ((state.zoneBossKillCount ?? {})[zone.zoneId] ?? 0) > 0 ||
+    !!(state.zoneBossKilled ?? {})[zone.zoneId]
+  );
+  // Green = locked AND requirement met
+  const lockIsGreen = isLocked && reqMet;
+
+  function handleLockClick() {
+    if (!isNormalZone) return;
+    if (!isLocked) {
+      // Lock current zone
+      dispatch({ type: 'LOCK_ZONE', payload: { zoneId: zone.zoneId } });
+    } else if (lockIsGreen) {
+      // Advance to next zone immediately
+      const nextEnemy = spawnEnemy(zone.zoneId + 1, 0, state.enemyKillCounts);
+      dispatch({ type: 'LOCK_ADVANCE_ZONE', payload: { nextEnemy } });
+    } else {
+      // Just unlock
+      dispatch({ type: 'UNLOCK_ZONE' });
+    }
+  }
+
   return (
     <div className="flex flex-shrink-0 border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
       {/* Zone panel — kills/HP only */}
       <div className="flex flex-col justify-center px-4 py-2 flex-1" style={{ borderColor: 'rgba(255,255,255,0.06)', background: 'rgba(13,17,23,0.6)' }}>
 
-        {/* Zone name row + Tower button */}
+        {/* Zone name row + lock + Tower button */}
         <div className="flex items-center justify-between mb-1">
           <div className="flex items-center gap-2">
             <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded"
@@ -213,6 +239,35 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
               {zoneLabel}
             </span>
             <span className="text-[13px] font-bold" style={{ color: '#e2e8f0' }}>{zoneName}</span>
+            {/* Zone lock toggle */}
+            {isNormalZone && (
+              <button
+                onClick={handleLockClick}
+                title={
+                  !isLocked ? 'Lock zone (repeat on clear)' :
+                  lockIsGreen ? 'Advance to next zone' :
+                  'Unlock zone'
+                }
+                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-black transition-all active:scale-95"
+                style={{
+                  background: lockIsGreen
+                    ? 'rgba(74,222,128,0.15)'
+                    : isLocked
+                      ? 'rgba(251,191,36,0.12)'
+                      : 'rgba(255,255,255,0.05)',
+                  border: lockIsGreen
+                    ? '1px solid rgba(74,222,128,0.5)'
+                    : isLocked
+                      ? '1px solid rgba(251,191,36,0.35)'
+                      : '1px solid rgba(255,255,255,0.12)',
+                  color: lockIsGreen ? '#4ade80' : isLocked ? '#fbbf24' : '#64748b',
+                  boxShadow: lockIsGreen ? '0 0 8px rgba(74,222,128,0.4)' : 'none',
+                }}
+              >
+                <span style={{ fontSize: '12px' }}>{isLocked ? '🔒' : '🔓'}</span>
+                {lockIsGreen && <span className="text-[9px] font-black tracking-wide" style={{ color: '#4ade80' }}>ADVANCE</span>}
+              </button>
+            )}
           </div>
           <button
             onClick={onTower}
