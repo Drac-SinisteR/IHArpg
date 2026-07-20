@@ -1929,6 +1929,7 @@ export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
 export interface ZoneTowerUpgradeCost {
   gold: number;
   souls?: number;
+  meadowRes?: { forest?: number; mountain?: number; quarry?: number; fishing?: number };
   mats: Array<{ key: string; emoji: string; label: string; qty: number }>;
 }
 
@@ -1958,7 +1959,10 @@ function _soulsCost(level: number): number {
   if (level < 100) return 0;
   return Math.floor(Math.pow(2, Math.floor((level - 100) / 50)));
 }
-// Shared cost factory — covers lv 0–999 with 11 material-tier breakpoints
+// Shared cost factory — covers lv 0–999
+// lv  0-9:  basic meadow resources only (wood/ore/stone/fish)
+// lv 10-24:  meadow resources + 1× T1 field mat
+// lv 25+:   field materials only, escalating through tiers
 function _upgCost(
   level: number,
   goldMult: number,
@@ -1968,19 +1972,28 @@ function _upgCost(
   const g = Math.floor(_towerGold(level) * goldMult);
   const q = _matQty(level);
   const souls = _soulsCost(level);
-  let mats: ZoneTowerUpgradeCost['mats'];
-  if      (level < 10)  mats = [{ ...t1, qty: q }];
-  else if (level < 25)  mats = [{ ...t1, qty: q }, { ...t2, qty: 1 }];
-  else if (level < 50)  mats = [{ ...t1, qty: q }, { ...t2, qty: 3 }];
-  else if (level < 75)  mats = [{ ...t1, qty: q }, { ...t2, qty: 5 }, { ...t3, qty: 1 }];
-  else if (level < 100) mats = [{ ...t1, qty: q }, { ...t3, qty: 3 }];
-  else if (level < 150) mats = [{ ...t1, qty: q }, { ...t3, qty: 5 }, { ...t4, qty: 1 }];
-  else if (level < 200) mats = [{ ...t1, qty: q }, { ...t4, qty: 3 }];
-  else if (level < 300) mats = [{ ...t1, qty: q }, { ...t4, qty: 5 }, { ...t5, qty: 1 }];
-  else if (level < 500) mats = [{ ...t1, qty: q }, { ...t5, qty: 3 }];
-  else if (level < 750) mats = [{ ...t1, qty: q }, { ...t5, qty: 5 }];
-  else                  mats = [{ ...t1, qty: Math.floor(q * 2) }, { ...t5, qty: 5 }];
-  return souls > 0 ? { gold: g, souls, mats } : { gold: g, mats };
+  let mats: ZoneTowerUpgradeCost['mats'] = [];
+  let meadowRes: ZoneTowerUpgradeCost['meadowRes'];
+  if (level < 10) {
+    // Only basic meadow resources — no field drops yet
+    meadowRes = { forest: q, mountain: q, quarry: q, fishing: q };
+  } else if (level < 25) {
+    // Meadow resources + 1× T1 field mat
+    meadowRes = { forest: Math.floor(q * 0.5), mountain: Math.floor(q * 0.5), quarry: Math.floor(q * 0.5), fishing: Math.floor(q * 0.5) };
+    mats = [{ ...t1, qty: 1 }];
+  } else if (level < 50)  { mats = [{ ...t1, qty: q }, { ...t2, qty: 1 }]; }
+  else if (level < 75)    { mats = [{ ...t1, qty: q }, { ...t2, qty: 3 }]; }
+  else if (level < 100)   { mats = [{ ...t1, qty: q }, { ...t2, qty: 5 }, { ...t3, qty: 1 }]; }
+  else if (level < 150)   { mats = [{ ...t1, qty: q }, { ...t3, qty: 3 }]; }
+  else if (level < 200)   { mats = [{ ...t1, qty: q }, { ...t3, qty: 5 }, { ...t4, qty: 1 }]; }
+  else if (level < 300)   { mats = [{ ...t1, qty: q }, { ...t4, qty: 3 }]; }
+  else if (level < 500)   { mats = [{ ...t1, qty: q }, { ...t4, qty: 5 }, { ...t5, qty: 1 }]; }
+  else if (level < 750)   { mats = [{ ...t1, qty: q }, { ...t5, qty: 3 }]; }
+  else                    { mats = [{ ...t1, qty: Math.floor(q * 2) }, { ...t5, qty: 5 }]; }
+  const base: ZoneTowerUpgradeCost = { gold: g, mats };
+  if (meadowRes) base.meadowRes = meadowRes;
+  if (souls > 0) base.souls = souls;
+  return base;
 }
 
 // Per-node material tier tables (T1 common → T5 legendary)

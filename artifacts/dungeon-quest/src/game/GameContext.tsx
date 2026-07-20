@@ -911,6 +911,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const cost = upg.getCost(curLevel);
       if (state.player.gold < cost.gold) return state;
       if (cost.souls && (state.souls ?? 0) < cost.souls) return state;
+      // Check meadow basic resources (wood/ore/stone/fish)
+      const mRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      if (cost.meadowRes) {
+        if ((cost.meadowRes.forest   ?? 0) > (mRes.forest   ?? 0)) return state;
+        if ((cost.meadowRes.mountain ?? 0) > (mRes.mountain ?? 0)) return state;
+        if ((cost.meadowRes.quarry   ?? 0) > (mRes.quarry   ?? 0)) return state;
+        if ((cost.meadowRes.fishing  ?? 0) > (mRes.fishing  ?? 0)) return state;
+      }
       const fm = { ...(state.fieldMaterials ?? {}) };
       for (const mat of cost.mats) {
         if ((fm[mat.key] ?? 0) < mat.qty) return state;
@@ -918,12 +926,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       for (const mat of cost.mats) {
         fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - mat.qty);
       }
+      const meadowResources = cost.meadowRes ? {
+        ...mRes,
+        forest:   Math.max(0, mRes.forest   - (cost.meadowRes.forest   ?? 0)),
+        mountain: Math.max(0, mRes.mountain - (cost.meadowRes.mountain ?? 0)),
+        quarry:   Math.max(0, mRes.quarry   - (cost.meadowRes.quarry   ?? 0)),
+        fishing:  Math.max(0, mRes.fishing  - (cost.meadowRes.fishing  ?? 0)),
+      } : state.meadowResources;
       const player = { ...state.player, gold: state.player.gold - cost.gold };
       const souls = cost.souls ? (state.souls ?? 0) - cost.souls : (state.souls ?? 0);
       const newZoneMap = { ...curZoneMap, [upgradeKey]: curLevel + 1 };
       const zoneUpgrades = { ...curZoneUpgrades, [zoneId]: newZoneMap };
       return addLog(
-        { ...state, player, souls, fieldMaterials: fm, zoneUpgrades },
+        { ...state, player, souls, fieldMaterials: fm, meadowResources, zoneUpgrades },
         `🏰 ${upg.emoji} ${upg.label} upgraded to level ${curLevel + 1} in ${getZoneName(zoneId)}!`,
         'system'
       );

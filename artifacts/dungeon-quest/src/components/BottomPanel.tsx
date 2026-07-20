@@ -2536,10 +2536,17 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   const cost = maxed ? null : upg.getCost(curLevel);
                   const canAffordGold = cost ? player.gold >= cost.gold : false;
                   const canAffordSouls = cost ? (cost.souls ? (state.souls ?? 0) >= cost.souls : true) : false;
+                  const mRes = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+                  const meadowResAffordability = cost?.meadowRes ? [
+                    { key: 'forest',   emoji: '🌲', label: 'Lumber', qty: cost.meadowRes.forest   ?? 0, have: mRes.forest   ?? 0, canAfford: (mRes.forest   ?? 0) >= (cost.meadowRes.forest   ?? 0) },
+                    { key: 'mountain', emoji: '⛰️', label: 'Ore',    qty: cost.meadowRes.mountain ?? 0, have: mRes.mountain ?? 0, canAfford: (mRes.mountain ?? 0) >= (cost.meadowRes.mountain ?? 0) },
+                    { key: 'quarry',   emoji: '🪨', label: 'Stone',  qty: cost.meadowRes.quarry   ?? 0, have: mRes.quarry   ?? 0, canAfford: (mRes.quarry   ?? 0) >= (cost.meadowRes.quarry   ?? 0) },
+                    { key: 'fishing',  emoji: '🐟', label: 'Fish',   qty: cost.meadowRes.fishing  ?? 0, have: mRes.fishing  ?? 0, canAfford: (mRes.fishing  ?? 0) >= (cost.meadowRes.fishing  ?? 0) },
+                  ].filter(r => r.qty > 0) : [];
                   const matAffordability = cost
                     ? cost.mats.map(m => ({ ...m, have: fm[m.key] ?? 0, canAfford: (fm[m.key] ?? 0) >= m.qty }))
                     : [];
-                  const canAfford = canAffordGold && canAffordSouls && matAffordability.every(m => m.canAfford);
+                  const canAfford = canAffordGold && canAffordSouls && meadowResAffordability.every(r => r.canAfford) && matAffordability.every(m => m.canAfford);
 
                   return (
                     <div key={upg.key}>
@@ -2617,6 +2624,18 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               (have {fmtN(player.gold)})
                             </span>
                           </div>
+                          {/* Basic meadow resource costs (wood/ore/stone/fish) */}
+                          {meadowResAffordability.map(r => (
+                            <div key={r.key} className="flex items-center gap-2">
+                              <span className="text-sm">{r.emoji}</span>
+                              <span className="text-sm font-bold tabular-nums" style={{ color: r.canAfford ? '#e2e8f0' : '#ef4444' }}>
+                                {fmtN(r.qty)} {r.label}
+                              </span>
+                              <span className="text-xs ml-1" style={{ color: '#94a3b8' }}>
+                                (have {fmtN(r.have)})
+                              </span>
+                            </div>
+                          ))}
                           {/* Souls cost */}
                           {cost.souls != null && cost.souls > 0 && (
                             <div className="flex items-center gap-2">
@@ -2629,7 +2648,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               </span>
                             </div>
                           )}
-                          {/* Material costs */}
+                          {/* Field material costs */}
                           {matAffordability.map(m => (
                             <div key={m.key} className="flex items-center gap-2">
                               <span className="text-sm">{m.emoji}</span>
