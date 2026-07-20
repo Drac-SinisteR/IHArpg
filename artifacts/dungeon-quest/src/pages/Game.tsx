@@ -480,9 +480,9 @@ function GameContent() {
           className="fixed inset-0 pointer-events-none"
           style={{
             zIndex: 9000,
-            background: 'radial-gradient(ellipse at center, rgba(60,0,0,0.55) 0%, rgba(0,0,0,0.92) 100%)',
-            backdropFilter: 'brightness(0.18) saturate(0.4)',
-            WebkitBackdropFilter: 'brightness(0.18) saturate(0.4)',
+            background: 'radial-gradient(ellipse at center, rgba(20,20,20,0.6) 0%, rgba(0,0,0,0.97) 100%)',
+            backdropFilter: 'brightness(0.08) grayscale(0.85)',
+            WebkitBackdropFilter: 'brightness(0.08) grayscale(0.85)',
           }}
         />
       )}
@@ -495,8 +495,8 @@ function GameContent() {
           bottom: '24px',
           right: '24px',
           zIndex: 9999,
-          width: '58px',
-          height: '58px',
+          width: '76px',
+          height: '76px',
           borderRadius: '50%',
           border: shadowMode
             ? '2px solid rgba(255,30,30,0.9)'
@@ -519,7 +519,7 @@ function GameContent() {
         title={shadowMode ? 'Lift the Shadow' : 'Cast Shadow'}
       >
         <span style={{
-          fontSize: shadowMode ? '22px' : '20px',
+          fontSize: shadowMode ? '28px' : '26px',
           lineHeight: 1,
           filter: shadowMode
             ? 'drop-shadow(0 0 6px rgba(255,60,60,0.9)) drop-shadow(0 0 14px rgba(200,0,0,0.7))'
@@ -527,14 +527,14 @@ function GameContent() {
           transition: 'all 0.3s ease',
         }}>🌑</span>
         <span style={{
-          fontSize: '7px',
+          fontSize: '9px',
           fontWeight: 900,
-          letterSpacing: '0.12em',
+          letterSpacing: '0.10em',
           textTransform: 'uppercase',
           color: shadowMode ? '#ff4444' : '#cc2222',
           textShadow: shadowMode ? '0 0 8px rgba(255,60,60,0.9)' : '0 0 4px rgba(180,20,20,0.6)',
           transition: 'all 0.3s ease',
-        }}>{shadowMode ? 'LIFT' : 'DARK'}</span>
+        }}>{shadowMode ? 'Resume' : 'Shadow'}</span>
       </button>
 
       <style>{`
