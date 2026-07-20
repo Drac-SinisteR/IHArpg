@@ -100,6 +100,11 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Frenzied Bat Swarm', emoji: '🦇', category: 'beast',  baseLevel: 11, levelVariance: 2 },
     { name: 'Were-Bat',           emoji: '🦇', category: 'beast',  baseLevel: 12, levelVariance: 2 },
     { name: 'Vampire Bat',        emoji: '🦇', category: 'undead', baseLevel: 13, levelVariance: 1 },
+    // Goblin invaders — T6 Epic, T7 Legendary
+    { name: 'Goblin Champion',    emoji: '👺', category: 'humanoid', baseLevel:  8, levelVariance: 1 },
+    { name: 'Goblin Hexer',       emoji: '👺', category: 'humanoid', baseLevel: 10, levelVariance: 1 },
+    { name: 'Goblin Warlord',     emoji: '👺', category: 'humanoid', baseLevel: 12, levelVariance: 1 },
+    { name: 'Goblin Shaman',      emoji: '👺', category: 'humanoid', baseLevel: 14, levelVariance: 1 },
   ],
   2: [ // Graveyard (lv 12–22)
     { name: 'Skeleton',           emoji: '💀', category: 'undead', baseLevel: 12, levelVariance: 2 },
@@ -114,6 +119,9 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Lesser Reaper',      emoji: '☠️', category: 'undead', baseLevel: 18, levelVariance: 2 },
     { name: 'Crimson Reaper',     emoji: '🩸', category: 'undead', baseLevel: 19, levelVariance: 2 },
     { name: 'Necro Reaper',       emoji: '🧙', category: 'undead', baseLevel: 20, levelVariance: 2 },
+    // Goblin scavengers — T8 Ancient
+    { name: 'Goblin Blood Knight', emoji: '👺', category: 'humanoid', baseLevel: 17, levelVariance: 2 },
+    { name: 'Goblin Siege Master', emoji: '👺', category: 'humanoid', baseLevel: 20, levelVariance: 2 },
   ],
   3: [ // Haunted Castle (lv 22–36)
     { name: 'Summoner',             emoji: '🔮', category: 'humanoid', baseLevel: 22, levelVariance: 2 },
@@ -126,6 +134,10 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Rune Magi',            emoji: '🔮', category: 'humanoid', baseLevel: 30, levelVariance: 2 },
     { name: 'Dragon Knight',        emoji: '🐉', category: 'humanoid', baseLevel: 32, levelVariance: 3 },
     { name: 'Rune Knight Lord',     emoji: '⚔️', category: 'humanoid', baseLevel: 34, levelVariance: 2 },
+    // Goblin mercenaries — T9 Mythic, T10 Transcendent
+    { name: 'Goblin War Chief',    emoji: '👺', category: 'humanoid', baseLevel: 26, levelVariance: 2 },
+    { name: 'Goblin Mystic',       emoji: '👺', category: 'humanoid', baseLevel: 30, levelVariance: 2 },
+    { name: 'Goblin Overlord',     emoji: '👺', category: 'humanoid', baseLevel: 34, levelVariance: 2 },
   ],
   4: [ // Demon Realm (lv 22–36)
     { name: 'Fire Imp',         emoji: '😈', category: 'demon',    baseLevel: 22, levelVariance: 3 },
@@ -153,6 +165,12 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Permafrost Wyrm',  emoji: '🐍', category: 'beast',    baseLevel: 50, levelVariance: 4 },
     { name: 'Yeti',             emoji: '🦣', category: 'beast',    baseLevel: 51, levelVariance: 3 },
     { name: 'Polar Revenant',   emoji: '💀', category: 'undead',   baseLevel: 52, levelVariance: 4 },
+    // Goblin raiders — T11 Celestial
+    { name: 'Shadow Goblin',    emoji: '👺', category: 'humanoid', baseLevel: 40, levelVariance: 3 },
+    { name: 'Dark Goblin Seer', emoji: '👺', category: 'humanoid', baseLevel: 47, levelVariance: 3 },
+    // Demon stragglers — T8 Ancient
+    { name: 'Hell Archon',      emoji: '😈', category: 'demon',    baseLevel: 43, levelVariance: 3 },
+    { name: 'Soul Harvester',   emoji: '👿', category: 'demon',    baseLevel: 49, levelVariance: 3 },
   ],
   6: [ // Volcanic Crater (lv 52–72)
     { name: 'Magma Crab',       emoji: '🦀', category: 'beast',    baseLevel: 52, levelVariance: 4 },
@@ -166,6 +184,12 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Ash Wraith',       emoji: '👻', category: 'undead',   baseLevel: 66, levelVariance: 4 },
     { name: 'Magma Titan',      emoji: '🌋', category: 'beast',    baseLevel: 68, levelVariance: 5 },
     { name: 'Cinder Fiend',     emoji: '👿', category: 'demon',    baseLevel: 70, levelVariance: 4 },
+    // Goblin cultists — T12 Divine
+    { name: 'Void Goblin',         emoji: '👺', category: 'humanoid', baseLevel: 57, levelVariance: 4 },
+    { name: 'Cursed Goblin Lord',  emoji: '👺', category: 'humanoid', baseLevel: 65, levelVariance: 4 },
+    // Demon raiders — T9 Mythic
+    { name: 'Demon Overlord',      emoji: '👹', category: 'demon',    baseLevel: 57, levelVariance: 4 },
+    { name: 'Void Demon',          emoji: '😈', category: 'demon',    baseLevel: 66, levelVariance: 4 },
   ],
   7: [ // Sunken Ruins (lv 72–94)
     { name: 'Sea Serpent',      emoji: '🐍', category: 'beast',    baseLevel: 72, levelVariance: 4 },
@@ -179,6 +203,9 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Tide Wraith',      emoji: '🌊', category: 'undead',   baseLevel: 88, levelVariance: 5 },
     { name: 'Ancient Leviathan',emoji: '🐋', category: 'beast',    baseLevel: 90, levelVariance: 5 },
     { name: 'Sunken Lich',      emoji: '🧙', category: 'undead',   baseLevel: 93, levelVariance: 4 },
+    // Goblin warlords — T13 Ethereal
+    { name: 'Chaos Goblin',       emoji: '👺', category: 'humanoid', baseLevel: 77, levelVariance: 4 },
+    { name: 'Goblin Rift Walker',  emoji: '👺', category: 'humanoid', baseLevel: 87, levelVariance: 4 },
   ],
   8: [ // Cursed Swamp (lv 94–122)
     { name: 'Bog Witch',        emoji: '🧙', category: 'humanoid', baseLevel:  94, levelVariance: 5 },
@@ -192,6 +219,11 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Blighted Drake',   emoji: '🐉', category: 'beast',    baseLevel: 114, levelVariance: 6 },
     { name: 'Swamp Hag',        emoji: '🧙', category: 'humanoid', baseLevel: 117, levelVariance: 6 },
     { name: 'Mire Leviathan',   emoji: '🐋', category: 'beast',    baseLevel: 120, levelVariance: 6 },
+    // Goblin plague-bearers — T14 Astral
+    { name: 'Plague Goblin Titan', emoji: '👺', category: 'humanoid', baseLevel:  99, levelVariance: 5 },
+    { name: 'Goblin Dreadlord',    emoji: '👺', category: 'humanoid', baseLevel: 114, levelVariance: 5 },
+    // Demon warlord — T10 Transcendent
+    { name: 'Infernal King',       emoji: '👹', category: 'demon',    baseLevel: 104, levelVariance: 5 },
   ],
   9: [ // Shadow Realm (lv 122–158)
     { name: 'Shadow Walker',    emoji: '🌑', category: 'demon',    baseLevel: 122, levelVariance: 6 },
@@ -205,7 +237,13 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Oblivion Fiend',   emoji: '👹', category: 'demon',    baseLevel: 150, levelVariance: 7 },
     { name: 'Umbra Dragon',     emoji: '🐉', category: 'demon',    baseLevel: 154, levelVariance: 7 },
     { name: 'Shade Colossus',   emoji: '🌑', category: 'demon',    baseLevel: 157, levelVariance: 6 },
-    { name: 'Dark God-Spawn',   emoji: '👹', category: 'demon',    baseLevel: 158, levelVariance: 6 },
+    { name: 'Dark God-Spawn',      emoji: '👹', category: 'demon',    baseLevel: 158, levelVariance: 6 },
+    // Goblin shadow warriors — T15 Void
+    { name: 'Ancient Goblin Warlord', emoji: '👺', category: 'humanoid', baseLevel: 127, levelVariance: 6 },
+    { name: 'Goblin Harbinger',    emoji: '👺', category: 'humanoid', baseLevel: 144, levelVariance: 6 },
+    // Eclipse Golem variants — T6 Epic, T7 Legendary
+    { name: 'Dusk Golem',          emoji: '🗿', category: 'demon',    baseLevel: 143, levelVariance: 6 },
+    { name: 'Void Eclipse Golem',  emoji: '🗿', category: 'demon',    baseLevel: 152, levelVariance: 6 },
   ],
   10: [ // Crystal Cavern (lv 158–200)
     { name: 'Crystal Scorpion', emoji: '🦂', category: 'beast',    baseLevel: 158, levelVariance: 7 },
@@ -218,7 +256,13 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Amethyst Elemental',emoji:'💜', category: 'beast',    baseLevel: 184, levelVariance: 8 },
     { name: 'Diamond Titan',    emoji: '💎', category: 'beast',    baseLevel: 188, levelVariance: 8 },
     { name: 'Quartz Dragon',    emoji: '🐉', category: 'beast',    baseLevel: 194, levelVariance: 8 },
-    { name: 'Ruby Colossus',    emoji: '🔴', category: 'beast',    baseLevel: 199, levelVariance: 7 },
+    { name: 'Ruby Colossus',        emoji: '🔴', category: 'beast',    baseLevel: 199, levelVariance: 7 },
+    // Goblin gem-hunters — T16 Shadow
+    { name: 'Eclipse Goblin',       emoji: '👺', category: 'humanoid', baseLevel: 163, levelVariance: 7 },
+    { name: 'Goblin Soul Reaper',   emoji: '👺', category: 'humanoid', baseLevel: 180, levelVariance: 7 },
+    // Eclipse Golem variants — T8 Ancient, T9 Mythic
+    { name: 'Shadow Eclipse Golem', emoji: '🗿', category: 'demon',    baseLevel: 163, levelVariance: 7 },
+    { name: 'Chaos Eclipse Golem',  emoji: '🗿', category: 'demon',    baseLevel: 182, levelVariance: 7 },
   ],
   11: [ // Sky Fortress (lv 200–248)
     { name: 'Storm Eagle',      emoji: '🦅', category: 'beast',    baseLevel: 200, levelVariance: 8 },
@@ -231,7 +275,12 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Tempest Wyvern',   emoji: '🌪️', category: 'beast',    baseLevel: 233, levelVariance: 9 },
     { name: 'Celestial Golem',  emoji: '🗿', category: 'beast',    baseLevel: 238, levelVariance: 9 },
     { name: 'Gale Titan',       emoji: '💨', category: 'beast',    baseLevel: 243, levelVariance: 9 },
-    { name: 'Sky Dragon',       emoji: '🐉', category: 'beast',    baseLevel: 248, levelVariance: 9 },
+    { name: 'Sky Dragon',           emoji: '🐉', category: 'beast',    baseLevel: 248, levelVariance: 9 },
+    // Goblin skyborne raiders — T17 Chaos
+    { name: 'Omega Goblin',         emoji: '👺', category: 'humanoid', baseLevel: 210, levelVariance: 8 },
+    { name: 'Omega Goblin Warlord', emoji: '👺', category: 'humanoid', baseLevel: 235, levelVariance: 8 },
+    // Eclipse Golem variant — T10 Transcendent
+    { name: 'Ancient Eclipse Golem',emoji: '🗿', category: 'demon',    baseLevel: 220, levelVariance: 8 },
   ],
   12: [ // Undead Crypt (lv 248–305)
     { name: 'Ancient Zombie',   emoji: '🧟', category: 'undead',   baseLevel: 248, levelVariance:  9 },
@@ -259,6 +308,8 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Dragon Champion',  emoji: '🛡️', category: 'humanoid', baseLevel: 358, levelVariance: 11 },
     { name: 'Ancient Drake',    emoji: '🐉', category: 'beast',    baseLevel: 364, levelVariance: 11 },
     { name: 'Elder Dragon',     emoji: '🐉', category: 'beast',    baseLevel: 370, levelVariance: 11 },
+    // Goblin god-slayer — T18 Omega
+    { name: 'Goblin God-Slayer', emoji: '👺', category: 'humanoid', baseLevel: 320, levelVariance: 10 },
   ],
   14: [ // Abyssal Depths (lv 370–440)
     { name: 'Abyssal Crab',     emoji: '🦀', category: 'beast',    baseLevel: 370, levelVariance: 11 },
@@ -310,7 +361,14 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Rift Dragon',       emoji: '🐉', category: 'demon',   baseLevel: 693, levelVariance: 15 },
     { name: 'Void Colossus',     emoji: '👹', category: 'demon',   baseLevel: 703, levelVariance: 15 },
     { name: 'Oblivion Drake',    emoji: '🐉', category: 'demon',   baseLevel: 713, levelVariance: 15 },
-    { name: 'Null God',          emoji: '👹', category: 'demon',   baseLevel: 720, levelVariance: 14 },
+    { name: 'Null God',              emoji: '👹', category: 'demon',    baseLevel: 720, levelVariance: 14 },
+    // Goblin cosmic invader — T19 Cosmic
+    { name: 'Cosmic Goblin',         emoji: '👺', category: 'humanoid', baseLevel: 635, levelVariance: 13 },
+    // Demon elites — T11 Celestial
+    { name: 'Chaos Demon',           emoji: '👿', category: 'demon',    baseLevel: 633, levelVariance: 13 },
+    { name: 'Demon War God',         emoji: '👹', category: 'demon',    baseLevel: 655, levelVariance: 13 },
+    // Eclipse Golem — T11 Celestial
+    { name: 'Astral Eclipse Golem',  emoji: '🗿', category: 'demon',    baseLevel: 640, levelVariance: 13 },
   ],
   18: [ // Celestial Spire (lv 720–830)
     { name: 'Fallen Angel',      emoji: '👼', category: 'humanoid', baseLevel: 720, levelVariance: 15 },
@@ -323,7 +381,9 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Solar Drake',       emoji: '☀️', category: 'beast',    baseLevel: 796, levelVariance: 16 },
     { name: 'Celestial Dragon',  emoji: '🐉', category: 'beast',    baseLevel: 807, levelVariance: 16 },
     { name: 'Empyrean Titan',    emoji: '🌟', category: 'humanoid', baseLevel: 818, levelVariance: 16 },
-    { name: 'Celestial God',     emoji: '✨', category: 'humanoid', baseLevel: 828, levelVariance: 15 },
+    { name: 'Celestial God',         emoji: '✨', category: 'humanoid', baseLevel: 828, levelVariance: 15 },
+    // Eclipse Golem — T12 Divine
+    { name: 'Celestial Eclipse Golem', emoji: '🗿', category: 'demon',  baseLevel: 739, levelVariance: 14 },
   ],
   19: [ // Chaos Realm (lv 830–960)
     { name: 'Chaos Sprite',      emoji: '🔮', category: 'demon',    baseLevel: 830, levelVariance: 16 },
@@ -336,7 +396,16 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Maelstrom Hydra',   emoji: '🐉', category: 'demon',    baseLevel: 918, levelVariance: 17 },
     { name: 'Chaos Dragon',      emoji: '🐉', category: 'demon',    baseLevel: 932, levelVariance: 17 },
     { name: 'Primordial Horror', emoji: '👹', category: 'demon',    baseLevel: 948, levelVariance: 17 },
-    { name: 'Chaos God',         emoji: '🔮', category: 'demon',    baseLevel: 960, levelVariance: 16 },
+    { name: 'Chaos God',             emoji: '🔮', category: 'demon',    baseLevel: 960, levelVariance: 16 },
+    // Goblin apocalyptic warrior — T20 Apocalyptic
+    { name: 'Apocalyptic Goblin',    emoji: '👺', category: 'humanoid', baseLevel: 845, levelVariance: 15 },
+    // Demon lords — T12 Divine, T13 Ethereal
+    { name: 'Shadow Demon Lord',     emoji: '👿', category: 'demon',    baseLevel: 843, levelVariance: 15 },
+    { name: 'Abyssal Demon',         emoji: '👹', category: 'demon',    baseLevel: 868, levelVariance: 15 },
+    { name: 'Rift Demon',            emoji: '😈', category: 'demon',    baseLevel: 893, levelVariance: 15 },
+    { name: 'Ancient Demon Warlord', emoji: '👹', category: 'demon',    baseLevel: 930, levelVariance: 16 },
+    // Eclipse Golem — T13 Ethereal
+    { name: 'Divine Eclipse Golem',  emoji: '🗿', category: 'demon',    baseLevel: 855, levelVariance: 15 },
   ],
   20: [ // Infernal Core (lv 960–1200)
     { name: 'Core Imp',          emoji: '😈', category: 'demon',    baseLevel:  960, levelVariance: 18 },
@@ -349,7 +418,13 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Core Titan',        emoji: '🌋', category: 'demon',    baseLevel: 1100, levelVariance: 20 },
     { name: 'Hell Sovereign',    emoji: '👿', category: 'demon',    baseLevel: 1130, levelVariance: 20 },
     { name: 'Infernal God',      emoji: '👹', category: 'demon',    baseLevel: 1160, levelVariance: 22 },
-    { name: 'Absolute Evil',     emoji: '😈', category: 'demon',    baseLevel: 1200, levelVariance: 24 },
+    { name: 'Absolute Evil',         emoji: '😈', category: 'demon',    baseLevel: 1200, levelVariance: 24 },
+    // Demon sovereigns — T14 Astral, T15 Void
+    { name: 'Cosmic Demon',          emoji: '👿', category: 'demon',    baseLevel:  974, levelVariance: 18 },
+    { name: 'Astral Demon Lord',     emoji: '👹', category: 'demon',    baseLevel: 1040, levelVariance: 20 },
+    { name: 'Void Demon Sovereign',  emoji: '😈', category: 'demon',    baseLevel: 1100, levelVariance: 22 },
+    // Eclipse Golem — T14 Astral
+    { name: 'Ethereal Eclipse Golem',emoji: '🗿', category: 'demon',    baseLevel:  975, levelVariance: 18 },
   ],
   21: [ // Astral Wastes (lv 1200–1500)
     { name: 'Astral Wisp',       emoji: '✨', category: 'demon',    baseLevel: 1200, levelVariance: 25 },
@@ -398,7 +473,12 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Infernal Sovereign',emoji: '👿', category: 'demon',    baseLevel: 3050, levelVariance: 65 },
     { name: 'Hellsoul Colossus', emoji: '👹', category: 'demon',    baseLevel: 3135, levelVariance: 70 },
     { name: 'Purgatory God',     emoji: '🌋', category: 'demon',    baseLevel: 3220, levelVariance: 70 },
-    { name: 'Purgatory Emperor', emoji: '☠️', category: 'demon',    baseLevel: 3310, levelVariance: 75 },
+    { name: 'Purgatory Emperor',     emoji: '☠️', category: 'demon',    baseLevel: 3310, levelVariance: 75 },
+    // Demon sovereigns — T16 Shadow, T17 Chaos
+    { name: 'Shadow Demon Sovereign',emoji: '👿', category: 'demon',    baseLevel: 2840, levelVariance: 55 },
+    { name: 'Chaos Demon Emperor',   emoji: '👹', category: 'demon',    baseLevel: 2960, levelVariance: 60 },
+    // Eclipse Golem — T15 Void
+    { name: 'Void Eclipse Colossus', emoji: '🗿', category: 'demon',    baseLevel: 2820, levelVariance: 55 },
   ],
   26: [ // Eternal Frost (lv 3400–4100)
     { name: 'Frost Revenant',    emoji: '💀', category: 'undead',   baseLevel: 3400, levelVariance: 70 },
@@ -434,7 +514,11 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Inferno Sovereign', emoji: '😈', category: 'demon',    baseLevel: 6300, levelVariance: 165 },
     { name: 'Lava God',          emoji: '🌋', category: 'demon',    baseLevel: 6450, levelVariance: 170 },
     { name: 'Volcanic Emperor',  emoji: '👿', category: 'demon',    baseLevel: 6600, levelVariance: 175 },
-    { name: 'Throne Sovereign',  emoji: '👑', category: 'demon',    baseLevel: 6730, levelVariance: 175 },
+    { name: 'Throne Sovereign',      emoji: '👑', category: 'demon',    baseLevel: 6730, levelVariance: 175 },
+    // Demon omega — T18 Omega
+    { name: 'Omega Demon',           emoji: '👹', category: 'demon',    baseLevel: 5870, levelVariance: 140 },
+    // Eclipse Golem — T16 Shadow
+    { name: 'Shadow Eclipse Titan',  emoji: '🗿', category: 'demon',    baseLevel: 5840, levelVariance: 140 },
   ],
   30: [ // Storm Citadel (lv 6800–7900)
     { name: 'Storm Sovereign',   emoji: '⛈️', category: 'beast',    baseLevel: 6800, levelVariance: 180 },
@@ -488,7 +572,11 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Underworld God',    emoji: '😈', category: 'demon',    baseLevel: 13990, levelVariance: 510 },
     { name: 'Gate Sovereign',    emoji: '🔥', category: 'demon',    baseLevel: 14210, levelVariance: 520 },
     { name: 'Hell Emperor',      emoji: '👑', category: 'demon',    baseLevel: 14440, levelVariance: 535 },
-    { name: 'Underworld Emperor',emoji: '☠️', category: 'demon',    baseLevel: 14720, levelVariance: 550 },
+    { name: 'Underworld Emperor',    emoji: '☠️', category: 'demon',    baseLevel: 14720, levelVariance: 550 },
+    // Demon cosmic — T19 Cosmic
+    { name: 'Cosmic Demon God',      emoji: '👹', category: 'demon',    baseLevel: 13380, levelVariance: 465 },
+    // Eclipse Golem — T17 Chaos
+    { name: 'Chaos Eclipse Dragon',  emoji: '🗿', category: 'demon',    baseLevel: 13340, levelVariance: 465 },
   ],
   36: [ // Volcanic Empire (lv 14900–16600)
     { name: 'Empire Drake',      emoji: '🐉', category: 'beast',    baseLevel: 14900, levelVariance: 555 },
@@ -518,7 +606,9 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Titan Emperor',     emoji: '👑', category: 'humanoid', baseLevel: 19450, levelVariance: 860 },
     { name: 'Throne Sovereign',  emoji: '🏔️', category: 'beast',    baseLevel: 19730, levelVariance: 875 },
     { name: 'Titan God',         emoji: '🌋', category: 'beast',    baseLevel: 20000, levelVariance: 890 },
-    { name: 'Throne Emperor',    emoji: '👹', category: 'demon',    baseLevel: 20200, levelVariance: 910 },
+    { name: 'Throne Emperor',        emoji: '👹', category: 'demon',    baseLevel: 20200, levelVariance: 910 },
+    // Eclipse Golem — T18 Omega
+    { name: 'Omega Eclipse Golem',   emoji: '🗿', category: 'demon',    baseLevel: 18450, levelVariance: 785 },
   ],
   39: [ // God's Domain (lv 20300–22300)
     { name: 'God Warden',        emoji: '🌟', category: 'humanoid', baseLevel: 20300, levelVariance:  920 },
@@ -557,7 +647,11 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Demon God',         emoji: '😈', category: 'demon',    baseLevel: 27960, levelVariance: 1375 },
     { name: "Emperor's Colossus",emoji: '🌋', category: 'demon',    baseLevel: 28300, levelVariance: 1400 },
     { name: 'Demon Emperor',     emoji: '👑', category: 'demon',    baseLevel: 28600, levelVariance: 1415 },
-    { name: "Emperor's God",     emoji: '👹', category: 'demon',    baseLevel: 28800, levelVariance: 1430 },
+    { name: "Emperor's God",         emoji: '👹', category: 'demon',    baseLevel: 28800, levelVariance: 1430 },
+    // Demon apocalyptic — T20 Apocalyptic
+    { name: 'Apocalyptic Demon',     emoji: '👹', category: 'demon',    baseLevel: 26680, levelVariance: 1275 },
+    // Eclipse Golem — T19 Cosmic
+    { name: 'Cosmic Eclipse Golem',  emoji: '🗿', category: 'demon',    baseLevel: 26650, levelVariance: 1275 },
   ],
   43: [ // Void Emperor's Domain (lv 28900–31300)
     { name: 'Void Vanguard',     emoji: '🌑', category: 'demon',    baseLevel: 28900, levelVariance: 1435 },
@@ -596,7 +690,9 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Null Emperor',      emoji: '💀', category: 'demon',    baseLevel: 37800, levelVariance: 2020 },
     { name: 'Void Absolute Emperor',emoji:'🌑',category: 'demon',   baseLevel: 38270, levelVariance: 2040 },
     { name: 'Null Sovereign',    emoji: '👹', category: 'demon',    baseLevel: 38730, levelVariance: 2065 },
-    { name: 'Absolute Null',     emoji: '☠️', category: 'demon',    baseLevel: 39000, levelVariance: 2100 },
+    { name: 'Absolute Null',             emoji: '☠️', category: 'demon',    baseLevel: 39000, levelVariance: 2100 },
+    // Eclipse Golem — T20 Apocalyptic
+    { name: 'Apocalyptic Eclipse Golem', emoji: '🗿', category: 'demon',    baseLevel: 36450, levelVariance: 1930 },
   ],
   47: [ // Creation's Edge (lv 39100–41900)
     { name: 'Creation Warden',   emoji: '🌟', category: 'humanoid', baseLevel: 39100, levelVariance: 2110 },
@@ -1929,22 +2025,68 @@ export const RARE_DROP_XP_BONUS: Record<string, number> = {
 
 // ── Goblin Blood — zone drop from T5+ goblins (5% chance per kill) ────────
 export const GOBLIN_BASE_LEVELS: Record<string, number> = {
-  'Goblin Scout':           1,
-  'Goblin':                 1,
-  'Crazed Goblin':          2,
-  'Goblin Miner':           2,
-  'Rabid Goblin':           2,
-  'Goblin Rogue':           3,
-  'Goblin Thief':           3,
-  'Goblin Hunter':          3,
-  'Goblin Warrior':         4,
-  'Goblin Zerker':          4,
-  'Dark Goblin':            4,
-  'Goblin Wolf Tamer':      4,
-  'Goblin Elder':           5,
-  'Goblin Warg Rider':      5,
-  'Goblin Wolf Rider Mid':  5,
-  'Goblin Wolf Rider Boss': 5,
+  // T1 — Common
+  'Goblin Scout':              1,
+  'Goblin':                    1,
+  // T2 — Uncommon
+  'Crazed Goblin':             2,
+  'Goblin Miner':              2,
+  'Rabid Goblin':              2,
+  // T3 — Scarce
+  'Goblin Rogue':              3,
+  'Goblin Thief':              3,
+  'Goblin Hunter':             3,
+  // T4 — Rare
+  'Goblin Warrior':            4,
+  'Goblin Zerker':             4,
+  'Dark Goblin':               4,
+  'Goblin Wolf Tamer':         4,
+  // T5 — Elite
+  'Goblin Elder':              5,
+  'Goblin Warg Rider':         5,
+  'Goblin Wolf Rider Mid':     5,
+  'Goblin Wolf Rider Boss':    5,
+  // T6 — Epic
+  'Goblin Champion':           6,
+  'Goblin Hexer':              6,
+  // T7 — Legendary
+  'Goblin Warlord':            7,
+  'Goblin Shaman':             7,
+  // T8 — Ancient
+  'Goblin Blood Knight':       8,
+  'Goblin Siege Master':       8,
+  // T9 — Mythic
+  'Goblin War Chief':          9,
+  'Goblin Mystic':             9,
+  // T10 — Transcendent
+  'Goblin Overlord':          10,
+  // T11 — Celestial
+  'Shadow Goblin':            11,
+  'Dark Goblin Seer':         11,
+  // T12 — Divine
+  'Void Goblin':              12,
+  'Cursed Goblin Lord':       12,
+  // T13 — Ethereal
+  'Chaos Goblin':             13,
+  'Goblin Rift Walker':       13,
+  // T14 — Astral
+  'Plague Goblin Titan':      14,
+  'Goblin Dreadlord':         14,
+  // T15 — Void
+  'Ancient Goblin Warlord':   15,
+  'Goblin Harbinger':         15,
+  // T16 — Shadow
+  'Eclipse Goblin':           16,
+  'Goblin Soul Reaper':       16,
+  // T17 — Chaos
+  'Omega Goblin':             17,
+  'Omega Goblin Warlord':     17,
+  // T18 — Omega
+  'Goblin God-Slayer':        18,
+  // T19 — Cosmic
+  'Cosmic Goblin':            19,
+  // T20 — Apocalyptic
+  'Apocalyptic Goblin':       20,
 };
 
 export interface GoblinBloodItem {
@@ -1957,12 +2099,22 @@ export interface GoblinBloodItem {
 }
 
 export const GOBLIN_BLOOD_BY_TIER: Record<number, GoblinBloodItem> = {
-  5:  { key: 'goblin_blood_t5',  label: 'Goblin Blood T5',  emoji: '🩸', rarity: 'uncommon',  color: '#ef4444', dropNote: 'T5 Goblin (5% chance)' },
-  6:  { key: 'goblin_blood_t6',  label: 'Goblin Blood T6',  emoji: '🩸', rarity: 'rare',      color: '#f97316', dropNote: 'T6 Goblin (5% chance)' },
-  7:  { key: 'goblin_blood_t7',  label: 'Goblin Blood T7',  emoji: '🩸', rarity: 'epic',      color: '#a855f7', dropNote: 'T7 Goblin (5% chance)' },
-  8:  { key: 'goblin_blood_t8',  label: 'Goblin Blood T8',  emoji: '🩸', rarity: 'very_rare', color: '#7c3aed', dropNote: 'T8 Goblin (5% chance)' },
-  9:  { key: 'goblin_blood_t9',  label: 'Goblin Blood T9',  emoji: '🩸', rarity: 'scarce',    color: '#4f46e5', dropNote: 'T9 Goblin (5% chance)' },
-  10: { key: 'goblin_blood_t10', label: 'Goblin Blood T10', emoji: '🩸', rarity: 'ultra_rare',color: '#f59e0b', dropNote: 'T10 Goblin (5% chance)' },
+  5:  { key: 'goblin_blood_t5',  label: 'Goblin Blood T5',  emoji: '🩸', rarity: 'elite',       color: '#ef4444', dropNote: 'T5 Elite Goblin (5% chance)' },
+  6:  { key: 'goblin_blood_t6',  label: 'Goblin Blood T6',  emoji: '🩸', rarity: 'epic',        color: '#f97316', dropNote: 'T6 Epic Goblin (5% chance)' },
+  7:  { key: 'goblin_blood_t7',  label: 'Goblin Blood T7',  emoji: '🩸', rarity: 'legendary',   color: '#a855f7', dropNote: 'T7 Legendary Goblin (5% chance)' },
+  8:  { key: 'goblin_blood_t8',  label: 'Goblin Blood T8',  emoji: '🩸', rarity: 'ancient',     color: '#7c3aed', dropNote: 'T8 Ancient Goblin (5% chance)' },
+  9:  { key: 'goblin_blood_t9',  label: 'Goblin Blood T9',  emoji: '🩸', rarity: 'mythic',      color: '#4f46e5', dropNote: 'T9 Mythic Goblin (5% chance)' },
+  10: { key: 'goblin_blood_t10', label: 'Goblin Blood T10', emoji: '🩸', rarity: 'transcendent',color: '#f59e0b', dropNote: 'T10 Transcendent Goblin (5% chance)' },
+  11: { key: 'goblin_blood_t11', label: 'Goblin Blood T11', emoji: '🩸', rarity: 'celestial',   color: '#d4af37', dropNote: 'T11 Celestial Goblin (5% chance)' },
+  12: { key: 'goblin_blood_t12', label: 'Goblin Blood T12', emoji: '🩸', rarity: 'divine',      color: '#c0c0c0', dropNote: 'T12 Divine Goblin (5% chance)' },
+  13: { key: 'goblin_blood_t13', label: 'Goblin Blood T13', emoji: '🩸', rarity: 'ethereal',    color: '#9f9fff', dropNote: 'T13 Ethereal Goblin (5% chance)' },
+  14: { key: 'goblin_blood_t14', label: 'Goblin Blood T14', emoji: '🩸', rarity: 'astral',      color: '#5bc0eb', dropNote: 'T14 Astral Goblin (5% chance)' },
+  15: { key: 'goblin_blood_t15', label: 'Goblin Blood T15', emoji: '🩸', rarity: 'void',        color: '#8b00ff', dropNote: 'T15 Void Goblin (5% chance)' },
+  16: { key: 'goblin_blood_t16', label: 'Goblin Blood T16', emoji: '🩸', rarity: 'shadow',      color: '#6366f1', dropNote: 'T16 Shadow Goblin (5% chance)' },
+  17: { key: 'goblin_blood_t17', label: 'Goblin Blood T17', emoji: '🩸', rarity: 'chaos',       color: '#ff4500', dropNote: 'T17 Chaos Goblin (5% chance)' },
+  18: { key: 'goblin_blood_t18', label: 'Goblin Blood T18', emoji: '🩸', rarity: 'omega',       color: '#6a0dad', dropNote: 'T18 Omega Goblin (5% chance)' },
+  19: { key: 'goblin_blood_t19', label: 'Goblin Blood T19', emoji: '🩸', rarity: 'cosmic',      color: '#00bcd4', dropNote: 'T19 Cosmic Goblin (5% chance)' },
+  20: { key: 'goblin_blood_t20', label: 'Goblin Blood T20', emoji: '🩸', rarity: 'apocalyptic', color: '#ff1744', dropNote: 'T20 Apocalyptic Goblin (5% chance)' },
 };
 
 export const GOBLIN_BLOOD_BY_KEY: Record<string, GoblinBloodItem> = Object.fromEntries(
@@ -1971,22 +2123,61 @@ export const GOBLIN_BLOOD_BY_KEY: Record<string, GoblinBloodItem> = Object.fromE
 
 // ── Demon Blood — zone drop from T5+ demons in Demon Realm (5% chance) ────
 export const DEMON_BASE_LEVELS: Record<string, number> = {
-  'Fire Imp':                 1,
-  'Hellhound':                2,
-  'Shadow Fiend':             2,
-  'Lava Golem':               3,
-  'Succubus':                 3,
-  'Chaos Spawn':              4,
-  'Infernal Drake':           4,
-  'Flame Warden':             5,
-  'Hell Wyvern':              5,
-  'Greater Hellhound':        5,
-  'Succubus Coven':           5,
-  'Pit Fiend':                6,
-  'Greater Hell Wyvern':      6,
-  'Infernal Drake Enraged':   6,
-  'Demon Lord':               7,
-  'Greater Chaos Spawn':      7,
+  // T1 — Common
+  'Fire Imp':                  1,
+  // T2 — Uncommon
+  'Hellhound':                 2,
+  'Shadow Fiend':              2,
+  // T3 — Scarce
+  'Lava Golem':                3,
+  'Succubus':                  3,
+  // T4 — Rare
+  'Chaos Spawn':               4,
+  'Infernal Drake':            4,
+  // T5 — Elite
+  'Flame Warden':              5,
+  'Hell Wyvern':               5,
+  'Greater Hellhound':         5,
+  'Succubus Coven':            5,
+  // T6 — Epic
+  'Pit Fiend':                 6,
+  'Greater Hell Wyvern':       6,
+  'Infernal Drake Enraged':    6,
+  // T7 — Legendary
+  'Demon Lord':                7,
+  'Greater Chaos Spawn':       7,
+  // T8 — Ancient
+  'Hell Archon':               8,
+  'Soul Harvester':            8,
+  // T9 — Mythic
+  'Demon Overlord':            9,
+  'Void Demon':                9,
+  // T10 — Transcendent
+  'Infernal King':            10,
+  // T11 — Celestial
+  'Chaos Demon':              11,
+  'Demon War God':            11,
+  // T12 — Divine
+  'Shadow Demon Lord':        12,
+  'Abyssal Demon':            12,
+  // T13 — Ethereal
+  'Rift Demon':               13,
+  'Ancient Demon Warlord':    13,
+  // T14 — Astral
+  'Cosmic Demon':             14,
+  'Astral Demon Lord':        14,
+  // T15 — Void
+  'Void Demon Sovereign':     15,
+  // T16 — Shadow
+  'Shadow Demon Sovereign':   16,
+  // T17 — Chaos
+  'Chaos Demon Emperor':      17,
+  // T18 — Omega
+  'Omega Demon':              18,
+  // T19 — Cosmic
+  'Cosmic Demon God':         19,
+  // T20 — Apocalyptic
+  'Apocalyptic Demon':        20,
 };
 
 export interface DemonBloodItem {
@@ -1999,12 +2190,22 @@ export interface DemonBloodItem {
 }
 
 export const DEMON_BLOOD_BY_TIER: Record<number, DemonBloodItem> = {
-  5:  { key: 'demon_blood_t5',  label: 'Demon Blood T5',  emoji: '🩸', rarity: 'rare',      color: '#dc2626', dropNote: 'T5 Demon Realm enemy (5% chance)' },
-  6:  { key: 'demon_blood_t6',  label: 'Demon Blood T6',  emoji: '🩸', rarity: 'epic',      color: '#9333ea', dropNote: 'T6 Demon Realm enemy (5% chance)' },
-  7:  { key: 'demon_blood_t7',  label: 'Demon Blood T7',  emoji: '🩸', rarity: 'very_rare', color: '#4c1d95', dropNote: 'T7 Demon Realm enemy (5% chance)' },
-  8:  { key: 'demon_blood_t8',  label: 'Demon Blood T8',  emoji: '🩸', rarity: 'scarce',    color: '#3b0764', dropNote: 'T8 Demon Realm enemy (5% chance)' },
-  9:  { key: 'demon_blood_t9',  label: 'Demon Blood T9',  emoji: '🩸', rarity: 'ultra_rare',color: '#1e0533', dropNote: 'T9 Demon Realm enemy (5% chance)' },
-  10: { key: 'demon_blood_t10', label: 'Demon Blood T10', emoji: '🩸', rarity: 'mythic',    color: '#be123c', dropNote: 'T10 Demon Realm enemy (5% chance)' },
+  5:  { key: 'demon_blood_t5',  label: 'Demon Blood T5',  emoji: '🩸', rarity: 'elite',       color: '#dc2626', dropNote: 'T5 Elite Demon (5% chance)' },
+  6:  { key: 'demon_blood_t6',  label: 'Demon Blood T6',  emoji: '🩸', rarity: 'epic',        color: '#9333ea', dropNote: 'T6 Epic Demon (5% chance)' },
+  7:  { key: 'demon_blood_t7',  label: 'Demon Blood T7',  emoji: '🩸', rarity: 'legendary',   color: '#4c1d95', dropNote: 'T7 Legendary Demon (5% chance)' },
+  8:  { key: 'demon_blood_t8',  label: 'Demon Blood T8',  emoji: '🩸', rarity: 'ancient',     color: '#3b0764', dropNote: 'T8 Ancient Demon (5% chance)' },
+  9:  { key: 'demon_blood_t9',  label: 'Demon Blood T9',  emoji: '🩸', rarity: 'mythic',      color: '#1e0533', dropNote: 'T9 Mythic Demon (5% chance)' },
+  10: { key: 'demon_blood_t10', label: 'Demon Blood T10', emoji: '🩸', rarity: 'transcendent',color: '#be123c', dropNote: 'T10 Transcendent Demon (5% chance)' },
+  11: { key: 'demon_blood_t11', label: 'Demon Blood T11', emoji: '🩸', rarity: 'celestial',   color: '#d4170a', dropNote: 'T11 Celestial Demon (5% chance)' },
+  12: { key: 'demon_blood_t12', label: 'Demon Blood T12', emoji: '🩸', rarity: 'divine',      color: '#b91c1c', dropNote: 'T12 Divine Demon (5% chance)' },
+  13: { key: 'demon_blood_t13', label: 'Demon Blood T13', emoji: '🩸', rarity: 'ethereal',    color: '#991b1b', dropNote: 'T13 Ethereal Demon (5% chance)' },
+  14: { key: 'demon_blood_t14', label: 'Demon Blood T14', emoji: '🩸', rarity: 'astral',      color: '#7f1d1d', dropNote: 'T14 Astral Demon (5% chance)' },
+  15: { key: 'demon_blood_t15', label: 'Demon Blood T15', emoji: '🩸', rarity: 'void',        color: '#450a0a', dropNote: 'T15 Void Demon (5% chance)' },
+  16: { key: 'demon_blood_t16', label: 'Demon Blood T16', emoji: '🩸', rarity: 'shadow',      color: '#6b21a8', dropNote: 'T16 Shadow Demon (5% chance)' },
+  17: { key: 'demon_blood_t17', label: 'Demon Blood T17', emoji: '🩸', rarity: 'chaos',       color: '#c026d3', dropNote: 'T17 Chaos Demon (5% chance)' },
+  18: { key: 'demon_blood_t18', label: 'Demon Blood T18', emoji: '🩸', rarity: 'omega',       color: '#9d174d', dropNote: 'T18 Omega Demon (5% chance)' },
+  19: { key: 'demon_blood_t19', label: 'Demon Blood T19', emoji: '🩸', rarity: 'cosmic',      color: '#831843', dropNote: 'T19 Cosmic Demon (5% chance)' },
+  20: { key: 'demon_blood_t20', label: 'Demon Blood T20', emoji: '🩸', rarity: 'apocalyptic', color: '#500724', dropNote: 'T20 Apocalyptic Demon (5% chance)' },
 };
 
 export const DEMON_BLOOD_BY_KEY: Record<string, DemonBloodItem> = Object.fromEntries(
@@ -2013,7 +2214,22 @@ export const DEMON_BLOOD_BY_KEY: Record<string, DemonBloodItem> = Object.fromEnt
 
 // ── Oculus — zone drop from T5+ Eclipse Golems in Shadow Realm (1% chance) ─
 export const ECLIPSE_GOLEM_BASE_LEVELS: Record<string, number> = {
-  'Eclipse Golem': 5,
+  'Eclipse Golem':              5,  // T5 — Elite
+  'Dusk Golem':                 6,  // T6 — Epic
+  'Void Eclipse Golem':         7,  // T7 — Legendary
+  'Shadow Eclipse Golem':       8,  // T8 — Ancient
+  'Chaos Eclipse Golem':        9,  // T9 — Mythic
+  'Ancient Eclipse Golem':     10,  // T10 — Transcendent
+  'Astral Eclipse Golem':      11,  // T11 — Celestial
+  'Celestial Eclipse Golem':   12,  // T12 — Divine
+  'Divine Eclipse Golem':      13,  // T13 — Ethereal
+  'Ethereal Eclipse Golem':    14,  // T14 — Astral
+  'Void Eclipse Colossus':     15,  // T15 — Void
+  'Shadow Eclipse Titan':      16,  // T16 — Shadow
+  'Chaos Eclipse Dragon':      17,  // T17 — Chaos
+  'Omega Eclipse Golem':       18,  // T18 — Omega
+  'Cosmic Eclipse Golem':      19,  // T19 — Cosmic
+  'Apocalyptic Eclipse Golem': 20,  // T20 — Apocalyptic
 };
 
 export interface OculusItem {
@@ -2026,12 +2242,22 @@ export interface OculusItem {
 }
 
 export const OCULUS_BY_TIER: Record<number, OculusItem> = {
-  5:  { key: 'oculus_t5',  label: 'Oculus T5',  emoji: '👁️', rarity: 'rare',      color: '#818cf8', dropNote: 'T5 Eclipse Golem (1% chance)' },
-  6:  { key: 'oculus_t6',  label: 'Oculus T6',  emoji: '👁️', rarity: 'epic',      color: '#a78bfa', dropNote: 'T6 Eclipse Golem (1% chance)' },
-  7:  { key: 'oculus_t7',  label: 'Oculus T7',  emoji: '👁️', rarity: 'very_rare', color: '#c084fc', dropNote: 'T7 Eclipse Golem (1% chance)' },
-  8:  { key: 'oculus_t8',  label: 'Oculus T8',  emoji: '👁️', rarity: 'scarce',    color: '#e879f9', dropNote: 'T8 Eclipse Golem (1% chance)' },
-  9:  { key: 'oculus_t9',  label: 'Oculus T9',  emoji: '👁️', rarity: 'ultra_rare',color: '#f0abfc', dropNote: 'T9 Eclipse Golem (1% chance)' },
-  10: { key: 'oculus_t10', label: 'Oculus T10', emoji: '👁️', rarity: 'mythic',    color: '#ffffff', dropNote: 'T10 Eclipse Golem (1% chance)' },
+  5:  { key: 'oculus_t5',  label: 'Oculus T5',  emoji: '👁️', rarity: 'elite',       color: '#818cf8', dropNote: 'T5 Eclipse Golem (1% chance)' },
+  6:  { key: 'oculus_t6',  label: 'Oculus T6',  emoji: '👁️', rarity: 'epic',        color: '#a78bfa', dropNote: 'T6 Dusk Golem (1% chance)' },
+  7:  { key: 'oculus_t7',  label: 'Oculus T7',  emoji: '👁️', rarity: 'legendary',   color: '#c084fc', dropNote: 'T7 Void Eclipse Golem (1% chance)' },
+  8:  { key: 'oculus_t8',  label: 'Oculus T8',  emoji: '👁️', rarity: 'ancient',     color: '#e879f9', dropNote: 'T8 Shadow Eclipse Golem (1% chance)' },
+  9:  { key: 'oculus_t9',  label: 'Oculus T9',  emoji: '👁️', rarity: 'mythic',      color: '#f0abfc', dropNote: 'T9 Chaos Eclipse Golem (1% chance)' },
+  10: { key: 'oculus_t10', label: 'Oculus T10', emoji: '👁️', rarity: 'transcendent',color: '#ffffff', dropNote: 'T10 Ancient Eclipse Golem (1% chance)' },
+  11: { key: 'oculus_t11', label: 'Oculus T11', emoji: '👁️', rarity: 'celestial',   color: '#bfdbfe', dropNote: 'T11 Astral Eclipse Golem (1% chance)' },
+  12: { key: 'oculus_t12', label: 'Oculus T12', emoji: '👁️', rarity: 'divine',      color: '#93c5fd', dropNote: 'T12 Celestial Eclipse Golem (1% chance)' },
+  13: { key: 'oculus_t13', label: 'Oculus T13', emoji: '👁️', rarity: 'ethereal',    color: '#60a5fa', dropNote: 'T13 Divine Eclipse Golem (1% chance)' },
+  14: { key: 'oculus_t14', label: 'Oculus T14', emoji: '👁️', rarity: 'astral',      color: '#3b82f6', dropNote: 'T14 Ethereal Eclipse Golem (1% chance)' },
+  15: { key: 'oculus_t15', label: 'Oculus T15', emoji: '👁️', rarity: 'void',        color: '#2563eb', dropNote: 'T15 Void Eclipse Colossus (1% chance)' },
+  16: { key: 'oculus_t16', label: 'Oculus T16', emoji: '👁️', rarity: 'shadow',      color: '#1d4ed8', dropNote: 'T16 Shadow Eclipse Titan (1% chance)' },
+  17: { key: 'oculus_t17', label: 'Oculus T17', emoji: '👁️', rarity: 'chaos',       color: '#1e40af', dropNote: 'T17 Chaos Eclipse Dragon (1% chance)' },
+  18: { key: 'oculus_t18', label: 'Oculus T18', emoji: '👁️', rarity: 'omega',       color: '#1e3a8a', dropNote: 'T18 Omega Eclipse Golem (1% chance)' },
+  19: { key: 'oculus_t19', label: 'Oculus T19', emoji: '👁️', rarity: 'cosmic',      color: '#172554', dropNote: 'T19 Cosmic Eclipse Golem (1% chance)' },
+  20: { key: 'oculus_t20', label: 'Oculus T20', emoji: '👁️', rarity: 'apocalyptic', color: '#0f172a', dropNote: 'T20 Apocalyptic Eclipse Golem (1% chance)' },
 };
 
 export const OCULUS_BY_KEY: Record<string, OculusItem> = Object.fromEntries(
@@ -2112,6 +2338,116 @@ export const MEADOW_POTION_RECIPES: MeadowPotionRecipe[] = [
       { key: 'goblin_blood_t10', qty: 1, label: 'Goblin Blood T10', emoji: '🩸' },
       { key: 'demon_blood_t10',  qty: 1, label: 'Demon Blood T10',  emoji: '🩸' },
       { key: 'oculus_t10',       qty: 1, label: 'Oculus T10',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 11,
+    label: 'Meadow Potion T11',
+    durationMs: 2 * 24 * 60 * 60 * 1000,
+    durationLabel: '2 days',
+    ingredients: [
+      { key: 'goblin_blood_t11', qty: 1, label: 'Goblin Blood T11', emoji: '🩸' },
+      { key: 'demon_blood_t11',  qty: 1, label: 'Demon Blood T11',  emoji: '🩸' },
+      { key: 'oculus_t11',       qty: 1, label: 'Oculus T11',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 12,
+    label: 'Meadow Potion T12',
+    durationMs: 3 * 24 * 60 * 60 * 1000,
+    durationLabel: '3 days',
+    ingredients: [
+      { key: 'goblin_blood_t12', qty: 1, label: 'Goblin Blood T12', emoji: '🩸' },
+      { key: 'demon_blood_t12',  qty: 1, label: 'Demon Blood T12',  emoji: '🩸' },
+      { key: 'oculus_t12',       qty: 1, label: 'Oculus T12',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 13,
+    label: 'Meadow Potion T13',
+    durationMs: 5 * 24 * 60 * 60 * 1000,
+    durationLabel: '5 days',
+    ingredients: [
+      { key: 'goblin_blood_t13', qty: 1, label: 'Goblin Blood T13', emoji: '🩸' },
+      { key: 'demon_blood_t13',  qty: 1, label: 'Demon Blood T13',  emoji: '🩸' },
+      { key: 'oculus_t13',       qty: 1, label: 'Oculus T13',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 14,
+    label: 'Meadow Potion T14',
+    durationMs: 7 * 24 * 60 * 60 * 1000,
+    durationLabel: '7 days',
+    ingredients: [
+      { key: 'goblin_blood_t14', qty: 1, label: 'Goblin Blood T14', emoji: '🩸' },
+      { key: 'demon_blood_t14',  qty: 1, label: 'Demon Blood T14',  emoji: '🩸' },
+      { key: 'oculus_t14',       qty: 1, label: 'Oculus T14',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 15,
+    label: 'Meadow Potion T15',
+    durationMs: 10 * 24 * 60 * 60 * 1000,
+    durationLabel: '10 days',
+    ingredients: [
+      { key: 'goblin_blood_t15', qty: 1, label: 'Goblin Blood T15', emoji: '🩸' },
+      { key: 'demon_blood_t15',  qty: 1, label: 'Demon Blood T15',  emoji: '🩸' },
+      { key: 'oculus_t15',       qty: 1, label: 'Oculus T15',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 16,
+    label: 'Meadow Potion T16',
+    durationMs: 14 * 24 * 60 * 60 * 1000,
+    durationLabel: '14 days',
+    ingredients: [
+      { key: 'goblin_blood_t16', qty: 1, label: 'Goblin Blood T16', emoji: '🩸' },
+      { key: 'demon_blood_t16',  qty: 1, label: 'Demon Blood T16',  emoji: '🩸' },
+      { key: 'oculus_t16',       qty: 1, label: 'Oculus T16',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 17,
+    label: 'Meadow Potion T17',
+    durationMs: 20 * 24 * 60 * 60 * 1000,
+    durationLabel: '20 days',
+    ingredients: [
+      { key: 'goblin_blood_t17', qty: 1, label: 'Goblin Blood T17', emoji: '🩸' },
+      { key: 'demon_blood_t17',  qty: 1, label: 'Demon Blood T17',  emoji: '🩸' },
+      { key: 'oculus_t17',       qty: 1, label: 'Oculus T17',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 18,
+    label: 'Meadow Potion T18',
+    durationMs: 30 * 24 * 60 * 60 * 1000,
+    durationLabel: '30 days',
+    ingredients: [
+      { key: 'goblin_blood_t18', qty: 1, label: 'Goblin Blood T18', emoji: '🩸' },
+      { key: 'demon_blood_t18',  qty: 1, label: 'Demon Blood T18',  emoji: '🩸' },
+      { key: 'oculus_t18',       qty: 1, label: 'Oculus T18',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 19,
+    label: 'Meadow Potion T19',
+    durationMs: 45 * 24 * 60 * 60 * 1000,
+    durationLabel: '45 days',
+    ingredients: [
+      { key: 'goblin_blood_t19', qty: 1, label: 'Goblin Blood T19', emoji: '🩸' },
+      { key: 'demon_blood_t19',  qty: 1, label: 'Demon Blood T19',  emoji: '🩸' },
+      { key: 'oculus_t19',       qty: 1, label: 'Oculus T19',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 20,
+    label: 'Meadow Potion T20',
+    durationMs: 60 * 24 * 60 * 60 * 1000,
+    durationLabel: '60 days',
+    ingredients: [
+      { key: 'goblin_blood_t20', qty: 1, label: 'Goblin Blood T20', emoji: '🩸' },
+      { key: 'demon_blood_t20',  qty: 1, label: 'Demon Blood T20',  emoji: '🩸' },
+      { key: 'oculus_t20',       qty: 1, label: 'Oculus T20',       emoji: '👁️' },
     ],
   },
 ];
