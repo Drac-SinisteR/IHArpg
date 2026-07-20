@@ -75,13 +75,13 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>🌙 Weekend Event</span>
               <span className="text-[12px] font-semibold" style={{ color: '#f59e0b' }}>×5 XP &amp; Gold</span>
-              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>ends {ev.endsIn}</span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#e2e8f0' }}>ends {ev.endsIn}</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
-              style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.06)' }}>
-              <span className="text-[12px]" style={{ color: '#94a3b8' }}>🌙 Next event in</span>
-              <span className="text-[12px] tabular-nums font-medium" style={{ color: '#94a3b8' }}>{ev.startsIn}</span>
+              style={{ background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.12)' }}>
+              <span className="text-[12px] font-semibold" style={{ color: '#cbd5e1' }}>🌙 Next event in</span>
+              <span className="text-[12px] tabular-nums font-bold" style={{ color: '#e2e8f0' }}>{ev.startsIn}</span>
             </div>
           )}
           {boostActive && (
@@ -98,14 +98,14 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               style={{ background: 'rgba(74,222,128,0.07)', borderColor: 'rgba(74,222,128,0.30)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#4ade80' }}>🌿 Meadow Window</span>
               <span className="text-[12px] font-semibold" style={{ color: '#86efac' }}>Gather · No Combat</span>
-              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>ends in {mw.endsIn}</span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#e2e8f0' }}>ends in {mw.endsIn}</span>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
-              style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.06)' }}>
-              <span className="text-[12px]" style={{ color: '#6b7280' }}>🌿 Meadow opens in</span>
-              <span className="text-[12px] tabular-nums font-medium" style={{ color: '#6b7280' }}>{mw.startsIn}</span>
-              <span className="text-[12px]" style={{ color: '#4b5563' }}>({mw.nextWindowLabel})</span>
+              style={{ background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.12)' }}>
+              <span className="text-[12px] font-semibold" style={{ color: '#cbd5e1' }}>🌿 Meadow opens in</span>
+              <span className="text-[12px] tabular-nums font-bold" style={{ color: '#e2e8f0' }}>{mw.startsIn}</span>
+              <span className="text-[12px] font-medium" style={{ color: '#94a3b8' }}>({mw.nextWindowLabel})</span>
             </div>
           )}
           {/* Zone info — styled same as event line */}
@@ -123,41 +123,51 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
 
       </div>
 
-      {/* Right — dev controls only */}
-      <div className="flex items-center gap-1 px-3 h-full">
-        {isBoostDev && (
-          <button
-            onClick={() => activateBoost(player.name)}
-            className="px-2 py-1 rounded text-[12px] font-bold border transition-all"
-            style={{
-              background: 'rgba(99,102,241,0.1)',
-              borderColor: 'rgba(99,102,241,0.3)',
-              color: '#a5b4fc',
-            }}
-          >
-            {boostActive ? `⚡ ${fmtRemaining(boostRemainingMs)}` : '⚡ BOOST'}
-          </button>
-        )}
-
-        {isSpeedDev && (
-          <div className="flex items-center gap-0.5">
-            {SPEED_STEPS.map(s => {
-              const active = speedMultiplier === s;
-              return (
-                <button key={s} onClick={() => onSpeedChange(s)}
-                  className="text-[12px] font-bold px-1.5 py-0.5 rounded transition-all"
-                  style={{
-                    background: active ? 'rgba(245,158,11,0.2)' : 'transparent',
-                    color: active ? '#f59e0b' : '#94a3b8',
-                    border: active ? '1px solid rgba(245,158,11,0.4)' : '1px solid transparent',
-                  }}
-                >
-                  {s === 1 ? '1×' : `×${s}`}
-                </button>
-              );
-            })}
+      {/* Right — BETA notice + dev controls */}
+      <div className="flex flex-col items-end justify-center gap-1.5 px-3 h-full">
+        {/* BETA refresh reminder */}
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded border"
+          style={{ background: 'rgba(239,68,68,0.10)', borderColor: 'rgba(239,68,68,0.40)' }}>
+          <span className="text-[13px]">🔄</span>
+          <div className="flex flex-col leading-tight">
+            <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#fca5a5' }}>BETA</span>
+            <span className="text-[11px] font-semibold" style={{ color: '#f87171' }}>Refresh often!</span>
           </div>
-        )}
+        </div>
+        <div className="flex items-center gap-1">
+          {isBoostDev && (
+            <button
+              onClick={() => activateBoost(player.name)}
+              className="px-2 py-1 rounded text-[12px] font-bold border transition-all"
+              style={{
+                background: 'rgba(99,102,241,0.1)',
+                borderColor: 'rgba(99,102,241,0.3)',
+                color: '#a5b4fc',
+              }}
+            >
+              {boostActive ? `⚡ ${fmtRemaining(boostRemainingMs)}` : '⚡ BOOST'}
+            </button>
+          )}
+          {isSpeedDev && (
+            <div className="flex items-center gap-0.5">
+              {SPEED_STEPS.map(s => {
+                const active = speedMultiplier === s;
+                return (
+                  <button key={s} onClick={() => onSpeedChange(s)}
+                    className="text-[12px] font-bold px-1.5 py-0.5 rounded transition-all"
+                    style={{
+                      background: active ? 'rgba(245,158,11,0.2)' : 'transparent',
+                      color: active ? '#f59e0b' : '#94a3b8',
+                      border: active ? '1px solid rgba(245,158,11,0.4)' : '1px solid transparent',
+                    }}
+                  >
+                    {s === 1 ? '1×' : `×${s}`}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
