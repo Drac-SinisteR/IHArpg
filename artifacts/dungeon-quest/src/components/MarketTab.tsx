@@ -20,10 +20,10 @@ const RARITY_ORDER: Record<string, number> = {
 
 /* ── palette ──────────────────────────────────────────────────────────────── */
 const C = {
-  bg0:    '#060101',
-  bg1:    '#0e0202',
-  bg2:    '#130303',
-  panel:  '#0a0101',
+  bg0:    '#0d0d0f',
+  bg1:    '#161618',
+  bg2:    '#1e1e21',
+  panel:  '#111113',
   border: 'rgba(180,20,20,0.15)',
   borderHi: 'rgba(220,38,38,0.50)',
   cyan:   '#ef4444',
@@ -181,8 +181,8 @@ export function MarketTab() {
     <div className="flex flex-col h-full" style={{
       background: C.bg0,
       backgroundImage: `
-        linear-gradient(rgba(180,20,20,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(180,20,20,0.06) 1px, transparent 1px)
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)
       `,
       backgroundSize: '32px 32px',
     }}>
