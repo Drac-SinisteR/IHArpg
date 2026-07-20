@@ -2203,9 +2203,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div
                     className="rounded-2xl border px-4 py-2.5"
                     style={{
-                      background: 'transparent',
-                      borderColor: 'rgba(125,211,252,0.5)',
-                      boxShadow: '0 0 12px rgba(56,189,248,0.2)',
+                      background: 'rgba(1,15,40,0.72)',
+                      borderColor: 'rgba(125,211,252,0.65)',
+                      boxShadow: '0 0 16px rgba(56,189,248,0.3)',
+                      backdropFilter: 'blur(10px)',
                     }}
                   >
                     <div className="flex items-center justify-between flex-wrap gap-2">
@@ -2250,9 +2251,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div
                     className="rounded-2xl border px-4 py-2.5 flex flex-col gap-2"
                     style={{
-                      background: 'transparent',
-                      borderColor: 'rgba(125,211,252,0.4)',
-                      boxShadow: '0 0 10px rgba(56,189,248,0.15)',
+                      background: 'rgba(1,15,40,0.72)',
+                      borderColor: 'rgba(125,211,252,0.55)',
+                      boxShadow: '0 0 14px rgba(56,189,248,0.25)',
+                      backdropFilter: 'blur(10px)',
                     }}
                   >
                     <div className="flex items-center justify-between">
@@ -2318,7 +2320,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
               {/* ── Foundation Stones Shop ── */}
               <div className="rounded-2xl border flex flex-col gap-3 px-4 py-3"
-                style={{ background: 'rgba(10,15,30,0.7)', borderColor: 'rgba(251,191,36,0.35)', boxShadow: '0 0 18px rgba(251,191,36,0.12)' }}>
+                style={{ background: 'rgba(22,28,55,0.92)', borderColor: 'rgba(251,191,36,0.55)', boxShadow: '0 0 22px rgba(251,191,36,0.22)' }}>
 
                 {/* Header */}
                 <div className="flex items-center justify-between flex-wrap gap-2">
@@ -2363,14 +2365,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           return (
                             <div key={k} className="rounded-lg px-2 py-1.5 flex flex-col items-center gap-0.5"
                               style={{
-                                background: enough ? 'rgba(5,46,22,0.4)' : isNext ? 'rgba(92,58,0,0.2)' : 'rgba(255,255,255,0.03)',
-                                border: `1px solid ${enough ? 'rgba(52,211,153,0.35)' : isNext ? 'rgba(251,191,36,0.35)' : 'rgba(255,255,255,0.06)'}`,
+                                background: enough ? 'rgba(5,60,28,0.6)' : isNext ? 'rgba(92,58,0,0.35)' : 'rgba(255,255,255,0.06)',
+                                border: `1px solid ${enough ? 'rgba(52,211,153,0.5)' : isNext ? 'rgba(251,191,36,0.5)' : 'rgba(255,255,255,0.12)'}`,
                               }}>
                               <span className="text-base">{resIcons[k]}</span>
-                              <span className="text-xs font-bold" style={{ color: enough ? '#6ee7b7' : isNext ? '#fbbf24' : '#64748b' }}>
+                              <span className="text-xs font-bold" style={{ color: enough ? '#6ee7b7' : isNext ? '#fbbf24' : '#94a3b8' }}>
                                 {fmtG(amt)}
                               </span>
-                              <span className="text-xs" style={{ color: isNext ? '#94a3b8' : '#475569' }}>{resLabels[k]}</span>
+                              <span className="text-xs" style={{ color: isNext ? '#cbd5e1' : '#64748b' }}>{resLabels[k]}</span>
                             </div>
                           );
                         })}
@@ -2453,10 +2455,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                     {!sfGateOk && (
                       <div className="rounded-xl px-4 py-3 flex items-center gap-3 border"
-                        style={{ background: 'rgba(8,10,20,0.6)', borderColor: 'rgba(51,65,85,0.4)' }}>
+                        style={{ background: 'rgba(20,28,60,0.9)', borderColor: 'rgba(71,85,130,0.7)' }}>
                         <span className="text-2xl">🔒</span>
-                        <span className="text-xs text-slate-400">
-                          Defeat the <span className="text-sky-400 font-bold">Sky Fortress boss (Zone 11)</span> to unlock the Gate Forge and open paths to the deeper world.
+                        <span className="text-xs text-slate-300">
+                          Defeat the <span className="text-sky-300 font-bold">Sky Fortress boss (Zone 11)</span> to unlock the Gate Forge and open paths to the deeper world.
                         </span>
                       </div>
                     )}
@@ -2484,19 +2486,19 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           const lvApprox= Math.round(lvBase / 500) * 500;
 
                           const cardBg = built
-                            ? 'rgba(60,20,110,0.25)'
+                            ? 'rgba(70,20,140,0.45)'
                             : sealed
-                            ? 'rgba(5,5,15,0.7)'
+                            ? 'rgba(14,18,42,0.88)'
                             : allOk
-                            ? `rgba(0,15,8,0.5)`
-                            : 'rgba(10,12,28,0.55)';
+                            ? `rgba(0,40,20,0.65)`
+                            : 'rgba(20,25,55,0.82)';
                           const cardBorder = built
-                            ? 'rgba(167,139,250,0.5)'
+                            ? 'rgba(167,139,250,0.65)'
                             : sealed
-                            ? 'rgba(20,25,45,0.6)'
+                            ? 'rgba(50,60,100,0.7)'
                             : allOk
-                            ? `${accent}99`
-                            : 'rgba(51,65,85,0.3)';
+                            ? `${accent}bb`
+                            : 'rgba(80,100,140,0.45)';
 
                           return (
                             <div key={zId} className="rounded-xl border overflow-hidden transition-all"
@@ -2516,15 +2518,15 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                 {/* Zone ID badge */}
                                 <div className="flex-shrink-0 w-9 h-9 rounded-lg flex flex-col items-center justify-center border"
                                   style={{
-                                    background: sealed ? 'rgba(15,20,40,0.8)' : `${accent}18`,
-                                    borderColor: sealed ? 'rgba(30,40,70,0.5)' : `${accent}55`,
+                                    background: sealed ? 'rgba(25,32,65,0.9)' : `${accent}28`,
+                                    borderColor: sealed ? 'rgba(55,70,115,0.7)' : `${accent}88`,
                                   }}>
                                   <span className="text-xs font-black leading-none"
-                                    style={{ color: sealed ? '#1e293b' : accent }}>
+                                    style={{ color: sealed ? '#4b5e80' : accent }}>
                                     {sealed ? '?' : zId}
                                   </span>
                                   {!sealed && (
-                                    <span className="text-xs leading-none mt-0.5" style={{ color: `${accent}99`, fontSize: '9px' }}>
+                                    <span className="text-xs leading-none mt-0.5" style={{ color: `${accent}cc`, fontSize: '9px' }}>
                                       ZONE
                                     </span>
                                   )}
@@ -2535,7 +2537,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                   <div className="flex items-center gap-1.5 flex-wrap">
                                     <span className="text-xs font-black truncate"
                                       style={{
-                                        color: built ? '#c4b5fd' : rev ? '#e2e8f0' : sealed ? '#1e293b' : '#64748b',
+                                        color: built ? '#c4b5fd' : rev ? '#e2e8f0' : sealed ? '#4b5e80' : '#94a3b8',
                                         textShadow: built ? `0 0 10px ${accent}88` : 'none',
                                       }}>
                                       {rev ? (zone?.name ?? `Zone ${zId}`) : sealed ? '??? — Sealed Realm' : '??? — Shrouded Zone'}
@@ -2567,13 +2569,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                     )}
                                     {glimp && !rev && (
                                       <span className="text-xs font-semibold px-1.5 py-0 rounded-full border"
-                                        style={{ background: 'rgba(30,30,60,0.4)', borderColor: 'rgba(51,65,85,0.3)', color: '#334155', fontSize: '10px' }}>
+                                        style={{ background: 'rgba(40,45,90,0.7)', borderColor: 'rgba(80,95,150,0.6)', color: '#6b7fa8', fontSize: '10px' }}>
                                         ???
                                       </span>
                                     )}
                                     {/* Level range */}
                                     <span className="text-xs font-mono"
-                                      style={{ color: rev ? '#64748b' : sealed ? '#0f172a' : '#334155' }}>
+                                      style={{ color: rev ? '#94a3b8' : sealed ? '#4b5e80' : '#64748b' }}>
                                       {rev
                                         ? `⚔️ Lv ${lvBase.toLocaleString()}–${lvMax.toLocaleString()}`
                                         : glimp
@@ -2587,25 +2589,25 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                 {built ? (
                                   <span className="text-xl flex-shrink-0" style={{ filter: `drop-shadow(0 0 6px ${accent})` }}>🌀</span>
                                 ) : sealed ? (
-                                  <div className="flex-shrink-0 text-xs text-slate-700 font-bold px-2 py-1 rounded-lg border"
-                                    style={{ background: 'rgba(10,12,25,0.6)', borderColor: 'rgba(20,25,45,0.5)' }}>
+                                  <div className="flex-shrink-0 text-xs font-bold px-2 py-1 rounded-lg border"
+                                    style={{ background: 'rgba(25,32,65,0.85)', borderColor: 'rgba(55,70,115,0.65)', color: '#4b5e80' }}>
                                     🔮 ???
                                   </div>
                                 ) : (
                                   <button
                                     onClick={() => dispatch({ type: 'BUILD_PORTAL', payload: { zoneId: zId } })}
                                     disabled={!allOk}
-                                    className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed"
+                                    className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                                     style={allOk ? {
-                                      background: `${accent}28`,
-                                      border: `1px solid ${accent}88`,
+                                      background: `${accent}38`,
+                                      border: `1px solid ${accent}aa`,
                                       color: accent,
-                                      boxShadow: `0 0 14px ${accent}44`,
+                                      boxShadow: `0 0 14px ${accent}55`,
                                       textShadow: `0 0 8px ${accent}`,
                                     } : {
-                                      background: 'rgba(255,255,255,0.03)',
-                                      border: '1px solid rgba(51,65,85,0.25)',
-                                      color: '#334155',
+                                      background: 'rgba(255,255,255,0.06)',
+                                      border: '1px solid rgba(80,100,140,0.4)',
+                                      color: '#64748b',
                                     }}>
                                     Forge
                                   </button>
@@ -2615,21 +2617,21 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               {/* Costs row — shown for all non-built, non-sealed zones */}
                               {!built && !sealed && (
                                 <div className="px-3 pb-2.5 flex flex-wrap gap-x-2.5 gap-y-1 border-t"
-                                  style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+                                  style={{ borderColor: 'rgba(255,255,255,0.10)' }}>
                                   <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: sfOk ? '#34d399' : '#475569' }}>
+                                    style={{ color: sfOk ? '#34d399' : '#8a9ab8' }}>
                                     🏰 SF Lv {p.sfLvReq}
                                   </span>
                                   <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: sfMtOk ? '#34d399' : '#475569' }}>
+                                    style={{ color: sfMtOk ? '#34d399' : '#8a9ab8' }}>
                                     🪨 {fmtN(p.sfMats)} frags
                                   </span>
                                   <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: goldOk ? '#34d399' : '#475569' }}>
+                                    style={{ color: goldOk ? '#34d399' : '#8a9ab8' }}>
                                     💰 {fmtN(p.gold)}
                                   </span>
                                   <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: soulsOk ? '#34d399' : '#475569' }}>
+                                    style={{ color: soulsOk ? '#34d399' : '#8a9ab8' }}>
                                     💀 {fmtN(p.souls)}
                                   </span>
                                   {Object.entries(p.mats).map(([key, qty]) => {
@@ -2638,7 +2640,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                     const ok   = have >= qty;
                                     return (
                                       <span key={key} className="mt-1.5 text-xs font-semibold"
-                                        style={{ color: ok ? '#34d399' : '#475569' }}>
+                                        style={{ color: ok ? '#34d399' : '#8a9ab8' }}>
                                         {drop?.emoji ?? '📦'} {fmtN(qty)} {drop?.label ?? key}
                                       </span>
                                     );
@@ -2649,7 +2651,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               {/* Sealed hint */}
                               {!built && sealed && (
                                 <div className="px-3 pb-2 text-xs italic"
-                                  style={{ color: '#1e293b' }}>
+                                  style={{ color: '#4b5e80' }}>
                                   Venture deeper to uncover this realm...
                                 </div>
                               )}
@@ -2659,7 +2661,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       </div>
                     )}
 
-                    <p className="text-xs mt-1" style={{ color: '#475569' }}>
+                    <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>
                       🌾 Field materials from Meadow nodes · 🪨 Skystone Fragments from Sky Fortress · 💀 Souls from the Pit
                     </p>
                   </div>
