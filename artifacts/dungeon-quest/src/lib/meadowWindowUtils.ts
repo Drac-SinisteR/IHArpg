@@ -23,7 +23,11 @@ function fmtCountdown(totalSec: number): string {
   return `${sec}s`;
 }
 
+// EVENT OVERRIDE — Meadow open to all players
+const MEADOW_EVENT_OVERRIDE = true;
+
 export function isMeadowWindowActive(): boolean {
+  if (MEADOW_EVENT_OVERRIDE) return true;
   const { hour, minute, second } = getETHour();
   const totalSec = hour * 3600 + minute * 60 + second;
   const midnightStart = 0;
@@ -41,6 +45,16 @@ export function getMeadowWindowInfo(): {
   startsIn: string;
   nextWindowLabel: string;
 } {
+  if (MEADOW_EVENT_OVERRIDE) {
+    return {
+      active: true,
+      windowLabel: '🎉 Event — All Day',
+      endsIn: 'Event active',
+      startsIn: '',
+      nextWindowLabel: '',
+    };
+  }
+
   const { hour, minute, second } = getETHour();
   const totalSec = hour * 3600 + minute * 60 + second;
 
