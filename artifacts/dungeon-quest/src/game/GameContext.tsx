@@ -443,8 +443,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Field node: spawns per enemy kill, up to 8 simultaneous nodes
       const existingNodes = (state.fieldNodes ?? []).filter(n => Date.now() < n.expiresAt);
       let fieldNodes = [...existingNodes];
-      const nodeLureLv = (_zoneUpg['node_lure'] ?? 0);
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.01 + 0.001 * nodeLureLv)) {
+      const nodeLureLv  = (_zoneUpg['node_lure']  ?? 0);
+      const nodeSpawnLv = (_zoneUpg['node_spawn'] ?? 0);
+      const nodeSizeLv  = (_zoneUpg['node_size']  ?? 0);
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.01 + 0.001 * nodeLureLv + 0.0001 * nodeSpawnLv)) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
@@ -452,7 +454,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         const tierDef = FIELD_NODE_TIERS[tier - 1];
         const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
         const levelBonus = Math.floor(gatherLevel / 10);
-        const attempts = Math.min(100, Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2));
+        const attempts = Math.min(100, Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2)) + nodeSizeLv;
         const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
         fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
         const nInfo = GATHER_NODE_INFO[type];

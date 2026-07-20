@@ -2051,6 +2051,22 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     getCost: (level) => _upgCost(level, 1, _quarryT),
   },
 
+  // ── Non-meadow: field node upgrades ──────────────────────────────────────
+  {
+    key: 'node_spawn', type: 'combat',
+    emoji: '🌿', label: 'Node Attunement',
+    desc: 'Attune this zone\'s tower to attract more field gathering nodes.',
+    maxLevel: 1000, effectPerLevel: 'Node spawn chance +0.01% per level', accentColor: '#34d399',
+    getCost: (level) => _upgCost(level, 1.2, _forestT),
+  },
+  {
+    key: 'node_size', type: 'combat',
+    emoji: '🪨', label: 'Node Fortification',
+    desc: 'Reinforce emerging nodes — each spawned node has more gather attempts.',
+    maxLevel: 1000, effectPerLevel: 'Node attempts +1 per level', accentColor: '#fb923c',
+    getCost: (level) => _upgCost(level, 1.2, _quarryT),
+  },
+
   // ── Meadow gathering upgrades — Forest Node ──────────────────────────────
   {
     key: 'forest_base', type: 'gather', group: 'forest',
