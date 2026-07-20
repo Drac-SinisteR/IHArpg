@@ -1,5 +1,5 @@
 import { useGame } from '@/game/useGame';
-import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, type GatherNodeKey, type FieldDropItem } from '@/game/data';
+import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, type GatherNodeKey, type FieldDropItem } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 
 const NODE_KEYS: GatherNodeKey[] = ['forest', 'mountain', 'quarry', 'fishing'];
@@ -169,7 +169,7 @@ export function InventoriumTab() {
 
       {/* ── Zone Drops ───────────────────────────────────────── */}
       {(() => {
-        const ZONE_BLOOD_LOOKUP = { ...GOBLIN_BLOOD_BY_KEY, ...DEMON_BLOOD_BY_KEY };
+        const ZONE_BLOOD_LOOKUP = { ...GOBLIN_BLOOD_BY_KEY, ...DEMON_BLOOD_BY_KEY, ...OCULUS_BY_KEY };
         const zoneDropItems = Object.entries(fieldMaterials)
           .filter(([k, qty]) => qty > 0 && ZONE_BLOOD_LOOKUP[k])
           .map(([k, qty]) => ({ item: ZONE_BLOOD_LOOKUP[k], qty }));

@@ -188,7 +188,7 @@ export interface GameState {
 export type GameAction =
   | { type: 'PLAYER_ATTACK'; payload: { damage: number; newEnemyHp: number; isCrit: boolean } }
   | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean; isDodge?: boolean } }
-  | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number; goblinBloodKey?: string; demonBloodKey?: string } }
+  | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number; goblinBloodKey?: string; demonBloodKey?: string; oculusKey?: string } }
   | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean; lockedLoop?: boolean } }
   | { type: 'PLAYER_DIED'; payload: { damage: number } }
   | { type: 'RESPAWN'; payload: { enemy: EnemyStats } }

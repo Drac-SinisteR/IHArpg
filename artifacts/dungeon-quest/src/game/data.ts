@@ -2005,6 +2005,30 @@ export const DEMON_BLOOD_BY_KEY: Record<string, DemonBloodItem> = Object.fromEnt
   Object.values(DEMON_BLOOD_BY_TIER).map(b => [b.key, b])
 );
 
+// ── Oculus — zone drop from T5+ Eclipse Golems in Shadow Realm (1% chance) ─
+export const ECLIPSE_GOLEM_BASE_LEVELS: Record<string, number> = {
+  'Eclipse Golem': 5,
+};
+
+export interface OculusItem {
+  key: string;
+  label: string;
+  emoji: string;
+  rarity: string;
+  color: string;
+  dropNote: string;
+}
+
+export const OCULUS_BY_TIER: Record<number, OculusItem> = {
+  5: { key: 'oculus_t5', label: 'Oculus T5', emoji: '👁️', rarity: 'rare',      color: '#818cf8', dropNote: 'Eclipse Golem T5 (1%)' },
+  6: { key: 'oculus_t6', label: 'Oculus T6', emoji: '👁️', rarity: 'epic',      color: '#a78bfa', dropNote: 'Eclipse Golem T6 (1%)' },
+  7: { key: 'oculus_t7', label: 'Oculus T7', emoji: '👁️', rarity: 'very_rare', color: '#c084fc', dropNote: 'Eclipse Golem T7 (1%)' },
+};
+
+export const OCULUS_BY_KEY: Record<string, OculusItem> = Object.fromEntries(
+  Object.values(OCULUS_BY_TIER).map(o => [o.key, o])
+);
+
 // Each zone has 1–3 node types. Only Meadow (zone 11) has all 4.
 export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
   0:  ['forest'],                          // Whispering Woods

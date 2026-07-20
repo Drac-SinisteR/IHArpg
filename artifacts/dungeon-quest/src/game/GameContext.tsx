@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY } from './data';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
@@ -477,6 +477,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (!discoveredMaterials.includes(key)) discoveredMaterials.push(key);
         const bloodItem = DEMON_BLOOD_BY_KEY[key];
         if (bloodItem) s = addLog(s, `🩸 ${bloodItem.label} dropped from ${state.enemy.name}!`, 'system');
+      }
+      if (action.payload.oculusKey) {
+        const key = action.payload.oculusKey;
+        fieldMaterials[key] = (fieldMaterials[key] ?? 0) + 1;
+        if (!discoveredMaterials.includes(key)) discoveredMaterials.push(key);
+        const oculusItem = OCULUS_BY_KEY[key];
+        if (oculusItem) s = addLog(s, `👁️ ${oculusItem.label} dropped from ${state.enemy.name}!`, 'system');
       }
 
       return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials });
@@ -1400,8 +1407,12 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.05)
         ? DEMON_BLOOD_BY_TIER[demonTier].key
         : undefined;
+      const eclipseTier = state.enemy.name.includes('Eclipse Golem') ? (ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0) : 0;
+      const oculusKey = (eclipseTier >= 5 && OCULUS_BY_TIER[eclipseTier] && Math.random() < 0.01)
+        ? OCULUS_BY_TIER[eclipseTier].key
+        : undefined;
       wSetTimeout(() => {
-        dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain, goblinBloodKey, demonBloodKey } });
+        dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain, goblinBloodKey, demonBloodKey, oculusKey } });
         wSetTimeout(() => {
           if (skyLockStrike) {
             const zone0Enemy = spawnEnemy(0, 0, state.enemyKillCounts);
