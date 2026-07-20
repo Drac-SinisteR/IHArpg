@@ -529,7 +529,9 @@ function CraftingTab() {
             {/* How to obtain hint */}
             {!canCraft && (
               <p className="text-[10px] text-center leading-relaxed" style={{ color: '#334155' }}>
-                T5: Goblin Blood (Dark Woods) · Demon Blood (Demon Realm) · Oculus (Shadow Realm — Eclipse Golem)
+                T{recipe.tier} drops require a T{recipe.tier} weapon ·
+                Goblin Blood from any Goblin · Demon Blood from Demon Realm ·
+                Oculus from Eclipse Golem (Shadow Realm, zone 9)
               </p>
             )}
           </div>
