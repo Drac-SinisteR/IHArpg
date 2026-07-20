@@ -1332,6 +1332,15 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return () => wClearTimer(t);
   }, [state.zerkExpiry]);
 
+  // Defensive: if phase is conclusively idle, ensure lockedRef is reset.
+  // Guards against lockedRef getting stuck true if a combat timeout chain
+  // fails to complete (e.g. after HMR or unexpected React remount).
+  useEffect(() => {
+    if (state.phase === 'idle') {
+      lockedRef.current = false;
+    }
+  }, [state.phase]);
+
   const handleAttack = useCallback(() => {
     if (lockedRef.current || state.phase !== 'idle') return;
     lockedRef.current = true;
