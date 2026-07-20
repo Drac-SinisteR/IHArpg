@@ -36,6 +36,20 @@ function Chip({ active, onClick, children, title }: { active: boolean; onClick: 
   );
 }
 
+/* ── tower total bonus helper ─────────────────────────────────────── */
+function towerTotalBonus(effectPerLevel: string, curLevel: number): string {
+  const match = effectPerLevel.match(/([+\u2212-])([\d.]+)(%?)/u);
+  if (!match || curLevel <= 0) return '';
+  const sign   = match[1] === '+' ? '+' : '\u2212';
+  const value  = parseFloat(match[2]);
+  const unit   = match[3];
+  const total  = value * curLevel;
+  const fmt    = Number.isInteger(total)
+    ? total.toFixed(0)
+    : (total * 100 % 1 === 0 ? total.toFixed(2) : total.toFixed(2)).replace(/\.?0+$/, '');
+  return `${sign}${fmt}${unit}`;
+}
+
 /* ── shop image helpers ───────────────────────────────────────────── */
 const BASE = import.meta.env.BASE_URL;
 function weaponImg(tier: number): string {
@@ -2626,20 +2640,31 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       </div>
 
                       {/* Current effect */}
-                      <div className="flex items-center justify-between">
-                        <div className="text-xs font-semibold" style={{ color: '#cbd5e1' }}>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="text-xs font-semibold min-w-0" style={{ color: '#cbd5e1' }}>
                           {curLevel > 0 ? (
                             <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>{upg.effectPerLevel.replace('per level', `×${curLevel}`)}</span></span>
                           ) : (
                             <span style={{ color: '#94a3b8' }}>Not yet purchased for this zone</span>
                           )}
                         </div>
-                        {maxed && (
-                          <span className="text-xs font-black uppercase tracking-wide px-2.5 py-0.5 rounded-full"
-                            style={{ background: 'rgba(251,191,36,0.18)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.4)' }}>
-                            MAX
-                          </span>
-                        )}
+                        <div className="flex items-center gap-2 flex-shrink-0">
+                          {curLevel > 0 && (() => {
+                            const total = towerTotalBonus(upg.effectPerLevel, curLevel);
+                            return total ? (
+                              <span className="text-base font-black tabular-nums leading-none"
+                                style={{ color: upg.accentColor, textShadow: `0 0 10px ${upg.accentColor}88` }}>
+                                {total}
+                              </span>
+                            ) : null;
+                          })()}
+                          {maxed && (
+                            <span className="text-xs font-black uppercase tracking-wide px-2.5 py-0.5 rounded-full"
+                              style={{ background: 'rgba(251,191,36,0.18)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.4)' }}>
+                              MAX
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       {/* Cost + buy (if not maxed) */}
