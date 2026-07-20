@@ -1543,6 +1543,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: 'Titles',    anchor: 'titles'    },
                       { label: 'Beyond',    anchor: 'beyond'    },
                       { label: '⚡ Event',  anchor: 'event'     },
+                      { label: '🌿 Meadow Window', anchor: 'meadowwindow' },
                       { label: '🌑 Shadow', anchor: 'shadow'    },
                     ].map(s => (
                       <a key={s.anchor} href={`#guide-${s.anchor}`}
@@ -2007,6 +2008,45 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   );
                 })()}
                 <Tip>The best time to push a new zone, farm gear, or grind rare enemies is during the event — XP and Gold gains are 5× faster. Plan your biggest grinds for the weekend.</Tip>
+
+                {/* ── Meadow Window ── */}
+                <div id="guide-meadowwindow"><SectionTitle icon="🌿" color="text-green-400">Meadow Window — Peaceful Gathering Hours</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-3 leading-relaxed">
+                  Twice every day, the Meadow opens to <span className="text-green-400 font-semibold">all players</span> — no unlock required. For two hours you're automatically transported to the Meadow zone where there's <span className="text-green-300 font-semibold">no combat</span>, just peaceful gathering of higher-tier materials. When the window closes, you're automatically sent to <span className="text-white font-semibold">Dark Woods</span> with AUTO combat enabled so your grind never stops.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-3">
+                  <div className="p-2.5 rounded-xl border border-green-900/50 bg-green-950/20">
+                    <p className="text-xs font-black text-green-400 mb-1">🕛 Window Schedule (Daily)</p>
+                    <div className="flex flex-col gap-1">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-black text-white">🌙 12:00am – 2:00am ET</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-black text-white">☀️ 12:00pm – 2:00pm ET</span>
+                      </div>
+                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">2 hours each window · Every single day · No action needed</p>
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-emerald-900/40 bg-emerald-950/15">
+                    <p className="text-xs font-black text-emerald-400 mb-1">🌿 What Happens</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">You're moved to the <span className="text-green-300 font-semibold">Meadow zone</span> automatically. Four gathering nodes — Forest, Mountain, Quarry, Fishing — collect higher-tier materials every 10 seconds. No enemies, no combat, just resources flowing in.</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-2 mb-3">
+                  <div className="p-2.5 rounded-xl border border-slate-700/40 bg-slate-800/20">
+                    <p className="text-xs font-black text-slate-300 mb-1">📊 Header Reminder</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">A <span className="text-green-400 font-semibold">🌿 Meadow Window</span> badge always shows in the top bar — green when the window is open with a live countdown, gray with the time until the next window opens.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-slate-700/40 bg-slate-800/20">
+                    <p className="text-xs font-black text-slate-300 mb-1">⚔️ After the Window</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">When the 2-hour window ends the game automatically moves you back to <span className="text-white font-semibold">Dark Woods</span> and enables AUTO combat. Your grind resumes instantly — no input needed.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-slate-700/40 bg-slate-800/20">
+                    <p className="text-xs font-black text-slate-300 mb-1">🌙 Best Use</p>
+                    <p className="text-xs text-slate-400 leading-relaxed">The midnight window is perfect for passive overnight gathering. Enable <span className="text-red-400 font-semibold">Shadow Mode</span>, set your monitor aside, and wake up to a stockpile of Meadow materials.</p>
+                  </div>
+                </div>
+                <Tip>The Meadow Window is great paired with Shadow Mode — cast the shadow, let the gathering run silently in the dark, and check back after the window for your haul.</Tip>
 
                 {/* ── Shadow Mode ── */}
                 <div id="guide-shadow"><SectionTitle icon="🌑" color="text-red-400">Shadow Mode — Relax &amp; Auto in the Dark</SectionTitle></div>

@@ -3,6 +3,7 @@ import { useGame } from '@/game/useGame';
 import { fmtN } from '@/lib/utils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { getEventCountdown } from '@/lib/eventUtils';
+import { getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
 import { ZONES } from '@/game/data';
 
 const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
@@ -40,6 +41,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
   const isSpeedDev = player.name === '1ManMonsteR' || player.name === 'SilverDragoN' || player.name === 'DracSinisteR';
 
   const ev = getEventCountdown();
+  const mw = getMeadowWindowInfo();
 
   return (
     <div
@@ -88,6 +90,22 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
               <span className="text-[12px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
               <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
+            </div>
+          )}
+          {/* Meadow Window reminder */}
+          {mw.active ? (
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
+              style={{ background: 'rgba(74,222,128,0.07)', borderColor: 'rgba(74,222,128,0.30)' }}>
+              <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#4ade80' }}>🌿 Meadow Window</span>
+              <span className="text-[12px] font-semibold" style={{ color: '#86efac' }}>Gather · No Combat</span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>ends in {mw.endsIn}</span>
+            </div>
+          ) : (
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
+              style={{ background: 'rgba(255,255,255,0.02)', borderColor: 'rgba(255,255,255,0.06)' }}>
+              <span className="text-[12px]" style={{ color: '#6b7280' }}>🌿 Meadow opens in</span>
+              <span className="text-[12px] tabular-nums font-medium" style={{ color: '#6b7280' }}>{mw.startsIn}</span>
+              <span className="text-[12px]" style={{ color: '#4b5563' }}>({mw.nextWindowLabel})</span>
             </div>
           )}
           {/* Zone info — styled same as event line */}

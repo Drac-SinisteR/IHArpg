@@ -11,9 +11,10 @@ import { BottomPanel } from '@/components/BottomPanel';
 import { ChatPanel } from '@/components/ChatPanel';
 import { HpBar } from '@/components/HpBar';
 import { TABS, type Tab } from '@/game/tabs';
-import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID, ZONE_TOWER_UPGRADES } from '@/game/data';
+import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID, ZONE_TOWER_UPGRADES, spawnEnemy } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 import { getEventCountdown } from '@/lib/eventUtils';
+import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
@@ -359,9 +360,34 @@ function GameContent() {
     state.player.name.toLowerCase() === 'tester' ||
     (state.zoneBossKilled?.[11] === true);
 
-  const isMeadowZone = state.zone.zoneId === 12 &&
-    (['testIHAsolo','1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name) ||
-    state.player.name.toLowerCase() === 'tester');
+  const { dispatch } = useGame();
+  const [meadowWindowActive, setMeadowWindowActive] = useState(() => isMeadowWindowActive());
+  const prevMeadowActive = useRef(meadowWindowActive);
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      const nowActive = isMeadowWindowActive();
+      setMeadowWindowActive(nowActive);
+      const wasActive = prevMeadowActive.current;
+      prevMeadowActive.current = nowActive;
+
+      if (!wasActive && nowActive) {
+        const enemy = spawnEnemy(12, 0, state.enemyKillCounts ?? {});
+        dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 12, enemy } });
+      }
+      if (wasActive && !nowActive && state.zone.zoneId === 12) {
+        const enemy = spawnEnemy(0, 0, state.enemyKillCounts ?? {});
+        dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 0, enemy } });
+        setAutoAttack(true);
+      }
+    }, 5000);
+    return () => clearInterval(id);
+  }, [dispatch, state.enemyKillCounts, state.zone.zoneId]);
+
+  const DEV_ACCOUNTS = ['testIHAsolo', '1ManMonsteR', 'DracSinisteR', 'SilverDragoN'];
+  const isDevAccount = DEV_ACCOUNTS.includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
+
+  const isMeadowZone = state.zone.zoneId === 12 && (meadowWindowActive || isDevAccount);
 
   const ev = getEventCountdown();
   const [shadowMode, setShadowMode] = useState(false);
