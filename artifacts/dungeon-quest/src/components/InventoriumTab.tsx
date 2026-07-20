@@ -1,5 +1,5 @@
 import { useGame } from '@/game/useGame';
-import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, type GatherNodeKey, type FieldDropItem } from '@/game/data';
+import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, type GatherNodeKey, type FieldDropItem } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 
 const NODE_KEYS: GatherNodeKey[] = ['forest', 'mountain', 'quarry', 'fishing'];
@@ -10,7 +10,7 @@ const RARITY_ORDER: Record<string, number> = {
 };
 
 export function InventoriumTab() {
-  const { state } = useGame();
+  const { state, dispatch } = useGame();
   const fieldMaterials = state.fieldMaterials ?? {};
   const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
 
@@ -218,14 +218,85 @@ export function InventoriumTab() {
         );
       })()}
 
+      {/* ── Crafted Potions ──────────────────────────────────── */}
+      {(() => {
+        const craftedPotions = Object.entries(MEADOW_POTION_ITEM_BY_KEY)
+          .map(([key, def]) => ({ key, def, qty: fieldMaterials[key] ?? 0 }))
+          .filter(p => p.qty > 0);
+        if (craftedPotions.length === 0) return null;
+        const now = Date.now();
+        const potionActive = (state.meadowPotionExpiry ?? 0) > now;
+        return (
+          <div className="rounded-xl p-3" style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(167,139,250,0.18)' }}>
+            <div className="flex items-center gap-2 mb-2.5">
+              <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 5px #a78bfa)' }}>🧪</span>
+              <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#a78bfa' }}>Crafted Potions</span>
+              <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                style={{ background: 'rgba(167,139,250,0.12)', color: '#a78bfa' }}>
+                {craftedPotions.length} type{craftedPotions.length !== 1 ? 's' : ''}
+              </span>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              {craftedPotions.map(({ key, def, qty }) => (
+                <div key={key}
+                  className="flex items-center gap-3 px-2.5 py-2 rounded-lg"
+                  style={{ background: 'rgba(167,139,250,0.07)', border: '1px solid rgba(167,139,250,0.18)' }}>
+                  <span className="text-2xl leading-none flex-shrink-0"
+                    style={{ filter: 'drop-shadow(0 0 6px #a78bfa)' }}>
+                    {def.emoji}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-sm font-bold leading-tight" style={{ color: '#e2e8f0' }}>
+                      {def.label}
+                    </div>
+                    <div className="text-[10px] mt-0.5" style={{ color: '#94a3b8' }}>
+                      🌿 {def.durationLabel} Meadow access · x2 drops during events
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="text-lg font-black tabular-nums"
+                      style={{ color: '#a78bfa', textShadow: '0 0 10px rgba(167,139,250,0.5)' }}>
+                      ×{fmtN(qty)}
+                    </div>
+                    <button
+                      onClick={() => dispatch({ type: 'USE_MEADOW_POTION', payload: { key } })}
+                      disabled={potionActive}
+                      className="px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all active:scale-95"
+                      style={potionActive ? {
+                        background: 'rgba(30,41,59,0.5)',
+                        color: '#334155',
+                        cursor: 'not-allowed',
+                        border: '1px solid rgba(51,65,85,0.3)',
+                      } : {
+                        background: 'linear-gradient(135deg, #7c3aed, #4f46e5)',
+                        color: '#fff',
+                        cursor: 'pointer',
+                        boxShadow: '0 0 10px rgba(124,58,237,0.4)',
+                        border: '1px solid transparent',
+                      }}>
+                      {potionActive ? 'Active' : 'Use'}
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+            {potionActive && (
+              <p className="text-[10px] mt-2 text-center" style={{ color: '#475569' }}>
+                A potion is already active — wait for it to expire before using another
+              </p>
+            )}
+          </div>
+        );
+      })()}
+
       {/* ── Coming Soon footer ───────────────────────────────── */}
       <div className="rounded-xl p-4 text-center"
         style={{ background: 'rgba(15,23,42,0.4)', border: '1px dashed rgba(255,255,255,0.05)' }}>
         <div className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: '#334155' }}>
-          ⚒ Crafting &nbsp;·&nbsp; 🛒 Player Market
+          🛒 Player Market
         </div>
         <div className="text-[11px]" style={{ color: '#1e293b' }}>
-          Coming soon — craft gear from your materials and trade with other players
+          Trade crafted potions and rare materials with other players
         </div>
       </div>
 

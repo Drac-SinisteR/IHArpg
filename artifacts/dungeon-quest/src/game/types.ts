@@ -241,4 +241,5 @@ export type GameAction =
   | { type: 'MARKET_LIST_ITEM'; payload: { itemKey: string; qty: number } }
   | { type: 'MARKET_BUY_ITEM';  payload: { itemKey: string; qty: number; costGold: number } }
   | { type: 'CRAFT_MEADOW_POTION'; payload: { tier: number } }
+  | { type: 'USE_MEADOW_POTION'; payload: { key: string } }
   | { type: 'LOAD_SERVER_SAVE'; payload: GameState };

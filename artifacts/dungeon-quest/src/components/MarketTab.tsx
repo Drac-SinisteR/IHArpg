@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
-import { FIELD_DROP_BY_KEY, POTION_TIERS, GATHER_NODE_INFO } from '@/game/data';
+import { FIELD_DROP_BY_KEY, POTION_TIERS, GATHER_NODE_INFO, MEADOW_POTION_ITEM_BY_KEY } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 import { useMarket } from '@/hooks/useMarket';
 import type { MarketListing, MarketTransaction, MarketBuyOrder } from '@/hooks/useMarket';
@@ -179,6 +179,12 @@ export function MarketTab() {
       out.push({ key: `potion_t${tier}`, label: def.label, emoji: def.emoji,
         rarity: 'potion', color: '#818cf8', category: 'potion', ownedQty: qty });
     }
+    for (const [key, def] of Object.entries(MEADOW_POTION_ITEM_BY_KEY)) {
+      const qty = (state.fieldMaterials ?? {})[key] ?? 0;
+      if (qty <= 0) continue;
+      out.push({ key, label: def.label, emoji: def.emoji,
+        rarity: 'potion', color: def.color, category: 'potion', ownedQty: qty });
+    }
     return out.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
   }, [state.fieldMaterials, state.meadowResources, state.player]);
 
@@ -198,6 +204,10 @@ export function MarketTab() {
       const def = POTION_TIERS[tier - 1];
       if (def) items.push({ key: `potion_t${tier}`, label: def.label, emoji: def.emoji,
         rarity: 'potion', color: '#818cf8', category: 'potion', ownedQty: 0 });
+    }
+    for (const [key, def] of Object.entries(MEADOW_POTION_ITEM_BY_KEY)) {
+      items.push({ key, label: def.label, emoji: def.emoji,
+        rarity: 'potion', color: def.color, category: 'potion', ownedQty: 0 });
     }
     return items.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
   }, []);

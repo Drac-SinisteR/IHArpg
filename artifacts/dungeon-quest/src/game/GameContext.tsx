@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
@@ -1137,10 +1137,28 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       for (const ing of recipe.ingredients) {
         fm[ing.key] = Math.max(0, (fm[ing.key] ?? 0) - ing.qty);
       }
-      const expiry = Date.now() + recipe.durationMs;
+      const potionKey = `craft_potion_t${recipe.tier}`;
+      fm[potionKey] = (fm[potionKey] ?? 0) + 1;
+      const discovered = state.discoveredMaterials ?? [];
+      const discoveredMaterials = discovered.includes(potionKey) ? discovered : [...discovered, potionKey];
+      return addLog(
+        { ...state, fieldMaterials: fm, discoveredMaterials },
+        `🧪 ${recipe.label} crafted! Check your Inventorium to use it.`,
+        'system'
+      );
+    }
+
+    case 'USE_MEADOW_POTION': {
+      const { key } = action.payload;
+      const def = MEADOW_POTION_ITEM_BY_KEY[key];
+      if (!def) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      if ((fm[key] ?? 0) < 1) return state;
+      fm[key] = Math.max(0, (fm[key] ?? 0) - 1);
+      const expiry = Date.now() + def.durationMs;
       return addLog(
         { ...state, fieldMaterials: fm, meadowPotionExpiry: expiry },
-        `🧪 ${recipe.label} crafted! Meadow access granted for ${recipe.durationLabel}. x2 drops during events!`,
+        `🧪 ${def.label} used! Meadow access granted for ${def.durationLabel}. x2 drops during events!`,
         'system'
       );
     }

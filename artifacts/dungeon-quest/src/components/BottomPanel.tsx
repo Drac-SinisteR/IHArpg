@@ -517,8 +517,14 @@ function CraftingTab() {
                 cursor: 'not-allowed',
                 border: '1px solid rgba(51,65,85,0.4)',
               }}>
-              {canCraft ? `⚗ Craft ${recipe.label}` : '⚗ Missing Ingredients'}
+              {canCraft ? `⚗ Craft → Inventory` : '⚗ Missing Ingredients'}
             </button>
+
+            {canCraft && (
+              <p className="text-[10px] text-center leading-relaxed" style={{ color: '#475569' }}>
+                Crafted potions are stored in your Inventorium — use or sell from there
+              </p>
+            )}
 
             {/* How to obtain hint */}
             {!canCraft && (

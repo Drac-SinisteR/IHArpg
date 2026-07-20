@@ -2107,6 +2107,22 @@ export const MEADOW_POTION_RECIPES: MeadowPotionRecipe[] = [
   },
 ];
 
+export const MEADOW_POTION_ITEM_BY_KEY: Record<string, {
+  key: string; label: string; emoji: string;
+  rarity: string; color: string;
+  durationLabel: string; durationMs: number;
+}> = Object.fromEntries(
+  MEADOW_POTION_RECIPES.map(r => [`craft_potion_t${r.tier}`, {
+    key: `craft_potion_t${r.tier}`,
+    label: r.label,
+    emoji: '🧪',
+    rarity: 'potion',
+    color: '#a78bfa',
+    durationLabel: r.durationLabel,
+    durationMs: r.durationMs,
+  }])
+);
+
 // Each zone has 1–3 node types. Only Meadow (zone 11) has all 4.
 export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
   0:  ['forest'],                          // Whispering Woods
