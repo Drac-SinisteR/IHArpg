@@ -1121,6 +1121,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         res[nodeKey] = res[nodeKey] + qty;
         return { ...state, player: pl, meadowResources: res };
       }
+      const discovered = state.discoveredMaterials ?? [];
+      const discoveredMaterials = discovered.includes(itemKey) ? discovered : [...discovered, itemKey];
       return {
         ...state,
         player: pl,
@@ -1128,6 +1130,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           ...(state.fieldMaterials ?? {}),
           [itemKey]: (state.fieldMaterials?.[itemKey] ?? 0) + qty,
         },
+        discoveredMaterials,
       };
     }
 
