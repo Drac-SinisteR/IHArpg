@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useGame } from '@/game/useGame';
-import { FIELD_DROP_BY_KEY, POTION_TIERS } from '@/game/data';
+import { FIELD_DROP_BY_KEY, POTION_TIERS, GATHER_NODE_INFO } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 import { useMarket } from '@/hooks/useMarket';
 import type { MarketListing } from '@/hooks/useMarket';
@@ -91,6 +91,23 @@ export function MarketTab() {
 
   const sellable = useMemo((): SellableItem[] => {
     const out: SellableItem[] = [];
+
+    // Base meadow resources (Wood / Ore / Stone / Fish)
+    const meadow = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+    const meadowMeta: Record<string, { label: string; emoji: string; color: string }> = {
+      forest:   { label: 'Wood',  emoji: '🌲', color: GATHER_NODE_INFO.forest.color   },
+      mountain: { label: 'Ore',   emoji: '⛰️', color: GATHER_NODE_INFO.mountain.color },
+      quarry:   { label: 'Stone', emoji: '🪨', color: GATHER_NODE_INFO.quarry.color   },
+      fishing:  { label: 'Fish',  emoji: '🐟', color: GATHER_NODE_INFO.fishing.color  },
+    };
+    for (const [nodeKey, qty] of Object.entries(meadow)) {
+      if (qty <= 0) continue;
+      const m = meadowMeta[nodeKey];
+      out.push({ key: `meadow_${nodeKey}`, label: m.label, emoji: m.emoji,
+        rarity: 'common', color: m.color, category: 'common', ownedQty: qty });
+    }
+
+    // Rare field material drops
     for (const [key, qty] of Object.entries(state.fieldMaterials ?? {})) {
       if (qty <= 0) continue;
       const def = FIELD_DROP_BY_KEY[key];
@@ -98,6 +115,8 @@ export function MarketTab() {
       out.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
         color: def.color, category: def.rarity === 'common' ? 'common' : 'rare', ownedQty: qty });
     }
+
+    // Potions
     const potions = [
       { tier: 1, qty: state.player.potions },
       { tier: 2, qty: state.player.midPotions ?? 0 },
@@ -111,7 +130,7 @@ export function MarketTab() {
         rarity: 'potion', color: '#818cf8', category: 'potion', ownedQty: qty });
     }
     return out.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
-  }, [state.fieldMaterials, state.player]);
+  }, [state.fieldMaterials, state.meadowResources, state.player]);
 
   const sellFiltered = useMemo(() => sellable.filter(i => i.category === sellCat), [sellable, sellCat]);
 

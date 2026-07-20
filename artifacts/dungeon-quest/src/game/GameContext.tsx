@@ -946,6 +946,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (tier === 4) pl.superPotions = Math.max(0, (pl.superPotions ?? 0) - qty);
         return { ...state, player: pl };
       }
+      if (itemKey.startsWith('meadow_')) {
+        const nodeKey = itemKey.slice(7) as 'forest' | 'mountain' | 'quarry' | 'fishing';
+        const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+        res[nodeKey] = Math.max(0, res[nodeKey] - qty);
+        return { ...state, meadowResources: res };
+      }
       return {
         ...state,
         fieldMaterials: {
@@ -965,6 +971,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (tier === 3) pl.largePotions = (pl.largePotions ?? 0) + qty;
         if (tier === 4) pl.superPotions = (pl.superPotions ?? 0) + qty;
         return { ...state, player: pl };
+      }
+      if (itemKey.startsWith('meadow_')) {
+        const nodeKey = itemKey.slice(7) as 'forest' | 'mountain' | 'quarry' | 'fishing';
+        const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+        res[nodeKey] = res[nodeKey] + qty;
+        return { ...state, player: pl, meadowResources: res };
       }
       return {
         ...state,

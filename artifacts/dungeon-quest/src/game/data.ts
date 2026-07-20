@@ -1720,7 +1720,7 @@ export const POTION_RESTORE = 500;
 export type GatherNodeKey = 'forest' | 'mountain' | 'quarry' | 'fishing';
 
 export const GATHER_NODE_INFO: Record<GatherNodeKey, { label: string; resource: string; emoji: string; color: string; glow: string }> = {
-  forest:   { label: 'Forest',   resource: 'Lumber', emoji: '🌲', color: '#4ade80', glow: 'rgba(74,222,128,0.6)'  },
+  forest:   { label: 'Forest',   resource: 'Wood',   emoji: '🌲', color: '#4ade80', glow: 'rgba(74,222,128,0.6)'  },
   mountain: { label: 'Mountain', resource: 'Ore',    emoji: '⛰️', color: '#94a3b8', glow: 'rgba(148,163,184,0.6)' },
   quarry:   { label: 'Quarry',   resource: 'Stone',  emoji: '🪨', color: '#fb923c', glow: 'rgba(251,146,60,0.6)'  },
   fishing:  { label: 'Fishing',  resource: 'Fish',   emoji: '🐟', color: '#38bdf8', glow: 'rgba(56,189,248,0.6)'  },
