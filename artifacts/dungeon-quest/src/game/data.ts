@@ -1966,6 +1966,45 @@ export const GOBLIN_BLOOD_BY_KEY: Record<string, GoblinBloodItem> = Object.fromE
   Object.values(GOBLIN_BLOOD_BY_TIER).map(b => [b.key, b])
 );
 
+// ── Demon Blood — zone drop from T5+ demons in Demon Realm (5% chance) ────
+export const DEMON_BASE_LEVELS: Record<string, number> = {
+  'Fire Imp':                 1,
+  'Hellhound':                2,
+  'Shadow Fiend':             2,
+  'Lava Golem':               3,
+  'Succubus':                 3,
+  'Chaos Spawn':              4,
+  'Infernal Drake':           4,
+  'Flame Warden':             5,
+  'Hell Wyvern':              5,
+  'Greater Hellhound':        5,
+  'Succubus Coven':           5,
+  'Pit Fiend':                6,
+  'Greater Hell Wyvern':      6,
+  'Infernal Drake Enraged':   6,
+  'Demon Lord':               7,
+  'Greater Chaos Spawn':      7,
+};
+
+export interface DemonBloodItem {
+  key: string;
+  label: string;
+  emoji: string;
+  rarity: string;
+  color: string;
+  dropNote: string;
+}
+
+export const DEMON_BLOOD_BY_TIER: Record<number, DemonBloodItem> = {
+  5: { key: 'demon_blood_t5', label: 'Demon Blood T5', emoji: '🩸', rarity: 'rare',      color: '#dc2626', dropNote: 'T5 Demon (5%)' },
+  6: { key: 'demon_blood_t6', label: 'Demon Blood T6', emoji: '🩸', rarity: 'epic',      color: '#9333ea', dropNote: 'T6 Demon (5%)' },
+  7: { key: 'demon_blood_t7', label: 'Demon Blood T7', emoji: '🩸', rarity: 'very_rare', color: '#4c1d95', dropNote: 'T7 Demon (5%)' },
+};
+
+export const DEMON_BLOOD_BY_KEY: Record<string, DemonBloodItem> = Object.fromEntries(
+  Object.values(DEMON_BLOOD_BY_TIER).map(b => [b.key, b])
+);
+
 // Each zone has 1–3 node types. Only Meadow (zone 11) has all 4.
 export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
   0:  ['forest'],                          // Whispering Woods
