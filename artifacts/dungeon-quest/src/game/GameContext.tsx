@@ -246,6 +246,23 @@ function saveState(state: GameState) {
   } catch {}
 }
 
+async function pushSaveToServer(state: GameState): Promise<void> {
+  try {
+    await fetch('/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ username: state.player.name, saveData: state }),
+    });
+  } catch {}
+}
+
+async function deleteServerSave(): Promise<void> {
+  try {
+    await fetch('/api/save', { method: 'DELETE', credentials: 'include' });
+  } catch {}
+}
+
 function addLog(state: GameState, text: string, type: GameState['combatLog'][number]['type']): GameState {
   const id = state.logIdCounter;
   const entries = [{ id, text, type }, ...state.combatLog].slice(0, 40);
@@ -1008,7 +1025,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, player: { ...state.player, name: action.payload.name } };
     case 'RESTART':
       localStorage.removeItem(SAVE_KEY);
+      deleteServerSave();
       return createInitialState();
+    case 'LOAD_SERVER_SAVE': {
+      const s = action.payload;
+      return { ...loadSave() ?? createInitialState(), ...s, atkBonusExpiry: Date.now() + ATK_BONUS_DURATION };
+    }
     case 'CLEAR_ATK_BONUS':
       return { ...state, atkBonusExpiry: null };
     case 'CRIT_BONUS': {
@@ -1165,7 +1187,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
 
   function saveWithTime() {
     const elapsed = Math.floor((Date.now() - sessionStartRef.current) / 1000);
-    saveState({ ...stateRef.current, totalTimePlayed: baseTimePlayedRef.current + elapsed });
+    const toSave = { ...stateRef.current, totalTimePlayed: baseTimePlayedRef.current + elapsed };
+    saveState(toSave);
+    pushSaveToServer(toSave);
   }
 
   useEffect(() => {

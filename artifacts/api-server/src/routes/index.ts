@@ -4,6 +4,7 @@ import statsRouter from "./stats";
 import boostRouter from "./boost";
 import chatRouter from "./chat";
 import marketRouter from "./market";
+import saveRouter from "./save";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use("/stats", statsRouter);
 router.use("/boost", boostRouter);
 router.use("/chat", chatRouter);
 router.use("/market", marketRouter);
+router.use("/save", saveRouter);
 
 export default router;

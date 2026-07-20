@@ -15,6 +15,7 @@ import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID, ZONE_TOWER_UPGRADES, spawnEnemy }
 import { fmtN } from '@/lib/utils';
 import { getEventCountdown } from '@/lib/eventUtils';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
+import { useServerSave } from '@/hooks/useServerSave';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
@@ -332,6 +333,7 @@ function TabsStrip({ activeTab, onTabChange, skyFortressUnlocked, maxZoneReached
 
 function GameContent() {
   useStatsSync();
+  useServerSave();
   const { state, heroImage } = useGame();
   const [autoAttack, setAutoAttack] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);

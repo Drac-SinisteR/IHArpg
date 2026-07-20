@@ -236,4 +236,5 @@ export type GameAction =
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }
   | { type: 'DISMISS_RARE_TOAST' }
   | { type: 'MARKET_LIST_ITEM'; payload: { itemKey: string; qty: number } }
-  | { type: 'MARKET_BUY_ITEM';  payload: { itemKey: string; qty: number; costGold: number } };
+  | { type: 'MARKET_BUY_ITEM';  payload: { itemKey: string; qty: number; costGold: number } }
+  | { type: 'LOAD_SERVER_SAVE'; payload: GameState };
