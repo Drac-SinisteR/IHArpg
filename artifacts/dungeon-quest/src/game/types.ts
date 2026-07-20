@@ -173,6 +173,7 @@ export interface GameState {
   meadowActiveNode?: string | null;
   meadowGatherStart?: number | null;
   meadowGatherCount?: number;
+  meadowRushUntil?: number;
   skyLockStruck?: boolean;
   foundationStones?: number;
   foundationStonesBought?: number;

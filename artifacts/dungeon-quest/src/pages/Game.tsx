@@ -179,8 +179,10 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
 
   const towerPct = (() => {
     const upgMap = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
-    const totalLevels = ZONE_TOWER_UPGRADES.reduce((s, u) => s + (upgMap[u.key] ?? 0), 0);
-    const maxLevels   = ZONE_TOWER_UPGRADES.reduce((s, u) => s + u.maxLevel, 0);
+    const isMeadow = zone.zoneId === 12;
+    const relevant = ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat'));
+    const totalLevels = relevant.reduce((s, u) => s + (upgMap[u.key] ?? 0), 0);
+    const maxLevels   = relevant.reduce((s, u) => s + u.maxLevel, 0);
     return maxLevels > 0 ? Math.floor((totalLevels / maxLevels) * 100) : 0;
   })();
   const [, setTick] = useState(0);

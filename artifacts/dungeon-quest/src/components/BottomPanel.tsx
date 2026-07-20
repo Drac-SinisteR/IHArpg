@@ -2506,6 +2506,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const zoneLabel = `ZONE ${zone.zoneId + 1}`;
           const zoneUpgMap = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
           const fm = state.fieldMaterials ?? {};
+          const isMeadow = zone.zoneId === 12;
 
           return (
             <div className="flex flex-col gap-0 min-h-full" style={{ background: 'rgba(6,9,18,0.7)' }}>
@@ -2521,13 +2522,15 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </h2>
                 </div>
                 <p className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>
-                  Permanent per-zone upgrades — affects only this zone. Costs gold plus gathered materials.
+                  {isMeadow ? 'Permanent Meadow gathering upgrades — purchased with gathered rare materials.' : 'Permanent per-zone upgrades — affects only this zone. Costs gold plus gathered materials.'}
                 </p>
               </div>
 
               {/* Upgrade grid */}
-              <div className="flex-1 p-4 grid grid-cols-1 gap-3">
-                {ZONE_TOWER_UPGRADES.map(upg => {
+              <div className="flex-1 p-4 flex flex-col gap-2 overflow-y-auto">
+                {ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat')).map((upg, idx, arr) => {
+                  const showGrpHeader = isMeadow && (idx === 0 || upg.group !== arr[idx - 1].group);
+                  const grpInfo = showGrpHeader && upg.group ? GATHER_NODE_INFO[upg.group as keyof typeof GATHER_NODE_INFO] : null;
                   const curLevel = zoneUpgMap[upg.key] ?? 0;
                   const maxed = curLevel >= upg.maxLevel;
                   const cost = maxed ? null : upg.getCost(curLevel);
@@ -2538,12 +2541,19 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   const canAfford = canAffordGold && matAffordability.every(m => m.canAfford);
 
                   return (
-                    <div key={upg.key} className="rounded-xl border p-4 flex flex-col gap-3"
-                      style={{
-                        background: maxed ? 'rgba(251,191,36,0.05)' : 'rgba(13,17,23,0.9)',
-                        borderColor: maxed ? 'rgba(251,191,36,0.40)' : `${upg.accentColor}33`,
-                        boxShadow: maxed ? `0 0 20px ${upg.accentColor}18` : 'none',
-                      }}>
+                    <div key={upg.key}>
+                      {showGrpHeader && grpInfo && (
+                        <div className="flex items-center gap-2 mt-2 mb-2 pb-1.5 border-b" style={{ borderColor: `${grpInfo.color}30` }}>
+                          <span style={{ fontSize: '16px' }}>{grpInfo.emoji}</span>
+                          <span className="text-xs font-black uppercase tracking-widest" style={{ color: grpInfo.color }}>{grpInfo.label} Node</span>
+                        </div>
+                      )}
+                      <div className="rounded-xl border p-4 flex flex-col gap-3"
+                        style={{
+                          background: maxed ? 'rgba(251,191,36,0.05)' : 'rgba(13,17,23,0.9)',
+                          borderColor: maxed ? 'rgba(251,191,36,0.40)' : `${upg.accentColor}33`,
+                          boxShadow: maxed ? `0 0 20px ${upg.accentColor}18` : 'none',
+                        }}>
 
                       {/* Top row: icon + name + level counter */}
                       <div className="flex items-start justify-between gap-3">
@@ -2634,16 +2644,17 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         </div>
                       )}
                     </div>
+                    </div>
                   );
                 })}
               </div>
 
               {/* Zone upgrade summary footer */}
-              {Object.keys(zoneUpgMap).length > 0 && (
+              {ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat') && (zoneUpgMap[u.key] ?? 0) > 0).length > 0 && (
                 <div className="flex-shrink-0 px-5 py-3 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
                   <div className="text-[10px] font-black uppercase tracking-widest mb-2" style={{ color: '#94a3b8' }}>Active in {zoneName}</div>
                   <div className="flex flex-wrap gap-2">
-                    {ZONE_TOWER_UPGRADES.filter(u => (zoneUpgMap[u.key] ?? 0) > 0).map(u => {
+                    {ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat') && (zoneUpgMap[u.key] ?? 0) > 0).map(u => {
                       const lv = zoneUpgMap[u.key]!;
                       return (
                         <span key={u.key} className="text-xs font-bold px-2.5 py-1 rounded-lg"
@@ -3001,11 +3012,29 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           <div className="text-[10px] italic" style={{ color: '#1e3a2e' }}>Gather from this node to reveal drops</div>
                         )}
 
-                        {/* Upgrades — coming soon */}
-                        <div className="text-[9px] font-bold uppercase tracking-widest border-t pt-1.5"
-                          style={{ color: '#1e293b', borderColor: 'rgba(255,255,255,0.04)' }}>
-                          🔒 Upgrades — coming soon
-                        </div>
+                        {/* Tower upgrade bonuses for this node */}
+                        {(() => {
+                          const mUpg = (state.zoneUpgrades ?? {})[12] ?? {};
+                          const baseLv = (mUpg[`${nodeType}_base`] ?? 0) as number;
+                          const twinLv = (mUpg[`${nodeType}_twin`] ?? 0) as number;
+                          const zerkLv = (mUpg[`${nodeType}_zerk`] ?? 0) as number;
+                          const veinLv = (mUpg[`${nodeType}_vein`] ?? 0) as number;
+                          const any = baseLv + twinLv + zerkLv + veinLv > 0;
+                          return (
+                            <div className="border-t pt-1.5" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+                              {any ? (
+                                <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5">
+                                  {baseLv > 0 && <div className="text-[9px] font-bold" style={{ color: '#4ade80' }}>🌾 +{baseLv * 5}% yield</div>}
+                                  {twinLv > 0 && <div className="text-[9px] font-bold" style={{ color: '#fbbf24' }}>⚡ {(twinLv * 0.5).toFixed(1)}% twin</div>}
+                                  {zerkLv > 0 && <div className="text-[9px] font-bold" style={{ color: '#f97316' }}>🔥 {(zerkLv * 0.3).toFixed(1)}% rush</div>}
+                                  {veinLv > 0 && <div className="text-[9px] font-bold" style={{ color: '#a78bfa' }}>💎 +{(veinLv * 0.5).toFixed(1)}% rare</div>}
+                                </div>
+                              ) : (
+                                <div className="text-[9px] italic" style={{ color: '#334155' }}>No tower upgrades yet — visit Tower tab</div>
+                              )}
+                            </div>
+                          );
+                        })()}
                       </div>
                     );
                   })}

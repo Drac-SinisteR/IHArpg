@@ -910,11 +910,22 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       let newLevel     = level;
       let finalXp      = newXp;
       if (newXp >= xpRequired) { newLevel = level + 1; finalXp = 0; }
-      resources[node]  += amount;
       nodeLevel[node]  = newLevel;
       nodeXp[node]     = finalXp;
+      // Apply Meadow Tower gathering bonuses for this specific node
+      const meadowUpg = (state.zoneUpgrades ?? {})[12] ?? {};
+      const baseLv = (meadowUpg[`${node}_base`] ?? 0) as number;
+      const twinLv = (meadowUpg[`${node}_twin`] ?? 0) as number;
+      const zerkLv = (meadowUpg[`${node}_zerk`] ?? 0) as number;
+      const veinLv = (meadowUpg[`${node}_vein`] ?? 0) as number;
+      let finalAmount = amount;
+      if (baseLv > 0) finalAmount = Math.ceil(finalAmount * (1 + 0.05 * baseLv));
+      let twinFired = false;
+      if (twinLv > 0 && Math.random() < 0.005 * twinLv) { finalAmount *= 2; twinFired = true; }
+      resources[node]  += finalAmount;
       const rNames = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
-      const lvlMsg = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node Lv ${newLevel}!` : '';
+      const lvlMsg  = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node Lv ${newLevel}!` : '';
+      const twinMsg = twinFired ? ' ⚡ Twin!' : '';
       // Roll rare drop bonus (1% chance per meadow gather — T2-T10 only)
       const meadowRareDrop = rollFieldDrop(node);
       const fieldMaterials = { ...(state.fieldMaterials ?? {}) };
@@ -925,18 +936,36 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (!discoveredMaterials.includes(meadowRareDrop.key)) discoveredMaterials.push(meadowRareDrop.key);
         const xpBonus = RARE_DROP_XP_BONUS[meadowRareDrop.rarity] ?? 5;
         rareDropToast = { key: meadowRareDrop.key, emoji: meadowRareDrop.emoji, label: meadowRareDrop.label, rarity: meadowRareDrop.rarity, color: meadowRareDrop.color, qty: 1, xpBonus };
-        // Apply bonus gather XP
         const bonusXpNew = nodeXp[node] + xpBonus;
         const bonusXpReq = Math.floor(41 * Math.pow(2, nodeLevel[node] - 1));
         if (bonusXpNew >= bonusXpReq) { nodeLevel[node] += 1; nodeXp[node] = bonusXpNew - bonusXpReq; }
         else { nodeXp[node] = bonusXpNew; }
       }
-      const logMsg = `🌿 +${amount} ${rNames[node]}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''}${lvlMsg}`;
+      // Rich Vein — extra rare drop roll (additive chance per upgrade level)
+      if (veinLv > 0 && Math.random() < 0.005 * veinLv) {
+        const bonusDrop = rollFieldDrop(node);
+        if (bonusDrop.rarity !== 'common') {
+          fieldMaterials[bonusDrop.key] = (fieldMaterials[bonusDrop.key] ?? 0) + 1;
+          if (!discoveredMaterials.includes(bonusDrop.key)) discoveredMaterials.push(bonusDrop.key);
+          const xpBonus2 = RARE_DROP_XP_BONUS[bonusDrop.rarity] ?? 5;
+          if (!rareDropToast) rareDropToast = { key: bonusDrop.key, emoji: bonusDrop.emoji, label: bonusDrop.label, rarity: bonusDrop.rarity, color: bonusDrop.color, qty: 1, xpBonus: xpBonus2 };
+          const bxNew = nodeXp[node] + xpBonus2;
+          const bxReq = Math.floor(41 * Math.pow(2, nodeLevel[node] - 1));
+          if (bxNew >= bxReq) { nodeLevel[node] += 1; nodeXp[node] = bxNew - bxReq; }
+          else { nodeXp[node] = bxNew; }
+        }
+      }
+      // Zerk Rush — chance to trigger 2-min turbo mode (3s ticks) for this node
+      let meadowRushUntil = state.meadowRushUntil ?? 0;
+      if (zerkLv > 0 && meadowRushUntil < Date.now() && Math.random() < 0.003 * zerkLv) {
+        meadowRushUntil = Date.now() + 120_000;
+      }
+      const logMsg = `🌿 +${finalAmount} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''}${lvlMsg}`;
       if (hitLimit) {
         return addLog(
           { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: 0,
             meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
-            fieldMaterials, discoveredMaterials, rareDropToast,
+            fieldMaterials, discoveredMaterials, rareDropToast, meadowRushUntil,
             zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
           '🌿 100,000 gathers complete! Returning to Dark Woods…', 'zone'
         );
@@ -944,7 +973,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return addLog(
         { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: newGatherCount,
           meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
-          fieldMaterials, discoveredMaterials, rareDropToast },
+          fieldMaterials, discoveredMaterials, rareDropToast, meadowRushUntil },
         logMsg,
         'system'
       );

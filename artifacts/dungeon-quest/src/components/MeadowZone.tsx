@@ -2,7 +2,8 @@ import { useState, useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '@/game/useGame';
 
-const GATHER_MS = 10_000;
+const GATHER_MS_NORMAL = 10_000;
+const GATHER_MS_RUSH   = 3_000;
 
 const NODES = [
   { key: 'forest'   as const, label: 'Forest',   resource: 'Lumber', emoji: '🌲', color: '#4ade80', border: 'rgba(74,222,128,0.55)',  glow: 'rgba(74,222,128,0.35)'  },
@@ -119,6 +120,7 @@ export function MeadowZone() {
   const dispatchedRef = useRef(false);
   const prevActiveRef = useRef<NodeKey | null>(null);
   const nodeLevelRef  = useRef<Record<NodeKey, number>>({ forest: 1, mountain: 1, quarry: 1, fishing: 1 });
+  const rushUntilRef  = useRef<number>(0);
 
   const activeNode  = (state.meadowActiveNode  ?? null) as NodeKey | null;
   const gatherStart = state.meadowGatherStart  ?? null;
@@ -126,14 +128,16 @@ export function MeadowZone() {
   const nodeXp      = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
   const resources   = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
 
-  nodeLevelRef.current = nodeLevel;
+  nodeLevelRef.current  = nodeLevel;
+  rushUntilRef.current  = state.meadowRushUntil ?? 0;
 
   useEffect(() => {
     dispatchedRef.current = false;
     const id = setInterval(() => {
       const t = Date.now();
       setNow(t);
-      if (activeNode && gatherStart !== null && t - gatherStart >= GATHER_MS && !dispatchedRef.current) {
+      const gatherMs = rushUntilRef.current > t ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
+      if (activeNode && gatherStart !== null && t - gatherStart >= gatherMs && !dispatchedRef.current) {
         dispatchedRef.current = true;
 
         const outcome  = rollOutcome();
@@ -263,17 +267,34 @@ export function MeadowZone() {
       </div>
 
       {/* ── Zone header ── */}
-      <div className="flex flex-col border-b" style={{ background: 'rgba(0,0,0,0.45)', borderColor: 'rgba(74,222,128,0.18)' }}>
-        <div className="flex items-center gap-3 px-4 py-2">
-          <span className="text-xl leading-none">🌿</span>
-          <div>
-            <div className="text-sm font-black uppercase tracking-widest" style={{ color: '#4ade80', textShadow: '0 0 12px rgba(74,222,128,0.6)' }}>Meadow</div>
-            <div className="text-xs text-slate-300 uppercase tracking-wide flex items-center gap-1.5">
-              Auto Gather · 10s{autoNode && <span style={{ color: '#4ade80', fontWeight: 700 }}>· AUTO ON</span>}
+      {(() => {
+        const rushActive = (state.meadowRushUntil ?? 0) > now;
+        const rushSecsLeft = rushActive ? Math.max(0, Math.ceil(((state.meadowRushUntil ?? 0) - now) / 1000)) : 0;
+        const rushMins = Math.floor(rushSecsLeft / 60);
+        const rushSecs = rushSecsLeft % 60;
+        return (
+          <div className="flex flex-col border-b" style={{ background: 'rgba(0,0,0,0.45)', borderColor: rushActive ? 'rgba(249,115,22,0.4)' : 'rgba(74,222,128,0.18)' }}>
+            <div className="flex items-center gap-3 px-4 py-2">
+              <span className="text-xl leading-none">🌿</span>
+              <div>
+                <div className="text-sm font-black uppercase tracking-widest" style={{ color: '#4ade80', textShadow: '0 0 12px rgba(74,222,128,0.6)' }}>Meadow</div>
+                <div className="text-xs text-slate-300 uppercase tracking-wide flex items-center gap-1.5">
+                  Auto Gather · {rushActive ? '3s' : '10s'}{autoNode && <span style={{ color: '#4ade80', fontWeight: 700 }}>· AUTO ON</span>}
+                </div>
+              </div>
+              {rushActive && (
+                <div className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-lg animate-pulse"
+                  style={{ background: 'rgba(249,115,22,0.18)', border: '1px solid rgba(249,115,22,0.45)' }}>
+                  <span style={{ fontSize: '14px' }}>🔥</span>
+                  <span className="text-[11px] font-black uppercase tracking-wide" style={{ color: '#f97316' }}>
+                    ZERK RUSH {rushMins}:{String(rushSecs).padStart(2, '0')}
+                  </span>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      </div>
+        );
+      })()}
 
       {/* ── Node cards ── */}
       <div className="flex-1 grid grid-cols-2 gap-3 p-3 content-start overflow-y-auto">
@@ -285,9 +306,11 @@ export function MeadowZone() {
           const isActive   = activeNode === node.key;
           const isAutoThis = autoNode === node.key;
           const isOther    = (!isActive && activeNode !== null) || (!isAutoThis && autoNode !== null);
-          const elapsed    = isActive && gatherStart !== null ? Math.min(now - gatherStart, GATHER_MS) : 0;
-          const pct        = isActive ? (elapsed / GATHER_MS) * 100 : 0;
-          const secsLeft   = isActive ? Math.max(0, Math.ceil((GATHER_MS - elapsed) / 1000)) : 0;
+          const rushActive  = (state.meadowRushUntil ?? 0) > now;
+          const curGatherMs = rushActive ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
+          const elapsed    = isActive && gatherStart !== null ? Math.min(now - gatherStart, curGatherMs) : 0;
+          const pct        = isActive ? (elapsed / curGatherMs) * 100 : 0;
+          const secsLeft   = isActive ? Math.max(0, Math.ceil((curGatherMs - elapsed) / 1000)) : 0;
           const xpPct      = Math.min(100, (xp / xpRequired) * 100);
           const minYield   = level;
           const maxYield   = level % 2 === 0 ? Math.floor(level * 2.5) : level * 2 + 1;
