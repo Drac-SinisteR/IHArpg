@@ -1798,7 +1798,7 @@ export const FIELD_DROP_RATES: Record<string, string> = {
 // T2+ are rare finds — they trigger a popup notification + bonus gather XP
 export const FIELD_NODE_DROPS: Record<GatherNodeKey, FieldDropItem[]> = {
   forest: [
-    { key: 'rough_lumber',     label: 'Rough Lumber',      emoji: '🪵', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 3, maxQty: 8 },
+    { key: 'rough_lumber',     label: 'Rough Lumber',      emoji: '🪵', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 8, maxQty: 20 },
     { key: 'forest_herb',      label: 'Forest Herb',       emoji: '🌿', rarity: 'uncommon',   color: '#4ade80', weight: 0.9940, minQty: 2, maxQty: 5 },
     { key: 'dusk_mushroom',    label: 'Dusk Mushroom',     emoji: '🍄', rarity: 'rare',       color: '#60a5fa', weight: 0.9960, minQty: 1, maxQty: 3 },
     { key: 'bloodbloom',       label: 'Bloodbloom',        emoji: '🌸', rarity: 'epic',       color: '#a78bfa', weight: 0.9973, minQty: 1, maxQty: 2 },
@@ -1810,7 +1810,7 @@ export const FIELD_NODE_DROPS: Record<GatherNodeKey, FieldDropItem[]> = {
     { key: 'forest_god_tear',  label: "Forest God's Tear", emoji: '☄️', rarity: 'legendary',  color: '#f1f5f9', weight: 1.0000, minQty: 1, maxQty: 1 },
   ],
   mountain: [
-    { key: 'iron_chunk',       label: 'Iron Chunk',        emoji: '🪨', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 3, maxQty: 8 },
+    { key: 'iron_chunk',       label: 'Iron Chunk',        emoji: '🪨', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 8, maxQty: 20 },
     { key: 'coal_seam',        label: 'Coal Seam',         emoji: '⚫', rarity: 'uncommon',   color: '#4ade80', weight: 0.9940, minQty: 2, maxQty: 5 },
     { key: 'steel_scrap',      label: 'Steel Scrap',       emoji: '🔩', rarity: 'rare',       color: '#60a5fa', weight: 0.9960, minQty: 1, maxQty: 3 },
     { key: 'frost_vein',       label: 'Frost Vein',        emoji: '❄️', rarity: 'epic',       color: '#a78bfa', weight: 0.9973, minQty: 1, maxQty: 2 },
@@ -1822,7 +1822,7 @@ export const FIELD_NODE_DROPS: Record<GatherNodeKey, FieldDropItem[]> = {
     { key: 'volcano_core',     label: 'Volcano Core',      emoji: '🌋', rarity: 'legendary',  color: '#f1f5f9', weight: 1.0000, minQty: 1, maxQty: 1 },
   ],
   quarry: [
-    { key: 'common_stone',    label: 'Common Stone',       emoji: '🧱', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 3, maxQty: 8 },
+    { key: 'common_stone',    label: 'Common Stone',       emoji: '🧱', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 8, maxQty: 20 },
     { key: 'flint_shard',     label: 'Flint Shard',        emoji: '🔸', rarity: 'uncommon',   color: '#4ade80', weight: 0.9940, minQty: 2, maxQty: 5 },
     { key: 'amber_chunk',     label: 'Amber Chunk',        emoji: '🟠', rarity: 'rare',       color: '#60a5fa', weight: 0.9960, minQty: 1, maxQty: 3 },
     { key: 'sapphire_dust',   label: 'Sapphire Dust',      emoji: '💙', rarity: 'epic',       color: '#a78bfa', weight: 0.9973, minQty: 1, maxQty: 2 },
@@ -1834,7 +1834,7 @@ export const FIELD_NODE_DROPS: Record<GatherNodeKey, FieldDropItem[]> = {
     { key: 'world_stone',     label: 'World Stone',        emoji: '🔱', rarity: 'legendary',  color: '#f1f5f9', weight: 1.0000, minQty: 1, maxQty: 1 },
   ],
   fishing: [
-    { key: 'river_fish',       label: 'River Fish',        emoji: '🐟', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 3, maxQty: 8 },
+    { key: 'river_fish',       label: 'River Fish',        emoji: '🐟', rarity: 'common',     color: '#94a3b8', weight: 0.9900, minQty: 8, maxQty: 20 },
     { key: 'marsh_shrimp',     label: 'Marsh Shrimp',      emoji: '🦐', rarity: 'uncommon',   color: '#4ade80', weight: 0.9940, minQty: 2, maxQty: 5 },
     { key: 'deepwater_fish',   label: 'Deepwater Fish',    emoji: '🐠', rarity: 'rare',       color: '#60a5fa', weight: 0.9960, minQty: 1, maxQty: 3 },
     { key: 'dark_squid',       label: 'Dark Squid',        emoji: '🦑', rarity: 'epic',       color: '#a78bfa', weight: 0.9973, minQty: 1, maxQty: 2 },

@@ -889,7 +889,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         meadowRushUntil = Date.now() + 120_000;
       }
       const newLeft = fn.attemptsLeft - 1;
-      const newGathered = fn.gathered + finalAmount;
+      const newGathered = fn.gathered + (action.payload.materialKey === baseKey ? finalAmount : 0);
       let s = state;
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];

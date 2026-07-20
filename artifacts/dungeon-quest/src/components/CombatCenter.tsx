@@ -139,7 +139,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
       else if (outcome === 'crit') gatherSessionRef.current.crits++;
       else if (outcome === 'fail') gatherSessionRef.current.fails++;
       if (amount > 0) {
-        gatherSessionRef.current.totalGathered += amount;
+        if (material.rarity === 'common') gatherSessionRef.current.totalGathered += amount;
         const d = gatherSessionRef.current.drops;
         if (d[material.key]) d[material.key] = { ...d[material.key], qty: d[material.key].qty + amount };
         else d[material.key] = { emoji: material.emoji, label: material.label, rarity: material.rarity, color: material.color, qty: amount };
