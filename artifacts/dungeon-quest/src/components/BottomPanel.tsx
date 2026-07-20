@@ -420,10 +420,16 @@ function CraftingTab() {
                 <div className="h-full rounded-full transition-all duration-500"
                   style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
               </div>
-              <div className="flex justify-between mt-1" style={{ color: '#475569' }}>
-                <span className="text-[9px]">4–11 XP on success · 2 XP on fail (25% chance)</span>
-                <span className="text-[9px]">{xpNeeded - cXp} to next level</span>
-              </div>
+              {(() => {
+                const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
+                const upgradePct = (cLvl - 1) * 0.01;
+                return (
+                  <div className="flex justify-between mt-1" style={{ color: '#475569' }}>
+                    <span className="text-[9px]">{failPct.toFixed(2)}% fail · {upgradePct.toFixed(2)}% bonus tier</span>
+                    <span className="text-[9px]">{xpNeeded - cXp} XP to next level</span>
+                  </div>
+                );
+              })()}
             </div>
           );
         })()}
@@ -3544,10 +3550,18 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #c2410cc0, #fb923c)' }} />
                         </div>
                       </div>
-                      <div className="flex justify-between text-[9px]" style={{ color: '#475569' }}>
-                        <span>4–11 XP on success</span>
-                        <span>2 XP on fail (25% chance)</span>
-                      </div>
+                      {(() => {
+                        const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
+                        const upgradePct = (cLvl - 1) * 0.01;
+                        return (
+                          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[9px]" style={{ color: '#475569' }}>
+                            <span>💥 Fail chance</span>
+                            <span className="tabular-nums font-bold text-right" style={{ color: '#f87171' }}>{failPct.toFixed(2)}%</span>
+                            <span>✨ Bonus tier chance</span>
+                            <span className="tabular-nums font-bold text-right" style={{ color: '#fbbf24' }}>{upgradePct.toFixed(2)}%</span>
+                          </div>
+                        );
+                      })()}
                     </div>
                   );
                 })()}

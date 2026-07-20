@@ -1142,12 +1142,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       for (const ing of recipe.ingredients) {
         fm[ing.key] = Math.max(0, (fm[ing.key] ?? 0) - ing.qty);
       }
-      // 25% chance to fail — gives 2 XP, no item produced
-      const failed = Math.random() < 0.25;
+      // Crafting level-scaled chances
+      const preCLvl = state.player.craftingLevel ?? 1;
+      const failChance    = Math.max(0, 0.25 - (preCLvl - 1) * 0.0001); // -0.01% per level
+      const upgradeChance =                     (preCLvl - 1) * 0.0001; // +0.01% per level
+      const maxPotionTier = MEADOW_POTION_RECIPES[MEADOW_POTION_RECIPES.length - 1]?.tier ?? 20;
+      const failed = Math.random() < failChance;
       const xpGain = failed ? 2 : (Math.floor(Math.random() * 8) + 4); // fail=2, success=4-11
       // Apply crafting XP & level-up
-      let cXp   = (state.player.craftingXp    ?? 0) + xpGain;
-      let cLvl  = (state.player.craftingLevel  ?? 1);
+      let cXp   = (state.player.craftingXp ?? 0) + xpGain;
+      let cLvl  = preCLvl;
       let leveledUp = false;
       let xpNeeded = cLvl * 50;
       while (cXp >= xpNeeded) {
@@ -1164,13 +1168,18 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           'system'
         );
       }
-      const potionKey = `craft_potion_t${recipe.tier}`;
+      // Check for tier upgrade bonus
+      const gotUpgrade = recipe.tier < maxPotionTier && Math.random() < upgradeChance;
+      const actualTier = gotUpgrade ? recipe.tier + 1 : recipe.tier;
+      const actualRecipe = MEADOW_POTION_RECIPES.find(r => r.tier === actualTier) ?? recipe;
+      const potionKey = `craft_potion_t${actualTier}`;
       fm[potionKey] = (fm[potionKey] ?? 0) + 1;
       const discovered = state.discoveredMaterials ?? [];
       const discoveredMaterials = discovered.includes(potionKey) ? discovered : [...discovered, potionKey];
+      const upgradeNote = gotUpgrade ? ` ✨ Bonus tier! Got ${actualRecipe.label}!` : '';
       return addLog(
         { ...state, player: pl, fieldMaterials: fm, discoveredMaterials },
-        `🧪 ${recipe.label} crafted! +${xpGain} crafting XP${leveledUp ? ` ⬆ Crafting Level ${cLvl}!` : ''} — check Inventorium to use it.`,
+        `🧪 ${recipe.label} crafted! +${xpGain} crafting XP${leveledUp ? ` ⬆ Crafting Level ${cLvl}!` : ''}${upgradeNote} — check Inventorium.`,
         'system'
       );
     }
