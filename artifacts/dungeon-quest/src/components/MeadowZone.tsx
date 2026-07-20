@@ -266,33 +266,6 @@ export function MeadowZone() {
         </AnimatePresence>
       </div>
 
-      {/* ── Zone header ── */}
-      {(() => {
-        const rushActive = (state.meadowRushUntil ?? 0) > now;
-        const rushSecsLeft = rushActive ? Math.max(0, Math.ceil(((state.meadowRushUntil ?? 0) - now) / 1000)) : 0;
-        const rushMins = Math.floor(rushSecsLeft / 60);
-        const rushSecs = rushSecsLeft % 60;
-        return (
-          <div className="flex flex-col border-b" style={{ background: 'rgba(0,0,0,0.45)', borderColor: rushActive ? 'rgba(249,115,22,0.4)' : 'rgba(74,222,128,0.18)' }}>
-            <div className="flex items-center gap-3 px-4 py-2">
-              <span className="text-xl leading-none">🌿</span>
-              <div>
-                <div className="text-sm font-black uppercase tracking-widest" style={{ color: '#4ade80', textShadow: '0 0 12px rgba(74,222,128,0.6)' }}>Meadow</div>
-              </div>
-              {rushActive && (
-                <div className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-lg animate-pulse"
-                  style={{ background: 'rgba(249,115,22,0.18)', border: '1px solid rgba(249,115,22,0.45)' }}>
-                  <span style={{ fontSize: '14px' }}>🔥</span>
-                  <span className="text-[11px] font-black uppercase tracking-wide" style={{ color: '#f97316' }}>
-                    ZERK RUSH {rushMins}:{String(rushSecs).padStart(2, '0')}
-                  </span>
-                </div>
-              )}
-            </div>
-          </div>
-        );
-      })()}
-
       {/* ── Node cards ── */}
       <div className="flex-1 grid grid-cols-2 gap-3 p-3 content-start overflow-y-auto">
         {NODES.map(node => {
