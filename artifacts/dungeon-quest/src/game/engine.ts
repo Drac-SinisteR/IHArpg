@@ -23,7 +23,7 @@ export function calculateXpGain(enemyLevel: number): number {
 }
 
 export function calculateGoldGain(enemyLevel: number): number {
-  return Math.round((5 + enemyLevel * 3 + Math.random() * 8) * 0.5);
+  return Math.round((5 + enemyLevel * 3 + Math.random() * 8) * 0.325);
 }
 
 export function applyLevelUp(player: PlayerStats): { player: PlayerStats; leveled: boolean; newLevel: number } {
