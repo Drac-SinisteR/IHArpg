@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '@/game/useGame';
 
 const GATHER_MS_NORMAL = 10_000;
@@ -14,15 +13,6 @@ const NODES = [
 
 type NodeKey = typeof NODES[number]['key'];
 type Outcome = 'fail' | 'normal' | 'crit' | 'omega';
-
-interface GatherPopup {
-  id: number;
-  type: Outcome;
-  amount: number;
-  nodeKey: NodeKey;
-  resource: string;
-  color: string;
-}
 
 function rollOutcome(): Outcome {
   const r = Math.random();
@@ -42,77 +32,10 @@ function fmtRes(n: number): string {
   return n.toLocaleString('en-US');
 }
 
-let popupId = 0;
-
-/* ── Floating number shown inside each node card ── */
-function FloatNumber({ popup }: { popup: GatherPopup }) {
-  const isFail  = popup.type === 'fail';
-  const isCrit  = popup.type === 'crit';
-  const isOmega = popup.type === 'omega';
-
-  const color  = isFail ? '#fca5a5' : isOmega ? '#fde047' : popup.color;
-  const size   = isOmega ? 22 : isCrit ? 18 : isFail ? 14 : 15;
-  const label  = isFail
-    ? '✕ Failed'
-    : `+${popup.amount}${isCrit ? ' ✦' : isOmega ? ' ⚡' : ''}`;
-  const sub    = isFail ? '' : popup.resource;
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 0, scale: 0.7 }}
-      animate={{ opacity: 1, y: -60, scale: 1 }}
-      exit={{ opacity: 0, y: -90, scale: 0.85 }}
-      transition={{ duration: isOmega ? 1.8 : isCrit ? 1.4 : 1.1, ease: 'easeOut' }}
-      style={{
-        position: 'absolute',
-        bottom: '38px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 20,
-        pointerEvents: 'none',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '1px',
-        whiteSpace: 'nowrap',
-      }}
-    >
-      <span style={{
-        fontSize: `${size}px`,
-        fontWeight: 900,
-        color,
-        textShadow: isFail
-          ? '0 0 8px rgba(239,68,68,0.7)'
-          : isOmega
-          ? '0 0 16px rgba(253,224,71,0.9), 0 0 32px rgba(253,224,71,0.5)'
-          : isCrit
-          ? `0 0 12px ${popup.color}cc`
-          : `0 0 8px ${popup.color}88`,
-        letterSpacing: isOmega ? '0.05em' : 'normal',
-        fontVariantNumeric: 'tabular-nums',
-      }}>
-        {label}
-      </span>
-      {sub && (
-        <span style={{
-          fontSize: '11px',
-          fontWeight: 700,
-          color,
-          opacity: 0.8,
-          letterSpacing: '0.08em',
-        }}>
-          {sub}
-        </span>
-      )}
-    </motion.div>
-  );
-}
-
 export function MeadowZone() {
   const { state, dispatch } = useGame();
   const [now, setNow]           = useState(Date.now);
   const [autoNode, setAutoNode] = useState<NodeKey | null>(null);
-  const [popups, setPopups]     = useState<GatherPopup[]>([]);
 
   const autoNodeRef   = useRef<NodeKey | null>(null);
   autoNodeRef.current = autoNode;
@@ -149,19 +72,6 @@ export function MeadowZone() {
         else if (outcome === 'crit')   amount = base * 2;
         else if (outcome === 'omega')  amount = base * 15;
 
-        const nodeInfo = NODES.find(n => n.key === activeNode)!;
-        const popup: GatherPopup = {
-          id: ++popupId,
-          type: outcome,
-          amount,
-          nodeKey: activeNode,
-          resource: nodeInfo.resource,
-          color: nodeInfo.color,
-        };
-        setPopups(prev => [...prev, popup]);
-        const dur = outcome === 'omega' ? 2400 : outcome === 'crit' ? 2000 : outcome === 'fail' ? 1600 : 1400;
-        setTimeout(() => setPopups(prev => prev.filter(p => p.id !== popup.id)), dur);
-
         dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail' } });
       }
     }, 100);
@@ -187,84 +97,8 @@ export function MeadowZone() {
   }
   function stopAuto() { setAutoNode(null); }
 
-  const omegaPopup = popups.find(p => p.type === 'omega') ?? null;
-  const critPopups = popups.filter(p => p.type === 'crit');
-
   return (
     <div className="combat-outer flex flex-col zone-meadow" style={{ minHeight: 0, position: 'relative', overflow: 'hidden' }}>
-
-      {/* ── OMEGA OVERLAY ── */}
-      <AnimatePresence>
-        {omegaPopup && (
-          <motion.div
-            key={omegaPopup.id}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.5 } }}
-            transition={{ duration: 0.15 }}
-            style={{
-              position: 'absolute', inset: 0, zIndex: 40,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'radial-gradient(ellipse at center, rgba(251,191,36,0.22) 0%, rgba(0,0,0,0.93) 68%)',
-              backdropFilter: 'blur(3px)',
-            }}
-          >
-            <motion.div
-              initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-              style={{
-                display: 'flex', flexDirection: 'column', alignItems: 'center',
-                gap: '10px', padding: '32px 48px', borderRadius: '24px',
-                border: '2px solid rgba(251,191,36,0.85)', background: 'rgba(0,0,0,0.82)',
-                animation: 'meadow-omega-glow 1.4s ease-in-out infinite',
-              }}
-            >
-              <div style={{
-                fontSize: '28px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.18em',
-                background: 'linear-gradient(90deg,#fbbf24,#f59e0b,#fcd34d,#fb923c,#fde68a,#fbbf24)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                backgroundSize: '200% auto', animation: 'meadow-rainbow 1.2s linear infinite',
-                filter: 'drop-shadow(0 0 10px rgba(251,191,36,0.7))',
-              }}>⚡ OMEGA LOAD ⚡</div>
-              <div style={{ fontSize: '56px', fontWeight: 900, lineHeight: 1, color: '#fcd34d', textShadow: '0 0 36px rgba(251,191,36,0.9)', fontVariantNumeric: 'tabular-nums' }}>
-                +{omegaPopup.amount}
-              </div>
-              <div style={{ fontSize: '18px', fontWeight: 800, color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.2em' }}>
-                {omegaPopup.resource}
-              </div>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#d97706', textTransform: 'uppercase', letterSpacing: '0.25em', marginTop: '2px' }}>
-                ×15 Multiplier
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── CRIT BANNERS ── */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: '52px', zIndex: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', pointerEvents: 'none' }}>
-        <AnimatePresence>
-          {critPopups.map(p => (
-            <motion.div
-              key={p.id}
-              initial={{ y: -24, opacity: 0, scale: 0.65 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -12, opacity: 0, scale: 0.9 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 22px', borderRadius: '16px',
-                background: 'rgba(0,18,8,0.97)', border: `2px solid ${p.color}`,
-                boxShadow: `0 0 30px ${p.color}99, 0 0 60px ${p.color}44`,
-              }}
-            >
-              <span style={{ fontSize: '22px' }}>✨</span>
-              <div>
-                <div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.2em', color: p.color }}>Critical Gather!</div>
-                <div style={{ fontSize: '26px', fontWeight: 900, color: p.color, textShadow: `0 0 14px ${p.color}`, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
-                  +{p.amount} <span style={{ fontSize: '14px', fontWeight: 600 }}>{p.resource}</span>
-                </div>
-              </div>
-              <div style={{ fontSize: '18px', fontWeight: 900, color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.7)', marginLeft: '4px' }}>×2</div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
-      </div>
 
       {/* ── Node cards ── */}
       <div className="flex-1 grid grid-cols-2 gap-3 p-3 content-start overflow-y-auto">
@@ -286,9 +120,6 @@ export function MeadowZone() {
           const maxYield   = level % 2 === 0 ? Math.floor(level * 2.5) : level * 2 + 1;
           const isPending  = isAutoThis && !isActive;
 
-          // Popups for this specific node
-          const nodePopups = popups.filter(p => p.nodeKey === node.key);
-
           return (
             <div
               key={node.key}
@@ -303,11 +134,6 @@ export function MeadowZone() {
                 overflow: 'visible',
               }}
             >
-              {/* ── Floating numbers (all gather outcomes) ── */}
-              <AnimatePresence>
-                {nodePopups.map(p => <FloatNumber key={p.id} popup={p} />)}
-              </AnimatePresence>
-
               {/* Header row */}
               <div className="flex items-center gap-2">
                 <span className="text-2xl leading-none select-none flex-shrink-0">{node.emoji}</span>
