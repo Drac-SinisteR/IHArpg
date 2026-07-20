@@ -406,7 +406,7 @@ function GameContent() {
   useStatsSync();
   useServerSave();
   const { state, heroImage } = useGame();
-  const [autoAttack, setAutoAttack] = useState(false);
+  const [autoAttack, setAutoAttack] = useState(() => localStorage.getItem('dq-autoattack') === 'true');
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [activeTab, setActiveTab] = useState<Tab | null>(null);
@@ -415,6 +415,7 @@ function GameContent() {
   const effectiveSpeed = speedMultiplier * (boostActive ? 6 : 1);
   const { setGameSpeed } = useGame();
   useEffect(() => { setGameSpeed(effectiveSpeed); }, [effectiveSpeed, setGameSpeed]);
+  useEffect(() => { localStorage.setItem('dq-autoattack', String(autoAttack)); }, [autoAttack]);
 
   const [animationsEnabled, setAnimationsEnabled] = useState(() => localStorage.getItem('dq-animations') !== 'false');
   const [soundsEnabled, setSoundsEnabled] = useState(() => localStorage.getItem('dq-sounds') !== 'false');
