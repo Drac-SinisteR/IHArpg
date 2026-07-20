@@ -1957,12 +1957,12 @@ export interface GoblinBloodItem {
 }
 
 export const GOBLIN_BLOOD_BY_TIER: Record<number, GoblinBloodItem> = {
-  5:  { key: 'goblin_blood_t5',  label: 'Goblin Blood T5',  emoji: '🩸', rarity: 'uncommon',  color: '#ef4444', dropNote: 'T5+ weapon, any Goblin (5%)' },
-  6:  { key: 'goblin_blood_t6',  label: 'Goblin Blood T6',  emoji: '🩸', rarity: 'rare',      color: '#f97316', dropNote: 'T6+ weapon, any Goblin (5%)' },
-  7:  { key: 'goblin_blood_t7',  label: 'Goblin Blood T7',  emoji: '🩸', rarity: 'epic',      color: '#a855f7', dropNote: 'T7+ weapon, any Goblin (5%)' },
-  8:  { key: 'goblin_blood_t8',  label: 'Goblin Blood T8',  emoji: '🩸', rarity: 'very_rare', color: '#7c3aed', dropNote: 'T8+ weapon, any Goblin (5%)' },
-  9:  { key: 'goblin_blood_t9',  label: 'Goblin Blood T9',  emoji: '🩸', rarity: 'scarce',    color: '#4f46e5', dropNote: 'T9+ weapon, any Goblin (5%)' },
-  10: { key: 'goblin_blood_t10', label: 'Goblin Blood T10', emoji: '🩸', rarity: 'ultra_rare',color: '#f59e0b', dropNote: 'T10 weapon, any Goblin (5%)' },
+  5:  { key: 'goblin_blood_t5',  label: 'Goblin Blood T5',  emoji: '🩸', rarity: 'uncommon',  color: '#ef4444', dropNote: 'T5 Goblin (5% chance)' },
+  6:  { key: 'goblin_blood_t6',  label: 'Goblin Blood T6',  emoji: '🩸', rarity: 'rare',      color: '#f97316', dropNote: 'T6 Goblin (5% chance)' },
+  7:  { key: 'goblin_blood_t7',  label: 'Goblin Blood T7',  emoji: '🩸', rarity: 'epic',      color: '#a855f7', dropNote: 'T7 Goblin (5% chance)' },
+  8:  { key: 'goblin_blood_t8',  label: 'Goblin Blood T8',  emoji: '🩸', rarity: 'very_rare', color: '#7c3aed', dropNote: 'T8 Goblin (5% chance)' },
+  9:  { key: 'goblin_blood_t9',  label: 'Goblin Blood T9',  emoji: '🩸', rarity: 'scarce',    color: '#4f46e5', dropNote: 'T9 Goblin (5% chance)' },
+  10: { key: 'goblin_blood_t10', label: 'Goblin Blood T10', emoji: '🩸', rarity: 'ultra_rare',color: '#f59e0b', dropNote: 'T10 Goblin (5% chance)' },
 };
 
 export const GOBLIN_BLOOD_BY_KEY: Record<string, GoblinBloodItem> = Object.fromEntries(
@@ -1999,12 +1999,12 @@ export interface DemonBloodItem {
 }
 
 export const DEMON_BLOOD_BY_TIER: Record<number, DemonBloodItem> = {
-  5:  { key: 'demon_blood_t5',  label: 'Demon Blood T5',  emoji: '🩸', rarity: 'rare',      color: '#dc2626', dropNote: 'T5+ weapon, Demon Realm enemy (5%)' },
-  6:  { key: 'demon_blood_t6',  label: 'Demon Blood T6',  emoji: '🩸', rarity: 'epic',      color: '#9333ea', dropNote: 'T6+ weapon, Demon Realm enemy (5%)' },
-  7:  { key: 'demon_blood_t7',  label: 'Demon Blood T7',  emoji: '🩸', rarity: 'very_rare', color: '#4c1d95', dropNote: 'T7+ weapon, Demon Realm enemy (5%)' },
-  8:  { key: 'demon_blood_t8',  label: 'Demon Blood T8',  emoji: '🩸', rarity: 'scarce',    color: '#3b0764', dropNote: 'T8+ weapon, Demon Realm enemy (5%)' },
-  9:  { key: 'demon_blood_t9',  label: 'Demon Blood T9',  emoji: '🩸', rarity: 'ultra_rare',color: '#1e0533', dropNote: 'T9+ weapon, Demon Realm enemy (5%)' },
-  10: { key: 'demon_blood_t10', label: 'Demon Blood T10', emoji: '🩸', rarity: 'mythic',    color: '#be123c', dropNote: 'T10 weapon, Demon Realm enemy (5%)' },
+  5:  { key: 'demon_blood_t5',  label: 'Demon Blood T5',  emoji: '🩸', rarity: 'rare',      color: '#dc2626', dropNote: 'T5 Demon Realm enemy (5% chance)' },
+  6:  { key: 'demon_blood_t6',  label: 'Demon Blood T6',  emoji: '🩸', rarity: 'epic',      color: '#9333ea', dropNote: 'T6 Demon Realm enemy (5% chance)' },
+  7:  { key: 'demon_blood_t7',  label: 'Demon Blood T7',  emoji: '🩸', rarity: 'very_rare', color: '#4c1d95', dropNote: 'T7 Demon Realm enemy (5% chance)' },
+  8:  { key: 'demon_blood_t8',  label: 'Demon Blood T8',  emoji: '🩸', rarity: 'scarce',    color: '#3b0764', dropNote: 'T8 Demon Realm enemy (5% chance)' },
+  9:  { key: 'demon_blood_t9',  label: 'Demon Blood T9',  emoji: '🩸', rarity: 'ultra_rare',color: '#1e0533', dropNote: 'T9 Demon Realm enemy (5% chance)' },
+  10: { key: 'demon_blood_t10', label: 'Demon Blood T10', emoji: '🩸', rarity: 'mythic',    color: '#be123c', dropNote: 'T10 Demon Realm enemy (5% chance)' },
 };
 
 export const DEMON_BLOOD_BY_KEY: Record<string, DemonBloodItem> = Object.fromEntries(
@@ -2026,12 +2026,12 @@ export interface OculusItem {
 }
 
 export const OCULUS_BY_TIER: Record<number, OculusItem> = {
-  5:  { key: 'oculus_t5',  label: 'Oculus T5',  emoji: '👁️', rarity: 'rare',      color: '#818cf8', dropNote: 'T5+ weapon, Eclipse Golem (1%)' },
-  6:  { key: 'oculus_t6',  label: 'Oculus T6',  emoji: '👁️', rarity: 'epic',      color: '#a78bfa', dropNote: 'T6+ weapon, Eclipse Golem (1%)' },
-  7:  { key: 'oculus_t7',  label: 'Oculus T7',  emoji: '👁️', rarity: 'very_rare', color: '#c084fc', dropNote: 'T7+ weapon, Eclipse Golem (1%)' },
-  8:  { key: 'oculus_t8',  label: 'Oculus T8',  emoji: '👁️', rarity: 'scarce',    color: '#e879f9', dropNote: 'T8+ weapon, Eclipse Golem (1%)' },
-  9:  { key: 'oculus_t9',  label: 'Oculus T9',  emoji: '👁️', rarity: 'ultra_rare',color: '#f0abfc', dropNote: 'T9+ weapon, Eclipse Golem (1%)' },
-  10: { key: 'oculus_t10', label: 'Oculus T10', emoji: '👁️', rarity: 'mythic',    color: '#ffffff', dropNote: 'T10 weapon, Eclipse Golem (1%)' },
+  5:  { key: 'oculus_t5',  label: 'Oculus T5',  emoji: '👁️', rarity: 'rare',      color: '#818cf8', dropNote: 'T5 Eclipse Golem (1% chance)' },
+  6:  { key: 'oculus_t6',  label: 'Oculus T6',  emoji: '👁️', rarity: 'epic',      color: '#a78bfa', dropNote: 'T6 Eclipse Golem (1% chance)' },
+  7:  { key: 'oculus_t7',  label: 'Oculus T7',  emoji: '👁️', rarity: 'very_rare', color: '#c084fc', dropNote: 'T7 Eclipse Golem (1% chance)' },
+  8:  { key: 'oculus_t8',  label: 'Oculus T8',  emoji: '👁️', rarity: 'scarce',    color: '#e879f9', dropNote: 'T8 Eclipse Golem (1% chance)' },
+  9:  { key: 'oculus_t9',  label: 'Oculus T9',  emoji: '👁️', rarity: 'ultra_rare',color: '#f0abfc', dropNote: 'T9 Eclipse Golem (1% chance)' },
+  10: { key: 'oculus_t10', label: 'Oculus T10', emoji: '👁️', rarity: 'mythic',    color: '#ffffff', dropNote: 'T10 Eclipse Golem (1% chance)' },
 };
 
 export const OCULUS_BY_KEY: Record<string, OculusItem> = Object.fromEntries(

@@ -1439,18 +1439,17 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
       const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult);
       const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult);
-      const wt = Math.min(10, state.player.equipment.weaponTier);
-      const isGoblin     = state.enemy.name.includes('Goblin') && GOBLIN_BASE_LEVELS[state.enemy.name] !== undefined;
-      const isDemonRealm = DEMON_BASE_LEVELS[state.enemy.name] !== undefined;
-      const isEclipse    = state.enemy.name.includes('Eclipse Golem');
-      const goblinBloodKey = (isGoblin && wt >= 5 && Math.random() < 0.05)
-        ? GOBLIN_BLOOD_BY_TIER[wt]?.key
+      const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
+      const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
+      const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;
+      const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.05)
+        ? GOBLIN_BLOOD_BY_TIER[goblinTier].key
         : undefined;
-      const demonBloodKey = (isDemonRealm && wt >= 5 && Math.random() < 0.05)
-        ? DEMON_BLOOD_BY_TIER[wt]?.key
+      const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.05)
+        ? DEMON_BLOOD_BY_TIER[demonTier].key
         : undefined;
-      const oculusKey = (isEclipse && wt >= 5 && Math.random() < 0.01)
-        ? OCULUS_BY_TIER[wt]?.key
+      const oculusKey = (eclipseTier >= 5 && OCULUS_BY_TIER[eclipseTier] && Math.random() < 0.01)
+        ? OCULUS_BY_TIER[eclipseTier].key
         : undefined;
       wSetTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain, goblinBloodKey, demonBloodKey, oculusKey } });
