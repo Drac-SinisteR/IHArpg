@@ -728,24 +728,78 @@ export interface PortalCost {
   zoneId: number;
   sfLvReq: number;
   sfMats: number;
-  res: { forest: number; mountain: number; quarry: number; fishing: number };
+  mats: Record<string, number>;
   gold: number;
   souls: number;
 }
 
-export const PORTAL_COSTS: PortalCost[] = (() => {
-  const result: PortalCost[] = [];
-  for (let z = 13; z <= 50; z++) {
-    const t = z - 12; // 1–38
-    const sfLvReq  = Math.min(999, t * 2);
-    const sfMats   = Math.round(5_000 * Math.pow(1.22, t - 1));
-    const gold     = Math.round(50_000_000 * Math.pow(1.3, t - 1));
-    const souls    = Math.round(50_000 * Math.pow(1.22, t - 1));
-    const each     = sfMats;
-    result.push({ zoneId: z, sfLvReq, sfMats, res: { forest: each, mountain: each, quarry: each, fishing: each }, gold, souls });
-  }
-  return result;
-})();
+const _T1  = ['rough_lumber',     'iron_chunk',      'common_stone',   'river_fish']       as const;
+const _T2  = ['forest_herb',      'coal_seam',       'flint_shard',    'marsh_shrimp']     as const;
+const _T3  = ['dusk_mushroom',    'steel_scrap',     'amber_chunk',    'deepwater_fish']   as const;
+const _T4  = ['bloodbloom',       'frost_vein',      'sapphire_dust',  'dark_squid']       as const;
+const _T5  = ['beast_claw',       'silver_dust',     'blood_ruby',     'pearl_shell']      as const;
+const _T6  = ['ancient_bark',     'mana_stone',      'void_quartz',    'tidal_rune']       as const;
+const _T7  = ['wisp_essence',     'gold_nugget',     'star_crystal',   'abyssal_crawler']  as const;
+const _T8  = ['bone_fungus',      'thunder_ore',     'shattered_prism','void_shark_fin']   as const;
+const _T9  = ['shadowwood_heart', 'dragonsteel_ore', 'titan_gem',      'sea_dragon_scale'] as const;
+const _T10 = ['forest_god_tear',  'volcano_core',    'world_stone',    'leviathan_tooth']  as const;
+
+function _mkMats(...tiers: [readonly string[], number][]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [keys, qty] of tiers) for (const k of keys) out[k] = qty;
+  return out;
+}
+
+export const PORTAL_COSTS: PortalCost[] = [
+  // ── Zones 13–16: T1 materials, small T2 intro ──────────────────────
+  { zoneId: 13, sfLvReq:  2, sfMats:       5_000, gold:          50_000_000, souls:            50_000, mats: _mkMats([_T1,  5_000]) },
+  { zoneId: 14, sfLvReq:  4, sfMats:      10_000, gold:         150_000_000, souls:           100_000, mats: _mkMats([_T1, 15_000], [_T2,    10]) },
+  { zoneId: 15, sfLvReq:  6, sfMats:      25_000, gold:         400_000_000, souls:           250_000, mats: _mkMats([_T1, 30_000], [_T2,    25]) },
+  { zoneId: 16, sfLvReq:  8, sfMats:      50_000, gold:       1_000_000_000, souls:           500_000, mats: _mkMats([_T1, 60_000], [_T2,    50]) },
+  // ── Zones 17–20: T2 heavy, T3 intro ────────────────────────────────
+  { zoneId: 17, sfLvReq: 10, sfMats:     100_000, gold:       2_500_000_000, souls:         1_000_000, mats: _mkMats([_T2,    100], [_T3,     5]) },
+  { zoneId: 18, sfLvReq: 14, sfMats:     150_000, gold:       5_000_000_000, souls:         2_000_000, mats: _mkMats([_T2,    200], [_T3,    15]) },
+  { zoneId: 19, sfLvReq: 18, sfMats:     200_000, gold:      10_000_000_000, souls:         4_000_000, mats: _mkMats([_T2,    350], [_T3,    30]) },
+  { zoneId: 20, sfLvReq: 22, sfMats:     300_000, gold:      20_000_000_000, souls:         8_000_000, mats: _mkMats([_T2,    500], [_T3,    50]) },
+  // ── Zones 21–24: T3 heavy, T4 intro ────────────────────────────────
+  { zoneId: 21, sfLvReq: 26, sfMats:     400_000, gold:      40_000_000_000, souls:        15_000_000, mats: _mkMats([_T3,     75], [_T4,     5]) },
+  { zoneId: 22, sfLvReq: 30, sfMats:     500_000, gold:      80_000_000_000, souls:        25_000_000, mats: _mkMats([_T3,    125], [_T4,    15]) },
+  { zoneId: 23, sfLvReq: 35, sfMats:     750_000, gold:     150_000_000_000, souls:        50_000_000, mats: _mkMats([_T3,    200], [_T4,    25]) },
+  { zoneId: 24, sfLvReq: 40, sfMats:   1_000_000, gold:     250_000_000_000, souls:        80_000_000, mats: _mkMats([_T3,    300], [_T4,    40]) },
+  // ── Zones 25–28: T4 heavy, T5 intro ────────────────────────────────
+  { zoneId: 25, sfLvReq: 46, sfMats:   1_500_000, gold:     500_000_000_000, souls:       150_000_000, mats: _mkMats([_T4,     60], [_T5,     5]) },
+  { zoneId: 26, sfLvReq: 52, sfMats:   2_000_000, gold:     800_000_000_000, souls:       250_000_000, mats: _mkMats([_T4,    100], [_T5,    12]) },
+  { zoneId: 27, sfLvReq: 58, sfMats:   3_000_000, gold:   1_500_000_000_000, souls:       400_000_000, mats: _mkMats([_T4,    150], [_T5,    20]) },
+  { zoneId: 28, sfLvReq: 64, sfMats:   4_000_000, gold:   2_500_000_000_000, souls:       650_000_000, mats: _mkMats([_T4,    200], [_T5,    30]) },
+  // ── Zones 29–32: T5 heavy, T6 intro ────────────────────────────────
+  { zoneId: 29, sfLvReq: 70, sfMats:   6_000_000, gold:   4_000_000_000_000, souls:     1_000_000_000, mats: _mkMats([_T5,     40], [_T6,     3]) },
+  { zoneId: 30, sfLvReq: 76, sfMats:   8_000_000, gold:   6_000_000_000_000, souls:     1_500_000_000, mats: _mkMats([_T5,     75], [_T6,     8]) },
+  { zoneId: 31, sfLvReq: 82, sfMats:  10_000_000, gold:   9_000_000_000_000, souls:     2_000_000_000, mats: _mkMats([_T5,    120], [_T6,    15]) },
+  { zoneId: 32, sfLvReq: 88, sfMats:  15_000_000, gold:  13_000_000_000_000, souls:     3_000_000_000, mats: _mkMats([_T5,    175], [_T6,    25]) },
+  // ── Zones 33–36: T6 heavy, T7 intro ────────────────────────────────
+  { zoneId: 33, sfLvReq: 94, sfMats:  20_000_000, gold:  18_000_000_000_000, souls:     4_000_000_000, mats: _mkMats([_T6,     30], [_T7,     3]) },
+  { zoneId: 34, sfLvReq:100, sfMats:  25_000_000, gold:  25_000_000_000_000, souls:     6_000_000_000, mats: _mkMats([_T6,     60], [_T7,     8]) },
+  { zoneId: 35, sfLvReq:110, sfMats:  35_000_000, gold:  35_000_000_000_000, souls:     9_000_000_000, mats: _mkMats([_T6,    100], [_T7,    15]) },
+  { zoneId: 36, sfLvReq:120, sfMats:  50_000_000, gold:  50_000_000_000_000, souls:    13_000_000_000, mats: _mkMats([_T6,    150], [_T7,    25]) },
+  // ── Zones 37–40: T7 heavy, T8 intro ────────────────────────────────
+  { zoneId: 37, sfLvReq:130, sfMats:  65_000_000, gold:  70_000_000_000_000, souls:    18_000_000_000, mats: _mkMats([_T7,     20], [_T8,     2]) },
+  { zoneId: 38, sfLvReq:145, sfMats:  85_000_000, gold: 100_000_000_000_000, souls:    25_000_000_000, mats: _mkMats([_T7,     40], [_T8,     5]) },
+  { zoneId: 39, sfLvReq:160, sfMats: 110_000_000, gold: 140_000_000_000_000, souls:    35_000_000_000, mats: _mkMats([_T7,     70], [_T8,    10]) },
+  { zoneId: 40, sfLvReq:180, sfMats: 150_000_000, gold: 200_000_000_000_000, souls:    50_000_000_000, mats: _mkMats([_T7,    100], [_T8,    18]) },
+  // ── Zones 41–44: T8 heavy, T9 intro ────────────────────────────────
+  { zoneId: 41, sfLvReq:200, sfMats: 200_000_000, gold: 280_000_000_000_000, souls:    70_000_000_000, mats: _mkMats([_T8,     25], [_T9,     2]) },
+  { zoneId: 42, sfLvReq:225, sfMats: 260_000_000, gold: 380_000_000_000_000, souls:    95_000_000_000, mats: _mkMats([_T8,     50], [_T9,     5]) },
+  { zoneId: 43, sfLvReq:255, sfMats: 340_000_000, gold: 520_000_000_000_000, souls:   130_000_000_000, mats: _mkMats([_T8,     80], [_T9,    10]) },
+  { zoneId: 44, sfLvReq:290, sfMats: 450_000_000, gold: 700_000_000_000_000, souls:   180_000_000_000, mats: _mkMats([_T8,    120], [_T9,    18]) },
+  // ── Zones 45–47: T9 heavy, T10 intro ───────────────────────────────
+  { zoneId: 45, sfLvReq:330, sfMats: 600_000_000, gold: 950_000_000_000_000, souls:   250_000_000_000, mats: _mkMats([_T9,     20], [_T10,    2]) },
+  { zoneId: 46, sfLvReq:380, sfMats: 800_000_000, gold:1_300_000_000_000_000, souls:  350_000_000_000, mats: _mkMats([_T9,     40], [_T10,    5]) },
+  { zoneId: 47, sfLvReq:440, sfMats:1_000_000_000, gold:1_800_000_000_000_000, souls: 500_000_000_000, mats: _mkMats([_T9,     70], [_T10,   10]) },
+  // ── Zones 48–50: Legendary T10 only ────────────────────────────────
+  { zoneId: 48, sfLvReq:500, sfMats:1_500_000_000, gold:2_500_000_000_000_000, souls: 700_000_000_000,   mats: _mkMats([_T10,   10]) },
+  { zoneId: 49, sfLvReq:600, sfMats:2_000_000_000, gold:4_000_000_000_000_000, souls:1_000_000_000_000,  mats: _mkMats([_T10,   20]) },
+  { zoneId: 50, sfLvReq:750, sfMats:3_000_000_000, gold:8_000_000_000_000_000, souls:2_000_000_000_000,  mats: _mkMats([_T10,   50]) },
+];
 
 export const ALL_ENEMY_TEMPLATES = [
   ...Object.values(ZONE_ENEMIES).flat(),

@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
@@ -2399,93 +2399,268 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
 
-              {/* ── Portal Builder ── */}
+              {/* ── Gate Forge ── */}
               {(() => {
                 const pBuilt   = state.portalsBuilt ?? {};
-                const mRes     = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
                 const gold     = player.gold;
                 const souls    = state.souls ?? 0;
+                const fm       = state.fieldMaterials ?? {};
                 const sfGateOk = isTester || (state.zoneBossKilled?.[11] === true);
+
+                // Reveal logic — which zones players know about
+                const bosses     = state.zoneBossKilled ?? {};
+                const bossZones  = Object.keys(bosses).map(Number).filter(z => bosses[z]);
+                const maxBossZone= isTester ? 50 : (bossZones.length > 0 ? Math.max(...bossZones) : 11);
+                const isRevealed = (zId: number) => isTester || zId <= 22 || pBuilt[zId] === true || bosses[zId - 1] === true;
+                const isGlimpsed = (zId: number) => !isRevealed(zId) && zId <= maxBossZone + 12;
+
+                // Extract accent colour from ZONES borderColor string
+                const borderColorToHex: Record<string, string> = {
+                  'border-emerald-700':'#059669','border-stone-600':'#78716c','border-violet-700':'#7c3aed',
+                  'border-purple-600':'#9333ea','border-red-700':'#b91c1c','border-cyan-700':'#0e7490',
+                  'border-orange-700':'#c2410c','border-blue-700':'#1d4ed8','border-lime-700':'#4d7c0f',
+                  'border-slate-600':'#475569','border-teal-600':'#0d9488','border-sky-600':'#0284c7',
+                  'border-green-600':'#16a34a','border-rose-700':'#be123c','border-indigo-800':'#3730a3',
+                  'border-green-800':'#166534','border-yellow-700':'#a16207','border-purple-800':'#5b21b6',
+                  'border-amber-500':'#f59e0b','border-fuchsia-700':'#a21caf','border-red-900':'#7f1d1d',
+                  'border-violet-500':'#8b5cf6','border-red-800':'#991b1b','border-cyan-600':'#0891b2',
+                  'border-gray-500':'#6b7280','border-orange-800':'#9a3412','border-blue-400':'#60a5fa',
+                  'border-slate-400':'#94a3b8','border-stone-700':'#44403c','border-orange-900':'#7c2d12',
+                  'border-sky-500':'#0ea5e9','border-fuchsia-600':'#c026d3','border-purple-400':'#c084fc',
+                  'border-yellow-600':'#ca8a04','border-orange-600':'#ea580c','border-pink-600':'#db2777',
+                  'border-amber-700':'#b45309','border-yellow-400':'#facc15','border-violet-900':'#2e1065',
+                  'border-amber-600':'#d97706','border-purple-900':'#4a1772','border-teal-500':'#14b8a6',
+                  'border-blue-300':'#93c5fd','border-indigo-900':'#1e1b4b','border-white':'#f8fafc',
+                  'border-red-950':'#450a0a',
+                };
+                const zoneAccent = (zId: number) => borderColorToHex[ZONES[zId]?.borderColor ?? ''] ?? '#7c3aed';
+
                 return (
-                  <div className="flex flex-col gap-2">
-                    <div className="text-xs font-black uppercase tracking-widest" style={{ color: '#a78bfa' }}>🌀 Portal Builder</div>
+                  <div className="flex flex-col gap-3">
+
+                    {/* Header */}
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div className="text-xs font-black uppercase tracking-widest"
+                        style={{ color: '#a78bfa', textShadow: '0 0 12px rgba(167,139,250,0.6)' }}>
+                        🌀 Gate Forge
+                      </div>
+                      <div className="flex items-center gap-3 text-xs font-mono">
+                        <span style={{ color: '#7dd3fc' }}>🪨 {fmtN(sfMats)}</span>
+                        <span style={{ color: '#fbbf24' }}>💰 {fmtN(gold)}</span>
+                        <span style={{ color: '#c4b5fd' }}>💀 {fmtN(souls)}</span>
+                      </div>
+                    </div>
+
                     {!sfGateOk && (
-                      <div className="rounded-lg px-3 py-2 bg-slate-800/40 border border-slate-700/30 text-xs text-slate-300">
-                        🔒 Defeat the Sky Fortress boss (Zone 11) to unlock the Portal Builder.
+                      <div className="rounded-xl px-4 py-3 flex items-center gap-3 border"
+                        style={{ background: 'rgba(8,10,20,0.6)', borderColor: 'rgba(51,65,85,0.4)' }}>
+                        <span className="text-2xl">🔒</span>
+                        <span className="text-xs text-slate-400">
+                          Defeat the <span className="text-sky-400 font-bold">Sky Fortress boss (Zone 11)</span> to unlock the Gate Forge and open paths to the deeper world.
+                        </span>
                       </div>
                     )}
+
                     {sfGateOk && (
-                      <div className="flex flex-col gap-1.5">
+                      <div className="flex flex-col gap-2">
                         {PORTAL_COSTS.map(p => {
-                          const built        = pBuilt[p.zoneId] === true;
-                          const prevBossOk   = isTester || (state.zoneBossKilled ?? {})[p.zoneId - 1] === true;
-                          const sfOk         = sfLevel >= p.sfLvReq;
-                          const matsOk       = sfMats >= p.sfMats;
-                          const goldOk       = gold >= p.gold;
-                          const soulsOk      = souls >= p.souls;
-                          const resOk        = (mRes.forest ?? 0) >= p.res.forest && (mRes.mountain ?? 0) >= p.res.mountain && (mRes.quarry ?? 0) >= p.res.quarry && (mRes.fishing ?? 0) >= p.res.fishing;
-                          const allOk        = prevBossOk && sfOk && matsOk && goldOk && soulsOk && resOk;
-                          const prevZoneName = ZONES[p.zoneId - 1]?.name ?? `Zone ${p.zoneId - 1}`;
-                          const zoneName     = ZONES[p.zoneId]?.name ?? `Zone ${p.zoneId}`;
+                          const zId    = p.zoneId;
+                          const built  = pBuilt[zId] === true;
+                          const zone   = ZONES[zId];
+                          const rev    = isRevealed(zId);
+                          const glimp  = isGlimpsed(zId);
+                          const sealed = !rev && !glimp;
+                          const accent = zoneAccent(zId);
+
+                          const sfOk    = sfLevel >= p.sfLvReq;
+                          const sfMtOk  = sfMats  >= p.sfMats;
+                          const goldOk  = gold    >= p.gold;
+                          const soulsOk = souls   >= p.souls;
+                          const matsOk  = Object.entries(p.mats).every(([k, v]) => (fm[k] ?? 0) >= v);
+                          const allOk   = !sealed && sfOk && sfMtOk && goldOk && soulsOk && matsOk;
+
+                          const lvBase  = zoneBaseLevel(zId);
+                          const lvMax   = lvBase + 150;
+                          const lvApprox= Math.round(lvBase / 500) * 500;
+
+                          const cardBg = built
+                            ? 'rgba(60,20,110,0.25)'
+                            : sealed
+                            ? 'rgba(5,5,15,0.7)'
+                            : allOk
+                            ? `rgba(0,15,8,0.5)`
+                            : 'rgba(10,12,28,0.55)';
+                          const cardBorder = built
+                            ? 'rgba(167,139,250,0.5)'
+                            : sealed
+                            ? 'rgba(20,25,45,0.6)'
+                            : allOk
+                            ? `${accent}99`
+                            : 'rgba(51,65,85,0.3)';
+
                           return (
-                            <div
-                              key={p.zoneId}
-                              className="rounded-xl border px-3 py-2"
+                            <div key={zId} className="rounded-xl border overflow-hidden transition-all"
                               style={{
-                                background: built ? 'rgba(88,28,135,0.25)' : allOk ? 'rgba(30,27,75,0.5)' : 'rgba(15,20,35,0.35)',
-                                borderColor: built ? 'rgba(167,139,250,0.5)' : allOk ? 'rgba(139,92,246,0.5)' : 'rgba(71,85,105,0.2)',
-                              }}
-                            >
-                              <div className="flex items-center gap-2">
-                                <span className="text-base leading-none flex-shrink-0">{built ? '🌀' : !prevBossOk ? '🔒' : allOk ? '🔓' : '⚙️'}</span>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2 flex-wrap">
-                                    <span className="text-xs font-mono font-bold text-slate-300">Z{p.zoneId}</span>
-                                    <span className="text-xs font-bold text-slate-200">{zoneName}</span>
-                                    {built && <span className="text-xs font-bold" style={{ color: '#a78bfa' }}>Portal Active</span>}
-                                  </div>
-                                  {!built && !prevBossOk && (
-                                    <div className="text-xs text-slate-400 mt-0.5">
-                                      ⚔️ Clear <span className="text-amber-400 font-semibold">{prevZoneName} (Z{p.zoneId - 1})</span> — meet kill quota &amp; defeat the boss first
-                                    </div>
-                                  )}
-                                  {!built && prevBossOk && (
-                                    <div className="flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
-                                      <span className={`text-xs font-semibold ${sfOk ? 'text-emerald-400' : 'text-slate-400'}`}>🏰 Lv {p.sfLvReq}</span>
-                                      <span className={`text-xs font-semibold ${matsOk ? 'text-emerald-400' : 'text-slate-400'}`}>🪨 {fmtG(p.sfMats)}</span>
-                                      <span className={`text-xs font-semibold ${resOk ? 'text-emerald-400' : 'text-slate-400'}`}>🌲⛰️🪨🐟 ×{fmtG(p.res.forest)}</span>
-                                      <span className={`text-xs font-semibold ${goldOk ? 'text-emerald-400' : 'text-slate-400'}`}>💰 {fmtG(p.gold)}</span>
-                                      <span className={`text-xs font-semibold ${soulsOk ? 'text-emerald-400' : 'text-slate-400'}`}>💀 {fmtG(p.souls)}</span>
-                                    </div>
+                                background: cardBg,
+                                borderColor: cardBorder,
+                                boxShadow: built
+                                  ? `0 0 20px ${accent}44, inset 0 0 20px rgba(139,92,246,0.08)`
+                                  : allOk
+                                  ? `0 0 10px ${accent}28`
+                                  : 'none',
+                              }}>
+
+                              {/* Card header row */}
+                              <div className="flex items-center gap-2.5 px-3 py-2.5">
+
+                                {/* Zone ID badge */}
+                                <div className="flex-shrink-0 w-9 h-9 rounded-lg flex flex-col items-center justify-center border"
+                                  style={{
+                                    background: sealed ? 'rgba(15,20,40,0.8)' : `${accent}18`,
+                                    borderColor: sealed ? 'rgba(30,40,70,0.5)' : `${accent}55`,
+                                  }}>
+                                  <span className="text-xs font-black leading-none"
+                                    style={{ color: sealed ? '#1e293b' : accent }}>
+                                    {sealed ? '?' : zId}
+                                  </span>
+                                  {!sealed && (
+                                    <span className="text-xs leading-none mt-0.5" style={{ color: `${accent}99`, fontSize: '9px' }}>
+                                      ZONE
+                                    </span>
                                   )}
                                 </div>
-                                {!built && prevBossOk && (
+
+                                {/* Zone name + meta */}
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-1.5 flex-wrap">
+                                    <span className="text-xs font-black truncate"
+                                      style={{
+                                        color: built ? '#c4b5fd' : rev ? '#e2e8f0' : sealed ? '#1e293b' : '#64748b',
+                                        textShadow: built ? `0 0 10px ${accent}88` : 'none',
+                                      }}>
+                                      {rev ? (zone?.name ?? `Zone ${zId}`) : sealed ? '??? — Sealed Realm' : '??? — Shrouded Zone'}
+                                    </span>
+                                    {built && (
+                                      <span className="text-xs font-black px-1.5 py-0.5 rounded-full border flex-shrink-0"
+                                        style={{
+                                          background: 'rgba(88,28,135,0.4)',
+                                          borderColor: 'rgba(167,139,250,0.55)',
+                                          color: '#a78bfa',
+                                          textShadow: '0 0 8px rgba(167,139,250,0.8)',
+                                        }}>
+                                        ✦ ACTIVE
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                                    {/* Difficulty */}
+                                    {rev && zone?.difficulty && (
+                                      <span className="text-xs font-semibold px-1.5 py-0 rounded-full border"
+                                        style={{
+                                          background: `${accent}15`,
+                                          borderColor: `${accent}40`,
+                                          color: `${accent}dd`,
+                                          fontSize: '10px',
+                                        }}>
+                                        {zone.difficulty}
+                                      </span>
+                                    )}
+                                    {glimp && !rev && (
+                                      <span className="text-xs font-semibold px-1.5 py-0 rounded-full border"
+                                        style={{ background: 'rgba(30,30,60,0.4)', borderColor: 'rgba(51,65,85,0.3)', color: '#334155', fontSize: '10px' }}>
+                                        ???
+                                      </span>
+                                    )}
+                                    {/* Level range */}
+                                    <span className="text-xs font-mono"
+                                      style={{ color: rev ? '#64748b' : sealed ? '#0f172a' : '#334155' }}>
+                                      {rev
+                                        ? `⚔️ Lv ${lvBase.toLocaleString()}–${lvMax.toLocaleString()}`
+                                        : glimp
+                                        ? `⚔️ Lv ~${lvApprox.toLocaleString()}+`
+                                        : '⚔️ ???'}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                {/* Right side — icon or button */}
+                                {built ? (
+                                  <span className="text-xl flex-shrink-0" style={{ filter: `drop-shadow(0 0 6px ${accent})` }}>🌀</span>
+                                ) : sealed ? (
+                                  <div className="flex-shrink-0 text-xs text-slate-700 font-bold px-2 py-1 rounded-lg border"
+                                    style={{ background: 'rgba(10,12,25,0.6)', borderColor: 'rgba(20,25,45,0.5)' }}>
+                                    🔮 ???
+                                  </div>
+                                ) : (
                                   <button
-                                    onClick={() => dispatch({ type: 'BUILD_PORTAL', payload: { zoneId: p.zoneId } })}
+                                    onClick={() => dispatch({ type: 'BUILD_PORTAL', payload: { zoneId: zId } })}
                                     disabled={!allOk}
-                                    className="flex-shrink-0 px-2.5 py-1 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed"
+                                    className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-20 disabled:cursor-not-allowed"
                                     style={allOk ? {
-                                      background: 'rgba(88,28,135,0.5)',
-                                      border: '1px solid rgba(167,139,250,0.6)',
-                                      color: '#c4b5fd',
-                                      boxShadow: '0 0 10px rgba(139,92,246,0.3)',
+                                      background: `${accent}28`,
+                                      border: `1px solid ${accent}88`,
+                                      color: accent,
+                                      boxShadow: `0 0 14px ${accent}44`,
+                                      textShadow: `0 0 8px ${accent}`,
                                     } : {
                                       background: 'rgba(255,255,255,0.03)',
-                                      border: '1px solid rgba(71,85,105,0.2)',
-                                      color: 'rgba(71,85,105,0.6)',
-                                    }}
-                                  >
-                                    Build
+                                      border: '1px solid rgba(51,65,85,0.25)',
+                                      color: '#334155',
+                                    }}>
+                                    Forge
                                   </button>
                                 )}
                               </div>
+
+                              {/* Costs row — shown for all non-built, non-sealed zones */}
+                              {!built && !sealed && (
+                                <div className="px-3 pb-2.5 flex flex-wrap gap-x-2.5 gap-y-1 border-t"
+                                  style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+                                  <span className="mt-1.5 text-xs font-semibold"
+                                    style={{ color: sfOk ? '#34d399' : '#475569' }}>
+                                    🏰 SF Lv {p.sfLvReq}
+                                  </span>
+                                  <span className="mt-1.5 text-xs font-semibold"
+                                    style={{ color: sfMtOk ? '#34d399' : '#475569' }}>
+                                    🪨 {fmtN(p.sfMats)} frags
+                                  </span>
+                                  <span className="mt-1.5 text-xs font-semibold"
+                                    style={{ color: goldOk ? '#34d399' : '#475569' }}>
+                                    💰 {fmtN(p.gold)}
+                                  </span>
+                                  <span className="mt-1.5 text-xs font-semibold"
+                                    style={{ color: soulsOk ? '#34d399' : '#475569' }}>
+                                    💀 {fmtN(p.souls)}
+                                  </span>
+                                  {Object.entries(p.mats).map(([key, qty]) => {
+                                    const drop = FIELD_DROP_BY_KEY[key];
+                                    const have = fm[key] ?? 0;
+                                    const ok   = have >= qty;
+                                    return (
+                                      <span key={key} className="mt-1.5 text-xs font-semibold"
+                                        style={{ color: ok ? '#34d399' : '#475569' }}>
+                                        {drop?.emoji ?? '📦'} {fmtN(qty)} {drop?.label ?? key}
+                                      </span>
+                                    );
+                                  })}
+                                </div>
+                              )}
+
+                              {/* Sealed hint */}
+                              {!built && sealed && (
+                                <div className="px-3 pb-2 text-xs italic"
+                                  style={{ color: '#1e293b' }}>
+                                  Venture deeper to uncover this realm...
+                                </div>
+                              )}
                             </div>
                           );
                         })}
                       </div>
                     )}
-                    <p className="text-xs text-slate-300 mt-1">
-                      🌿 Gather materials in the <span className="text-green-400 font-bold">Meadow</span> · 🪨 Farm Sky Fortress for Skystone Fragments · 💀 Earn Souls in the Pit
+
+                    <p className="text-xs mt-1" style={{ color: '#475569' }}>
+                      🌾 Field materials from Meadow nodes · 🪨 Skystone Fragments from Sky Fortress · 💀 Souls from the Pit
                     </p>
                   </div>
                 );
