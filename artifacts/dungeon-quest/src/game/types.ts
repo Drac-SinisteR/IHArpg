@@ -174,6 +174,7 @@ export interface GameState {
   meadowGatherStart?: number | null;
   meadowGatherCount?: number;
   meadowRushUntil?: number;
+  meadowPotionExpiry?: number | null;
   skyLockStruck?: boolean;
   foundationStones?: number;
   foundationStonesBought?: number;
@@ -239,4 +240,5 @@ export type GameAction =
   | { type: 'DISMISS_RARE_TOAST' }
   | { type: 'MARKET_LIST_ITEM'; payload: { itemKey: string; qty: number } }
   | { type: 'MARKET_BUY_ITEM';  payload: { itemKey: string; qty: number; costGold: number } }
+  | { type: 'CRAFT_MEADOW_POTION'; payload: { tier: number } }
   | { type: 'LOAD_SERVER_SAVE'; payload: GameState };

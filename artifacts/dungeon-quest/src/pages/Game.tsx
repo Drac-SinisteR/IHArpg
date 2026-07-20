@@ -287,15 +287,29 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
         {/* Kills/gather progress + HP bar */}
         <div className="flex items-center gap-3">
           {zone.zoneId === 12 ? (
-            /* Meadow: gather session progress */
-            <div className="flex items-center gap-1.5 flex-shrink-0">
+            /* Meadow: gather session progress + potion timer */
+            <div className="flex items-center gap-2 flex-shrink-0">
               <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>
                 🌿 <span style={{ color: '#4ade80', fontWeight: 700 }}>{fmtN(state.meadowGatherCount ?? 0)}</span>/{fmtN(100_000)}
               </span>
-              <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', width: '64px' }}>
+              <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', width: '48px' }}>
                 <div className="h-full rounded-full transition-all duration-700"
                   style={{ width: `${Math.min(100, ((state.meadowGatherCount ?? 0) / 100_000) * 100)}%`, background: '#4ade80' }} />
               </div>
+              {potionActive && (() => {
+                const rem = Math.max(0, (state.meadowPotionExpiry ?? 0) - now);
+                const totalSec = Math.floor(rem / 1000);
+                const h = Math.floor(totalSec / 3600);
+                const m = Math.floor((totalSec % 3600) / 60);
+                const s = totalSec % 60;
+                const label = h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : m > 0 ? `${m}m ${String(s).padStart(2,'0')}s` : `${s}s`;
+                return (
+                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
+                    style={{ background: 'rgba(129,140,248,0.18)', color: '#a78bfa', border: '1px solid rgba(129,140,248,0.35)' }}>
+                    🧪 {label}
+                  </span>
+                );
+              })()}
             </div>
           ) : !pitMode && zoneData?.killsToAdvance ? (
             /* Combat zones: kill progress */
@@ -422,6 +436,12 @@ function GameContent() {
   const { dispatch } = useGame();
   const [meadowWindowActive, setMeadowWindowActive] = useState(() => isMeadowWindowActive());
   const prevMeadowActive = useRef(meadowWindowActive);
+  const [now, setNow] = useState(Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const id = setInterval(() => {
@@ -443,10 +463,27 @@ function GameContent() {
     return () => clearInterval(id);
   }, [dispatch, state.enemyKillCounts, state.zone.zoneId]);
 
+  // Kick player when meadow potion expires (if not in event window + not dev)
+  useEffect(() => {
+    const expiry = state.meadowPotionExpiry ?? 0;
+    if (expiry <= Date.now()) return;
+    if (state.zone.zoneId !== 12) return;
+    const delay = expiry - Date.now();
+    const id = setTimeout(() => {
+      if (!isMeadowWindowActive() && !isDevAccount) {
+        const enemy = spawnEnemy(0, 0, state.enemyKillCounts ?? {});
+        dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 0, enemy } });
+        setAutoAttack(true);
+      }
+    }, delay);
+    return () => clearTimeout(id);
+  }, [state.meadowPotionExpiry, state.zone.zoneId, dispatch, state.enemyKillCounts]);
+
   const DEV_ACCOUNTS = ['testIHAsolo', '1ManMonsteR', 'DracSinisteR', 'SilverDragoN'];
   const isDevAccount = DEV_ACCOUNTS.includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
 
-  const isMeadowZone = state.zone.zoneId === 12 && (meadowWindowActive || isDevAccount);
+  const potionActive = (state.meadowPotionExpiry ?? 0) > now;
+  const isMeadowZone = state.zone.zoneId === 12 && (meadowWindowActive || isDevAccount || potionActive);
 
   const ev = getEventCountdown();
   const [shadowMode, setShadowMode] = useState(false);

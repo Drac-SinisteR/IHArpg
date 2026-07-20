@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier } from './types';
-import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY } from './data';
+import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES } from './data';
+import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
@@ -202,6 +203,7 @@ function loadSave(): GameState | null {
     if (saved.meadowGatherCount == null) saved.meadowGatherCount = 0;
     if (!saved.fieldMaterials) saved.fieldMaterials = {};
     if (!saved.discoveredMaterials) saved.discoveredMaterials = [];
+    if (saved.meadowPotionExpiry === undefined) saved.meadowPotionExpiry = null;
     saved.skyLockStruck = false; // never persist the overlay across sessions
     saved.rareDropToast = null;  // never persist toasts across sessions
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
@@ -1011,6 +1013,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (baseLv > 0) finalAmount = Math.ceil(finalAmount * (1 + 0.05 * baseLv));
       let twinFired = false;
       if (twinLv > 0 && Math.random() < 0.005 * twinLv) { finalAmount *= 2; twinFired = true; }
+      // Potion x2 bonus: active Meadow Potion + event window active
+      if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive()) finalAmount *= 2;
       resources[node]  += finalAmount;
       const rNames = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
       const lvlMsg  = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node Lv ${newLevel}!` : '';
@@ -1121,6 +1125,24 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           [itemKey]: (state.fieldMaterials?.[itemKey] ?? 0) + qty,
         },
       };
+    }
+
+    case 'CRAFT_MEADOW_POTION': {
+      const recipe = MEADOW_POTION_RECIPES.find(r => r.tier === action.payload.tier);
+      if (!recipe) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const ing of recipe.ingredients) {
+        if ((fm[ing.key] ?? 0) < ing.qty) return state;
+      }
+      for (const ing of recipe.ingredients) {
+        fm[ing.key] = Math.max(0, (fm[ing.key] ?? 0) - ing.qty);
+      }
+      const expiry = Date.now() + recipe.durationMs;
+      return addLog(
+        { ...state, fieldMaterials: fm, meadowPotionExpiry: expiry },
+        `🧪 ${recipe.label} crafted! Meadow access granted for ${recipe.durationLabel}. x2 drops during events!`,
+        'system'
+      );
     }
 
     case 'DISMISS_FLOAT':

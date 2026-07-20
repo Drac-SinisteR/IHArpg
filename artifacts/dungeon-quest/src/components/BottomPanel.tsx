@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY, MEADOW_POTION_RECIPES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
@@ -349,6 +349,206 @@ function BoardsTab() {
         </div>
       </div>
 
+    </div>
+  );
+}
+
+/* ── CraftingTab ──────────────────────────────────────────────────── */
+function fmtPotionCountdown(ms: number): string {
+  const totalSec = Math.max(0, Math.floor(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}h ${String(m).padStart(2, '0')}m`;
+  if (m > 0) return `${m}m ${String(s).padStart(2, '0')}s`;
+  return `${s}s`;
+}
+
+function CraftingTab() {
+  const { state, dispatch } = useGame();
+  const [selectedTier, setSelectedTier] = useState(5);
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const fm = state.fieldMaterials ?? {};
+  const discovered = state.discoveredMaterials ?? [];
+  const recipe = MEADOW_POTION_RECIPES.find(r => r.tier === selectedTier) ?? MEADOW_POTION_RECIPES[0];
+  const potionExpiry = state.meadowPotionExpiry ?? 0;
+  const potionActive = potionExpiry > now;
+
+  const ingredientStatus = recipe.ingredients.map(ing => {
+    const isDiscovered = discovered.includes(ing.key);
+    const have = fm[ing.key] ?? 0;
+    const enough = have >= ing.qty;
+    return { ...ing, isDiscovered, have, enough };
+  });
+  const canCraft = ingredientStatus.every(i => i.isDiscovered && i.enough);
+
+  return (
+    <div className="flex flex-col min-h-full" style={{ background: 'rgba(6,9,18,0.7)' }}>
+      {/* Header */}
+      <div className="flex-shrink-0 px-5 pt-5 pb-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.10)' }}>
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-2xl">⚒</span>
+          <h2 className="text-2xl font-black tracking-tight" style={{ color: '#fb923c', textShadow: '0 0 16px rgba(251,146,60,0.3)' }}>
+            Crafting
+          </h2>
+        </div>
+        <p className="text-xs leading-relaxed" style={{ color: '#94a3b8' }}>
+          Combine zone drops into powerful consumables and upgrades.
+        </p>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">
+
+        {/* Active Potion Status */}
+        {potionActive && (
+          <div className="rounded-xl border px-4 py-3 flex items-center gap-3"
+            style={{ background: 'rgba(129,140,248,0.08)', borderColor: 'rgba(129,140,248,0.35)' }}>
+            <span className="text-2xl">🧪</span>
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-black uppercase tracking-wide" style={{ color: '#a78bfa' }}>Meadow Potion Active</div>
+              <div className="text-xs mt-0.5" style={{ color: '#cbd5e1' }}>
+                Expires in <span className="font-bold tabular-nums" style={{ color: '#818cf8' }}>{fmtPotionCountdown(potionExpiry - now)}</span>
+                <span className="ml-2 opacity-60">· x2 drops during events</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Section: Alchemy */}
+        <div>
+          <div className="flex items-center gap-2 mb-3 pb-1.5 border-b" style={{ borderColor: 'rgba(251,146,60,0.2)' }}>
+            <span className="text-base">🧪</span>
+            <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Alchemy</span>
+          </div>
+
+          {/* Recipe selector */}
+          <div className="mb-4">
+            <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#64748b' }}>
+              Select Potion
+            </label>
+            <select
+              value={selectedTier}
+              onChange={e => setSelectedTier(Number(e.target.value))}
+              className="w-full rounded-lg px-3 py-2 text-sm font-semibold appearance-none cursor-pointer focus:outline-none"
+              style={{
+                background: 'rgba(15,23,42,0.95)',
+                color: '#e2e8f0',
+                border: '1px solid rgba(129,140,248,0.35)',
+                boxShadow: '0 0 0 0 transparent',
+              }}
+            >
+              {MEADOW_POTION_RECIPES.map(r => (
+                <option key={r.tier} value={r.tier}>
+                  🧪 {r.label} — {r.durationLabel} Meadow Access
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Recipe card */}
+          <div className="rounded-xl border p-4 flex flex-col gap-4"
+            style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(129,140,248,0.18)' }}>
+
+            {/* Recipe title + effect */}
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-sm font-black" style={{ color: '#a78bfa' }}>{recipe.label}</div>
+                <div className="text-[11px] mt-0.5 leading-snug" style={{ color: '#94a3b8' }}>
+                  Grants <span style={{ color: '#4ade80', fontWeight: 700 }}>{recipe.durationLabel}</span> of Meadow access.
+                  {' '}x2 tier-1 drops during 2-hour events while active.
+                </div>
+              </div>
+              <span className="text-2xl flex-shrink-0">🌿</span>
+            </div>
+
+            {/* Ingredients */}
+            <div className="flex flex-col gap-2">
+              <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#475569' }}>Ingredients</div>
+              {ingredientStatus.map(ing => (
+                <div key={ing.key}
+                  className="flex items-center gap-3 rounded-lg px-3 py-2.5"
+                  style={{
+                    background: !ing.isDiscovered
+                      ? 'rgba(71,85,105,0.12)'
+                      : ing.enough
+                      ? 'rgba(74,222,128,0.07)'
+                      : 'rgba(248,113,113,0.07)',
+                    border: `1px solid ${!ing.isDiscovered ? 'rgba(71,85,105,0.25)' : ing.enough ? 'rgba(74,222,128,0.25)' : 'rgba(248,113,113,0.25)'}`,
+                  }}>
+                  <span className="text-xl flex-shrink-0">{ing.emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-bold leading-tight" style={{ color: !ing.isDiscovered ? '#475569' : '#e2e8f0' }}>
+                      {ing.label}
+                    </div>
+                    {!ing.isDiscovered ? (
+                      <div className="text-[10px] mt-0.5" style={{ color: '#475569' }}>❓ Not yet discovered</div>
+                    ) : (
+                      <div className="text-[10px] mt-0.5 tabular-nums" style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>
+                        {ing.enough ? '✓' : '✗'} {fmtN(ing.have)} / {ing.qty} needed
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-[10px] font-bold flex-shrink-0"
+                    style={{ color: !ing.isDiscovered ? '#334155' : ing.enough ? '#4ade80' : '#f87171' }}>
+                    ×{ing.qty}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            {/* Craft button */}
+            <button
+              disabled={!canCraft}
+              onClick={() => dispatch({ type: 'CRAFT_MEADOW_POTION', payload: { tier: recipe.tier } })}
+              className="w-full rounded-xl py-3 text-sm font-black uppercase tracking-widest transition-all duration-150 active:scale-95"
+              style={canCraft ? {
+                background: 'linear-gradient(135deg, #7c3aed, #4f46e5)',
+                color: '#fff',
+                boxShadow: '0 0 20px rgba(124,58,237,0.45)',
+                cursor: 'pointer',
+              } : {
+                background: 'rgba(30,41,59,0.6)',
+                color: '#334155',
+                cursor: 'not-allowed',
+                border: '1px solid rgba(51,65,85,0.4)',
+              }}>
+              {canCraft ? `⚗ Craft ${recipe.label}` : '⚗ Missing Ingredients'}
+            </button>
+
+            {/* How to obtain hint */}
+            {!canCraft && (
+              <p className="text-[10px] text-center leading-relaxed" style={{ color: '#334155' }}>
+                T5: Goblin Blood (Dark Woods) · Demon Blood (Demon Realm) · Oculus (Shadow Realm — Eclipse Golem)
+              </p>
+            )}
+          </div>
+        </div>
+
+        {/* Future sections placeholder */}
+        <div className="flex flex-col gap-2">
+          {[
+            { icon: '🪵', label: 'Weapon Crafting', desc: 'Forge weapons from raw materials' },
+            { icon: '🪨', label: 'Armor Smithing',  desc: 'Smelt stone & ore into armor'    },
+          ].map(r => (
+            <div key={r.label} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border opacity-40"
+              style={{ background: 'rgba(251,146,60,0.04)', borderColor: 'rgba(251,146,60,0.12)' }}>
+              <span className="text-xl">{r.icon}</span>
+              <div className="flex-1 text-left">
+                <div className="text-xs font-bold uppercase tracking-wide" style={{ color: '#fb923c' }}>{r.label}</div>
+                <div className="text-[11px]" style={{ color: '#475569' }}>{r.desc}</div>
+              </div>
+              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
+                style={{ background: 'rgba(251,146,60,0.1)', color: '#78350f' }}>Soon</span>
+            </div>
+          ))}
+        </div>
+
+      </div>
     </div>
   );
 }
@@ -2683,39 +2883,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {/* ══════════════════════════════════════════════════════
             ⚒ CRAFTING TAB
         ════════════════════════════════════════════════════════ */}
-        {activeTab === '⚒ Crafting' && (
-          <div className="flex flex-col items-center justify-center gap-6 py-16 px-6 text-center">
-            <div className="relative">
-              <div className="text-7xl leading-none" style={{ filter: 'drop-shadow(0 0 24px rgba(251,146,60,0.4))' }}>⚒</div>
-              <div className="absolute -top-1 -right-2 text-xl animate-bounce">✨</div>
-            </div>
-            <div>
-              <div className="text-2xl font-black uppercase tracking-widest mb-2" style={{ color: '#fb923c' }}>Crafting</div>
-              <div className="text-sm font-semibold uppercase tracking-widest mb-4" style={{ color: '#475569' }}>Coming Soon</div>
-              <p className="text-sm leading-relaxed max-w-xs" style={{ color: '#64748b' }}>
-                Turn your gathered materials into powerful gear, consumables, and upgrades. The forge is being built — check back soon.
-              </p>
-            </div>
-            <div className="flex flex-col gap-2 w-full max-w-xs">
-              {[
-                { icon: '🪵', label: 'Weapon Crafting',    desc: 'Forge weapons from raw materials' },
-                { icon: '🪨', label: 'Armor Smithing',     desc: 'Smelt stone & ore into armor' },
-                { icon: '🎣', label: 'Alchemy',            desc: 'Brew potions from rare fish & herbs' },
-              ].map(r => (
-                <div key={r.label} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border"
-                  style={{ background: 'rgba(251,146,60,0.04)', borderColor: 'rgba(251,146,60,0.12)' }}>
-                  <span className="text-xl">{r.icon}</span>
-                  <div className="flex-1 text-left">
-                    <div className="text-xs font-bold uppercase tracking-wide" style={{ color: '#fb923c' }}>{r.label}</div>
-                    <div className="text-[11px]" style={{ color: '#475569' }}>{r.desc}</div>
-                  </div>
-                  <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
-                    style={{ background: 'rgba(251,146,60,0.1)', color: '#78350f' }}>Soon</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+        {activeTab === '⚒ Crafting' && <CraftingTab />}
 
         {/* ══════════════════════════════════════════════════════
             🏬 MARKET TAB

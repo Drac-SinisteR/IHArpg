@@ -2029,6 +2029,84 @@ export const OCULUS_BY_KEY: Record<string, OculusItem> = Object.fromEntries(
   Object.values(OCULUS_BY_TIER).map(o => [o.key, o])
 );
 
+// ── Meadow Potion — crafted from zone drops of the same tier ─────────────
+export interface MeadowPotionRecipe {
+  tier: number;
+  label: string;
+  durationMs: number;
+  durationLabel: string;
+  ingredients: { key: string; qty: number; label: string; emoji: string }[];
+}
+
+export const MEADOW_POTION_RECIPES: MeadowPotionRecipe[] = [
+  {
+    tier: 5,
+    label: 'Meadow Potion T5',
+    durationMs: 30 * 60 * 1000,
+    durationLabel: '30 min',
+    ingredients: [
+      { key: 'goblin_blood_t5', qty: 1, label: 'Goblin Blood T5', emoji: '🩸' },
+      { key: 'demon_blood_t5',  qty: 1, label: 'Demon Blood T5',  emoji: '🩸' },
+      { key: 'oculus_t5',       qty: 1, label: 'Oculus T5',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 6,
+    label: 'Meadow Potion T6',
+    durationMs: 60 * 60 * 1000,
+    durationLabel: '1 hour',
+    ingredients: [
+      { key: 'goblin_blood_t6', qty: 1, label: 'Goblin Blood T6', emoji: '🩸' },
+      { key: 'demon_blood_t6',  qty: 1, label: 'Demon Blood T6',  emoji: '🩸' },
+      { key: 'oculus_t6',       qty: 1, label: 'Oculus T6',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 7,
+    label: 'Meadow Potion T7',
+    durationMs: 2 * 60 * 60 * 1000,
+    durationLabel: '2 hours',
+    ingredients: [
+      { key: 'goblin_blood_t7', qty: 1, label: 'Goblin Blood T7', emoji: '🩸' },
+      { key: 'demon_blood_t7',  qty: 1, label: 'Demon Blood T7',  emoji: '🩸' },
+      { key: 'oculus_t7',       qty: 1, label: 'Oculus T7',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 8,
+    label: 'Meadow Potion T8',
+    durationMs: 4 * 60 * 60 * 1000,
+    durationLabel: '4 hours',
+    ingredients: [
+      { key: 'goblin_blood_t8', qty: 1, label: 'Goblin Blood T8', emoji: '🩸' },
+      { key: 'demon_blood_t8',  qty: 1, label: 'Demon Blood T8',  emoji: '🩸' },
+      { key: 'oculus_t8',       qty: 1, label: 'Oculus T8',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 9,
+    label: 'Meadow Potion T9',
+    durationMs: 8 * 60 * 60 * 1000,
+    durationLabel: '8 hours',
+    ingredients: [
+      { key: 'goblin_blood_t9', qty: 1, label: 'Goblin Blood T9', emoji: '🩸' },
+      { key: 'demon_blood_t9',  qty: 1, label: 'Demon Blood T9',  emoji: '🩸' },
+      { key: 'oculus_t9',       qty: 1, label: 'Oculus T9',       emoji: '👁️' },
+    ],
+  },
+  {
+    tier: 10,
+    label: 'Meadow Potion T10',
+    durationMs: 24 * 60 * 60 * 1000,
+    durationLabel: '24 hours',
+    ingredients: [
+      { key: 'goblin_blood_t10', qty: 1, label: 'Goblin Blood T10', emoji: '🩸' },
+      { key: 'demon_blood_t10',  qty: 1, label: 'Demon Blood T10',  emoji: '🩸' },
+      { key: 'oculus_t10',       qty: 1, label: 'Oculus T10',       emoji: '👁️' },
+    ],
+  },
+];
+
 // Each zone has 1–3 node types. Only Meadow (zone 11) has all 4.
 export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
   0:  ['forest'],                          // Whispering Woods
