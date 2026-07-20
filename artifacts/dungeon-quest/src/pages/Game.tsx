@@ -434,6 +434,10 @@ function GameContent() {
     (state.zoneBossKilled?.[11] === true);
 
   const { dispatch } = useGame();
+
+  const DEV_ACCOUNTS = ['testIHAsolo', '1ManMonsteR', 'DracSinisteR', 'SilverDragoN'];
+  const isDevAccount = DEV_ACCOUNTS.includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
+
   const [meadowWindowActive, setMeadowWindowActive] = useState(() => isMeadowWindowActive());
   const prevMeadowActive = useRef(meadowWindowActive);
   const [now, setNow] = useState(Date.now());
@@ -454,7 +458,7 @@ function GameContent() {
         const enemy = spawnEnemy(12, 0, state.enemyKillCounts ?? {});
         dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 12, enemy } });
       }
-      if (wasActive && !nowActive && state.zone.zoneId === 12) {
+      if (wasActive && !nowActive && state.zone.zoneId === 12 && !isDevAccount) {
         const enemy = spawnEnemy(0, 0, state.enemyKillCounts ?? {});
         dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 0, enemy } });
         setAutoAttack(true);
@@ -478,9 +482,6 @@ function GameContent() {
     }, delay);
     return () => clearTimeout(id);
   }, [state.meadowPotionExpiry, state.zone.zoneId, dispatch, state.enemyKillCounts]);
-
-  const DEV_ACCOUNTS = ['testIHAsolo', '1ManMonsteR', 'DracSinisteR', 'SilverDragoN'];
-  const isDevAccount = DEV_ACCOUNTS.includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
 
   const potionActive = (state.meadowPotionExpiry ?? 0) > now;
   const isMeadowZone = state.zone.zoneId === 12 && (meadowWindowActive || isDevAccount || potionActive);

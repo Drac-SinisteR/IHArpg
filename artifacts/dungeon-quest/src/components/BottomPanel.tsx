@@ -650,7 +650,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const isMeadowPlayer = ['testIHAsolo','1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
           const portalsBuilt = state.portalsBuilt ?? {};
           const completedZones  = ZONES.filter(z => z.id <= 12 && bossKilled[z.id] === true && (isMeadowPlayer || z.id !== 12));
-          const inProgressZones = ZONES.filter(z => z.id <= 12 && z.id <= maxReached && !bossKilled[z.id] && (isMeadowPlayer || z.id !== 12));
+          const inProgressZones = ZONES.filter(z => z.id <= 12 && (z.id <= maxReached || (isMeadowPlayer && z.id === 12)) && !bossKilled[z.id] && (isMeadowPlayer || z.id !== 12));
           const portalZones     = ZONES.filter(z => z.id >= 13 && z.id <= 50 && portalsBuilt[z.id] === true);
           const lockedZoneId = state.lockedZoneId ?? null;
           const lockedZone = lockedZoneId !== null ? (ZONES[lockedZoneId] ?? null) : null;
