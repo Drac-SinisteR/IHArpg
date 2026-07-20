@@ -195,7 +195,7 @@ export function MeadowZone() {
   const rushSecs      = rushSecsLeft % 60;
 
   return (
-    <div className="combat-outer flex flex-col zone-meadow" style={{ minHeight: 0, position: 'relative', overflow: 'hidden' }}>
+    <div className="combat-outer flex flex-col zone-meadow h-full" style={{ position: 'relative', overflow: 'hidden' }}>
 
       {/* ── OMEGA OVERLAY ── */}
       <AnimatePresence>

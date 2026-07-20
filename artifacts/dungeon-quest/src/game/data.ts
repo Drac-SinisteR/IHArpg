@@ -135,7 +135,6 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     { name: 'Dragon Knight',        emoji: '🐉', category: 'humanoid', baseLevel: 32, levelVariance: 3 },
     { name: 'Rune Knight Lord',     emoji: '⚔️', category: 'humanoid', baseLevel: 34, levelVariance: 2 },
     // Goblin mercenaries — T9 Mythic, T10 Transcendent
-    { name: 'Goblin War Chief',    emoji: '👺', category: 'humanoid', baseLevel: 26, levelVariance: 2 },
     { name: 'Goblin Mystic',       emoji: '👺', category: 'humanoid', baseLevel: 30, levelVariance: 2 },
     { name: 'Goblin Overlord',     emoji: '👺', category: 'humanoid', baseLevel: 34, levelVariance: 2 },
   ],
@@ -2056,7 +2055,6 @@ export const GOBLIN_BASE_LEVELS: Record<string, number> = {
   'Goblin Blood Knight':       8,
   'Goblin Siege Master':       8,
   // T9 — Mythic
-  'Goblin War Chief':          9,
   'Goblin Mystic':             9,
   // T10 — Transcendent
   'Goblin Overlord':          10,
