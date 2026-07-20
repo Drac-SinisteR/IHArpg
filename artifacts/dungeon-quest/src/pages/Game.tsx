@@ -364,6 +364,7 @@ function GameContent() {
     state.player.name.toLowerCase() === 'tester');
 
   const ev = getEventCountdown();
+  const [shadowMode, setShadowMode] = useState(false);
 
   return (
     <div
@@ -472,6 +473,80 @@ function GameContent() {
       <MobileNav activeTab={activeTab} onTabChange={setActiveTab} />
 
       {state.phase === 'player-dead' && <GameOver />}
+
+      {/* ── Shadow Overlay ── */}
+      {shadowMode && (
+        <div
+          className="fixed inset-0 pointer-events-none"
+          style={{
+            zIndex: 9000,
+            background: 'radial-gradient(ellipse at center, rgba(60,0,0,0.55) 0%, rgba(0,0,0,0.92) 100%)',
+            backdropFilter: 'brightness(0.18) saturate(0.4)',
+            WebkitBackdropFilter: 'brightness(0.18) saturate(0.4)',
+          }}
+        />
+      )}
+
+      {/* ── Shadow Button ── */}
+      <button
+        onClick={() => setShadowMode(v => !v)}
+        style={{
+          position: 'fixed',
+          bottom: '24px',
+          right: '24px',
+          zIndex: 9999,
+          width: '58px',
+          height: '58px',
+          borderRadius: '50%',
+          border: shadowMode
+            ? '2px solid rgba(255,30,30,0.9)'
+            : '2px solid rgba(180,20,20,0.7)',
+          background: shadowMode
+            ? 'radial-gradient(circle at 40% 35%, #3a0000 0%, #0a0000 70%)'
+            : 'radial-gradient(circle at 40% 35%, #1a0000 0%, #050000 70%)',
+          boxShadow: shadowMode
+            ? '0 0 0 4px rgba(200,0,0,0.18), 0 0 22px 8px rgba(220,0,0,0.55), 0 0 60px 20px rgba(180,0,0,0.3), inset 0 0 18px rgba(255,40,40,0.18)'
+            : '0 0 0 2px rgba(140,0,0,0.12), 0 0 12px 4px rgba(160,0,0,0.35), inset 0 0 10px rgba(200,20,20,0.1)',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          flexDirection: 'column',
+          gap: '1px',
+          animation: shadowMode ? 'shadowPulse 1.6s ease-in-out infinite' : 'shadowIdlePulse 3s ease-in-out infinite',
+          transition: 'box-shadow 0.4s ease, background 0.4s ease, border-color 0.4s ease',
+        }}
+        title={shadowMode ? 'Lift the Shadow' : 'Cast Shadow'}
+      >
+        <span style={{
+          fontSize: shadowMode ? '22px' : '20px',
+          lineHeight: 1,
+          filter: shadowMode
+            ? 'drop-shadow(0 0 6px rgba(255,60,60,0.9)) drop-shadow(0 0 14px rgba(200,0,0,0.7))'
+            : 'drop-shadow(0 0 4px rgba(200,20,20,0.6))',
+          transition: 'all 0.3s ease',
+        }}>🌑</span>
+        <span style={{
+          fontSize: '7px',
+          fontWeight: 900,
+          letterSpacing: '0.12em',
+          textTransform: 'uppercase',
+          color: shadowMode ? '#ff4444' : '#cc2222',
+          textShadow: shadowMode ? '0 0 8px rgba(255,60,60,0.9)' : '0 0 4px rgba(180,20,20,0.6)',
+          transition: 'all 0.3s ease',
+        }}>{shadowMode ? 'LIFT' : 'DARK'}</span>
+      </button>
+
+      <style>{`
+        @keyframes shadowPulse {
+          0%, 100% { box-shadow: 0 0 0 4px rgba(200,0,0,0.18), 0 0 22px 8px rgba(220,0,0,0.55), 0 0 60px 20px rgba(180,0,0,0.3), inset 0 0 18px rgba(255,40,40,0.18); }
+          50%       { box-shadow: 0 0 0 6px rgba(200,0,0,0.28), 0 0 36px 14px rgba(255,0,0,0.75), 0 0 90px 30px rgba(200,0,0,0.45), inset 0 0 26px rgba(255,60,60,0.28); }
+        }
+        @keyframes shadowIdlePulse {
+          0%, 100% { box-shadow: 0 0 0 2px rgba(140,0,0,0.12), 0 0 12px 4px rgba(160,0,0,0.35), inset 0 0 10px rgba(200,20,20,0.1); }
+          50%       { box-shadow: 0 0 0 3px rgba(160,0,0,0.2),  0 0 20px 7px rgba(200,0,0,0.5),  inset 0 0 14px rgba(220,30,30,0.16); }
+        }
+      `}</style>
     </div>
   );
 }
