@@ -1,12 +1,13 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_DROP_BY_KEY, POTION_TIERS, GATHER_NODE_INFO } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 import { useMarket } from '@/hooks/useMarket';
-import type { MarketListing } from '@/hooks/useMarket';
+import type { MarketListing, MarketTransaction, MarketBuyOrder } from '@/hooks/useMarket';
 
-type MarketCat = 'common' | 'rare' | 'potion' | 'mine';
+type MarketCat = 'common' | 'rare' | 'potion' | 'orders' | 'log' | 'mine';
 type SellCat   = 'common' | 'rare' | 'potion';
+type AppView   = 'browse' | 'sell' | 'new-buy-order';
 
 interface SellableItem {
   key: string; label: string; emoji: string;
@@ -37,12 +38,13 @@ const C = {
   redDim: 'rgba(185,28,28,0.18)',
   green:  '#10b981',
   greenDim:'rgba(16,185,129,0.10)',
+  violet: '#a78bfa',
+  violetDim: 'rgba(167,139,250,0.12)',
   textPrimary: '#ffffff',
   textSub:     '#fda4a4',
   textMuted:   '#9ca3af',
 };
 
-/* ── small reusable pieces ────────────────────────────────────────────────── */
 function TechLabel({ children }: { children: React.ReactNode }) {
   return (
     <span className="text-[12px] font-black uppercase tracking-[0.18em]"
@@ -55,7 +57,7 @@ function TechLabel({ children }: { children: React.ReactNode }) {
 function CatBtn({ active, onClick, children }: { active: boolean; onClick(): void; children: React.ReactNode }) {
   return (
     <button onClick={onClick}
-      className="flex-1 py-1 text-[13px] font-black uppercase tracking-wider transition-all"
+      className="flex-1 py-1 text-[12px] font-black uppercase tracking-wider transition-all"
       style={{
         background: active ? C.cyanDim : 'transparent',
         color: active ? C.cyan : C.textSub,
@@ -71,28 +73,80 @@ function Divider() {
   return <div style={{ height: 1, background: `linear-gradient(90deg, transparent, ${C.borderHi}, transparent)` }} />;
 }
 
+function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  if (diff < 60_000) return 'just now';
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
+  return `${Math.floor(diff / 86_400_000)}d ago`;
+}
+
 /* ── main component ───────────────────────────────────────────────────────── */
 export function MarketTab() {
   const { state, dispatch } = useGame();
 
-  const [cat, setCat]               = useState<MarketCat>('common');
-  const [search, setSearch]         = useState('');
-  const [showSell, setShowSell]     = useState(false);
-  const [sellCat, setSellCat]       = useState<SellCat>('common');
-  const [selected, setSelected]     = useState<SellableItem | null>(null);
-  const [sellQty, setSellQty]       = useState('');
-  const [sellPrice, setSellPrice]   = useState('');
-  const [feedback, setFeedback]     = useState<{ msg: string; ok: boolean } | null>(null);
-  const [busy, setBusy]             = useState(false);
+  /* browse / sell state */
+  const [cat, setCat]             = useState<MarketCat>('common');
+  const [search, setSearch]       = useState('');
+  const [view, setView]           = useState<AppView>('browse');
+  const [sellCat, setSellCat]     = useState<SellCat>('common');
+  const [selected, setSelected]   = useState<SellableItem | null>(null);
+  const [sellQty, setSellQty]     = useState('');
+  const [sellPrice, setSellPrice] = useState('');
+  const [feedback, setFeedback]   = useState<{ msg: string; ok: boolean } | null>(null);
+  const [busy, setBusy]           = useState(false);
 
-  const { listings, loading, listItem, buyItem, cancelListing } = useMarket(
-    cat === 'mine' ? 'all' : cat, search, cat === 'mine',
-  );
+  /* partial-buy state */
+  const [buyingId, setBuyingId]   = useState<number | null>(null);
+  const [buyQtyStr, setBuyQtyStr] = useState('');
 
+  /* buy-orders state */
+  const [buyOrders, setBuyOrders]     = useState<MarketBuyOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersMine, setOrdersMine]   = useState(false);
+  const [ordersCat, setOrdersCat]     = useState<SellCat>('common');
+  const [orderItem, setOrderItem]     = useState<SellableItem | null>(null);
+  const [orderQty, setOrderQty]       = useState('');
+  const [orderPrice, setOrderPrice]   = useState('');
+
+  /* log state */
+  const [transactions, setTransactions] = useState<MarketTransaction[]>([]);
+  const [logLoading, setLogLoading]     = useState(false);
+
+  const showMine = cat === 'mine';
+  const browseCat = (cat === 'orders' || cat === 'log') ? 'common' : cat;
+
+  const {
+    listings, loading,
+    listItem, buyItem, cancelListing,
+    fetchTransactions, fetchBuyOrders, placeBuyOrder, cancelBuyOrder,
+  } = useMarket(showMine ? 'all' : browseCat, search, showMine);
+
+  /* ── lazy-load orders & log when tab activates ─────────────────────────── */
+  const loadOrders = useCallback(async (mine: boolean, cat: string) => {
+    setOrdersLoading(true);
+    const orders = await fetchBuyOrders(mine, cat);
+    setBuyOrders(orders);
+    setOrdersLoading(false);
+  }, [fetchBuyOrders]);
+
+  useEffect(() => {
+    if (cat !== 'orders') return;
+    loadOrders(ordersMine, ordersMine ? 'all' : ordersCat);
+  }, [cat, ordersMine, ordersCat, loadOrders]);
+
+  useEffect(() => {
+    if (cat !== 'log') return;
+    setLogLoading(true);
+    fetchTransactions().then(txns => {
+      setTransactions(txns);
+      setLogLoading(false);
+    });
+  }, [cat, fetchTransactions]);
+
+  /* ── sellable inventory ─────────────────────────────────────────────────── */
   const sellable = useMemo((): SellableItem[] => {
     const out: SellableItem[] = [];
-
-    // Base meadow resources (Wood / Ore / Stone / Fish)
     const meadow = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
     const meadowMeta: Record<string, { label: string; emoji: string; color: string }> = {
       forest:   { label: 'Wood',  emoji: '🌲', color: GATHER_NODE_INFO.forest.color   },
@@ -106,8 +160,6 @@ export function MarketTab() {
       out.push({ key: `meadow_${nodeKey}`, label: m.label, emoji: m.emoji,
         rarity: 'common', color: m.color, category: 'common', ownedQty: qty });
     }
-
-    // Rare field material drops
     for (const [key, qty] of Object.entries(state.fieldMaterials ?? {})) {
       if (qty <= 0) continue;
       const def = FIELD_DROP_BY_KEY[key];
@@ -115,8 +167,6 @@ export function MarketTab() {
       out.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
         color: def.color, category: def.rarity === 'common' ? 'common' : 'rare', ownedQty: qty });
     }
-
-    // Potions
     const potions = [
       { tier: 1, qty: state.player.potions },
       { tier: 2, qty: state.player.midPotions ?? 0 },
@@ -132,19 +182,50 @@ export function MarketTab() {
     return out.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
   }, [state.fieldMaterials, state.meadowResources, state.player]);
 
-  const sellFiltered = useMemo(() => sellable.filter(i => i.category === sellCat), [sellable, sellCat]);
+  /* ── full catalog for buy-order item picker ─────────────────────────────── */
+  const fullCatalog = useMemo((): SellableItem[] => {
+    const items: SellableItem[] = [
+      { key: 'meadow_forest',   label: 'Wood',  emoji: '🌲', rarity: 'common', color: GATHER_NODE_INFO.forest.color,   category: 'common', ownedQty: 0 },
+      { key: 'meadow_mountain', label: 'Ore',   emoji: '⛰️', rarity: 'common', color: GATHER_NODE_INFO.mountain.color, category: 'common', ownedQty: 0 },
+      { key: 'meadow_quarry',   label: 'Stone', emoji: '🪨', rarity: 'common', color: GATHER_NODE_INFO.quarry.color,   category: 'common', ownedQty: 0 },
+      { key: 'meadow_fishing',  label: 'Fish',  emoji: '🐟', rarity: 'common', color: GATHER_NODE_INFO.fishing.color,  category: 'common', ownedQty: 0 },
+    ];
+    for (const [key, def] of Object.entries(FIELD_DROP_BY_KEY)) {
+      items.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
+        color: def.color, category: (def.rarity === 'common' ? 'common' : 'rare'), ownedQty: 0 });
+    }
+    for (let tier = 1; tier <= 4; tier++) {
+      const def = POTION_TIERS[tier - 1];
+      if (def) items.push({ key: `potion_t${tier}`, label: def.label, emoji: def.emoji,
+        rarity: 'potion', color: '#818cf8', category: 'potion', ownedQty: 0 });
+    }
+    return items.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
+  }, []);
+
+  const sellFiltered   = useMemo(() => sellable.filter(i => i.category === sellCat), [sellable, sellCat]);
+  const catalogFiltered = useMemo(() => fullCatalog.filter(i => i.category === ordersCat), [fullCatalog, ordersCat]);
 
   const sellQtyN   = Math.floor(Number(sellQty))   || 0;
   const sellPriceN = Math.floor(Number(sellPrice)) || 0;
-  const totalGold  = sellQtyN * sellPriceN;
   const maxQty     = selected?.ownedQty ?? 0;
   const canList    = !!(selected && sellQtyN >= 1 && sellQtyN <= maxQty && sellPriceN >= 1 && !busy);
+
+  const orderQtyN   = Math.floor(Number(orderQty))   || 0;
+  const orderPriceN = Math.floor(Number(orderPrice)) || 0;
+  const canOrder    = !!(orderItem && orderQtyN >= 1 && orderPriceN >= 1 && !busy);
 
   const flash = (msg: string, ok: boolean) => {
     setFeedback({ msg, ok });
     setTimeout(() => setFeedback(null), 4000);
   };
 
+  const closeView = () => {
+    setView('browse');
+    setSelected(null); setSellQty(''); setSellPrice('');
+    setOrderItem(null); setOrderQty(''); setOrderPrice('');
+  };
+
+  /* ── sell listing ───────────────────────────────────────────────────────── */
   const handleList = async () => {
     if (!canList || !selected) return;
     setBusy(true);
@@ -156,26 +237,28 @@ export function MarketTab() {
     if (r.ok) {
       dispatch({ type: 'MARKET_LIST_ITEM', payload: { itemKey: selected.key, qty: sellQtyN } });
       flash(`ORDER PLACED — ${fmtN(sellQtyN)}× ${selected.label} @ ${fmtN(sellPriceN)} ◈ each`, true);
-      setShowSell(false); setSelected(null); setSellQty(''); setSellPrice('');
+      closeView();
       setCat('mine');
     } else {
       flash(r.error ?? 'ORDER FAILED', false);
     }
   };
 
-  const handleBuy = async (l: MarketListing) => {
-    const total = Number(l.qty) * Number(l.price_gold);
+  /* ── buy (with optional partial qty) ───────────────────────────────────── */
+  const handleBuy = async (l: MarketListing, qty?: number) => {
+    const actualQty = qty ?? Number(l.qty);
+    const total = actualQty * Number(l.price_gold);
     if (state.player.gold < total) { flash('INSUFFICIENT FUNDS', false); return; }
     setBusy(true);
-    const r = await buyItem(l.id, state.player.name);
+    const r = await buyItem(l.id, state.player.name, actualQty);
     setBusy(false);
-    if (r.ok && r.listing) {
-      const li = r.listing;
+    if (r.ok && r.actualQty != null) {
       dispatch({ type: 'MARKET_BUY_ITEM', payload: {
-        itemKey: li.item_key, qty: Number(li.qty),
-        costGold: Number(li.qty) * Number(li.price_gold),
+        itemKey: l.item_key, qty: r.actualQty,
+        costGold: r.actualQty * Number(l.price_gold),
       }});
-      flash(`ACQUIRED — ${fmtN(li.qty)}× ${li.item_label}`, true);
+      flash(`ACQUIRED — ${fmtN(r.actualQty)}× ${l.item_label}`, true);
+      setBuyingId(null);
     } else {
       flash(r.error ?? 'TRANSACTION FAILED', false);
     }
@@ -186,14 +269,47 @@ export function MarketTab() {
     const r = await cancelListing(l.id);
     setBusy(false);
     if (r.ok) {
-      dispatch({ type: 'MARKET_BUY_ITEM', payload: { itemKey: l.item_key, qty: Number(l.qty), costGold: 0 } });
+      const qty = r.listing ? Number(r.listing.qty) : Number(l.qty);
+      dispatch({ type: 'MARKET_BUY_ITEM', payload: { itemKey: l.item_key, qty, costGold: 0 } });
       flash(`ORDER CANCELLED — ${l.item_label} returned`, true);
     } else {
       flash(r.error ?? 'CANCEL FAILED', false);
     }
   };
 
-  const closeSell = () => { setShowSell(false); setSelected(null); setSellQty(''); setSellPrice(''); };
+  /* ── place buy order ────────────────────────────────────────────────────── */
+  const handlePlaceOrder = async () => {
+    if (!canOrder || !orderItem) return;
+    setBusy(true);
+    const r = await placeBuyOrder(
+      state.player.name, orderItem.key, orderItem.label, orderItem.emoji,
+      orderItem.rarity, orderItem.color, orderItem.category,
+      orderQtyN, orderPriceN,
+    );
+    setBusy(false);
+    if (r.ok) {
+      flash(`BUY ORDER POSTED — ${fmtN(orderQtyN)}× ${orderItem.label} @ ${fmtN(orderPriceN)} ◈ ea.`, true);
+      closeView();
+      setCat('orders');
+      setOrdersMine(true);
+      loadOrders(true, 'all');
+    } else {
+      flash(r.error ?? 'ORDER FAILED', false);
+    }
+  };
+
+  /* ── cancel buy order ───────────────────────────────────────────────────── */
+  const handleCancelOrder = async (id: number) => {
+    setBusy(true);
+    const r = await cancelBuyOrder(id);
+    setBusy(false);
+    if (r.ok) {
+      setBuyOrders(prev => prev.filter(o => o.id !== id));
+      flash('BUY ORDER CANCELLED', true);
+    } else {
+      flash(r.error ?? 'CANCEL FAILED', false);
+    }
+  };
 
   const shellStyle: React.CSSProperties = {
     background: C.bg0,
@@ -204,20 +320,22 @@ export function MarketTab() {
     backgroundSize: '32px 32px',
   };
 
-  /* ─── sell panel ────────────────────────────────────────────────────────── */
-  if (showSell) {
+  /* ═══════════════════════════════════════════════════════════════════════
+     SELL PANEL
+  ═══════════════════════════════════════════════════════════════════════ */
+  if (view === 'sell') {
+    const totalGold = sellQtyN * sellPriceN;
     return (
       <div className="flex flex-col h-full" style={shellStyle}>
-        {/* header */}
         <div className="flex-shrink-0 px-4 py-3" style={{ background: C.bg1, borderBottom: `1px solid ${C.borderHi}`, boxShadow: `0 1px 0 ${C.cyanGlow}` }}>
           <div className="flex items-center gap-3">
-            <button onClick={closeSell}
+            <button onClick={closeView}
               className="text-[13px] font-black uppercase tracking-widest px-2.5 py-1 transition-all active:scale-95"
               style={{ background: 'transparent', color: C.textSub, border: `1px solid ${C.border}` }}>
               ← BACK
             </button>
             <span className="text-sm font-black uppercase tracking-[0.2em]" style={{ color: C.cyan }}>
-              // NEW ORDER
+              // NEW SELL ORDER
             </span>
             <span className="ml-auto text-[12px] font-black uppercase tracking-widest" style={{ color: C.textMuted }}>
               MAX 10 · 90D EXPIRY
@@ -226,7 +344,6 @@ export function MarketTab() {
         </div>
 
         <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3">
-          {/* category selector */}
           <div>
             <TechLabel>// Select Category</TechLabel>
             <div className="flex gap-1 mt-1.5">
@@ -237,10 +354,7 @@ export function MarketTab() {
               ))}
             </div>
           </div>
-
           <Divider />
-
-          {/* item list */}
           <div>
             <TechLabel>// Your Inventory — Click to Select</TechLabel>
             {sellFiltered.length === 0 ? (
@@ -258,7 +372,7 @@ export function MarketTab() {
                       style={{
                         background: isActive ? `${item.color}14` : C.bg2,
                         border: `1px solid ${isActive ? item.color + '60' : C.border}`,
-                        boxShadow: isActive ? `0 0 12px ${item.color}22, inset 0 0 0 1px ${item.color}30` : 'none',
+                        boxShadow: isActive ? `0 0 12px ${item.color}22` : 'none',
                       }}>
                       <span className="text-xl leading-none flex-shrink-0">{item.emoji}</span>
                       <div className="flex-1 min-w-0">
@@ -279,35 +393,30 @@ export function MarketTab() {
             )}
           </div>
 
-          {/* listing form */}
           {selected && (
             <>
               <Divider />
               <div className="flex flex-col gap-3 p-3" style={{ background: C.bg2, border: `1px solid ${C.borderHi}`, boxShadow: `0 0 20px ${C.cyanGlow}` }}>
                 <div className="flex items-center gap-2">
-                  <div className="w-1 self-stretch" style={{ background: selected.color, boxShadow: `0 0 6px ${selected.color}` }} />
+                  <div className="w-1 self-stretch" style={{ background: selected.color }} />
                   <span className="text-2xl">{selected.emoji}</span>
                   <div>
                     <div className="text-base font-black" style={{ color: selected.color }}>{selected.label}</div>
-                    <div className="text-[12px] uppercase tracking-widest" style={{ color: C.textSub }}>
-                      STOCK: {fmtN(maxQty)}
-                    </div>
+                    <div className="text-[12px] uppercase tracking-widest" style={{ color: C.textSub }}>STOCK: {fmtN(maxQty)}</div>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
                     <TechLabel>QTY (1–{fmtN(maxQty)})</TechLabel>
                     <input type="number" min="1" max={maxQty} value={sellQty}
-                      onChange={e => setSellQty(e.target.value)}
-                      placeholder="0"
+                      onChange={e => setSellQty(e.target.value)} placeholder="0"
                       className="w-full mt-1 px-2.5 py-1.5 text-base font-black outline-none tabular-nums font-mono"
                       style={{ background: '#020812', border: `1px solid ${C.borderHi}`, color: C.cyan, caretColor: C.cyan }} />
                   </div>
                   <div>
                     <TechLabel>PRICE PER UNIT ◈</TechLabel>
                     <input type="number" min="1" value={sellPrice}
-                      onChange={e => setSellPrice(e.target.value)}
-                      placeholder="0"
+                      onChange={e => setSellPrice(e.target.value)} placeholder="0"
                       className="w-full mt-1 px-2.5 py-1.5 text-base font-black outline-none tabular-nums font-mono"
                       style={{ background: '#020812', border: `1px solid ${C.borderHi}`, color: C.gold, caretColor: C.gold }} />
                   </div>
@@ -319,9 +428,7 @@ export function MarketTab() {
                   </div>
                 )}
                 {sellQtyN > maxQty && (
-                  <div className="text-[13px] font-black uppercase tracking-widest" style={{ color: C.red }}>
-                    ⚠ QTY EXCEEDS STOCK
-                  </div>
+                  <div className="text-[13px] font-black uppercase tracking-widest" style={{ color: C.red }}>⚠ QTY EXCEEDS STOCK</div>
                 )}
                 <button disabled={!canList} onClick={handleList}
                   className="w-full py-2.5 text-sm font-black uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
@@ -331,7 +438,7 @@ export function MarketTab() {
                     border: `1px solid ${canList ? C.borderHi : C.border}`,
                     boxShadow: canList ? `0 0 16px ${C.cyanGlow}` : 'none',
                   }}>
-                  {busy ? '// PROCESSING…' : '▶ POST ORDER'}
+                  {busy ? '// PROCESSING…' : '▶ POST SELL ORDER'}
                 </button>
               </div>
             </>
@@ -352,7 +459,148 @@ export function MarketTab() {
     );
   }
 
-  /* ─── browse panel ──────────────────────────────────────────────────────── */
+  /* ═══════════════════════════════════════════════════════════════════════
+     NEW BUY ORDER PANEL
+  ═══════════════════════════════════════════════════════════════════════ */
+  if (view === 'new-buy-order') {
+    return (
+      <div className="flex flex-col h-full" style={shellStyle}>
+        <div className="flex-shrink-0 px-4 py-3" style={{ background: C.bg1, borderBottom: `1px solid rgba(167,139,250,0.5)`, boxShadow: `0 1px 0 rgba(167,139,250,0.2)` }}>
+          <div className="flex items-center gap-3">
+            <button onClick={closeView}
+              className="text-[13px] font-black uppercase tracking-widest px-2.5 py-1 transition-all active:scale-95"
+              style={{ background: 'transparent', color: C.textSub, border: `1px solid ${C.border}` }}>
+              ← BACK
+            </button>
+            <span className="text-sm font-black uppercase tracking-[0.2em]" style={{ color: C.violet }}>
+              // POST BUY ORDER
+            </span>
+            <span className="ml-auto text-[12px] font-black uppercase tracking-widest" style={{ color: C.textMuted }}>
+              MAX 5 · 30D EXPIRY
+            </span>
+          </div>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-3">
+          <div className="px-3 py-2 text-[12px] font-black uppercase tracking-widest" style={{ background: C.violetDim, color: C.violet, border: `1px solid rgba(167,139,250,0.3)` }}>
+            ℹ BUY ORDERS let sellers know what you want — no gold reserved upfront. Complete the purchase when a seller lists matching items.
+          </div>
+
+          <div>
+            <TechLabel>// Select Category</TechLabel>
+            <div className="flex gap-1 mt-1.5">
+              {(['common','rare','potion'] as SellCat[]).map(c => (
+                <CatBtn key={c} active={ordersCat === c} onClick={() => { setOrdersCat(c); setOrderItem(null); }}>
+                  {c === 'common' ? '◈ Common' : c === 'rare' ? '◆ Rare' : '⬡ Potions'}
+                </CatBtn>
+              ))}
+            </div>
+          </div>
+
+          <Divider />
+
+          <div>
+            <TechLabel>// Select Item</TechLabel>
+            {catalogFiltered.length === 0 ? (
+              <div className="mt-3 py-6 text-center text-sm font-black uppercase tracking-widest" style={{ color: C.textMuted }}>
+                &gt; NO ITEMS_
+              </div>
+            ) : (
+              <div className="flex flex-col gap-1 mt-2">
+                {catalogFiltered.map(item => {
+                  const isActive = orderItem?.key === item.key;
+                  return (
+                    <button key={item.key}
+                      onClick={() => setOrderItem(item)}
+                      className="flex items-center gap-2.5 px-3 py-2 text-left transition-all active:scale-[0.99]"
+                      style={{
+                        background: isActive ? `${item.color}14` : C.bg2,
+                        border: `1px solid ${isActive ? item.color + '60' : C.border}`,
+                      }}>
+                      <span className="text-xl leading-none flex-shrink-0">{item.emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-black truncate" style={{ color: isActive ? item.color : C.textPrimary }}>
+                          {item.label}
+                        </div>
+                        <div className="text-[12px] uppercase tracking-widest" style={{ color: item.color + 'aa' }}>
+                          {item.rarity.replace(/_/g,' ')}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {orderItem && (
+            <>
+              <Divider />
+              <div className="flex flex-col gap-3 p-3" style={{ background: C.bg2, border: `1px solid rgba(167,139,250,0.5)`, boxShadow: `0 0 20px rgba(167,139,250,0.15)` }}>
+                <div className="flex items-center gap-2">
+                  <div className="w-1 self-stretch" style={{ background: orderItem.color }} />
+                  <span className="text-2xl">{orderItem.emoji}</span>
+                  <div>
+                    <div className="text-base font-black" style={{ color: orderItem.color }}>{orderItem.label}</div>
+                    <div className="text-[12px] uppercase tracking-widest" style={{ color: C.textSub }}>{orderItem.rarity.replace(/_/g,' ')}</div>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <TechLabel>QTY WANTED</TechLabel>
+                    <input type="number" min="1" value={orderQty}
+                      onChange={e => setOrderQty(e.target.value)} placeholder="0"
+                      className="w-full mt-1 px-2.5 py-1.5 text-base font-black outline-none tabular-nums font-mono"
+                      style={{ background: '#020812', border: `1px solid rgba(167,139,250,0.5)`, color: C.violet, caretColor: C.violet }} />
+                  </div>
+                  <div>
+                    <TechLabel>MAX PRICE PER UNIT ◈</TechLabel>
+                    <input type="number" min="1" value={orderPrice}
+                      onChange={e => setOrderPrice(e.target.value)} placeholder="0"
+                      className="w-full mt-1 px-2.5 py-1.5 text-base font-black outline-none tabular-nums font-mono"
+                      style={{ background: '#020812', border: `1px solid rgba(167,139,250,0.5)`, color: C.gold, caretColor: C.gold }} />
+                  </div>
+                </div>
+                {orderQtyN > 0 && orderPriceN > 0 && (
+                  <div className="flex items-center gap-2 px-2 py-1.5" style={{ background: C.violetDim, border: `1px solid rgba(167,139,250,0.3)` }}>
+                    <span className="text-[12px] font-black uppercase tracking-widest" style={{ color: C.violet }}>MAX TOTAL SPEND</span>
+                    <span className="ml-auto text-base font-black tabular-nums font-mono" style={{ color: C.gold }}>{fmtN(orderQtyN * orderPriceN)} ◈</span>
+                  </div>
+                )}
+                <button disabled={!canOrder} onClick={handlePlaceOrder}
+                  className="w-full py-2.5 text-sm font-black uppercase tracking-[0.2em] transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                  style={{
+                    background: canOrder ? C.violetDim : 'transparent',
+                    color: canOrder ? C.violet : C.textMuted,
+                    border: `1px solid ${canOrder ? 'rgba(167,139,250,0.5)' : C.border}`,
+                    boxShadow: canOrder ? `0 0 16px rgba(167,139,250,0.2)` : 'none',
+                  }}>
+                  {busy ? '// PROCESSING…' : '▶ POST BUY ORDER'}
+                </button>
+              </div>
+            </>
+          )}
+
+          {feedback && (
+            <div className="px-3 py-2 text-[13px] font-black uppercase tracking-widest"
+              style={{
+                background: feedback.ok ? C.greenDim : C.redDim,
+                color: feedback.ok ? C.green : C.red,
+                border: `1px solid ${feedback.ok ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`,
+              }}>
+              {feedback.ok ? '✓' : '✗'} {feedback.msg}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  /* ═══════════════════════════════════════════════════════════════════════
+     BROWSE / ORDERS / LOG PANEL
+  ═══════════════════════════════════════════════════════════════════════ */
+  const isBrowseCatActive = cat === 'common' || cat === 'rare' || cat === 'potion' || cat === 'mine';
+
   return (
     <div className="flex flex-col h-full" style={shellStyle}>
       {/* header */}
@@ -361,9 +609,7 @@ export function MarketTab() {
           {/* title row */}
           <div className="flex items-center gap-3 mb-2">
             <div>
-              <div className="text-[12px] font-black uppercase tracking-[0.25em] leading-none mb-0.5" style={{ color: C.textMuted }}>
-                // EXCHANGE
-              </div>
+              <div className="text-[12px] font-black uppercase tracking-[0.25em] leading-none mb-0.5" style={{ color: C.textMuted }}>// EXCHANGE</div>
               <h2 className="text-base font-black uppercase tracking-widest leading-none"
                 style={{ color: C.cyan, textShadow: `0 0 14px ${C.cyan}88` }}>
                 Market Terminal
@@ -374,28 +620,37 @@ export function MarketTab() {
                 style={{ background: C.goldDim, color: C.gold, border: `1px solid rgba(245,158,11,0.25)` }}>
                 {fmtN(state.player.gold)} ◈
               </div>
-              <button onClick={() => setShowSell(true)}
+              <button onClick={() => setView('sell')}
                 className="px-3 py-1 text-sm font-black uppercase tracking-widest transition-all active:scale-95"
                 style={{ background: C.cyanDim, color: C.cyan, border: `1px solid ${C.borderHi}`, boxShadow: `0 0 10px ${C.cyanGlow}` }}>
-                + ORDER
+                + SELL
+              </button>
+              <button onClick={() => { setView('new-buy-order'); setOrdersCat('common'); setOrderItem(null); setOrderQty(''); setOrderPrice(''); }}
+                className="px-3 py-1 text-sm font-black uppercase tracking-widest transition-all active:scale-95"
+                style={{ background: C.violetDim, color: C.violet, border: `1px solid rgba(167,139,250,0.4)` }}>
+                + WANT
               </button>
             </div>
           </div>
 
-          {/* search */}
-          <div className="relative mb-2">
-            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[13px] font-black pointer-events-none" style={{ color: C.cyan }}>▶</span>
-            <input type="text" placeholder="SEARCH ITEMS…" value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="w-full pl-7 pr-3 py-1.5 text-sm font-black uppercase tracking-wider outline-none placeholder:opacity-30"
-              style={{ background: C.bg0, border: `1px solid ${C.border}`, color: C.textPrimary, caretColor: C.cyan }} />
-          </div>
+          {/* search — only shown on browse tabs */}
+          {isBrowseCatActive && (
+            <div className="relative mb-2">
+              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[13px] font-black pointer-events-none" style={{ color: C.cyan }}>▶</span>
+              <input type="text" placeholder="SEARCH ITEMS…" value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="w-full pl-7 pr-3 py-1.5 text-sm font-black uppercase tracking-wider outline-none placeholder:opacity-30"
+                style={{ background: C.bg0, border: `1px solid ${C.border}`, color: C.textPrimary, caretColor: C.cyan }} />
+            </div>
+          )}
 
           {/* category tabs */}
           <div className="flex gap-1">
             <CatBtn active={cat === 'common'}  onClick={() => setCat('common')}>◈ Common</CatBtn>
             <CatBtn active={cat === 'rare'}    onClick={() => setCat('rare')}>◆ Rare</CatBtn>
-            <CatBtn active={cat === 'potion'}  onClick={() => setCat('potion')}>⬡ Potions</CatBtn>
+            <CatBtn active={cat === 'potion'}  onClick={() => setCat('potion')}>⬡ Pots</CatBtn>
+            <CatBtn active={cat === 'orders'}  onClick={() => setCat('orders')}>📋 Orders</CatBtn>
+            <CatBtn active={cat === 'log'}     onClick={() => setCat('log')}>📜 Log</CatBtn>
             <CatBtn active={cat === 'mine'}    onClick={() => setCat('mine')}>⊞ Mine</CatBtn>
           </div>
         </div>
@@ -413,109 +668,330 @@ export function MarketTab() {
         </div>
       )}
 
-      {/* column headers */}
-      {listings.length > 0 && (
-        <div className="flex-shrink-0 flex items-center gap-2 px-3 py-1"
-          style={{ borderBottom: `1px solid ${C.border}` }}>
-          <div className="w-7 flex-shrink-0" />
-          <div className="flex-1"><TechLabel>Item · Rarity · Seller</TechLabel></div>
-          <div className="flex-shrink-0 pl-1"><TechLabel>Qty</TechLabel></div>
-          <div className="flex-shrink-0 pl-2"><TechLabel>Price ea.</TechLabel></div>
-          <div className="w-20 flex-shrink-0" />
+      {/* ── ORDERS TAB ─────────────────────────────────────────────────── */}
+      {cat === 'orders' && (
+        <div className="flex-1 overflow-y-auto">
+          {/* sub-tabs */}
+          <div className="flex items-center gap-2 px-3 py-2" style={{ borderBottom: `1px solid ${C.border}`, background: C.bg1 }}>
+            <button onClick={() => setOrdersMine(false)}
+              className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5 transition-all"
+              style={{ color: ordersMine ? C.textMuted : C.violet, background: ordersMine ? 'transparent' : C.violetDim, border: `1px solid ${ordersMine ? C.border : 'rgba(167,139,250,0.4)'}` }}>
+              All Orders
+            </button>
+            <button onClick={() => setOrdersMine(true)}
+              className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5 transition-all"
+              style={{ color: ordersMine ? C.violet : C.textMuted, background: ordersMine ? C.violetDim : 'transparent', border: `1px solid ${ordersMine ? 'rgba(167,139,250,0.4)' : C.border}` }}>
+              Mine
+            </button>
+            {!ordersMine && (
+              <>
+                <div className="w-px h-4 mx-1" style={{ background: C.border }} />
+                {(['common','rare','potion'] as SellCat[]).map(c => (
+                  <button key={c} onClick={() => setOrdersCat(c)}
+                    className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5 transition-all"
+                    style={{ color: ordersCat === c ? C.cyan : C.textMuted, background: ordersCat === c ? C.cyanDim : 'transparent', border: `1px solid ${ordersCat === c ? C.borderHi : C.border}` }}>
+                    {c === 'common' ? '◈' : c === 'rare' ? '◆' : '⬡'}
+                  </button>
+                ))}
+              </>
+            )}
+          </div>
+
+          {ordersLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <span className="text-sm font-black uppercase tracking-[0.3em] animate-pulse" style={{ color: C.textSub }}>// LOADING…</span>
+            </div>
+          ) : buyOrders.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-14 gap-3 text-center">
+              <div className="text-[12px] font-black uppercase tracking-[0.3em]" style={{ color: C.textMuted }}>
+                {ordersMine ? '> NO ACTIVE BUY ORDERS_' : '> NO BUY ORDERS FOUND_'}
+              </div>
+              <div className="text-[13px] font-black uppercase tracking-widest" style={{ color: C.textMuted }}>
+                Post a buy order with "+ WANT"
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-0.5 px-2 py-2">
+              {buyOrders.map((order, i) => {
+                const col = order.item_color || C.violet;
+                const isMine = state.player.name === order.buyer_name;
+                return (
+                  <div key={order.id}
+                    className="flex items-center gap-2 px-2 py-2 transition-all"
+                    style={{
+                      background: i % 2 === 0 ? C.bg2 : 'transparent',
+                      borderLeft: `2px solid ${col}55`,
+                      borderBottom: `1px solid ${C.border}`,
+                    }}>
+                    <span className="text-xl leading-none w-7 text-center flex-shrink-0">{order.item_emoji}</span>
+                    <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                      <span className="text-sm font-black truncate shrink" style={{ color: C.textPrimary }}>{order.item_label}</span>
+                      <span className="text-[11px] font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
+                        style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
+                        {order.item_rarity.replace(/_/g,' ')}
+                      </span>
+                      <span className="text-[12px] uppercase tracking-widest font-bold flex-shrink-0" style={{ color: C.textMuted }}>
+                        {order.buyer_name}
+                      </span>
+                    </div>
+                    <div className="flex-shrink-0 text-right pl-1">
+                      <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.textSub }}>×{fmtN(order.qty_wanted)}</span>
+                    </div>
+                    <div className="flex-shrink-0 text-right pl-2">
+                      <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.gold }}>
+                        {fmtN(Number(order.price_per_unit))} ◈
+                      </span>
+                      <div className="text-[11px] font-black uppercase" style={{ color: C.textMuted }}>ea. max</div>
+                    </div>
+                    <div className="w-20 flex-shrink-0 text-right">
+                      {isMine ? (
+                        <button disabled={busy} onClick={() => handleCancelOrder(order.id)}
+                          className="text-[12px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30"
+                          style={{ background: C.redDim, color: C.red, border: `1px solid rgba(239,68,68,0.3)` }}>
+                          ✗ CANCEL
+                        </button>
+                      ) : (
+                        <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: C.violet }}>WANTED</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
-      {/* listings */}
-      <div className="flex-1 overflow-y-auto px-2 py-2">
-        {loading && listings.length === 0 ? (
-          <div className="flex items-center justify-center py-12">
-            <span className="text-sm font-black uppercase tracking-[0.3em] animate-pulse" style={{ color: C.textSub }}>
-              // LOADING…
-            </span>
-          </div>
-        ) : listings.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-14 gap-3 text-center">
-            <div className="text-[12px] font-black uppercase tracking-[0.3em]" style={{ color: C.textMuted }}>
-              {cat === 'mine' ? '> NO ACTIVE ORDERS FOUND_' : `> NO ${cat.toUpperCase()} LISTINGS FOUND_`}
+      {/* ── LOG TAB ────────────────────────────────────────────────────── */}
+      {cat === 'log' && (
+        <div className="flex-1 overflow-y-auto px-2 py-2">
+          {logLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <span className="text-sm font-black uppercase tracking-[0.3em] animate-pulse" style={{ color: C.textSub }}>// LOADING…</span>
             </div>
-            <div className="text-[13px] font-black uppercase tracking-widest" style={{ color: C.textMuted }}>
-              {cat === 'mine' ? 'Use "+ ORDER" to list items' : 'Be the first to list'}
+          ) : transactions.length === 0 ? (
+            <div className="flex flex-col items-center justify-center py-14 gap-3 text-center">
+              <div className="text-[12px] font-black uppercase tracking-[0.3em]" style={{ color: C.textMuted }}>
+                &gt; NO TRANSACTIONS YET_
+              </div>
+              <div className="text-[13px] font-black uppercase tracking-widest" style={{ color: C.textMuted }}>
+                Buy or sell items to see history here
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="flex flex-col gap-0.5">
-            {listings.map((listing, i) => {
-              const isMine    = cat === 'mine';
-              const totalCost = Number(listing.qty) * Number(listing.price_gold);
-              const canAfford = state.player.gold >= totalCost;
-              const col       = listing.item_color || C.cyan;
-
-              return (
-                <div key={listing.id}
-                  className="flex items-center gap-2 px-2 py-2 transition-all"
-                  style={{
-                    background: i % 2 === 0 ? C.bg2 : 'transparent',
-                    borderLeft: `2px solid ${col}55`,
-                    borderBottom: `1px solid ${C.border}`,
-                  }}>
-                  {/* emoji */}
-                  <span className="text-xl leading-none w-7 text-center flex-shrink-0">{listing.item_emoji}</span>
-
-                  {/* name · rarity · seller · qty · price — all one line */}
-                  <div className="flex-1 min-w-0 flex items-center gap-1.5">
-                    <span className="text-sm font-black truncate shrink" style={{ color: C.textPrimary }}>
-                      {listing.item_label}
-                    </span>
-                    <span className="text-[11px] font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
-                      style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
-                      {listing.item_rarity.replace(/_/g,' ')}
-                    </span>
-                    <span className="text-[12px] uppercase tracking-widest font-bold flex-shrink-0" style={{ color: C.textMuted }}>
-                      {listing.seller_name}
-                    </span>
-                  </div>
-
-                  {/* qty */}
-                  <div className="flex-shrink-0 text-right pl-1">
-                    <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.textSub }}>
-                      ×{fmtN(listing.qty)}
-                    </span>
-                  </div>
-
-                  {/* price */}
-                  <div className="flex-shrink-0 text-right pl-2">
-                    <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.gold }}>
-                      {fmtN(Number(listing.price_gold))} ◈
-                    </span>
-                  </div>
-
-                  {/* action */}
-                  <div className="w-20 flex-shrink-0 text-right">
-                    {isMine ? (
-                      <button disabled={busy} onClick={() => handleCancel(listing)}
-                        className="text-[13px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30"
-                        style={{ background: C.redDim, color: C.red, border: `1px solid rgba(239,68,68,0.3)` }}>
-                        ✗ CANCEL
-                      </button>
-                    ) : (
-                      <button disabled={busy || !canAfford} onClick={() => handleBuy(listing)}
-                        className="text-[13px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+          ) : (
+            <div className="flex flex-col gap-0.5">
+              {transactions.map((tx, i) => {
+                const isBought = tx.side === 'bought';
+                const col = tx.item_color || C.cyan;
+                return (
+                  <div key={tx.id}
+                    className="flex items-center gap-2 px-2 py-2"
+                    style={{
+                      background: i % 2 === 0 ? C.bg2 : 'transparent',
+                      borderLeft: `2px solid ${isBought ? C.green : C.cyan}55`,
+                      borderBottom: `1px solid ${C.border}`,
+                    }}>
+                    {/* side badge */}
+                    <div className="flex-shrink-0 w-12 text-center">
+                      <span className="text-[11px] font-black uppercase tracking-widest px-1 py-0.5"
                         style={{
-                          background: canAfford ? C.cyanDim : 'transparent',
-                          color: canAfford ? C.cyan : C.textMuted,
-                          border: `1px solid ${canAfford ? C.borderHi : C.border}`,
-                          boxShadow: canAfford ? `0 0 8px ${C.cyanGlow}` : 'none',
+                          background: isBought ? C.greenDim : C.cyanDim,
+                          color: isBought ? C.green : C.cyan,
+                          border: `1px solid ${isBought ? 'rgba(16,185,129,0.3)' : C.borderHi}`,
                         }}>
-                        {canAfford ? '▶ BUY' : 'NO GOLD'}
-                      </button>
-                    )}
+                        {isBought ? 'BOUGHT' : 'SOLD'}
+                      </span>
+                    </div>
+                    {/* emoji */}
+                    <span className="text-lg leading-none flex-shrink-0">{tx.item_emoji}</span>
+                    {/* name */}
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm font-black truncate" style={{ color: C.textPrimary }}>{tx.item_label}</div>
+                      <div className="text-[11px] uppercase tracking-widest" style={{ color: C.textMuted }}>
+                        {isBought ? `from ${tx.seller_name}` : `to ${tx.buyer_name}`}
+                      </div>
+                    </div>
+                    {/* qty */}
+                    <div className="flex-shrink-0 text-right">
+                      <span className="text-sm font-black tabular-nums font-mono" style={{ color: col }}>×{fmtN(tx.qty)}</span>
+                      <div className="text-[11px] tabular-nums font-mono" style={{ color: C.textMuted }}>@ {fmtN(Number(tx.price_gold))} ea.</div>
+                    </div>
+                    {/* total */}
+                    <div className="flex-shrink-0 text-right pl-2 w-20">
+                      <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.gold }}>
+                        {isBought ? '−' : '+'}{fmtN(Number(tx.total_gold))} ◈
+                      </span>
+                      <div className="text-[11px] uppercase tracking-widest" style={{ color: C.textMuted }}>{timeAgo(tx.created_at)}</div>
+                    </div>
                   </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ── LISTINGS (browse / mine) ────────────────────────────────────── */}
+      {isBrowseCatActive && (
+        <>
+          {listings.length > 0 && (
+            <div className="flex-shrink-0 flex items-center gap-2 px-3 py-1"
+              style={{ borderBottom: `1px solid ${C.border}` }}>
+              <div className="w-7 flex-shrink-0" />
+              <div className="flex-1"><TechLabel>Item · Rarity · Seller</TechLabel></div>
+              <div className="flex-shrink-0 pl-1"><TechLabel>Qty</TechLabel></div>
+              <div className="flex-shrink-0 pl-2"><TechLabel>Price ea.</TechLabel></div>
+              <div className="w-28 flex-shrink-0" />
+            </div>
+          )}
+
+          <div className="flex-1 overflow-y-auto px-2 py-2">
+            {loading && listings.length === 0 ? (
+              <div className="flex items-center justify-center py-12">
+                <span className="text-sm font-black uppercase tracking-[0.3em] animate-pulse" style={{ color: C.textSub }}>// LOADING…</span>
+              </div>
+            ) : listings.length === 0 ? (
+              <div className="flex flex-col items-center justify-center py-14 gap-3 text-center">
+                <div className="text-[12px] font-black uppercase tracking-[0.3em]" style={{ color: C.textMuted }}>
+                  {cat === 'mine' ? '> NO ACTIVE ORDERS FOUND_' : `> NO ${cat.toUpperCase()} LISTINGS FOUND_`}
                 </div>
-              );
-            })}
+                <div className="text-[13px] font-black uppercase tracking-widest" style={{ color: C.textMuted }}>
+                  {cat === 'mine' ? 'Use "+ SELL" to list items' : 'Be the first to list'}
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-0">
+                {listings.map((listing, i) => {
+                  const isMine   = cat === 'mine';
+                  const col      = listing.item_color || C.cyan;
+                  const listingQty = Number(listing.qty);
+
+                  // partial buy resolved qty
+                  const isBuyExpanded = buyingId === listing.id;
+                  const parsedBuyQty  = Math.max(1, Math.min(Math.floor(Number(buyQtyStr)) || 1, listingQty));
+                  const buyTotal      = parsedBuyQty * Number(listing.price_gold);
+                  const canAffordFull = state.player.gold >= listingQty * Number(listing.price_gold);
+                  const canAffordPartial = state.player.gold >= Number(listing.price_gold); // at least 1
+
+                  return (
+                    <div key={listing.id}>
+                      {/* main row */}
+                      <div
+                        className="flex items-center gap-2 px-2 py-2 transition-all"
+                        style={{
+                          background: isBuyExpanded ? `${col}0a` : i % 2 === 0 ? C.bg2 : 'transparent',
+                          borderLeft: `2px solid ${isBuyExpanded ? col : col + '55'}`,
+                          borderBottom: isBuyExpanded ? 'none' : `1px solid ${C.border}`,
+                        }}>
+                        <span className="text-xl leading-none w-7 text-center flex-shrink-0">{listing.item_emoji}</span>
+                        <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                          <span className="text-sm font-black truncate shrink" style={{ color: C.textPrimary }}>{listing.item_label}</span>
+                          <span className="text-[11px] font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
+                            style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
+                            {listing.item_rarity.replace(/_/g,' ')}
+                          </span>
+                          <span className="text-[12px] uppercase tracking-widest font-bold flex-shrink-0" style={{ color: C.textMuted }}>
+                            {listing.seller_name}
+                          </span>
+                        </div>
+                        <div className="flex-shrink-0 text-right pl-1">
+                          <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.textSub }}>×{fmtN(listingQty)}</span>
+                        </div>
+                        <div className="flex-shrink-0 text-right pl-2">
+                          <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.gold }}>{fmtN(Number(listing.price_gold))} ◈</span>
+                        </div>
+                        <div className="w-28 flex-shrink-0 text-right">
+                          {isMine ? (
+                            <button disabled={busy} onClick={() => handleCancel(listing)}
+                              className="text-[13px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30"
+                              style={{ background: C.redDim, color: C.red, border: `1px solid rgba(239,68,68,0.3)` }}>
+                              ✗ CANCEL
+                            </button>
+                          ) : isBuyExpanded ? (
+                            <button onClick={() => setBuyingId(null)}
+                              className="text-[13px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95"
+                              style={{ background: 'transparent', color: C.textMuted, border: `1px solid ${C.border}` }}>
+                              ✕
+                            </button>
+                          ) : (
+                            <button
+                              disabled={busy || !canAffordPartial}
+                              onClick={() => {
+                                setBuyingId(listing.id);
+                                setBuyQtyStr(String(listingQty));
+                              }}
+                              className="text-[13px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                              style={{
+                                background: canAffordPartial ? C.cyanDim : 'transparent',
+                                color: canAffordPartial ? C.cyan : C.textMuted,
+                                border: `1px solid ${canAffordPartial ? C.borderHi : C.border}`,
+                                boxShadow: canAffordPartial ? `0 0 8px ${C.cyanGlow}` : 'none',
+                              }}>
+                              {canAffordPartial ? '▶ BUY' : 'NO GOLD'}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* partial-buy expanded row */}
+                      {isBuyExpanded && (
+                        <div className="flex flex-wrap items-center gap-2 px-3 py-2"
+                          style={{
+                            background: `${col}08`,
+                            borderLeft: `2px solid ${col}`,
+                            borderBottom: `1px solid ${C.border}`,
+                          }}>
+                          <span className="text-[12px] font-black uppercase tracking-widest flex-shrink-0" style={{ color: C.textMuted }}>QTY:</span>
+                          {[1, 5, 10].filter(n => n < listingQty).map(n => (
+                            <button key={n} onClick={() => setBuyQtyStr(String(n))}
+                              className="text-[12px] font-black px-2 py-0.5 transition-all active:scale-95"
+                              style={{
+                                background: parsedBuyQty === n ? `${col}22` : 'transparent',
+                                color: parsedBuyQty === n ? col : C.textSub,
+                                border: `1px solid ${parsedBuyQty === n ? col + '60' : C.border}`,
+                              }}>
+                              ×{n}
+                            </button>
+                          ))}
+                          <button onClick={() => setBuyQtyStr(String(listingQty))}
+                            className="text-[12px] font-black px-2 py-0.5 transition-all active:scale-95"
+                            style={{
+                              background: parsedBuyQty === listingQty ? `${col}22` : 'transparent',
+                              color: parsedBuyQty === listingQty ? col : C.textSub,
+                              border: `1px solid ${parsedBuyQty === listingQty ? col + '60' : C.border}`,
+                            }}>
+                            ×MAX ({fmtN(listingQty)})
+                          </button>
+                          <input type="number" min="1" max={listingQty}
+                            value={buyQtyStr}
+                            onChange={e => setBuyQtyStr(e.target.value)}
+                            className="w-16 px-2 py-0.5 text-sm font-black outline-none tabular-nums font-mono"
+                            style={{ background: '#020812', border: `1px solid ${col}55`, color: col, caretColor: col }} />
+                          <span className="text-sm font-black tabular-nums font-mono flex-shrink-0" style={{ color: C.gold }}>
+                            = {fmtN(buyTotal)} ◈
+                          </span>
+                          <button
+                            disabled={busy || state.player.gold < buyTotal || parsedBuyQty < 1}
+                            onClick={() => handleBuy(listing, parsedBuyQty)}
+                            className="ml-auto text-[13px] font-black uppercase tracking-wider px-3 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                            style={{
+                              background: state.player.gold >= buyTotal ? C.cyanDim : 'transparent',
+                              color: state.player.gold >= buyTotal ? C.cyan : C.textMuted,
+                              border: `1px solid ${state.player.gold >= buyTotal ? C.borderHi : C.border}`,
+                              boxShadow: state.player.gold >= buyTotal ? `0 0 10px ${C.cyanGlow}` : 'none',
+                            }}>
+                            {busy ? '…' : `▶ CONFIRM ×${parsedBuyQty}`}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </>
+      )}
 
       {/* status bar */}
       <div className="flex-shrink-0 flex items-center gap-4 px-4 py-1.5"
@@ -524,11 +1000,11 @@ export function MarketTab() {
           <div className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: C.green, boxShadow: `0 0 5px ${C.green}` }} />
           <TechLabel>LIVE</TechLabel>
         </div>
-        <TechLabel>Listings persist until sold · 90d max</TechLabel>
+        <TechLabel>Listings 90d · Buy orders 30d</TechLabel>
         <div className="ml-auto">
           <span className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5"
             style={{ background: 'rgba(129,140,248,0.08)', color: C.indigo, border: `1px solid rgba(129,140,248,0.2)` }}>
-            ⚡ Perks &amp; Buffs — soon
+            Max 10 sell · 5 buy orders
           </span>
         </div>
       </div>

@@ -16,6 +16,41 @@ export interface MarketListing {
   expires_at: string;
 }
 
+export interface MarketTransaction {
+  id: number;
+  listing_id: number;
+  buyer_id: string;
+  buyer_name: string;
+  seller_id: string;
+  seller_name: string;
+  item_key: string;
+  item_label: string;
+  item_emoji: string;
+  item_rarity: string;
+  item_color: string;
+  qty: number;
+  price_gold: number;
+  total_gold: number;
+  created_at: string;
+  side: 'bought' | 'sold';
+}
+
+export interface MarketBuyOrder {
+  id: number;
+  buyer_id: string;
+  buyer_name: string;
+  item_key: string;
+  item_label: string;
+  item_emoji: string;
+  item_rarity: string;
+  item_color: string;
+  category: string;
+  qty_wanted: number;
+  price_per_unit: number;
+  created_at: string;
+  expires_at: string;
+}
+
 export function useMarket(category: string, search: string, showMine: boolean) {
   const [listings, setListings] = useState<MarketListing[]>([]);
   const [loading, setLoading] = useState(false);
@@ -75,14 +110,29 @@ export function useMarket(category: string, search: string, showMine: boolean) {
   }, [fetchListings]);
 
   const buyItem = useCallback(async (
-    listingId: number, buyerName: string,
-  ): Promise<{ ok: boolean; error?: string; listing?: MarketListing }> => {
+    listingId: number, buyerName: string, buyQty?: number,
+  ): Promise<{ ok: boolean; error?: string; actualQty?: number; listing?: MarketListing }> => {
     try {
       const res = await fetch(`/api/market/buy/${listingId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ buyerName }),
+        body: JSON.stringify({ buyerName, buyQty }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { ok: false, error: data.error };
+      fetchListings();
+      return { ok: true, actualQty: data.actualQty, listing: data.listing };
+    } catch {
+      return { ok: false, error: 'Network error' };
+    }
+  }, [fetchListings]);
+
+  const cancelListing = useCallback(async (listingId: number): Promise<{ ok: boolean; error?: string; listing?: MarketListing }> => {
+    try {
+      const res = await fetch(`/api/market/listing/${listingId}`, {
+        method: 'DELETE',
+        credentials: 'include',
       });
       const data = await res.json();
       if (!res.ok) return { ok: false, error: data.error };
@@ -93,20 +143,71 @@ export function useMarket(category: string, search: string, showMine: boolean) {
     }
   }, [fetchListings]);
 
-  const cancelListing = useCallback(async (listingId: number): Promise<{ ok: boolean; error?: string }> => {
+  const fetchTransactions = useCallback(async (): Promise<MarketTransaction[]> => {
     try {
-      const res = await fetch(`/api/market/listing/${listingId}`, {
+      const res = await fetch('/api/market/transactions', { credentials: 'include' });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.transactions ?? [];
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const fetchBuyOrders = useCallback(async (mine = false, cat?: string): Promise<MarketBuyOrder[]> => {
+    try {
+      const params = new URLSearchParams();
+      if (mine) params.set('mine', 'true');
+      else if (cat && cat !== 'all') params.set('category', cat);
+      const res = await fetch(`/api/market/buy-orders?${params}`, { credentials: 'include' });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data.orders ?? [];
+    } catch {
+      return [];
+    }
+  }, []);
+
+  const placeBuyOrder = useCallback(async (
+    buyerName: string,
+    itemKey: string, itemLabel: string, itemEmoji: string,
+    itemRarity: string, itemColor: string, category: string,
+    qtyWanted: number, pricePerUnit: number,
+  ): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      const res = await fetch('/api/market/buy-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ buyerName, itemKey, itemLabel, itemEmoji, itemRarity, itemColor, category, qtyWanted, pricePerUnit }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { ok: false, error: data.error };
+      return { ok: true };
+    } catch {
+      return { ok: false, error: 'Network error' };
+    }
+  }, []);
+
+  const cancelBuyOrder = useCallback(async (orderId: number): Promise<{ ok: boolean; error?: string }> => {
+    try {
+      const res = await fetch(`/api/market/buy-order/${orderId}`, {
         method: 'DELETE',
         credentials: 'include',
       });
       const data = await res.json();
       if (!res.ok) return { ok: false, error: data.error };
-      fetchListings();
       return { ok: true };
     } catch {
       return { ok: false, error: 'Network error' };
     }
-  }, [fetchListings]);
+  }, []);
 
-  return { listings, loading, listItem, buyItem, cancelListing, refetch: fetchListings };
+  return {
+    listings, loading,
+    listItem, buyItem, cancelListing,
+    fetchTransactions, fetchBuyOrders,
+    placeBuyOrder, cancelBuyOrder,
+    refetch: fetchListings,
+  };
 }
