@@ -278,9 +278,6 @@ export function MeadowZone() {
               <span className="text-xl leading-none">🌿</span>
               <div>
                 <div className="text-sm font-black uppercase tracking-widest" style={{ color: '#4ade80', textShadow: '0 0 12px rgba(74,222,128,0.6)' }}>Meadow</div>
-                <div className="text-xs text-slate-300 uppercase tracking-wide flex items-center gap-1.5">
-                  Auto Gather · {rushActive ? '3s' : '10s'}{autoNode && <span style={{ color: '#4ade80', fontWeight: 700 }}>· AUTO ON</span>}
-                </div>
               </div>
               {rushActive && (
                 <div className="ml-auto flex items-center gap-1.5 px-2.5 py-1 rounded-lg animate-pulse"
