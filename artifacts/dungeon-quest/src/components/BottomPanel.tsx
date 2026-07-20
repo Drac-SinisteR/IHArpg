@@ -629,9 +629,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
     [defeatedEnemyNames],
   );
 
-  function travelTo(zoneId: number) {
+  function travelTo(zoneId: number, closeTab = false) {
     const enemy = targetEnemyName ? spawnEnemyByName(targetEnemyName, state.enemyKillCounts, zoneId) : spawnEnemy(zoneId, 0, state.enemyKillCounts);
     dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId, enemy } });
+    if (closeTab) (onTabChange as unknown as (t: null) => void)(null);
   }
   function toggleTarget(name: string) {
     dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: targetEnemyName === name ? null : name } });
@@ -677,7 +678,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 }`}
               >
                 <button
-                  onClick={() => travelTo(z.id)}
+                  onClick={() => travelTo(z.id, true)}
                   className="flex items-center gap-2 flex-1 min-w-0 text-left active:scale-[0.99]"
                 >
                   <span className="text-xs font-mono font-bold text-slate-300 w-5 text-center flex-shrink-0">{z.id + 1}</span>
