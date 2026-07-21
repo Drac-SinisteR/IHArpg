@@ -199,11 +199,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   const gatheringActive = !!activeNode || !!gatherSummary;
 
   useEffect(() => {
-    if (!autoAttack || locked || playerDead || gatheringActive) return;
+    if (!autoAttack || locked || playerDead) return;
     const delay = Math.max(50, Math.round((zerkActive ? 125 : 500) / speedMultiplier));
     const id = wSetTimeout(() => { if (autoRef.current) handleAttack(); }, delay);
     return () => wClearTimer(id);
-  }, [autoAttack, locked, playerDead, gatheringActive, handleAttack, zerkActive, speedMultiplier]);
+  }, [autoAttack, locked, playerDead, handleAttack, zerkActive, speedMultiplier]);
 
   const zoneData        = ZONES[zone.zoneId] ?? ZONES[0];
   const zoneBg          = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
