@@ -117,6 +117,24 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, onToggleAnimations, on
           </button>
         </div>
         <div className="border-t border-border pt-2">
+          <a
+            href="https://ko-fi.com/sinistergrind"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-1.5 rounded-lg text-xs font-semibold border flex items-center justify-center gap-1.5 transition-colors"
+            style={{
+              background: 'rgba(0,191,165,0.12)',
+              borderColor: 'rgba(0,191,165,0.35)',
+              color: '#2dd4c0',
+            }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(0,191,165,0.22)'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'rgba(0,191,165,0.12)'; }}
+          >
+            <img src="https://storage.ko-fi.com/cdn/nav-logo-stroke.png" alt="Ko-fi" style={{ height: 14, width: 'auto' }} />
+            Support on Ko-Fi
+          </a>
+        </div>
+        <div className="border-t border-border pt-2">
           <button onClick={() => signOut({ redirectUrl: `${import.meta.env.BASE_URL}` })}
             className="w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-600/40 bg-slate-800/40 text-slate-400 hover:bg-slate-700/50 hover:text-slate-200 transition-colors">
             🚪 Log Out
