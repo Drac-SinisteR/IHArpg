@@ -160,6 +160,8 @@ export interface GameState {
   titleBonusTripled?: boolean;
   zoneBossKilled: Record<number, boolean>;
   zerkExpiry: number | null;
+  rageLevel: number;
+  rageExpiry: number | null;
   selectedPotionTier: number;
   pitCrystalBuysToday: number;
   pitCrystalResetDate: string;
@@ -219,6 +221,9 @@ export type GameAction =
   | { type: 'TICK_BONDING'; payload: { seconds: number } }
   | { type: 'BUY_PIT_CRYSTAL' }
   | { type: 'BUY_ZERK_POTION' }
+  | { type: 'USE_RAGE' }
+  | { type: 'UPGRADE_RAGE' }
+  | { type: 'CLEAR_RAGE' }
   | { type: 'LOCK_ZONE'; payload: { zoneId: number } }
   | { type: 'UNLOCK_ZONE' }
   | { type: 'LOCK_ADVANCE_ZONE'; payload: { nextEnemy: EnemyStats } }

@@ -368,7 +368,7 @@ const PURCHASE_ACTIONS = new Set([
   'BUY_WEAPON','BUY_ARMOR','BUY_ACCESSORY','BUY_POTION','BUY_PIT_CRYSTAL',
   'BUY_ZERK_POTION','UPGRADE_POTIONS','UPGRADE_SKY_FORTRESS','BUY_FOUNDATION_STONE',
   'BUILD_PORTAL','ZONE_TOWER_UPGRADE','UNLOCK_ZONE','CRAFT_MEADOW_POTION',
-  'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START',
+  'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START','UPGRADE_RAGE',
 ]);
 
 function CraftingTab() {
@@ -3353,6 +3353,89 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
           return (
             <div className="flex flex-col gap-3">
+
+              {/* ── Rage Skill ── */}
+              {(() => {
+                const rageLvl = state.rageLevel ?? 1;
+                const RAGE_MAX = 10_000;
+                const ragePct = (5 + (rageLvl - 1) * 0.1).toFixed(1);
+                const rageDurSec = 600 + (rageLvl - 1) * 10;
+                const rageDurMin = Math.floor(rageDurSec / 60);
+                const rageDurRemSec = rageDurSec % 60;
+                const upgradeCost = rageLvl < RAGE_MAX ? 10_000 * rageLvl : 0;
+                const canAfford = player.gold >= upgradeCost;
+                const rageActive = !!(state.rageExpiry && state.rageExpiry > Date.now());
+                return (
+                  <div className="rounded-xl p-3" style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(239,68,68,0.2)' }}>
+                    <div className="flex items-center gap-2 mb-2.5">
+                      <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #ef4444)' }}>👊</span>
+                      <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#f87171' }}>Rage Skill</span>
+                      <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full"
+                        style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}>
+                        Lv.{rageLvl}
+                      </span>
+                    </div>
+
+                    {/* Stats row */}
+                    <div className="grid grid-cols-2 gap-2 mb-2.5">
+                      <div className="flex flex-col gap-0.5 px-2.5 py-2 rounded-lg"
+                        style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.18)' }}>
+                        <span className="text-[10px] uppercase tracking-wide font-bold" style={{ color: '#ef4444' }}>ATK Bonus</span>
+                        <span className="text-lg font-black" style={{ color: '#f87171' }}>+{ragePct}%</span>
+                      </div>
+                      <div className="flex flex-col gap-0.5 px-2.5 py-2 rounded-lg"
+                        style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.18)' }}>
+                        <span className="text-[10px] uppercase tracking-wide font-bold" style={{ color: '#ef4444' }}>Duration</span>
+                        <span className="text-lg font-black" style={{ color: '#f87171' }}>
+                          {rageDurMin}m{rageDurRemSec > 0 ? ` ${rageDurRemSec}s` : ''}
+                        </span>
+                      </div>
+                    </div>
+
+                    {rageActive && (
+                      <div className="text-[11px] font-bold text-center py-1 mb-2 rounded-lg animate-pulse"
+                        style={{ background: 'rgba(239,68,68,0.18)', color: '#f87171' }}>
+                        🔥 Rage is currently active!
+                      </div>
+                    )}
+
+                    {rageLvl < RAGE_MAX ? (
+                      <div>
+                        <div className="text-[10px] mb-1.5 px-0.5" style={{ color: '#475569' }}>
+                          Next level → +{(5 + rageLvl * 0.1).toFixed(1)}% ATK,&nbsp;
+                          {Math.floor((600 + rageLvl * 10) / 60)}m{((600 + rageLvl * 10) % 60) > 0 ? ` ${(600 + rageLvl * 10) % 60}s` : ''} duration
+                        </div>
+                        <button
+                          onClick={() => dispatch({ type: 'UPGRADE_RAGE' })}
+                          disabled={!canAfford}
+                          className="w-full py-2 rounded-lg text-[12px] font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                          style={canAfford ? {
+                            background: 'linear-gradient(135deg, #dc2626, #991b1b)',
+                            color: '#fff',
+                            boxShadow: '0 0 12px rgba(239,68,68,0.35)',
+                            border: '1px solid rgba(239,68,68,0.5)',
+                          } : {
+                            background: 'rgba(30,41,59,0.5)',
+                            color: '#475569',
+                            border: '1px solid rgba(51,65,85,0.4)',
+                          }}
+                        >
+                          ⬆ Upgrade — {fmtN(upgradeCost)}g
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="text-center text-[11px] font-bold py-1.5 rounded-lg"
+                        style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.2)' }}>
+                        ✦ Max Level Reached
+                      </div>
+                    )}
+
+                    <p className="text-[10px] mt-2 px-0.5" style={{ color: '#334155' }}>
+                      Activate the 👊 RAGE button during combat · upgrades persist across sessions
+                    </p>
+                  </div>
+                );
+              })()}
 
               {/* ── Potion Selector ── */}
               <div>

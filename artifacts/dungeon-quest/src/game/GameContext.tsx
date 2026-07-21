@@ -85,6 +85,8 @@ function createInitialState(): GameState {
     masteryShieldCount: 0,
     pitCrystals: 0,
     zerkExpiry: null,
+    rageLevel: 1,
+    rageExpiry: null,
     selectedPotionTier: 0,
     pitCrystalBuysToday: 0,
     pitCrystalResetDate: '',
@@ -182,6 +184,8 @@ function loadSave(): GameState | null {
     if (saved.masteryShieldCount == null) saved.masteryShieldCount = 0;
     if (saved.pitCrystals == null)   saved.pitCrystals    = 0;
     if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
+    if (saved.rageLevel  == null)       saved.rageLevel   = 1;
+    saved.rageExpiry = null; // never persist rage across sessions
     if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     if (!saved.earnedTitles)              saved.earnedTitles = [];
@@ -759,6 +763,29 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CLEAR_ZERK':
       return { ...state, zerkExpiry: null };
+
+    case 'USE_RAGE': {
+      const lvl = state.rageLevel ?? 1;
+      const durationMs = (600 + (lvl - 1) * 10) * 1000;
+      const existing = state.rageExpiry && state.rageExpiry > Date.now() ? state.rageExpiry : Date.now();
+      const rageExpiry = existing + durationMs;
+      const ragePct = (5 + (lvl - 1) * 0.1).toFixed(1);
+      return addLog({ ...state, rageExpiry }, `🔥 RAGE activated! +${ragePct}% ATK for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
+    }
+    case 'UPGRADE_RAGE': {
+      const lvl = state.rageLevel ?? 1;
+      const RAGE_MAX = 10_000;
+      if (lvl >= RAGE_MAX) return state;
+      const cost = 10_000 * lvl;
+      if (state.player.gold < cost) return state;
+      const p = { ...state.player, gold: state.player.gold - cost };
+      const newLvl = lvl + 1;
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(1);
+      const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
+      return addLog({ ...state, player: p, rageLevel: newLvl }, `🔥 Rage upgraded to Lv.${newLvl}! (+${newPct}% ATK, ${newDur}m duration)`, 'system');
+    }
+    case 'CLEAR_RAGE':
+      return { ...state, rageExpiry: null };
     case 'COLLECT_SKY_MATERIAL': {
       const gained = action.payload.amount;
       const total = (state.skyFortressMaterials ?? 0) + gained;
@@ -1435,6 +1462,18 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return () => wClearTimer(t);
   }, [state.zerkExpiry]);
 
+  // Clear Rage when expiry is reached
+  useEffect(() => {
+    if (!state.rageExpiry) return;
+    const remaining = state.rageExpiry - Date.now();
+    if (remaining <= 0) {
+      dispatch({ type: 'CLEAR_RAGE' });
+      return;
+    }
+    const t = wSetTimeout(() => dispatch({ type: 'CLEAR_RAGE' }), remaining);
+    return () => wClearTimer(t);
+  }, [state.rageExpiry]);
+
   // Defensive: if phase is conclusively idle, ensure lockedRef is reset.
   // Guards against lockedRef getting stuck true if a combat timeout chain
   // fails to complete (e.g. after HMR or unexpected React remount).
@@ -1454,7 +1493,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
     const armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
     const atkBonus = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
-    const totalAttack = getTotalAttack(state.player, weaponBonus) + atkBonus;
+    const baseAtk = getTotalAttack(state.player, weaponBonus) + atkBonus;
+    const rageActive = state.rageExpiry && Date.now() < state.rageExpiry;
+    const rageLvl = state.rageLevel ?? 1;
+    const rageMult = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
+    const totalAttack = Math.floor(baseAtk * rageMult);
     const totalDefense = getTotalDefense(state.player, armorBonus);
 
     const playerHit = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, state.player.critDamage);

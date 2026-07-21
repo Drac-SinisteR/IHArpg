@@ -75,6 +75,15 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     return () => clearInterval(id);
   }, [state.zerkExpiry]);
 
+  const [rageSecsLeft, setRageSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.rageExpiry) { setRageSecsLeft(0); return; }
+    const tick = () => setRageSecsLeft(Math.max(0, Math.ceil((state.rageExpiry! - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.rageExpiry]);
+
   const [_nodeTick, setNodeTick] = useState(0);
   const [fieldAutoGather, setFieldAutoGather] = useState(false);
   const [fieldPopups, setFieldPopups] = useState<FieldPopup[]>([]);
@@ -722,6 +731,28 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 </button>
               );
             })()}
+            {(() => {
+              const rageOn = rageSecsLeft > 0;
+              const rageLvl = state.rageLevel ?? 1;
+              const ragePct = (5 + (rageLvl - 1) * 0.1).toFixed(1);
+              const mm = String(Math.floor(rageSecsLeft / 60)).padStart(2, '0');
+              const ss = String(rageSecsLeft % 60).padStart(2, '0');
+              return (
+                <button
+                  onClick={() => dispatch({ type: 'USE_RAGE' })}
+                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
+                  title={rageOn ? `Rage active — +${ragePct}% ATK` : `Rage Lv.${rageLvl} — +${ragePct}% ATK`}
+                  style={{
+                    background: rageOn ? 'rgba(239,68,68,0.25)' : 'rgba(239,68,68,0.10)',
+                    color: rageOn ? '#f87171' : '#ef4444',
+                    border: rageOn ? '1px solid rgba(239,68,68,0.6)' : '1px solid rgba(239,68,68,0.3)',
+                    boxShadow: rageOn ? '0 0 8px rgba(239,68,68,0.35)' : 'none',
+                  }}
+                >
+                  {rageOn ? `🔥 ${mm}:${ss}` : '👊 RAGE'}
+                </button>
+              );
+            })()}
             <button
               onClick={() => setAutoAttack(a => !a)}
               className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
@@ -768,6 +799,28 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                   style={{ background: 'rgba(16,185,129,0.1)', color: '#34d399', border: '1px solid rgba(16,185,129,0.2)' }}
                 >
                   {emoji} {fmtN(displayCount)}
+                </button>
+              );
+            })()}
+            {(() => {
+              const rageOn = rageSecsLeft > 0;
+              const rageLvl = state.rageLevel ?? 1;
+              const ragePct = (5 + (rageLvl - 1) * 0.1).toFixed(1);
+              const mm = String(Math.floor(rageSecsLeft / 60)).padStart(2, '0');
+              const ss = String(rageSecsLeft % 60).padStart(2, '0');
+              return (
+                <button
+                  onClick={() => dispatch({ type: 'USE_RAGE' })}
+                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
+                  title={rageOn ? `Rage active — +${ragePct}% ATK` : `Rage Lv.${rageLvl} — +${ragePct}% ATK`}
+                  style={{
+                    background: rageOn ? 'rgba(239,68,68,0.25)' : 'rgba(239,68,68,0.10)',
+                    color: rageOn ? '#f87171' : '#ef4444',
+                    border: rageOn ? '1px solid rgba(239,68,68,0.6)' : '1px solid rgba(239,68,68,0.3)',
+                    boxShadow: rageOn ? '0 0 8px rgba(239,68,68,0.35)' : 'none',
+                  }}
+                >
+                  {rageOn ? `🔥 ${mm}:${ss}` : '👊 RAGE'}
                 </button>
               );
             })()}
