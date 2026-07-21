@@ -617,6 +617,23 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             <HpBar current={enemy.hp} max={enemy.maxHp} color="red" size="sm" showText={false} />
           </div>
         </div>
+
+        {/* Berserk timer pill */}
+        {zerkActive && (
+          <div className="flex justify-center mt-1">
+            <span
+              className="text-[11px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full animate-pulse"
+              style={{
+                background: 'rgba(239,68,68,0.18)',
+                color: '#f87171',
+                border: '1px solid rgba(239,68,68,0.5)',
+                textShadow: '0 0 8px rgba(239,68,68,0.6)',
+              }}
+            >
+              ⚡ BERSERK ×4 — {String(Math.floor(zerkSecsLeft / 60)).padStart(2, '0')}:{String(zerkSecsLeft % 60).padStart(2, '0')}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* ── Enemy image + right stats ── */}
