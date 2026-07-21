@@ -1867,14 +1867,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: 'Bosses',    anchor: 'bosses'    },
                       { label: 'Shop',      anchor: 'shop'      },
                       { label: 'Gathering', anchor: 'gathering' },
-                      { label: '🏬 Market', anchor: 'market' },
+                      { label: '🏬 Market', anchor: 'market'    },
+                      { label: '⚡ Event',  anchor: 'event'     },
+                      { label: '🌿 Meadow Window', anchor: 'meadowwindow' },
                       { label: '🏰 Sky Fortress', anchor: 'skyfortress' },
                       { label: '✨ Sky Forge',     anchor: 'skyforge'   },
                       { label: 'The Pit',   anchor: 'pit'       },
                       { label: 'Titles',    anchor: 'titles'    },
                       { label: 'Beyond',    anchor: 'beyond'    },
-                      { label: '⚡ Event',  anchor: 'event'     },
-                      { label: '🌿 Meadow Window', anchor: 'meadowwindow' },
                       { label: '🌑 Shadow', anchor: 'shadow'    },
                     ].map(s => (
                       <a key={s.anchor} href={`#guide-${s.anchor}`}
@@ -2131,132 +2131,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
                 <Tip>The Market is fully live — no cooldowns, no fees. Price is set by the seller; the buyer pays exactly what is listed. Keep an eye on My Listings to cancel and relist at a better price if the market shifts.</Tip>
 
-                {/* ── Sky Fortress ── */}
-                <div id="guide-skyfortress"><SectionTitle icon="🏰" color="text-sky-300">Sky Fortress</SectionTitle></div>
-                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  Defeat the <span className="text-sky-300 font-semibold">Zone 11 Boss</span> to permanently unlock your <span className="text-sky-300 font-semibold">Sky Fortress</span> — your endgame stronghold. Upgrade it to higher levels using <span className="text-amber-300 font-semibold">Foundation Stones 🧱</span> from the Sky Fortress tab. Each upgrade unlocks a new name and increases your prestige.
-                </p>
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  <div className="p-2.5 rounded-xl border border-sky-700/40 bg-sky-900/10">
-                    <p className="text-xs font-black text-sky-300 mb-1">🏰 Foundation Stones</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Buy stones with gathered materials (one random resource per purchase). Stone cost scales with how many you've bought: 10K → 50K → 100K → 250K → 500K each.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
-                    <p className="text-xs font-black text-amber-300 mb-1">🧱 Stone Cost Tiers</p>
-                    <div className="flex flex-col gap-0.5 mt-0.5">
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">0–99 bought</span><span className="text-amber-300 font-bold">10K each</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">100–499</span><span className="text-amber-300 font-bold">50K each</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">500–999</span><span className="text-amber-300 font-bold">100K each</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">1,000–1,999</span><span className="text-amber-300 font-bold">250K each</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">2,000+</span><span className="text-amber-300 font-bold">500K each</span></div>
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-violet-700/40 bg-violet-900/10">
-                    <p className="text-xs font-black text-violet-300 mb-1">⚡ Bulk Buying</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Buy ×1, ×10, or ×100 Foundation Stones at once from the SF tab. The random resource is chosen fresh per purchase. Stock up during high-material gathering sessions.</p>
-                  </div>
-                </div>
-
-                {/* ── Sky Forge ── */}
-                <div id="guide-skyforge"><SectionTitle icon="✨" color="text-yellow-300">Sky Forge — Tiers 101–1000</SectionTitle></div>
-                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  Once your <span className="text-sky-300 font-semibold">Sky Fortress is unlocked</span> and you've maxed base gear to Tier 100, the <span className="text-yellow-300 font-semibold">✨ Sky Forge</span> section appears at the bottom of the Shop. It provides <span className="text-yellow-300 font-semibold">900 additional tiers</span> for Weapon, Armor, and Accessory — each with <span className="text-yellow-300 font-semibold">10× stronger stats</span> than the base tier formula.
-                </p>
-                <div className="grid grid-cols-2 gap-2 mb-2">
-                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
-                    <p className="text-xs font-black text-yellow-300 mb-1">💰 Cost Structure</p>
-                    <p className="text-xs text-slate-300 leading-relaxed mb-1.5">Each sky tier costs <span className="text-white font-semibold">all 4 materials equally + gold</span>. The amounts double with every tier:</p>
-                    <div className="flex flex-col gap-0.5">
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 101 (1st Sky)</span><span className="text-emerald-300 font-bold">100 each · 1M 💰</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 102</span><span className="text-emerald-300 font-bold">200 each · 2M 💰</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 103</span><span className="text-emerald-300 font-bold">400 each · 4M 💰</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier N</span><span className="text-yellow-300 font-bold">100×2^(N−101) each</span></div>
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
-                    <p className="text-xs font-black text-orange-300 mb-1">📈 Stat Power</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Sky Forge items are <span className="text-white font-semibold">10× more powerful</span> than equivalent base tiers. A Tier 101 weapon gives roughly 10× the ATK of Tier 100. Stats continue scaling all the way to Tier 1000 — the ultimate endgame progression.</p>
-                  </div>
-                </div>
-                <Tip>The Sky Forge material cost is shown in green when you can afford it, red when you can't. Grind all four Meadow nodes in parallel so you're never bottlenecked by a single resource.</Tip>
-
-                {/* ── The Pit ── */}
-                <div id="guide-pit"><SectionTitle icon="💀" color="text-purple-300">The Pit &amp; Souls</SectionTitle></div>
-                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  The <span className="text-purple-300 font-semibold">Pit</span> is an endless survival gauntlet. Enemies drawn from your kill history spawn in waves — each wave is one level higher than the last. Survive as long as you can: every wave cleared earns <span className="text-purple-300 font-semibold">1 Soul 💀</span>. Die and the run ends — Souls are kept permanently.
-                </p>
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/15">
-                    <p className="text-xs font-black text-purple-300 mb-1">💀 Souls</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Earned 1 per wave in the Pit. Never lost on death. Accumulate to show your true endurance.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-fuchsia-700/40 bg-fuchsia-900/15">
-                    <p className="text-xs font-black text-fuchsia-300 mb-1">⏱ 3 Runs / Day</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">You get 3 Pit entries per day. The counter resets at midnight. Use them wisely — go for your best wave.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
-                    <p className="text-xs font-black text-amber-300 mb-1">💡 Strategy</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Max your gear and ATK Surge before entering. The Pit scales infinitely — no zone bonuses apply inside.</p>
-                  </div>
-                </div>
-                <Tip>Unlock the 💀 Souls tab by reaching Zone 3. The Pit pulls from enemies you have already killed — a bigger Hunter's DB means tougher (and more varied) waves.</Tip>
-
-                {/* ── Titles ── */}
-                <div id="guide-titles"><SectionTitle icon="🏆" color="text-yellow-300">Titles &amp; Bonding</SectionTitle></div>
-                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  There are <span className="text-yellow-300 font-semibold">{TITLES.length} Titles</span> to earn by hitting milestones — total kills, zone clears, deaths, rare enemy kills, Sky Fortress levels, Foundation Stones, Meadow node levels, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bond</span> a title to steadily unlock its powerful permanent stat bonus. All title bonuses are <span className="text-green-300 font-semibold">3× their base values</span> — greatly rewarding consistent play.
-                </p>
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
-                    <p className="text-xs font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Titles unlock automatically when you meet their requirements. Check the Titles tab to see all {TITLES.length} titles, your progress, and newly earned ones.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-cyan-700/40 bg-cyan-900/10">
-                    <p className="text-xs font-black text-cyan-300 mb-1">⚡ Bonding</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Bond one title at a time. Progress accrues while it stays bonded. Swap anytime — each title remembers its own bond progress independently.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-green-700/40 bg-green-900/10">
-                    <p className="text-xs font-black text-green-300 mb-1">⏱ Bond Time</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Bond time is <span className="text-white font-semibold">60% shorter</span> than before. Weaker titles bond in ~10 hours; powerful diamond titles take up to ~400 hours. Beyond Arena titles: <span className="text-white font-semibold">32h</span>. Void titles: <span className="text-white font-semibold">48h</span>.</p>
-                  </div>
-                </div>
-                <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10 mb-2">
-                  <p className="text-xs font-black text-amber-300 mb-1.5">💡 Bonus Power — What 3× Means</p>
-                  <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
-                    {[
-                      ['ATK titles',   'e.g. +2 → +6 ATK'],
-                      ['DEF titles',   'e.g. +5 → +15 DEF'],
-                      ['HP titles',    'e.g. +100 → +300 HP'],
-                      ['Gold %',       'e.g. 5% → 15% gold'],
-                      ['XP %',         'e.g. 20% → 60% XP'],
-                      ['Crit chance',  'e.g. 0.5% → 1.5%'],
-                    ].map(([label, val]) => (
-                      <div key={label} className="flex justify-between text-xs">
-                        <span className="text-slate-300">{label}</span>
-                        <span className="text-green-300 font-bold">{val}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <Tip>Bond high-tier diamond titles (Pit God, Void Sovereign, Arena Sovereign) for their ATK+gold combos — the 3× multiplier makes them game-changing for late-game progression.</Tip>
-
-                {/* ── The Beyond ── */}
-                <div id="guide-beyond"><SectionTitle icon="🌌" color="text-violet-300">The Beyond</SectionTitle></div>
-                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  Beyond zones are <span className="text-violet-300 font-semibold">permanent special zones</span> that open after all 51 cursed lands are cleared. They are harder than anything in the main world and are accessible from the <span className="text-violet-300 font-semibold">🌌 The Beyond</span> tab.
-                </p>
-                <div className="grid grid-cols-2 gap-2 mb-2">
-                  <div className="p-2.5 rounded-xl border border-yellow-600/40 bg-yellow-900/10">
-                    <p className="text-xs font-black text-yellow-300 mb-1">⚔ Combat Arena # 3J9-H88</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">A gladiatorial arena featuring legendary fighters — Furjo Renki, Gojentaka, and Giest Talok, Paliden of Iserak. Enemies start at level 500+. Extreme difficulty.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-violet-600/40 bg-violet-900/10">
-                    <p className="text-xs font-black text-violet-300 mb-1">👁 The Void</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Home of <span className="text-violet-300 font-semibold">Tarvokna, the Void Lord</span> — a level 10,000 entity. The hardest challenge in the game. Prepare everything before entering.</p>
-                  </div>
-                </div>
-                <Warn>Beyond zones have no kill quota — you fight the same legendary enemies indefinitely. Only players at the peak of progression should attempt them.</Warn>
-
                 {/* ── Bonus Weekend Event ── */}
                 <div id="guide-event"><SectionTitle icon="⚡" color="text-amber-300">Bonus Weekend Event</SectionTitle></div>
                 <p className="text-xs text-slate-300 mb-2 leading-relaxed">
@@ -2412,6 +2286,131 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
                 <Tip>The Meadow Window is great paired with Shadow Mode — cast the shadow, let the gathering run silently in the dark, and check back after the window for your haul.</Tip>
 
+                {/* ── Sky Fortress ── */}
+                <div id="guide-skyfortress"><SectionTitle icon="🏰" color="text-sky-300">Sky Fortress</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  Defeat the <span className="text-sky-300 font-semibold">Zone 11 Boss</span> to permanently unlock your <span className="text-sky-300 font-semibold">Sky Fortress</span> — your endgame stronghold. Upgrade it to higher levels using <span className="text-amber-300 font-semibold">Foundation Stones 🧱</span> from the Sky Fortress tab. Each upgrade unlocks a new name and increases your prestige.
+                </p>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-sky-700/40 bg-sky-900/10">
+                    <p className="text-xs font-black text-sky-300 mb-1">🏰 Foundation Stones</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Buy stones with gathered materials (one random resource per purchase). Stone cost scales with how many you've bought: 10K → 50K → 100K → 250K → 500K each.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
+                    <p className="text-xs font-black text-amber-300 mb-1">🧱 Stone Cost Tiers</p>
+                    <div className="flex flex-col gap-0.5 mt-0.5">
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">0–99 bought</span><span className="text-amber-300 font-bold">10K each</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">100–499</span><span className="text-amber-300 font-bold">50K each</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">500–999</span><span className="text-amber-300 font-bold">100K each</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">1,000–1,999</span><span className="text-amber-300 font-bold">250K each</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">2,000+</span><span className="text-amber-300 font-bold">500K each</span></div>
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-violet-700/40 bg-violet-900/10">
+                    <p className="text-xs font-black text-violet-300 mb-1">⚡ Bulk Buying</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Buy ×1, ×10, or ×100 Foundation Stones at once from the SF tab. The random resource is chosen fresh per purchase. Stock up during high-material gathering sessions.</p>
+                  </div>
+                </div>
+
+                {/* ── Sky Forge ── */}
+                <div id="guide-skyforge"><SectionTitle icon="✨" color="text-yellow-300">Sky Forge — Tiers 101–1000</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  Once your <span className="text-sky-300 font-semibold">Sky Fortress is unlocked</span> and you've maxed base gear to Tier 100, the <span className="text-yellow-300 font-semibold">✨ Sky Forge</span> section appears at the bottom of the Shop. It provides <span className="text-yellow-300 font-semibold">900 additional tiers</span> for Weapon, Armor, and Accessory — each with <span className="text-yellow-300 font-semibold">10× stronger stats</span> than the base tier formula.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
+                    <p className="text-xs font-black text-yellow-300 mb-1">💰 Cost Structure</p>
+                    <p className="text-xs text-slate-300 leading-relaxed mb-1.5">Each sky tier costs <span className="text-white font-semibold">all 4 materials equally + gold</span>. The amounts double with every tier:</p>
+                    <div className="flex flex-col gap-0.5">
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 101 (1st Sky)</span><span className="text-emerald-300 font-bold">100 each · 1M 💰</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 102</span><span className="text-emerald-300 font-bold">200 each · 2M 💰</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 103</span><span className="text-emerald-300 font-bold">400 each · 4M 💰</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier N</span><span className="text-yellow-300 font-bold">100×2^(N−101) each</span></div>
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
+                    <p className="text-xs font-black text-orange-300 mb-1">📈 Stat Power</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Sky Forge items are <span className="text-white font-semibold">10× more powerful</span> than equivalent base tiers. A Tier 101 weapon gives roughly 10× the ATK of Tier 100. Stats continue scaling all the way to Tier 1000 — the ultimate endgame progression.</p>
+                  </div>
+                </div>
+                <Tip>The Sky Forge material cost is shown in green when you can afford it, red when you can't. Grind all four Meadow nodes in parallel so you're never bottlenecked by a single resource.</Tip>
+
+                {/* ── The Pit ── */}
+                <div id="guide-pit"><SectionTitle icon="💀" color="text-purple-300">The Pit &amp; Souls</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  The <span className="text-purple-300 font-semibold">Pit</span> is an endless survival gauntlet. Enemies drawn from your kill history spawn in waves — each wave is one level higher than the last. Survive as long as you can: every wave cleared earns <span className="text-purple-300 font-semibold">1 Soul 💀</span>. Die and the run ends — Souls are kept permanently.
+                </p>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/15">
+                    <p className="text-xs font-black text-purple-300 mb-1">💀 Souls</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Earned 1 per wave in the Pit. Never lost on death. Accumulate to show your true endurance.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-fuchsia-700/40 bg-fuchsia-900/15">
+                    <p className="text-xs font-black text-fuchsia-300 mb-1">⏱ 3 Runs / Day</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">You get 3 Pit entries per day. The counter resets at midnight. Use them wisely — go for your best wave.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
+                    <p className="text-xs font-black text-amber-300 mb-1">💡 Strategy</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Max your gear and ATK Surge before entering. The Pit scales infinitely — no zone bonuses apply inside.</p>
+                  </div>
+                </div>
+                <Tip>Unlock the 💀 Souls tab by reaching Zone 3. The Pit pulls from enemies you have already killed — a bigger Hunter's DB means tougher (and more varied) waves.</Tip>
+
+                {/* ── Titles ── */}
+                <div id="guide-titles"><SectionTitle icon="🏆" color="text-yellow-300">Titles &amp; Bonding</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  There are <span className="text-yellow-300 font-semibold">{TITLES.length} Titles</span> to earn by hitting milestones — total kills, zone clears, deaths, rare enemy kills, Sky Fortress levels, Foundation Stones, Meadow node levels, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bond</span> a title to steadily unlock its powerful permanent stat bonus. All title bonuses are <span className="text-green-300 font-semibold">3× their base values</span> — greatly rewarding consistent play.
+                </p>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
+                    <p className="text-xs font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Titles unlock automatically when you meet their requirements. Check the Titles tab to see all {TITLES.length} titles, your progress, and newly earned ones.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-cyan-700/40 bg-cyan-900/10">
+                    <p className="text-xs font-black text-cyan-300 mb-1">⚡ Bonding</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Bond one title at a time. Progress accrues while it stays bonded. Swap anytime — each title remembers its own bond progress independently.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-green-700/40 bg-green-900/10">
+                    <p className="text-xs font-black text-green-300 mb-1">⏱ Bond Time</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Bond time is <span className="text-white font-semibold">60% shorter</span> than before. Weaker titles bond in ~10 hours; powerful diamond titles take up to ~400 hours. Beyond Arena titles: <span className="text-white font-semibold">32h</span>. Void titles: <span className="text-white font-semibold">48h</span>.</p>
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10 mb-2">
+                  <p className="text-xs font-black text-amber-300 mb-1.5">💡 Bonus Power — What 3× Means</p>
+                  <div className="grid grid-cols-3 gap-x-4 gap-y-0.5">
+                    {[
+                      ['ATK titles',   'e.g. +2 → +6 ATK'],
+                      ['DEF titles',   'e.g. +5 → +15 DEF'],
+                      ['HP titles',    'e.g. +100 → +300 HP'],
+                      ['Gold %',       'e.g. 5% → 15% gold'],
+                      ['XP %',         'e.g. 20% → 60% XP'],
+                      ['Crit chance',  'e.g. 0.5% → 1.5%'],
+                    ].map(([label, val]) => (
+                      <div key={label} className="flex justify-between text-xs">
+                        <span className="text-slate-300">{label}</span>
+                        <span className="text-green-300 font-bold">{val}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <Tip>Bond high-tier diamond titles (Pit God, Void Sovereign, Arena Sovereign) for their ATK+gold combos — the 3× multiplier makes them game-changing for late-game progression.</Tip>
+
+                {/* ── The Beyond ── */}
+                <div id="guide-beyond"><SectionTitle icon="🌌" color="text-violet-300">The Beyond</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  Beyond zones are <span className="text-violet-300 font-semibold">permanent special zones</span> that open after all 51 cursed lands are cleared. They are harder than anything in the main world and are accessible from the <span className="text-violet-300 font-semibold">🌌 The Beyond</span> tab.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-yellow-600/40 bg-yellow-900/10">
+                    <p className="text-xs font-black text-yellow-300 mb-1">⚔ Combat Arena # 3J9-H88</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">A gladiatorial arena featuring legendary fighters — Furjo Renki, Gojentaka, and Giest Talok, Paliden of Iserak. Enemies start at level 500+. Extreme difficulty.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-violet-600/40 bg-violet-900/10">
+                    <p className="text-xs font-black text-violet-300 mb-1">👁 The Void</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Home of <span className="text-violet-300 font-semibold">Tarvokna, the Void Lord</span> — a level 10,000 entity. The hardest challenge in the game. Prepare everything before entering.</p>
+                  </div>
+                </div>
+                <Warn>Beyond zones have no kill quota — you fight the same legendary enemies indefinitely. Only players at the peak of progression should attempt them.</Warn>
                 {/* ── Shadow Mode ── */}
                 <div id="guide-shadow"><SectionTitle icon="🌑" color="text-red-400">Shadow Mode — Relax &amp; Auto in the Dark</SectionTitle></div>
                 <p className="text-xs text-slate-300 mb-3 leading-relaxed">
