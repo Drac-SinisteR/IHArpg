@@ -523,16 +523,16 @@ function GameContent() {
 
   return (
     <div
-      className={`flex flex-row ${!animationsEnabled ? 'animations-off' : ''}`}
-      style={{ height: '100dvh', overflow: 'hidden', background: '#0d1117' }}
+      className={`flex game-shell ${!animationsEnabled ? 'animations-off' : ''}`}
+      style={{ background: '#0d1117' }}
     >
       <UsernameModal />
 
       {/* ── Left+Center column (top bar + body) ── */}
-      <div className="flex flex-col flex-1 min-w-0 min-h-0 mobile-safe-bottom">
+      <div className="flex flex-col md:flex-1 md:min-w-0 md:min-h-0 mobile-safe-bottom">
 
-        {/* Top bar */}
-        <div className="relative flex-shrink-0">
+        {/* Top bar — sticky on mobile so it stays visible while scrolling */}
+        <div className="sticky top-0 z-30 flex-shrink-0 md:static md:relative">
           <TopBar
             onOptions={() => setOptionsOpen(o => !o)}
             optionsOpen={optionsOpen}
@@ -554,7 +554,7 @@ function GameContent() {
         <RareDropPopup />
 
         {/* Body */}
-        <div className="flex flex-1 min-h-0">
+        <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0">
 
           {/* Sidebar */}
           <Sidebar
@@ -567,21 +567,21 @@ function GameContent() {
           />
 
           {/* Center column */}
-          <div className="flex flex-col flex-1 min-w-0 min-h-0">
+          <div className="flex flex-col md:flex-1 md:min-w-0 md:min-h-0">
 
             {/* Zone + Event row */}
             <ZoneEventRow onTower={() => setActiveTab('🏰 Zone Tower')} />
 
             {/* Content area */}
-            <div className="flex flex-1 min-h-0 min-w-0">
+            <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0">
               {/* Always mounted so auto-attack/gather keeps running — hidden when a tab is open */}
-              <div className={activeTab !== null ? 'hidden' : 'flex flex-col flex-1 min-w-0 overflow-hidden'}>
+              <div className={activeTab !== null ? 'hidden' : 'flex flex-col mobile-combat-area md:flex-1 md:min-w-0 overflow-hidden'}>
                 {isMeadowZone ? <MeadowZone /> : (
                   <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
                 )}
               </div>
               {activeTab !== null && (
-                <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
+                <div className="md:flex-1 md:min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
                   <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
                 </div>
               )}
@@ -644,6 +644,7 @@ function GameContent() {
 
       {/* ── Shadow Button ── */}
       <button
+        className="shadow-btn"
         onClick={() => setShadowMode(v => !v)}
         style={{
           position: 'fixed',

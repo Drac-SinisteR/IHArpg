@@ -662,12 +662,32 @@
   .bottom-panel-content { padding-left: 10px !important; padding-right: 10px !important; }
 }
 
+/* ── Game shell: scrollable on mobile, fixed on desktop ────────── */
+.game-shell {
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+@media (min-width: 768px) {
+  .game-shell {
+    flex-direction: row;
+    height: 100dvh;
+    min-height: unset;
+    overflow: hidden;
+  }
+}
+
 /* ── Mobile layout (portrait phones < 768px) ─────────────────── */
 @media (max-width: 767px) {
-  /* Shrink chat panel so the mobile nav doesn't cover it */
-  .chat-panel-wrapper { height: 110px !important; }
+  /* Combat area: give it a proper floor so it is fully visible */
+  .mobile-combat-area { min-height: 480px; }
+  /* Chat panel: full height on scrollable layout */
+  .chat-panel-wrapper { height: 200px !important; }
   /* Push left+center column content above the fixed bottom nav */
   .mobile-safe-bottom { padding-bottom: 52px; }
+  /* Shadow button: lift above the 52px mobile nav */
+  .shadow-btn { bottom: 80px !important; }
 }
 
 /* ── Crit effects ─────────────────────────────────────────────── */
