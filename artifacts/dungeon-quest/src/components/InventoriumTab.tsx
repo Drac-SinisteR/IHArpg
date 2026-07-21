@@ -1,5 +1,5 @@
 import { useGame } from '@/game/useGame';
-import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, type GatherNodeKey, type FieldDropItem } from '@/game/data';
+import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 
 const NODE_KEYS: GatherNodeKey[] = ['forest', 'mountain', 'quarry', 'fishing'];
@@ -39,6 +39,13 @@ export function InventoriumTab() {
   const totalQty = Object.values(fieldMaterials).reduce((s, q) => s + q, 0)
     + Object.values(meadowResources).reduce((s, q) => s + q, 0);
 
+  const combatPotions = [
+    { tier: 1, key: 'potion_t1',  def: POTION_TIERS[0], qty: state.player.potions ?? 0 },
+    { tier: 2, key: 'potion_t2',  def: POTION_TIERS[1], qty: state.player.midPotions ?? 0 },
+    { tier: 3, key: 'potion_t3',  def: POTION_TIERS[2], qty: state.player.largePotions ?? 0 },
+    { tier: 4, key: 'potion_t4',  def: POTION_TIERS[3], qty: state.player.superPotions ?? 0 },
+  ].filter(p => p.qty > 0);
+
   return (
     <div className="flex flex-col gap-4 pb-6">
 
@@ -49,7 +56,7 @@ export function InventoriumTab() {
             🎒 Inventorium
           </h2>
           <p className="text-[11px] mt-0.5" style={{ color: '#475569' }}>
-            Gathered &amp; dropped materials — used for crafting &amp; trading
+            All items — gathered, dropped, bought, crafted &amp; gifted
           </p>
         </div>
         <div className="flex flex-col items-end gap-1 flex-shrink-0 text-right">
@@ -62,6 +69,49 @@ export function InventoriumTab() {
           </span>
         </div>
       </div>
+
+      {/* ── Combat Potions ────────────────────────────────────── */}
+      {combatPotions.length > 0 && (
+        <div className="rounded-xl p-3" style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(255,255,255,0.06)' }}>
+          <div className="flex items-center gap-2 mb-2.5">
+            <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 5px #22d3ee)' }}>🧪</span>
+            <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#22d3ee' }}>Combat Potions</span>
+            <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+              style={{ background: 'rgba(34,211,238,0.12)', color: '#22d3ee' }}>
+              {combatPotions.length} type{combatPotions.length !== 1 ? 's' : ''}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1.5">
+            {combatPotions.map(({ key, def, qty }) => (
+              <div key={key}
+                className="flex items-center gap-3 px-2.5 py-2 rounded-lg"
+                style={{ background: 'rgba(34,211,238,0.06)', border: '1px solid rgba(34,211,238,0.18)' }}>
+                <span className="text-2xl leading-none flex-shrink-0"
+                  style={{ filter: 'drop-shadow(0 0 6px #22d3ee)' }}>
+                  {def.emoji}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-bold leading-tight" style={{ color: '#e2e8f0' }}>
+                    {def.label}
+                  </div>
+                  <div className="text-[10px] mt-0.5" style={{ color: '#94a3b8' }}>
+                    ❤️ Restores {fmtN(def.restore)} HP · used from combat panel
+                  </div>
+                </div>
+                <div className="flex-shrink-0 text-right">
+                  <div className="text-lg font-black tabular-nums leading-none"
+                    style={{ color: '#22d3ee', textShadow: '0 0 10px rgba(34,211,238,0.5)' }}>
+                    ×{fmtN(qty)}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="text-[10px] mt-2 px-1" style={{ color: '#334155' }}>
+            Equip &amp; use from the combat panel · sell via the Player Market tab
+          </p>
+        </div>
+      )}
 
       {/* ── Base Resources ───────────────────────────────────── */}
       <div className="rounded-xl p-3" style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(255,255,255,0.06)' }}>
