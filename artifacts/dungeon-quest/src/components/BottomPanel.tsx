@@ -2432,6 +2432,21 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
                 <Tip>Shadow Mode is purely cosmetic — it doesn't pause or slow the game. Everything runs at full speed in the background. Perfect for AFK grinding during a long session or before bed.</Tip>
 
+                {/* ── Next Update ── */}
+                <div className="mt-4 rounded-2xl border border-violet-500/30 bg-violet-500/8 px-4 py-3">
+                  <p className="text-xs font-black uppercase tracking-widest text-violet-300 mb-1.5">🚀 Next Update</p>
+                  <div className="flex items-center gap-3">
+                    <div className="flex-shrink-0 text-center px-2.5 py-1.5 rounded-lg border border-violet-500/40 bg-violet-900/30">
+                      <p className="text-xs font-black text-violet-200 tabular-nums">Aug 24</p>
+                      <p className="text-xs text-violet-400 font-bold">2026</p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-black text-white">⚒ Gear &amp; Potion Crafting</p>
+                      <p className="text-xs text-slate-300 leading-relaxed mt-0.5">Craft your own weapons, armor, and potions using gathered materials. New crafting station coming to the game — stay tuned!</p>
+                    </div>
+                  </div>
+                </div>
+
                 {/* ── Special Thanks ── */}
                 <div className="mt-4 rounded-2xl border border-amber-500/20 bg-amber-500/5 px-4 py-3">
                   <p className="text-xs font-black uppercase tracking-widest text-amber-400 mb-1">✨ Special Thanks</p>
