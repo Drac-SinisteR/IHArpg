@@ -195,7 +195,7 @@ export function MeadowZone() {
   const rushSecs      = rushSecsLeft % 60;
 
   return (
-    <div className="combat-outer flex flex-col zone-meadow h-full" style={{ position: 'relative', overflow: 'hidden' }}>
+    <div className="flex flex-col zone-meadow h-full" style={{ position: 'relative', overflow: 'hidden' }}>
 
       {/* ── OMEGA OVERLAY ── */}
       <AnimatePresence>
@@ -289,8 +289,8 @@ export function MeadowZone() {
       </AnimatePresence>
 
       {/* ── Node cards ── */}
-      <div className="flex-1 min-h-0 grid grid-cols-2 gap-3 p-3 content-start overflow-y-auto"
-        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
+      <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 p-2 overflow-y-auto"
+        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent', gridAutoRows: '1fr' }}>
         {NODES.map(node => {
           const level      = nodeLevel[node.key];
           const xp         = nodeXp[node.key];
@@ -314,7 +314,7 @@ export function MeadowZone() {
           return (
             <div
               key={node.key}
-              className="rounded-2xl flex flex-col gap-2 p-3"
+              className="rounded-xl flex flex-col gap-1.5 p-2"
               style={{
                 position: 'relative',
                 background: (isActive || isPending) ? 'rgba(0,18,8,0.85)' : isOther ? 'rgba(0,10,5,0.35)' : 'rgba(0,14,6,0.55)',
