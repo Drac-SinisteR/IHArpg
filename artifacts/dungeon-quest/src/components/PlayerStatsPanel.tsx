@@ -65,6 +65,10 @@ export function PlayerStatsPanel() {
   const ironskinLvl     = state.ironskinLevel ?? 1;
   const ironskinMult    = ironskinActive ? (1 + (5 + (ironskinLvl - 1) * 0.1) / 100) : 1;
   const totalDef        = Math.floor(getTotalDefense(player, armorBonus) * ironskinMult);
+  const burstActive     = !!(state.burstExpiry && state.burstExpiry > Date.now());
+  const burstLvl        = state.burstLevel ?? 1;
+  const burstDodgeMult  = burstActive ? (1 + (5 + (burstLvl - 1) * 0.1) / 100) : 1;
+  const effectiveDodge  = Math.min(0.80, player.dodge * burstDodgeMult);
 
   return (
     <div
@@ -89,11 +93,11 @@ export function PlayerStatsPanel() {
 
       <StatRow icon={rageActive ? '🔥' : '⚔'} label="ATK" value={rageActive ? `${fmtC(totalAtk)} (+${(5 + (rageLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalAtk)} valueColor={rageActive ? '#f87171' : '#ffffff'} />
       <StatRow icon={ironskinActive ? '🔵' : '🛡'} label="DEF" value={ironskinActive ? `${fmtC(totalDef)} (+${(5 + (ironskinLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalDef)} valueColor={ironskinActive ? '#60a5fa' : '#ffffff'} />
-      <StatRow icon="⚡"  label="Agil"   value={player.agility}                            valueColor="#ffffff" />
+      <StatRow icon={burstActive ? '🟢' : '⚡'} label="Agil" value={burstActive ? `${player.agility} (+${(5 + (burstLvl - 1) * 0.1).toFixed(1)}% Dodge)` : String(player.agility)} valueColor={burstActive ? '#86efac' : '#ffffff'} />
 
       <div className="mx-3 my-1 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
 
-      <StatRow icon="💨"  label="Dodge"  value={`${Math.round(player.dodge * 100)}%`}      valueColor="#ffffff" />
+      <StatRow icon="💨"  label="Dodge"  value={burstActive ? `${(effectiveDodge * 100).toFixed(1)}%` : `${Math.round(player.dodge * 100)}%`} valueColor={burstActive ? '#86efac' : '#ffffff'} />
       <StatRow icon="🎯"  label="Crit%"  value={`${Math.round(player.critChance * 100)}%`} valueColor="#ffffff" />
       <StatRow icon="💥"  label="Crit×"  value={`×${player.critDamage.toFixed(1)}`}        valueColor="#ffffff" />
 

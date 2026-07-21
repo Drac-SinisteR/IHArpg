@@ -93,6 +93,15 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     return () => clearInterval(id);
   }, [state.ironskinExpiry]);
 
+  const [burstSecsLeft, setBurstSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.burstExpiry) { setBurstSecsLeft(0); return; }
+    const tick = () => setBurstSecsLeft(Math.max(0, Math.ceil((state.burstExpiry! - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.burstExpiry]);
+
   const [_nodeTick, setNodeTick] = useState(0);
   const [fieldAutoGather, setFieldAutoGather] = useState(false);
   const [fieldPopups, setFieldPopups] = useState<FieldPopup[]>([]);
@@ -750,7 +759,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 <button
                   onClick={() => dispatch({ type: 'USE_RAGE' })}
                   disabled={rageOn}
-                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
+                  className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={rageOn ? `Rage active — +${ragePct}% ATK` : `Rage Lv.${rageLvl} — +${ragePct}% ATK`}
                   style={{
                     background: rageOn ? 'rgba(239,68,68,0.25)' : 'rgba(239,68,68,0.10)',
@@ -773,7 +782,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 <button
                   onClick={() => dispatch({ type: 'USE_IRONSKIN' })}
                   disabled={ironOn}
-                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
+                  className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={ironOn ? `Ironskin active — +${ironPct}% DEF` : `Ironskin Lv.${ironLvl} — +${ironPct}% DEF`}
                   style={{
                     background: ironOn ? 'rgba(59,130,246,0.25)' : 'rgba(59,130,246,0.10)',
@@ -783,6 +792,29 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                   }}
                 >
                   {ironOn ? `🔵 ${mm2}:${ss2}` : '🛡 IRON'}
+                </button>
+              );
+            })()}
+            {(() => {
+              const burstOn = burstSecsLeft > 0;
+              const burstLvl = state.burstLevel ?? 1;
+              const burstPct = (5 + (burstLvl - 1) * 0.1).toFixed(1);
+              const mm3 = String(Math.floor(burstSecsLeft / 60)).padStart(2, '0');
+              const ss3 = String(burstSecsLeft % 60).padStart(2, '0');
+              return (
+                <button
+                  onClick={() => dispatch({ type: 'USE_BURST' })}
+                  disabled={burstOn}
+                  className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
+                  title={burstOn ? `Burst active — +${burstPct}% Dodge` : `Burst Lv.${burstLvl} — +${burstPct}% Dodge`}
+                  style={{
+                    background: burstOn ? 'rgba(34,197,94,0.25)' : 'rgba(34,197,94,0.10)',
+                    color: burstOn ? '#86efac' : '#22c55e',
+                    border: burstOn ? '1px solid rgba(34,197,94,0.6)' : '1px solid rgba(34,197,94,0.3)',
+                    boxShadow: burstOn ? '0 0 8px rgba(34,197,94,0.35)' : 'none',
+                  }}
+                >
+                  {burstOn ? `🟢 ${mm3}:${ss3}` : '⚡ BURST'}
                 </button>
               );
             })()}
@@ -799,7 +831,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             </button>
           </div>
         ) : !playerDead && (
-          <div className="flex flex-col gap-2 justify-center px-1.5 py-2 flex-shrink-0 border-r"
+          <div className="flex flex-col gap-1 justify-center px-1.5 py-2 flex-shrink-0 border-r"
             style={{ background: 'rgba(13,17,23,0.7)', borderColor: 'rgba(255,255,255,0.06)', width: '90px', minWidth: '90px' }}>
             <button
               onClick={handleAttack}
@@ -845,7 +877,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 <button
                   onClick={() => dispatch({ type: 'USE_RAGE' })}
                   disabled={rageOn}
-                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
+                  className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={rageOn ? `Rage active — +${ragePct}% ATK` : `Rage Lv.${rageLvl} — +${ragePct}% ATK`}
                   style={{
                     background: rageOn ? 'rgba(239,68,68,0.25)' : 'rgba(239,68,68,0.10)',
@@ -868,7 +900,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 <button
                   onClick={() => dispatch({ type: 'USE_IRONSKIN' })}
                   disabled={ironOn}
-                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
+                  className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={ironOn ? `Ironskin active — +${ironPct}% DEF` : `Ironskin Lv.${ironLvl} — +${ironPct}% DEF`}
                   style={{
                     background: ironOn ? 'rgba(59,130,246,0.25)' : 'rgba(59,130,246,0.10)',
@@ -878,6 +910,29 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                   }}
                 >
                   {ironOn ? `🔵 ${mm2}:${ss2}` : '🛡 IRON'}
+                </button>
+              );
+            })()}
+            {(() => {
+              const burstOn = burstSecsLeft > 0;
+              const burstLvl = state.burstLevel ?? 1;
+              const burstPct = (5 + (burstLvl - 1) * 0.1).toFixed(1);
+              const mm3 = String(Math.floor(burstSecsLeft / 60)).padStart(2, '0');
+              const ss3 = String(burstSecsLeft % 60).padStart(2, '0');
+              return (
+                <button
+                  onClick={() => dispatch({ type: 'USE_BURST' })}
+                  disabled={burstOn}
+                  className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
+                  title={burstOn ? `Burst active — +${burstPct}% Dodge` : `Burst Lv.${burstLvl} — +${burstPct}% Dodge`}
+                  style={{
+                    background: burstOn ? 'rgba(34,197,94,0.25)' : 'rgba(34,197,94,0.10)',
+                    color: burstOn ? '#86efac' : '#22c55e',
+                    border: burstOn ? '1px solid rgba(34,197,94,0.6)' : '1px solid rgba(34,197,94,0.3)',
+                    boxShadow: burstOn ? '0 0 8px rgba(34,197,94,0.35)' : 'none',
+                  }}
+                >
+                  {burstOn ? `🟢 ${mm3}:${ss3}` : '⚡ BURST'}
                 </button>
               );
             })()}

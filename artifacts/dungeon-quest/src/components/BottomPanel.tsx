@@ -383,7 +383,7 @@ const PURCHASE_ACTIONS = new Set([
   'BUY_WEAPON','BUY_ARMOR','BUY_ACCESSORY','BUY_POTION','BUY_PIT_CRYSTAL',
   'BUY_ZERK_POTION','UPGRADE_POTIONS','UPGRADE_SKY_FORTRESS','BUY_FOUNDATION_STONE',
   'BUILD_PORTAL','ZONE_TOWER_UPGRADE','UNLOCK_ZONE','CRAFT_MEADOW_POTION',
-  'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START','UPGRADE_RAGE','UPGRADE_IRONSKIN',
+  'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START','UPGRADE_RAGE','UPGRADE_IRONSKIN','UPGRADE_BURST',
 ]);
 
 function CraftingTab() {
@@ -3524,6 +3524,64 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   })()}
 
                 </div>
+
+                {/* Burst — full width below */}
+                {(() => {
+                  const burstLvl = state.burstLevel ?? 1;
+                  const SKILL_MAX = 10_000;
+                  const burstPct = (5 + (burstLvl - 1) * 0.1).toFixed(1);
+                  const burstDurSec = 600 + (burstLvl - 1) * 10;
+                  const burstDurMin = Math.floor(burstDurSec / 60);
+                  const burstDurRemSec = burstDurSec % 60;
+                  const upgradeCost = burstLvl >= SKILL_MAX ? 0
+                    : burstLvl >= 500 ? 32_000_000 + 1_000_000 * (burstLvl - 500)
+                    : burstLvl >= 200 ? 2_000_000  +   100_000 * (burstLvl - 200)
+                    :                               10_000     * burstLvl;
+                  const canAfford = player.gold >= upgradeCost;
+                  const burstActive = !!(state.burstExpiry && state.burstExpiry > Date.now());
+                  return (
+                    <div className="rounded-xl p-3 flex flex-col gap-2 mt-1" style={{ background: 'rgba(15,23,42,0.8)', border: `1px solid ${burstActive ? 'rgba(34,197,94,0.5)' : 'rgba(34,197,94,0.2)'}` }}>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #22c55e)' }}>⚡</span>
+                        <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#86efac' }}>Burst</span>
+                        <span className="text-[10px] text-slate-400 ml-1">— +Dodge (Agility)</span>
+                        <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e' }}>Lv.{burstLvl}</span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
+                          <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Dodge Bonus</span>
+                          <span className="text-base font-black" style={{ color: '#86efac' }}>+{burstPct}%</span>
+                        </div>
+                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
+                          <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Duration</span>
+                          <span className="text-base font-black" style={{ color: '#86efac' }}>{burstDurMin}m{burstDurRemSec > 0 ? ` ${burstDurRemSec}s` : ''}</span>
+                        </div>
+                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
+                          <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Stat</span>
+                          <span className="text-base font-black" style={{ color: '#86efac' }}>Agility</span>
+                        </div>
+                      </div>
+                      {burstActive && (
+                        <div className="text-[10px] font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(34,197,94,0.18)', color: '#86efac' }}>🟢 Burst Active! Dodge boosted!</div>
+                      )}
+                      {burstLvl < SKILL_MAX ? (
+                        <div className="flex items-center gap-2">
+                          <div className="text-[9px] flex-1" style={{ color: '#475569' }}>
+                            Next → +{(5 + burstLvl * 0.1).toFixed(1)}% Dodge · {Math.floor((600 + burstLvl * 10) / 60)}m{((600 + burstLvl * 10) % 60) > 0 ? ` ${(600 + burstLvl * 10) % 60}s` : ''}
+                          </div>
+                          <button onClick={() => dispatch({ type: 'UPGRADE_BURST' })} disabled={!canAfford}
+                            className="py-1.5 px-3 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                            style={canAfford ? { background: 'linear-gradient(135deg, #16a34a, #14532d)', color: '#fff', boxShadow: '0 0 10px rgba(34,197,94,0.3)', border: '1px solid rgba(34,197,94,0.5)' } : { background: 'rgba(30,41,59,0.5)', color: '#475569', border: '1px solid rgba(51,65,85,0.4)' }}>
+                            ⬆ {fmtN(upgradeCost)}g
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-center text-[10px] font-bold py-1 rounded-lg" style={{ background: 'rgba(34,197,94,0.1)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.2)' }}>✦ Max Level</div>
+                      )}
+                      <p className="text-[9px] px-0.5" style={{ color: '#334155' }}>Activate ⚡ BURST in combat · multiplies dodge chance · capped at 80%</p>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* ── Potion Selector ── */}

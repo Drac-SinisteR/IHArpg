@@ -89,6 +89,8 @@ function createInitialState(): GameState {
     rageExpiry: null,
     ironskinLevel: 1,
     ironskinExpiry: null,
+    burstLevel: 1,
+    burstExpiry: null,
     selectedPotionTier: 0,
     pitCrystalBuysToday: 0,
     pitCrystalResetDate: '',
@@ -190,6 +192,8 @@ function loadSave(): GameState | null {
     saved.rageExpiry = null; // never persist rage across sessions
     if (saved.ironskinLevel == null)    saved.ironskinLevel = 1;
     saved.ironskinExpiry = null; // never persist ironskin across sessions
+    if (saved.burstLevel == null)       saved.burstLevel = 1;
+    saved.burstExpiry = null; // never persist burst across sessions
     if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     if (!saved.earnedTitles)              saved.earnedTitles = [];
@@ -817,6 +821,31 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CLEAR_IRONSKIN':
       return { ...state, ironskinExpiry: null };
+
+    case 'USE_BURST': {
+      if (state.burstExpiry && state.burstExpiry > Date.now()) return state;
+      const lvl = state.burstLevel ?? 1;
+      const durationMs = (600 + (lvl - 1) * 10) * 1000;
+      const burstExpiry = Date.now() + durationMs;
+      const pct = (5 + (lvl - 1) * 0.1).toFixed(1);
+      return addLog({ ...state, burstExpiry }, `⚡ BURST activated! +${pct}% Dodge for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
+    }
+    case 'UPGRADE_BURST': {
+      const lvl = state.burstLevel ?? 1;
+      const BURST_MAX = 10_000;
+      if (lvl >= BURST_MAX) return state;
+      const cost = lvl >= 500 ? 32_000_000 + 1_000_000 * (lvl - 500)
+                 : lvl >= 200 ? 2_000_000  +   100_000 * (lvl - 200)
+                 :                              10_000  * lvl;
+      if (state.player.gold < cost) return state;
+      const p = { ...state.player, gold: state.player.gold - cost };
+      const newLvl = lvl + 1;
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(1);
+      const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
+      return addLog({ ...state, player: p, burstLevel: newLvl }, `⚡ Burst upgraded to Lv.${newLvl}! (+${newPct}% Dodge, ${newDur}m duration)`, 'system');
+    }
+    case 'CLEAR_BURST':
+      return { ...state, burstExpiry: null };
 
     case 'COLLECT_SKY_MATERIAL': {
       const gained = action.payload.amount;
@@ -1555,6 +1584,18 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return () => wClearTimer(t);
   }, [state.ironskinExpiry]);
 
+  // Clear Burst when expiry is reached
+  useEffect(() => {
+    if (!state.burstExpiry) return;
+    const remaining = state.burstExpiry - Date.now();
+    if (remaining <= 0) {
+      dispatch({ type: 'CLEAR_BURST' });
+      return;
+    }
+    const t = wSetTimeout(() => dispatch({ type: 'CLEAR_BURST' }), remaining);
+    return () => wClearTimer(t);
+  }, [state.burstExpiry]);
+
   // Defensive: if phase is conclusively idle, ensure lockedRef is reset.
   // Guards against lockedRef getting stuck true if a combat timeout chain
   // fails to complete (e.g. after HMR or unexpected React remount).
@@ -1665,7 +1706,11 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
           }, d(700));
           return;
         }
-        const dodged = Math.random() < state.player.dodge;
+        const burstActive = state.burstExpiry && Date.now() < state.burstExpiry;
+        const burstLvl = state.burstLevel ?? 1;
+        const burstDodgeMult = burstActive ? (1 + (5 + (burstLvl - 1) * 0.1) / 100) : 1;
+        const effectiveDodge = Math.min(0.80, state.player.dodge * burstDodgeMult);
+        const dodged = Math.random() < effectiveDodge;
         const enemyHit = dodged ? { damage: 0, isCrit: false } : calculateDamage(state.enemy.attack, totalDefense);
         const newPlayerHp = dodged ? state.player.hp : Math.max(0, state.player.hp - enemyHit.damage);
         dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged } });
