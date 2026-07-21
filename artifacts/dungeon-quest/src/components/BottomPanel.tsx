@@ -440,7 +440,7 @@ function CraftingTab() {
                   <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Crafting</span>
                   <span className="text-base font-black tabular-nums ml-1" style={{ color: '#fdba74' }}>Lv.{cLvl}</span>
                 </div>
-                <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{cXp} / {xpNeeded} XP</span>
+                <span className="text-[10px] tabular-nums" style={{ color: '#94a3b8' }}>{cXp} / {xpNeeded} XP</span>
               </div>
               <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
                 <div className="h-full rounded-full transition-all duration-500"
@@ -450,7 +450,7 @@ function CraftingTab() {
                 const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
                 const upgradePct = (cLvl - 1) * 0.01;
                 return (
-                  <div className="flex justify-between mt-1" style={{ color: '#475569' }}>
+                  <div className="flex justify-between mt-1" style={{ color: '#94a3b8' }}>
                     <span className="text-[9px]">{failPct.toFixed(2)}% fail · {upgradePct.toFixed(2)}% bonus tier</span>
                     <span className="text-[9px]">{xpNeeded - cXp} XP to next level</span>
                   </div>
@@ -487,7 +487,7 @@ function CraftingTab() {
 
           {/* Recipe selector */}
           <div className="mb-4">
-            <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#64748b' }}>
+            <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#94a3b8' }}>
               Select Potion
             </label>
             <select
@@ -527,7 +527,7 @@ function CraftingTab() {
 
             {/* Ingredients */}
             <div className="flex flex-col gap-2">
-              <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#475569' }}>Ingredients</div>
+              <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Ingredients</div>
               {ingredientStatus.map(ing => (
                 <div key={ing.key}
                   className="flex items-center gap-3 rounded-lg px-3 py-2.5"
@@ -545,7 +545,7 @@ function CraftingTab() {
                       {ing.label}
                     </div>
                     {!ing.isDiscovered ? (
-                      <div className="text-[10px] mt-0.5" style={{ color: '#475569' }}>❓ Not yet discovered</div>
+                      <div className="text-[10px] mt-0.5" style={{ color: '#94a3b8' }}>❓ Not yet discovered</div>
                     ) : (
                       <div className="text-[10px] mt-0.5 tabular-nums" style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>
                         {ing.enough ? '✓' : '✗'} {fmtN(ing.have)} / {ing.qty} needed
@@ -572,7 +572,7 @@ function CraftingTab() {
                 cursor: 'pointer',
               } : {
                 background: 'rgba(30,41,59,0.6)',
-                color: '#334155',
+                color: '#94a3b8',
                 cursor: 'not-allowed',
                 border: '1px solid rgba(51,65,85,0.4)',
               }}>
@@ -580,14 +580,14 @@ function CraftingTab() {
             </button>
 
             {canCraft && (
-              <p className="text-[10px] text-center leading-relaxed" style={{ color: '#475569' }}>
+              <p className="text-[10px] text-center leading-relaxed" style={{ color: '#94a3b8' }}>
                 Crafted potions are stored in your Inventorium — use or sell from there
               </p>
             )}
 
             {/* How to obtain hint */}
             {!canCraft && (
-              <p className="text-[10px] text-center leading-relaxed" style={{ color: '#334155' }}>
+              <p className="text-[10px] text-center leading-relaxed" style={{ color: '#94a3b8' }}>
                 T{recipe.tier} ingredients drop from T{recipe.tier} enemies —
                 Goblin Blood from any T{recipe.tier} Goblin ·
                 Demon Blood from T{recipe.tier} Demon Realm enemies ·
@@ -608,7 +608,7 @@ function CraftingTab() {
               <span className="text-xl">{r.icon}</span>
               <div className="flex-1 text-left">
                 <div className="text-xs font-bold uppercase tracking-wide" style={{ color: '#fb923c' }}>{r.label}</div>
-                <div className="text-[11px]" style={{ color: '#475569' }}>{r.desc}</div>
+                <div className="text-[11px]" style={{ color: '#94a3b8' }}>{r.desc}</div>
               </div>
               <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
                 style={{ background: 'rgba(251,146,60,0.1)', color: '#78350f' }}>Soon</span>
@@ -2937,7 +2937,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                     } : {
                                       background: 'rgba(255,255,255,0.06)',
                                       border: '1px solid rgba(80,100,140,0.4)',
-                                      color: '#64748b',
+                                      color: '#94a3b8',
                                     }}>
                                     Forge
                                   </button>
@@ -3449,37 +3449,37 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div className="rounded-xl p-3 flex flex-col gap-2" style={{ background: 'rgba(15,23,42,0.8)', border: `1px solid ${rageActive ? 'rgba(239,68,68,0.5)' : 'rgba(239,68,68,0.2)'}` }}>
                         <div className="flex items-center gap-1.5">
                           <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #ef4444)' }}>👊</span>
-                          <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#f87171' }}>Rage</span>
-                          <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}>Lv.{rageLvl}</span>
+                          <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#f87171' }}>Rage</span>
+                          <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}>Lv.{rageLvl}</span>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
                           <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.18)' }}>
-                            <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#ef4444' }}>ATK Bonus</span>
+                            <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#ef4444' }}>ATK Bonus</span>
                             <span className="text-base font-black" style={{ color: '#f87171' }}>+{ragePct}%</span>
                           </div>
                           <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.18)' }}>
-                            <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#ef4444' }}>Duration</span>
+                            <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#ef4444' }}>Duration</span>
                             <span className="text-base font-black" style={{ color: '#f87171' }}>{rageDurMin}m{rageDurRemSec > 0 ? ` ${rageDurRemSec}s` : ''}</span>
                           </div>
                         </div>
                         {rageActive && (
-                          <div className="text-[10px] font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(239,68,68,0.18)', color: '#f87171' }}>🔥 Active!</div>
+                          <div className="text-xs font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(239,68,68,0.18)', color: '#f87171' }}>🔥 Active!</div>
                         )}
                         {rageLvl < SKILL_MAX ? (
                           <div>
-                            <div className="text-[9px] mb-1 px-0.5" style={{ color: '#475569' }}>
+                            <div className="text-xs mb-1 px-0.5" style={{ color: '#94a3b8' }}>
                               Next → +{(5 + rageLvl * 0.1).toFixed(1)}% · {Math.floor((600 + rageLvl * 10) / 60)}m{((600 + rageLvl * 10) % 60) > 0 ? ` ${(600 + rageLvl * 10) % 60}s` : ''}
                             </div>
                             <button onClick={() => dispatch({ type: 'UPGRADE_RAGE' })} disabled={!canAfford}
-                              className="w-full py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                              style={canAfford ? { background: 'linear-gradient(135deg, #dc2626, #991b1b)', color: '#fff', boxShadow: '0 0 10px rgba(239,68,68,0.3)', border: '1px solid rgba(239,68,68,0.5)' } : { background: 'rgba(30,41,59,0.5)', color: '#475569', border: '1px solid rgba(51,65,85,0.4)' }}>
+                              className="w-full py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                              style={canAfford ? { background: 'linear-gradient(135deg, #dc2626, #991b1b)', color: '#fff', boxShadow: '0 0 10px rgba(239,68,68,0.3)', border: '1px solid rgba(239,68,68,0.5)' } : { background: 'rgba(30,41,59,0.5)', color: '#94a3b8', border: '1px solid rgba(51,65,85,0.4)' }}>
                               ⬆ {fmtN(upgradeCost)}g
                             </button>
                           </div>
                         ) : (
-                          <div className="text-center text-[10px] font-bold py-1 rounded-lg" style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.2)' }}>✦ Max Level</div>
+                          <div className="text-center text-xs font-bold py-1 rounded-lg" style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.2)' }}>✦ Max Level</div>
                         )}
-                        <p className="text-[9px] px-0.5" style={{ color: '#334155' }}>Activate 👊 RAGE in combat</p>
+                        <p className="text-xs px-0.5" style={{ color: '#94a3b8' }}>Activate 👊 RAGE in combat</p>
                       </div>
                     );
                   })()}
@@ -3502,37 +3502,37 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div className="rounded-xl p-3 flex flex-col gap-2" style={{ background: 'rgba(15,23,42,0.8)', border: `1px solid ${ironActive ? 'rgba(59,130,246,0.5)' : 'rgba(59,130,246,0.2)'}` }}>
                         <div className="flex items-center gap-1.5">
                           <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #3b82f6)' }}>🛡</span>
-                          <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#93c5fd' }}>Ironskin</span>
-                          <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(59,130,246,0.15)', color: '#3b82f6' }}>Lv.{ironLvl}</span>
+                          <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#93c5fd' }}>Ironskin</span>
+                          <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(59,130,246,0.15)', color: '#3b82f6' }}>Lv.{ironLvl}</span>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5">
                           <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.18)' }}>
-                            <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#3b82f6' }}>DEF Bonus</span>
+                            <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#3b82f6' }}>DEF Bonus</span>
                             <span className="text-base font-black" style={{ color: '#93c5fd' }}>+{ironPct}%</span>
                           </div>
                           <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.18)' }}>
-                            <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#3b82f6' }}>Duration</span>
+                            <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#3b82f6' }}>Duration</span>
                             <span className="text-base font-black" style={{ color: '#93c5fd' }}>{ironDurMin}m{ironDurRemSec > 0 ? ` ${ironDurRemSec}s` : ''}</span>
                           </div>
                         </div>
                         {ironActive && (
-                          <div className="text-[10px] font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(59,130,246,0.18)', color: '#93c5fd' }}>🔵 Active!</div>
+                          <div className="text-xs font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(59,130,246,0.18)', color: '#93c5fd' }}>🔵 Active!</div>
                         )}
                         {ironLvl < SKILL_MAX ? (
                           <div>
-                            <div className="text-[9px] mb-1 px-0.5" style={{ color: '#475569' }}>
+                            <div className="text-xs mb-1 px-0.5" style={{ color: '#94a3b8' }}>
                               Next → +{(5 + ironLvl * 0.1).toFixed(1)}% · {Math.floor((600 + ironLvl * 10) / 60)}m{((600 + ironLvl * 10) % 60) > 0 ? ` ${(600 + ironLvl * 10) % 60}s` : ''}
                             </div>
                             <button onClick={() => dispatch({ type: 'UPGRADE_IRONSKIN' })} disabled={!canAfford}
-                              className="w-full py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                              style={canAfford ? { background: 'linear-gradient(135deg, #1d4ed8, #1e3a8a)', color: '#fff', boxShadow: '0 0 10px rgba(59,130,246,0.3)', border: '1px solid rgba(59,130,246,0.5)' } : { background: 'rgba(30,41,59,0.5)', color: '#475569', border: '1px solid rgba(51,65,85,0.4)' }}>
+                              className="w-full py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                              style={canAfford ? { background: 'linear-gradient(135deg, #1d4ed8, #1e3a8a)', color: '#fff', boxShadow: '0 0 10px rgba(59,130,246,0.3)', border: '1px solid rgba(59,130,246,0.5)' } : { background: 'rgba(30,41,59,0.5)', color: '#94a3b8', border: '1px solid rgba(51,65,85,0.4)' }}>
                               ⬆ {fmtN(upgradeCost)}g
                             </button>
                           </div>
                         ) : (
-                          <div className="text-center text-[10px] font-bold py-1 rounded-lg" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6', border: '1px solid rgba(59,130,246,0.2)' }}>✦ Max Level</div>
+                          <div className="text-center text-xs font-bold py-1 rounded-lg" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6', border: '1px solid rgba(59,130,246,0.2)' }}>✦ Max Level</div>
                         )}
-                        <p className="text-[9px] px-0.5" style={{ color: '#334155' }}>Activate 🛡 IRON in combat</p>
+                        <p className="text-xs px-0.5" style={{ color: '#94a3b8' }}>Activate 🛡 IRON in combat</p>
                       </div>
                     );
                   })()}
@@ -3557,42 +3557,42 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div className="rounded-xl p-3 flex flex-col gap-2 mt-1" style={{ background: 'rgba(15,23,42,0.8)', border: `1px solid ${burstActive ? 'rgba(34,197,94,0.5)' : 'rgba(34,197,94,0.2)'}` }}>
                       <div className="flex items-center gap-1.5">
                         <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #22c55e)' }}>⚡</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#86efac' }}>Burst</span>
-                        <span className="text-[10px] text-slate-300 ml-1">— +Dodge (Agility)</span>
-                        <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e' }}>Lv.{burstLvl}</span>
+                        <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#86efac' }}>Burst</span>
+                        <span className="text-xs text-slate-300 ml-1">— +Dodge (Agility)</span>
+                        <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e' }}>Lv.{burstLvl}</span>
                       </div>
                       <div className="grid grid-cols-3 gap-1.5">
                         <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
-                          <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Dodge Bonus</span>
+                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Dodge Bonus</span>
                           <span className="text-base font-black" style={{ color: '#86efac' }}>+{burstPct}%</span>
                         </div>
                         <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
-                          <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Duration</span>
+                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Duration</span>
                           <span className="text-base font-black" style={{ color: '#86efac' }}>{burstDurMin}m{burstDurRemSec > 0 ? ` ${burstDurRemSec}s` : ''}</span>
                         </div>
                         <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
-                          <span className="text-[9px] uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Stat</span>
+                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Stat</span>
                           <span className="text-base font-black" style={{ color: '#86efac' }}>Agility</span>
                         </div>
                       </div>
                       {burstActive && (
-                        <div className="text-[10px] font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(34,197,94,0.18)', color: '#86efac' }}>🟢 Burst Active! Dodge boosted!</div>
+                        <div className="text-xs font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(34,197,94,0.18)', color: '#86efac' }}>🟢 Burst Active! Dodge boosted!</div>
                       )}
                       {burstLvl < SKILL_MAX ? (
                         <div className="flex items-center gap-2">
-                          <div className="text-[9px] flex-1" style={{ color: '#475569' }}>
+                          <div className="text-xs flex-1" style={{ color: '#94a3b8' }}>
                             Next → +{(5 + burstLvl * 0.1).toFixed(1)}% Dodge · {Math.floor((600 + burstLvl * 10) / 60)}m{((600 + burstLvl * 10) % 60) > 0 ? ` ${(600 + burstLvl * 10) % 60}s` : ''}
                           </div>
                           <button onClick={() => dispatch({ type: 'UPGRADE_BURST' })} disabled={!canAfford}
-                            className="py-1.5 px-3 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
-                            style={canAfford ? { background: 'linear-gradient(135deg, #16a34a, #14532d)', color: '#fff', boxShadow: '0 0 10px rgba(34,197,94,0.3)', border: '1px solid rgba(34,197,94,0.5)' } : { background: 'rgba(30,41,59,0.5)', color: '#475569', border: '1px solid rgba(51,65,85,0.4)' }}>
+                            className="py-1.5 px-3 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
+                            style={canAfford ? { background: 'linear-gradient(135deg, #16a34a, #14532d)', color: '#fff', boxShadow: '0 0 10px rgba(34,197,94,0.3)', border: '1px solid rgba(34,197,94,0.5)' } : { background: 'rgba(30,41,59,0.5)', color: '#94a3b8', border: '1px solid rgba(51,65,85,0.4)' }}>
                             ⬆ {fmtN(upgradeCost)}g
                           </button>
                         </div>
                       ) : (
-                        <div className="text-center text-[10px] font-bold py-1 rounded-lg" style={{ background: 'rgba(34,197,94,0.1)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.2)' }}>✦ Max Level</div>
+                        <div className="text-center text-xs font-bold py-1 rounded-lg" style={{ background: 'rgba(34,197,94,0.1)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.2)' }}>✦ Max Level</div>
                       )}
-                      <p className="text-[9px] px-0.5" style={{ color: '#334155' }}>Activate ⚡ BURST in combat · multiplies dodge chance · capped at 80%</p>
+                      <p className="text-xs px-0.5" style={{ color: '#94a3b8' }}>Activate ⚡ BURST in combat · multiplies dodge chance · capped at 80%</p>
                     </div>
                   );
                 })()}
@@ -3608,31 +3608,31 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div className="rounded-xl p-3 flex flex-col gap-2 mt-1" style={{ background: 'rgba(15,23,42,0.8)', border: `1px solid ${overflowActive ? 'rgba(250,204,21,0.5)' : exhaustionActive ? 'rgba(100,116,139,0.35)' : 'rgba(255,255,255,0.06)'}` }}>
                       <div className="flex items-center gap-1.5">
                         <span className="text-base leading-none">{overflowActive ? '💥' : exhaustionActive ? '😴' : '🌀'}</span>
-                        <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: overflowActive ? '#fbbf24' : exhaustionActive ? '#94a3b8' : '#475569' }}>
+                        <span className="text-xs font-black uppercase tracking-widest" style={{ color: overflowActive ? '#fbbf24' : exhaustionActive ? '#94a3b8' : '#475569' }}>
                           {overflowActive ? 'OVERFLOW ACTIVE' : exhaustionActive ? 'SKILLS EXHAUSTED' : 'Overflow (Passive)'}
                         </span>
                         {overflowActive && (
-                          <span className="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full animate-pulse" style={{ background: 'rgba(250,204,21,0.2)', color: '#fbbf24' }}>
+                          <span className="ml-auto text-xs font-black px-1.5 py-0.5 rounded-full animate-pulse" style={{ background: 'rgba(250,204,21,0.2)', color: '#fbbf24' }}>
                             {Math.floor(overflowSecs/60)}:{String(overflowSecs%60).padStart(2,'0')}
                           </span>
                         )}
                         {exhaustionActive && (
-                          <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(100,116,139,0.15)', color: '#94a3b8' }}>
+                          <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(100,116,139,0.15)', color: '#94a3b8' }}>
                             {Math.floor(exhaustSecs/60)}:{String(exhaustSecs%60).padStart(2,'0')}
                           </span>
                         )}
                       </div>
                       {overflowActive && (
-                        <div className="text-[10px] font-bold text-center py-1 rounded-lg animate-pulse" style={{ background: 'rgba(250,204,21,0.15)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.3)' }}>
+                        <div className="text-xs font-bold text-center py-1 rounded-lg animate-pulse" style={{ background: 'rgba(250,204,21,0.15)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.3)' }}>
                           💥 Overkill damage is carrying over to the next enemy!
                         </div>
                       )}
                       {exhaustionActive && (
-                        <div className="text-[10px] font-bold text-center py-1 rounded-lg" style={{ background: 'rgba(100,116,139,0.12)', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.25)' }}>
+                        <div className="text-xs font-bold text-center py-1 rounded-lg" style={{ background: 'rgba(100,116,139,0.12)', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.25)' }}>
                           😴 Skills locked — exhausted after Overflow
                         </div>
                       )}
-                      <p className="text-[9px]" style={{ color: '#334155' }}>
+                      <p className="text-xs" style={{ color: '#94a3b8' }}>
                         🌀 While all 3 skills are active in combat, there is a 0.05% chance per minute of triggering <strong style={{ color: '#fbbf24' }}>MASSIVE OVERFLOW</strong>: overkill damage chains through enemies for 10 min. Afterwards, skills are exhausted for 30 min.
                       </p>
                     </div>
@@ -3660,9 +3660,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         }}
                       >
                         <span className="text-lg leading-none">⚡</span>
-                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5">Auto</span>
+                        <span className="text-xs font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5">Auto</span>
                         <span className="text-sm font-black tabular-nums text-indigo-300">{fmtN(total)}</span>
-                        <span className="text-[9px] text-slate-300 leading-tight">best first</span>
+                        <span className="text-xs text-slate-300 leading-tight">best first</span>
                       </button>
                     );
                   })()}
@@ -3691,13 +3691,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         }}
                       >
                         <span className="text-lg leading-none">{pt.emoji}</span>
-                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5 text-center">
+                        <span className="text-xs font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5 text-center">
                           {pt.label.replace(' HP Potion', '').replace('HP Potion', 'HP')}
                         </span>
                         <span className={`text-sm font-black tabular-nums ${count > 0 ? col.text : 'text-slate-300'}`}>{fmtN(count)}</span>
                         {locked
-                          ? <span className="text-[9px] text-slate-300 leading-tight">Lv.{fmtN(pt.minLevel)}</span>
-                          : <span className="text-[9px] text-slate-300 leading-tight">+{pt.restore >= 1000 ? `${pt.restore/1000}k` : pt.restore} HP</span>
+                          ? <span className="text-xs text-slate-300 leading-tight">Lv.{fmtN(pt.minLevel)}</span>
+                          : <span className="text-xs text-slate-300 leading-tight">+{pt.restore >= 1000 ? `${pt.restore/1000}k` : pt.restore} HP</span>
                         }
                       </button>
                     );
@@ -3755,7 +3755,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           <span style={{ fontSize: '20px', filter: `drop-shadow(0 0 6px ${nInfo.color})`, lineHeight: 1 }}>{nInfo.emoji}</span>
                           <div className="flex-1 min-w-0">
                             <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: nInfo.color }}>{nInfo.label}</div>
-                            <div className="text-[10px] text-slate-300 leading-none mt-0.5">Gathering</div>
+                            <div className="text-xs text-slate-300 leading-none mt-0.5">Gathering</div>
                           </div>
                           <div className="flex flex-col items-end">
                             <span className="text-base font-black tabular-nums leading-none" style={{ color: nInfo.color }}>Lv.{lvl}</span>
@@ -3764,7 +3764,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                         {/* XP bar */}
                         <div>
-                          <div className="flex justify-between text-[9px] mb-0.5" style={{ color: '#475569' }}>
+                          <div className="flex justify-between text-xs mb-0.5" style={{ color: '#94a3b8' }}>
                             <span>XP to next</span>
                             <span className="tabular-nums">{xp} / {xpReq}</span>
                           </div>
@@ -3777,19 +3777,19 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         {/* Discovered drops */}
                         {foundDrops.length > 0 ? (
                           <div className="flex flex-col gap-0.5">
-                            <div className="text-[9px] uppercase tracking-widest font-bold mb-0.5" style={{ color: '#334155' }}>Drops found</div>
+                            <div className="text-xs uppercase tracking-widest font-bold mb-0.5" style={{ color: '#94a3b8' }}>Drops found</div>
                             {foundDrops.map(d => (
                               <div key={d.key} className="flex items-center justify-between">
-                                <span className="text-[10px] font-bold truncate" style={{ color: d.color }}>{d.emoji} {d.label}</span>
-                                <span className="text-[10px] tabular-nums font-bold ml-1 flex-shrink-0" style={{ color: '#64748b' }}>{FIELD_DROP_RATES[d.rarity]}</span>
+                                <span className="text-xs font-bold truncate" style={{ color: d.color }}>{d.emoji} {d.label}</span>
+                                <span className="text-xs tabular-nums font-bold ml-1 flex-shrink-0" style={{ color: '#94a3b8' }}>{FIELD_DROP_RATES[d.rarity]}</span>
                               </div>
                             ))}
                             {remaining > 0 && (
-                              <div className="text-[9px] italic mt-0.5" style={{ color: '#1e293b' }}>+{remaining} undiscovered…</div>
+                              <div className="text-xs italic mt-0.5" style={{ color: '#94a3b8' }}>+{remaining} undiscovered…</div>
                             )}
                           </div>
                         ) : (
-                          <div className="text-[10px] italic" style={{ color: '#1e3a2e' }}>Gather from this node to reveal drops</div>
+                          <div className="text-xs italic" style={{ color: '#6ee7b7' }}>Gather from this node to reveal drops</div>
                         )}
 
                         {/* Tower upgrade bonuses for this node */}
@@ -3804,13 +3804,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             <div className="border-t pt-1.5" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
                               {any ? (
                                 <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5">
-                                  {baseLv > 0 && <div className="text-[9px] font-bold" style={{ color: '#4ade80' }}>🌾 +{baseLv * 5}% yield</div>}
-                                  {twinLv > 0 && <div className="text-[9px] font-bold" style={{ color: '#fbbf24' }}>⚡ {(twinLv * 0.5).toFixed(1)}% twin</div>}
-                                  {zerkLv > 0 && <div className="text-[9px] font-bold" style={{ color: '#f97316' }}>🔥 {(zerkLv * 0.3).toFixed(1)}% rush</div>}
-                                  {veinLv > 0 && <div className="text-[9px] font-bold" style={{ color: '#a78bfa' }}>💎 +{(veinLv * 0.5).toFixed(1)}% rare</div>}
+                                  {baseLv > 0 && <div className="text-xs font-bold" style={{ color: '#4ade80' }}>🌾 +{baseLv * 5}% yield</div>}
+                                  {twinLv > 0 && <div className="text-xs font-bold" style={{ color: '#fbbf24' }}>⚡ {(twinLv * 0.5).toFixed(1)}% twin</div>}
+                                  {zerkLv > 0 && <div className="text-xs font-bold" style={{ color: '#f97316' }}>🔥 {(zerkLv * 0.3).toFixed(1)}% rush</div>}
+                                  {veinLv > 0 && <div className="text-xs font-bold" style={{ color: '#a78bfa' }}>💎 +{(veinLv * 0.5).toFixed(1)}% rare</div>}
                                 </div>
                               ) : (
-                                <div className="text-[9px] italic" style={{ color: '#334155' }}>No tower upgrades yet — visit Tower tab</div>
+                                <div className="text-xs italic" style={{ color: '#94a3b8' }}>No tower upgrades yet — visit Tower tab</div>
                               )}
                             </div>
                           );
@@ -3836,14 +3836,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         <span style={{ fontSize: '20px', filter: 'drop-shadow(0 0 6px #fb923c)', lineHeight: 1 }}>⚗</span>
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: '#fb923c' }}>Alchemy</div>
-                          <div className="text-[10px] text-slate-300 leading-none mt-0.5">Crafting</div>
+                          <div className="text-xs text-slate-300 leading-none mt-0.5">Crafting</div>
                         </div>
                         <div className="flex flex-col items-end">
                           <span className="text-base font-black tabular-nums leading-none" style={{ color: '#fb923c' }}>Lv.{cLvl}</span>
                         </div>
                       </div>
                       <div>
-                        <div className="flex justify-between text-[9px] mb-0.5" style={{ color: '#475569' }}>
+                        <div className="flex justify-between text-xs mb-0.5" style={{ color: '#94a3b8' }}>
                           <span>XP to next level</span>
                           <span className="tabular-nums">{cXp} / {xpNeeded}</span>
                         </div>
@@ -3856,7 +3856,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
                         const upgradePct = (cLvl - 1) * 0.01;
                         return (
-                          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[9px]" style={{ color: '#475569' }}>
+                          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs" style={{ color: '#94a3b8' }}>
                             <span>💥 Fail chance</span>
                             <span className="tabular-nums font-bold text-right" style={{ color: '#f87171' }}>{failPct.toFixed(2)}%</span>
                             <span>✨ Bonus tier chance</span>
