@@ -419,7 +419,7 @@ function GameContent() {
   useStatsSync();
   useServerSave();
   const { state, heroImage } = useGame();
-  const [autoAttack, setAutoAttack] = useState(() => localStorage.getItem('dq-autoattack') === 'true');
+  const [autoAttack, setAutoAttack] = useState(() => localStorage.getItem('dq-autoattack') !== 'false');
   const [optionsOpen, setOptionsOpen] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [activeTab, setActiveTab] = useState<Tab | null>(null);
