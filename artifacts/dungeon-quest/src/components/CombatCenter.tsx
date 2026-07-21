@@ -102,6 +102,24 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     return () => clearInterval(id);
   }, [state.burstExpiry]);
 
+  const [overflowSecsLeft, setOverflowSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.overflowExpiry) { setOverflowSecsLeft(0); return; }
+    const tick = () => setOverflowSecsLeft(Math.max(0, Math.ceil((state.overflowExpiry! - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.overflowExpiry]);
+
+  const [exhaustSecsLeft, setExhaustSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.exhaustionExpiry) { setExhaustSecsLeft(0); return; }
+    const tick = () => setExhaustSecsLeft(Math.max(0, Math.ceil((state.exhaustionExpiry! - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.exhaustionExpiry]);
+
   const [_nodeTick, setNodeTick] = useState(0);
   const [fieldAutoGather, setFieldAutoGather] = useState(false);
   const [fieldPopups, setFieldPopups] = useState<FieldPopup[]>([]);
@@ -758,7 +776,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               return (
                 <button
                   onClick={() => dispatch({ type: 'USE_RAGE' })}
-                  disabled={rageOn}
+                  disabled={rageOn || exhaustSecsLeft > 0}
                   className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={rageOn ? `Rage active — +${ragePct}% ATK` : `Rage Lv.${rageLvl} — +${ragePct}% ATK`}
                   style={{
@@ -781,7 +799,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               return (
                 <button
                   onClick={() => dispatch({ type: 'USE_IRONSKIN' })}
-                  disabled={ironOn}
+                  disabled={ironOn || exhaustSecsLeft > 0}
                   className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={ironOn ? `Ironskin active — +${ironPct}% DEF` : `Ironskin Lv.${ironLvl} — +${ironPct}% DEF`}
                   style={{
@@ -804,7 +822,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               return (
                 <button
                   onClick={() => dispatch({ type: 'USE_BURST' })}
-                  disabled={burstOn}
+                  disabled={burstOn || exhaustSecsLeft > 0}
                   className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={burstOn ? `Burst active — +${burstPct}% Dodge` : `Burst Lv.${burstLvl} — +${burstPct}% Dodge`}
                   style={{
@@ -829,6 +847,18 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             >
               {autoAttack ? '⚡ ON' : 'AUTO'}
             </button>
+            {overflowSecsLeft > 0 && (
+              <div className="py-0.5 px-1 rounded text-[9px] font-black text-center animate-pulse"
+                style={{ background: 'rgba(250,204,21,0.2)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.5)' }}>
+                💥{Math.floor(overflowSecsLeft/60)}:{String(overflowSecsLeft%60).padStart(2,'0')}
+              </div>
+            )}
+            {exhaustSecsLeft > 0 && overflowSecsLeft === 0 && (
+              <div className="py-0.5 px-1 rounded text-[9px] font-bold text-center"
+                style={{ background: 'rgba(100,116,139,0.2)', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.3)' }}>
+                😴{Math.floor(exhaustSecsLeft/60)}:{String(exhaustSecsLeft%60).padStart(2,'0')}
+              </div>
+            )}
           </div>
         ) : !playerDead && (
           <div className="flex flex-col gap-1 justify-center px-1.5 py-2 flex-shrink-0 border-r"
@@ -876,7 +906,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               return (
                 <button
                   onClick={() => dispatch({ type: 'USE_RAGE' })}
-                  disabled={rageOn}
+                  disabled={rageOn || exhaustSecsLeft > 0}
                   className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={rageOn ? `Rage active — +${ragePct}% ATK` : `Rage Lv.${rageLvl} — +${ragePct}% ATK`}
                   style={{
@@ -899,7 +929,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               return (
                 <button
                   onClick={() => dispatch({ type: 'USE_IRONSKIN' })}
-                  disabled={ironOn}
+                  disabled={ironOn || exhaustSecsLeft > 0}
                   className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={ironOn ? `Ironskin active — +${ironPct}% DEF` : `Ironskin Lv.${ironLvl} — +${ironPct}% DEF`}
                   style={{
@@ -922,7 +952,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               return (
                 <button
                   onClick={() => dispatch({ type: 'USE_BURST' })}
-                  disabled={burstOn}
+                  disabled={burstOn || exhaustSecsLeft > 0}
                   className="py-1 px-1.5 rounded text-[11px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={burstOn ? `Burst active — +${burstPct}% Dodge` : `Burst Lv.${burstLvl} — +${burstPct}% Dodge`}
                   style={{
@@ -947,11 +977,35 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             >
               {autoAttack ? '⚡ ON' : 'AUTO'}
             </button>
+            {overflowSecsLeft > 0 && (
+              <div className="py-0.5 px-1 rounded text-[9px] font-black text-center animate-pulse"
+                style={{ background: 'rgba(250,204,21,0.2)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.5)' }}>
+                💥{Math.floor(overflowSecsLeft/60)}:{String(overflowSecsLeft%60).padStart(2,'0')}
+              </div>
+            )}
+            {exhaustSecsLeft > 0 && overflowSecsLeft === 0 && (
+              <div className="py-0.5 px-1 rounded text-[9px] font-bold text-center"
+                style={{ background: 'rgba(100,116,139,0.2)', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.3)' }}>
+                😴{Math.floor(exhaustSecsLeft/60)}:{String(exhaustSecsLeft%60).padStart(2,'0')}
+              </div>
+            )}
           </div>
         )}
 
         {/* Image */}
         <div className={`relative flex-1 min-w-0${player.maxHp > 0 && player.hp / player.maxHp < 0.4 && !enemyDead ? ' danger-border-blink' : ''}`}>
+          {overflowSecsLeft > 0 && (
+            <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full font-black text-[11px] tracking-wider animate-pulse select-none pointer-events-none"
+              style={{ background: 'rgba(17,10,5,0.85)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.7)', boxShadow: '0 0 12px rgba(250,204,21,0.4)' }}>
+              💥 OVERFLOW {Math.floor(overflowSecsLeft/60)}:{String(overflowSecsLeft%60).padStart(2,'0')}
+            </div>
+          )}
+          {exhaustSecsLeft > 0 && overflowSecsLeft === 0 && (
+            <div className="absolute top-1.5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1 rounded-full font-bold text-[11px] select-none pointer-events-none"
+              style={{ background: 'rgba(15,23,42,0.85)', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.4)' }}>
+              😴 EXHAUSTED — Skills locked {Math.floor(exhaustSecsLeft/60)}:{String(exhaustSecsLeft%60).padStart(2,'0')}
+            </div>
+          )}
           {ENEMY_IMAGES[enemy.name] ? (
             <img
               src={ENEMY_IMAGES[enemy.name]}

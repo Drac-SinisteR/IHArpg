@@ -91,6 +91,8 @@ function createInitialState(): GameState {
     ironskinExpiry: null,
     burstLevel: 1,
     burstExpiry: null,
+    overflowExpiry: null,
+    exhaustionExpiry: null,
     selectedPotionTier: 0,
     pitCrystalBuysToday: 0,
     pitCrystalResetDate: '',
@@ -194,6 +196,8 @@ function loadSave(): GameState | null {
     saved.ironskinExpiry = null; // never persist ironskin across sessions
     if (saved.burstLevel == null)       saved.burstLevel = 1;
     saved.burstExpiry = null; // never persist burst across sessions
+    saved.overflowExpiry = null; // never persist overflow across sessions
+    saved.exhaustionExpiry = null; // never persist exhaustion across sessions
     if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     if (!saved.earnedTitles)              saved.earnedTitles = [];
@@ -526,31 +530,54 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         zone = { ...zone, killsInZone: zone.killsInZone + 1 };
       }
       const maxZoneReached = Math.max(state.maxZoneReached, zone.zoneId);
-      // When a zone is completed (boss killed), state.zone.killsInZone + 1 = total kills for that run
       const completedKills = state.zone.killsInZone + 1;
       const newRecordOnClear = (advanceZone || lockedLoop) && completedKills > state.recordKillsInZone;
       const recordKillsInZone = newRecordOnClear ? completedKills : state.recordKillsInZone;
       const recordKillsZoneId = newRecordOnClear ? prevZoneId : state.recordKillsZoneId;
-      // Apply per-enemy HP reduction from mastery mark hp allocations + zone fortify
       const hpMarks = (state.masteryMarkAllocations?.[enemy.name]?.hp ?? 0);
       const afterMarks = hpMarks > 0
         ? { ...enemy, maxHp: Math.max(1, Math.floor(enemy.maxHp * (1 - 0.01 * hpMarks))), hp: Math.max(1, Math.floor(enemy.maxHp * (1 - 0.01 * hpMarks))) }
         : enemy;
       const fortifyLv = (state.zoneUpgrades ?? {})[zone.zoneId]?.['fortify'] ?? 0;
-      const spawnEnemy = fortifyLv > 0
+      const spawnedEnemy = fortifyLv > 0
         ? { ...afterMarks, maxHp: Math.max(1, Math.floor(afterMarks.maxHp * (1 - 0.005 * fortifyLv))), hp: Math.max(1, Math.floor(afterMarks.maxHp * (1 - 0.005 * fortifyLv))) }
         : afterMarks;
-      let s: GameState = { ...state, enemy: spawnEnemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
+
+      // Overflow chain-kill: carry excess overkill damage across enemies
+      let finalEnemy = { ...spawnedEnemy };
+      const overflowOverkill = action.payload.overflowOverkill ?? 0;
+      const overflowChainMsgs: string[] = [];
+      if (overflowOverkill > 0 && state.overflowExpiry && Date.now() < state.overflowExpiry && !spawnedEnemy.isBoss) {
+        let remaining = overflowOverkill;
+        let chainCount = 0;
+        const MAX_CHAIN = 10;
+        while (remaining > 0 && remaining >= finalEnemy.hp && chainCount < MAX_CHAIN) {
+          overflowChainMsgs.push(`💥 OVERFLOW chain! ${finalEnemy.name} wiped by carry-over! (${remaining} dmg → ${Math.max(0, remaining - finalEnemy.hp)} left)`);
+          remaining -= finalEnemy.hp;
+          chainCount++;
+          const nextRaw = spawnEnemy(zone.zoneId, zone.killsInZone + chainCount, state.enemyKillCounts);
+          finalEnemy = { ...nextRaw };
+        }
+        if (remaining > 0 && remaining < finalEnemy.hp) {
+          finalEnemy = { ...finalEnemy, hp: finalEnemy.hp - remaining };
+          overflowChainMsgs.push(`💥 OVERFLOW bleed: ${remaining} dmg absorbed → ${finalEnemy.name} weakened to ${finalEnemy.hp} HP!`);
+        }
+      }
+
+      let s: GameState = { ...state, enemy: finalEnemy, zone, phase: 'idle', justLeveledUp: false, maxZoneReached, recordKillsInZone, recordKillsZoneId, playerJustCritted: false, zoneBossKilled, zoneBossKillCount };
+      for (const msg of overflowChainMsgs) s = addLog(s, msg, 'system');
       if (advanceZone) s = addLog(s, `You advance to ${getZoneName(zone.zoneId)}!`, 'zone');
       if (lockedLoop) {
         const runCount = zoneBossKillCount[prevZoneId] ?? 1;
         s = addLog(s, `🔒 Zone locked — ${getZoneName(prevZoneId)} cleared! (Run #${runCount}) Resetting...`, 'zone');
       }
-      if (enemy.rarityTier !== undefined) {
-        const tier = RARITY_TIERS[enemy.rarityTier];
-        s = addLog(s, `⚠ ${tier.emoji} ${tier.name.toUpperCase()} ${enemy.name} appears! (×${tier.rewardMult} rewards)`, 'system');
+      if (finalEnemy.rarityTier !== undefined) {
+        const tier = RARITY_TIERS[finalEnemy.rarityTier];
+        s = addLog(s, `⚠ ${tier.emoji} ${tier.name.toUpperCase()} ${finalEnemy.name} appears! (×${tier.rewardMult} rewards)`, 'system');
+      } else if (overflowChainMsgs.length > 0) {
+        s = addLog(s, `💥 ${overflowChainMsgs.length} overflow kill${overflowChainMsgs.length > 1 ? 's' : ''}! ${finalEnemy.name} (Lv.${finalEnemy.level}) faces your wrath!`, 'system');
       } else {
-        s = addLog(s, `A ${enemy.name} (Lv.${enemy.level}) appears!`, 'system');
+        s = addLog(s, `A ${finalEnemy.name} (Lv.${finalEnemy.level}) appears!`, 'system');
       }
       return grantNewTitles(s);
     }
@@ -773,6 +800,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, zerkExpiry: null };
 
     case 'USE_RAGE': {
+      if (state.exhaustionExpiry && state.exhaustionExpiry > Date.now()) return state;
       if (state.rageExpiry && state.rageExpiry > Date.now()) return state;
       const lvl = state.rageLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
@@ -798,6 +826,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, rageExpiry: null };
 
     case 'USE_IRONSKIN': {
+      if (state.exhaustionExpiry && state.exhaustionExpiry > Date.now()) return state;
       if (state.ironskinExpiry && state.ironskinExpiry > Date.now()) return state;
       const lvl = state.ironskinLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
@@ -823,6 +852,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, ironskinExpiry: null };
 
     case 'USE_BURST': {
+      if (state.exhaustionExpiry && state.exhaustionExpiry > Date.now()) return state;
       if (state.burstExpiry && state.burstExpiry > Date.now()) return state;
       const lvl = state.burstLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
@@ -846,6 +876,20 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CLEAR_BURST':
       return { ...state, burstExpiry: null };
+
+    case 'TRIGGER_OVERFLOW': {
+      const overflowDuration  = 10 * 60 * 1000; // 10 min active
+      const exhaustDuration   = 40 * 60 * 1000; // 30 min exhaustion starts at overflow trigger (40 min from now total)
+      const overflowExpiry    = Date.now() + overflowDuration;
+      const exhaustionExpiry  = Date.now() + exhaustDuration;
+      let s = addLog({ ...state, overflowExpiry, exhaustionExpiry }, '💥 MASSIVE OVERFLOW TRIGGERED! All damage overkill carries over for 10 min!', 'system');
+      s = addLog(s, '⚠ Warning: After Overflow ends, skills are EXHAUSTED for 30 min!', 'system');
+      return s;
+    }
+    case 'CLEAR_OVERFLOW':
+      return { ...state, overflowExpiry: null };
+    case 'CLEAR_EXHAUSTION':
+      return { ...state, exhaustionExpiry: null };
 
     case 'COLLECT_SKY_MATERIAL': {
       const gained = action.payload.amount;
@@ -1596,6 +1640,51 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return () => wClearTimer(t);
   }, [state.burstExpiry]);
 
+  // Clear Overflow when expiry is reached
+  useEffect(() => {
+    if (!state.overflowExpiry) return;
+    const remaining = state.overflowExpiry - Date.now();
+    if (remaining <= 0) { dispatch({ type: 'CLEAR_OVERFLOW' }); return; }
+    const t = wSetTimeout(() => dispatch({ type: 'CLEAR_OVERFLOW' }), remaining);
+    return () => wClearTimer(t);
+  }, [state.overflowExpiry]);
+
+  // Clear Exhaustion when expiry is reached
+  useEffect(() => {
+    if (!state.exhaustionExpiry) return;
+    const remaining = state.exhaustionExpiry - Date.now();
+    if (remaining <= 0) { dispatch({ type: 'CLEAR_EXHAUSTION' }); return; }
+    const t = wSetTimeout(() => dispatch({ type: 'CLEAR_EXHAUSTION' }), remaining);
+    return () => wClearTimer(t);
+  }, [state.exhaustionExpiry]);
+
+  // Overflow trigger check ref — keeps latest relevant state fresh for interval
+  const overflowCheckRef = useRef({
+    rageExpiry: null as number | null, ironskinExpiry: null as number | null, burstExpiry: null as number | null,
+    overflowExpiry: null as number | null, exhaustionExpiry: null as number | null, phase: 'idle' as string,
+  });
+  useEffect(() => {
+    overflowCheckRef.current = {
+      rageExpiry: state.rageExpiry, ironskinExpiry: state.ironskinExpiry, burstExpiry: state.burstExpiry,
+      overflowExpiry: state.overflowExpiry, exhaustionExpiry: state.exhaustionExpiry, phase: state.phase,
+    };
+  });
+
+  // OVERFLOW: once per 60s, 0.05% chance if all 3 skills active and in combat
+  useEffect(() => {
+    const id = setInterval(() => {
+      const { rageExpiry, ironskinExpiry, burstExpiry, overflowExpiry, exhaustionExpiry, phase } = overflowCheckRef.current;
+      const now = Date.now();
+      if ((overflowExpiry && now < overflowExpiry) || (exhaustionExpiry && now < exhaustionExpiry)) return;
+      const inCombat = phase === 'player-attacking' || phase === 'enemy-attacking' || phase === 'idle';
+      const allSkillsOn = rageExpiry && now < rageExpiry && ironskinExpiry && now < ironskinExpiry && burstExpiry && now < burstExpiry;
+      if (inCombat && allSkillsOn && Math.random() < 0.0005) {
+        dispatch({ type: 'TRIGGER_OVERFLOW' });
+      }
+    }, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
   // Defensive: if phase is conclusively idle, ensure lockedRef is reset.
   // Guards against lockedRef getting stuck true if a combat timeout chain
   // fails to complete (e.g. after HMR or unexpected React remount).
@@ -1626,7 +1715,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const totalDefense = Math.floor(getTotalDefense(state.player, armorBonus) * ironskinMult);
 
     const playerHit = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, state.player.critDamage);
-    const newEnemyHp = Math.max(0, state.enemy.hp - playerHit.damage);
+    const rawEnemyHpAfter = state.enemy.hp - playerHit.damage;
+    const newEnemyHp = Math.max(0, rawEnemyHpAfter);
 
     dispatch({ type: 'PLAYER_ATTACK', payload: { damage: playerHit.damage, newEnemyHp, isCrit: playerHit.isCrit } });
 
@@ -1692,7 +1782,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
             const nextEnemy = state.targetEnemyName
               ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
               : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts);
-            dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone, lockedLoop: !!(wouldAdvance && (zoneLocked || portalGated)) } });
+            const overflowNow = state.overflowExpiry && Date.now() < state.overflowExpiry;
+            const overkillDmg = (overflowNow && rawEnemyHpAfter < 0) ? Math.abs(rawEnemyHpAfter) : 0;
+            dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone, lockedLoop: !!(wouldAdvance && (zoneLocked || portalGated)), overflowOverkill: overkillDmg } });
           }
           lockedRef.current = false;
         }, d(1200));

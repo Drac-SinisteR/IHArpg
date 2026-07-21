@@ -166,6 +166,8 @@ export interface GameState {
   ironskinExpiry: number | null;
   burstLevel: number;
   burstExpiry: number | null;
+  overflowExpiry: number | null;
+  exhaustionExpiry: number | null;
   selectedPotionTier: number;
   pitCrystalBuysToday: number;
   pitCrystalResetDate: string;
@@ -196,7 +198,7 @@ export type GameAction =
   | { type: 'PLAYER_ATTACK'; payload: { damage: number; newEnemyHp: number; isCrit: boolean } }
   | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean; isDodge?: boolean } }
   | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number; goblinBloodKey?: string; demonBloodKey?: string; oculusKey?: string } }
-  | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean; lockedLoop?: boolean } }
+  | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean; lockedLoop?: boolean; overflowOverkill?: number } }
   | { type: 'PLAYER_DIED'; payload: { damage: number } }
   | { type: 'RESPAWN'; payload: { enemy: EnemyStats } }
   | { type: 'USE_POTION' }
@@ -234,6 +236,9 @@ export type GameAction =
   | { type: 'USE_BURST' }
   | { type: 'UPGRADE_BURST' }
   | { type: 'CLEAR_BURST' }
+  | { type: 'TRIGGER_OVERFLOW' }
+  | { type: 'CLEAR_OVERFLOW' }
+  | { type: 'CLEAR_EXHAUSTION' }
   | { type: 'LOCK_ZONE'; payload: { zoneId: number } }
   | { type: 'UNLOCK_ZONE' }
   | { type: 'LOCK_ADVANCE_ZONE'; payload: { nextEnemy: EnemyStats } }

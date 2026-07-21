@@ -3582,6 +3582,48 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     </div>
                   );
                 })()}
+
+                {/* Overflow Status */}
+                {(() => {
+                  const now = Date.now();
+                  const overflowActive = !!(state.overflowExpiry && now < state.overflowExpiry);
+                  const exhaustionActive = !!(state.exhaustionExpiry && now < state.exhaustionExpiry) && !overflowActive;
+                  const overflowSecs = overflowActive ? Math.ceil((state.overflowExpiry! - now) / 1000) : 0;
+                  const exhaustSecs = exhaustionActive ? Math.ceil((state.exhaustionExpiry! - now) / 1000) : 0;
+                  return (
+                    <div className="rounded-xl p-3 flex flex-col gap-2 mt-1" style={{ background: 'rgba(15,23,42,0.8)', border: `1px solid ${overflowActive ? 'rgba(250,204,21,0.5)' : exhaustionActive ? 'rgba(100,116,139,0.35)' : 'rgba(255,255,255,0.06)'}` }}>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-base leading-none">{overflowActive ? '💥' : exhaustionActive ? '😴' : '🌀'}</span>
+                        <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: overflowActive ? '#fbbf24' : exhaustionActive ? '#94a3b8' : '#475569' }}>
+                          {overflowActive ? 'OVERFLOW ACTIVE' : exhaustionActive ? 'SKILLS EXHAUSTED' : 'Overflow (Passive)'}
+                        </span>
+                        {overflowActive && (
+                          <span className="ml-auto text-[10px] font-black px-1.5 py-0.5 rounded-full animate-pulse" style={{ background: 'rgba(250,204,21,0.2)', color: '#fbbf24' }}>
+                            {Math.floor(overflowSecs/60)}:{String(overflowSecs%60).padStart(2,'0')}
+                          </span>
+                        )}
+                        {exhaustionActive && (
+                          <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(100,116,139,0.15)', color: '#94a3b8' }}>
+                            {Math.floor(exhaustSecs/60)}:{String(exhaustSecs%60).padStart(2,'0')}
+                          </span>
+                        )}
+                      </div>
+                      {overflowActive && (
+                        <div className="text-[10px] font-bold text-center py-1 rounded-lg animate-pulse" style={{ background: 'rgba(250,204,21,0.15)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.3)' }}>
+                          💥 Overkill damage is carrying over to the next enemy!
+                        </div>
+                      )}
+                      {exhaustionActive && (
+                        <div className="text-[10px] font-bold text-center py-1 rounded-lg" style={{ background: 'rgba(100,116,139,0.12)', color: '#94a3b8', border: '1px solid rgba(100,116,139,0.25)' }}>
+                          😴 Skills locked — exhausted after Overflow
+                        </div>
+                      )}
+                      <p className="text-[9px]" style={{ color: '#334155' }}>
+                        🌀 While all 3 skills are active in combat, there is a 0.05% chance per minute of triggering <strong style={{ color: '#fbbf24' }}>MASSIVE OVERFLOW</strong>: overkill damage chains through enemies for 10 min. Afterwards, skills are exhausted for 30 min.
+                      </p>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* ── Potion Selector ── */}
