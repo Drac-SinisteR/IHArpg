@@ -956,7 +956,7 @@ export function MarketTab() {
                               disabled={busy || !canAffordPartial}
                               onClick={() => {
                                 setBuyingId(listing.id);
-                                setBuyQtyStr(String(listingQty));
+                                setBuyQtyStr('1');
                               }}
                               className="text-[13px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
                               style={{
@@ -972,56 +972,73 @@ export function MarketTab() {
                       </div>
 
                       {/* partial-buy expanded row */}
-                      {isBuyExpanded && (
-                        <div className="flex flex-wrap items-center gap-2 px-3 py-2"
-                          style={{
-                            background: `${col}08`,
-                            borderLeft: `2px solid ${col}`,
-                            borderBottom: `1px solid ${C.border}`,
-                          }}>
-                          <span className="text-[12px] font-black uppercase tracking-widest flex-shrink-0" style={{ color: C.textMuted }}>QTY:</span>
-                          {[1, 5, 10].filter(n => n < listingQty).map(n => (
-                            <button key={n} onClick={() => setBuyQtyStr(String(n))}
+                      {isBuyExpanded && (() => {
+                        const presets = [1, 5, 10, 25, 100, 250, 500, 1000]
+                          .filter(n => n < listingQty);
+                        const maxAffordable = Math.floor(state.player.gold / Number(listing.price_gold));
+                        return (
+                          <div className="flex flex-wrap items-center gap-2 px-3 py-2.5"
+                            style={{
+                              background: `${col}08`,
+                              borderLeft: `2px solid ${col}`,
+                              borderBottom: `1px solid ${C.border}`,
+                            }}>
+                            <span className="text-[12px] font-black uppercase tracking-widest flex-shrink-0" style={{ color: C.textMuted }}>HOW MANY?</span>
+                            {presets.map(n => (
+                              <button key={n} onClick={() => setBuyQtyStr(String(n))}
+                                className="text-[12px] font-black px-2 py-0.5 transition-all active:scale-95"
+                                style={{
+                                  background: parsedBuyQty === n ? `${col}22` : 'transparent',
+                                  color: parsedBuyQty === n ? col : C.textSub,
+                                  border: `1px solid ${parsedBuyQty === n ? col + '60' : C.border}`,
+                                }}>
+                                ×{fmtN(n)}
+                              </button>
+                            ))}
+                            <button onClick={() => setBuyQtyStr(String(listingQty))}
                               className="text-[12px] font-black px-2 py-0.5 transition-all active:scale-95"
                               style={{
-                                background: parsedBuyQty === n ? `${col}22` : 'transparent',
-                                color: parsedBuyQty === n ? col : C.textSub,
-                                border: `1px solid ${parsedBuyQty === n ? col + '60' : C.border}`,
+                                background: parsedBuyQty === listingQty ? `${col}22` : 'transparent',
+                                color: parsedBuyQty === listingQty ? col : C.textSub,
+                                border: `1px solid ${parsedBuyQty === listingQty ? col + '60' : C.border}`,
                               }}>
-                              ×{n}
+                              ×ALL ({fmtN(listingQty)})
                             </button>
-                          ))}
-                          <button onClick={() => setBuyQtyStr(String(listingQty))}
-                            className="text-[12px] font-black px-2 py-0.5 transition-all active:scale-95"
-                            style={{
-                              background: parsedBuyQty === listingQty ? `${col}22` : 'transparent',
-                              color: parsedBuyQty === listingQty ? col : C.textSub,
-                              border: `1px solid ${parsedBuyQty === listingQty ? col + '60' : C.border}`,
-                            }}>
-                            ×MAX ({fmtN(listingQty)})
-                          </button>
-                          <input type="number" min="1" max={listingQty}
-                            value={buyQtyStr}
-                            onChange={e => setBuyQtyStr(e.target.value)}
-                            className="w-16 px-2 py-0.5 text-sm font-black outline-none tabular-nums font-mono"
-                            style={{ background: '#020812', border: `1px solid ${col}55`, color: col, caretColor: col }} />
-                          <span className="text-sm font-black tabular-nums font-mono flex-shrink-0" style={{ color: C.gold }}>
-                            = {fmtN(buyTotal)} ◈
-                          </span>
-                          <button
-                            disabled={busy || state.player.gold < buyTotal || parsedBuyQty < 1}
-                            onClick={() => handleBuy(listing, parsedBuyQty)}
-                            className="ml-auto text-[13px] font-black uppercase tracking-wider px-3 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
-                            style={{
-                              background: state.player.gold >= buyTotal ? C.cyanDim : 'transparent',
-                              color: state.player.gold >= buyTotal ? C.cyan : C.textMuted,
-                              border: `1px solid ${state.player.gold >= buyTotal ? C.borderHi : C.border}`,
-                              boxShadow: state.player.gold >= buyTotal ? `0 0 10px ${C.cyanGlow}` : 'none',
-                            }}>
-                            {busy ? '…' : `▶ CONFIRM ×${parsedBuyQty}`}
-                          </button>
-                        </div>
-                      )}
+                            {maxAffordable < listingQty && maxAffordable > 0 && maxAffordable !== parsedBuyQty && (
+                              <button onClick={() => setBuyQtyStr(String(maxAffordable))}
+                                className="text-[12px] font-black px-2 py-0.5 transition-all active:scale-95"
+                                style={{
+                                  background: parsedBuyQty === maxAffordable ? `${col}22` : 'transparent',
+                                  color: parsedBuyQty === maxAffordable ? col : C.gold,
+                                  border: `1px solid ${parsedBuyQty === maxAffordable ? col + '60' : C.gold + '55'}`,
+                                }}>
+                                ×CAN AFFORD ({fmtN(maxAffordable)})
+                              </button>
+                            )}
+                            <input type="number" min="1" max={listingQty}
+                              value={buyQtyStr}
+                              onChange={e => setBuyQtyStr(e.target.value)}
+                              autoFocus
+                              className="w-24 px-2 py-0.5 text-sm font-black outline-none tabular-nums font-mono"
+                              style={{ background: '#020812', border: `2px solid ${col}88`, color: col, caretColor: col, borderRadius: 4 }} />
+                            <span className="text-sm font-black tabular-nums font-mono flex-shrink-0" style={{ color: C.gold }}>
+                              = {fmtN(buyTotal)} ◈
+                            </span>
+                            <button
+                              disabled={busy || state.player.gold < buyTotal || parsedBuyQty < 1}
+                              onClick={() => handleBuy(listing, parsedBuyQty)}
+                              className="ml-auto text-[13px] font-black uppercase tracking-wider px-3 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                              style={{
+                                background: state.player.gold >= buyTotal ? C.cyanDim : 'transparent',
+                                color: state.player.gold >= buyTotal ? C.cyan : C.textMuted,
+                                border: `1px solid ${state.player.gold >= buyTotal ? C.borderHi : C.border}`,
+                                boxShadow: state.player.gold >= buyTotal ? `0 0 10px ${C.cyanGlow}` : 'none',
+                              }}>
+                              {busy ? '…' : `▶ BUY ×${fmtN(parsedBuyQty)}`}
+                            </button>
+                          </div>
+                        );
+                      })()}
                     </div>
                   );
                 })}
