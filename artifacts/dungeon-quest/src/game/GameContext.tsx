@@ -776,7 +776,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const lvl = state.rageLevel ?? 1;
       const RAGE_MAX = 10_000;
       if (lvl >= RAGE_MAX) return state;
-      const cost = 10_000 * lvl;
+      const cost = lvl >= 500 ? 32_000_000 + 1_000_000 * (lvl - 500)
+                 : lvl >= 200 ? 2_000_000  +   100_000 * (lvl - 200)
+                 :                              10_000  * lvl;
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
       const newLvl = lvl + 1;

@@ -3362,7 +3362,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 const rageDurSec = 600 + (rageLvl - 1) * 10;
                 const rageDurMin = Math.floor(rageDurSec / 60);
                 const rageDurRemSec = rageDurSec % 60;
-                const upgradeCost = rageLvl < RAGE_MAX ? 10_000 * rageLvl : 0;
+                const upgradeCost = rageLvl >= RAGE_MAX ? 0
+                  : rageLvl >= 500 ? 32_000_000 + 1_000_000 * (rageLvl - 500)
+                  : rageLvl >= 200 ? 2_000_000  +   100_000 * (rageLvl - 200)
+                  :                               10_000     * rageLvl;
                 const canAfford = player.gold >= upgradeCost;
                 const rageActive = !!(state.rageExpiry && state.rageExpiry > Date.now());
                 return (
