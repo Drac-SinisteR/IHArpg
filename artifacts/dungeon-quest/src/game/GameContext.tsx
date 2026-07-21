@@ -765,10 +765,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, zerkExpiry: null };
 
     case 'USE_RAGE': {
+      if (state.rageExpiry && state.rageExpiry > Date.now()) return state;
       const lvl = state.rageLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
-      const existing = state.rageExpiry && state.rageExpiry > Date.now() ? state.rageExpiry : Date.now();
-      const rageExpiry = existing + durationMs;
+      const rageExpiry = Date.now() + durationMs;
       const ragePct = (5 + (lvl - 1) * 0.1).toFixed(1);
       return addLog({ ...state, rageExpiry }, `🔥 RAGE activated! +${ragePct}% ATK for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
     }

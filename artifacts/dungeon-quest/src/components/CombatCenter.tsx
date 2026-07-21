@@ -740,7 +740,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               return (
                 <button
                   onClick={() => dispatch({ type: 'USE_RAGE' })}
-                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
+                  disabled={rageOn}
+                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={rageOn ? `Rage active — +${ragePct}% ATK` : `Rage Lv.${rageLvl} — +${ragePct}% ATK`}
                   style={{
                     background: rageOn ? 'rgba(239,68,68,0.25)' : 'rgba(239,68,68,0.10)',
@@ -811,7 +812,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
               return (
                 <button
                   onClick={() => dispatch({ type: 'USE_RAGE' })}
-                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
+                  disabled={rageOn}
+                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
                   title={rageOn ? `Rage active — +${ragePct}% ATK` : `Rage Lv.${rageLvl} — +${ragePct}% ATK`}
                   style={{
                     background: rageOn ? 'rgba(239,68,68,0.25)' : 'rgba(239,68,68,0.10)',
