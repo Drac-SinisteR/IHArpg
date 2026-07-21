@@ -301,7 +301,7 @@ export function MeadowZone() {
           const isOther    = (!isActive && activeNode !== null) || (!isAutoThis && autoNode !== null);
           const nodeRush    = (state.meadowRushUntil ?? 0) > now;
           const curGatherMs = nodeRush ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
-          const elapsed    = isActive && gatherStart !== null ? Math.min(now - gatherStart, curGatherMs) : 0;
+          const elapsed    = isActive && gatherStart !== null ? Math.max(0, Math.min(now - gatherStart, curGatherMs)) : 0;
           const pct        = isActive ? (elapsed / curGatherMs) * 100 : 0;
           const secsLeft   = isActive ? Math.max(0, Math.ceil((curGatherMs - elapsed) / 1000)) : 0;
           const xpPct      = Math.min(100, (xp / xpRequired) * 100);
@@ -379,10 +379,9 @@ export function MeadowZone() {
                 <div className="flex flex-col gap-1.5">
                   <div className="h-3 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
                     <div key={gatherStart ?? 'idle'} className="h-full rounded-full" style={{
+                      width: `${pct}%`,
                       background: `linear-gradient(90deg,${node.color}55,${node.color})`,
                       boxShadow: `0 0 8px ${node.glow}`,
-                      animation: `meadow-gather-fill ${curGatherMs}ms linear forwards`,
-                      animationDelay: gatherStart ? `-${Math.max(0, Date.now() - gatherStart)}ms` : '0ms',
                     }} />
                   </div>
                   <div className="flex items-center gap-2">
