@@ -1485,10 +1485,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.005)
         ? GOBLIN_BLOOD_BY_TIER[goblinTier].key
         : undefined;
-      const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.05)
+      const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.005)
         ? DEMON_BLOOD_BY_TIER[demonTier].key
         : undefined;
-      const oculusKey = (eclipseTier >= 5 && OCULUS_BY_TIER[eclipseTier] && Math.random() < 0.01)
+      const oculusKey = (eclipseTier >= 5 && OCULUS_BY_TIER[eclipseTier] && Math.random() < 0.005)
         ? OCULUS_BY_TIER[eclipseTier].key
         : undefined;
       wSetTimeout(() => {
