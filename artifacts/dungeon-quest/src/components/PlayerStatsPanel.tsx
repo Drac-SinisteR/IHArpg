@@ -1,5 +1,6 @@
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
+import { getTotalAttack, getTotalDefense } from '@/game/engine';
 import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
 
@@ -52,8 +53,15 @@ export function PlayerStatsPanel() {
   const stone = state.meadowResources?.quarry   ?? 0;
   const fish  = state.meadowResources?.fishing  ?? 0;
 
-  const totalAtk = player.baseAttack + (weapon?.attackBonus ?? 0);
-  const totalDef = player.baseDefense + (armor?.defenseBonus ?? 0);
+  const weaponBonus = weapon?.attackBonus ?? 0;
+  const armorBonus  = armor?.defenseBonus ?? 0;
+  const atkBonus    = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
+  const baseAtk     = getTotalAttack(player, weaponBonus) + atkBonus;
+  const rageActive  = !!(state.rageExpiry && state.rageExpiry > Date.now());
+  const rageLvl     = state.rageLevel ?? 1;
+  const rageMult    = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
+  const totalAtk    = Math.floor(baseAtk * rageMult);
+  const totalDef    = getTotalDefense(player, armorBonus);
 
   return (
     <div
@@ -76,7 +84,7 @@ export function PlayerStatsPanel() {
 
       <div className="mx-3 my-0.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
 
-      <StatRow icon="⚔"  label="ATK"    value={fmtC(totalAtk)}                            valueColor="#ffffff" />
+      <StatRow icon={rageActive ? '🔥' : '⚔'} label="ATK" value={rageActive ? `${fmtC(totalAtk)} (+${(5 + (rageLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalAtk)} valueColor={rageActive ? '#f87171' : '#ffffff'} />
       <StatRow icon="🛡"  label="DEF"    value={fmtC(totalDef)}                            valueColor="#ffffff" />
       <StatRow icon="⚡"  label="Agil"   value={player.agility}                            valueColor="#ffffff" />
 
