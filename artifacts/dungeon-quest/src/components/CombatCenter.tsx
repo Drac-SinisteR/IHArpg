@@ -278,8 +278,12 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
 
         return (
           <div
-            className="absolute inset-0 z-30 flex flex-col items-center justify-center p-4"
-            style={{ background: 'rgba(0,10,5,0.93)', backdropFilter: 'blur(3px)' }}
+            className="absolute top-0 right-0 bottom-0 z-30 flex flex-col items-center justify-center p-4"
+            style={{
+              left: playerDead ? 0 : (pitMode ? 108 : 90),
+              background: 'rgba(0,10,5,0.93)',
+              backdropFilter: 'blur(3px)',
+            }}
           >
             {/* ── OMEGA full-screen flash ── */}
             <AnimatePresence>
