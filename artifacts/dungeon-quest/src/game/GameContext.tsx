@@ -87,6 +87,8 @@ function createInitialState(): GameState {
     zerkExpiry: null,
     rageLevel: 1,
     rageExpiry: null,
+    ironskinLevel: 1,
+    ironskinExpiry: null,
     selectedPotionTier: 0,
     pitCrystalBuysToday: 0,
     pitCrystalResetDate: '',
@@ -186,6 +188,8 @@ function loadSave(): GameState | null {
     if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
     if (saved.rageLevel  == null)       saved.rageLevel   = 1;
     saved.rageExpiry = null; // never persist rage across sessions
+    if (saved.ironskinLevel == null)    saved.ironskinLevel = 1;
+    saved.ironskinExpiry = null; // never persist ironskin across sessions
     if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     if (!saved.earnedTitles)              saved.earnedTitles = [];
@@ -788,6 +792,32 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CLEAR_RAGE':
       return { ...state, rageExpiry: null };
+
+    case 'USE_IRONSKIN': {
+      if (state.ironskinExpiry && state.ironskinExpiry > Date.now()) return state;
+      const lvl = state.ironskinLevel ?? 1;
+      const durationMs = (600 + (lvl - 1) * 10) * 1000;
+      const ironskinExpiry = Date.now() + durationMs;
+      const pct = (5 + (lvl - 1) * 0.1).toFixed(1);
+      return addLog({ ...state, ironskinExpiry }, `🛡 IRONSKIN activated! +${pct}% DEF for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
+    }
+    case 'UPGRADE_IRONSKIN': {
+      const lvl = state.ironskinLevel ?? 1;
+      const IRON_MAX = 10_000;
+      if (lvl >= IRON_MAX) return state;
+      const cost = lvl >= 500 ? 32_000_000 + 1_000_000 * (lvl - 500)
+                 : lvl >= 200 ? 2_000_000  +   100_000 * (lvl - 200)
+                 :                              10_000  * lvl;
+      if (state.player.gold < cost) return state;
+      const p = { ...state.player, gold: state.player.gold - cost };
+      const newLvl = lvl + 1;
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(1);
+      const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
+      return addLog({ ...state, player: p, ironskinLevel: newLvl }, `🛡 Ironskin upgraded to Lv.${newLvl}! (+${newPct}% DEF, ${newDur}m duration)`, 'system');
+    }
+    case 'CLEAR_IRONSKIN':
+      return { ...state, ironskinExpiry: null };
+
     case 'COLLECT_SKY_MATERIAL': {
       const gained = action.payload.amount;
       const total = (state.skyFortressMaterials ?? 0) + gained;
@@ -1513,6 +1543,18 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     return () => wClearTimer(t);
   }, [state.rageExpiry]);
 
+  // Clear Ironskin when expiry is reached
+  useEffect(() => {
+    if (!state.ironskinExpiry) return;
+    const remaining = state.ironskinExpiry - Date.now();
+    if (remaining <= 0) {
+      dispatch({ type: 'CLEAR_IRONSKIN' });
+      return;
+    }
+    const t = wSetTimeout(() => dispatch({ type: 'CLEAR_IRONSKIN' }), remaining);
+    return () => wClearTimer(t);
+  }, [state.ironskinExpiry]);
+
   // Defensive: if phase is conclusively idle, ensure lockedRef is reset.
   // Guards against lockedRef getting stuck true if a combat timeout chain
   // fails to complete (e.g. after HMR or unexpected React remount).
@@ -1537,7 +1579,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const rageLvl = state.rageLevel ?? 1;
     const rageMult = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
     const totalAttack = Math.floor(baseAtk * rageMult);
-    const totalDefense = getTotalDefense(state.player, armorBonus);
+    const ironskinActive = state.ironskinExpiry && Date.now() < state.ironskinExpiry;
+    const ironskinLvl = state.ironskinLevel ?? 1;
+    const ironskinMult = ironskinActive ? (1 + (5 + (ironskinLvl - 1) * 0.1) / 100) : 1;
+    const totalDefense = Math.floor(getTotalDefense(state.player, armorBonus) * ironskinMult);
 
     const playerHit = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, state.player.critDamage);
     const newEnemyHp = Math.max(0, state.enemy.hp - playerHit.damage);

@@ -57,11 +57,14 @@ export function PlayerStatsPanel() {
   const armorBonus  = armor?.defenseBonus ?? 0;
   const atkBonus    = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
   const baseAtk     = getTotalAttack(player, weaponBonus) + atkBonus;
-  const rageActive  = !!(state.rageExpiry && state.rageExpiry > Date.now());
-  const rageLvl     = state.rageLevel ?? 1;
-  const rageMult    = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
-  const totalAtk    = Math.floor(baseAtk * rageMult);
-  const totalDef    = getTotalDefense(player, armorBonus);
+  const rageActive      = !!(state.rageExpiry && state.rageExpiry > Date.now());
+  const rageLvl         = state.rageLevel ?? 1;
+  const rageMult        = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
+  const totalAtk        = Math.floor(baseAtk * rageMult);
+  const ironskinActive  = !!(state.ironskinExpiry && state.ironskinExpiry > Date.now());
+  const ironskinLvl     = state.ironskinLevel ?? 1;
+  const ironskinMult    = ironskinActive ? (1 + (5 + (ironskinLvl - 1) * 0.1) / 100) : 1;
+  const totalDef        = Math.floor(getTotalDefense(player, armorBonus) * ironskinMult);
 
   return (
     <div
@@ -85,7 +88,7 @@ export function PlayerStatsPanel() {
       <div className="mx-3 my-0.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
 
       <StatRow icon={rageActive ? '🔥' : '⚔'} label="ATK" value={rageActive ? `${fmtC(totalAtk)} (+${(5 + (rageLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalAtk)} valueColor={rageActive ? '#f87171' : '#ffffff'} />
-      <StatRow icon="🛡"  label="DEF"    value={fmtC(totalDef)}                            valueColor="#ffffff" />
+      <StatRow icon={ironskinActive ? '🔵' : '🛡'} label="DEF" value={ironskinActive ? `${fmtC(totalDef)} (+${(5 + (ironskinLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalDef)} valueColor={ironskinActive ? '#60a5fa' : '#ffffff'} />
       <StatRow icon="⚡"  label="Agil"   value={player.agility}                            valueColor="#ffffff" />
 
       <div className="mx-3 my-1 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />

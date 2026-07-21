@@ -162,6 +162,8 @@ export interface GameState {
   zerkExpiry: number | null;
   rageLevel: number;
   rageExpiry: number | null;
+  ironskinLevel: number;
+  ironskinExpiry: number | null;
   selectedPotionTier: number;
   pitCrystalBuysToday: number;
   pitCrystalResetDate: string;
@@ -224,6 +226,9 @@ export type GameAction =
   | { type: 'USE_RAGE' }
   | { type: 'UPGRADE_RAGE' }
   | { type: 'CLEAR_RAGE' }
+  | { type: 'USE_IRONSKIN' }
+  | { type: 'UPGRADE_IRONSKIN' }
+  | { type: 'CLEAR_IRONSKIN' }
   | { type: 'LOCK_ZONE'; payload: { zoneId: number } }
   | { type: 'UNLOCK_ZONE' }
   | { type: 'LOCK_ADVANCE_ZONE'; payload: { nextEnemy: EnemyStats } }

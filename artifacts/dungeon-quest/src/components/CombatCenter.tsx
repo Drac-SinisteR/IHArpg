@@ -84,6 +84,15 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     return () => clearInterval(id);
   }, [state.rageExpiry]);
 
+  const [ironSecsLeft, setIronSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.ironskinExpiry) { setIronSecsLeft(0); return; }
+    const tick = () => setIronSecsLeft(Math.max(0, Math.ceil((state.ironskinExpiry! - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.ironskinExpiry]);
+
   const [_nodeTick, setNodeTick] = useState(0);
   const [fieldAutoGather, setFieldAutoGather] = useState(false);
   const [fieldPopups, setFieldPopups] = useState<FieldPopup[]>([]);
@@ -754,6 +763,29 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                 </button>
               );
             })()}
+            {(() => {
+              const ironOn = ironSecsLeft > 0;
+              const ironLvl = state.ironskinLevel ?? 1;
+              const ironPct = (5 + (ironLvl - 1) * 0.1).toFixed(1);
+              const mm2 = String(Math.floor(ironSecsLeft / 60)).padStart(2, '0');
+              const ss2 = String(ironSecsLeft % 60).padStart(2, '0');
+              return (
+                <button
+                  onClick={() => dispatch({ type: 'USE_IRONSKIN' })}
+                  disabled={ironOn}
+                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
+                  title={ironOn ? `Ironskin active — +${ironPct}% DEF` : `Ironskin Lv.${ironLvl} — +${ironPct}% DEF`}
+                  style={{
+                    background: ironOn ? 'rgba(59,130,246,0.25)' : 'rgba(59,130,246,0.10)',
+                    color: ironOn ? '#93c5fd' : '#3b82f6',
+                    border: ironOn ? '1px solid rgba(59,130,246,0.6)' : '1px solid rgba(59,130,246,0.3)',
+                    boxShadow: ironOn ? '0 0 8px rgba(59,130,246,0.35)' : 'none',
+                  }}
+                >
+                  {ironOn ? `🔵 ${mm2}:${ss2}` : '🛡 IRON'}
+                </button>
+              );
+            })()}
             <button
               onClick={() => setAutoAttack(a => !a)}
               className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
@@ -823,6 +855,29 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
                   }}
                 >
                   {rageOn ? `🔥 ${mm}:${ss}` : '👊 RAGE'}
+                </button>
+              );
+            })()}
+            {(() => {
+              const ironOn = ironSecsLeft > 0;
+              const ironLvl = state.ironskinLevel ?? 1;
+              const ironPct = (5 + (ironLvl - 1) * 0.1).toFixed(1);
+              const mm2 = String(Math.floor(ironSecsLeft / 60)).padStart(2, '0');
+              const ss2 = String(ironSecsLeft % 60).padStart(2, '0');
+              return (
+                <button
+                  onClick={() => dispatch({ type: 'USE_IRONSKIN' })}
+                  disabled={ironOn}
+                  className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:cursor-not-allowed"
+                  title={ironOn ? `Ironskin active — +${ironPct}% DEF` : `Ironskin Lv.${ironLvl} — +${ironPct}% DEF`}
+                  style={{
+                    background: ironOn ? 'rgba(59,130,246,0.25)' : 'rgba(59,130,246,0.10)',
+                    color: ironOn ? '#93c5fd' : '#3b82f6',
+                    border: ironOn ? '1px solid rgba(59,130,246,0.6)' : '1px solid rgba(59,130,246,0.3)',
+                    boxShadow: ironOn ? '0 0 8px rgba(59,130,246,0.35)' : 'none',
+                  }}
+                >
+                  {ironOn ? `🔵 ${mm2}:${ss2}` : '🛡 IRON'}
                 </button>
               );
             })()}
