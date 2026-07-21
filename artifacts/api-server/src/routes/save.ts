@@ -3,6 +3,7 @@ import { getAuth } from "@clerk/express";
 import { pool } from "../lib/db";
 
 const DEV_ACCOUNTS = ["1ManMonsteR", "DracSinisteR", "SilverDragoN"];
+const MAX_SNAPSHOTS_PER_USER = 20;
 
 const router = Router();
 
@@ -87,6 +88,109 @@ router.delete("/", async (req, res): Promise<void> => {
   res.json({ ok: true });
 });
 
+// ── Snapshot: push a point-in-time backup ─────────────────────────────────
+router.post("/snapshot", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const { username, playerLevel, zoneId, saveData } = req.body as {
+    username: string; playerLevel: number; zoneId: number; saveData: Record<string, unknown>;
+  };
+  if (!username || !saveData || playerLevel == null) {
+    res.status(400).json({ error: "username, playerLevel, and saveData required" });
+    return;
+  }
+
+  await pool.query(
+    `INSERT INTO save_snapshots (user_id, username, player_level, zone_id, save_data)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [auth.userId, username.trim().slice(0, 30), Math.floor(playerLevel), Math.floor(zoneId ?? 0), JSON.stringify(saveData)],
+  );
+
+  // Prune oldest snapshots beyond the cap
+  await pool.query(
+    `DELETE FROM save_snapshots WHERE id IN (
+       SELECT id FROM save_snapshots WHERE user_id = $1
+       ORDER BY created_at DESC OFFSET $2
+     )`,
+    [auth.userId, MAX_SNAPSHOTS_PER_USER],
+  );
+
+  res.json({ ok: true });
+});
+
+// ── List own snapshots ─────────────────────────────────────────────────────
+router.get("/snapshots", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const result = await pool.query(
+    `SELECT id, username, player_level, zone_id, created_at
+     FROM save_snapshots WHERE user_id = $1
+     ORDER BY created_at DESC LIMIT $2`,
+    [auth.userId, MAX_SNAPSHOTS_PER_USER],
+  );
+
+  res.json({ snapshots: result.rows });
+});
+
+// ── Admin: list snapshots for any player ──────────────────────────────────
+router.get("/admin/snapshots", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const callerRow = await pool.query(`SELECT username FROM player_stats WHERE user_id = $1`, [auth.userId]);
+  if (!DEV_ACCOUNTS.includes(callerRow.rows[0]?.username ?? "")) {
+    res.status(403).json({ error: "Forbidden" }); return;
+  }
+
+  const { username } = req.query as { username: string };
+  if (!username) { res.status(400).json({ error: "username required" }); return; }
+
+  const result = await pool.query(
+    `SELECT id, username, player_level, zone_id, created_at
+     FROM save_snapshots WHERE LOWER(username) = LOWER($1)
+     ORDER BY created_at DESC LIMIT 50`,
+    [username.trim()],
+  );
+
+  res.json({ snapshots: result.rows });
+});
+
+// ── Admin: restore player to a snapshot ───────────────────────────────────
+router.post("/admin/restore", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const callerRow = await pool.query(`SELECT username FROM player_stats WHERE user_id = $1`, [auth.userId]);
+  if (!DEV_ACCOUNTS.includes(callerRow.rows[0]?.username ?? "")) {
+    res.status(403).json({ error: "Forbidden" }); return;
+  }
+
+  const { snapshotId, username } = req.body as { snapshotId: number; username: string };
+  if (!snapshotId || !username) { res.status(400).json({ error: "snapshotId and username required" }); return; }
+
+  const snap = await pool.query(
+    `SELECT * FROM save_snapshots WHERE id = $1 AND LOWER(username) = LOWER($2)`,
+    [snapshotId, username.trim()],
+  );
+  if (snap.rows.length === 0) { res.status(404).json({ error: "Snapshot not found" }); return; }
+
+  const { save_data, user_id: snapUserId, username: snapUsername } = snap.rows[0];
+
+  await pool.query(
+    `INSERT INTO game_saves (user_id, username, save_data, updated_at)
+     VALUES ($1, $2, $3, NOW())
+     ON CONFLICT (user_id) DO UPDATE SET
+       save_data  = EXCLUDED.save_data,
+       updated_at = NOW()`,
+    [snapUserId, snapUsername, JSON.stringify(save_data)],
+  );
+
+  res.json({ ok: true, restoredTo: snap.rows[0].created_at, playerLevel: snap.rows[0].player_level });
+});
+
+// ── Admin: delete player ───────────────────────────────────────────────────
 router.delete("/admin/player", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
@@ -115,6 +219,7 @@ router.delete("/admin/player", async (req, res): Promise<void> => {
     `DELETE FROM market_listings WHERE seller_name ILIKE $1 RETURNING id`,
     [username.trim()],
   );
+  await pool.query(`DELETE FROM save_snapshots WHERE LOWER(username) = LOWER($1)`, [username.trim()]);
 
   res.json({
     ok: true,

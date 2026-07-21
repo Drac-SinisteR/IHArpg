@@ -7,6 +7,7 @@ import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpTo
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
 import type { TitleBonus } from './titles';
+import { notifyCloudSaved } from '@/lib/cloudSaveSignal';
 
 const SAVE_KEY = 'dungeon-quest-save';
 const HERO_IMAGE_KEY = 'dq-hero-image';
@@ -140,7 +141,10 @@ function loadSave(): GameState | null {
     if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
     if (!saved.rarityKillCounts) saved.rarityKillCounts = {};
     if (!saved.deathLog) saved.deathLog = [];
-    if (TRANSIENT_PHASES.has(saved.phase)) saved.phase = 'idle';
+    if (TRANSIENT_PHASES.has(saved.phase)) {
+      saved.phase = 'idle';
+      if (saved.enemy && saved.enemy.hp <= 0) saved.enemy = { ...saved.enemy, hp: saved.enemy.maxHp };
+    }
     if (saved.player.agility    == null) saved.player.agility    = 3;
     if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
     if (saved.player.critChance == null) saved.player.critChance = 0.05;
@@ -161,15 +165,6 @@ function loadSave(): GameState | null {
     if (saved.pitMode        == null) saved.pitMode        = false;
     if (saved.pitWave        == null) saved.pitWave        = 0;
     if (saved.pitSoulsThisRun == null) saved.pitSoulsThisRun = 0;
-    // On reload, any mid-combat phase means timers were lost — reset to idle so combat can resume.
-    // If the enemy was already at 0 HP (kill was in-flight), restore max HP so auto-attack kills it cleanly.
-    const TRANSIENT_PHASES = ['player-attacking', 'enemy-attacking', 'enemy-dead'];
-    if (TRANSIENT_PHASES.includes(saved.phase)) {
-      saved.phase = 'idle';
-      if (saved.enemy && saved.enemy.hp <= 0) {
-        saved.enemy = { ...saved.enemy, hp: saved.enemy.maxHp };
-      }
-    }
     if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     if (!saved.masteryShields)       saved.masteryShields = {};
@@ -277,12 +272,30 @@ function saveState(state: GameState) {
 
 async function pushSaveToServer(state: GameState): Promise<void> {
   try {
-    await fetch('/api/save', {
+    const res = await fetch('/api/save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       keepalive: true,
       body: JSON.stringify({ username: state.player.name, saveData: state }),
+    });
+    if (res.ok) notifyCloudSaved();
+  } catch {}
+}
+
+async function pushSnapshotToServer(state: GameState): Promise<void> {
+  try {
+    await fetch('/api/save/snapshot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      keepalive: true,
+      body: JSON.stringify({
+        username: state.player.name,
+        playerLevel: state.player.level,
+        zoneId: state.zone.zoneId,
+        saveData: state,
+      }),
     });
   } catch {}
 }
@@ -1402,8 +1415,24 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       deleteServerSave();
       return createInitialState();
     case 'LOAD_SERVER_SAVE': {
-      const s = action.payload;
-      return { ...loadSave() ?? createInitialState(), ...s, atkBonusExpiry: Date.now() + ATK_BONUS_DURATION };
+      const serverRaw = action.payload as GameState;
+      // Apply transient-phase reset + enemy HP restore to server save too
+      const serverSave: GameState = {
+        ...serverRaw,
+        phase: TRANSIENT_PHASES.has(serverRaw.phase) ? 'idle' : serverRaw.phase,
+        rageExpiry: null, ironskinExpiry: null, burstExpiry: null,
+        overflowExpiry: null, exhaustionExpiry: null,
+        skyLockStruck: false, rareDropToast: null,
+        enemy: serverRaw.enemy && serverRaw.enemy.hp <= 0
+          ? { ...serverRaw.enemy, hp: serverRaw.enemy.maxHp }
+          : serverRaw.enemy,
+      };
+      const localSave = loadSave();
+      // Use whichever save has a higher player level — prevents stale server data overwriting local progress
+      const best = localSave && localSave.player.level > serverSave.player.level ? localSave : serverSave;
+      // Persist the winning save back to localStorage so future refreshes have the best version
+      saveState(best);
+      return { ...best, atkBonusExpiry: Date.now() + ATK_BONUS_DURATION };
     }
     case 'CLEAR_ATK_BONUS':
       return { ...state, atkBonusExpiry: null };
@@ -1575,6 +1604,17 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       clearInterval(interval);
     };
   }, []);
+
+  // Milestone snapshots — push a server backup every 50 levels
+  const lastSnapshotLevelRef = useRef(0);
+  useEffect(() => {
+    const level = state.player.level;
+    const milestone = Math.floor(level / 50) * 50;
+    if (milestone > 0 && milestone > lastSnapshotLevelRef.current) {
+      lastSnapshotLevelRef.current = milestone;
+      pushSnapshotToServer(stateRef.current);
+    }
+  }, [state.player.level]);
 
   // Check time-based titles + tick bonding every 60 seconds
   useEffect(() => {

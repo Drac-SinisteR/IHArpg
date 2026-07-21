@@ -5,6 +5,7 @@ import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { getEventCountdown } from '@/lib/eventUtils';
 import { getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
 import { ZONES } from '@/game/data';
+import { CloudSaveStatus } from './CloudSaveStatus';
 
 const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
 
@@ -136,6 +137,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
             <span className="text-[11px] font-semibold" style={{ color: '#f87171' }}>Refresh often!</span>
           </div>
         </div>
+        <CloudSaveStatus />
         <div className="flex items-center gap-1">
           {isBoostDev && (
             <button
