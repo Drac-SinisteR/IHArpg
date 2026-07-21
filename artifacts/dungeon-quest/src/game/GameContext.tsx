@@ -94,6 +94,9 @@ function createInitialState(): GameState {
     burstExpiry: null,
     overflowExpiry: null,
     exhaustionExpiry: null,
+    overflowLevel: 1,
+    overflowXp: 0,
+    overflowTotalActivations: 0,
     selectedPotionTier: 0,
     pitCrystalBuysToday: 0,
     pitCrystalResetDate: '',
@@ -200,6 +203,9 @@ function loadSave(): GameState | null {
     saved.burstExpiry = null; // never persist burst across sessions
     saved.overflowExpiry = null; // never persist overflow across sessions
     saved.exhaustionExpiry = null; // never persist exhaustion across sessions
+    if (saved.overflowLevel == null)            saved.overflowLevel = 1;
+    if (saved.overflowXp == null)               saved.overflowXp = 0;
+    if (saved.overflowTotalActivations == null) saved.overflowTotalActivations = 0;
     if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     if (!saved.earnedTitles)              saved.earnedTitles = [];
@@ -907,12 +913,27 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, burstExpiry: null };
 
     case 'TRIGGER_OVERFLOW': {
-      const overflowDuration  = 10 * 60 * 1000; // 10 min active
-      const exhaustDuration   = 40 * 60 * 1000; // 30 min exhaustion starts at overflow trigger (40 min from now total)
+      const overflowDuration  = 10 * 60 * 1000;
+      const exhaustDuration   = 40 * 60 * 1000;
       const overflowExpiry    = Date.now() + overflowDuration;
       const exhaustionExpiry  = Date.now() + exhaustDuration;
-      let s = addLog({ ...state, overflowExpiry, exhaustionExpiry }, '💥 MASSIVE OVERFLOW TRIGGERED! All damage overkill carries over for 10 min!', 'system');
+      // Overflow Skill XP + leveling (1 XP per activation, same arc as gathering)
+      const OVERFLOW_MAX_LVL = 1000;
+      const curLvl  = state.overflowLevel ?? 1;
+      const newXpRaw = (state.overflowXp ?? 0) + 1;
+      const xpReq   = Math.floor(41 * Math.pow(2, curLvl - 1));
+      const didLevel = curLvl < OVERFLOW_MAX_LVL && newXpRaw >= xpReq;
+      const newLvl  = didLevel ? curLvl + 1 : curLvl;
+      const newXp   = didLevel ? newXpRaw - xpReq : newXpRaw;
+      const activations = (state.overflowTotalActivations ?? 0) + 1;
+      let s = addLog(
+        { ...state, overflowExpiry, exhaustionExpiry, overflowLevel: newLvl, overflowXp: newXp, overflowTotalActivations: activations },
+        '💥 MASSIVE OVERFLOW TRIGGERED! All damage overkill carries over for 10 min!', 'system'
+      );
       s = addLog(s, '⚠ Warning: After Overflow ends, skills are EXHAUSTED for 30 min!', 'system');
+      if (didLevel) {
+        s = addLog(s, `🌀 Overflow Skill reached Lv.${newLvl}! (+${newLvl}% overkill dmg, +${(newLvl * 0.01).toFixed(2)}% trigger chance)`, 'system');
+      }
       return s;
     }
     case 'CLEAR_OVERFLOW':
@@ -1720,24 +1741,39 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
   const overflowCheckRef = useRef({
     rageExpiry: null as number | null, ironskinExpiry: null as number | null, burstExpiry: null as number | null,
     overflowExpiry: null as number | null, exhaustionExpiry: null as number | null, phase: 'idle' as string,
+    overflowLevel: 1, enemyName: '' as string,
   });
   useEffect(() => {
     overflowCheckRef.current = {
       rageExpiry: state.rageExpiry, ironskinExpiry: state.ironskinExpiry, burstExpiry: state.burstExpiry,
       overflowExpiry: state.overflowExpiry, exhaustionExpiry: state.exhaustionExpiry, phase: state.phase,
+      overflowLevel: state.overflowLevel ?? 1, enemyName: state.enemy?.name ?? '',
     };
   });
 
-  // OVERFLOW: once per 60s, 0.05% chance if all 3 skills active and in combat
+  // OVERFLOW: once per 60s, base 0.05% chance + 0.01% per overflow level if all 3 skills active and in combat
   useEffect(() => {
     const id = setInterval(() => {
-      const { rageExpiry, ironskinExpiry, burstExpiry, overflowExpiry, exhaustionExpiry, phase } = overflowCheckRef.current;
+      const { rageExpiry, ironskinExpiry, burstExpiry, overflowExpiry, exhaustionExpiry, phase, overflowLevel, enemyName } = overflowCheckRef.current;
       const now = Date.now();
       if ((overflowExpiry && now < overflowExpiry) || (exhaustionExpiry && now < exhaustionExpiry)) return;
       const inCombat = phase === 'player-attacking' || phase === 'enemy-attacking' || phase === 'idle';
       const allSkillsOn = rageExpiry && now < rageExpiry && ironskinExpiry && now < ironskinExpiry && burstExpiry && now < burstExpiry;
-      if (inCombat && allSkillsOn && Math.random() < 0.0005) {
-        dispatch({ type: 'TRIGGER_OVERFLOW' });
+      const triggerChance = 0.0005 + (overflowLevel - 1) * 0.0001;
+      if (inCombat && allSkillsOn && Math.random() < triggerChance) {
+        dispatch({ type: 'TRIGGER_OVERFLOW', payload: { enemyName } });
+        // Broadcast to world chat
+        const s = stateRef.current;
+        const fightingName = enemyName || 'an enemy';
+        fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify({
+            username: s.player.name,
+            message: `💥 OVERFLOW Lv.${overflowLevel}! ${s.player.name} (Lv.${s.player.level}) erupts vs ${fightingName}! Overkill chains for 10 min! (+${overflowLevel}% dmg)`,
+          }),
+        }).catch(() => {});
       }
     }, 60_000);
     return () => clearInterval(id);
@@ -1841,7 +1877,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
               ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
               : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts);
             const overflowNow = state.overflowExpiry && Date.now() < state.overflowExpiry;
-            const overkillDmg = (overflowNow && rawEnemyHpAfter < 0) ? Math.abs(rawEnemyHpAfter) : 0;
+            const rawOverkill = (overflowNow && rawEnemyHpAfter < 0) ? Math.abs(rawEnemyHpAfter) : 0;
+            const overflowDmgBonus = 1 + ((state.overflowLevel ?? 1) - 1) * 0.01;
+            const overkillDmg = rawOverkill > 0 ? Math.floor(rawOverkill * overflowDmgBonus) : 0;
             dispatch({ type: 'SPAWN_NEXT_ENEMY', payload: { enemy: nextEnemy, advanceZone: !!advanceZone, lockedLoop: !!(wouldAdvance && (zoneLocked || portalGated)), overflowOverkill: overkillDmg } });
           }
           lockedRef.current = false;

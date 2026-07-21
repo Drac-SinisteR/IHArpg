@@ -3632,9 +3632,87 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           😴 Skills locked — exhausted after Overflow
                         </div>
                       )}
-                      <p className="text-xs" style={{ color: '#94a3b8' }}>
-                        🌀 While all 3 skills are active in combat, there is a 0.05% chance per minute of triggering <strong style={{ color: '#fbbf24' }}>MASSIVE OVERFLOW</strong>: overkill damage chains through enemies for 10 min. Afterwards, skills are exhausted for 30 min.
-                      </p>
+                      {(() => {
+                        const ovLvl = state.overflowLevel ?? 1;
+                        const triggerPct = (0.05 + (ovLvl - 1) * 0.01).toFixed(2);
+                        const dmgBonus = ovLvl;
+                        return (
+                          <p className="text-xs" style={{ color: '#94a3b8' }}>
+                            🌀 While all 3 skills are active in combat, there is a <strong style={{ color: '#fbbf24' }}>{triggerPct}%</strong> chance per minute of triggering <strong style={{ color: '#fbbf24' }}>MASSIVE OVERFLOW</strong>: overkill damage (×<strong style={{ color: '#fbbf24' }}>{(1 + (dmgBonus - 1) * 0.01).toFixed(2)}</strong> bonus) chains through enemies for 10 min. Afterwards, skills are exhausted for 30 min.
+                          </p>
+                        );
+                      })()}
+                    </div>
+                  );
+                })()}
+
+                {/* ── Overflow Level ── */}
+                {(() => {
+                  const OVERFLOW_MAX_LVL = 1000;
+                  const ovLvl  = state.overflowLevel ?? 1;
+                  const ovXp   = state.overflowXp ?? 0;
+                  const ovAct  = state.overflowTotalActivations ?? 0;
+                  const xpReq  = Math.floor(41 * Math.pow(2, ovLvl - 1));
+                  const xpPct  = ovLvl >= OVERFLOW_MAX_LVL ? 100 : Math.min(100, (ovXp / xpReq) * 100);
+                  const triggerChance = (0.05 + (ovLvl - 1) * 0.01).toFixed(2);
+                  const dmgBonus = ovLvl;
+                  return (
+                    <div className="rounded-xl p-3 flex flex-col gap-2 mt-1"
+                      style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(250,204,21,0.2)' }}>
+                      {/* Header */}
+                      <div className="flex items-center gap-2">
+                        <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #fbbf24)' }}>🌀</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-black uppercase tracking-widest leading-none" style={{ color: '#fbbf24' }}>Overflow Skill</div>
+                          <div className="text-xs text-slate-300 leading-none mt-0.5">Passive — activates automatically</div>
+                        </div>
+                        <div className="flex flex-col items-end gap-0.5">
+                          <span className="text-base font-black tabular-nums leading-none" style={{ color: '#fbbf24' }}>
+                            {ovLvl >= OVERFLOW_MAX_LVL ? '✦ MAX' : `Lv.${ovLvl}`}
+                          </span>
+                          <span className="text-xs text-slate-300 tabular-nums">{ovAct.toLocaleString()} activations</span>
+                        </div>
+                      </div>
+
+                      {/* XP bar */}
+                      {ovLvl < OVERFLOW_MAX_LVL ? (
+                        <div>
+                          <div className="flex justify-between text-xs mb-0.5" style={{ color: '#94a3b8' }}>
+                            <span>XP to next level</span>
+                            <span className="tabular-nums">{ovXp} / {xpReq}</span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                            <div className="h-full rounded-full transition-all duration-500"
+                              style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg, rgba(251,191,36,0.6), #fbbf24)' }} />
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-xs font-bold text-center py-0.5 rounded-lg"
+                          style={{ background: 'rgba(251,191,36,0.12)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.3)' }}>
+                          ✦ Maximum Level Reached
+                        </div>
+                      )}
+
+                      {/* Current bonuses */}
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg"
+                          style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.2)' }}>
+                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#fbbf24' }}>Overkill Dmg</span>
+                          <span className="text-base font-black" style={{ color: '#fde68a' }}>×{(1 + (dmgBonus - 1) * 0.01).toFixed(2)}</span>
+                        </div>
+                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg"
+                          style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.2)' }}>
+                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#fbbf24' }}>Trigger Chance</span>
+                          <span className="text-base font-black" style={{ color: '#fde68a' }}>{triggerChance}%<span className="text-xs font-normal">/min</span></span>
+                        </div>
+                      </div>
+
+                      {/* Next level preview */}
+                      {ovLvl < OVERFLOW_MAX_LVL && (
+                        <div className="text-xs px-0.5" style={{ color: '#94a3b8' }}>
+                          Next → ×{(1 + ovLvl * 0.01).toFixed(2)} overkill · {(0.05 + ovLvl * 0.01).toFixed(2)}% trigger · 1 XP per activation
+                        </div>
+                      )}
                     </div>
                   );
                 })()}

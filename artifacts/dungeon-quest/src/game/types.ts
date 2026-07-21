@@ -168,6 +168,9 @@ export interface GameState {
   burstExpiry: number | null;
   overflowExpiry: number | null;
   exhaustionExpiry: number | null;
+  overflowLevel?: number;
+  overflowXp?: number;
+  overflowTotalActivations?: number;
   selectedPotionTier: number;
   pitCrystalBuysToday: number;
   pitCrystalResetDate: string;
@@ -236,7 +239,7 @@ export type GameAction =
   | { type: 'USE_BURST' }
   | { type: 'UPGRADE_BURST' }
   | { type: 'CLEAR_BURST' }
-  | { type: 'TRIGGER_OVERFLOW' }
+  | { type: 'TRIGGER_OVERFLOW'; payload?: { enemyName?: string } }
   | { type: 'CLEAR_OVERFLOW' }
   | { type: 'CLEAR_EXHAUSTION' }
   | { type: 'LOCK_ZONE'; payload: { zoneId: number } }
