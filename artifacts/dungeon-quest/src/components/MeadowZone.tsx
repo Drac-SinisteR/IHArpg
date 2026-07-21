@@ -289,7 +289,8 @@ export function MeadowZone() {
       </AnimatePresence>
 
       {/* ── Node cards ── */}
-      <div className="flex-1 grid grid-cols-2 gap-3 p-3 content-start overflow-y-auto">
+      <div className="flex-1 min-h-0 grid grid-cols-2 gap-3 p-3 content-start overflow-y-auto"
+        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
         {NODES.map(node => {
           const level      = nodeLevel[node.key];
           const xp         = nodeXp[node.key];
