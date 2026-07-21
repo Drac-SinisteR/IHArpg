@@ -13,6 +13,8 @@ export interface TodayPlayer {
   player_level: number;
   current_zone_id: number;
   last_seen: string;
+  top_gather_skill: string;
+  top_gather_level: number;
 }
 
 export interface GlobalStats {

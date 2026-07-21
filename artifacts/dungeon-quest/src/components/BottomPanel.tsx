@@ -203,26 +203,41 @@ function timeAgo(iso: string): string {
   return `${Math.floor(hrs / 24)}d ago`;
 }
 
-type BoardSort = 'kills' | 'level' | 'zone';
+type BoardSort = 'kills' | 'level' | 'zone' | 'gather';
+
+const GATHER_LABEL: Record<string, string> = {
+  forest: 'Forestry', mountain: 'Mining', quarry: 'Quarrying', fishing: 'Fishing',
+};
+
+function fmtGather(skill: string, level: number): string {
+  return level > 1 ? `${GATHER_LABEL[skill] ?? skill} Lv.${level}` : '—';
+}
 
 function BoardsTab() {
   const { state } = useGame();
   const stats = useGlobalStats();
   const { topPlayer, totalDeaths, onlinePlayers, todayPlayers } = stats;
-  const [sortBy, setSortBy] = useState<BoardSort>('kills');
+  const [sortBy, setSortBy]   = useState<BoardSort>('kills');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const onlineSet = new Set(onlinePlayers.map(p => p.username));
   const DEV_ACCOUNTS = new Set(['1ManMonsteR', 'DracSinisteR', 'SilverDragoN']);
 
+  function handleSort(col: BoardSort) {
+    if (col === sortBy) setSortDir(d => d === 'desc' ? 'asc' : 'desc');
+    else { setSortBy(col); setSortDir('desc'); }
+  }
+
   const sortFn = (a: (typeof todayPlayers)[0], b: (typeof todayPlayers)[0]) => {
-    if (sortBy === 'kills') return b.total_kills - a.total_kills;
-    if (sortBy === 'level') return b.player_level - a.player_level;
-    return b.furthest_zone_id - a.furthest_zone_id;
+    let diff = 0;
+    if (sortBy === 'kills')  diff = b.total_kills - a.total_kills;
+    else if (sortBy === 'level')  diff = b.player_level - a.player_level;
+    else if (sortBy === 'zone')   diff = b.furthest_zone_id - a.furthest_zone_id;
+    else if (sortBy === 'gather') diff = b.top_gather_level - a.top_gather_level;
+    return sortDir === 'desc' ? diff : -diff;
   };
 
   const rankedPlayers = todayPlayers.filter(p => !DEV_ACCOUNTS.has(p.username)).sort(sortFn);
-  const devPlayers    = todayPlayers.filter(p =>  DEV_ACCOUNTS.has(p.username)).sort(sortFn);
-
-  const recordZone = ZONES[state.recordKillsZoneId ?? state.maxZoneReached] ?? ZONES[0];
+  const devPlayers    = todayPlayers.filter(p =>  DEV_ACCOUNTS.has(p.username));
 
   const bossCountMap = state.zoneBossKillCount ?? {};
   const clearedZoneIds = Object.keys(bossCountMap).map(Number).filter(id => bossCountMap[id] > 0);
@@ -230,24 +245,28 @@ function BoardsTab() {
   const furthestClearedZone = furthestClearedId >= 0 ? (ZONES[furthestClearedId] ?? null) : null;
   const furthestClearedCount = furthestClearedId >= 0 ? (bossCountMap[furthestClearedId] ?? 0) : 0;
 
+  function SortBtn({ col, label, align, color, span }: { col: BoardSort; label: string; align: string; color: string; span: string }) {
+    const active = sortBy === col;
+    const arrow = active ? (sortDir === 'desc' ? ' ▼' : ' ▲') : '';
+    return (
+      <button
+        onClick={() => handleSort(col)}
+        className={`${span} ${align} cursor-pointer transition-colors ${active ? `${color} underline underline-offset-2` : `text-slate-300 hover:${color}`}`}
+      >{label}{arrow}</button>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-4">
 
       {/* ── Personal bests ── */}
       <div>
         <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">⭐ Personal Bests</div>
-        <div className="grid grid-cols-2 gap-2">
-          <BoardCard
-            icon="☠" label="Most Kills in a Zone" value={recordZone.name}
-            sub={state.recordKillsInZone > 0 ? `${fmtN(state.recordKillsInZone)} kills before falling` : 'No record yet'}
-            color="text-amber-300" glow="#f59e0b"
-          />
-          <BoardCard
-            icon="🏰" label="Furthest Zone Cleared" value={furthestClearedZone ? furthestClearedZone.name : '—'}
-            sub={furthestClearedZone ? `Cleared ${furthestClearedCount} time${furthestClearedCount !== 1 ? 's' : ''}` : 'No zone cleared yet'}
-            color="text-cyan-300" glow="#06b6d4"
-          />
-        </div>
+        <BoardCard
+          icon="🏰" label="Furthest Zone Cleared" value={furthestClearedZone ? furthestClearedZone.name : '—'}
+          sub={furthestClearedZone ? `Cleared ${furthestClearedCount} time${furthestClearedCount !== 1 ? 's' : ''}` : 'No zone cleared yet'}
+          color="text-cyan-300" glow="#06b6d4"
+        />
       </div>
 
       {/* ── Summary cards ── */}
@@ -276,21 +295,13 @@ function BoardsTab() {
           <span className="text-slate-300 normal-case tracking-normal font-semibold">({todayPlayers.length} player{todayPlayers.length !== 1 ? 's' : ''})</span>
         </div>
         <div className="rounded-xl border border-slate-700/40 overflow-hidden">
-          <div className="grid grid-cols-12 gap-1 px-3 py-1.5 bg-slate-800/60 text-xs uppercase tracking-widest font-bold text-slate-300 select-none">
-            <span className="col-span-4">Player</span>
-            <button
-              onClick={() => setSortBy('level')}
-              className={`col-span-1 text-center cursor-pointer hover:text-indigo-400 transition-colors ${sortBy === 'level' ? 'text-indigo-400 underline underline-offset-2' : ''}`}
-            >Lv.{sortBy === 'level' && ' ▼'}</button>
-            <button
-              onClick={() => setSortBy('kills')}
-              className={`col-span-2 text-right cursor-pointer hover:text-amber-400 transition-colors ${sortBy === 'kills' ? 'text-amber-400 underline underline-offset-2' : ''}`}
-            >Kills{sortBy === 'kills' && ' ▼'}</button>
-            <button
-              onClick={() => setSortBy('zone')}
-              className={`col-span-3 text-right cursor-pointer hover:text-cyan-400 transition-colors ${sortBy === 'zone' ? 'text-cyan-400 underline underline-offset-2' : ''}`}
-            >Top Zone{sortBy === 'zone' && ' ▼'}</button>
-            <span className="col-span-2 text-right">Now In</span>
+          {/* Header row — col layout: 3 name | 1 lv | 2 kills | 3 gather | 3 zone */}
+          <div className="grid grid-cols-12 gap-1 px-3 py-1.5 bg-slate-800/60 text-xs uppercase tracking-widest font-bold select-none">
+            <span className="col-span-3 text-slate-300">Player</span>
+            <SortBtn col="level"  label="Lv."    align="text-center" color="text-indigo-400" span="col-span-1" />
+            <SortBtn col="kills"  label="Kills"  align="text-right"  color="text-amber-400"  span="col-span-2" />
+            <SortBtn col="gather" label="Gather" align="text-right"  color="text-emerald-400" span="col-span-3" />
+            <SortBtn col="zone"   label="Zone"   align="text-right"  color="text-cyan-400"   span="col-span-3" />
           </div>
           <div className="max-h-72 overflow-y-auto">
             {todayPlayers.length === 0 ? (
@@ -304,41 +315,44 @@ function BoardsTab() {
                       key={p.username}
                       className={`grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-sm ${i % 2 === 0 ? 'bg-slate-900/20' : ''} hover:bg-slate-800/40 transition-colors`}
                     >
-                      <span className="col-span-4 flex items-center gap-1.5 min-w-0">
-                        {i === 0 && <span className="flex-shrink-0">🥇</span>}
-                        {i === 1 && <span className="flex-shrink-0">🥈</span>}
-                        {i === 2 && <span className="flex-shrink-0">🥉</span>}
+                      <span className="col-span-3 flex items-center gap-1 min-w-0">
+                        {i === 0 && <span className="flex-shrink-0 text-sm">🥇</span>}
+                        {i === 1 && <span className="flex-shrink-0 text-sm">🥈</span>}
+                        {i === 2 && <span className="flex-shrink-0 text-sm">🥉</span>}
+                        {i > 2   && <span className="flex-shrink-0 w-4" />}
                         <span className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${isOnline ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-slate-700'}`} />
                         <span className="font-semibold text-slate-200 truncate">{p.username}</span>
                       </span>
                       <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
                       <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
-                      <span className="col-span-3 text-right text-cyan-300 truncate text-xs">{getZoneName(p.furthest_zone_id)}</span>
-                      <span className="col-span-2 text-right text-emerald-400 truncate text-xs">{getZoneName(p.current_zone_id ?? 0)}</span>
+                      <span className="col-span-3 text-right text-emerald-300 truncate text-xs">{fmtGather(p.top_gather_skill ?? 'forest', p.top_gather_level ?? 1)}</span>
+                      <span className="col-span-3 text-right text-cyan-300 truncate text-xs">{getZoneName(p.current_zone_id ?? 0)}</span>
                     </div>
                   );
                 })}
+
+                {/* ── Dev section ── */}
                 {devPlayers.length > 0 && (
                   <>
-                    <div className="px-3 py-1 text-xs uppercase tracking-widest text-slate-300 font-bold bg-slate-900/40 border-t border-slate-700/30">
-                      Dev Accounts
+                    <div className="px-3 py-1 text-xs uppercase tracking-widest text-slate-400 font-bold bg-slate-900/40 border-t border-slate-700/30">
+                      🛠 Dev Accounts
                     </div>
-                    {devPlayers.map((p, i) => {
+                    {devPlayers.map((p) => {
                       const isOnline = onlineSet.has(p.username);
                       return (
                         <div
                           key={p.username}
-                          className={`grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-sm opacity-60 ${i % 2 === 0 ? 'bg-slate-900/20' : ''} hover:bg-slate-800/40 transition-colors`}
+                          className="grid grid-cols-12 gap-1 items-center px-3 py-1.5 text-sm bg-slate-900/10 hover:bg-slate-800/30 transition-colors"
                         >
-                          <span className="col-span-4 flex items-center gap-1.5 min-w-0">
-                            <span className="flex-shrink-0 text-xs text-slate-300">🛠</span>
+                          <span className="col-span-3 flex items-center gap-1.5 min-w-0">
                             <span className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${isOnline ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-slate-700'}`} />
                             <span className="font-semibold text-slate-400 truncate">{p.username}</span>
+                            {isOnline && <span className="text-[10px] text-emerald-500 font-bold flex-shrink-0">ONLINE</span>}
                           </span>
-                          <span className="col-span-1 text-center font-bold text-indigo-300 tabular-nums">{p.player_level}</span>
-                          <span className="col-span-2 text-right font-mono font-semibold text-amber-400 tabular-nums">{fmtN(p.total_kills)}</span>
-                          <span className="col-span-3 text-right text-cyan-300 truncate text-xs">{getZoneName(p.furthest_zone_id)}</span>
-                          <span className="col-span-2 text-right text-emerald-400 truncate text-xs">{getZoneName(p.current_zone_id ?? 0)}</span>
+                          <span className="col-span-1 text-center font-bold text-indigo-300/70 tabular-nums">{p.player_level}</span>
+                          <span className="col-span-2" />
+                          <span className="col-span-3 text-right text-emerald-300/70 truncate text-xs">{fmtGather(p.top_gather_skill ?? 'forest', p.top_gather_level ?? 1)}</span>
+                          <span className="col-span-3" />
                         </div>
                       );
                     })}

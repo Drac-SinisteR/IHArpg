@@ -11,17 +11,29 @@ async function syncStats(
   playerLevel: number,
   totalTimePlayed: number,
   currentZoneId: number,
+  topGatherSkill: string,
+  topGatherLevel: number,
 ) {
   try {
     await fetch(`/api/stats/sync`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
-      body: JSON.stringify({ username, totalKills, totalDeaths, furthestZoneId, playerLevel, totalTimePlayed, currentZoneId }),
+      body: JSON.stringify({ username, totalKills, totalDeaths, furthestZoneId, playerLevel, totalTimePlayed, currentZoneId, topGatherSkill, topGatherLevel }),
     });
   } catch {
     // silent — non-critical
   }
+}
+
+function getTopGather(meadowNodeLevel?: Record<string, number>): { skill: string; level: number } {
+  const nodes = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(meadowNodeLevel ?? {}) };
+  let topSkill = 'forest';
+  let topLevel = 1;
+  for (const [skill, level] of Object.entries(nodes)) {
+    if (level > topLevel) { topSkill = skill; topLevel = level; }
+  }
+  return { skill: topSkill, level: topLevel };
 }
 
 export function useStatsSync() {
@@ -30,11 +42,6 @@ export function useStatsSync() {
   const lastKillsRef = useRef(state.player.totalKills);
   const lastDeathsRef = useRef(state.totalDeaths ?? 0);
 
-  // Always-fresh snapshot of everything a sync needs, so the 30s heartbeat
-  // interval (which is only set up once on mount) never re-sends stale
-  // stats from whenever the effect first ran. Without this, the server's
-  // direct (non-GREATEST) overwrite of total_kills would periodically
-  // regress a player's leaderboard kills back down to their mount-time value.
   const stateRef = useRef(state);
   stateRef.current = state;
   const userRef = useRef(user);
@@ -46,6 +53,7 @@ export function useStatsSync() {
     const u = userRef.current;
     if (!isLoaded || !u) return;
     const s = stateRef.current;
+    const { skill, level } = getTopGather(s.meadowNodeLevel);
     syncStats(
       u.id,
       s.player.name,
@@ -55,10 +63,11 @@ export function useStatsSync() {
       s.player.level,
       liveTimeRef.current,
       s.zone.zoneId,
+      skill,
+      level,
     );
   };
 
-  // Heartbeat every 30s — always reads the latest state via stateRef/userRef
   useEffect(() => {
     if (!isLoaded || !user) return;
     doSync();
@@ -66,7 +75,6 @@ export function useStatsSync() {
     return () => clearInterval(interval);
   }, [isLoaded, user?.id]);
 
-  // Sync immediately on kill
   useEffect(() => {
     if (!isLoaded || !user) return;
     if (state.player.totalKills !== lastKillsRef.current) {
@@ -75,7 +83,6 @@ export function useStatsSync() {
     }
   }, [state.player.totalKills]);
 
-  // Sync immediately on death
   useEffect(() => {
     if (!isLoaded || !user) return;
     const deaths = state.totalDeaths ?? 0;
