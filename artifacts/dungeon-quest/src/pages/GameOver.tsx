@@ -43,7 +43,7 @@ export function GameOver() {
           >
             You Fell in Battle
           </h1>
-          <p className="text-sm text-slate-400 leading-relaxed">
+          <p className="text-sm text-slate-300 leading-relaxed">
             Your legend echoes through the dungeon halls…
           </p>
         </div>
@@ -52,23 +52,23 @@ export function GameOver() {
           className="w-full rounded-xl p-4"
           style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(239,68,68,0.2)' }}
         >
-          <div className="text-[10px] uppercase tracking-widest text-slate-500 mb-3">Final Record</div>
+          <div className="text-[10px] uppercase tracking-widest text-slate-300 mb-3">Final Record</div>
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col items-center gap-0.5">
               <div className="text-2xl font-black text-amber-400" style={{ textShadow: '0 0 12px rgba(251,191,36,0.6)' }}>{player.level}</div>
-              <div className="text-[10px] text-slate-400 uppercase tracking-wide">Level</div>
+              <div className="text-[10px] text-slate-300 uppercase tracking-wide">Level</div>
             </div>
             <div className="flex flex-col items-center gap-0.5">
               <div className="text-2xl font-black text-red-400" style={{ textShadow: '0 0 12px rgba(239,68,68,0.6)' }}>{fmtN(player.totalKills)}</div>
-              <div className="text-[10px] text-slate-400 uppercase tracking-wide">Kills</div>
+              <div className="text-[10px] text-slate-300 uppercase tracking-wide">Kills</div>
             </div>
             <div className="flex flex-col items-center gap-0.5">
               <div className="text-2xl font-black text-emerald-400" style={{ textShadow: '0 0 12px rgba(52,211,153,0.6)' }}>{fmtN(player.gold)}</div>
-              <div className="text-[10px] text-slate-400 uppercase tracking-wide">Gold</div>
+              <div className="text-[10px] text-slate-300 uppercase tracking-wide">Gold</div>
             </div>
             <div className="flex flex-col items-center gap-0.5">
               <div className="text-lg font-black text-violet-300 leading-tight" style={{ textShadow: '0 0 12px rgba(167,139,250,0.6)' }}>{zoneName}</div>
-              <div className="text-[10px] text-slate-400 uppercase tracking-wide">Last Zone</div>
+              <div className="text-[10px] text-slate-300 uppercase tracking-wide">Last Zone</div>
             </div>
           </div>
         </div>
@@ -89,7 +89,7 @@ export function GameOver() {
             ⚔ Rise Again
             <span className="ml-2 text-xs opacity-70 font-normal tabular-nums">({countdown}s)</span>
           </button>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-slate-300">
             You keep your level, gold &amp; gear — only HP is restored.
           </p>
         </div>

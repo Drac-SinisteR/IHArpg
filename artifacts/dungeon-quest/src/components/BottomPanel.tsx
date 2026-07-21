@@ -78,10 +78,10 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, ac
     <div className="flex flex-col items-center gap-1 rounded-xl border border-slate-700/20 bg-slate-800/15 opacity-35 overflow-hidden">
       <div className="flex items-center justify-center p-3">{icon}</div>
       <div className="flex flex-col items-center gap-0.5 px-2 pb-2.5 flex-1">
-        <span className="text-xs font-semibold text-slate-400 text-center leading-tight">{name}</span>
-        <span className="text-[10px] text-slate-500">{sub}</span>
+        <span className="text-xs font-semibold text-slate-300 text-center leading-tight">{name}</span>
+        <span className="text-[10px] text-slate-300">{sub}</span>
       </div>
-      <div className="w-full px-2 py-1.5 text-[10px] font-bold text-center text-slate-600 border-t border-slate-700/20 uppercase tracking-wide">✓ Maxed</div>
+      <div className="w-full px-2 py-1.5 text-[10px] font-bold text-center text-slate-300 border-t border-slate-700/20 uppercase tracking-wide">✓ Maxed</div>
     </div>
   );
 
@@ -105,7 +105,7 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, ac
       <div className="flex flex-col items-center gap-0.5 px-2 pb-2.5 flex-1">
         <span className="text-xs font-bold text-slate-100 text-center leading-tight">{name}</span>
         <span className="text-xs font-black tabular-nums" style={{ color: accentHex }}>{sub}</span>
-        {currentName && <span className="text-[10px] text-slate-500 mt-0.5 text-center leading-tight">↑ {currentName}</span>}
+        {currentName && <span className="text-[10px] text-slate-300 mt-0.5 text-center leading-tight">↑ {currentName}</span>}
       </div>
       <div
         className="w-full px-2 py-1.5 text-xs font-bold text-center transition-colors"
@@ -334,7 +334,7 @@ function BoardsTab() {
                 {/* ── Dev section ── */}
                 {devPlayers.length > 0 && (
                   <>
-                    <div className="px-3 py-1 text-xs uppercase tracking-widest text-slate-400 font-bold bg-slate-900/40 border-t border-slate-700/30">
+                    <div className="px-3 py-1 text-xs uppercase tracking-widest text-slate-300 font-bold bg-slate-900/40 border-t border-slate-700/30">
                       🛠 Dev Accounts
                     </div>
                     {devPlayers.map((p) => {
@@ -346,7 +346,7 @@ function BoardsTab() {
                         >
                           <span className="col-span-3 flex items-center gap-1.5 min-w-0">
                             <span className={`inline-block w-1.5 h-1.5 rounded-full flex-shrink-0 ${isOnline ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]' : 'bg-slate-700'}`} />
-                            <span className="font-semibold text-slate-400 truncate">{p.username}</span>
+                            <span className="font-semibold text-slate-300 truncate">{p.username}</span>
                             {isOnline && <span className="text-[10px] text-emerald-500 font-bold flex-shrink-0">ONLINE</span>}
                           </span>
                           <span className="col-span-1 text-center font-bold text-indigo-300/70 tabular-nums">{p.player_level}</span>
@@ -805,7 +805,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     className="flex items-center gap-2 flex-1 min-w-0 text-left disabled:cursor-default active:scale-[0.99]"
                   >
                     <span className="text-xs font-mono font-bold text-slate-300 w-5 text-center flex-shrink-0">🌿</span>
-                    <span className={`text-sm font-semibold flex-1 truncate ${state.zone.zoneId === 12 ? 'text-emerald-100' : canEnterMeadow ? 'text-emerald-200' : 'text-slate-400'}`}>
+                    <span className={`text-sm font-semibold flex-1 truncate ${state.zone.zoneId === 12 ? 'text-emerald-100' : canEnterMeadow ? 'text-emerald-200' : 'text-slate-300'}`}>
                       {state.zone.zoneId === 12 && <span className="text-emerald-400 mr-1">▶</span>}Verdant Meadow
                     </span>
                     {canEnterMeadow ? (
@@ -813,14 +813,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         {meadowInfo.active ? `OPEN · closes ${meadowInfo.endsIn}` : meadowPotion ? 'POTION ACTIVE' : 'OPEN'}
                       </span>
                     ) : (
-                      <span className="text-xs text-slate-400 flex-shrink-0 text-right">
+                      <span className="text-xs text-slate-300 flex-shrink-0 text-right">
                         {meadowInfo.nextWindowLabel}<br/>
                         <span className="text-emerald-400/70">opens in {meadowInfo.startsIn}</span>
                       </span>
                     )}
                   </button>
                 </div>
-                <div className="text-[11px] text-slate-400 px-1">
+                <div className="text-[11px] text-slate-300 px-1">
                   Daily gathering event · <span className="text-emerald-400/80">12am–2am &amp; 12pm–2pm ET</span>
                 </div>
               </div>
@@ -1162,12 +1162,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {zerkActive && (
                   <span className="text-xs font-bold text-red-400 animate-pulse uppercase tracking-wide">⚡ Berserk Active</span>
                 )}
-                <span className="ml-auto text-xs text-slate-500 uppercase tracking-widest">Lv. {fmtN(player.level)}</span>
+                <span className="ml-auto text-xs text-slate-300 uppercase tracking-widest">Lv. {fmtN(player.level)}</span>
               </div>
 
               {/* ── Equipment ── */}
               <div>
-                <div className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-2">⚔ Equipment</div>
+                <div className="text-xs uppercase tracking-widest font-bold text-slate-300 mb-2">⚔ Equipment</div>
                 <div className="grid grid-cols-3 gap-2">
                   <ShopItem
                     emoji={nextWeapon?.emoji ?? weapon.emoji}
@@ -1209,7 +1209,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
               {/* ── Consumables ── */}
               <div>
-                <div className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-2">🧪 Consumables</div>
+                <div className="text-xs uppercase tracking-widest font-bold text-slate-300 mb-2">🧪 Consumables</div>
                 <div className="grid grid-cols-6 gap-2">
                   {POTION_TIERS.map((pt, i) => {
                     const count = getPotionCount(player, pt.tier);
@@ -1255,7 +1255,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
               {/* ── Potion Upgrades ── */}
               <div>
-                <div className="text-xs uppercase tracking-widest font-bold text-slate-400 mb-2">⚗ Potion Upgrades</div>
+                <div className="text-xs uppercase tracking-widest font-bold text-slate-300 mb-2">⚗ Potion Upgrades</div>
                 <div className="flex flex-col gap-1.5">
                   {POTION_TIERS.slice(0, 3).map((fromTierDef, i) => {
                     const nextTierDef = POTION_TIERS[fromTierDef.tier];
@@ -1302,7 +1302,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           </span>
                         </div>
                         {/* Arrow */}
-                        <span className="text-slate-600 text-xs shrink-0">→</span>
+                        <span className="text-slate-300 text-xs shrink-0">→</span>
                         {/* To */}
                         <span className="text-lg leading-none shrink-0">{nextTierDef.emoji}</span>
                         <span className="text-xs text-slate-300 font-semibold shrink-0 w-10 text-left leading-tight">{toShort}</span>
@@ -1320,7 +1320,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           </span>
                         )}
                         {locked && (
-                          <span className="text-[10px] text-slate-600 shrink-0">Lv.{fmtN(nextTierDef.minLevel)}</span>
+                          <span className="text-[10px] text-slate-300 shrink-0">Lv.{fmtN(nextTierDef.minLevel)}</span>
                         )}
                       </button>
                     );
@@ -1342,7 +1342,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="pt-3 border-t" style={{ borderColor: 'rgba(251,191,36,0.15)' }}>
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(251,191,36,0.85)' }}>✨ Sky Forge</span>
-                      <span className="text-xs text-slate-500">Tier {Math.max(wTier, aTier, xTier) + 1} · requires gathered materials</span>
+                      <span className="text-xs text-slate-300">Tier {Math.max(wTier, aTier, xTier) + 1} · requires gathered materials</span>
                     </div>
                     <div className="grid grid-cols-6 gap-2">
                       <SkyShopItem
@@ -1389,7 +1389,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         ].map(r => (
                           <div key={r.label} className="flex items-center gap-1.5">
                             <span className="text-sm leading-none">{r.emoji}</span>
-                            <span className="text-xs text-slate-400 w-12">{r.label}</span>
+                            <span className="text-xs text-slate-300 w-12">{r.label}</span>
                             <span className="text-xs font-bold tabular-nums text-slate-200">{fmtN(r.val)}</span>
                           </div>
                         ))}
@@ -1472,7 +1472,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               +{killBonus} lvl · {fmtN(kills)} kills · next at {fmtN(nextAt)}
                             </span>
                           ) : kills > 0 ? (
-                            <span className="text-xs px-1.5 py-0.5 rounded border bg-slate-800/60 text-slate-400 border-slate-600/40 tabular-nums">
+                            <span className="text-xs px-1.5 py-0.5 rounded border bg-slate-800/60 text-slate-300 border-slate-600/40 tabular-nums">
                               {fmtN(kills)}/500 kills to +1 lvl
                             </span>
                           ) : null;
@@ -1793,7 +1793,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             { name: 'Infernal Core',          diff: 'Catastrophic',   quota: '105,000',  color: 'text-red-300' },
             { name: 'Astral Wastes',          diff: 'Ethereal',       quota: '110,000',  color: 'text-violet-300' },
             { name: 'Blood Ocean',            diff: 'Crimson',        quota: '115,000',  color: 'text-red-500' },
-            { name: 'Forsaken Nexus',         diff: 'Forsaken',       quota: '120,000',  color: 'text-slate-400' },
+            { name: 'Forsaken Nexus',         diff: 'Forsaken',       quota: '120,000',  color: 'text-slate-300' },
             { name: 'Iron Kingdom',           diff: 'Iron',           quota: '125,000',  color: 'text-stone-400' },
             { name: 'Burning Purgatory',      diff: 'Purgatorial',    quota: '130,000',  color: 'text-orange-300' },
             { name: 'Eternal Frost',          diff: 'Ancient',        quota: '135,000',  color: 'text-cyan-300' },
@@ -2101,7 +2101,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div className="flex justify-between text-xs"><span className="text-slate-300">🌿 Node Attunement (node_spawn)</span><span className="text-indigo-300 font-bold">+0.01% spawn chance per level</span></div>
                     <div className="flex justify-between text-xs"><span className="text-slate-300">🪨 Node Fortification (node_size)</span><span className="text-indigo-300 font-bold">+1 gather attempt per level</span></div>
                   </div>
-                  <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">Early levels (0–9) cost Meadow resources (Wood, Ore, Stone, Fish) instead of field materials — so you can start upgrading right after unlocking Zone 12.</p>
+                  <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">Early levels (0–9) cost Meadow resources (Wood, Ore, Stone, Fish) instead of field materials — so you can start upgrading right after unlocking Zone 12.</p>
                 </div>
 
                 <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together. Field nodes found during combat use the same rare-drop system as Meadow gathering. 🔒 Zone Lock a favourite zone to maximise field-node frequency per session.</Tip>
@@ -2262,7 +2262,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-black text-white">☀️ 12:00pm – 2:00pm ET</span>
                       </div>
-                      <p className="text-xs text-slate-400 mt-1 leading-relaxed">2 hours each window · Every single day · No action needed</p>
+                      <p className="text-xs text-slate-300 mt-1 leading-relaxed">2 hours each window · Every single day · No action needed</p>
                     </div>
                   </div>
                   <div className="p-2.5 rounded-xl border border-emerald-900/40 bg-emerald-950/15">
@@ -2273,15 +2273,15 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   <div className="p-2.5 rounded-xl border border-slate-700/40 bg-slate-800/20">
                     <p className="text-xs font-black text-slate-300 mb-1">📊 Header Reminder</p>
-                    <p className="text-xs text-slate-400 leading-relaxed">A <span className="text-green-400 font-semibold">🌿 Meadow Window</span> badge always shows in the top bar — green when the window is open with a live countdown, gray with the time until the next window opens.</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">A <span className="text-green-400 font-semibold">🌿 Meadow Window</span> badge always shows in the top bar — green when the window is open with a live countdown, gray with the time until the next window opens.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-slate-700/40 bg-slate-800/20">
                     <p className="text-xs font-black text-slate-300 mb-1">⚔️ After the Window</p>
-                    <p className="text-xs text-slate-400 leading-relaxed">When the 2-hour window ends the game automatically moves you back to <span className="text-white font-semibold">Dark Woods</span> and enables AUTO combat. Your grind resumes instantly — no input needed.</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">When the 2-hour window ends the game automatically moves you back to <span className="text-white font-semibold">Dark Woods</span> and enables AUTO combat. Your grind resumes instantly — no input needed.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-slate-700/40 bg-slate-800/20">
                     <p className="text-xs font-black text-slate-300 mb-1">🌙 Best Use</p>
-                    <p className="text-xs text-slate-400 leading-relaxed">The midnight window is perfect for passive overnight gathering. Enable <span className="text-red-400 font-semibold">Shadow Mode</span>, set your monitor aside, and wake up to a stockpile of Meadow materials.</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">The midnight window is perfect for passive overnight gathering. Enable <span className="text-red-400 font-semibold">Shadow Mode</span>, set your monitor aside, and wake up to a stockpile of Meadow materials.</p>
                   </div>
                 </div>
                 <Tip>The Meadow Window is great paired with Shadow Mode — cast the shadow, let the gathering run silently in the dark, and check back after the window for your haul.</Tip>
@@ -3275,7 +3275,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-slate-300 w-20">💎 Crystals</span>
-                    <span className={`text-xs font-bold ${pitCrystals > 0 ? 'text-cyan-300' : 'text-slate-400'}`}>
+                    <span className={`text-xs font-bold ${pitCrystals > 0 ? 'text-cyan-300' : 'text-slate-300'}`}>
                       {pitCrystals > 0 ? `${pitCrystals} held` : 'none — buy in Shop'}
                     </span>
                   </div>
@@ -3334,7 +3334,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         }`}
                       >
                         {/* rank badge */}
-                        <span className={`text-xs font-black w-4 text-center ${i === 0 ? 'text-purple-400' : 'text-slate-400'}`}>
+                        <span className={`text-xs font-black w-4 text-center ${i === 0 ? 'text-purple-400' : 'text-slate-300'}`}>
                           #{i + 1}
                         </span>
                         {/* killed by */}
@@ -3396,10 +3396,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-sm text-slate-300">{fmtN(base)}</span>
                 <span className="text-xs text-slate-300">{baseLabel}</span>
-                <span className="text-slate-400 text-sm">+</span>
+                <span className="text-slate-300 text-sm">+</span>
                 <span className="text-sm text-slate-300">{fmtN(bonus)}</span>
                 <span className="text-xs text-slate-300">{bonusLabel}</span>
-                <span className="text-slate-400 text-sm">=</span>
+                <span className="text-slate-300 text-sm">=</span>
                 <span className={`text-base font-black tabular-nums ${color}`}>{fmtN(total)}</span>
               </div>
             </div>
@@ -3558,7 +3558,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div className="flex items-center gap-1.5">
                         <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #22c55e)' }}>⚡</span>
                         <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#86efac' }}>Burst</span>
-                        <span className="text-[10px] text-slate-400 ml-1">— +Dodge (Agility)</span>
+                        <span className="text-[10px] text-slate-300 ml-1">— +Dodge (Agility)</span>
                         <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e' }}>Lv.{burstLvl}</span>
                       </div>
                       <div className="grid grid-cols-3 gap-1.5">
@@ -3662,7 +3662,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         <span className="text-lg leading-none">⚡</span>
                         <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5">Auto</span>
                         <span className="text-sm font-black tabular-nums text-indigo-300">{fmtN(total)}</span>
-                        <span className="text-[9px] text-slate-400 leading-tight">best first</span>
+                        <span className="text-[9px] text-slate-300 leading-tight">best first</span>
                       </button>
                     );
                   })()}
@@ -3694,10 +3694,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5 text-center">
                           {pt.label.replace(' HP Potion', '').replace('HP Potion', 'HP')}
                         </span>
-                        <span className={`text-sm font-black tabular-nums ${count > 0 ? col.text : 'text-slate-500'}`}>{fmtN(count)}</span>
+                        <span className={`text-sm font-black tabular-nums ${count > 0 ? col.text : 'text-slate-300'}`}>{fmtN(count)}</span>
                         {locked
-                          ? <span className="text-[9px] text-slate-500 leading-tight">Lv.{fmtN(pt.minLevel)}</span>
-                          : <span className="text-[9px] text-slate-400 leading-tight">+{pt.restore >= 1000 ? `${pt.restore/1000}k` : pt.restore} HP</span>
+                          ? <span className="text-[9px] text-slate-300 leading-tight">Lv.{fmtN(pt.minLevel)}</span>
+                          : <span className="text-[9px] text-slate-300 leading-tight">+{pt.restore >= 1000 ? `${pt.restore/1000}k` : pt.restore} HP</span>
                         }
                       </button>
                     );
@@ -3755,7 +3755,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           <span style={{ fontSize: '20px', filter: `drop-shadow(0 0 6px ${nInfo.color})`, lineHeight: 1 }}>{nInfo.emoji}</span>
                           <div className="flex-1 min-w-0">
                             <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: nInfo.color }}>{nInfo.label}</div>
-                            <div className="text-[10px] text-slate-500 leading-none mt-0.5">Gathering</div>
+                            <div className="text-[10px] text-slate-300 leading-none mt-0.5">Gathering</div>
                           </div>
                           <div className="flex flex-col items-end">
                             <span className="text-base font-black tabular-nums leading-none" style={{ color: nInfo.color }}>Lv.{lvl}</span>
@@ -3836,7 +3836,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         <span style={{ fontSize: '20px', filter: 'drop-shadow(0 0 6px #fb923c)', lineHeight: 1 }}>⚗</span>
                         <div className="flex-1 min-w-0">
                           <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: '#fb923c' }}>Alchemy</div>
-                          <div className="text-[10px] text-slate-500 leading-none mt-0.5">Crafting</div>
+                          <div className="text-[10px] text-slate-300 leading-none mt-0.5">Crafting</div>
                         </div>
                         <div className="flex flex-col items-end">
                           <span className="text-base font-black tabular-nums leading-none" style={{ color: '#fb923c' }}>Lv.{cLvl}</span>
@@ -3990,7 +3990,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                   cat === 'hp'     && a.hp    > 0 ? 'text-red-400'
                                 : cat === 'shield' && shieldCount > 0 ? 'text-amber-300 font-bold'
                                 : curVal          > 0 ? 'text-emerald-400'
-                                : 'text-slate-400';
+                                : 'text-slate-300';
 
                                 return (
                                   <button
@@ -4011,7 +4011,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                     }`}
                                   >
                                     <span className="text-sm leading-none">{icon}</span>
-                                    <span className="text-xs font-semibold text-slate-400 mt-0.5">{label}</span>
+                                    <span className="text-xs font-semibold text-slate-300 mt-0.5">{label}</span>
                                     <span className={`text-xs tabular-nums ${valueColor}`}>{valueLabel}</span>
                                     {canPlace && (
                                       <span className="text-xs text-amber-600 font-bold">+ place</span>
@@ -4038,7 +4038,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       return (
                         <div className="flex items-center gap-2 mt-1 px-2 py-1.5 rounded-lg bg-slate-800/30 border border-slate-700/20">
                           <span className="text-xs text-slate-300 flex-shrink-0">Next mark:</span>
-                          <span className="text-xs font-semibold text-slate-400 flex-1 truncate">{top.name}</span>
+                          <span className="text-xs font-semibold text-slate-300 flex-1 truncate">{top.name}</span>
                           <div className="w-20 h-1.5 rounded-full bg-slate-700/60 overflow-hidden flex-shrink-0">
                             <div className="h-full rounded-full bg-amber-500/70" style={{ width: `${top.pct}%` }} />
                           </div>
@@ -4060,7 +4060,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div key={c.label} className={`flex items-center gap-2 px-2.5 py-1 rounded-md text-sm ${c.ok ? 'bg-emerald-950/30 border border-emerald-800/30' : 'bg-red-950/50 border border-red-700/50'}`}>
                       <span className="flex-shrink-0">{c.ok ? '✓' : '✗'}</span>
                       <span className={`flex-1 font-semibold ${c.ok ? 'text-emerald-400' : 'text-red-300'}`}>{c.label}</span>
-                      <span className={`tabular-nums font-mono ${c.ok ? 'text-slate-400' : 'text-red-200 font-bold'}`}>{c.detail}</span>
+                      <span className={`tabular-nums font-mono ${c.ok ? 'text-slate-300' : 'text-red-200 font-bold'}`}>{c.detail}</span>
                     </div>
                   ))}
                 </div>
@@ -4308,7 +4308,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               {/* Name row */}
                               <div className="flex items-start justify-between gap-1">
                                 <span className={`text-base font-bold leading-tight ${
-                                  isBonded ? c.text : isEquipped ? 'text-cyan-300' : isPending ? 'text-yellow-300' : 'text-slate-400'
+                                  isBonded ? c.text : isEquipped ? 'text-cyan-300' : isPending ? 'text-yellow-300' : 'text-slate-300'
                                 }`}>
                                   {isBonded ? '⚡' : isEquipped ? '🔗' : isPending ? '⭐' : '🔒'} {title.name}
                                 </span>
@@ -4320,7 +4320,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                               {/* Bonus */}
                               <div className={`text-sm font-semibold leading-snug ${
-                                isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : 'text-slate-400'
+                                isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : 'text-slate-300'
                               }`}>
                                 {fmtBonus(title.bonus)}
                               </div>

@@ -147,7 +147,7 @@ export function Landing() {
           <img src={`${import.meta.env.BASE_URL}game-logo.webp`} alt="Incremental Hero Adventure" style={{ height: '48px', width: 'auto', objectFit: 'contain' }} />
         </div>
         <div className="flex items-center gap-2">
-          <span className="hidden sm:flex items-center gap-1.5 text-xs text-slate-400 px-3 py-1.5 rounded-full border border-white/5 bg-white/[0.02]">
+          <span className="hidden sm:flex items-center gap-1.5 text-xs text-slate-300 px-3 py-1.5 rounded-full border border-white/5 bg-white/[0.02]">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             Players online now
           </span>
@@ -165,7 +165,7 @@ export function Landing() {
         style={{ background: "linear-gradient(90deg, transparent, rgba(201,162,39,0.06), transparent)" }}>
         <span className="text-xs text-amber-400 font-semibold tracking-wide">🌙 Weekend Event Active</span>
         <span className="text-xs text-amber-300 font-bold">×5 XP &amp; Gold on all kills</span>
-        <span className="text-[10px] text-slate-400">· Every Fri–Sun</span>
+        <span className="text-[10px] text-slate-300">· Every Fri–Sun</span>
       </div>
 
       {/* Hero */}
@@ -196,7 +196,7 @@ export function Landing() {
           <span className="text-orange-400 font-semibold">global leaderboard</span>.
         </p>
 
-        <p className="text-sm text-slate-400 mb-10">No party needed. No download. Just you, your blade, and the darkness.</p>
+        <p className="text-sm text-slate-300 mb-10">No party needed. No download. Just you, your blade, and the darkness.</p>
 
         <div className="flex flex-col sm:flex-row gap-4 items-center">
           <button
@@ -216,7 +216,7 @@ export function Landing() {
           </button>
         </div>
 
-        <div className="mt-14 flex flex-col items-center gap-1.5 text-slate-500 text-sm animate-bounce">
+        <div className="mt-14 flex flex-col items-center gap-1.5 text-slate-300 text-sm animate-bounce">
           <span>Scroll to explore</span>
           <span>↓</span>
         </div>
@@ -234,7 +234,7 @@ export function Landing() {
             <div key={s.label} className="flex flex-col items-center justify-center py-6 rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-all duration-300">
               <span className={`text-4xl font-black ${s.color}`}>{s.num}</span>
               <span className="text-sm text-slate-200 mt-1 tracking-widest uppercase font-bold">{s.label}</span>
-              <span className="text-xs text-slate-400 mt-0.5">{s.sub}</span>
+              <span className="text-xs text-slate-300 mt-0.5">{s.sub}</span>
             </div>
           ))}
         </div>
@@ -244,7 +244,7 @@ export function Landing() {
       <section className="relative z-10 px-6 pb-20">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-center text-3xl font-black text-amber-400 mb-2 tracking-wide uppercase">The World of IHAsolo</h2>
-          <p className="text-center text-slate-400 text-base mb-8">Dark. Brutal. Beautiful.</p>
+          <p className="text-center text-slate-300 text-base mb-8">Dark. Brutal. Beautiful.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {[
               { src: "game-shot-warrior.png",  label: "The Cursed Dungeon",    sub: "51 zones of escalating darkness" },
@@ -278,7 +278,7 @@ export function Landing() {
       <section className="relative z-10 px-6 pb-24">
         <div className="max-w-6xl mx-auto">
           <h2 className="text-center text-3xl font-black text-amber-400 mb-2 tracking-wide uppercase">Everything the Game Offers</h2>
-          <p className="text-center text-slate-400 text-base mb-10">Deep systems, endless grind, growing world.</p>
+          <p className="text-center text-slate-300 text-base mb-10">Deep systems, endless grind, growing world.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {FEATURES.map((f) => (
               <div
@@ -328,7 +328,7 @@ export function Landing() {
           >
             ⚔️ Enter the Dungeon
           </button>
-          <p className="mt-4 text-xs text-slate-500">No download · Browser-based · Always free to start</p>
+          <p className="mt-4 text-xs text-slate-300">No download · Browser-based · Always free to start</p>
         </div>
       </section>
 
@@ -337,10 +337,10 @@ export function Landing() {
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-6 h-6 opacity-60" />
-            <span className="text-slate-500 text-sm font-semibold">IHAsolo</span>
+            <span className="text-slate-300 text-sm font-semibold">IHAsolo</span>
           </div>
-          <span className="text-slate-600 text-xs">© 2026 IHAsolo · Forge your legend · More zones and enemies coming soon</span>
-          <div className="flex items-center gap-1.5 text-xs text-slate-500">
+          <span className="text-slate-300 text-xs">© 2026 IHAsolo · Forge your legend · More zones and enemies coming soon</span>
+          <div className="flex items-center gap-1.5 text-xs text-slate-300">
             <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse" />
             Live now
           </div>

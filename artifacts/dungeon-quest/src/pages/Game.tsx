@@ -51,10 +51,10 @@ function ResetConfirmModal({ onConfirm, onCancel }: { onConfirm: () => void; onC
           <span className="text-3xl">⚠️</span>
           <div>
             <p className="text-white font-black text-base">Reset All Progress?</p>
-            <p className="text-slate-400 text-xs mt-0.5">This cannot be undone.</p>
+            <p className="text-slate-300 text-xs mt-0.5">This cannot be undone.</p>
           </div>
         </div>
-        <p className="text-slate-400 text-sm leading-relaxed">
+        <p className="text-slate-300 text-sm leading-relaxed">
           All kills, levels, gear, titles, souls, and zone progress will be permanently deleted.
         </p>
         <div className="flex gap-3">
@@ -136,7 +136,7 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, onToggleAnimations, on
         </div>
         <div className="border-t border-border pt-2">
           <button onClick={() => signOut({ redirectUrl: `${import.meta.env.BASE_URL}` })}
-            className="w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-600/40 bg-slate-800/40 text-slate-400 hover:bg-slate-700/50 hover:text-slate-200 transition-colors">
+            className="w-full py-1.5 rounded-lg text-xs font-semibold border border-slate-600/40 bg-slate-800/40 text-slate-300 hover:bg-slate-700/50 hover:text-slate-200 transition-colors">
             🚪 Log Out
           </button>
         </div>
@@ -170,7 +170,7 @@ function UsernameModal() {
         <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-16 h-16" />
         <div className="text-center">
           <h2 className="text-2xl font-black mb-1" style={{ color: '#c9a227', fontFamily: 'Georgia,serif', textShadow: '0 0 20px rgba(201,162,39,0.5)' }}>Choose Your Name</h2>
-          <p className="text-sm text-slate-400">This is how all other players will see you.<br />You can't change it later, so choose wisely.</p>
+          <p className="text-sm text-slate-300">This is how all other players will see you.<br />You can't change it later, so choose wisely.</p>
         </div>
         <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3">
           <input ref={inputRef} value={input} onChange={e => { setInput(e.target.value); setError(''); }}

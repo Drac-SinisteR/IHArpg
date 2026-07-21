@@ -165,7 +165,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           <div className="header-xp-row mt-0.5">
             <div className="flex justify-between text-[12px] font-semibold mb-0.5">
               <span className="text-indigo-300 font-black">✨ XP</span>
-              <span className="font-mono text-slate-300 tabular-nums">{fmtBig(player.xp)}<span className="text-slate-600 mx-0.5">/</span>{fmtBig(player.xpToNext)}</span>
+              <span className="font-mono text-slate-300 tabular-nums">{fmtBig(player.xp)}<span className="text-slate-300 mx-0.5">/</span>{fmtBig(player.xpToNext)}</span>
             </div>
             <HpBar current={player.xp} max={player.xpToNext} color="xp" showText={false} size="sm" />
           </div>
@@ -436,10 +436,10 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                     </span>
                   </div>
                   {onlinePlayers.length === 0 ? (
-                    <div className="px-3 py-4 text-center text-xs text-slate-600">No one online right now</div>
+                    <div className="px-3 py-4 text-center text-xs text-slate-300">No one online right now</div>
                   ) : (
                     <>
-                      <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-[11px] uppercase tracking-widest font-bold text-slate-600 border-b" style={{ borderColor: 'rgba(52,211,153,0.08)' }}>
+                      <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-[11px] uppercase tracking-widest font-bold text-slate-300 border-b" style={{ borderColor: 'rgba(52,211,153,0.08)' }}>
                         <span>Player</span>
                         <span className="text-center">Kills</span>
                         <span className="text-right">Furthest Zone</span>
@@ -501,7 +501,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               className={`px-2.5 py-1 rounded-md border transition-all text-xs font-semibold ${
                 optionsOpen
                   ? 'border-indigo-400/60 text-indigo-200'
-                  : 'border-slate-600/50 text-slate-400 hover:text-slate-200 hover:border-slate-500/60'
+                  : 'border-slate-600/50 text-slate-300 hover:text-slate-200 hover:border-slate-500/60'
               }`}
               style={{
                 background: optionsOpen ? 'rgba(99,102,241,0.2)' : 'rgba(15,20,40,0.5)',

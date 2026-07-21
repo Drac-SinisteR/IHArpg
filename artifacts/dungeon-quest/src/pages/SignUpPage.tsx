@@ -18,7 +18,7 @@ export function SignUpPage() {
       {/* Back to home */}
       <button
         onClick={() => setLocation("/")}
-        className="absolute top-6 left-6 text-slate-500 hover:text-amber-400 text-sm flex items-center gap-2 transition-colors"
+        className="absolute top-6 left-6 text-slate-300 hover:text-amber-400 text-sm flex items-center gap-2 transition-colors"
       >
         ← Back
       </button>

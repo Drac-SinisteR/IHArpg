@@ -67,7 +67,7 @@ export function HpBar({ current, max, color = 'green', showText = true, size = '
         )}
       </div>
       {showText && (
-        <div className={`${textSz} text-slate-400 mt-0.5 text-right font-mono`}>
+        <div className={`${textSz} text-slate-300 mt-0.5 text-right font-mono`}>
           {current}/{max}
         </div>
       )}
