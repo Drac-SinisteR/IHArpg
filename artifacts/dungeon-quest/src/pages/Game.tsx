@@ -457,10 +457,6 @@ function GameContent() {
       const wasActive = prevMeadowActive.current;
       prevMeadowActive.current = nowActive;
 
-      if (!wasActive && nowActive) {
-        const enemy = spawnEnemy(12, 0, state.enemyKillCounts ?? {});
-        dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 12, enemy } });
-      }
       if (wasActive && !nowActive && state.zone.zoneId === 12 && !isDevAccount) {
         const enemy = spawnEnemy(0, 0, state.enemyKillCounts ?? {});
         dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 0, enemy } });
