@@ -258,6 +258,7 @@ async function pushSaveToServer(state: GameState): Promise<void> {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
+      keepalive: true,
       body: JSON.stringify({ username: state.player.name, saveData: state }),
     });
   } catch {}

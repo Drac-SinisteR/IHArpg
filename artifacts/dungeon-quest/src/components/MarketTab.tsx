@@ -83,7 +83,7 @@ function timeAgo(iso: string): string {
 
 /* ── main component ───────────────────────────────────────────────────────── */
 export function MarketTab() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch, saveGame } = useGame();
 
   /* browse / sell state */
   const [cat, setCat]             = useState<MarketCat>('common');
@@ -271,6 +271,7 @@ export function MarketTab() {
     setBusy(false);
     if (r.ok) {
       dispatch({ type: 'MARKET_LIST_ITEM', payload: { itemKey: selected.key, qty: sellQtyN } });
+      setTimeout(saveGame, 300);
       flash(`ORDER PLACED — ${fmtN(sellQtyN)}× ${selected.label} @ ${fmtN(sellPriceN)} ◈ each`, true);
       closeView();
       setCat('mine');
@@ -292,6 +293,7 @@ export function MarketTab() {
         itemKey: l.item_key, qty: r.actualQty,
         costGold: r.actualQty * Number(l.price_gold),
       }});
+      setTimeout(saveGame, 300);
       flash(`ACQUIRED — ${fmtN(r.actualQty)}× ${l.item_label}`, true);
       setBuyingId(null);
     } else {
@@ -306,6 +308,7 @@ export function MarketTab() {
     if (r.ok) {
       const qty = r.listing ? Number(r.listing.qty) : Number(l.qty);
       dispatch({ type: 'MARKET_BUY_ITEM', payload: { itemKey: l.item_key, qty, costGold: 0 } });
+      setTimeout(saveGame, 300);
       flash(`ORDER CANCELLED — ${l.item_label} returned`, true);
     } else {
       flash(r.error ?? 'CANCEL FAILED', false);
