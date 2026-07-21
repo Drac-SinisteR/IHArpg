@@ -2,6 +2,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY, MEADOW_POTION_RECIPES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
+import { isMeadowWindowActive, getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
 import { fmtN } from '@/lib/utils';
@@ -665,8 +666,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const maxReached = state.maxZoneReached ?? 0;
           const isMeadowPlayer = ['testIHAsolo','1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
           const portalsBuilt = state.portalsBuilt ?? {};
-          const completedZones  = ZONES.filter(z => z.id <= 12 && bossKilled[z.id] === true && (isMeadowPlayer || z.id !== 12));
-          const inProgressZones = ZONES.filter(z => z.id <= 12 && (z.id <= maxReached || (isMeadowPlayer && z.id === 12)) && !bossKilled[z.id] && (isMeadowPlayer || z.id !== 12));
+          const meadowOpen  = isMeadowWindowActive();
+          const meadowInfo  = getMeadowWindowInfo();
+          const meadowPotion = (state.meadowPotionExpiry ?? 0) > Date.now();
+          const canEnterMeadow = meadowOpen || isMeadowPlayer || meadowPotion;
+          const completedZones  = ZONES.filter(z => z.id <= 11 && bossKilled[z.id] === true);
+          const inProgressZones = ZONES.filter(z => z.id <= 11 && z.id <= maxReached && !bossKilled[z.id]);
           const portalZones     = ZONES.filter(z => z.id >= 13 && z.id <= 50 && portalsBuilt[z.id] === true);
           const lockedZoneId = state.lockedZoneId ?? null;
           const lockedZone = lockedZoneId !== null ? (ZONES[lockedZoneId] ?? null) : null;
@@ -767,10 +772,49 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
               )}
 
+              {/* ── Meadow Event Zone ─────────────────────────────── */}
+              <div className="flex flex-col gap-1">
+                <div className="text-xs font-bold uppercase tracking-widest text-emerald-400/80 px-1 mb-0.5 flex items-center gap-1.5">
+                  <span className={`inline-block w-1.5 h-1.5 rounded-full ${canEnterMeadow ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`} />
+                  Meadow Event
+                </div>
+                <div className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border transition-all ${
+                  state.zone.zoneId === 12
+                    ? 'bg-emerald-900/40 border-emerald-600/40'
+                    : canEnterMeadow
+                    ? 'bg-emerald-900/20 border-emerald-600/30'
+                    : 'bg-slate-800/30 border-slate-700/30'
+                }`}>
+                  <button
+                    onClick={() => canEnterMeadow && travelTo(12, true)}
+                    disabled={!canEnterMeadow}
+                    className="flex items-center gap-2 flex-1 min-w-0 text-left disabled:cursor-default active:scale-[0.99]"
+                  >
+                    <span className="text-xs font-mono font-bold text-slate-300 w-5 text-center flex-shrink-0">🌿</span>
+                    <span className={`text-sm font-semibold flex-1 truncate ${state.zone.zoneId === 12 ? 'text-emerald-100' : canEnterMeadow ? 'text-emerald-200' : 'text-slate-400'}`}>
+                      {state.zone.zoneId === 12 && <span className="text-emerald-400 mr-1">▶</span>}Verdant Meadow
+                    </span>
+                    {canEnterMeadow ? (
+                      <span className="text-xs font-bold text-emerald-400 flex-shrink-0">
+                        {meadowInfo.active ? `OPEN · closes ${meadowInfo.endsIn}` : meadowPotion ? 'POTION ACTIVE' : 'OPEN'}
+                      </span>
+                    ) : (
+                      <span className="text-xs text-slate-400 flex-shrink-0 text-right">
+                        {meadowInfo.nextWindowLabel}<br/>
+                        <span className="text-emerald-400/70">opens in {meadowInfo.startsIn}</span>
+                      </span>
+                    )}
+                  </button>
+                </div>
+                <div className="text-[11px] text-slate-400 px-1">
+                  Daily gathering event · <span className="text-emerald-400/80">12am–2am &amp; 12pm–2pm ET</span>
+                </div>
+              </div>
+
               {/* Completed zones list */}
               <div className="flex flex-col gap-1">
                 <div className="text-xs font-bold uppercase tracking-widest text-slate-300 px-1 mb-0.5">
-                  Completed — {completedZones.length} / 12
+                  Completed — {completedZones.length} / 11
                 </div>
                 {completedZones.length === 0 ? (
                   <p className="text-sm text-slate-300 italic px-1">Defeat a zone boss to record it here.</p>
