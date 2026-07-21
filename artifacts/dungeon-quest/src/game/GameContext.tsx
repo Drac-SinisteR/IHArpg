@@ -161,8 +161,15 @@ function loadSave(): GameState | null {
     if (saved.pitMode        == null) saved.pitMode        = false;
     if (saved.pitWave        == null) saved.pitWave        = 0;
     if (saved.pitSoulsThisRun == null) saved.pitSoulsThisRun = 0;
-    // Restore pit state across refresh — but ensure phase is resumable
-    if (saved.pitMode && saved.phase === 'enemy-dead') saved.phase = 'idle';
+    // On reload, any mid-combat phase means timers were lost — reset to idle so combat can resume.
+    // If the enemy was already at 0 HP (kill was in-flight), restore max HP so auto-attack kills it cleanly.
+    const TRANSIENT_PHASES = ['player-attacking', 'enemy-attacking', 'enemy-dead'];
+    if (TRANSIENT_PHASES.includes(saved.phase)) {
+      saved.phase = 'idle';
+      if (saved.enemy && saved.enemy.hp <= 0) {
+        saved.enemy = { ...saved.enemy, hp: saved.enemy.maxHp };
+      }
+    }
     if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
     if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
     if (!saved.masteryShields)       saved.masteryShields = {};

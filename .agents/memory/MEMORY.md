@@ -1,2 +1,3 @@
 - [Background-tab timer fix](background-timer-fix.md) — all game timers moved to Web Worker (workerTimer.ts) so combat runs when tab is minimized.
+- [Combat phase persists on reload](combat-phase-persist-bug.md) — transient phases must be reset to idle in migration or auto-attack locks forever after refresh.
 - [ZoneEventRow scope bug pattern](zoneeventrow-scope.md) — module-level components can't access GameContent locals; always verify variable scope when adding zone-12 branches.
