@@ -378,11 +378,11 @@ export function MeadowZone() {
               {isActive ? (
                 <div className="flex flex-col gap-1.5">
                   <div className="h-3 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
-                    <div className="h-full rounded-full" style={{
+                    <div key={gatherStart ?? 'idle'} className="h-full rounded-full" style={{
                       width: `${pct}%`,
                       background: `linear-gradient(90deg,${node.color}55,${node.color})`,
                       boxShadow: `0 0 8px ${node.glow}`,
-                      transition: 'none',
+                      transition: 'width 0.2s linear',
                     }} />
                   </div>
                   <div className="flex items-center gap-2">
