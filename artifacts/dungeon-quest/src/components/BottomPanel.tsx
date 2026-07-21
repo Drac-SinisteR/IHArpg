@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
+import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY, MEADOW_POTION_RECIPES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
@@ -364,8 +364,19 @@ function fmtPotionCountdown(ms: number): string {
   return `${s}s`;
 }
 
+const PURCHASE_ACTIONS = new Set([
+  'BUY_WEAPON','BUY_ARMOR','BUY_ACCESSORY','BUY_POTION','BUY_PIT_CRYSTAL',
+  'BUY_ZERK_POTION','UPGRADE_POTIONS','UPGRADE_SKY_FORTRESS','BUY_FOUNDATION_STONE',
+  'BUILD_PORTAL','ZONE_TOWER_UPGRADE','UNLOCK_ZONE','CRAFT_MEADOW_POTION',
+  'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START',
+]);
+
 function CraftingTab() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch: _dispatch, saveGame } = useGame();
+  const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
+    _dispatch(a);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+  }, [_dispatch, saveGame]);
   const [selectedTier, setSelectedTier] = useState(5);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -597,7 +608,11 @@ function CraftingTab() {
 
 /* ── tabs ─────────────────────────────────────────────────────────── */
 export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabChange: (t: Tab) => void }) {
-  const { state, dispatch, sessionSeconds, liveTotalTimePlayed } = useGame();
+  const { state, dispatch: _dispatch, saveGame, sessionSeconds, liveTotalTimePlayed } = useGame();
+  const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
+    _dispatch(a);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+  }, [_dispatch, saveGame]);
   const { player, zone, maxZoneReached, targetEnemyName, masteryShields } = state;
 
   const setActiveTab = onTabChange;

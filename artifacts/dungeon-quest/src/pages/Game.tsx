@@ -173,8 +173,19 @@ function UsernameModal() {
 
 /* ── Zone + Event panels ──────────────────────────────────────── */
 
+const PURCHASE_ACTIONS = new Set([
+  'BUY_WEAPON','BUY_ARMOR','BUY_ACCESSORY','BUY_POTION','BUY_PIT_CRYSTAL',
+  'BUY_ZERK_POTION','UPGRADE_POTIONS','UPGRADE_SKY_FORTRESS','BUY_FOUNDATION_STONE',
+  'BUILD_PORTAL','ZONE_TOWER_UPGRADE','UNLOCK_ZONE','CRAFT_MEADOW_POTION',
+  'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START',
+]);
+
 function ZoneEventRow({ onTower }: { onTower: () => void }) {
-  const { state, dispatch } = useGame();
+  const { state, dispatch: _dispatch, saveGame } = useGame();
+  const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
+    _dispatch(a);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+  }, [_dispatch, saveGame]);
   const { zone } = state;
 
   const towerPct = (() => {
@@ -436,7 +447,11 @@ function GameContent() {
     state.player.name.toLowerCase() === 'tester' ||
     (state.zoneBossKilled?.[11] === true);
 
-  const { dispatch } = useGame();
+  const { dispatch: _dispatch, saveGame } = useGame();
+  const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
+    _dispatch(a);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+  }, [_dispatch, saveGame]);
 
   const DEV_ACCOUNTS = ['testIHAsolo', '1ManMonsteR', 'DracSinisteR', 'SilverDragoN'];
   const isDevAccount = DEV_ACCOUNTS.includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
