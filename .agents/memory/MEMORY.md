@@ -1,1 +1,2 @@
 - [Background-tab timer fix](background-timer-fix.md) — all game timers moved to Web Worker (workerTimer.ts) so combat runs when tab is minimized.
+- [ZoneEventRow scope bug pattern](zoneeventrow-scope.md) — module-level components can't access GameContent locals; always verify variable scope when adding zone-12 branches.

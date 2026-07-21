@@ -187,6 +187,8 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
   })();
   const [, setTick] = useState(0);
   useEffect(() => { const id = setInterval(() => setTick(n => n + 1), 1000); return () => clearInterval(id); }, []);
+  const now = Date.now();
+  const potionActive = (state.meadowPotionExpiry ?? 0) > now;
 
   const pitMode = state.pitMode;
   const zoneData = ZONES[zone.zoneId] ?? ZONES[0];
