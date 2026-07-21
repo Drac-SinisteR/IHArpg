@@ -61,9 +61,13 @@ async function ensureTable() {
       price_per_unit BIGINT       NOT NULL,
       created_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
       expires_at     TIMESTAMPTZ  NOT NULL DEFAULT NOW() + INTERVAL '30 days',
-      cancelled_at   TIMESTAMPTZ
+      cancelled_at   TIMESTAMPTZ,
+      escrowed_gold  BIGINT       NOT NULL DEFAULT 0,
+      qty_filled     BIGINT       NOT NULL DEFAULT 0
     )
   `);
+  await pool.query(`ALTER TABLE market_buy_orders ADD COLUMN IF NOT EXISTS escrowed_gold BIGINT NOT NULL DEFAULT 0`);
+  await pool.query(`ALTER TABLE market_buy_orders ADD COLUMN IF NOT EXISTS qty_filled     BIGINT NOT NULL DEFAULT 0`);
   tableReady = true;
 }
 
@@ -279,9 +283,10 @@ router.get("/buy-orders", async (req, res): Promise<void> => {
 
   const result = await pool.query(
     `SELECT id, buyer_id, buyer_name, item_key, item_label, item_emoji,
-            item_rarity, item_color, category, qty_wanted, price_per_unit, created_at, expires_at
+            item_rarity, item_color, category, qty_wanted, qty_filled,
+            price_per_unit, escrowed_gold, created_at, expires_at
      FROM market_buy_orders
-     ${where}
+     ${where} AND qty_filled < qty_wanted
      ORDER BY price_per_unit DESC, created_at DESC
      LIMIT 100`,
     params,
@@ -315,8 +320,10 @@ router.post("/buy-order", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Invalid price" }); return;
   }
 
+  const escrowGold = qtyN * priceN;
+
   const existing = await pool.query(
-    `SELECT COUNT(*) FROM market_buy_orders WHERE buyer_id = $1 AND cancelled_at IS NULL AND expires_at > NOW()`,
+    `SELECT COUNT(*) FROM market_buy_orders WHERE buyer_id = $1 AND cancelled_at IS NULL AND expires_at > NOW() AND qty_filled < qty_wanted`,
     [auth.userId],
   );
   if (parseInt(existing.rows[0].count) >= 5) {
@@ -327,17 +334,17 @@ router.post("/buy-order", async (req, res): Promise<void> => {
     `INSERT INTO market_buy_orders
        (buyer_id, buyer_name, item_key, item_label, item_emoji,
         item_rarity, item_color, category, qty_wanted, price_per_unit,
-        expires_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, NOW() + INTERVAL '30 days')
+        escrowed_gold, qty_filled, expires_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,0, NOW() + INTERVAL '30 days')
      RETURNING id`,
     [
       auth.userId, (buyerName ?? "").slice(0, 30),
       itemKey.slice(0, 100), itemLabel.slice(0, 100), itemEmoji.slice(0, 20),
       (itemRarity || "common").slice(0, 30), (itemColor || "#94a3b8").slice(0, 20),
-      (category || "common").slice(0, 20), qtyN, priceN,
+      (category || "common").slice(0, 20), qtyN, priceN, escrowGold,
     ],
   );
-  res.json({ ok: true, id: result.rows[0].id });
+  res.json({ ok: true, id: result.rows[0].id, escrowGold });
 });
 
 router.delete("/buy-order/:id", async (req, res): Promise<void> => {
@@ -351,13 +358,78 @@ router.delete("/buy-order/:id", async (req, res): Promise<void> => {
   const result = await pool.query(
     `UPDATE market_buy_orders SET cancelled_at = NOW()
      WHERE id = $1 AND buyer_id = $2 AND cancelled_at IS NULL
-     RETURNING id`,
+     RETURNING escrowed_gold, qty_filled, price_per_unit`,
     [orderId, auth.userId],
   );
   if (result.rows.length === 0) {
     res.status(404).json({ error: "Not found" }); return;
   }
-  res.json({ ok: true });
+  const row = result.rows[0];
+  const escrowedGold = Number(row.escrowed_gold);
+  const qtyFilled = Number(row.qty_filled);
+  const pricePerUnit = Number(row.price_per_unit);
+  const goldAlreadyPaid = qtyFilled * pricePerUnit;
+  const refundGold = Math.max(0, escrowedGold - goldAlreadyPaid);
+  res.json({ ok: true, refundGold });
+});
+
+/* ── fill a buy order (seller fulfills) ──────────────────────────────────── */
+router.post("/fill-buy-order/:id", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+  await ensureTable();
+
+  const orderId = parseInt(req.params.id);
+  if (isNaN(orderId)) { res.status(400).json({ error: "Invalid id" }); return; }
+
+  const { sellerName, qty } = req.body as { sellerName?: string; qty?: number };
+  const qtyN = Math.floor(Number(qty));
+  if (!Number.isFinite(qtyN) || qtyN < 1) {
+    res.status(400).json({ error: "Invalid qty" }); return;
+  }
+
+  const orderResult = await pool.query(
+    `SELECT * FROM market_buy_orders
+     WHERE id = $1 AND cancelled_at IS NULL AND expires_at > NOW() AND buyer_id != $2
+       AND qty_filled < qty_wanted`,
+    [orderId, auth.userId],
+  );
+  if (orderResult.rows.length === 0) {
+    res.status(404).json({ error: "Order not available" }); return;
+  }
+  const order = orderResult.rows[0];
+
+  const remaining = Number(order.qty_wanted) - Number(order.qty_filled);
+  const actualQty = Math.min(qtyN, remaining);
+  const paidGold = actualQty * Number(order.price_per_unit);
+
+  const updateResult = await pool.query(
+    `UPDATE market_buy_orders
+     SET qty_filled = qty_filled + $1
+     WHERE id = $2 AND qty_filled + $1 <= qty_wanted AND escrowed_gold >= qty_filled * price_per_unit + $3
+     RETURNING id, qty_filled, qty_wanted`,
+    [actualQty, orderId, paidGold],
+  );
+  if (updateResult.rows.length === 0) {
+    res.status(409).json({ error: "Order could not be fulfilled" }); return;
+  }
+
+  await pool.query(
+    `INSERT INTO market_transactions
+       (listing_id, buyer_id, buyer_name, seller_id, seller_name,
+        item_key, item_label, item_emoji, item_rarity, item_color,
+        qty, price_gold, total_gold)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+    [
+      orderId, order.buyer_id, order.buyer_name,
+      auth.userId, (sellerName ?? "").slice(0, 30),
+      order.item_key, order.item_label, order.item_emoji,
+      order.item_rarity, order.item_color,
+      actualQty, order.price_per_unit, paidGold,
+    ],
+  );
+
+  res.json({ ok: true, paidGold, qty: actualQty });
 });
 
 export default router;

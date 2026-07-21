@@ -108,6 +108,8 @@ export function MarketTab() {
   const [orderItem, setOrderItem]     = useState<SellableItem | null>(null);
   const [orderQty, setOrderQty]       = useState('');
   const [orderPrice, setOrderPrice]   = useState('');
+  const [fillingOrderId, setFillingOrderId] = useState<number | null>(null);
+  const [fillQtyStr, setFillQtyStr]   = useState('');
 
   /* log state */
   const [transactions, setTransactions] = useState<MarketTransaction[]>([]);
@@ -119,7 +121,7 @@ export function MarketTab() {
   const {
     listings, loading,
     listItem, buyItem, cancelListing,
-    fetchTransactions, fetchBuyOrders, placeBuyOrder, cancelBuyOrder,
+    fetchTransactions, fetchBuyOrders, placeBuyOrder, cancelBuyOrder, fillBuyOrder,
   } = useMarket(showMine ? 'all' : browseCat, search, showMine);
 
   /* ── lazy-load orders & log when tab activates ─────────────────────────── */
@@ -247,7 +249,13 @@ export function MarketTab() {
 
   const orderQtyN   = Math.floor(Number(orderQty))   || 0;
   const orderPriceN = Math.floor(Number(orderPrice)) || 0;
-  const canOrder    = !!(orderItem && orderQtyN >= 1 && orderPriceN >= 1 && !busy);
+  const orderTotalCost = orderQtyN * orderPriceN;
+  const canOrder    = !!(orderItem && orderQtyN >= 1 && orderPriceN >= 1 && !busy && state.player.gold >= orderTotalCost);
+
+  const ownedQtyByKey = useMemo(() =>
+    Object.fromEntries(sellable.map(i => [i.key, i.ownedQty])),
+    [sellable],
+  );
 
   const flash = (msg: string, ok: boolean) => {
     setFeedback({ msg, ok });
@@ -318,6 +326,7 @@ export function MarketTab() {
   /* ── place buy order ────────────────────────────────────────────────────── */
   const handlePlaceOrder = async () => {
     if (!canOrder || !orderItem) return;
+    if (state.player.gold < orderTotalCost) { flash('INSUFFICIENT GOLD', false); return; }
     setBusy(true);
     const r = await placeBuyOrder(
       state.player.name, orderItem.key, orderItem.label, orderItem.emoji,
@@ -326,7 +335,9 @@ export function MarketTab() {
     );
     setBusy(false);
     if (r.ok) {
-      flash(`BUY ORDER POSTED — ${fmtN(orderQtyN)}× ${orderItem.label} @ ${fmtN(orderPriceN)} ◈ ea.`, true);
+      dispatch({ type: 'MARKET_PLACE_BUY_ORDER', payload: { costGold: orderTotalCost } });
+      setTimeout(saveGame, 300);
+      flash(`BUY ORDER POSTED — ${fmtN(orderTotalCost)} ◈ held in escrow`, true);
       closeView();
       setCat('orders');
       setOrdersMine(true);
@@ -342,10 +353,34 @@ export function MarketTab() {
     const r = await cancelBuyOrder(id);
     setBusy(false);
     if (r.ok) {
+      const refund = r.refundGold ?? 0;
+      if (refund > 0) {
+        dispatch({ type: 'MARKET_CANCEL_BUY_ORDER', payload: { refundGold: refund } });
+        setTimeout(saveGame, 300);
+      }
       setBuyOrders(prev => prev.filter(o => o.id !== id));
-      flash('BUY ORDER CANCELLED', true);
+      flash(refund > 0 ? `ORDER CANCELLED — ${fmtN(refund)} ◈ refunded` : 'BUY ORDER CANCELLED', true);
     } else {
       flash(r.error ?? 'CANCEL FAILED', false);
+    }
+  };
+
+  /* ── fill buy order (seller) ────────────────────────────────────────────── */
+  const handleFillOrder = async (order: MarketBuyOrder, qty: number) => {
+    const owned = ownedQtyByKey[order.item_key] ?? 0;
+    if (qty < 1 || qty > owned) { flash('NOT ENOUGH ITEMS', false); return; }
+    setBusy(true);
+    const r = await fillBuyOrder(order.id, state.player.name, qty);
+    setBusy(false);
+    if (r.ok && r.paidGold != null) {
+      dispatch({ type: 'MARKET_FILL_BUY_ORDER', payload: { itemKey: order.item_key, qty, earnedGold: r.paidGold } });
+      setTimeout(saveGame, 300);
+      flash(`SOLD — ${fmtN(qty)}× ${order.item_label} · +${fmtN(r.paidGold)} ◈`, true);
+      setFillingOrderId(null);
+      setFillQtyStr('');
+      loadOrders(ordersMine, ordersMine ? 'all' : ordersCat);
+    } else {
+      flash(r.error ?? 'FILL FAILED', false);
     }
   };
 
@@ -601,8 +636,13 @@ export function MarketTab() {
                 </div>
                 {orderQtyN > 0 && orderPriceN > 0 && (
                   <div className="flex items-center gap-2 px-2 py-1.5" style={{ background: C.violetDim, border: `1px solid rgba(167,139,250,0.3)` }}>
-                    <span className="text-[12px] font-black uppercase tracking-widest" style={{ color: C.violet }}>MAX TOTAL SPEND</span>
-                    <span className="ml-auto text-base font-black tabular-nums font-mono" style={{ color: C.gold }}>{fmtN(orderQtyN * orderPriceN)} ◈</span>
+                    <span className="text-[12px] font-black uppercase tracking-widest" style={{ color: C.violet }}>GOLD IN ESCROW</span>
+                    <span className="ml-auto text-base font-black tabular-nums font-mono" style={{ color: C.gold }}>{fmtN(orderTotalCost)} ◈</span>
+                  </div>
+                )}
+                {orderQtyN > 0 && orderPriceN > 0 && state.player.gold < orderTotalCost && (
+                  <div className="text-[12px] font-black uppercase tracking-widest px-2 py-1" style={{ color: C.red }}>
+                    ⚠ INSUFFICIENT GOLD — need {fmtN(orderTotalCost - state.player.gold)} ◈ more
                   </div>
                 )}
                 <button disabled={!canOrder} onClick={handlePlaceOrder}
@@ -753,45 +793,93 @@ export function MarketTab() {
               {buyOrders.map((order, i) => {
                 const col = order.item_color || C.violet;
                 const isMine = state.player.name === order.buyer_name;
+                const isFilling = fillingOrderId === order.id;
+                const ownedQty = ownedQtyByKey[order.item_key] ?? 0;
+                const remaining = Math.max(0, Number(order.qty_wanted) - Number(order.qty_filled));
+                const fillQtyN = Math.floor(Number(fillQtyStr)) || 0;
+                const maxFill = Math.min(ownedQty, remaining);
+                const canFill = fillQtyN >= 1 && fillQtyN <= maxFill && !busy;
                 return (
-                  <div key={order.id}
-                    className="flex items-center gap-2 px-2 py-2 transition-all"
-                    style={{
-                      background: i % 2 === 0 ? C.bg2 : 'transparent',
-                      borderLeft: `2px solid ${col}55`,
-                      borderBottom: `1px solid ${C.border}`,
-                    }}>
-                    <span className="text-xl leading-none w-7 text-center flex-shrink-0">{order.item_emoji}</span>
-                    <div className="flex-1 min-w-0 flex items-center gap-1.5">
-                      <span className="text-sm font-black truncate shrink" style={{ color: C.textPrimary }}>{order.item_label}</span>
-                      <span className="text-[11px] font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
-                        style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
-                        {order.item_rarity.replace(/_/g,' ')}
-                      </span>
-                      <span className="text-[12px] uppercase tracking-widest font-bold flex-shrink-0" style={{ color: C.textMuted }}>
-                        {order.buyer_name}
-                      </span>
+                  <div key={order.id} style={{ borderBottom: `1px solid ${C.border}` }}>
+                    <div
+                      className="flex items-center gap-2 px-2 py-2 transition-all"
+                      style={{
+                        background: i % 2 === 0 ? C.bg2 : 'transparent',
+                        borderLeft: `2px solid ${col}55`,
+                      }}>
+                      <span className="text-xl leading-none w-7 text-center flex-shrink-0">{order.item_emoji}</span>
+                      <div className="flex-1 min-w-0 flex items-center gap-1.5">
+                        <span className="text-sm font-black truncate shrink" style={{ color: C.textPrimary }}>{order.item_label}</span>
+                        <span className="text-[11px] font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
+                          style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
+                          {order.item_rarity.replace(/_/g,' ')}
+                        </span>
+                        <span className="text-[12px] uppercase tracking-widest font-bold flex-shrink-0" style={{ color: C.textMuted }}>
+                          {order.buyer_name}
+                        </span>
+                      </div>
+                      <div className="flex-shrink-0 text-right pl-1">
+                        <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.textSub }}>
+                          ×{fmtN(remaining)}
+                          {Number(order.qty_filled) > 0 && (
+                            <span className="text-[10px] ml-1" style={{ color: C.textMuted }}>/{fmtN(order.qty_wanted)}</span>
+                          )}
+                        </span>
+                      </div>
+                      <div className="flex-shrink-0 text-right pl-2">
+                        <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.gold }}>
+                          {fmtN(Number(order.price_per_unit))} ◈
+                        </span>
+                        <div className="text-[11px] font-black uppercase" style={{ color: C.textMuted }}>ea.</div>
+                      </div>
+                      <div className="w-20 flex-shrink-0 text-right">
+                        {isMine ? (
+                          <button disabled={busy} onClick={() => handleCancelOrder(order.id)}
+                            className="text-[12px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30"
+                            style={{ background: C.redDim, color: C.red, border: `1px solid rgba(239,68,68,0.3)` }}>
+                            ✗ CANCEL
+                          </button>
+                        ) : ownedQty > 0 ? (
+                          <button disabled={busy} onClick={() => {
+                            setFillingOrderId(isFilling ? null : order.id);
+                            setFillQtyStr(String(Math.min(ownedQty, remaining)));
+                          }}
+                            className="text-[12px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30"
+                            style={{ background: isFilling ? C.cyanDim : C.violetDim, color: isFilling ? C.cyan : C.violet, border: `1px solid ${isFilling ? C.borderHi : 'rgba(167,139,250,0.4)'}` }}>
+                            {isFilling ? '▲ CLOSE' : '▶ SELL'}
+                          </button>
+                        ) : (
+                          <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: C.textMuted }}>WANTED</span>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex-shrink-0 text-right pl-1">
-                      <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.textSub }}>×{fmtN(order.qty_wanted)}</span>
-                    </div>
-                    <div className="flex-shrink-0 text-right pl-2">
-                      <span className="text-sm font-black tabular-nums font-mono" style={{ color: C.gold }}>
-                        {fmtN(Number(order.price_per_unit))} ◈
-                      </span>
-                      <div className="text-[11px] font-black uppercase" style={{ color: C.textMuted }}>ea. max</div>
-                    </div>
-                    <div className="w-20 flex-shrink-0 text-right">
-                      {isMine ? (
-                        <button disabled={busy} onClick={() => handleCancelOrder(order.id)}
-                          className="text-[12px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30"
-                          style={{ background: C.redDim, color: C.red, border: `1px solid rgba(239,68,68,0.3)` }}>
-                          ✗ CANCEL
+                    {isFilling && !isMine && (
+                      <div className="px-3 py-2.5 flex items-center gap-2"
+                        style={{ background: C.bg1, borderLeft: `2px solid ${C.cyan}55` }}>
+                        <span className="text-[12px] font-black uppercase tracking-widest flex-shrink-0" style={{ color: C.textSub }}>
+                          SELL QTY <span style={{ color: C.cyan }}>(have {fmtN(ownedQty)})</span>
+                        </span>
+                        <input type="number" min="1" max={maxFill} value={fillQtyStr}
+                          onChange={e => setFillQtyStr(e.target.value)}
+                          className="w-20 px-2 py-1 text-sm font-black outline-none tabular-nums font-mono flex-shrink-0"
+                          style={{ background: '#020812', border: `1px solid ${C.borderHi}`, color: C.cyan }} />
+                        {fillQtyN > 0 && fillQtyN <= maxFill && (
+                          <span className="text-[12px] font-black tabular-nums font-mono" style={{ color: C.gold }}>
+                            +{fmtN(fillQtyN * Number(order.price_per_unit))} ◈
+                          </span>
+                        )}
+                        <button disabled={!canFill} onClick={() => handleFillOrder(order, fillQtyN)}
+                          className="ml-auto text-[12px] font-black uppercase tracking-wider px-2.5 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                          style={{
+                            background: canFill ? C.cyanDim : 'transparent',
+                            color: canFill ? C.cyan : C.textMuted,
+                            border: `1px solid ${canFill ? C.borderHi : C.border}`,
+                            boxShadow: canFill ? `0 0 8px ${C.cyanGlow}` : 'none',
+                          }}>
+                          {busy ? '…' : `▶ CONFIRM SELL ×${fmtN(fillQtyN)}`}
                         </button>
-                      ) : (
-                        <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: C.violet }}>WANTED</span>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}

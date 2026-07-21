@@ -46,7 +46,9 @@ export interface MarketBuyOrder {
   item_color: string;
   category: string;
   qty_wanted: number;
+  qty_filled: number;
   price_per_unit: number;
+  escrowed_gold: number;
   created_at: string;
   expires_at: string;
 }
@@ -189,7 +191,7 @@ export function useMarket(category: string, search: string, showMine: boolean) {
     }
   }, []);
 
-  const cancelBuyOrder = useCallback(async (orderId: number): Promise<{ ok: boolean; error?: string }> => {
+  const cancelBuyOrder = useCallback(async (orderId: number): Promise<{ ok: boolean; error?: string; refundGold?: number }> => {
     try {
       const res = await fetch(`/api/market/buy-order/${orderId}`, {
         method: 'DELETE',
@@ -197,7 +199,25 @@ export function useMarket(category: string, search: string, showMine: boolean) {
       });
       const data = await res.json();
       if (!res.ok) return { ok: false, error: data.error };
-      return { ok: true };
+      return { ok: true, refundGold: data.refundGold ?? 0 };
+    } catch {
+      return { ok: false, error: 'Network error' };
+    }
+  }, []);
+
+  const fillBuyOrder = useCallback(async (
+    orderId: number, sellerName: string, qty: number,
+  ): Promise<{ ok: boolean; error?: string; paidGold?: number }> => {
+    try {
+      const res = await fetch(`/api/market/fill-buy-order/${orderId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ sellerName, qty }),
+      });
+      const data = await res.json();
+      if (!res.ok) return { ok: false, error: data.error };
+      return { ok: true, paidGold: data.paidGold };
     } catch {
       return { ok: false, error: 'Network error' };
     }
@@ -207,7 +227,7 @@ export function useMarket(category: string, search: string, showMine: boolean) {
     listings, loading,
     listItem, buyItem, cancelListing,
     fetchTransactions, fetchBuyOrders,
-    placeBuyOrder, cancelBuyOrder,
+    placeBuyOrder, cancelBuyOrder, fillBuyOrder,
     refetch: fetchListings,
   };
 }

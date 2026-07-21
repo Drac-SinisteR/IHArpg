@@ -1134,6 +1134,43 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       };
     }
 
+    case 'MARKET_PLACE_BUY_ORDER': {
+      const { costGold } = action.payload;
+      return { ...state, player: { ...state.player, gold: Math.max(0, state.player.gold - costGold) } };
+    }
+
+    case 'MARKET_CANCEL_BUY_ORDER': {
+      const { refundGold } = action.payload;
+      return { ...state, player: { ...state.player, gold: state.player.gold + refundGold } };
+    }
+
+    case 'MARKET_FILL_BUY_ORDER': {
+      const { itemKey, qty, earnedGold } = action.payload;
+      const pl = { ...state.player, gold: state.player.gold + earnedGold };
+      if (itemKey.startsWith('potion_t')) {
+        const tier = parseInt(itemKey.slice(-1), 10);
+        if (tier === 1) pl.potions      = Math.max(0, pl.potions - qty);
+        if (tier === 2) pl.midPotions   = Math.max(0, (pl.midPotions ?? 0) - qty);
+        if (tier === 3) pl.largePotions = Math.max(0, (pl.largePotions ?? 0) - qty);
+        if (tier === 4) pl.superPotions = Math.max(0, (pl.superPotions ?? 0) - qty);
+        return { ...state, player: pl };
+      }
+      if (itemKey.startsWith('meadow_')) {
+        const nodeKey = itemKey.slice(7) as 'forest' | 'mountain' | 'quarry' | 'fishing';
+        const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+        res[nodeKey] = Math.max(0, res[nodeKey] - qty);
+        return { ...state, player: pl, meadowResources: res };
+      }
+      return {
+        ...state,
+        player: pl,
+        fieldMaterials: {
+          ...(state.fieldMaterials ?? {}),
+          [itemKey]: Math.max(0, (state.fieldMaterials?.[itemKey] ?? 0) - qty),
+        },
+      };
+    }
+
     case 'MARKET_BUY_ITEM': {
       const { itemKey, qty, costGold } = action.payload;
       const pl = { ...state.player, gold: state.player.gold - costGold };

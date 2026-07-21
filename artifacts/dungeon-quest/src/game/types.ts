@@ -243,8 +243,11 @@ export type GameAction =
   | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } }
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }
   | { type: 'DISMISS_RARE_TOAST' }
-  | { type: 'MARKET_LIST_ITEM'; payload: { itemKey: string; qty: number } }
-  | { type: 'MARKET_BUY_ITEM';  payload: { itemKey: string; qty: number; costGold: number } }
+  | { type: 'MARKET_LIST_ITEM';         payload: { itemKey: string; qty: number } }
+  | { type: 'MARKET_BUY_ITEM';          payload: { itemKey: string; qty: number; costGold: number } }
+  | { type: 'MARKET_PLACE_BUY_ORDER';   payload: { costGold: number } }
+  | { type: 'MARKET_CANCEL_BUY_ORDER';  payload: { refundGold: number } }
+  | { type: 'MARKET_FILL_BUY_ORDER';    payload: { itemKey: string; qty: number; earnedGold: number } }
   | { type: 'CRAFT_MEADOW_POTION'; payload: { tier: number } }
   | { type: 'USE_MEADOW_POTION'; payload: { key: string } }
   | { type: 'LOAD_SERVER_SAVE'; payload: GameState };
