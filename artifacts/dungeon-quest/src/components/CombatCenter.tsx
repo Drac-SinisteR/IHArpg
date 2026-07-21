@@ -199,11 +199,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   const gatheringActive = !!activeNode || !!gatherSummary;
 
   useEffect(() => {
-    if (!autoAttack || locked || playerDead) return;
+    if (!autoAttack || locked || playerDead || !!activeNode) return;
     const delay = Math.max(50, Math.round((zerkActive ? 125 : 500) / speedMultiplier));
     const id = wSetTimeout(() => { if (autoRef.current) handleAttack(); }, delay);
     return () => wClearTimer(id);
-  }, [autoAttack, locked, playerDead, handleAttack, zerkActive, speedMultiplier]);
+  }, [autoAttack, locked, playerDead, activeNode, handleAttack, zerkActive, speedMultiplier]);
 
   const zoneData        = ZONES[zone.zoneId] ?? ZONES[0];
   const zoneBg          = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
@@ -690,10 +690,10 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             {/* Combat buttons */}
             <button
               onClick={handleAttack}
-              disabled={locked || autoAttack}
+              disabled={locked || autoAttack || !!activeNode}
               className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
-                background: locked || autoAttack ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
+                background: locked || autoAttack || !!activeNode ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
                 color: '#a5b4fc',
                 border: '1px solid rgba(99,102,241,0.35)',
               }}
@@ -739,10 +739,10 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
             style={{ background: 'rgba(13,17,23,0.7)', borderColor: 'rgba(255,255,255,0.06)', width: '90px', minWidth: '90px' }}>
             <button
               onClick={handleAttack}
-              disabled={locked || autoAttack}
+              disabled={locked || autoAttack || !!activeNode}
               className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
-                background: locked || autoAttack ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
+                background: locked || autoAttack || !!activeNode ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.25)',
                 color: '#a5b4fc',
                 border: '1px solid rgba(99,102,241,0.35)',
               }}
