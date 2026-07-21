@@ -270,6 +270,8 @@ function saveState(state: GameState) {
   } catch {}
 }
 
+let _giftDispatch: ((a: GameAction) => void) | null = null;
+
 async function pushSaveToServer(state: GameState): Promise<void> {
   try {
     const res = await fetch('/api/save', {
@@ -279,7 +281,14 @@ async function pushSaveToServer(state: GameState): Promise<void> {
       keepalive: true,
       body: JSON.stringify({ username: state.player.name, saveData: state }),
     });
-    if (res.ok) notifyCloudSaved();
+    if (res.ok) {
+      notifyCloudSaved();
+      // If the server applied gifts (e.g. level/gold grants), load the updated save
+      const body = await res.json().catch(() => null);
+      if (body?.updatedSave && _giftDispatch) {
+        _giftDispatch({ type: 'LOAD_SERVER_SAVE', payload: body.updatedSave });
+      }
+    }
   } catch {}
 }
 
@@ -1568,6 +1577,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     ...baseState,
     atkBonusExpiry: Date.now() + ATK_BONUS_DURATION,
   });
+  // Wire the module-level gift dispatcher so pushSaveToServer can apply server-side grants live
+  useEffect(() => { _giftDispatch = dispatch; return () => { _giftDispatch = null; }; }, [dispatch]);
   const lockedRef = useRef(false);
   const speedRef = useRef(1);
   const stateRef = useRef(state);

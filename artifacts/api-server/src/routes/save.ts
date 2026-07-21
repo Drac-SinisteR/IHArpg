@@ -7,20 +7,73 @@ const MAX_SNAPSHOTS_PER_USER = 20;
 
 const router = Router();
 
-async function applyPendingGifts(username: string, saveData: Record<string, unknown>): Promise<{ saveData: Record<string, unknown>; giftsApplied: Array<{ item_key: string; qty: number }> }> {
+// Mirrors engine.ts — must stay in sync
+function xpToNextLevel(level: number): number {
+  return Math.round(50 * Math.pow(level, 1.4));
+}
+
+type PlayerSave = {
+  level: number; xp: number; xpToNext: number;
+  hp: number; maxHp: number; baseAttack: number; baseDefense: number;
+  agility: number; critChance: number; gold: number;
+  [key: string]: unknown;
+};
+
+function applyLevelGrant(saveData: Record<string, unknown>, targetLevel: number): Record<string, unknown> {
+  const player = { ...(saveData.player as PlayerSave) };
+  if (!player || player.level >= targetLevel) return saveData;
+
+  const from = player.level;
+  for (let l = from; l < targetLevel; l++) {
+    const newLevel = l + 1;
+    const hpGain = Math.round((10 + Math.floor(newLevel / 3) * 2) * 0.60);
+    player.maxHp += hpGain;
+    player.hp = Math.min(player.maxHp, player.hp + Math.floor(hpGain / 2));
+    player.baseAttack  += Math.max(1, Math.round((1 + Math.floor(newLevel / 30)) * 0.60));
+    player.baseDefense += Math.floor(newLevel / 150);
+    player.agility     += (newLevel % 14 === 0 ? 1 : 0);
+    player.critChance   = Math.min(0.60, player.critChance + 0.00015);
+    player.level = newLevel;
+  }
+  player.xp = 0;
+  player.xpToNext = xpToNextLevel(player.level);
+
+  const newMaxZone = Math.max(
+    (saveData.maxZoneReached as number) ?? 0,
+    Math.min(49, Math.floor(player.level / 20)),
+  );
+
+  return { ...saveData, player, maxZoneReached: newMaxZone };
+}
+
+async function applyPendingGifts(
+  username: string,
+  saveData: Record<string, unknown>,
+): Promise<{ saveData: Record<string, unknown>; giftsApplied: Array<{ item_key: string; qty: number }> }> {
   const giftsResult = await pool.query(
     `SELECT id, item_key, qty FROM player_gifts WHERE LOWER(username) = LOWER($1) AND applied = FALSE`,
     [username],
   );
   if (giftsResult.rows.length === 0) return { saveData, giftsApplied: [] };
 
-  const fm: Record<string, number> = ((saveData.fieldMaterials as Record<string, number>) ?? {});
+  let merged = { ...saveData };
+  const fm: Record<string, number> = ((merged.fieldMaterials as Record<string, number>) ?? {});
   const giftsApplied: Array<{ item_key: string; qty: number }> = [];
   const ids: number[] = [];
 
   for (const row of giftsResult.rows) {
-    fm[row.item_key] = (fm[row.item_key] ?? 0) + Number(row.qty);
-    giftsApplied.push({ item_key: row.item_key, qty: Number(row.qty) });
+    const qty = Number(row.qty);
+    if (row.item_key === '_gold') {
+      const player = { ...(merged.player as PlayerSave) };
+      player.gold = (player.gold ?? 0) + qty;
+      merged = { ...merged, player };
+    } else if (row.item_key === '_playerLevel') {
+      merged = applyLevelGrant(merged, qty);
+    } else {
+      fm[row.item_key] = (fm[row.item_key] ?? 0) + qty;
+      merged = { ...merged, fieldMaterials: fm };
+    }
+    giftsApplied.push({ item_key: row.item_key, qty });
     ids.push(row.id);
   }
 
@@ -29,7 +82,7 @@ async function applyPendingGifts(username: string, saveData: Record<string, unkn
     [ids],
   );
 
-  return { saveData: { ...saveData, fieldMaterials: fm }, giftsApplied };
+  return { saveData: merged, giftsApplied };
 }
 
 router.get("/", async (req, res): Promise<void> => {
@@ -77,7 +130,12 @@ router.post("/", async (req, res): Promise<void> => {
     [auth.userId, username.trim().slice(0, 30), JSON.stringify(mergedSave)],
   );
 
-  res.json({ ok: true, giftsApplied });
+  // Return the merged save when gifts were applied so the client can update live state
+  if (giftsApplied.length > 0) {
+    res.json({ ok: true, giftsApplied, updatedSave: mergedSave });
+  } else {
+    res.json({ ok: true, giftsApplied });
+  }
 });
 
 router.delete("/", async (req, res): Promise<void> => {
