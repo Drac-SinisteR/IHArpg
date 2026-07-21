@@ -271,6 +271,11 @@
   animation: sky-lock-rise-pulse 1.2s ease-in-out infinite;
 }
 
+@keyframes meadow-gather-fill {
+  from { width: 0%; }
+  to   { width: 100%; }
+}
+
 @keyframes meadow-rainbow {
   0%   { background-position: 0% center; }
   100% { background-position: 200% center; }

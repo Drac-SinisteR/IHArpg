@@ -379,10 +379,10 @@ export function MeadowZone() {
                 <div className="flex flex-col gap-1.5">
                   <div className="h-3 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
                     <div key={gatherStart ?? 'idle'} className="h-full rounded-full" style={{
-                      width: `${pct}%`,
                       background: `linear-gradient(90deg,${node.color}55,${node.color})`,
                       boxShadow: `0 0 8px ${node.glow}`,
-                      transition: 'width 0.2s linear',
+                      animation: `meadow-gather-fill ${curGatherMs}ms linear forwards`,
+                      animationDelay: gatherStart ? `-${Math.max(0, Date.now() - gatherStart)}ms` : '0ms',
                     }} />
                   </div>
                   <div className="flex items-center gap-2">
