@@ -1482,7 +1482,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;
-      const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.05)
+      const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.005)
         ? GOBLIN_BLOOD_BY_TIER[goblinTier].key
         : undefined;
       const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.05)
