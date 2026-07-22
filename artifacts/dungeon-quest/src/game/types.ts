@@ -274,4 +274,5 @@ export type GameAction =
   | { type: 'LOAD_SERVER_SAVE'; payload: GameState }
   | { type: 'SET_GEM_BONUSES'; payload: { gems: number; bonuses: Record<string, number> } }
   | { type: 'ADD_GEMS'; payload: { amount: number } }
-  | { type: 'DISMISS_GEM_TOAST' };
+  | { type: 'DISMISS_GEM_TOAST' }
+  | { type: 'RESET_TO_FRESH' };

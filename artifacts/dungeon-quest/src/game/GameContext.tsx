@@ -1479,6 +1479,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       localStorage.removeItem(SAVE_KEY);
       deleteServerSave();
       return createInitialState();
+    case 'RESET_TO_FRESH':
+      // New account with no server save — clear stale localStorage and start fresh
+      localStorage.removeItem(SAVE_KEY);
+      return createInitialState();
     case 'LOAD_SERVER_SAVE': {
       const serverRaw = action.payload as GameState;
       // Apply transient-phase reset + enemy HP restore to server save too

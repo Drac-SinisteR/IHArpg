@@ -38,9 +38,18 @@ export function useServerSave() {
   const { user, isLoaded } = useUser();
   const { dispatch } = useGame();
   const loadedRef = useRef(false);
+  const prevUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!isLoaded || !user || loadedRef.current) return;
+    if (!isLoaded) return;
+
+    // User changed (logout → new login on same page) — reset so we fetch again
+    if (user?.id !== prevUserIdRef.current) {
+      loadedRef.current = false;
+      prevUserIdRef.current = user?.id ?? null;
+    }
+
+    if (!user || loadedRef.current) return;
     loadedRef.current = true;
 
     fetch("/api/save", { credentials: "include" })
@@ -48,6 +57,10 @@ export function useServerSave() {
       .then((data: { saveData: GameState; updatedAt: string } | null) => {
         if (data?.saveData) {
           dispatch({ type: "LOAD_SERVER_SAVE", payload: data.saveData });
+        } else {
+          // Logged-in user has no server save — wipe the stale localStorage
+          // so we don't show a previous account's character
+          dispatch({ type: "RESET_TO_FRESH" });
         }
       })
       .catch(() => {});
