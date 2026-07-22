@@ -229,6 +229,13 @@ function loadSave(): GameState | null {
     if (saved.meadowGatherCount == null) saved.meadowGatherCount = 0;
     if (!saved.fieldMaterials) saved.fieldMaterials = {};
     if (!saved.discoveredMaterials) saved.discoveredMaterials = [];
+    // Reconcile: any item that exists in fieldMaterials (qty > 0) is considered discovered.
+    // This covers drops, market buys, server-side buy-order fulfillments, and any legacy items.
+    for (const [key, qty] of Object.entries(saved.fieldMaterials)) {
+      if ((qty as number) > 0 && !saved.discoveredMaterials.includes(key)) {
+        saved.discoveredMaterials.push(key);
+      }
+    }
     if (saved.meadowPotionExpiry === undefined) saved.meadowPotionExpiry = null;
     if (saved.player.craftingXp    == null) saved.player.craftingXp    = 0;
     if (saved.player.craftingLevel == null) saved.player.craftingLevel = 1;
