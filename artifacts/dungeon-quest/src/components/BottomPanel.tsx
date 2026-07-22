@@ -717,8 +717,9 @@ const GEM_BONUSES: { key: string; emoji: string; label: string; desc: string }[]
   { key: 'crit_dmg',   emoji: '💥',   label: 'Crit Damage',    desc: '+1% crit multiplier per 10 gems' },
   { key: 'drop_chance', emoji: '🎁',  label: 'Drop Chance',    desc: '+1% item drop chance per 10 gems' },
   { key: 'agility',     emoji: '⚡',  label: 'Agility',        desc: '+1% agility per 10 gems' },
-  { key: 'crafting_xp', emoji: '⚒️',  label: 'Crafting XP',    desc: '+1% crafting XP per 10 gems' },
-  { key: 'overflow_xp', emoji: '🌀',  label: 'Overflow XP',    desc: '+1% overflow XP per 10 gems' },
+  { key: 'crafting_xp',  emoji: '⚒️',  label: 'Crafting XP',   desc: '+1% crafting XP per 10 gems' },
+  { key: 'gathering_xp', emoji: '🌿',  label: 'Gathering XP',  desc: '+1% gathering XP per 10 gems' },
+  { key: 'overflow_xp',  emoji: '🌀',  label: 'Overflow XP',   desc: '+1% overflow XP per 10 gems' },
 ];
 
 const MAX_GEMS_PER_BONUS = 2000;
