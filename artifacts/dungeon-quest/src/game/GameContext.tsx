@@ -124,6 +124,8 @@ function createInitialState(): GameState {
     discoveredMaterials: [],
     zoneUpgrades: {},
     rareDropToast: null,
+    gems: 0,
+    gemBonuses: {},
   };
 }
 
@@ -241,6 +243,8 @@ function loadSave(): GameState | null {
     if (saved.player.craftingLevel == null) saved.player.craftingLevel = 1;
     saved.skyLockStruck = false; // never persist the overlay across sessions
     saved.rareDropToast = null;  // never persist toasts across sessions
+    if (saved.gems       == null) saved.gems       = 0;
+    if (!saved.gemBonuses)        saved.gemBonuses = {};
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
     if (!saved.portalsBuilt) saved.portalsBuilt = {};
@@ -551,7 +555,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (oculusItem) s = addLog(s, `👁️ ${oculusItem.label} dropped from ${state.enemy.name}!`, 'system');
       }
 
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials });
+      // Gem drop: 0.0001% chance per enemy kill
+      let gems = state.gems ?? 0;
+      if (Math.random() < 0.000001) {
+        gems += 1;
+        s = addLog(s, `💎 A Gem dropped! Rare premium currency found!`, 'system');
+      }
+
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, gems });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -1110,12 +1121,18 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const newLeft = fn.attemptsLeft - 1;
       const newGathered = fn.gathered + (action.payload.materialKey === baseKey ? finalAmount : 0);
       let s = state;
+      // Gem drop chance on gather: 0.0001%
+      let gatherGems = state.gems ?? 0;
+      if (Math.random() < 0.000001) {
+        gatherGems += 1;
+        s = addLog(s, `💎 A Gem appeared while gathering! Rare premium currency found!`, 'system');
+      }
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, meadowRushUntil };
+        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, meadowRushUntil };
       }
-      return { ...s, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, meadowRushUntil };
+      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, meadowRushUntil };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
@@ -1428,6 +1445,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         'system'
       );
     }
+
+    case 'SET_GEM_BONUSES':
+      return { ...state, gems: action.payload.gems, gemBonuses: action.payload.bonuses };
+    case 'ADD_GEMS':
+      return { ...state, gems: (state.gems ?? 0) + action.payload.amount };
 
     case 'DISMISS_FLOAT':
       return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };
@@ -1805,7 +1827,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
     const armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
     const atkBonus = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
-    const baseAtk = getTotalAttack(state.player, weaponBonus) + atkBonus;
+    const gemAtkMult = 1 + 0.01 * Math.floor((state.gemBonuses?.atk ?? 0) / 10);
+    const gemDefMult = 1 + 0.01 * Math.floor((state.gemBonuses?.def ?? 0) / 10);
+    const baseAtk = Math.floor((getTotalAttack(state.player, weaponBonus) + atkBonus) * gemAtkMult);
     const rageActive = state.rageExpiry && Date.now() < state.rageExpiry;
     const rageLvl = state.rageLevel ?? 1;
     const rageMult = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
@@ -1813,9 +1837,13 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const ironskinActive = state.ironskinExpiry && Date.now() < state.ironskinExpiry;
     const ironskinLvl = state.ironskinLevel ?? 1;
     const ironskinMult = ironskinActive ? (1 + (5 + (ironskinLvl - 1) * 0.1) / 100) : 1;
-    const totalDefense = Math.floor(getTotalDefense(state.player, armorBonus) * ironskinMult);
+    const totalDefense = Math.floor(getTotalDefense(state.player, armorBonus) * ironskinMult * gemDefMult);
 
-    const playerHit = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, state.player.critDamage);
+    const gemCritChanceMult = 1 + 0.01 * Math.floor((state.gemBonuses?.crit_chance ?? 0) / 10);
+    const gemCritDmgMult    = 1 + 0.01 * Math.floor((state.gemBonuses?.crit_dmg   ?? 0) / 10);
+    const effectiveCritChance = Math.min(0.95, state.player.critChance * gemCritChanceMult);
+    const effectiveCritDmg    = state.player.critDamage * gemCritDmgMult;
+    const playerHit = calculateDamage(totalAttack, state.enemy.defense, effectiveCritChance, effectiveCritDmg);
     const rawEnemyHpAfter = state.enemy.hp - playerHit.damage;
     const newEnemyHp = Math.max(0, rawEnemyHpAfter);
 
@@ -1836,8 +1864,10 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const xpMult  = 1 + (state.titleXpMult   ?? 0);
       const goldMult = 1 + (state.titleGoldMult ?? 0);
       const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
-      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult);
-      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult);
+      const gemXpMult   = 1 + 0.01 * Math.floor((state.gemBonuses?.xp   ?? 0) / 10);
+      const gemGoldMult = 1 + 0.01 * Math.floor((state.gemBonuses?.gold ?? 0) / 10);
+      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult);
+      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult);
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;
@@ -1904,7 +1934,8 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         const burstActive = state.burstExpiry && Date.now() < state.burstExpiry;
         const burstLvl = state.burstLevel ?? 1;
         const burstDodgeMult = burstActive ? (1 + (5 + (burstLvl - 1) * 0.1) / 100) : 1;
-        const effectiveDodge = Math.min(0.80, state.player.dodge * burstDodgeMult);
+        const gemDodgeMult = 1 + 0.01 * Math.floor((state.gemBonuses?.dodge ?? 0) / 10);
+        const effectiveDodge = Math.min(0.80, state.player.dodge * burstDodgeMult * gemDodgeMult);
         const dodged = Math.random() < effectiveDodge;
         const enemyHit = dodged ? { damage: 0, isCrit: false } : calculateDamage(state.enemy.attack, totalDefense);
         const newPlayerHp = dodged ? state.player.hp : Math.max(0, state.player.hp - enemyHit.damage);

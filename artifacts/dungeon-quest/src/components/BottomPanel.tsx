@@ -613,6 +613,256 @@ function CraftingTab() {
   );
 }
 
+/* ════════════════════════════════════════════════════════════════════
+   💎 PREMIUM TAB
+════════════════════════════════════════════════════════════════════ */
+const GEM_BONUSES: { key: string; emoji: string; label: string; desc: string }[] = [
+  { key: 'atk',         emoji: '⚔️',  label: 'Attack',        desc: '+1% base ATK per 10 gems' },
+  { key: 'def',         emoji: '🛡️',  label: 'Defense',       desc: '+1% base DEF per 10 gems' },
+  { key: 'hp',          emoji: '❤️',  label: 'Max HP',         desc: '+1% max HP per 10 gems'  },
+  { key: 'gold',        emoji: '💰',  label: 'Gold Gain',      desc: '+1% gold drops per 10 gems' },
+  { key: 'xp',          emoji: '✨',  label: 'XP Gain',        desc: '+1% XP gain per 10 gems' },
+  { key: 'forest',      emoji: '🌲',  label: 'Forest Yield',   desc: '+1% forest gather per 10 gems' },
+  { key: 'mountain',    emoji: '⛰️',  label: 'Mountain Yield', desc: '+1% mountain gather per 10 gems' },
+  { key: 'quarry',      emoji: '🪨',  label: 'Quarry Yield',   desc: '+1% quarry gather per 10 gems' },
+  { key: 'fishing',     emoji: '🎣',  label: 'Fishing Yield',  desc: '+1% fishing gather per 10 gems' },
+  { key: 'crit_chance', emoji: '🎯',  label: 'Crit Chance',    desc: '+1% crit chance per 10 gems' },
+  { key: 'crit_dmg',    emoji: '💥',  label: 'Crit Damage',    desc: '+1% crit multiplier per 10 gems' },
+  { key: 'dodge',       emoji: '💨',  label: 'Dodge',          desc: '+1% dodge chance per 10 gems' },
+  { key: 'agility',     emoji: '⚡',  label: 'Agility',        desc: '+1% agility per 10 gems' },
+  { key: 'crafting_xp', emoji: '⚒️',  label: 'Crafting XP',    desc: '+1% crafting XP per 10 gems' },
+  { key: 'overflow_xp', emoji: '🌀',  label: 'Overflow XP',    desc: '+1% overflow XP per 10 gems' },
+];
+
+const MAX_GEMS_PER_BONUS = 2000;
+
+function PremiumTab() {
+  const { state, dispatch } = useGame();
+  const gems = state.gems ?? 0;
+  const gemBonuses = state.gemBonuses ?? {};
+
+  const [loading, setLoading]         = useState(false);
+  const [spending, setSpending]       = useState<string | null>(null);
+  const [spendAmt, setSpendAmt]       = useState<Record<string, number>>({});
+  const [error, setError]             = useState<string | null>(null);
+  const [verifying, setVerifying]     = useState(false);
+  const [verifyMsg, setVerifyMsg]     = useState<string | null>(null);
+  const [synced, setSynced]           = useState(false);
+
+  // On first open, sync gem balance from server
+  useEffect(() => {
+    if (synced) return;
+    setSynced(true);
+    fetch(`${BASE}api/whop/gems`, { credentials: 'include' })
+      .then(r => r.json())
+      .then(data => {
+        if (data.gems !== undefined) {
+          dispatch({ type: 'SET_GEM_BONUSES', payload: { gems: data.gems, bonuses: data.bonuses ?? {} } });
+        }
+      })
+      .catch(() => {});
+  }, [synced, dispatch]);
+
+  // Check for ?checkoutId= in URL on mount (Whop redirect-back)
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const checkoutId = params.get('checkoutId');
+    if (!checkoutId) return;
+    setVerifying(true);
+    // Remove from URL
+    const url = new URL(window.location.href);
+    url.searchParams.delete('checkoutId');
+    window.history.replaceState({}, '', url.toString());
+
+    fetch(`${BASE}api/whop/verify`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ checkoutId }),
+    })
+      .then(r => r.json())
+      .then(data => {
+        if (data.ok) {
+          dispatch({ type: 'SET_GEM_BONUSES', payload: { gems: data.gems, bonuses: data.bonuses ?? {} } });
+          setVerifyMsg(`💎 ${data.gemsGranted ?? ''} Gems added to your account!`);
+        } else {
+          setVerifyMsg(data.error ?? 'Payment could not be verified.');
+        }
+      })
+      .catch(() => setVerifyMsg('Payment verification failed.'))
+      .finally(() => setVerifying(false));
+  }, [dispatch]);
+
+  async function handleBuy(planId: string) {
+    setLoading(true);
+    setError(null);
+    try {
+      const redirectUrl = window.location.href.split('?')[0] + '?checkoutId=CHECKOUT_ID';
+      const r = await fetch(`${BASE}api/whop/checkout`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId, redirectUrl }),
+      });
+      const data = await r.json();
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      } else {
+        setError(data.error ?? 'Could not start checkout.');
+      }
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSpend(bonusKey: string) {
+    const amount = spendAmt[bonusKey] ?? 10;
+    if (amount <= 0 || amount % 10 !== 0) { setError('Amount must be a multiple of 10.'); return; }
+    if (amount > gems) { setError('Not enough gems.'); return; }
+    const current = gemBonuses[bonusKey] ?? 0;
+    if (current + amount > MAX_GEMS_PER_BONUS) { setError(`Max bonus reached (200%) for this stat.`); return; }
+    setSpending(bonusKey);
+    setError(null);
+    try {
+      const r = await fetch(`${BASE}api/whop/spend`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ bonusKey, amount }),
+      });
+      const data = await r.json();
+      if (data.ok) {
+        dispatch({ type: 'SET_GEM_BONUSES', payload: { gems: data.gems, bonuses: data.bonuses ?? {} } });
+      } else {
+        setError(data.error ?? 'Could not spend gems.');
+      }
+    } catch {
+      setError('Network error. Please try again.');
+    } finally {
+      setSpending(null);
+    }
+  }
+
+  const plan10  = import.meta.env.VITE_WHOP_PLAN_10_GEMS  ?? 'plan_KoYlIAgIS4SFo';
+  const plan120 = import.meta.env.VITE_WHOP_PLAN_120_GEMS ?? 'plan_MohilPSHCXWmP';
+
+  return (
+    <div className="p-3 space-y-4">
+      {/* ── Gem Balance ── */}
+      <div className="flex items-center gap-3 bg-purple-950/60 border border-purple-600/50 rounded-xl px-4 py-3">
+        <div className="text-3xl">💎</div>
+        <div>
+          <div className="text-purple-200 text-xs font-semibold uppercase tracking-wider">Gem Balance</div>
+          <div className="text-purple-100 text-2xl font-bold" style={{ color: '#c084fc' }}>
+            {gems.toLocaleString()} <span className="text-sm font-normal text-purple-400">gems</span>
+          </div>
+        </div>
+        <div className="ml-auto text-purple-400/60 text-xs text-right leading-tight">
+          0.0001% drop<br/>from kills &amp; gather
+        </div>
+      </div>
+
+      {/* ── Verify banner ── */}
+      {verifying && (
+        <div className="bg-purple-900/40 border border-purple-500/40 rounded-lg px-4 py-2 text-purple-300 text-sm animate-pulse">
+          ⏳ Verifying your purchase…
+        </div>
+      )}
+      {verifyMsg && (
+        <div className={`border rounded-lg px-4 py-2 text-sm ${verifyMsg.startsWith('💎') ? 'bg-purple-900/40 border-purple-500/40 text-purple-200' : 'bg-red-900/30 border-red-500/30 text-red-300'}`}>
+          {verifyMsg}
+        </div>
+      )}
+
+      {/* ── Buy Gems ── */}
+      <div>
+        <div className="text-purple-300 text-xs font-bold uppercase tracking-widest mb-2">Buy Gems</div>
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            onClick={() => handleBuy(plan10)}
+            disabled={loading}
+            className="flex flex-col items-center gap-1 bg-purple-900/50 hover:bg-purple-800/60 border border-purple-600/50 hover:border-purple-400 rounded-xl py-3 px-2 transition-all active:scale-95 disabled:opacity-50"
+          >
+            <span className="text-2xl">💎</span>
+            <span className="text-purple-100 font-bold text-sm">10 Gems</span>
+            <span className="text-purple-400 text-xs">$1.00</span>
+          </button>
+          <button
+            onClick={() => handleBuy(plan120)}
+            disabled={loading}
+            className="relative flex flex-col items-center gap-1 bg-purple-900/50 hover:bg-purple-800/60 border border-purple-500 hover:border-purple-300 rounded-xl py-3 px-2 transition-all active:scale-95 disabled:opacity-50"
+          >
+            <div className="absolute -top-2 bg-purple-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">BEST VALUE</div>
+            <span className="text-2xl">💎💎</span>
+            <span className="text-purple-100 font-bold text-sm">120 Gems</span>
+            <span className="text-purple-400 text-xs">$10.00</span>
+          </button>
+        </div>
+        {error && <div className="text-red-400 text-xs mt-1">{error}</div>}
+      </div>
+
+      {/* ── Bonus Upgrades ── */}
+      <div>
+        <div className="text-purple-300 text-xs font-bold uppercase tracking-widest mb-1">Bonus Upgrades</div>
+        <div className="text-purple-500 text-xs mb-2">1% per 10 gems · max 200% each</div>
+        <div className="space-y-1.5">
+          {GEM_BONUSES.map(b => {
+            const spent = gemBonuses[b.key] ?? 0;
+            const pct   = (spent / 10); // percentage points
+            const maxed = spent >= MAX_GEMS_PER_BONUS;
+            const pctBar = Math.min(100, (spent / MAX_GEMS_PER_BONUS) * 100);
+            const inputAmt = spendAmt[b.key] ?? 10;
+            return (
+              <div key={b.key} className="bg-purple-950/40 border border-purple-800/40 rounded-lg px-3 py-2">
+                <div className="flex items-center gap-2 mb-1">
+                  <span className="text-base">{b.emoji}</span>
+                  <div className="flex-1">
+                    <div className="flex items-center justify-between">
+                      <span className="text-purple-100 text-xs font-semibold">{b.label}</span>
+                      <span className="text-purple-300 text-xs font-bold" style={{ color: maxed ? '#a855f7' : '#c084fc' }}>
+                        +{pct.toFixed(0)}% {maxed && <span className="text-purple-500 text-[10px]">MAX</span>}
+                      </span>
+                    </div>
+                    <div className="w-full bg-purple-950/60 rounded-full h-1 mt-0.5">
+                      <div
+                        className="h-1 rounded-full transition-all"
+                        style={{ width: `${pctBar}%`, background: maxed ? '#7c3aed' : '#a855f7' }}
+                      />
+                    </div>
+                  </div>
+                </div>
+                {!maxed && (
+                  <div className="flex items-center gap-1 mt-1">
+                    <input
+                      type="number"
+                      min={10}
+                      max={Math.min(MAX_GEMS_PER_BONUS - spent, gems)}
+                      step={10}
+                      value={inputAmt}
+                      onChange={e => setSpendAmt(prev => ({ ...prev, [b.key]: Math.max(10, Number(e.target.value)) }))}
+                      className="w-16 bg-purple-950/60 border border-purple-700/50 text-purple-200 text-xs rounded px-1.5 py-0.5 focus:outline-none focus:border-purple-500"
+                    />
+                    <span className="text-purple-500 text-[10px]">gems</span>
+                    <button
+                      onClick={() => handleSpend(b.key)}
+                      disabled={spending === b.key || gems < inputAmt}
+                      className="ml-auto bg-purple-700/60 hover:bg-purple-600/70 border border-purple-600/50 text-purple-100 text-xs font-semibold px-2 py-0.5 rounded transition-all active:scale-95 disabled:opacity-40"
+                    >
+                      {spending === b.key ? '…' : `Spend (+${(inputAmt/10).toFixed(0)}%)`}
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* ── tabs ─────────────────────────────────────────────────────────── */
 export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabChange: (t: Tab) => void }) {
   const { state, dispatch: _dispatch, saveGame, sessionSeconds, liveTotalTimePlayed } = useGame();
@@ -4465,6 +4715,11 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             </div>
           );
         })()}
+
+        {/* ════════════════════════════════════════════════════════
+            💎 PREMIUM TAB
+        ════════════════════════════════════════════════════════ */}
+        {activeTab === '💎 Premium' && <PremiumTab />}
 
       </div>
     </div>

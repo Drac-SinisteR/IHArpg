@@ -5,6 +5,8 @@ import { type Tab } from '@/game/tabs';
 import { fmtN } from '@/lib/utils';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
 
+function GemIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polygon points="12 2 2 9 12 22 22 9"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="12" y1="2" x2="6" y2="9"/><line x1="12" y1="2" x2="18" y2="9"/></svg>; }
+
 interface SidebarProps {
   activeTab: Tab | null;
   onTabChange: (t: Tab | null) => void;
@@ -93,6 +95,10 @@ export const Sidebar = React.memo(function Sidebar({
         <NavBtn icon={<ShopIcon />}    label="Shop"         active={activeTab === '🏪 Shop'}            onClick={() => nav('🏪 Shop')} />
         <NavBtn icon={<BoardIcon />}   label="Leaderboard"  active={activeTab === '🏅 Boards'}          onClick={() => nav('🏅 Boards')} />
         <NavBtn icon={<GuideIcon />}   label="Wiki / Guide" active={activeTab === '📘 Guide'}           onClick={() => nav('📘 Guide')} />
+
+        {/* Premium */}
+        <Divider label="Store" />
+        <NavBtn icon={<GemIcon />}     label="Premium"      active={activeTab === '💎 Premium'}         onClick={() => nav('💎 Premium')} />
 
         {/* Settings */}
         <Divider label="" />
