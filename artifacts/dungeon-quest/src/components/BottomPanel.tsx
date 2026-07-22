@@ -411,7 +411,7 @@ function CraftingTab() {
     const enough = have >= ing.qty;
     return { ...ing, isDiscovered, have, enough };
   });
-  const canCraft = ingredientStatus.every(i => i.isDiscovered && i.enough);
+  const canCraft = ingredientStatus.every(i => i.enough);
 
   return (
     <div className="flex flex-col min-h-full" style={{ background: 'rgba(6,9,18,0.7)' }}>
@@ -532,28 +532,20 @@ function CraftingTab() {
                 <div key={ing.key}
                   className="flex items-center gap-3 rounded-lg px-3 py-2.5"
                   style={{
-                    background: !ing.isDiscovered
-                      ? 'rgba(71,85,105,0.12)'
-                      : ing.enough
-                      ? 'rgba(74,222,128,0.07)'
-                      : 'rgba(248,113,113,0.07)',
-                    border: `1px solid ${!ing.isDiscovered ? 'rgba(71,85,105,0.25)' : ing.enough ? 'rgba(74,222,128,0.25)' : 'rgba(248,113,113,0.25)'}`,
+                    background: ing.enough ? 'rgba(74,222,128,0.07)' : 'rgba(248,113,113,0.07)',
+                    border: `1px solid ${ing.enough ? 'rgba(74,222,128,0.25)' : 'rgba(248,113,113,0.25)'}`,
                   }}>
                   <span className="text-xl flex-shrink-0">{ing.emoji}</span>
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold leading-tight" style={{ color: !ing.isDiscovered ? '#475569' : '#e2e8f0' }}>
+                    <div className="text-xs font-bold leading-tight" style={{ color: '#e2e8f0' }}>
                       {ing.label}
                     </div>
-                    {!ing.isDiscovered ? (
-                      <div className="text-[10px] mt-0.5" style={{ color: '#94a3b8' }}>❓ Not yet discovered</div>
-                    ) : (
-                      <div className="text-[10px] mt-0.5 tabular-nums" style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>
-                        {ing.enough ? '✓' : '✗'} {fmtN(ing.have)} / {ing.qty} needed
-                      </div>
-                    )}
+                    <div className="text-[10px] mt-0.5 tabular-nums" style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>
+                      {ing.enough ? '✓' : '✗'} {fmtN(ing.have)} / {ing.qty} needed
+                    </div>
                   </div>
                   <span className="text-[10px] font-bold flex-shrink-0"
-                    style={{ color: !ing.isDiscovered ? '#334155' : ing.enough ? '#4ade80' : '#f87171' }}>
+                    style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>
                     ×{ing.qty}
                   </span>
                 </div>
