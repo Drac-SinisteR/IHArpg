@@ -124,7 +124,7 @@ router.post("/spend", async (req, res): Promise<void> => {
   const VALID_KEYS = new Set([
     "atk","def","hp","gold","xp",
     "forest","mountain","quarry","fishing",
-    "crit_chance","crit_dmg","dodge","agility",
+    "double_hit","crit_dmg","drop_chance","agility",
     "crafting_xp","overflow_xp",
   ]);
   if (!VALID_KEYS.has(bonusKey)) { res.status(400).json({ error: "Invalid bonusKey" }); return; }

@@ -451,7 +451,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const newKills = oldKills + 1;
       const enemyKillCounts = { ...prevCounts, [state.enemy.name]: newKills };
 
-      const potionDrop = Math.random() < 1 / 30 && Math.random() < 0.5;
+      const gemDropMult = 1 + 0.01 * Math.floor((state.gemBonuses?.drop_chance ?? 0) / 10);
+      const potionDrop = Math.random() < Math.min(1, (1 / 30) * gemDropMult) && Math.random() < 0.5;
       if (potionDrop) p.potions += 1;
 
       let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
@@ -1839,15 +1840,23 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
     const ironskinMult = ironskinActive ? (1 + (5 + (ironskinLvl - 1) * 0.1) / 100) : 1;
     const totalDefense = Math.floor(getTotalDefense(state.player, armorBonus) * ironskinMult * gemDefMult);
 
-    const gemCritChanceMult = 1 + 0.01 * Math.floor((state.gemBonuses?.crit_chance ?? 0) / 10);
-    const gemCritDmgMult    = 1 + 0.01 * Math.floor((state.gemBonuses?.crit_dmg   ?? 0) / 10);
-    const effectiveCritChance = Math.min(0.95, state.player.critChance * gemCritChanceMult);
-    const effectiveCritDmg    = state.player.critDamage * gemCritDmgMult;
-    const playerHit = calculateDamage(totalAttack, state.enemy.defense, effectiveCritChance, effectiveCritDmg);
+    const gemCritDmgMult  = 1 + 0.01 * Math.floor((state.gemBonuses?.crit_dmg  ?? 0) / 10);
+    const effectiveCritDmg = state.player.critDamage * gemCritDmgMult;
+    const playerHit = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, effectiveCritDmg);
     const rawEnemyHpAfter = state.enemy.hp - playerHit.damage;
     const newEnemyHp = Math.max(0, rawEnemyHpAfter);
 
     dispatch({ type: 'PLAYER_ATTACK', payload: { damage: playerHit.damage, newEnemyHp, isCrit: playerHit.isCrit } });
+
+    // Gem double-hit: 1% chance per 10 gems spent, fires a second strike
+    const gemDoubleHitChance = Math.min(1, 0.01 * Math.floor((state.gemBonuses?.double_hit ?? 0) / 10));
+    if (newEnemyHp > 0 && gemDoubleHitChance > 0 && Math.random() < gemDoubleHitChance) {
+      wSetTimeout(() => {
+        const hit2 = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, effectiveCritDmg);
+        const hp2  = Math.max(0, newEnemyHp - hit2.damage);
+        dispatch({ type: 'PLAYER_ATTACK', payload: { damage: hit2.damage, newEnemyHp: hp2, isCrit: hit2.isCrit } });
+      }, d(100));
+    }
 
     // Instant XP + gold bonus on crit
     if (playerHit.isCrit) {
@@ -1934,8 +1943,7 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
         const burstActive = state.burstExpiry && Date.now() < state.burstExpiry;
         const burstLvl = state.burstLevel ?? 1;
         const burstDodgeMult = burstActive ? (1 + (5 + (burstLvl - 1) * 0.1) / 100) : 1;
-        const gemDodgeMult = 1 + 0.01 * Math.floor((state.gemBonuses?.dodge ?? 0) / 10);
-        const effectiveDodge = Math.min(0.80, state.player.dodge * burstDodgeMult * gemDodgeMult);
+        const effectiveDodge = Math.min(0.80, state.player.dodge * burstDodgeMult);
         const dodged = Math.random() < effectiveDodge;
         const enemyHit = dodged ? { damage: 0, isCrit: false } : calculateDamage(state.enemy.attack, totalDefense);
         const newPlayerHp = dodged ? state.player.hp : Math.max(0, state.player.hp - enemyHit.damage);
