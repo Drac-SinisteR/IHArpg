@@ -32,14 +32,14 @@ router.post("/sync", async (req, res): Promise<void> => {
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())
      ON CONFLICT (user_id) DO UPDATE SET
        username          = EXCLUDED.username,
-       total_kills       = GREATEST(player_stats.total_kills, EXCLUDED.total_kills),
-       total_deaths      = GREATEST(player_stats.total_deaths, EXCLUDED.total_deaths),
-       furthest_zone_id  = GREATEST(player_stats.furthest_zone_id, EXCLUDED.furthest_zone_id),
+       total_kills       = EXCLUDED.total_kills,
+       total_deaths      = EXCLUDED.total_deaths,
+       furthest_zone_id  = EXCLUDED.furthest_zone_id,
        player_level      = EXCLUDED.player_level,
-       total_time_played = GREATEST(player_stats.total_time_played, EXCLUDED.total_time_played),
+       total_time_played = EXCLUDED.total_time_played,
        current_zone_id   = EXCLUDED.current_zone_id,
        top_gather_skill  = EXCLUDED.top_gather_skill,
-       top_gather_level  = GREATEST(player_stats.top_gather_level, EXCLUDED.top_gather_level),
+       top_gather_level  = EXCLUDED.top_gather_level,
        last_seen         = NOW()`,
     [auth.userId, username.trim().slice(0, 30), totalKills, totalDeaths, furthestZoneId, playerLevel ?? 1, totalTimePlayed ?? 0, currentZoneId ?? 0, safeSkill, safeLevel],
   );

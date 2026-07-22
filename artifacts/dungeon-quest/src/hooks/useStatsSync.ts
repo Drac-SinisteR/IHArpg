@@ -59,7 +59,7 @@ export function useStatsSync() {
       s.player.name,
       s.player.totalKills,
       s.totalDeaths ?? 0,
-      s.maxZoneReached,
+      s.zone.zoneId,
       s.player.level,
       liveTimeRef.current,
       s.zone.zoneId,

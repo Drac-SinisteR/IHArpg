@@ -231,7 +231,7 @@ function BoardsTab() {
     let diff = 0;
     if (sortBy === 'kills')  diff = b.total_kills - a.total_kills;
     else if (sortBy === 'level')  diff = b.player_level - a.player_level;
-    else if (sortBy === 'zone')   diff = b.furthest_zone_id - a.furthest_zone_id;
+    else if (sortBy === 'zone')   diff = (b.current_zone_id ?? 0) - (a.current_zone_id ?? 0);
     else if (sortBy === 'gather') diff = b.top_gather_level - a.top_gather_level;
     return sortDir === 'desc' ? diff : -diff;
   };
