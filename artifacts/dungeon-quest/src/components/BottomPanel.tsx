@@ -750,6 +750,11 @@ function PremiumTab() {
 
   return (
     <div className="p-3 space-y-4">
+      {/* ── Under Construction ── */}
+      <div className="flex items-center gap-2 bg-yellow-950/50 border border-yellow-600/50 rounded-lg px-3 py-2 text-yellow-300 text-xs font-semibold">
+        🚧 This tab is under construction — features may not work yet.
+      </div>
+
       {/* ── Gem Balance ── */}
       <div className="flex items-center gap-3 bg-purple-950/60 border border-purple-600/50 rounded-xl px-4 py-3">
         <div className="text-3xl">💎</div>
