@@ -2790,6 +2790,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     { icon: '🪨',    label: 'Quarry Yield',   desc: '+1% quarry gather per 10' },
                     { icon: '🎣',    label: 'Fishing Yield',  desc: '+1% fishing gather per 10' },
                     { icon: '⚒️',   label: 'Crafting XP',    desc: '+1% crafting XP per 10' },
+                    { icon: '🌿',    label: 'Gathering XP',   desc: '+1% gathering XP per 10' },
                     { icon: '🌀',    label: 'Overflow XP',    desc: '+1% overflow XP per 10' },
                   ].map(b => (
                     <div key={b.label} className="flex items-start gap-1.5 p-2 rounded-lg border border-purple-800/30 bg-purple-950/20">
