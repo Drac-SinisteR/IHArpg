@@ -32,7 +32,7 @@ router.post("/verify", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
-  const { checkoutId } = req.body as { checkoutId?: string };
+  const { checkoutId, playerName } = req.body as { checkoutId?: string; playerName?: string };
   if (!checkoutId) { res.status(400).json({ error: "checkoutId required" }); return; }
 
   // Idempotency: skip if already processed
@@ -75,9 +75,9 @@ router.post("/verify", async (req, res): Promise<void> => {
   const gems = planInfo.gems;
 
   await pool.query(
-    `INSERT INTO gem_purchases (user_id, checkout_id, plan_id, gems_granted)
-     VALUES ($1, $2, $3, $4)`,
-    [auth.userId, checkoutId, planId, gems],
+    `INSERT INTO gem_purchases (user_id, checkout_id, plan_id, gems_granted, player_name)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [auth.userId, checkoutId, planId, gems, playerName ?? null],
   );
 
   await pool.query(
@@ -93,6 +93,27 @@ router.post("/verify", async (req, res): Promise<void> => {
   );
 
   res.json({ ok: true, gemsGranted: gems, gems: newBalance.rows[0]?.gems ?? gems });
+});
+
+// GET /api/whop/purchase-log — dev-only: recent gem purchases across all players
+const DEV_PLAYER_NAMES = new Set(["1ManMonsteR", "DracSinisteR", "SilverDragoN"]);
+router.get("/purchase-log", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const playerName = (req.query.playerName as string) ?? "";
+  if (!DEV_PLAYER_NAMES.has(playerName)) {
+    res.status(403).json({ error: "Forbidden" }); return;
+  }
+
+  const rows = await pool.query(
+    `SELECT player_name, gems_granted, plan_id, created_at
+     FROM gem_purchases
+     ORDER BY created_at DESC
+     LIMIT 100`,
+  );
+
+  res.json({ purchases: rows.rows });
 });
 
 // GET /api/whop/gems — get the current player's gem balance + bonus allocations

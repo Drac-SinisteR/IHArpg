@@ -614,6 +614,93 @@ function CraftingTab() {
 }
 
 /* ════════════════════════════════════════════════════════════════════
+   📜 DEV LOG TAB (dev accounts only — wraps Combat Log + Gem Purchases)
+════════════════════════════════════════════════════════════════════ */
+interface GemPurchase { player_name: string | null; gems_granted: number; plan_id: string; created_at: string; }
+
+function DevLogTab({ playerName }: { playerName: string }) {
+  const [subTab, setSubTab] = useState<'log' | 'purchases'>('log');
+  const [purchases, setPurchases]   = useState<GemPurchase[]>([]);
+  const [loading, setLoading]       = useState(false);
+  const [lastFetch, setLastFetch]   = useState<Date | null>(null);
+
+  function fetchPurchases() {
+    setLoading(true);
+    fetch(`${BASE}api/whop/purchase-log?playerName=${encodeURIComponent(playerName)}`, { credentials: 'include' })
+      .then(r => r.json())
+      .then(data => { if (data.purchases) { setPurchases(data.purchases); setLastFetch(new Date()); } })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    if (subTab !== 'purchases') return;
+    fetchPurchases();
+    const id = setInterval(fetchPurchases, 30_000);
+    return () => clearInterval(id);
+  }, [subTab]);
+
+  return (
+    <div className="flex flex-col h-full">
+      {/* Sub-tab bar */}
+      <div className="flex gap-1 px-2 pt-2 pb-1 border-b border-slate-700/50 flex-shrink-0">
+        <button
+          onClick={() => setSubTab('log')}
+          className={`px-3 py-1 rounded text-xs font-semibold transition-all ${subTab === 'log' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'}`}
+        >
+          📜 Combat Log
+        </button>
+        <button
+          onClick={() => setSubTab('purchases')}
+          className={`px-3 py-1 rounded text-xs font-semibold transition-all ${subTab === 'purchases' ? 'bg-purple-800/70 text-purple-100' : 'text-slate-400 hover:text-slate-200'}`}
+        >
+          💎 Gem Purchases
+        </button>
+      </div>
+
+      {subTab === 'log' && <CombatLog />}
+
+      {subTab === 'purchases' && (
+        <div className="flex-1 overflow-y-auto p-3 space-y-2">
+          <div className="flex items-center justify-between mb-1">
+            <span className="text-purple-300 text-xs font-bold uppercase tracking-widest">All Gem Purchases</span>
+            <button
+              onClick={fetchPurchases}
+              disabled={loading}
+              className="text-purple-400 hover:text-purple-200 text-xs disabled:opacity-40 transition-colors"
+            >
+              {loading ? '…' : '↻ Refresh'}
+            </button>
+          </div>
+          {lastFetch && (
+            <div className="text-slate-500 text-[10px] mb-2">Last updated: {lastFetch.toLocaleTimeString()} · auto-refreshes every 30s</div>
+          )}
+          {purchases.length === 0 && !loading && (
+            <div className="text-slate-500 text-xs text-center py-6">No purchases yet.</div>
+          )}
+          {purchases.map((p, i) => {
+            const planLabel = p.gems_granted === 120 ? '120 Gems — $10' : p.gems_granted === 10 ? '10 Gems — $1' : `${p.gems_granted} Gems`;
+            const dt = new Date(p.created_at);
+            return (
+              <div key={i} className="flex items-center gap-3 bg-purple-950/40 border border-purple-800/40 rounded-lg px-3 py-2">
+                <span className="text-xl">💎</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-purple-100 text-xs font-semibold truncate">{p.player_name ?? '(unknown)'}</div>
+                  <div className="text-purple-400 text-[10px]">{planLabel}</div>
+                </div>
+                <div className="text-slate-400 text-[10px] text-right flex-shrink-0">
+                  {dt.toLocaleDateString()}<br/>{dt.toLocaleTimeString()}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════════
    💎 PREMIUM TAB
 ════════════════════════════════════════════════════════════════════ */
 const GEM_BONUSES: { key: string; emoji: string; label: string; desc: string }[] = [
@@ -678,7 +765,7 @@ function PremiumTab() {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ checkoutId }),
+      body: JSON.stringify({ checkoutId, playerName: state.player.name }),
     })
       .then(r => r.json())
       .then(data => {
@@ -3242,7 +3329,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         })()}
 
         {/* ── Combat Log ──────────────────────────────────── */}
-        {activeTab === '📜 Log' && <CombatLog />}
+        {activeTab === '📜 Log' && (() => {
+          const isDevPlayer = ['1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name);
+          return isDevPlayer ? <DevLogTab playerName={state.player.name} /> : <CombatLog />;
+        })()}
 
         {/* ════════════════════════════════════════════════════════
             🎒 INVENTORIUM TAB
