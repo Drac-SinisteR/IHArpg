@@ -759,9 +759,6 @@ function PremiumTab() {
             {gems.toLocaleString()} <span className="text-sm font-normal text-purple-400">gems</span>
           </div>
         </div>
-        <div className="ml-auto text-purple-400/60 text-xs text-right leading-tight">
-          0.0001% drop<br/>from kills &amp; gather
-        </div>
       </div>
 
       {/* ── Verify banner ── */}
