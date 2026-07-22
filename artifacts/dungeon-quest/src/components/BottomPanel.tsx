@@ -2202,6 +2202,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: 'Titles',    anchor: 'titles'    },
                       { label: 'Beyond',    anchor: 'beyond'    },
                       { label: '🌑 Shadow', anchor: 'shadow'    },
+                      { label: '💎 Premium', anchor: 'premium'  },
                     ].map(s => (
                       <a key={s.anchor} href={`#guide-${s.anchor}`}
                         className="text-xs px-2 py-0.5 rounded border border-slate-500/60 text-slate-200 hover:text-white hover:border-amber-400/60 transition-colors bg-slate-800/60">
@@ -2757,6 +2758,50 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <p className="text-xs text-slate-300 leading-relaxed">Enable AUTO attack, turn on Shadow Mode, sit back, and let IHAsolo do the grind for you — invisible in the dark, quietly slaying enemies, farming gold, and racking up kills. Check back whenever you like. Tap <span className="text-slate-200 font-semibold">Resume</span> to see your progress, then dive back into the shadows.</p>
                 </div>
                 <Tip>Shadow Mode is purely cosmetic — it doesn't pause or slow the game. Everything runs at full speed in the background. Perfect for AFK grinding during a long session or before bed.</Tip>
+
+                {/* ── Premium / Gems ── */}
+                <div id="guide-premium"><SectionTitle icon="💎" color="text-purple-300">Premium — Gems &amp; Bonus Upgrades</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  Gems are IHAsolo's <span className="text-purple-300 font-semibold">rare premium currency</span>. They can be spent in the <span className="text-purple-300 font-semibold">💎 Premium</span> tab on permanent stat bonuses that stack for the lifetime of your character.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-purple-600/40 bg-purple-950/30">
+                    <p className="text-xs font-black text-purple-300 mb-1">💰 Getting Gems</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Purchase directly in the Premium tab: <span className="text-purple-200 font-semibold">10 Gems for $1</span> or <span className="text-purple-200 font-semibold">120 Gems for $10</span>. Gems also have an extremely rare 0.0001% chance to drop from any enemy kill or gathering action.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-950/30">
+                    <p className="text-xs font-black text-purple-300 mb-1">⚙ How Bonuses Work</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Each bonus costs <span className="text-purple-200 font-semibold">10 gems per +1%</span>. Upgrades are permanent and server-side — they persist across sessions and deaths. Maximum <span className="text-purple-200 font-semibold">+200% per bonus</span> (2,000 gems).</p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5 mb-2">
+                  {[
+                    { icon: '⚔️',    label: 'Attack',        desc: '+1% base ATK per 10 gems' },
+                    { icon: '🛡️',    label: 'Defense',       desc: '+1% base DEF per 10 gems' },
+                    { icon: '❤️',    label: 'Max HP',         desc: '+1% max HP per 10 gems' },
+                    { icon: '💰',    label: 'Gold Gain',      desc: '+1% gold drops per 10 gems' },
+                    { icon: '✨',    label: 'XP Gain',        desc: '+1% XP per 10 gems' },
+                    { icon: '⚔️⚔️', label: 'Double Hit',     desc: '+1% chance to strike twice' },
+                    { icon: '💥',    label: 'Crit Damage',    desc: '+1% crit multiplier per 10' },
+                    { icon: '🎁',    label: 'Drop Chance',    desc: '+1% item drop chance per 10' },
+                    { icon: '⚡',    label: 'Agility',        desc: '+1% agility per 10 gems' },
+                    { icon: '🌲',    label: 'Forest Yield',   desc: '+1% forest gather per 10' },
+                    { icon: '⛰️',   label: 'Mountain Yield', desc: '+1% mountain gather per 10' },
+                    { icon: '🪨',    label: 'Quarry Yield',   desc: '+1% quarry gather per 10' },
+                    { icon: '🎣',    label: 'Fishing Yield',  desc: '+1% fishing gather per 10' },
+                    { icon: '⚒️',   label: 'Crafting XP',    desc: '+1% crafting XP per 10' },
+                    { icon: '🌀',    label: 'Overflow XP',    desc: '+1% overflow XP per 10' },
+                  ].map(b => (
+                    <div key={b.label} className="flex items-start gap-1.5 p-2 rounded-lg border border-purple-800/30 bg-purple-950/20">
+                      <span className="text-sm flex-shrink-0">{b.icon}</span>
+                      <div>
+                        <p className="text-[11px] font-bold text-purple-200">{b.label}</p>
+                        <p className="text-[10px] text-slate-400 leading-tight">{b.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <Tip>Gem bonuses apply in real time — no restart needed. Double Hit fires a second full strike in the same combat tick. Drop Chance multiplies your potion drop rate on every kill.</Tip>
 
                 {/* ── Next Update ── */}
                 <div className="mt-4 rounded-2xl border border-violet-500/30 bg-violet-500/8 px-4 py-3">
