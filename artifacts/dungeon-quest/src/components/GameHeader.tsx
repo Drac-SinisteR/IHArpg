@@ -113,6 +113,25 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           ⚡ {boostActivatedBy} ACTIVATED ×6 SPEED BOOST FOR ALL — {fmtRemaining(boostRemainingMs)} REMAINING ⚡
         </div>
       )}
+
+      {(() => {
+        const GOZ_EXPIRY = new Date('2026-08-01T04:00:00Z').getTime();
+        const remaining = Math.max(0, GOZ_EXPIRY - Date.now());
+        if (player.name !== 'Goz' || remaining <= 0) return null;
+        return (
+          <div
+            className="w-full text-center py-0.5 text-[12px] font-black uppercase tracking-[0.18em]"
+            style={{
+              background: 'linear-gradient(90deg, transparent, rgba(16,185,129,0.18), transparent)',
+              color: '#6ee7b7',
+              borderBottom: '1px solid rgba(16,185,129,0.3)',
+              textShadow: '0 0 10px rgba(52,211,153,0.8)',
+            }}
+          >
+            🌟 PERSONAL BUFF — ×5 XP &amp; GOLD — {fmtRemaining(remaining)} REMAINING 🌟
+          </div>
+        );
+      })()}
       <div className="header-inner px-4 py-2 grid gap-3 items-center">
 
         {/* ── Left — brand + player stats ── */}

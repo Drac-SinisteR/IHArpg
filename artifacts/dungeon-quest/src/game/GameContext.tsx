@@ -11,6 +11,7 @@ import { notifyCloudSaved } from '@/lib/cloudSaveSignal';
 
 const SAVE_KEY = 'dungeon-quest-save';
 const HERO_IMAGE_KEY = 'dq-hero-image';
+const GOZ_BOOST_EXPIRY = new Date('2026-08-01T04:00:00Z').getTime();
 
 function createInitialPlayer(): PlayerStats {
   return {
@@ -1884,8 +1885,9 @@ export function GameProvider({ children }: { children: React.ReactNode }) {
       const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
       const gemXpMult   = 1 + 0.01 * Math.floor((state.gemBonuses?.xp   ?? 0) / 10);
       const gemGoldMult = 1 + 0.01 * Math.floor((state.gemBonuses?.gold ?? 0) / 10);
-      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult);
-      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult);
+      const personalMult = (state.player.name === 'Goz' && Date.now() < GOZ_BOOST_EXPIRY) ? 5 : 1;
+      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * personalMult);
+      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * personalMult);
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;
