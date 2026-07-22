@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { GameProvider } from '@/game/GameContext';
 import { useStatsSync } from '@/hooks/useStatsSync';
 import { useGame } from '@/game/useGame';
@@ -450,6 +450,46 @@ function GameContent() {
 
   const [animationsEnabled, setAnimationsEnabled] = useState(() => localStorage.getItem('dq-animations') !== 'false');
   const [soundsEnabled, setSoundsEnabled] = useState(() => localStorage.getItem('dq-sounds') !== 'false');
+
+  const CHAT_MIN = 80;
+  const CHAT_MAX = 480;
+  const CHAT_DEFAULT = 196;
+  const [chatHeight, setChatHeight] = useState(() => {
+    const stored = parseInt(localStorage.getItem('dq-chat-height') ?? '', 10);
+    return isNaN(stored) ? CHAT_DEFAULT : Math.max(CHAT_MIN, Math.min(CHAT_MAX, stored));
+  });
+  const [chatCollapsed, setChatCollapsed] = useState(() => localStorage.getItem('dq-chat-collapsed') === 'true');
+  const dragRef = useRef<{ startY: number; startH: number } | null>(null);
+
+  const onDragStart = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    dragRef.current = { startY: e.clientY, startH: chatHeight };
+    const onMove = (ev: MouseEvent) => {
+      if (!dragRef.current) return;
+      const delta = dragRef.current.startY - ev.clientY;
+      const next = Math.max(CHAT_MIN, Math.min(CHAT_MAX, dragRef.current.startH + delta));
+      setChatHeight(next);
+    };
+    const onUp = (ev: MouseEvent) => {
+      if (!dragRef.current) return;
+      const delta = dragRef.current.startY - ev.clientY;
+      const next = Math.max(CHAT_MIN, Math.min(CHAT_MAX, dragRef.current.startH + delta));
+      localStorage.setItem('dq-chat-height', String(next));
+      dragRef.current = null;
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  }, [chatHeight]);
+
+  const toggleChatCollapse = useCallback(() => {
+    setChatCollapsed(v => {
+      const next = !v;
+      localStorage.setItem('dq-chat-collapsed', String(next));
+      return next;
+    });
+  }, []);
   const toggleAnimations = useCallback(() => {
     setAnimationsEnabled(v => { const n = !v; localStorage.setItem('dq-animations', String(n)); return n; });
   }, []);
@@ -587,9 +627,51 @@ function GameContent() {
               )}
             </div>
 
-            {/* World Chat */}
-            <div className="flex-shrink-0 border-t chat-panel-wrapper" style={{ borderColor: 'rgba(255,255,255,0.08)', height: '196px' }}>
-              <ChatPanel username={state.player.name} />
+            {/* World Chat — resizable */}
+            <div
+              className="flex-shrink-0 border-t flex flex-col"
+              style={{
+                borderColor: 'rgba(255,255,255,0.08)',
+                height: chatCollapsed ? '32px' : `${chatHeight}px`,
+                transition: dragRef.current ? 'none' : 'height 0.15s ease',
+                overflow: 'hidden',
+              }}
+            >
+              {/* Drag handle + collapse toggle */}
+              <div
+                className="flex items-center flex-shrink-0 select-none"
+                style={{ height: '32px', background: 'rgba(13,17,23,0.9)', borderBottom: '1px solid rgba(255,255,255,0.06)', cursor: chatCollapsed ? 'default' : 'ns-resize' }}
+                onMouseDown={chatCollapsed ? undefined : onDragStart}
+              >
+                <div className="flex items-center gap-1.5 px-2 flex-1 min-w-0 pointer-events-none">
+                  <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>💬 World Chat</span>
+                  {!chatCollapsed && <span style={{ fontSize: '9px', color: '#475569' }}>drag to resize</span>}
+                </div>
+                <button
+                  onMouseDown={e => e.stopPropagation()}
+                  onClick={toggleChatCollapse}
+                  style={{
+                    flexShrink: 0,
+                    height: '100%',
+                    padding: '0 10px',
+                    fontSize: '11px',
+                    fontWeight: 700,
+                    color: '#64748b',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    letterSpacing: '0.05em',
+                  }}
+                  title={chatCollapsed ? 'Expand chat' : 'Collapse chat'}
+                >
+                  {chatCollapsed ? '▲ Show' : '▼ Hide'}
+                </button>
+              </div>
+              {!chatCollapsed && (
+                <div className="flex-1 min-h-0 overflow-hidden">
+                  <ChatPanel username={state.player.name} />
+                </div>
+              )}
             </div>
 
           </div>
