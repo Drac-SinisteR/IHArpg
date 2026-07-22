@@ -241,8 +241,9 @@ function loadSave(): GameState | null {
     if (saved.meadowPotionExpiry === undefined) saved.meadowPotionExpiry = null;
     if (saved.player.craftingXp    == null) saved.player.craftingXp    = 0;
     if (saved.player.craftingLevel == null) saved.player.craftingLevel = 1;
-    saved.skyLockStruck = false; // never persist the overlay across sessions
-    saved.rareDropToast = null;  // never persist toasts across sessions
+    saved.skyLockStruck = false;  // never persist the overlay across sessions
+    saved.rareDropToast = null;   // never persist toasts across sessions
+    saved.gemDropToast  = false;  // never persist gem toast across sessions
     if (saved.gems       == null) saved.gems       = 0;
     if (!saved.gemBonuses)        saved.gemBonuses = {};
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
@@ -558,12 +559,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
       // Gem drop: 0.0001% chance per enemy kill
       let gems = state.gems ?? 0;
+      let gemDropToast = false;
       if (Math.random() < 0.000001) {
         gems += 1;
+        gemDropToast = true;
         s = addLog(s, `💎 A Gem dropped! Rare premium currency found!`, 'system');
       }
 
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, gems });
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, gems, gemDropToast });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -1285,6 +1288,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'DISMISS_RARE_TOAST':
       return { ...state, rareDropToast: null };
+    case 'DISMISS_GEM_TOAST':
+      return { ...state, gemDropToast: false };
 
     case 'MARKET_LIST_ITEM': {
       const { itemKey, qty } = action.payload;

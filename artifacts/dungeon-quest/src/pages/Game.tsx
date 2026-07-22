@@ -19,6 +19,7 @@ import { useServerSave } from '@/hooks/useServerSave';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
+import { GemDropPopup } from '@/components/GemDropPopup';
 import { motion } from 'framer-motion';
 import { useClerk } from '@clerk/react';
 
@@ -592,6 +593,7 @@ function GameContent() {
 
         {/* Rare drop popup — fixed overlay, sits above everything */}
         <RareDropPopup />
+        <GemDropPopup />
 
         {/* Body */}
         <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0">

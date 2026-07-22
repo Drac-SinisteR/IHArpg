@@ -2768,7 +2768,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-purple-600/40 bg-purple-950/30">
                     <p className="text-xs font-black text-purple-300 mb-1">💰 Getting Gems</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Purchase directly in the Premium tab: <span className="text-purple-200 font-semibold">10 Gems for $1</span> or <span className="text-purple-200 font-semibold">120 Gems for $10</span>. Gems also have an extremely rare 0.0001% chance to drop from any enemy kill or gathering action.</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Purchase directly in the Premium tab: <span className="text-purple-200 font-semibold">10 Gems for $1</span> or <span className="text-purple-200 font-semibold">120 Gems for $10</span>. Gems can also drop rarely during gameplay — keep grinding!</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-950/30">
                     <p className="text-xs font-black text-purple-300 mb-1">⚙ How Bonuses Work</p>

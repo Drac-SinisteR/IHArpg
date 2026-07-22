@@ -197,6 +197,7 @@ export interface GameState {
   rareDropToast?: { key: string; emoji: string; label: string; rarity: string; color: string; qty: number; xpBonus: number } | null;
   gems?: number;
   gemBonuses?: Record<string, number>;
+  gemDropToast?: boolean;
 }
 
 export type GameAction =
@@ -272,4 +273,5 @@ export type GameAction =
   | { type: 'USE_MEADOW_POTION'; payload: { key: string } }
   | { type: 'LOAD_SERVER_SAVE'; payload: GameState }
   | { type: 'SET_GEM_BONUSES'; payload: { gems: number; bonuses: Record<string, number> } }
-  | { type: 'ADD_GEMS'; payload: { amount: number } };
+  | { type: 'ADD_GEMS'; payload: { amount: number } }
+  | { type: 'DISMISS_GEM_TOAST' };
