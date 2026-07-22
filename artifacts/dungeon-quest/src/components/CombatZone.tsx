@@ -454,6 +454,22 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
           </div>
         )}
 
+        {/* Pit info panel — between buttons and enemy image */}
+        {state.pitMode && (
+          <div className="flex flex-col items-center justify-center gap-2 px-3 py-3 flex-shrink-0 border-l border-purple-800/40" style={{ background: 'rgba(88,28,135,0.18)', minWidth: '80px' }}>
+            <span className="text-[10px] font-black uppercase tracking-widest text-purple-300">💀 The Pit</span>
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[10px] text-purple-400 uppercase tracking-wide">Wave</span>
+              <span className="text-2xl font-black text-purple-200 tabular-nums leading-none">{state.pitWave ?? 1}</span>
+            </div>
+            <div className="w-full h-px bg-purple-700/40" />
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[10px] text-purple-400 uppercase tracking-wide">Souls</span>
+              <span className="text-xl font-black text-purple-300 tabular-nums leading-none">{state.pitSoulsThisRun ?? 0}</span>
+            </div>
+          </div>
+        )}
+
         {/* Image */}
         <div className="combat-enemy-img w-64 sm:w-[352px] flex-shrink-0 relative flex items-center justify-center bg-black/10 overflow-hidden">
           {ENEMY_IMAGES[enemy.name] ? (
