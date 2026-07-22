@@ -4,6 +4,7 @@ export const TABS = [
   '💀 Souls',
   '🏪 Shop',
   '📊 Status',
+  '⚔ Skills',
   '🏅 Boards',
   '☠ Kill Log',
   '📜 Log',

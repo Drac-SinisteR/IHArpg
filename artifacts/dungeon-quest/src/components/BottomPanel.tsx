@@ -3802,9 +3802,542 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           return (
             <div className="flex flex-col gap-3">
 
-              {/* ── Skills ── */}
+              {/* ── Statistics ── */}
               <div>
-                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-2">⚔ Skills</div>
+                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-2">📊 Statistics</div>
+                {(() => {
+                  const bossKills = Object.values(state.zoneBossKillCount ?? {}).reduce((a, b) => a + b, 0);
+                  const midBossKills = Object.entries(state.enemyKillCounts ?? {})
+                    .filter(([name]) => name.endsWith(' Mid'))
+                    .reduce((a, [, n]) => a + n, 0);
+                  const rarityKills = Object.values(state.rarityKillCounts ?? {}).reduce((sum, byTier) => {
+                    return sum + Object.values(byTier as Record<number, number>).reduce((a, b) => a + b, 0);
+                  }, 0);
+                  const normalKills = Math.max(0, player.totalKills - bossKills - midBossKills - rarityKills);
+
+                  const fm = state.fieldMaterials ?? {};
+                  const allDrops = [
+                    ...FIELD_NODE_DROPS.forest, ...FIELD_NODE_DROPS.mountain,
+                    ...FIELD_NODE_DROPS.quarry, ...FIELD_NODE_DROPS.fishing,
+                  ];
+                  const dropByKey = Object.fromEntries(allDrops.map(d => [d.key, d]));
+                  const RARITY_ORDER = ['common','uncommon','rare','epic','very_rare','scarce','ultra_rare','mythic','ancient','legendary'];
+                  const RARITY_LABEL: Record<string, string> = {
+                    common:'Common', uncommon:'Uncommon', rare:'Rare', epic:'Epic',
+                    very_rare:'Very Rare', scarce:'Scarce', ultra_rare:'Ultra Rare',
+                    mythic:'Mythic', ancient:'Ancient', legendary:'Legendary',
+                  };
+                  const RARITY_CLR: Record<string, string> = {
+                    common:'#94a3b8', uncommon:'#4ade80', rare:'#60a5fa', epic:'#a78bfa',
+                    very_rare:'#e879f9', scarce:'#f59e0b', ultra_rare:'#fb923c',
+                    mythic:'#f87171', ancient:'#fde047', legendary:'#f1f5f9',
+                  };
+                  const dropTotals = RARITY_ORDER.map(r => ({
+                    rarity: r, label: RARITY_LABEL[r], color: RARITY_CLR[r],
+                    total: Object.entries(fm).reduce((s, [key, qty]) => dropByKey[key]?.rarity === r ? s + qty : s, 0),
+                  })).filter(d => d.total > 0);
+
+                  return (
+                    <>
+                      <div className="grid grid-cols-2 gap-1.5 mb-3">
+                        <StatPill icon="💀" label="Total Kills"   value={fmtN(player.totalKills)}       color="text-amber-400" />
+                        <StatPill icon="☠"  label="Deaths"        value={fmtN(state.totalDeaths ?? 0)} color="text-red-400" />
+                        <StatPill icon="⚔"  label="Normal Kills"  value={fmtN(normalKills)}             color="text-slate-200" />
+                        <StatPill icon="✦"  label="Rarity Kills"  value={fmtN(rarityKills)}             color="text-purple-400" />
+                        <StatPill icon="🗡"  label="Mid-Boss Kills" value={fmtN(midBossKills)}           color="text-orange-400" />
+                        <StatPill icon="👑" label="Boss Kills"     value={fmtN(bossKills)}              color="text-yellow-400" />
+                      </div>
+                      {dropTotals.length > 0 && (
+                        <div>
+                          <div className="text-xs uppercase tracking-widest text-slate-300 font-bold mb-1.5">🌿 Gathered Materials (by Tier)</div>
+                          <div className="grid grid-cols-2 gap-1">
+                            {dropTotals.map(d => (
+                              <div key={d.rarity} className="flex items-center justify-between px-2.5 py-1 rounded-lg bg-slate-800/40 border border-slate-700/30">
+                                <span className="text-xs font-semibold" style={{ color: d.color }}>{d.label}</span>
+                                <span className="text-sm font-black tabular-nums" style={{ color: d.color }}>{fmtN(d.total)}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+
+              {/* ── Class Levels ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-2">🎯 Class Levels</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {[
+                    { icon: '⚔',  label: 'Combat',   value: player.level,                           color: '#f59e0b' },
+                    { icon: '👊', label: 'Rage',      value: state.rageLevel      ?? 1,              color: '#f87171' },
+                    { icon: '🛡', label: 'Ironskin',  value: state.ironskinLevel  ?? 1,              color: '#93c5fd' },
+                    { icon: '⚡', label: 'Burst',     value: state.burstLevel     ?? 1,              color: '#86efac' },
+                    { icon: '🌀', label: 'Overflow',  value: state.overflowLevel  ?? 1,              color: '#fbbf24' },
+                    { icon: '🌿', label: 'Forest',    value: state.meadowNodeLevel?.forest   ?? 1,   color: '#4ade80' },
+                    { icon: '⛰', label: 'Mountain',  value: state.meadowNodeLevel?.mountain  ?? 1,  color: '#94a3b8' },
+                    { icon: '🪨', label: 'Quarry',    value: state.meadowNodeLevel?.quarry   ?? 1,   color: '#fb923c' },
+                    { icon: '🎣', label: 'Fishing',   value: state.meadowNodeLevel?.fishing  ?? 1,   color: '#60a5fa' },
+                    { icon: '⚗', label: 'Crafting',  value: player.craftingLevel ?? 1,              color: '#fb923c' },
+                  ].map(({ icon, label, value, color }) => (
+                    <div key={label} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/30">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm leading-none">{icon}</span>
+                        <span className="text-xs text-slate-300 font-semibold uppercase tracking-wide">{label}</span>
+                      </div>
+                      <span className="text-sm font-black tabular-nums" style={{ color }}>{fmtN(value)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+
+              {/* ── Potion Selector ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">🧪 Potion Selection</div>
+                <div className="grid grid-cols-5 gap-1.5">
+                  {/* Auto option */}
+                  {(() => {
+                    const isSelected = selectedTier === 0;
+                    const total = potionCounts.reduce((a, b) => a + b, 0);
+                    return (
+                      <button
+                        key="auto"
+                        onClick={() => dispatch({ type: 'SET_POTION_TIER', payload: { tier: 0 } })}
+                        className="flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg border transition-all"
+                        style={{
+                          background: isSelected ? 'rgba(99,102,241,0.2)' : 'rgba(30,41,59,0.4)',
+                          borderColor: isSelected ? 'rgba(99,102,241,0.7)' : 'rgba(71,85,105,0.4)',
+                          boxShadow: isSelected ? '0 0 8px rgba(99,102,241,0.3)' : 'none',
+                        }}
+                      >
+                        <span className="text-lg leading-none">⚡</span>
+                        <span className="text-xs font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5">Auto</span>
+                        <span className="text-sm font-black tabular-nums text-indigo-300">{fmtN(total)}</span>
+                        <span className="text-xs text-slate-300 leading-tight">best first</span>
+                      </button>
+                    );
+                  })()}
+                  {/* One button per tier */}
+                  {POTION_TIERS.map((pt, i) => {
+                    const count = potionCounts[i];
+                    const isSelected = selectedTier === pt.tier;
+                    const locked = player.level < pt.minLevel;
+                    const tierColors: Record<number, { border: string; glow: string; text: string }> = {
+                      1: { border: 'rgba(52,211,153,0.7)',  glow: 'rgba(52,211,153,0.3)',  text: 'text-emerald-300' },
+                      2: { border: 'rgba(96,165,250,0.7)',  glow: 'rgba(96,165,250,0.3)',  text: 'text-blue-300'    },
+                      3: { border: 'rgba(251,146,60,0.7)',  glow: 'rgba(251,146,60,0.3)',  text: 'text-orange-300'  },
+                      4: { border: 'rgba(192,132,252,0.7)', glow: 'rgba(192,132,252,0.3)', text: 'text-purple-300'  },
+                    };
+                    const col = tierColors[pt.tier] ?? tierColors[1];
+                    return (
+                      <button
+                        key={pt.tier}
+                        onClick={() => !locked && dispatch({ type: 'SET_POTION_TIER', payload: { tier: pt.tier } })}
+                        disabled={locked}
+                        className="flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg border transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={{
+                          background: isSelected ? `rgba(30,41,59,0.8)` : 'rgba(30,41,59,0.4)',
+                          borderColor: isSelected ? col.border : 'rgba(71,85,105,0.4)',
+                          boxShadow: isSelected ? `0 0 8px ${col.glow}` : 'none',
+                        }}
+                      >
+                        <span className="text-lg leading-none">{pt.emoji}</span>
+                        <span className="text-xs font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5 text-center">
+                          {pt.label.replace(' HP Potion', '').replace('HP Potion', 'HP')}
+                        </span>
+                        <span className={`text-sm font-black tabular-nums ${count > 0 ? col.text : 'text-slate-300'}`}>{fmtN(count)}</span>
+                        {locked
+                          ? <span className="text-xs text-slate-300 leading-tight">Lv.{fmtN(pt.minLevel)}</span>
+                          : <span className="text-xs text-slate-300 leading-tight">+{pt.restore >= 1000 ? `${pt.restore/1000}k` : pt.restore} HP</span>
+                        }
+                      </button>
+                    );
+                  })}
+                </div>
+                {selectedTier > 0 && potionCounts[selectedTier - 1] === 0 && (
+                  <div className="mt-1.5 px-2 py-1 rounded bg-amber-900/30 border border-amber-600/30 text-xs text-amber-300">
+                    ⚠ No {POTION_TIERS[selectedTier - 1]?.name}s — will auto-use best available
+                  </div>
+                )}
+              </div>
+
+              {/* ── Stat Breakdown ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">⚔ Stat Breakdown</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <Row label="Attack" base={player.baseAttack} bonus={wpnBonus} total={totalAtk} baseLabel="from leveling" bonusLabel={weapon.name} color="text-amber-400" />
+                  <Row label="Defense" base={player.baseDefense} bonus={armBonus} total={totalDef} baseLabel="from leveling" bonusLabel={armor.name} color="text-blue-400" />
+                  <Row label="Max HP" base={hpFromLvl} bonus={accHp} total={player.maxHp} baseLabel="from leveling" bonusLabel={accessory.tier > 0 ? accessory.name : 'no accessory'} color="text-emerald-400" />
+                  <div className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
+                    <span className="text-xs uppercase tracking-wider text-slate-200 font-bold">Speed &amp; Luck</span>
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
+                      <span className="text-xs text-slate-300">⚡ Agility</span>
+                      <span className="text-sm font-bold text-emerald-300 tabular-nums">{player.agility ?? 3}</span>
+                      <span className="text-xs text-slate-300">💨 Dodge</span>
+                      <span className="text-sm font-bold text-cyan-300 tabular-nums">{((player.dodge ?? 0.03) * 100).toFixed(1)}%</span>
+                      <span className="text-xs text-slate-300">🎯 Crit</span>
+                      <span className="text-sm font-bold text-yellow-300 tabular-nums">{((player.critChance ?? 0.05) * 100).toFixed(1)}%</span>
+                      <span className="text-xs text-slate-300">💥 Crit ×</span>
+                      <span className="text-sm font-bold text-orange-300 tabular-nums">×{(player.critDamage ?? 1.5).toFixed(2)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Gathering Skills (moved to Skills tab) ── */}
+              {false && <div>
+                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: '#c9a227' }}>🌿 Gathering Skills</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {(['forest', 'mountain', 'quarry', 'fishing'] as const).map(nodeType => {
+                    const nInfo   = GATHER_NODE_INFO[nodeType];
+                    const lvl     = (state.meadowNodeLevel ?? {})[nodeType] ?? 1;
+                    const xp      = (state.meadowNodeXp   ?? {})[nodeType] ?? 0;
+                    const xpReq   = Math.floor(41 * Math.pow(2, lvl - 1));
+                    const xpPct   = Math.min(100, (xp / xpReq) * 100);
+                    const drops   = FIELD_NODE_DROPS[nodeType];
+                    const discovered = state.discoveredMaterials ?? [];
+                    const foundDrops = drops.filter(d => discovered.includes(d.key));
+                    const remaining  = drops.length - foundDrops.length;
+                    return (
+                      <div key={nodeType} className="flex flex-col gap-2 px-3 py-2.5 rounded-xl border bg-slate-900/60"
+                        style={{ borderColor: `${nInfo.color}30` }}>
+                        {/* Header */}
+                        <div className="flex items-center gap-2">
+                          <span style={{ fontSize: '20px', filter: `drop-shadow(0 0 6px ${nInfo.color})`, lineHeight: 1 }}>{nInfo.emoji}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: nInfo.color }}>{nInfo.label}</div>
+                            <div className="text-xs text-slate-300 leading-none mt-0.5">Gathering</div>
+                          </div>
+                          <div className="flex flex-col items-end">
+                            <span className="text-base font-black tabular-nums leading-none" style={{ color: nInfo.color }}>Lv.{lvl}</span>
+                          </div>
+                        </div>
+
+                        {/* XP bar */}
+                        <div>
+                          <div className="flex justify-between text-xs mb-0.5" style={{ color: '#94a3b8' }}>
+                            <span>XP to next</span>
+                            <span className="tabular-nums">{xp} / {xpReq}</span>
+                          </div>
+                          <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                            <div className="h-full rounded-full transition-all duration-500"
+                              style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nInfo.color}88, ${nInfo.color})` }} />
+                          </div>
+                        </div>
+
+                        {/* Discovered drops */}
+                        {foundDrops.length > 0 ? (
+                          <div className="flex flex-col gap-0.5">
+                            <div className="text-xs uppercase tracking-widest font-bold mb-0.5" style={{ color: '#94a3b8' }}>Drops found</div>
+                            {foundDrops.map(d => (
+                              <div key={d.key} className="flex items-center justify-between">
+                                <span className="text-xs font-bold truncate" style={{ color: d.color }}>{d.emoji} {d.label}</span>
+                                <span className="text-xs tabular-nums font-bold ml-1 flex-shrink-0" style={{ color: '#94a3b8' }}>{FIELD_DROP_RATES[d.rarity]}</span>
+                              </div>
+                            ))}
+                            {remaining > 0 && (
+                              <div className="text-xs italic mt-0.5" style={{ color: '#94a3b8' }}>+{remaining} undiscovered…</div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-xs italic" style={{ color: '#6ee7b7' }}>Gather from this node to reveal drops</div>
+                        )}
+
+                        {/* Tower upgrade bonuses for this node */}
+                        {(() => {
+                          const mUpg = (state.zoneUpgrades ?? {})[12] ?? {};
+                          const baseLv = (mUpg[`${nodeType}_base`] ?? 0) as number;
+                          const twinLv = (mUpg[`${nodeType}_twin`] ?? 0) as number;
+                          const zerkLv = (mUpg[`${nodeType}_zerk`] ?? 0) as number;
+                          const veinLv = (mUpg[`${nodeType}_vein`] ?? 0) as number;
+                          const any = baseLv + twinLv + zerkLv + veinLv > 0;
+                          return (
+                            <div className="border-t pt-1.5" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+                              {any ? (
+                                <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5">
+                                  {baseLv > 0 && <div className="text-xs font-bold" style={{ color: '#4ade80' }}>🌾 +{baseLv * 5}% yield</div>}
+                                  {twinLv > 0 && <div className="text-xs font-bold" style={{ color: '#fbbf24' }}>⚡ {(twinLv * 0.5).toFixed(1)}% twin</div>}
+                                  {zerkLv > 0 && <div className="text-xs font-bold" style={{ color: '#f97316' }}>🔥 {(zerkLv * 0.3).toFixed(1)}% rush</div>}
+                                  {veinLv > 0 && <div className="text-xs font-bold" style={{ color: '#a78bfa' }}>💎 +{(veinLv * 0.5).toFixed(1)}% rare</div>}
+                                </div>
+                              ) : (
+                                <div className="text-xs italic" style={{ color: '#94a3b8' }}>No tower upgrades yet — visit Tower tab</div>
+                              )}
+                            </div>
+                          );
+                        })()}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>}
+
+              {/* ── Crafting Skill (moved to Skills tab) ── */}
+              {false && <div>
+                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: '#fb923c' }}>⚗ Crafting Skill</div>
+                {(() => {
+                  const cLvl = player.craftingLevel ?? 1;
+                  const cXp  = player.craftingXp    ?? 0;
+                  const xpNeeded = cLvl * 50;
+                  const pct = Math.min(100, (cXp / xpNeeded) * 100);
+                  return (
+                    <div className="flex flex-col gap-2 px-3 py-2.5 rounded-xl border bg-slate-900/60"
+                      style={{ borderColor: 'rgba(251,146,60,0.25)' }}>
+                      <div className="flex items-center gap-2">
+                        <span style={{ fontSize: '20px', filter: 'drop-shadow(0 0 6px #fb923c)', lineHeight: 1 }}>⚗</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: '#fb923c' }}>Alchemy</div>
+                          <div className="text-xs text-slate-300 leading-none mt-0.5">Crafting</div>
+                        </div>
+                        <div className="flex flex-col items-end">
+                          <span className="text-base font-black tabular-nums leading-none" style={{ color: '#fb923c' }}>Lv.{cLvl}</span>
+                        </div>
+                      </div>
+                      <div>
+                        <div className="flex justify-between text-xs mb-0.5" style={{ color: '#94a3b8' }}>
+                          <span>XP to next level</span>
+                          <span className="tabular-nums">{cXp} / {xpNeeded}</span>
+                        </div>
+                        <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                          <div className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #c2410cc0, #fb923c)' }} />
+                        </div>
+                      </div>
+                      {(() => {
+                        const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
+                        const upgradePct = (cLvl - 1) * 0.01;
+                        return (
+                          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs" style={{ color: '#94a3b8' }}>
+                            <span>💥 Fail chance</span>
+                            <span className="tabular-nums font-bold text-right" style={{ color: '#f87171' }}>{failPct.toFixed(2)}%</span>
+                            <span>✨ Bonus tier chance</span>
+                            <span className="tabular-nums font-bold text-right" style={{ color: '#fbbf24' }}>{upgradePct.toFixed(2)}%</span>
+                          </div>
+                        );
+                      })()}
+                    </div>
+                  );
+                })()}
+              </div>}
+
+              {/* ── Equipped ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">🏪 Equipped Gear</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { slot: 'Weapon', item: weapon, bonus: `+${wpnBonus} ATK`, color: 'text-amber-300', tier: player.equipment.weaponTier },
+                    { slot: 'Armor',  item: armor,  bonus: `+${armBonus} DEF`, color: 'text-blue-300',   tier: player.equipment.armorTier  },
+                    { slot: 'Access', item: accessory, bonus: accessory.tier > 0 ? `+${accHp} HP` : 'No bonus', color: 'text-emerald-300', tier: player.equipment.accessoryTier },
+                  ].map(g => (
+                    <div key={g.slot} className="flex flex-col items-center gap-0.5 px-2 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40 text-center">
+                      <span className="text-lg leading-none">{g.item.emoji}</span>
+                      <span className="text-xs text-slate-300 uppercase tracking-wide">{g.slot}</span>
+                      <span className="text-sm font-semibold text-slate-200 leading-tight">{g.item.name}</span>
+                      <span className={`text-sm font-black ${g.color} tabular-nums`}>{g.bonus}</span>
+                      {g.tier > 0 && <span className="text-xs text-slate-300">Tier {g.tier}</span>}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ── Lifetime & Session ── */}
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">📜 Lifetime</div>
+                  <div className="flex flex-col gap-1">
+                    <StatPill icon="💀" label="Kills" value={fmtN(player.totalKills)} color="text-amber-400" />
+                    <StatPill icon="☠" label="Deaths" value={fmtN(state.totalDeaths)} color="text-red-400" />
+                    <StatPill icon="👑" label="Best zone" value={maxZoneName} color="text-cyan-300" />
+                    <StatPill icon="💎" label="Souls" value={fmtN(state.souls)} color="text-purple-400" />
+                    <StatPill icon="🏆" label="Best kills" value={fmtN(state.recordKillsInZone)} color="text-yellow-400" />
+                  </div>
+                </div>
+                <div>
+                  <div className="flex flex-col gap-1">
+                    <StatPill icon="🗡" label="Zone" value={getZoneName(zone.zoneId)} color="text-slate-200" />
+                    <StatPill icon="🧪" label="Potions" value={String(player.potions)} color="text-emerald-300" />
+                    <StatPill icon="💰" label="Gold" value={fmtN(player.gold)} color="text-amber-300" />
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Mastery Marks (per-enemy) ── */}
+              {(() => {
+                const pools   = state.masteryMarkPools      ?? {};
+                const allocs  = state.masteryMarkAllocations ?? {};
+                const shields = state.masteryShields         ?? {};
+
+                // Collect every enemy that has marks to spend or existing allocations
+                const enemyNames = [...new Set([
+                  ...Object.keys(pools).filter(n => (pools[n] ?? 0) > 0),
+                  ...Object.keys(allocs).filter(n => {
+                    const a = allocs[n];
+                    return a && (a.xp > 0 || a.gold > 0 || a.hp > 0 || a.shield > 0);
+                  }),
+                  ...Object.keys(shields).filter(n => (shields[n] ?? 0) > 0),
+                ])].sort();
+
+                if (enemyNames.length === 0) return null;
+
+                const totalAvail   = Object.values(pools).reduce((s, n) => s + (n ?? 0), 0);
+                const totalHpMarks = Object.values(allocs).reduce((s, a) => s + (a?.hp ?? 0), 0);
+
+                type Cat = 'xp' | 'gold' | 'hp' | 'shield';
+                const buckets: { cat: Cat; icon: string; label: string }[] = [
+                  { cat: 'xp',    icon: '⭐', label: 'XP'     },
+                  { cat: 'gold',  icon: '💰', label: 'Gold'   },
+                  { cat: 'hp',    icon: '💔', label: 'Foe −1%' },
+                  { cat: 'shield',icon: '🛡', label: 'Shield' },
+                ];
+
+                return (
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="text-xs uppercase tracking-widest text-amber-500 font-bold">⚜ Mastery Marks</div>
+                      {totalAvail > 0 && (
+                        <span className="text-xs font-black text-amber-300 bg-amber-900/60 border border-amber-500/50 px-2 py-0.5 rounded-full animate-pulse">
+                          {totalAvail} to spend
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                      Marks are earned per enemy (every 50,000 kills). Each mark can only be spent on the enemy it came from — boosting XP/Gold when fighting it, adding a death shield against it, or reducing that enemy's HP by 1% when it spawns.
+                    </p>
+                    <div className="flex flex-col gap-2">
+                      {enemyNames.map(name => {
+                        const avail = pools[name] ?? 0;
+                        const a = allocs[name] ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
+                        const shieldCount = shields[name] ?? 0;
+
+                        return (
+                          <div key={name} className={`rounded-xl border px-3 py-2.5 ${avail > 0 ? 'bg-amber-950/15 border-amber-700/40' : 'bg-slate-800/20 border-slate-700/20'}`}>
+                            {/* Header row */}
+                            <div className="flex items-center gap-2 mb-2">
+                              <span className="text-amber-500 text-sm leading-none">⚜</span>
+                              <span className="text-sm font-bold text-slate-200 flex-1 truncate">{name}</span>
+                              {avail > 0 ? (
+                                <span className="text-xs font-black text-amber-300 bg-amber-900/60 border border-amber-600/40 px-1.5 py-0.5 rounded-full">
+                                  {avail} mark{avail !== 1 ? 's' : ''}
+                                </span>
+                              ) : (
+                                <span className="text-xs text-slate-300">all spent</span>
+                              )}
+                            </div>
+
+                            {/* 4 allocation buttons */}
+                            <div className="grid grid-cols-4 gap-1">
+                              {buckets.map(({ cat, icon, label }) => {
+                                const curVal = cat === 'shield' ? shieldCount : (a[cat] ?? 0);
+                                const hpCapped = cat === 'hp' && totalHpMarks >= 60;
+                                const canPlace = avail > 0 && !hpCapped;
+
+                                let valueLabel = '';
+                                if (cat === 'xp')     valueLabel = a.xp    > 0 ? `+${a.xp}%`    : '—';
+                                if (cat === 'gold')   valueLabel = a.gold  > 0 ? `+${a.gold}%`  : '—';
+                                if (cat === 'hp')     valueLabel = a.hp    > 0 ? `−${a.hp}%`    : '—';
+                                if (cat === 'shield') valueLabel = shieldCount > 0 ? `×${shieldCount}` : (a.shield > 0 ? 'spent' : '—');
+
+                                const valueColor =
+                                  cat === 'hp'     && a.hp    > 0 ? 'text-red-400'
+                                : cat === 'shield' && shieldCount > 0 ? 'text-amber-300 font-bold'
+                                : curVal          > 0 ? 'text-emerald-400'
+                                : 'text-slate-300';
+
+                                return (
+                                  <button
+                                    key={cat}
+                                    onClick={() => dispatch({ type: 'ALLOCATE_MASTERY_MARK', payload: { enemyName: name, category: cat } })}
+                                    disabled={!canPlace}
+                                    title={
+                                      hpCapped ? 'Enemy HP reduction capped at −60%'
+                                      : avail <= 0 ? 'No marks available for this enemy'
+                                      : `Place 1 mark → ${label}`
+                                    }
+                                    className={`flex flex-col items-center gap-0.5 py-2 px-1 rounded-lg border text-center transition-all ${
+                                      canPlace
+                                        ? cat === 'hp'
+                                          ? 'bg-red-950/30 border-red-800/40 hover:bg-red-900/40 active:scale-95 cursor-pointer'
+                                          : 'bg-slate-800/40 border-slate-700/40 hover:border-amber-600/50 hover:bg-amber-900/20 active:scale-95 cursor-pointer'
+                                        : 'bg-slate-900/20 border-slate-800/20 cursor-not-allowed opacity-60'
+                                    }`}
+                                  >
+                                    <span className="text-sm leading-none">{icon}</span>
+                                    <span className="text-xs font-semibold text-slate-300 mt-0.5">{label}</span>
+                                    <span className={`text-xs tabular-nums ${valueColor}`}>{valueLabel}</span>
+                                    {canPlace && (
+                                      <span className="text-xs text-amber-600 font-bold">+ place</span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Progress to next mark across all enemies */}
+                    {(() => {
+                      const top = Object.entries(state.enemyKillCounts ?? {})
+                        .map(([n, k]) => {
+                          const rem = (k as number) % 50_000;
+                          return { name: n, toNext: 50_000 - rem, pct: Math.min(100, rem / 50_000 * 100) };
+                        })
+                        .filter(e => e.toNext < 50_000)
+                        .sort((a, b) => a.toNext - b.toNext)[0];
+                      if (!top) return null;
+                      return (
+                        <div className="flex items-center gap-2 mt-1 px-2 py-1.5 rounded-lg bg-slate-800/30 border border-slate-700/20">
+                          <span className="text-xs text-slate-300 flex-shrink-0">Next mark:</span>
+                          <span className="text-xs font-semibold text-slate-300 flex-1 truncate">{top.name}</span>
+                          <div className="w-20 h-1.5 rounded-full bg-slate-700/60 overflow-hidden flex-shrink-0">
+                            <div className="h-full rounded-full bg-amber-500/70" style={{ width: `${top.pct}%` }} />
+                          </div>
+                          <span className="text-xs text-slate-300 flex-shrink-0">{fmtN(top.toNext)} left</span>
+                        </div>
+                      );
+                    })()}
+                  </div>
+                );
+              })()}
+
+              {/* ── Integrity Checks ── */}
+              <div>
+                <div className={`text-xs uppercase tracking-widest font-bold mb-1.5 ${allOk ? 'text-emerald-500' : 'text-red-400'}`}>
+                  {allOk ? '✅ Integrity Checks — All Pass' : '⚠ Integrity Checks — Issues Found'}
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  {checks.map(c => (
+                    <div key={c.label} className={`flex items-center gap-2 px-2.5 py-1 rounded-md text-sm ${c.ok ? 'bg-emerald-950/30 border border-emerald-800/30' : 'bg-red-950/50 border border-red-700/50'}`}>
+                      <span className="flex-shrink-0">{c.ok ? '✓' : '✗'}</span>
+                      <span className={`flex-1 font-semibold ${c.ok ? 'text-emerald-400' : 'text-red-300'}`}>{c.label}</span>
+                      <span className={`tabular-nums font-mono ${c.ok ? 'text-slate-300' : 'text-red-200 font-bold'}`}>{c.detail}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ── Titles Teaser ── */}
+              <div className="px-3 py-2 rounded-lg border border-dashed border-yellow-700/40 bg-yellow-950/20 text-center">
+                <span className="text-xs text-yellow-500">🏆 {(state.earnedTitles ?? []).length} / {TITLES.length} Titles Earned — see the Titles tab!</span>
+              </div>
+
+            </div>
+          );
+        })()}
+
+        {/* ════════════════════════════════════════════════════════
+            ⚔ SKILLS TAB
+        ════════════════════════════════════════════════════════ */}
+        {activeTab === '⚔ Skills' && (() => {
+          return (
+            <div className="flex flex-col gap-3">
+
+              {/* ── Combat Skills ── */}
+              <div>
+                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-2">⚔ Combat Skills</div>
                 <div className="grid grid-cols-2 gap-2">
 
                   {/* Rage */}
@@ -4022,7 +4555,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   );
                 })()}
 
-                {/* ── Overflow Level ── */}
+                {/* Overflow Level */}
                 {(() => {
                   const OVERFLOW_MAX_LVL = 1000;
                   const ovLvl  = state.overflowLevel ?? 1;
@@ -4035,7 +4568,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   return (
                     <div className="rounded-xl p-3 flex flex-col gap-2 mt-1"
                       style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(250,204,21,0.2)' }}>
-                      {/* Header */}
                       <div className="flex items-center gap-2">
                         <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #fbbf24)' }}>🌀</span>
                         <div className="flex-1 min-w-0">
@@ -4049,8 +4581,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           <span className="text-xs text-slate-300 tabular-nums">{ovAct.toLocaleString()} activations</span>
                         </div>
                       </div>
-
-                      {/* XP bar */}
                       {ovLvl < OVERFLOW_MAX_LVL ? (
                         <div>
                           <div className="flex justify-between text-xs mb-0.5" style={{ color: '#94a3b8' }}>
@@ -4068,8 +4598,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           ✦ Maximum Level Reached
                         </div>
                       )}
-
-                      {/* Current bonuses */}
                       <div className="grid grid-cols-2 gap-1.5">
                         <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg"
                           style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.2)' }}>
@@ -4082,8 +4610,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           <span className="text-base font-black" style={{ color: '#fde68a' }}>{triggerChance}%<span className="text-xs font-normal">/min</span></span>
                         </div>
                       </div>
-
-                      {/* Next level preview */}
                       {ovLvl < OVERFLOW_MAX_LVL && (
                         <div className="text-xs px-0.5" style={{ color: '#94a3b8' }}>
                           Next → ×{(1 + ovLvl * 0.01).toFixed(2)} overkill · {(0.05 + ovLvl * 0.01).toFixed(2)}% trigger · 1 XP per activation
@@ -4092,99 +4618,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     </div>
                   );
                 })()}
-              </div>
-
-              {/* ── Potion Selector ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">🧪 Potion Selection</div>
-                <div className="grid grid-cols-5 gap-1.5">
-                  {/* Auto option */}
-                  {(() => {
-                    const isSelected = selectedTier === 0;
-                    const total = potionCounts.reduce((a, b) => a + b, 0);
-                    return (
-                      <button
-                        key="auto"
-                        onClick={() => dispatch({ type: 'SET_POTION_TIER', payload: { tier: 0 } })}
-                        className="flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg border transition-all"
-                        style={{
-                          background: isSelected ? 'rgba(99,102,241,0.2)' : 'rgba(30,41,59,0.4)',
-                          borderColor: isSelected ? 'rgba(99,102,241,0.7)' : 'rgba(71,85,105,0.4)',
-                          boxShadow: isSelected ? '0 0 8px rgba(99,102,241,0.3)' : 'none',
-                        }}
-                      >
-                        <span className="text-lg leading-none">⚡</span>
-                        <span className="text-xs font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5">Auto</span>
-                        <span className="text-sm font-black tabular-nums text-indigo-300">{fmtN(total)}</span>
-                        <span className="text-xs text-slate-300 leading-tight">best first</span>
-                      </button>
-                    );
-                  })()}
-                  {/* One button per tier */}
-                  {POTION_TIERS.map((pt, i) => {
-                    const count = potionCounts[i];
-                    const isSelected = selectedTier === pt.tier;
-                    const locked = player.level < pt.minLevel;
-                    const tierColors: Record<number, { border: string; glow: string; text: string }> = {
-                      1: { border: 'rgba(52,211,153,0.7)',  glow: 'rgba(52,211,153,0.3)',  text: 'text-emerald-300' },
-                      2: { border: 'rgba(96,165,250,0.7)',  glow: 'rgba(96,165,250,0.3)',  text: 'text-blue-300'    },
-                      3: { border: 'rgba(251,146,60,0.7)',  glow: 'rgba(251,146,60,0.3)',  text: 'text-orange-300'  },
-                      4: { border: 'rgba(192,132,252,0.7)', glow: 'rgba(192,132,252,0.3)', text: 'text-purple-300'  },
-                    };
-                    const col = tierColors[pt.tier] ?? tierColors[1];
-                    return (
-                      <button
-                        key={pt.tier}
-                        onClick={() => !locked && dispatch({ type: 'SET_POTION_TIER', payload: { tier: pt.tier } })}
-                        disabled={locked}
-                        className="flex flex-col items-center gap-0.5 px-1 py-2 rounded-lg border transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-                        style={{
-                          background: isSelected ? `rgba(30,41,59,0.8)` : 'rgba(30,41,59,0.4)',
-                          borderColor: isSelected ? col.border : 'rgba(71,85,105,0.4)',
-                          boxShadow: isSelected ? `0 0 8px ${col.glow}` : 'none',
-                        }}
-                      >
-                        <span className="text-lg leading-none">{pt.emoji}</span>
-                        <span className="text-xs font-bold text-slate-300 uppercase tracking-wide leading-tight mt-0.5 text-center">
-                          {pt.label.replace(' HP Potion', '').replace('HP Potion', 'HP')}
-                        </span>
-                        <span className={`text-sm font-black tabular-nums ${count > 0 ? col.text : 'text-slate-300'}`}>{fmtN(count)}</span>
-                        {locked
-                          ? <span className="text-xs text-slate-300 leading-tight">Lv.{fmtN(pt.minLevel)}</span>
-                          : <span className="text-xs text-slate-300 leading-tight">+{pt.restore >= 1000 ? `${pt.restore/1000}k` : pt.restore} HP</span>
-                        }
-                      </button>
-                    );
-                  })}
-                </div>
-                {selectedTier > 0 && potionCounts[selectedTier - 1] === 0 && (
-                  <div className="mt-1.5 px-2 py-1 rounded bg-amber-900/30 border border-amber-600/30 text-xs text-amber-300">
-                    ⚠ No {POTION_TIERS[selectedTier - 1]?.name}s — will auto-use best available
-                  </div>
-                )}
-              </div>
-
-              {/* ── Stat Breakdown ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">⚔ Stat Breakdown</div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Row label="Attack" base={player.baseAttack} bonus={wpnBonus} total={totalAtk} baseLabel="from leveling" bonusLabel={weapon.name} color="text-amber-400" />
-                  <Row label="Defense" base={player.baseDefense} bonus={armBonus} total={totalDef} baseLabel="from leveling" bonusLabel={armor.name} color="text-blue-400" />
-                  <Row label="Max HP" base={hpFromLvl} bonus={accHp} total={player.maxHp} baseLabel="from leveling" bonusLabel={accessory.tier > 0 ? accessory.name : 'no accessory'} color="text-emerald-400" />
-                  <div className="flex flex-col gap-1 px-3 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40">
-                    <span className="text-xs uppercase tracking-wider text-slate-200 font-bold">Speed &amp; Luck</span>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-0.5">
-                      <span className="text-xs text-slate-300">⚡ Agility</span>
-                      <span className="text-sm font-bold text-emerald-300 tabular-nums">{player.agility ?? 3}</span>
-                      <span className="text-xs text-slate-300">💨 Dodge</span>
-                      <span className="text-sm font-bold text-cyan-300 tabular-nums">{((player.dodge ?? 0.03) * 100).toFixed(1)}%</span>
-                      <span className="text-xs text-slate-300">🎯 Crit</span>
-                      <span className="text-sm font-bold text-yellow-300 tabular-nums">{((player.critChance ?? 0.05) * 100).toFixed(1)}%</span>
-                      <span className="text-xs text-slate-300">💥 Crit ×</span>
-                      <span className="text-sm font-bold text-orange-300 tabular-nums">×{(player.critDamage ?? 1.5).toFixed(2)}</span>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               {/* ── Gathering Skills ── */}
@@ -4204,7 +4637,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     return (
                       <div key={nodeType} className="flex flex-col gap-2 px-3 py-2.5 rounded-xl border bg-slate-900/60"
                         style={{ borderColor: `${nInfo.color}30` }}>
-                        {/* Header */}
                         <div className="flex items-center gap-2">
                           <span style={{ fontSize: '20px', filter: `drop-shadow(0 0 6px ${nInfo.color})`, lineHeight: 1 }}>{nInfo.emoji}</span>
                           <div className="flex-1 min-w-0">
@@ -4215,8 +4647,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             <span className="text-base font-black tabular-nums leading-none" style={{ color: nInfo.color }}>Lv.{lvl}</span>
                           </div>
                         </div>
-
-                        {/* XP bar */}
                         <div>
                           <div className="flex justify-between text-xs mb-0.5" style={{ color: '#94a3b8' }}>
                             <span>XP to next</span>
@@ -4227,8 +4657,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nInfo.color}88, ${nInfo.color})` }} />
                           </div>
                         </div>
-
-                        {/* Discovered drops */}
                         {foundDrops.length > 0 ? (
                           <div className="flex flex-col gap-0.5">
                             <div className="text-xs uppercase tracking-widest font-bold mb-0.5" style={{ color: '#94a3b8' }}>Drops found</div>
@@ -4245,8 +4673,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         ) : (
                           <div className="text-xs italic" style={{ color: '#6ee7b7' }}>Gather from this node to reveal drops</div>
                         )}
-
-                        {/* Tower upgrade bonuses for this node */}
                         {(() => {
                           const mUpg = (state.zoneUpgrades ?? {})[12] ?? {};
                           const baseLv = (mUpg[`${nodeType}_base`] ?? 0) as number;
@@ -4321,208 +4747,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     </div>
                   );
                 })()}
-              </div>
-
-              {/* ── Equipped ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">🏪 Equipped Gear</div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[
-                    { slot: 'Weapon', item: weapon, bonus: `+${wpnBonus} ATK`, color: 'text-amber-300', tier: player.equipment.weaponTier },
-                    { slot: 'Armor',  item: armor,  bonus: `+${armBonus} DEF`, color: 'text-blue-300',   tier: player.equipment.armorTier  },
-                    { slot: 'Access', item: accessory, bonus: accessory.tier > 0 ? `+${accHp} HP` : 'No bonus', color: 'text-emerald-300', tier: player.equipment.accessoryTier },
-                  ].map(g => (
-                    <div key={g.slot} className="flex flex-col items-center gap-0.5 px-2 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40 text-center">
-                      <span className="text-lg leading-none">{g.item.emoji}</span>
-                      <span className="text-xs text-slate-300 uppercase tracking-wide">{g.slot}</span>
-                      <span className="text-sm font-semibold text-slate-200 leading-tight">{g.item.name}</span>
-                      <span className={`text-sm font-black ${g.color} tabular-nums`}>{g.bonus}</span>
-                      {g.tier > 0 && <span className="text-xs text-slate-300">Tier {g.tier}</span>}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* ── Lifetime & Session ── */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">📜 Lifetime</div>
-                  <div className="flex flex-col gap-1">
-                    <StatPill icon="💀" label="Kills" value={fmtN(player.totalKills)} color="text-amber-400" />
-                    <StatPill icon="☠" label="Deaths" value={fmtN(state.totalDeaths)} color="text-red-400" />
-                    <StatPill icon="👑" label="Best zone" value={maxZoneName} color="text-cyan-300" />
-                    <StatPill icon="💎" label="Souls" value={fmtN(state.souls)} color="text-purple-400" />
-                    <StatPill icon="🏆" label="Best kills" value={fmtN(state.recordKillsInZone)} color="text-yellow-400" />
-                  </div>
-                </div>
-                <div>
-                  <div className="flex flex-col gap-1">
-                    <StatPill icon="🗡" label="Zone" value={getZoneName(zone.zoneId)} color="text-slate-200" />
-                    <StatPill icon="🧪" label="Potions" value={String(player.potions)} color="text-emerald-300" />
-                    <StatPill icon="💰" label="Gold" value={fmtN(player.gold)} color="text-amber-300" />
-                  </div>
-                </div>
-              </div>
-
-              {/* ── Mastery Marks (per-enemy) ── */}
-              {(() => {
-                const pools   = state.masteryMarkPools      ?? {};
-                const allocs  = state.masteryMarkAllocations ?? {};
-                const shields = state.masteryShields         ?? {};
-
-                // Collect every enemy that has marks to spend or existing allocations
-                const enemyNames = [...new Set([
-                  ...Object.keys(pools).filter(n => (pools[n] ?? 0) > 0),
-                  ...Object.keys(allocs).filter(n => {
-                    const a = allocs[n];
-                    return a && (a.xp > 0 || a.gold > 0 || a.hp > 0 || a.shield > 0);
-                  }),
-                  ...Object.keys(shields).filter(n => (shields[n] ?? 0) > 0),
-                ])].sort();
-
-                if (enemyNames.length === 0) return null;
-
-                const totalAvail   = Object.values(pools).reduce((s, n) => s + (n ?? 0), 0);
-                const totalHpMarks = Object.values(allocs).reduce((s, a) => s + (a?.hp ?? 0), 0);
-
-                type Cat = 'xp' | 'gold' | 'hp' | 'shield';
-                const buckets: { cat: Cat; icon: string; label: string }[] = [
-                  { cat: 'xp',    icon: '⭐', label: 'XP'     },
-                  { cat: 'gold',  icon: '💰', label: 'Gold'   },
-                  { cat: 'hp',    icon: '💔', label: 'Foe −1%' },
-                  { cat: 'shield',icon: '🛡', label: 'Shield' },
-                ];
-
-                return (
-                  <div>
-                    <div className="flex items-center gap-2 mb-2">
-                      <div className="text-xs uppercase tracking-widest text-amber-500 font-bold">⚜ Mastery Marks</div>
-                      {totalAvail > 0 && (
-                        <span className="text-xs font-black text-amber-300 bg-amber-900/60 border border-amber-500/50 px-2 py-0.5 rounded-full animate-pulse">
-                          {totalAvail} to spend
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                      Marks are earned per enemy (every 50,000 kills). Each mark can only be spent on the enemy it came from — boosting XP/Gold when fighting it, adding a death shield against it, or reducing that enemy's HP by 1% when it spawns.
-                    </p>
-                    <div className="flex flex-col gap-2">
-                      {enemyNames.map(name => {
-                        const avail = pools[name] ?? 0;
-                        const a = allocs[name] ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
-                        const shieldCount = shields[name] ?? 0;
-
-                        return (
-                          <div key={name} className={`rounded-xl border px-3 py-2.5 ${avail > 0 ? 'bg-amber-950/15 border-amber-700/40' : 'bg-slate-800/20 border-slate-700/20'}`}>
-                            {/* Header row */}
-                            <div className="flex items-center gap-2 mb-2">
-                              <span className="text-amber-500 text-sm leading-none">⚜</span>
-                              <span className="text-sm font-bold text-slate-200 flex-1 truncate">{name}</span>
-                              {avail > 0 ? (
-                                <span className="text-xs font-black text-amber-300 bg-amber-900/60 border border-amber-600/40 px-1.5 py-0.5 rounded-full">
-                                  {avail} mark{avail !== 1 ? 's' : ''}
-                                </span>
-                              ) : (
-                                <span className="text-xs text-slate-300">all spent</span>
-                              )}
-                            </div>
-
-                            {/* 4 allocation buttons */}
-                            <div className="grid grid-cols-4 gap-1">
-                              {buckets.map(({ cat, icon, label }) => {
-                                const curVal = cat === 'shield' ? shieldCount : (a[cat] ?? 0);
-                                const hpCapped = cat === 'hp' && totalHpMarks >= 60;
-                                const canPlace = avail > 0 && !hpCapped;
-
-                                let valueLabel = '';
-                                if (cat === 'xp')     valueLabel = a.xp    > 0 ? `+${a.xp}%`    : '—';
-                                if (cat === 'gold')   valueLabel = a.gold  > 0 ? `+${a.gold}%`  : '—';
-                                if (cat === 'hp')     valueLabel = a.hp    > 0 ? `−${a.hp}%`    : '—';
-                                if (cat === 'shield') valueLabel = shieldCount > 0 ? `×${shieldCount}` : (a.shield > 0 ? 'spent' : '—');
-
-                                const valueColor =
-                                  cat === 'hp'     && a.hp    > 0 ? 'text-red-400'
-                                : cat === 'shield' && shieldCount > 0 ? 'text-amber-300 font-bold'
-                                : curVal          > 0 ? 'text-emerald-400'
-                                : 'text-slate-300';
-
-                                return (
-                                  <button
-                                    key={cat}
-                                    onClick={() => dispatch({ type: 'ALLOCATE_MASTERY_MARK', payload: { enemyName: name, category: cat } })}
-                                    disabled={!canPlace}
-                                    title={
-                                      hpCapped ? 'Enemy HP reduction capped at −60%'
-                                      : avail <= 0 ? 'No marks available for this enemy'
-                                      : `Place 1 mark → ${label}`
-                                    }
-                                    className={`flex flex-col items-center gap-0.5 py-2 px-1 rounded-lg border text-center transition-all ${
-                                      canPlace
-                                        ? cat === 'hp'
-                                          ? 'bg-red-950/30 border-red-800/40 hover:bg-red-900/40 active:scale-95 cursor-pointer'
-                                          : 'bg-slate-800/40 border-slate-700/40 hover:border-amber-600/50 hover:bg-amber-900/20 active:scale-95 cursor-pointer'
-                                        : 'bg-slate-900/20 border-slate-800/20 cursor-not-allowed opacity-60'
-                                    }`}
-                                  >
-                                    <span className="text-sm leading-none">{icon}</span>
-                                    <span className="text-xs font-semibold text-slate-300 mt-0.5">{label}</span>
-                                    <span className={`text-xs tabular-nums ${valueColor}`}>{valueLabel}</span>
-                                    {canPlace && (
-                                      <span className="text-xs text-amber-600 font-bold">+ place</span>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {/* Progress to next mark across all enemies */}
-                    {(() => {
-                      const top = Object.entries(state.enemyKillCounts ?? {})
-                        .map(([n, k]) => {
-                          const rem = (k as number) % 50_000;
-                          return { name: n, toNext: 50_000 - rem, pct: Math.min(100, rem / 50_000 * 100) };
-                        })
-                        .filter(e => e.toNext < 50_000)
-                        .sort((a, b) => a.toNext - b.toNext)[0];
-                      if (!top) return null;
-                      return (
-                        <div className="flex items-center gap-2 mt-1 px-2 py-1.5 rounded-lg bg-slate-800/30 border border-slate-700/20">
-                          <span className="text-xs text-slate-300 flex-shrink-0">Next mark:</span>
-                          <span className="text-xs font-semibold text-slate-300 flex-1 truncate">{top.name}</span>
-                          <div className="w-20 h-1.5 rounded-full bg-slate-700/60 overflow-hidden flex-shrink-0">
-                            <div className="h-full rounded-full bg-amber-500/70" style={{ width: `${top.pct}%` }} />
-                          </div>
-                          <span className="text-xs text-slate-300 flex-shrink-0">{fmtN(top.toNext)} left</span>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                );
-              })()}
-
-              {/* ── Integrity Checks ── */}
-              <div>
-                <div className={`text-xs uppercase tracking-widest font-bold mb-1.5 ${allOk ? 'text-emerald-500' : 'text-red-400'}`}>
-                  {allOk ? '✅ Integrity Checks — All Pass' : '⚠ Integrity Checks — Issues Found'}
-                </div>
-                <div className="flex flex-col gap-0.5">
-                  {checks.map(c => (
-                    <div key={c.label} className={`flex items-center gap-2 px-2.5 py-1 rounded-md text-sm ${c.ok ? 'bg-emerald-950/30 border border-emerald-800/30' : 'bg-red-950/50 border border-red-700/50'}`}>
-                      <span className="flex-shrink-0">{c.ok ? '✓' : '✗'}</span>
-                      <span className={`flex-1 font-semibold ${c.ok ? 'text-emerald-400' : 'text-red-300'}`}>{c.label}</span>
-                      <span className={`tabular-nums font-mono ${c.ok ? 'text-slate-300' : 'text-red-200 font-bold'}`}>{c.detail}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* ── Titles Teaser ── */}
-              <div className="px-3 py-2 rounded-lg border border-dashed border-yellow-700/40 bg-yellow-950/20 text-center">
-                <span className="text-xs text-yellow-500">🏆 {(state.earnedTitles ?? []).length} / {TITLES.length} Titles Earned — see the Titles tab!</span>
               </div>
 
             </div>
