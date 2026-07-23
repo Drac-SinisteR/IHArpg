@@ -271,23 +271,6 @@ export function MeadowZone() {
         </AnimatePresence>
       </div>
 
-      {/* ── ZERK RUSH pill (top-right) ── */}
-      <AnimatePresence>
-        {rushActive && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.8 }}
-            style={{ position: 'absolute', top: '8px', right: '10px', zIndex: 35, pointerEvents: 'none' }}
-          >
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg animate-pulse"
-              style={{ background: 'rgba(249,115,22,0.22)', border: '1px solid rgba(249,115,22,0.6)', boxShadow: '0 0 16px rgba(249,115,22,0.4)' }}>
-              <span style={{ fontSize: '14px' }}>🔥</span>
-              <span className="text-[11px] font-black uppercase tracking-wide" style={{ color: '#fb923c' }}>
-                ZERK RUSH {rushMins}:{String(rushSecs).padStart(2, '0')}
-              </span>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
       {/* ── Node cards ── */}
       <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 p-2 overflow-y-auto"
@@ -329,6 +312,31 @@ export function MeadowZone() {
               {/* ── Floating numbers ── */}
               <AnimatePresence>
                 {nodePopups.map(p => <FloatNumber key={p.id} popup={p} />)}
+              </AnimatePresence>
+
+              {/* ── Zerk Rush banner — center top of this node only ── */}
+              <AnimatePresence>
+                {isActive && nodeRush && (
+                  <motion.div
+                    key="zerk"
+                    initial={{ opacity: 0, scaleX: 0.7, y: -4 }}
+                    animate={{ opacity: 1, scaleX: 1, y: 0 }}
+                    exit={{ opacity: 0, scaleX: 0.7, y: -4 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 22 }}
+                    className="flex items-center justify-center gap-1.5 py-0.5 rounded-lg"
+                    style={{
+                      background: 'rgba(249,115,22,0.18)',
+                      border: '1px solid rgba(249,115,22,0.55)',
+                      boxShadow: '0 0 14px rgba(249,115,22,0.4)',
+                    }}
+                  >
+                    <span style={{ fontSize: '12px' }}>🔥</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>
+                      Zerk Rush · {rushMins}:{String(rushSecs).padStart(2, '0')}
+                    </span>
+                    <span style={{ fontSize: '12px' }}>🔥</span>
+                  </motion.div>
+                )}
               </AnimatePresence>
 
               {/* Header row */}
