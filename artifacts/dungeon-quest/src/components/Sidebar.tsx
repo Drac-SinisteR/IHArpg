@@ -71,8 +71,7 @@ export const Sidebar = React.memo(function Sidebar({
         {maxZoneReached >= 2 && (
           <NavBtn icon={<SkullIcon />} label="Souls"        active={activeTab === '💀 Souls'}           onClick={() => nav('💀 Souls')} />
         )}
-        <NavBtn icon={<KillIcon />}    label="Kill Log"     active={activeTab === '☠ Kill Log'}         onClick={() => nav('☠ Kill Log')} />
-        <NavBtn icon={<LogIcon />}     label="Log"          active={activeTab === '📜 Log'}             onClick={() => nav('📜 Log')} />
+        <NavBtn icon={<LogIcon />}     label="Logs"         active={activeTab === '📋 Logs'}            onClick={() => nav('📋 Logs')} />
 
         {/* World */}
         <Divider label="World" />
