@@ -20,7 +20,7 @@ export function LevelUpPopup() {
   // Auto-dismiss after 6 s
   useEffect(() => {
     if (!show) return;
-    const t = setTimeout(() => dispatch({ type: 'DISMISS_LEVEL_UP' }), 6000);
+    const t = setTimeout(() => dispatch({ type: 'DISMISS_LEVEL_UP' }), 120_000);
     return () => clearTimeout(t);
   }, [show, level]);
 
