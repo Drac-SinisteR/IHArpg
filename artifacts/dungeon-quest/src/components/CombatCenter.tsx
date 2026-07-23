@@ -270,13 +270,6 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
   return (
     <div className={`flex flex-col h-full relative overflow-hidden ${zoneBg}`}>
 
-      {/* Level-up banner */}
-      {state.justLeveledUp && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-6 py-2 rounded-full level-up-glow pointer-events-none"
-          style={{ background: 'rgba(234,179,8,0.15)', border: '1px solid rgba(234,179,8,0.4)' }}>
-          <span className="text-sm font-bold" style={{ color: '#fde047' }}>⬆ Level {state.newLevel}!</span>
-        </div>
-      )}
 
       {/* ── Field node full-screen gathering overlay ── */}
       {activeNode && (() => {

@@ -100,12 +100,6 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
   return (
     <div className={`combat-outer flex flex-col relative ${zoneBg}`}>
 
-      {/* Level-up banner */}
-      {state.justLeveledUp && (
-        <div className="absolute top-3 left-1/2 -translate-x-1/2 z-20 px-6 py-2 bg-yellow-400/20 border border-yellow-400/50 rounded-full level-up-glow pointer-events-none">
-          <span className="text-yellow-300 font-bold text-sm tracking-wide">⬆ Level {state.newLevel}! ⬆</span>
-        </div>
-      )}
 
       {/* ── Player panel (left half) ─────────────────────────────────── */}
       <div className="combat-player-panel flex border-b border-white/10">

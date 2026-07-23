@@ -22,6 +22,7 @@ import { useSessionLock } from '@/hooks/useSessionLock';
 import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
 import { GemDropPopup } from '@/components/GemDropPopup';
+import { LevelUpPopup } from '@/components/LevelUpPopup';
 import { motion } from 'framer-motion';
 import { useClerk } from '@clerk/react';
 
@@ -657,7 +658,8 @@ function GameContent() {
           )}
         </div>
 
-        {/* Rare drop popup — fixed overlay, sits above everything */}
+        {/* Fixed overlays — sit above everything */}
+        <LevelUpPopup />
         <RareDropPopup />
         <GemDropPopup />
 

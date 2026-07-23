@@ -1300,6 +1300,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, rareDropToast: null };
     case 'DISMISS_GEM_TOAST':
       return { ...state, gemDropToast: false };
+    case 'DISMISS_LEVEL_UP':
+      return { ...state, justLeveledUp: false };
 
     case 'MARKET_LIST_ITEM': {
       const { itemKey, qty } = action.payload;
