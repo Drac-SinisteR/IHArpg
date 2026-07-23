@@ -1006,6 +1006,9 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Lesser Reaper':           '/enemies/lessor reaper.jpg',
   'Crimson Reaper':          '/enemies/crimson reaper.jpg',
   'Necro Reaper':            '/enemies/necro reaper.jpg',
+  // Graveyard — goblin scavengers
+  'Goblin Blood Knight':     '/enemies/Goblin Blood Knight.jpg',
+  'Goblin Siege Master':     '/enemies/Goblin Siege Master.jpg',
   // Graveyard — bosses
   'Bone Priest Mid':         '/enemies/bone priest mid boss.jpg',
   'Reaper Mid':              '/enemies/reaper mid boss.jpg',
