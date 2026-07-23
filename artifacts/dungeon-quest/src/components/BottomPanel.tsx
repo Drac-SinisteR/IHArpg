@@ -4071,7 +4071,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
                 {selectedTier > 0 && potionCounts[selectedTier - 1] === 0 && (
                   <div className="mt-1.5 px-2 py-1 rounded bg-amber-900/30 border border-amber-600/30 text-xs text-amber-300">
-                    ⚠ No {POTION_TIERS[selectedTier - 1]?.name}s — will auto-use best available
+                    ⚠ No {POTION_TIERS[selectedTier - 1]?.label}s — will auto-use best available
                   </div>
                 )}
               </div>

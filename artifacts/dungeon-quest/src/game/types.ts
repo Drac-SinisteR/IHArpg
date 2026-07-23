@@ -28,6 +28,8 @@ export interface PlayerStats {
   superPotions: number;
   equipment: Equipment;
   totalKills: number;
+  craftingXp?: number;
+  craftingLevel?: number;
 }
 
 export type EnemyCategory = 'beast' | 'humanoid' | 'undead' | 'demon';
@@ -75,6 +77,7 @@ export interface CombatLogEntry {
   id: number;
   text: string;
   type: 'player-hit' | 'enemy-hit' | 'player-death' | 'enemy-death' | 'level-up' | 'zone' | 'system' | 'heal' | 'dodge';
+  timestamp?: number;
 }
 
 export interface FloatingNumber {

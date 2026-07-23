@@ -847,7 +847,7 @@ function MobileNav({ activeTab, onTabChange }: { activeTab: Tab | null; onTabCha
     { label: 'Stats', icon: '📊',  tab: '📊 Status' },
     { label: 'Shop',  icon: '🏪',  tab: '🏪 Shop' },
     { label: 'Atlas', icon: '🗺',  tab: '🗺 Atlas' },
-    { label: 'Log',   icon: '📜',  tab: '📜 Log' },
+    { label: 'Log',   icon: '📜',  tab: '📋 Logs' },
   ];
   return (
     <div className="flex md:hidden fixed bottom-0 left-0 right-0 border-t z-50"

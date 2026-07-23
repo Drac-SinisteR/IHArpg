@@ -29,7 +29,8 @@ async function initWhopClient(): Promise<Whop> {
     throw new Error(`Failed to fetch Whop credentials: ${resp.status} ${resp.statusText}`);
   }
 
-  const data = await resp.json();
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const data = await resp.json() as any;
   const settings = data.items?.[0]?.settings;
 
   if (!settings?.api_key) {
