@@ -251,7 +251,6 @@ function loadSave(): GameState | null {
     if (saved.meadowPotionExpiry === undefined) saved.meadowPotionExpiry = null;
     if (saved.player.craftingXp    == null) saved.player.craftingXp    = 0;
     if (saved.player.craftingLevel == null) saved.player.craftingLevel = 1;
-    saved.skyLockStruck = false;  // never persist the overlay across sessions
     saved.rareDropToast = null;   // never persist toasts across sessions
     saved.gemDropToast  = false;  // never persist gem toast across sessions
     if (saved.gems       == null) saved.gems       = 0;
@@ -1057,16 +1056,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         'system'
       );
     }
-    case 'SKY_LOCK_STRIKE': {
-      const struckPlayer = { ...state.player, hp: 1 };
-      return addLog(
-        { ...state, player: struckPlayer, enemy: action.payload.enemy, zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle', skyLockStruck: true, pitMode: false },
-        '⛓️ The Sky Fortress Lock weakened and struck you down. You rise in the Dark Woods…',
-        'system'
-      );
-    }
-    case 'CLEAR_SKY_LOCK_STRIKE':
-      return { ...state, skyLockStruck: false };
     case 'FIELD_NODE_ACTIVATE': {
       const activatedNodes = (state.fieldNodes ?? []).map(n =>
         n.id === action.payload.id
@@ -1512,7 +1501,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         phase: TRANSIENT_PHASES.has(serverRaw.phase) ? 'idle' : serverRaw.phase,
         rageExpiry: null, ironskinExpiry: null, burstExpiry: null,
         overflowExpiry: null, exhaustionExpiry: null,
-        skyLockStruck: false, rareDropToast: null,
+        rareDropToast: null,
         enemy: serverRaw.enemy && serverRaw.enemy.hp <= 0
           ? { ...serverRaw.enemy, hp: serverRaw.enemy.maxHp }
           : serverRaw.enemy,
@@ -1902,7 +1891,6 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     }
 
     if (newEnemyHp <= 0) {
-      const skyLockStrike = !state.pitMode && state.zone.zoneId >= 11 && Math.random() < 0.001;
       const rewardMult = state.enemy.rewardMult ?? 1;
       // No reward bonus multiplier in pit mode
       const bonusMult  = state.pitMode ? 1 : (ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1);
@@ -1931,12 +1919,6 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       wSetTimeout(() => {
         dispatch({ type: 'ENEMY_DIED', payload: { xpGain, goldGain, goblinBloodKey, demonBloodKey, oculusKey } });
         wSetTimeout(() => {
-          if (skyLockStrike) {
-            const zone0Enemy = spawnEnemy(0, 0, state.enemyKillCounts);
-            dispatch({ type: 'SKY_LOCK_STRIKE', payload: { enemy: zone0Enemy } });
-            lockedRef.current = false;
-            return;
-          }
           if (state.pitMode) {
             // Pit: advance wave, pick next enemy from previously killed enemies
             const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0 && n !== 'Training Dummy');

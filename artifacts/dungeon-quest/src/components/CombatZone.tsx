@@ -49,13 +49,6 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
   // Clean up on unmount
   useEffect(() => stopPotionHold, [stopPotionHold]);
 
-  // Auto-clear Sky Lock overlay after 3.5s
-  useEffect(() => {
-    if (!state.skyLockStruck) return;
-    const t = wSetTimeout(() => dispatch({ type: 'CLEAR_SKY_LOCK_STRIKE' }), 3500);
-    return () => wClearTimer(t);
-  }, [state.skyLockStruck, dispatch]);
-
   const [atkBonusSecsLeft, setAtkBonusSecsLeft] = useState(0);
   useEffect(() => {
     if (!state.atkBonusExpiry) { setAtkBonusSecsLeft(0); return; }
@@ -106,25 +99,6 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
 
   return (
     <div className={`combat-outer flex flex-col relative ${zoneBg}`}>
-
-      {/* ⛓️ Sky Lock Strike overlay */}
-      {state.skyLockStruck && (
-        <div className="sky-lock-overlay absolute inset-0 z-50 flex items-center justify-center">
-          <div className="sky-lock-inner flex flex-col items-center gap-3 px-10 py-8 rounded-3xl">
-            <div className="sky-lock-icon" style={{ fontSize: '52px', lineHeight: 1 }}>⛓️</div>
-            <div className="sky-lock-title">
-              THE LOCK WEAKENS
-            </div>
-            <div className="sky-lock-sub">
-              The Sky Fortress Lock surges — you are struck down
-            </div>
-            <div className="sky-lock-divider" />
-            <div className="sky-lock-rise">
-              ✦ You rise in the Dark Woods ✦
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Level-up banner */}
       {state.justLeveledUp && (
