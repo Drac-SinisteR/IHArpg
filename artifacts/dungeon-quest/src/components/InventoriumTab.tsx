@@ -217,6 +217,41 @@ export function InventoriumTab() {
         );
       })}
 
+      {/* ── Sky Fortress Materials ───────────────────────────── */}
+      {(state.skyFortressMaterials ?? 0) > 0 && (
+        <div className="rounded-xl p-3" style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(129,140,248,0.18)' }}>
+          <div className="flex items-center gap-2 mb-2.5">
+            <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 5px #818cf8)' }}>🏰</span>
+            <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#818cf8' }}>Sky Fortress Materials</span>
+            <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+              style={{ background: 'rgba(129,140,248,0.12)', color: '#818cf8' }}>
+              Zone 12+
+            </span>
+          </div>
+          <div
+            className="flex items-center gap-3 px-2.5 py-2 rounded-lg"
+            style={{ background: 'rgba(129,140,248,0.06)', border: '1px solid rgba(129,140,248,0.18)' }}>
+            <span className="text-2xl leading-none flex-shrink-0" style={{ filter: 'drop-shadow(0 0 6px #818cf8)' }}>🪨</span>
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-bold leading-tight" style={{ color: '#e2e8f0' }}>Skystone Fragment</div>
+              <div className="flex items-center gap-1.5 mt-0.5">
+                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded"
+                  style={{ background: 'rgba(129,140,248,0.18)', color: '#818cf8' }}>
+                  uncommon
+                </span>
+                <span className="text-[10px]" style={{ color: '#475569' }}>1% drop · Zone 12 enemies · Sky Fortress upgrade material</span>
+              </div>
+            </div>
+            <div className="flex-shrink-0 text-right">
+              <div className="text-lg font-black tabular-nums leading-none"
+                style={{ color: '#818cf8', textShadow: '0 0 10px #818cf866' }}>
+                ×{fmtN(state.skyFortressMaterials ?? 0)}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Zone Drops ───────────────────────────────────────── */}
       {(() => {
         const ZONE_BLOOD_LOOKUP = { ...GOBLIN_BLOOD_BY_KEY, ...DEMON_BLOOD_BY_KEY, ...OCULUS_BY_KEY };

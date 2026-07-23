@@ -182,6 +182,11 @@ export function MarketTab() {
           color: oculus.color, category: 'rare', ownedQty: qty });
       }
     }
+    const sfMats = state.skyFortressMaterials ?? 0;
+    if (sfMats > 0) {
+      out.push({ key: 'skystone_fragment', label: 'Skystone Fragment', emoji: '🪨',
+        rarity: 'uncommon', color: '#818cf8', category: 'rare', ownedQty: sfMats });
+    }
     const potions = [
       { tier: 1, qty: state.player.potions },
       { tier: 2, qty: state.player.midPotions ?? 0 },
@@ -201,7 +206,7 @@ export function MarketTab() {
         rarity: 'potion', color: def.color, category: 'potion', ownedQty: qty });
     }
     return out.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
-  }, [state.fieldMaterials, state.meadowResources, state.player]);
+  }, [state.fieldMaterials, state.meadowResources, state.player, state.skyFortressMaterials]);
 
   /* ── full catalog for buy-order item picker ─────────────────────────────── */
   const fullCatalog = useMemo((): SellableItem[] => {
@@ -215,6 +220,8 @@ export function MarketTab() {
       items.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
         color: def.color, category: (def.rarity === 'common' ? 'common' : 'rare'), ownedQty: 0 });
     }
+    items.push({ key: 'skystone_fragment', label: 'Skystone Fragment', emoji: '🪨',
+      rarity: 'uncommon', color: '#818cf8', category: 'rare', ownedQty: 0 });
     for (const [key, def] of Object.entries(GOBLIN_BLOOD_BY_KEY)) {
       items.push({ key, label: def.label, emoji: def.emoji, rarity: def.rarity,
         color: def.color, category: 'rare', ownedQty: 0 });

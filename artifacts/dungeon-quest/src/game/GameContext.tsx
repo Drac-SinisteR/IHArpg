@@ -1305,6 +1305,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
     case 'MARKET_LIST_ITEM': {
       const { itemKey, qty } = action.payload;
+      if (itemKey === 'skystone_fragment') {
+        return { ...state, skyFortressMaterials: Math.max(0, (state.skyFortressMaterials ?? 0) - qty) };
+      }
       if (itemKey.startsWith('potion_t')) {
         const tier = parseInt(itemKey.slice(-1), 10);
         const pl = { ...state.player };
@@ -1342,6 +1345,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'MARKET_FILL_BUY_ORDER': {
       const { itemKey, qty, earnedGold } = action.payload;
       const pl = { ...state.player, gold: state.player.gold + earnedGold };
+      if (itemKey === 'skystone_fragment') {
+        return { ...state, player: pl, skyFortressMaterials: Math.max(0, (state.skyFortressMaterials ?? 0) - qty) };
+      }
       if (itemKey.startsWith('potion_t')) {
         const tier = parseInt(itemKey.slice(-1), 10);
         if (tier === 1) pl.potions      = Math.max(0, pl.potions - qty);
@@ -1369,6 +1375,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'MARKET_BUY_ITEM': {
       const { itemKey, qty, costGold } = action.payload;
       const pl = { ...state.player, gold: state.player.gold - costGold };
+      if (itemKey === 'skystone_fragment') {
+        return { ...state, player: pl, skyFortressMaterials: (state.skyFortressMaterials ?? 0) + qty };
+      }
       if (itemKey.startsWith('potion_t')) {
         const tier = parseInt(itemKey.slice(-1), 10);
         if (tier === 1) pl.potions      = pl.potions + qty;
