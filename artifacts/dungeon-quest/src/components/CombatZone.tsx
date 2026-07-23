@@ -313,6 +313,25 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
               Lv.{enemy.level}
             </span>
             {(() => {
+              const mult = (enemy.rewardMult ?? 1) * (ENEMY_REWARD_BONUS[enemy.name]?.mult ?? 1);
+              const xpMin = Math.round((10 + enemy.level * 5) * 0.5 * mult);
+              const xpMax = Math.round((10 + enemy.level * 5 + 5) * 0.5 * mult);
+              const gpMin = Math.round((5 + enemy.level * 3) * 0.325 * mult);
+              const gpMax = Math.round((5 + enemy.level * 3 + 8) * 0.325 * mult);
+              return (<>
+                <span className="text-xs px-1.5 py-0.5 rounded tabular-nums"
+                  style={{ background: 'rgba(139,92,246,0.12)', color: '#a78bfa', border: '1px solid rgba(139,92,246,0.2)' }}
+                  title="Base XP reward range (before your bonuses)">
+                  ✨ {xpMin}–{xpMax} XP
+                </span>
+                <span className="text-xs px-1.5 py-0.5 rounded tabular-nums"
+                  style={{ background: 'rgba(234,179,8,0.1)', color: '#fbbf24', border: '1px solid rgba(234,179,8,0.22)' }}
+                  title="Base gold reward range (before your bonuses)">
+                  💰 {gpMin}–{gpMax} GP
+                </span>
+              </>);
+            })()}
+            {(() => {
               const kills = state.enemyKillCounts?.[enemy.name] ?? 0;
               const killBonus = Math.floor(kills / 500);
               const nextAt = (killBonus + 1) * 500;
