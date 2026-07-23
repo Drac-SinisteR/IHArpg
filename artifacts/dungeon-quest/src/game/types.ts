@@ -268,13 +268,13 @@ export type GameAction =
   | { type: 'COLLECT_SKY_MATERIAL'; payload: { amount: number } }
   | { type: 'UPGRADE_SKY_FORTRESS' }
   | { type: 'START_GATHER'; payload: { node: 'forest' | 'mountain' | 'quarry' | 'fishing' } }
-  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean } }
+  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean; xpMult?: number } }
   | { type: 'SKY_LOCK_STRIKE'; payload: { enemy: EnemyStats } }
   | { type: 'CLEAR_SKY_LOCK_STRIKE' }
   | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } }
   | { type: 'BUILD_PORTAL'; payload: { zoneId: number } }
   | { type: 'FIELD_NODE_ACTIVATE'; payload: { id: string } }
-  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string } }
+  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string; xpMult?: number } }
   | { type: 'FIELD_NODE_LEAVE' }
   | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } }
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }

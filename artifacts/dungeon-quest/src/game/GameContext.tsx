@@ -1101,7 +1101,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const nodeLevel = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
       const curLv  = nodeLevel[gType];
       const xpReq  = Math.floor(41 * Math.pow(2, curLv - 1));
-      const newXp  = nodeXp[gType] + fn.tier;
+      const gatherXpMult = action.payload.xpMult ?? 1;
+      const newXp  = nodeXp[gType] + Math.round(fn.tier * gatherXpMult);
       if (newXp >= xpReq) { nodeLevel[gType] = curLv + 1; nodeXp[gType] = newXp - xpReq; }
       else { nodeXp[gType] = newXp; }
       // Discovery: record first time a material is found
@@ -1235,7 +1236,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const resources  = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const level      = nodeLevel[node];
       const xpRequired = Math.floor(41 * Math.pow(2, level - 1));
-      const newXp      = nodeXp[node] + 1;
+      const gatherXpMult = action.payload.xpMult ?? 1;
+      const newXp      = nodeXp[node] + Math.round(gatherXpMult);
       let newLevel     = level;
       let finalXp      = newXp;
       if (newXp >= xpRequired) { newLevel = level + 1; finalXp = 0; }

@@ -108,7 +108,7 @@ function FloatNumber({ popup }: { popup: GatherPopup }) {
 }
 
 export function MeadowZone() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch, playerBoost } = useGame();
   const [now, setNow]           = useState(Date.now);
   const [autoNode, setAutoNode] = useState<NodeKey | null>(null);
   const [popups, setPopups]     = useState<GatherPopup[]>([]);
@@ -161,11 +161,12 @@ export function MeadowZone() {
         const dur = outcome === 'omega' ? 2400 : outcome === 'crit' ? 2000 : outcome === 'fail' ? 1600 : 1400;
         setTimeout(() => setPopups(prev => prev.filter(p => p.id !== popup.id)), dur);
 
-        dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail' } });
+        const _gXpMult = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
+        dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult } });
       }
     }, 100);
     return () => clearInterval(id);
-  }, [activeNode, gatherStart, dispatch]);
+  }, [activeNode, gatherStart, dispatch, playerBoost]);
 
   useEffect(() => {
     const was = prevActiveRef.current;

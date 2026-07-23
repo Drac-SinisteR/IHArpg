@@ -47,7 +47,7 @@ interface CombatCenterProps {
 }
 
 export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }: CombatCenterProps) {
-  const { state, dispatch, handleAttack, handlePotion, locked } = useGame();
+  const { state, dispatch, handleAttack, handlePotion, locked, playerBoost } = useGame();
   const { player, enemy, zone, phase } = state;
 
   const potionHoldRef = useRef<number | null>(null);
@@ -184,7 +184,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     else outcome = 'normal';
     const base = Math.max(1, Math.floor((material.minQty + Math.floor(Math.random() * (material.maxQty - material.minQty + 1))) * 0.5));
     const amount = outcome === 'omega' ? base * 15 : outcome === 'crit' ? base * 2 : outcome === 'fail' ? 0 : base;
-    dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount, materialKey: material.key } });
+    const _gXpMult = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
+    dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount, materialKey: material.key, xpMult: _gXpMult } });
     if (gatherSessionRef.current) {
       if (outcome === 'omega') gatherSessionRef.current.omegas++;
       else if (outcome === 'crit') gatherSessionRef.current.crits++;
