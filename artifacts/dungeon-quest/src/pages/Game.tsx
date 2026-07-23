@@ -113,10 +113,6 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, onToggleAnimations, on
             className="w-full py-1.5 rounded-lg text-xs font-semibold border border-emerald-700/50 bg-emerald-900/30 text-emerald-400 hover:bg-emerald-800/50 transition-colors">
             {savedFlash ? '✓ Saved!' : '💾 Save Game'}
           </button>
-          <button onClick={() => setShowResetModal(true)}
-            className="w-full py-1.5 rounded-lg text-xs font-semibold border border-red-800/50 bg-red-900/20 text-red-500 hover:bg-red-900/40 transition-colors">
-            🗑 Reset All
-          </button>
         </div>
         <div className="border-t border-border pt-2">
           <a

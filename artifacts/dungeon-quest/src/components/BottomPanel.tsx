@@ -5,6 +5,7 @@ import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
 import { isMeadowWindowActive, getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
+import { ChatLogTab } from './ChatLogTab';
 import { fmtN } from '@/lib/utils';
 import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses, getBondHours } from '@/game/titles';
 import type { TitleTier } from '@/game/titles';
@@ -950,7 +951,7 @@ function PremiumTab() {
 
 /* ── tabs ─────────────────────────────────────────────────────────── */
 export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabChange: (t: Tab) => void }) {
-  const { state, dispatch: _dispatch, saveGame, sessionSeconds, liveTotalTimePlayed } = useGame();
+  const { state, dispatch: _dispatch, saveGame, resetGame, sessionSeconds, liveTotalTimePlayed } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
     if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
@@ -963,6 +964,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
   const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
+  const [logsSubTab, setLogsSubTab] = useState<'kill' | 'combat'>('kill');
+  const [guideResetStep, setGuideResetStep] = useState(0);
 
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
@@ -1729,8 +1732,28 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           );
         })()}
 
+        {/* ── Logs tab sub-nav ────────────────────────────── */}
+        {activeTab === '📋 Logs' && (
+          <div className="flex gap-1.5 mb-3 flex-shrink-0">
+            {(['kill', 'combat'] as const).map(t => (
+              <button
+                key={t}
+                onClick={() => setLogsSubTab(t)}
+                className="px-3 py-1 rounded-lg text-xs font-bold border transition-all"
+                style={{
+                  background: logsSubTab === t ? 'rgba(99,102,241,0.25)' : 'rgba(255,255,255,0.04)',
+                  borderColor: logsSubTab === t ? 'rgba(129,140,248,0.6)' : 'rgba(255,255,255,0.1)',
+                  color: logsSubTab === t ? '#a5b4fc' : '#94a3b8',
+                }}
+              >
+                {t === 'kill' ? '☠ Kill Log' : '📜 Combat Log'}
+              </button>
+            ))}
+          </div>
+        )}
+
         {/* ── Kill Log ────────────────────────────────────── */}
-        {activeTab === '☠ Kill Log' && (() => {
+        {activeTab === '📋 Logs' && logsSubTab === 'kill' && (() => {
           const deathLog = state.deathLog ?? [];
           const enemyKillCounts = state.enemyKillCounts ?? {};
           if (deathLog.length === 0) {
@@ -2834,6 +2857,68 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <span className="text-xs text-slate-300">IHAsolo Wiki · All content subject to change with game updates.</span>
                 </div>
 
+                {/* ── Reset Character ── */}
+                <div className="mt-6 rounded-2xl border border-red-800/40 bg-red-950/20 px-4 py-4">
+                  <p className="text-xs font-black uppercase tracking-widest text-red-400 mb-1">⚠ Danger Zone</p>
+                  <p className="text-xs text-slate-300 leading-relaxed mb-3">
+                    Permanently wipe <span className="text-white font-bold">all</span> character progress — levels, gear, kills, titles, souls, gold, and zone progress. This cannot be undone.
+                  </p>
+
+                  {guideResetStep === 0 && (
+                    <button
+                      onClick={() => setGuideResetStep(1)}
+                      className="w-full py-2 rounded-xl text-xs font-bold border border-red-700/50 bg-red-900/20 text-red-400 hover:bg-red-900/40 transition-colors"
+                    >
+                      🗑 Reset Character
+                    </button>
+                  )}
+
+                  {guideResetStep === 1 && (
+                    <div className="flex flex-col gap-2">
+                      <p className="text-sm font-black text-red-300 text-center">Are you sure? All progress will be permanently deleted.</p>
+                      <div className="flex gap-2 mt-1">
+                        <button
+                          onClick={() => setGuideResetStep(0)}
+                          className="flex-1 py-2 rounded-xl text-xs font-semibold border border-slate-600/50 bg-slate-800/50 text-slate-300 hover:bg-slate-700/60 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={() => setGuideResetStep(2)}
+                          className="flex-1 py-2 rounded-xl text-xs font-black border border-red-600/60 bg-red-900/40 text-red-300 hover:bg-red-800/60 transition-colors"
+                        >
+                          I'm Sure →
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {guideResetStep === 2 && (
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-lg border border-red-600/50 bg-red-900/30">
+                        <span className="text-xl">☠</span>
+                        <p className="text-xs font-black text-red-200 leading-snug">
+                          FINAL WARNING — this is irreversible.<br />Every byte of your character data will be wiped forever.
+                        </p>
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setGuideResetStep(0)}
+                          className="flex-1 py-2 rounded-xl text-xs font-semibold border border-slate-600/50 bg-slate-800/50 text-slate-300 hover:bg-slate-700/60 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          onClick={() => { resetGame(); setGuideResetStep(0); }}
+                          className="flex-1 py-2 rounded-xl text-xs font-black border border-red-500/70 bg-red-800/50 text-red-200 hover:bg-red-700/60 transition-colors"
+                        >
+                          ☠ Yes, Wipe Everything
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
               </div>
             </div>
           );
@@ -3376,10 +3461,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         })()}
 
         {/* ── Combat Log ──────────────────────────────────── */}
-        {activeTab === '📜 Log' && (() => {
+        {activeTab === '📋 Logs' && logsSubTab === 'combat' && (() => {
           const isDevPlayer = ['1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name);
           return isDevPlayer ? <DevLogTab playerName={state.player.name} /> : <CombatLog />;
         })()}
+
+        {/* ── Chat Log ─────────────────────────────────────── */}
+        {activeTab === '💬 Chat Log' && <ChatLogTab username={state.player.name} />}
 
         {/* ════════════════════════════════════════════════════════
             🎒 INVENTORIUM TAB
