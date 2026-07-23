@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
+import { useAuth } from '@clerk/react';
 import { GameProvider } from '@/game/GameContext';
 import { useStatsSync } from '@/hooks/useStatsSync';
 import { useGame } from '@/game/useGame';
@@ -867,8 +868,13 @@ function MobileNav({ activeTab, onTabChange }: { activeTab: Tab | null; onTabCha
 }
 
 export function Game() {
+  const { userId } = useAuth();
+  // userId is guaranteed non-null here because Game only renders inside
+  // Clerk's <Show when="signed-in">, but we key the provider on it so
+  // switching accounts fully remounts and loads the correct save.
+  if (!userId) return null;
   return (
-    <GameProvider>
+    <GameProvider key={userId} userId={userId}>
       <GameContent />
     </GameProvider>
   );

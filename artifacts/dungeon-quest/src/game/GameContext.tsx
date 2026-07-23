@@ -9,8 +9,15 @@ import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
 import type { TitleBonus } from './titles';
 import { notifyCloudSaved } from '@/lib/cloudSaveSignal';
 
-const SAVE_KEY = 'dungeon-quest-save';
-const HERO_IMAGE_KEY = 'dq-hero-image';
+// Per-user localStorage keys — updated before any read/write so each
+// Clerk account is fully isolated on the same device.
+let SAVE_KEY      = 'dungeon-quest-save';
+let HERO_IMAGE_KEY = 'dq-hero-image';
+
+function setSaveKeysForUser(userId: string) {
+  SAVE_KEY       = `dungeon-quest-save-${userId}`;
+  HERO_IMAGE_KEY = `dq-hero-image-${userId}`;
+}
 const GOZ_BOOST_EXPIRY = new Date('2026-08-01T04:00:00Z').getTime();
 
 function createInitialPlayer(): PlayerStats {
@@ -1642,7 +1649,10 @@ interface GameContextValue {
 
 export const GameContext = createContext<GameContextValue | null>(null);
 
-export function GameProvider({ children }: { children: React.ReactNode }) {
+export function GameProvider({ userId, children }: { userId: string; children: React.ReactNode }) {
+  // Scope localStorage keys to this Clerk user BEFORE the first read.
+  // This ensures each account on the same device has a completely isolated save.
+  setSaveKeysForUser(userId);
   const saved = loadSave();
   const baseState = saved ?? createInitialState();
   const [state, dispatch] = useReducer(gameReducer, {
