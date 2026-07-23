@@ -1703,8 +1703,8 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
 
   // Normal enemy
   if (zoneId === 0) {
-    // 0.01% chance: secret Void Shade of DracSinisteR
-    if (Math.random() < 0.0001) return spawnVoidShade();
+    // 0.0001% chance: secret Void Shade of DracSinisteR
+    if (Math.random() < 0.000001) return spawnVoidShade();
     const pool = ZONE_ENEMIES[0];
     const template = pool[Math.floor(Math.random() * pool.length)];
     const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
