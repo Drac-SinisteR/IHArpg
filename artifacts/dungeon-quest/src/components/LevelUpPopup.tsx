@@ -17,12 +17,6 @@ export function LevelUpPopup() {
   const show    = state.justLeveledUp;
   const level   = state.newLevel ?? 1;
 
-  // Auto-dismiss after 6 s
-  useEffect(() => {
-    if (!show) return;
-    const t = setTimeout(() => dispatch({ type: 'DISMISS_LEVEL_UP' }), 120_000);
-    return () => clearTimeout(t);
-  }, [show, level]);
 
   if (!show) return null;
 
@@ -174,7 +168,7 @@ export function LevelUpPopup() {
             textAlign: 'center', marginTop: '10px',
             fontSize: '10px', color: '#57534e', letterSpacing: '0.06em',
           }}>
-            closes in 2 min · click × to dismiss
+            click × to dismiss
           </div>
         </div>
       </div>
