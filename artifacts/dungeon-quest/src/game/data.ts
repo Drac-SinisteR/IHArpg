@@ -1048,6 +1048,11 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Permafrost Wyrm':         '/enemies/permafrost wyrm.jpg',
   'Yeti':                    '/enemies/yeti.jpg',
   'Polar Revenant':          '/enemies/polar revenant.jpg',
+  // Frozen Tundra — goblin raiders & demon stragglers
+  'Shadow Goblin':           '/enemies/Shadow Goblin.jpg',
+  'Dark Goblin Seer':        '/enemies/dark goblin seer.jpg',
+  'Hell Archon':             '/enemies/Hell Archon.jpg',
+  'Soul Harvester':          '/enemies/soul harvester.jpg',
   // Frozen Tundra — bosses
   'Zombie Polar Bear':       '/enemies/zombie polar bear mid boss.jpg',
   'Greater Ice Sprite':      '/enemies/greater ice sprite.jpg',
