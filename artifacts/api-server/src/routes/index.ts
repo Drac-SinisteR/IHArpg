@@ -6,6 +6,7 @@ import chatRouter from "./chat";
 import marketRouter from "./market";
 import saveRouter from "./save";
 import whopRouter from "./whop";
+import sessionRouter from "./session";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use("/chat", chatRouter);
 router.use("/market", marketRouter);
 router.use("/save", saveRouter);
 router.use("/whop", whopRouter);
+router.use("/session", sessionRouter);
 
 export default router;

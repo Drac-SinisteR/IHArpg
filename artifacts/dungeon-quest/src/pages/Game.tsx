@@ -17,6 +17,7 @@ import { getEventCountdown } from '@/lib/eventUtils';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { useServerSave } from '@/hooks/useServerSave';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
+import { useSessionLock } from '@/hooks/useSessionLock';
 import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
 import { GemDropPopup } from '@/components/GemDropPopup';
@@ -443,6 +444,49 @@ function GameContent() {
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
   const [activeTab, setActiveTab] = useState<Tab | null>(null);
   const { active: boostActive } = useGlobalBoost();
+
+  // ── Session lock: prevent two simultaneous logins for the same account ──
+  const hasName = state.player.name !== 'Hero';
+  const { status: sessionStatus, handleSignOut: sessionSignOut } = useSessionLock(hasName);
+
+  if (sessionStatus === 'displaced') {
+    return (
+      <div className="fixed inset-0 z-[200] flex items-center justify-center p-4"
+        style={{ background: 'rgba(5,8,20,0.97)', backdropFilter: 'blur(12px)' }}>
+        <motion.div
+          className="w-full max-w-sm rounded-2xl border p-8 flex flex-col items-center gap-5 text-center"
+          style={{
+            background: 'linear-gradient(160deg,#1a0a0a 0%,#120d1a 100%)',
+            borderColor: 'rgba(239,68,68,0.4)',
+            boxShadow: '0 0 60px rgba(239,68,68,0.15), 0 20px 60px rgba(0,0,0,0.9)',
+          }}
+          initial={{ scale: 0.85, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: 'spring', stiffness: 260, damping: 22 }}>
+          <div className="text-5xl">🔒</div>
+          <div>
+            <h2 className="text-xl font-black mb-2" style={{ color: '#ef4444', textShadow: '0 0 20px rgba(239,68,68,0.5)' }}>
+              Session Ended
+            </h2>
+            <p className="text-slate-300 text-sm leading-relaxed">
+              Your account was opened in another window or device.<br />
+              Only one session is allowed at a time.
+            </p>
+          </div>
+          <button
+            onClick={sessionSignOut}
+            className="w-full py-3 rounded-xl text-sm font-black border transition-all"
+            style={{
+              background: 'rgba(239,68,68,0.15)',
+              borderColor: 'rgba(239,68,68,0.5)',
+              color: '#fca5a5',
+            }}>
+            Sign Out
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
 
   const effectiveSpeed = speedMultiplier * (boostActive ? 6 : 1);
   const { setGameSpeed } = useGame();
