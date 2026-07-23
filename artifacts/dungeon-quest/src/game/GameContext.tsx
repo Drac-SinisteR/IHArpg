@@ -8,6 +8,7 @@ import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
 import type { TitleBonus } from './titles';
 import { notifyCloudSaved } from '@/lib/cloudSaveSignal';
+import { usePlayerBoost, type PlayerBoostState } from '@/hooks/usePlayerBoost';
 
 // Per-user localStorage keys — updated before any read/write so each
 // Clerk account is fully isolated on the same device.
@@ -18,7 +19,6 @@ function setSaveKeysForUser(userId: string) {
   SAVE_KEY       = `dungeon-quest-save-${userId}`;
   HERO_IMAGE_KEY = `dq-hero-image-${userId}`;
 }
-const GOZ_BOOST_EXPIRY = new Date('2026-08-01T04:00:00Z').getTime();
 
 function createInitialPlayer(): PlayerStats {
   return {
@@ -1645,6 +1645,7 @@ interface GameContextValue {
   sessionSeconds: number;
   liveTotalTimePlayed: number;
   setGameSpeed: (v: number) => void;
+  playerBoost: PlayerBoostState;
 }
 
 export const GameContext = createContext<GameContextValue | null>(null);
@@ -1663,6 +1664,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
   useEffect(() => { _giftDispatch = dispatch; return () => { _giftDispatch = null; }; }, [dispatch]);
   const lockedRef = useRef(false);
   const speedRef = useRef(1);
+  const playerBoostRef = useRef<PlayerBoostState>({ active: false, xpMultiplier: 1, goldMultiplier: 1, remainingMs: 0, grantedBy: null });
+  const playerBoost = usePlayerBoost((b) => { playerBoostRef.current = b; });
   const stateRef = useRef(state);
   stateRef.current = state;
   const sessionStartRef = useRef(Date.now());
@@ -1906,9 +1909,11 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
       const gemXpMult   = 1 + 0.01 * Math.floor((state.gemBonuses?.xp   ?? 0) / 10);
       const gemGoldMult = 1 + 0.01 * Math.floor((state.gemBonuses?.gold ?? 0) / 10);
-      const personalMult = (state.player.name === 'Goz' && Date.now() < GOZ_BOOST_EXPIRY) ? 5 : 1;
-      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * personalMult);
-      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * personalMult);
+      const pb = playerBoostRef.current;
+      const pbXp   = (pb.active && pb.remainingMs > 0) ? pb.xpMultiplier   : 1;
+      const pbGold = (pb.active && pb.remainingMs > 0) ? pb.goldMultiplier : 1;
+      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * pbXp);
+      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * pbGold);
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;
@@ -2045,7 +2050,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
   const setGameSpeed = useCallback((v: number) => { speedRef.current = v; }, []);
 
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed, setGameSpeed }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed, setGameSpeed, playerBoost }}>
       {children}
     </GameContext.Provider>
   );

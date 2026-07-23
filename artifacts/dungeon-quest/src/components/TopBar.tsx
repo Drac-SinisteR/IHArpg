@@ -27,7 +27,7 @@ interface TopBarProps {
 }
 
 export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speedMultiplier, onSpeedChange, announcementsEnabled }: TopBarProps) {
-  const { state } = useGame();
+  const { state, playerBoost } = useGame();
   const { player } = state;
   const { active: boostActive, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
   const zoneId = state.zone?.zoneId ?? 0;
@@ -92,6 +92,20 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
               <span className="text-[12px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
               <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(boostRemainingMs)}</span>
+            </div>
+          )}
+          {playerBoost?.active && (
+            <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
+              style={{ background: 'rgba(234,179,8,0.10)', borderColor: 'rgba(234,179,8,0.35)' }}>
+              <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fde047' }}>⭐ Personal Boost</span>
+              <span className="text-[12px] font-semibold" style={{ color: '#fbbf24' }}>
+                {playerBoost.xpMultiplier > 1 && playerBoost.goldMultiplier > 1
+                  ? `×${playerBoost.xpMultiplier} XP & ×${playerBoost.goldMultiplier} Gold`
+                  : playerBoost.xpMultiplier > 1
+                    ? `×${playerBoost.xpMultiplier} XP`
+                    : `×${playerBoost.goldMultiplier} Gold`}
+              </span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#94a3b8' }}>{fmtRemaining(playerBoost.remainingMs)}</span>
             </div>
           )}
           {/* Meadow Window reminder */}
