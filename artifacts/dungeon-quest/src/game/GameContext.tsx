@@ -533,7 +533,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const nodeLureLv  = (_zoneUpg['node_lure']  ?? 0);
       const nodeSpawnLv = (_zoneUpg['node_spawn'] ?? 0);
       const nodeSizeLv  = (_zoneUpg['node_size']  ?? 0);
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.01 + 0.001 * nodeLureLv + 0.0001 * nodeSpawnLv)) {
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && (!state.exhaustionExpiry || Date.now() >= state.exhaustionExpiry) && Math.random() < (0.01 + 0.001 * nodeLureLv + 0.0001 * nodeSpawnLv)) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
