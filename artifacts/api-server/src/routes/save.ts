@@ -318,8 +318,19 @@ router.delete("/admin/player", async (req, res): Promise<void> => {
     res.status(403).json({ error: "Forbidden" }); return;
   }
 
-  const { username } = req.body as { username: string };
-  if (!username) { res.status(400).json({ error: "username required" }); return; }
+  const { username, userId } = req.body as { username?: string; userId?: string };
+
+  // Delete by userId (surgical — for duplicates sharing a username)
+  if (userId) {
+    const del   = await pool.query(`DELETE FROM game_saves     WHERE user_id = $1 RETURNING user_id, username`, [userId]);
+    const stats = await pool.query(`DELETE FROM player_stats   WHERE user_id = $1 RETURNING user_id, username`, [userId]);
+    const snaps = await pool.query(`DELETE FROM save_snapshots WHERE user_id = $1 RETURNING id`, [userId]);
+    await pool.query(`DELETE FROM active_sessions WHERE user_id = $1`, [userId]);
+    res.json({ ok: true, deleted: { saves: del.rows, stats: stats.rows, snapshots: snaps.rowCount } });
+    return;
+  }
+
+  if (!username) { res.status(400).json({ error: "username or userId required" }); return; }
 
   const del = await pool.query(
     `DELETE FROM game_saves WHERE username ILIKE $1 RETURNING user_id, username`,
