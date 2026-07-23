@@ -7,7 +7,6 @@ export const TABS = [
   '⚔ Skills',
   '🏅 Boards',
   '📋 Logs',
-  '💬 Chat Log',
   '🗺 Atlas',
   '🌌 The Beyond',
   '📘 Guide',

@@ -964,7 +964,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
   const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
-  const [logsSubTab, setLogsSubTab] = useState<'kill' | 'combat'>('kill');
+  const [logsSubTab, setLogsSubTab] = useState<'kill' | 'combat' | 'whispers'>('kill');
   const [guideResetStep, setGuideResetStep] = useState(0);
 
 
@@ -1735,7 +1735,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {/* ── Logs tab sub-nav ────────────────────────────── */}
         {activeTab === '📋 Logs' && (
           <div className="flex gap-1.5 mb-3 flex-shrink-0">
-            {(['kill', 'combat'] as const).map(t => (
+            {(['kill', 'combat', 'whispers'] as const).map(t => (
               <button
                 key={t}
                 onClick={() => setLogsSubTab(t)}
@@ -1746,7 +1746,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   color: logsSubTab === t ? '#a5b4fc' : '#94a3b8',
                 }}
               >
-                {t === 'kill' ? '☠ Kill Log' : '📜 Combat Log'}
+                {t === 'kill' ? '☠ Kill Log' : t === 'combat' ? '📜 Combat Log' : '💬 Whispers'}
               </button>
             ))}
           </div>
@@ -3466,8 +3466,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           return isDevPlayer ? <DevLogTab playerName={state.player.name} /> : <CombatLog />;
         })()}
 
-        {/* ── Chat Log ─────────────────────────────────────── */}
-        {activeTab === '💬 Chat Log' && <ChatLogTab username={state.player.name} />}
+        {/* ── Whispers ─────────────────────────────────────── */}
+        {activeTab === '📋 Logs' && logsSubTab === 'whispers' && <ChatLogTab username={state.player.name} />}
 
         {/* ════════════════════════════════════════════════════════
             🎒 INVENTORIUM TAB
