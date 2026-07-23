@@ -964,7 +964,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
   const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
-  const [logsSubTab, setLogsSubTab] = useState<'kill' | 'combat' | 'whispers'>('kill');
+  const [logsSubTab, setLogsSubTab] = useState<'kill' | 'combat' | 'drops' | 'whispers'>('kill');
   const [guideResetStep, setGuideResetStep] = useState(0);
 
 
@@ -1735,7 +1735,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {/* ── Logs tab sub-nav ────────────────────────────── */}
         {activeTab === '📋 Logs' && (
           <div className="flex gap-1.5 mb-3 flex-shrink-0">
-            {(['kill', 'combat', 'whispers'] as const).map(t => (
+            {(['kill', 'combat', 'drops', 'whispers'] as const).map(t => (
               <button
                 key={t}
                 onClick={() => setLogsSubTab(t)}
@@ -1746,7 +1746,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   color: logsSubTab === t ? '#a5b4fc' : '#94a3b8',
                 }}
               >
-                {t === 'kill' ? '☠ Kill Log' : t === 'combat' ? '📜 Combat Log' : '💬 Whispers'}
+                {t === 'kill' ? '☠ Kill Log' : t === 'combat' ? '📜 Combat Log' : t === 'drops' ? '📦 Item Drops' : '💬 Whispers'}
               </button>
             ))}
           </div>
@@ -3464,6 +3464,31 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {activeTab === '📋 Logs' && logsSubTab === 'combat' && (() => {
           const isDevPlayer = ['1ManMonsteR','DracSinisteR','SilverDragoN'].includes(state.player.name);
           return isDevPlayer ? <DevLogTab playerName={state.player.name} /> : <CombatLog />;
+        })()}
+
+        {/* ── Item Drop Log ────────────────────────────────── */}
+        {activeTab === '📋 Logs' && logsSubTab === 'drops' && (() => {
+          const dropLog = [...(state.dropLog ?? [])].reverse();
+          if (dropLog.length === 0) {
+            return <p className="text-sm text-slate-300 italic">No item drops recorded yet. Notable drops from enemies and gathering nodes will appear here.</p>;
+          }
+          return (
+            <div className="space-y-1.5">
+              {dropLog.map(entry => {
+                const ago = Math.floor((Date.now() - entry.ts) / 1000);
+                const agoStr = ago < 60 ? `${ago}s ago` : ago < 3600 ? `${Math.floor(ago / 60)}m ago` : `${Math.floor(ago / 3600)}h ago`;
+                return (
+                  <div key={entry.id} className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm" style={{ background: 'rgba(255,255,255,0.04)', borderLeft: `3px solid ${entry.color}` }}>
+                    <span className="text-base leading-none">{entry.emoji}</span>
+                    <span className="font-semibold" style={{ color: entry.color }}>{entry.label}</span>
+                    {entry.qty > 1 && <span className="text-slate-400 text-xs">×{entry.qty}</span>}
+                    <span className="text-slate-500 text-xs">from {entry.source}</span>
+                    <span className="ml-auto text-slate-600 text-xs shrink-0">{agoStr}</span>
+                  </div>
+                );
+              })}
+            </div>
+          );
         })()}
 
         {/* ── Whispers ─────────────────────────────────────── */}

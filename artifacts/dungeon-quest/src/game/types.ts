@@ -102,6 +102,17 @@ export interface DeathLogEntry {
   rarityTier?: number;
 }
 
+export interface DropLogEntry {
+  id: number;
+  ts: number;
+  emoji: string;
+  label: string;
+  qty: number;
+  source: string;
+  rarity: string;
+  color: string;
+}
+
 export interface FieldNode {
   id: string;
   type: 'forest' | 'mountain' | 'quarry' | 'fishing';
@@ -126,6 +137,7 @@ export interface GameState {
   enemyKillCounts: Record<string, number>;
   rarityKillCounts: Record<string, Record<number, number>>;
   deathLog: DeathLogEntry[];
+  dropLog: DropLogEntry[];
   maxZoneReached: number;
   recordKillsInZone: number;
   recordKillsZoneId: number;
