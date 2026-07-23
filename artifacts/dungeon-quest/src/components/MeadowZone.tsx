@@ -26,7 +26,7 @@ interface GatherPopup {
 
 function rollOutcome(): Outcome {
   const r = Math.random();
-  if (r < 0.001) return 'omega';
+  if (r < 0.0002) return 'omega';
   if (r < 0.051) return 'crit';
   if (r < 0.061) return 'fail';
   return 'normal';

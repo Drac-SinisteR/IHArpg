@@ -178,7 +178,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     const material = rollFieldDrop(fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing');
     const r = Math.random();
     let outcome: FieldPopup['outcome'];
-    if (r < 0.001) outcome = 'omega';
+    if (r < 0.0002) outcome = 'omega';
     else if (r < 0.051) outcome = 'crit';
     else if (r < 0.061) outcome = 'fail';
     else outcome = 'normal';
