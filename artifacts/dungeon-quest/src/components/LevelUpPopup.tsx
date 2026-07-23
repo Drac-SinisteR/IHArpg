@@ -14,9 +14,10 @@ function computeGains(level: number) {
 export function LevelUpPopup() {
   const { state, dispatch } = useGame();
 
-  const show    = state.levelUpPopupOpen ?? false;
-  const level   = state.newLevel ?? 1;
+  const show  = state.levelUpPopupOpen ?? false;
+  const level = state.newLevel ?? 1;
 
+  function dismiss() { dispatch({ type: 'DISMISS_LEVEL_UP' }); }
 
   if (!show) return null;
 
@@ -84,11 +85,15 @@ export function LevelUpPopup() {
           outlineOffset: '3px',
         }}>
 
-          {/* Dismiss hint */}
-          <div style={{
-            position: 'absolute', top: '8px', right: '10px',
-            color: '#78716c', fontSize: '12px', lineHeight: 1,
-          }}>✕</div>
+          {/* Dismiss button */}
+          <div
+            onClick={dismiss}
+            style={{
+              position: 'absolute', top: '8px', right: '10px',
+              color: '#78716c', fontSize: '14px', lineHeight: 1,
+              cursor: 'pointer', padding: '2px 4px',
+            }}
+          >✕</div>
 
           {/* Header row */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '12px' }}>
