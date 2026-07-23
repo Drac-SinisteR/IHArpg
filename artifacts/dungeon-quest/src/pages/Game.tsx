@@ -79,9 +79,9 @@ function Toggle({ label, enabled, onToggle, note }: { label: string; enabled: bo
   );
 }
 
-function OptionsPanel({ animationsEnabled, soundsEnabled, onToggleAnimations, onToggleSounds, onClose }: {
-  animationsEnabled: boolean; soundsEnabled: boolean;
-  onToggleAnimations: () => void; onToggleSounds: () => void; onClose: () => void;
+function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, onToggleAnimations, onToggleSounds, onToggleAnnouncements, onClose }: {
+  animationsEnabled: boolean; soundsEnabled: boolean; announcementsEnabled: boolean;
+  onToggleAnimations: () => void; onToggleSounds: () => void; onToggleAnnouncements: () => void; onClose: () => void;
 }) {
   const { saveGame, resetGame, setHeroImage, heroImage } = useGame();
   const { signOut } = useClerk();
@@ -97,6 +97,7 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, onToggleAnimations, on
         <div className="flex flex-col gap-2">
           <Toggle label="Animations" enabled={animationsEnabled} onToggle={onToggleAnimations} />
           <Toggle label="Sounds" enabled={soundsEnabled} onToggle={onToggleSounds} note="(coming soon)" />
+          <Toggle label="World Announcements" enabled={announcementsEnabled} onToggle={onToggleAnnouncements} />
         </div>
         <div className="border-t border-border pt-2 flex flex-col gap-1.5">
           <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Hero Image</div>
@@ -491,6 +492,7 @@ function GameContent() {
 
   const [animationsEnabled, setAnimationsEnabled] = useState(() => localStorage.getItem('dq-animations') !== 'false');
   const [soundsEnabled, setSoundsEnabled] = useState(() => localStorage.getItem('dq-sounds') !== 'false');
+  const [announcementsEnabled, setAnnouncementsEnabled] = useState(() => localStorage.getItem('dq-announcements') !== 'false');
 
   const CHAT_MIN = 80;
   const CHAT_MAX = 480;
@@ -536,6 +538,9 @@ function GameContent() {
   }, []);
   const toggleSounds = useCallback(() => {
     setSoundsEnabled(v => { const n = !v; localStorage.setItem('dq-sounds', String(n)); return n; });
+  }, []);
+  const toggleAnnouncements = useCallback(() => {
+    setAnnouncementsEnabled(v => { const n = !v; localStorage.setItem('dq-announcements', String(n)); return n; });
   }, []);
 
   const skyFortressUnlocked =
@@ -619,13 +624,16 @@ function GameContent() {
             optionsOpen={optionsOpen}
             speedMultiplier={speedMultiplier}
             onSpeedChange={setSpeedMultiplier}
+            announcementsEnabled={announcementsEnabled}
           />
           {optionsOpen && (
             <OptionsPanel
               animationsEnabled={animationsEnabled}
               soundsEnabled={soundsEnabled}
+              announcementsEnabled={announcementsEnabled}
               onToggleAnimations={toggleAnimations}
               onToggleSounds={toggleSounds}
+              onToggleAnnouncements={toggleAnnouncements}
               onClose={() => setOptionsOpen(false)}
             />
           )}

@@ -23,9 +23,10 @@ interface TopBarProps {
   optionsOpen: boolean;
   speedMultiplier: number;
   onSpeedChange: (v: number) => void;
+  announcementsEnabled: boolean;
 }
 
-export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speedMultiplier, onSpeedChange }: TopBarProps) {
+export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speedMultiplier, onSpeedChange, announcementsEnabled }: TopBarProps) {
   const { state } = useGame();
   const { player } = state;
   const { active: boostActive, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
@@ -71,21 +72,21 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
 
         {/* Weekend event + Boost — stacked 2 lines */}
         <div className="flex flex-col justify-center gap-1">
-          {ev.active ? (
+          {announcementsEnabled && ev.active ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>🌙 Weekend Event</span>
               <span className="text-[12px] font-semibold" style={{ color: '#f59e0b' }}>×5 XP &amp; Gold</span>
               <span className="text-[12px] tabular-nums" style={{ color: '#e2e8f0' }}>ends {ev.endsIn}</span>
             </div>
-          ) : (
+          ) : announcementsEnabled ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.12)' }}>
               <span className="text-[12px] font-semibold" style={{ color: '#cbd5e1' }}>🌙 Next event in</span>
               <span className="text-[12px] tabular-nums font-bold" style={{ color: '#e2e8f0' }}>{ev.startsIn}</span>
             </div>
-          )}
-          {boostActive && (
+          ) : null}
+          {announcementsEnabled && boostActive && (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.3)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
@@ -94,7 +95,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
             </div>
           )}
           {/* Meadow Window reminder */}
-          {mw.active ? (
+          {announcementsEnabled && mw.active ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(74,222,128,0.07)', borderColor: 'rgba(74,222,128,0.30)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#4ade80' }}>🌿 {mw.windowLabel}</span>
@@ -103,14 +104,14 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
                 <span className="text-[12px] tabular-nums" style={{ color: '#e2e8f0' }}>ends in {mw.endsIn}</span>
               ) : null}
             </div>
-          ) : (
+          ) : announcementsEnabled ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(255,255,255,0.12)' }}>
               <span className="text-[12px] font-semibold" style={{ color: '#cbd5e1' }}>🌿 Meadow opens in</span>
               <span className="text-[12px] tabular-nums font-bold" style={{ color: '#e2e8f0' }}>{mw.startsIn}</span>
               <span className="text-[12px] font-medium" style={{ color: '#94a3b8' }}>({mw.nextWindowLabel})</span>
             </div>
-          )}
+          ) : null}
           {/* Zone info — styled same as event line */}
           {zoneData && (
             <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
