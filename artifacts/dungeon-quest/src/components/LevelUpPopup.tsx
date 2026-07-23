@@ -69,7 +69,6 @@ export function LevelUpPopup() {
       `}</style>
 
       <div
-        onClick={() => dispatch({ type: 'DISMISS_LEVEL_UP' })}
         style={{
           position: 'fixed',
           top: '68px',
@@ -79,8 +78,6 @@ export function LevelUpPopup() {
           animation: `lvlSlideIn 0.32s cubic-bezier(.22,1,.36,1), ${isMilestone ? 'lvlMilestonePulse' : 'lvlPulse'} 2s ease-in-out 0.35s infinite`,
           minWidth: '300px',
           maxWidth: '400px',
-          cursor: 'pointer',
-          userSelect: 'none',
         }}
       >
         <div style={{
@@ -172,12 +169,12 @@ export function LevelUpPopup() {
             ))}
           </div>
 
-          {/* Tap-to-dismiss hint */}
+          {/* Dismiss hint */}
           <div style={{
             textAlign: 'center', marginTop: '10px',
             fontSize: '10px', color: '#57534e', letterSpacing: '0.06em',
           }}>
-            tap to dismiss
+            closes in 2 min · click × to dismiss
           </div>
         </div>
       </div>
