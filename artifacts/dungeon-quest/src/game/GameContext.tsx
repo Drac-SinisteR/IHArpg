@@ -583,7 +583,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         s = addDrop(s, '💎', 'Gem', 1, state.enemy.name, 'legendary', '#a78bfa');
       }
 
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, gems, gemDropToast });
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, gems, gemDropToast });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -1301,7 +1301,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'DISMISS_GEM_TOAST':
       return { ...state, gemDropToast: false };
     case 'DISMISS_LEVEL_UP':
-      return { ...state, justLeveledUp: false };
+      return { ...state, justLeveledUp: false, levelUpPopupOpen: false };
 
     case 'MARKET_LIST_ITEM': {
       const { itemKey, qty } = action.payload;
@@ -1535,7 +1535,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (levelResult.leveled) {
         s = addLog(s, `LEVEL UP! You reached level ${levelResult.newLevel}! Stats increased!`, 'level-up');
       }
-      return { ...s, player: p, justLeveledUp: levelResult.leveled || state.justLeveledUp, newLevel: levelResult.leveled ? levelResult.newLevel : state.newLevel };
+      return { ...s, player: p, justLeveledUp: levelResult.leveled || state.justLeveledUp, newLevel: levelResult.leveled ? levelResult.newLevel : state.newLevel, levelUpPopupOpen: levelResult.leveled ? true : state.levelUpPopupOpen };
     }
     case 'PIT_START': {
       const { enemy, today } = action.payload;

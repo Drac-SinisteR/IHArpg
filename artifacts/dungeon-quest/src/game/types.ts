@@ -193,6 +193,7 @@ export interface GameState {
   zerkResetDate: string;
   skyFortressLevel: number;
   skyFortressMaterials: number;
+  levelUpPopupOpen?: boolean;
   meadowNodeLevel?: { forest: number; mountain: number; quarry: number; fishing: number };
   meadowNodeXp?: { forest: number; mountain: number; quarry: number; fishing: number };
   meadowResources?: { forest: number; mountain: number; quarry: number; fishing: number };

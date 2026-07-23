@@ -14,7 +14,7 @@ function computeGains(level: number) {
 export function LevelUpPopup() {
   const { state, dispatch } = useGame();
 
-  const show    = state.justLeveledUp;
+  const show    = state.levelUpPopupOpen ?? false;
   const level   = state.newLevel ?? 1;
 
 
