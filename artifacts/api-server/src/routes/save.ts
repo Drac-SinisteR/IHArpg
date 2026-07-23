@@ -332,4 +332,45 @@ router.post("/admin/give-item", async (req, res): Promise<void> => {
   }
 });
 
+// POST /api/save/admin/set-level
+// Dev-only. Immediately applies applyLevelGrant to any player's save.
+// Body: { username, targetLevel }
+router.post("/admin/set-level", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const callerRow = await pool.query(
+    `SELECT username FROM player_stats WHERE user_id = $1`,
+    [auth.userId],
+  );
+  const callerName: string = callerRow.rows[0]?.username ?? "";
+  if (!DEV_ACCOUNTS.includes(callerName)) {
+    res.status(403).json({ error: "Forbidden" }); return;
+  }
+
+  const { username, targetLevel } = req.body as { username: string; targetLevel: number };
+  if (!username || !targetLevel) {
+    res.status(400).json({ error: "username and targetLevel required" }); return;
+  }
+
+  const saveRow = await pool.query(
+    `SELECT save_data FROM game_saves WHERE LOWER(username) = LOWER($1)`,
+    [username.trim()],
+  );
+  if (saveRow.rows.length === 0) {
+    res.status(404).json({ error: `No save found for '${username}'` }); return;
+  }
+
+  const originalLevel = (saveRow.rows[0].save_data as Record<string, unknown> & { player: { level: number } }).player?.level ?? 0;
+  const updated = applyLevelGrant(saveRow.rows[0].save_data as Record<string, unknown>, Math.floor(targetLevel));
+  const newLevel = (updated.player as PlayerSave).level;
+
+  await pool.query(
+    `UPDATE game_saves SET save_data = $1, player_level = $2, updated_at = NOW() WHERE LOWER(username) = LOWER($3)`,
+    [JSON.stringify(updated), newLevel, username.trim()],
+  );
+
+  res.json({ ok: true, username: username.trim(), fromLevel: originalLevel, toLevel: newLevel, grantedBy: callerName });
+});
+
 export default router;
