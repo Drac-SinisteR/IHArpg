@@ -7,6 +7,23 @@ const MAX_SNAPSHOTS_PER_USER = 20;
 
 const router = Router();
 
+// ── Claimed names: permanent registry — names are never released ───────────
+pool.query(`
+  CREATE TABLE IF NOT EXISTS claimed_names (
+    name_lower  TEXT PRIMARY KEY,
+    user_id     TEXT NOT NULL,
+    claimed_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )
+`).then(() =>
+  // Seed with all names already in game_saves so existing players are protected
+  pool.query(`
+    INSERT INTO claimed_names (name_lower, user_id)
+    SELECT LOWER(username), user_id FROM game_saves
+    WHERE username IS NOT NULL AND username <> '' AND username <> 'Hero'
+    ON CONFLICT (name_lower) DO NOTHING
+  `)
+).catch(() => {});
+
 // Mirrors engine.ts — must stay in sync
 function xpToNextLevel(level: number): number {
   return Math.round(50 * Math.pow(level, 1.4));
@@ -85,6 +102,24 @@ async function applyPendingGifts(
   return { saveData: merged, giftsApplied };
 }
 
+// GET /api/save/check-name?name=X — public availability check
+router.get("/check-name", async (req, res): Promise<void> => {
+  const name = ((req.query.name as string) ?? '').trim();
+  if (!name || name.length < 2 || name === 'Hero') {
+    res.json({ available: false, reason: 'invalid' }); return;
+  }
+  const row = await pool.query(
+    `SELECT user_id FROM claimed_names WHERE name_lower = LOWER($1)`,
+    [name],
+  );
+  if (row.rows.length === 0) {
+    res.json({ available: true }); return;
+  }
+  // Also allow the current authenticated user to re-check their own name
+  const auth = getAuth(req);
+  res.json({ available: auth?.userId === row.rows[0].user_id, reason: 'taken' });
+});
+
 router.get("/", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
@@ -118,7 +153,28 @@ router.post("/", async (req, res): Promise<void> => {
   const { username, saveData } = req.body as { username: string; saveData: Record<string, unknown> };
   if (!username || !saveData) { res.status(400).json({ error: "username and saveData required" }); return; }
 
-  const { saveData: mergedSave, giftsApplied } = await applyPendingGifts(username, saveData);
+  const cleanName = username.trim().slice(0, 30);
+
+  // Enforce permanent name uniqueness (skip for default 'Hero' placeholder)
+  if (cleanName && cleanName !== 'Hero') {
+    // Try to claim the name for this user (no-op if already theirs)
+    await pool.query(
+      `INSERT INTO claimed_names (name_lower, user_id) VALUES (LOWER($1), $2)
+       ON CONFLICT (name_lower) DO NOTHING`,
+      [cleanName, auth.userId],
+    );
+    // Verify the claim belongs to this user
+    const claim = await pool.query(
+      `SELECT user_id FROM claimed_names WHERE name_lower = LOWER($1)`,
+      [cleanName],
+    );
+    if (claim.rows.length > 0 && claim.rows[0].user_id !== auth.userId) {
+      res.status(409).json({ error: 'name_taken', message: 'That name is already taken.' });
+      return;
+    }
+  }
+
+  const { saveData: mergedSave, giftsApplied } = await applyPendingGifts(cleanName, saveData);
 
   await pool.query(
     `INSERT INTO game_saves (user_id, username, save_data, updated_at)
@@ -127,7 +183,7 @@ router.post("/", async (req, res): Promise<void> => {
        username   = EXCLUDED.username,
        save_data  = EXCLUDED.save_data,
        updated_at = NOW()`,
-    [auth.userId, username.trim().slice(0, 30), JSON.stringify(mergedSave)],
+    [auth.userId, cleanName, JSON.stringify(mergedSave)],
   );
 
   // Return the merged save when gifts were applied so the client can update live state

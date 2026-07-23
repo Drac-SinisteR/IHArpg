@@ -149,14 +149,31 @@ function UsernameModal() {
   const { state, renamePlayer } = useGame();
   const [input, setInput] = useState('');
   const [error, setError] = useState('');
+  const [checking, setChecking] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { inputRef.current?.focus(); }, []);
   if (state.player.name !== 'Hero') return null;
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = input.trim();
     if (trimmed.length < 2) { setError('Name must be at least 2 characters.'); return; }
     if (trimmed.length > 20) { setError('Name must be 20 characters or fewer.'); return; }
+    setChecking(true);
+    setError('');
+    try {
+      const res = await fetch(`/api/save/check-name?name=${encodeURIComponent(trimmed)}`, { credentials: 'include' });
+      const data = await res.json();
+      if (!data.available) {
+        setError('That name is already taken. Please choose another.');
+        setChecking(false);
+        return;
+      }
+    } catch {
+      setError('Could not verify name availability. Please try again.');
+      setChecking(false);
+      return;
+    }
+    setChecking(false);
     renamePlayer(trimmed);
   }
   return (
@@ -178,10 +195,10 @@ function UsernameModal() {
             className="w-full px-4 py-3 rounded-xl text-white font-semibold text-center text-lg outline-none border transition-all"
             style={{ background: 'rgba(255,255,255,0.05)', borderColor: error ? 'rgba(239,68,68,0.6)' : 'rgba(201,162,39,0.4)', caretColor: '#c9a227' }} />
           {error && <p className="text-xs text-red-400 text-center -mt-1">{error}</p>}
-          <button type="submit" disabled={!input.trim()}
+          <button type="submit" disabled={!input.trim() || checking}
             className="w-full py-3 rounded-xl font-black text-base uppercase tracking-widest transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            style={{ background: input.trim() ? 'linear-gradient(135deg,#c9a227 0%,#a07c1a 100%)' : 'rgba(201,162,39,0.2)', color: input.trim() ? '#0d1528' : '#c9a227' }}>
-            Enter the Dungeon ⚔
+            style={{ background: input.trim() && !checking ? 'linear-gradient(135deg,#c9a227 0%,#a07c1a 100%)' : 'rgba(201,162,39,0.2)', color: input.trim() && !checking ? '#0d1528' : '#c9a227' }}>
+            {checking ? 'Checking…' : 'Enter the Dungeon ⚔'}
           </button>
         </form>
       </motion.div>
