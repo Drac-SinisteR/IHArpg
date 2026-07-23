@@ -13,7 +13,7 @@ const RARITY_LABELS: Record<string, string> = {
   legendary:  'LEGENDARY',
 };
 
-const WORLD_CHAT_RARITIES = new Set(['very_rare', 'scarce', 'ultra_rare', 'mythic', 'ancient', 'legendary']);
+const WORLD_CHAT_RARITIES = new Set(['mythic', 'ancient', 'legendary']);
 
 const RARITY_EXCLAMATIONS: Record<string, string> = {
   very_rare:  'made a rare find',
