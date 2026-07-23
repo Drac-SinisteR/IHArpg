@@ -40,7 +40,7 @@ export function applyLevelUp(player: PlayerStats): { player: PlayerStats; levele
     p.maxHp += hpGain;
     p.hp = Math.min(p.maxHp, p.hp + Math.floor(hpGain / 2));
     p.baseAttack  += Math.max(1, Math.round((1 + Math.floor(p.level / 30)) * 0.60));
-    p.baseDefense += Math.floor(p.level / 150);
+    p.baseDefense += Math.floor(p.level / 50);
     p.agility     += (p.level % 14 === 0 ? 1 : 0);
     p.critChance   = Math.min(0.60, p.critChance + 0.00015);
     p.critDamage   = Math.min(3.0,  p.critDamage + 0.00375);

@@ -1243,6 +1243,14 @@ function hpLevelMult(level: number): number {
   return 1 + Math.max(0, level - 1000) * 0.09;
 }
 
+function zoneAtkMult(zoneId: number): number {
+  if (zoneId <= 0)  return 2.5;
+  if (zoneId <= 2)  return 3.5;
+  if (zoneId <= 5)  return 4.0;
+  if (zoneId <= 10) return 4.5;
+  return 5.0;
+}
+
 const VOID_SHADE_NAME = 'Void Shade of DracSinisteR';
 
 function spawnVoidShade(): EnemyStats {
@@ -1255,7 +1263,7 @@ function spawnVoidShade(): EnemyStats {
     level,
     hp, maxHp: hp,
     attack:  Math.round((6 + level * 3) * 2.5),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    defense: Math.round(2 + level * 0.6),
     rewardMult: 100,
   };
 }
@@ -1275,7 +1283,7 @@ export function spawnPitEnemy(wave: number, killedEnemyNames: string[]): EnemySt
     hp,
     maxHp: hp,
     attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    defense: Math.round(2 + level * 0.6),
   };
 }
 
@@ -1288,8 +1296,8 @@ export function spawnEnemyByName(name: string, killCounts: Record<string, number
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * zoneAtkMult(zoneId)),
+    defense: Math.round(2 + level * 0.6),
   });
 }
 
@@ -1300,8 +1308,8 @@ function spawnHauntedCastleMidBoss(name: 'Lightning Master Mid' | 'Water Summone
   return {
     name, emoji: name === 'Lightning Master Mid' ? '⚡' : '💧', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.0),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1312,8 +1320,8 @@ function spawnHauntedCastleBoss(): EnemyStats {
   return {
     name: 'Dragon Lord Boss', emoji: '🐉', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.0),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1325,8 +1333,8 @@ function spawnGraveyardMidBoss(name: 'Bone Priest Mid' | 'Reaper Mid'): EnemySta
   return {
     name, emoji: name === 'Bone Priest Mid' ? '💀' : '☠️', category: 'undead', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 3.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1337,8 +1345,8 @@ function spawnGraveyardBoss(): EnemyStats {
   return {
     name: 'Skeletal Mage Boss', emoji: '🧙', category: 'undead', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 3.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1350,8 +1358,8 @@ function spawnDarkCaveMidBoss(name: 'Crimson Bat Mid' | 'Bat Goddess Mid'): Enem
   return {
     name, emoji: '🦇', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 3.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1362,8 +1370,8 @@ function spawnDarkCaveBoss(): EnemyStats {
   return {
     name: 'Bat Goddess Boss', emoji: '🦇', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 3.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1377,7 +1385,7 @@ function spawnDarkWoodsMidBoss(): EnemyStats {
     name, emoji: '🐺', category: 'humanoid', level,
     hp, maxHp: hp,
     attack: Math.round((6 + level * 3) * 2.5),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1389,7 +1397,7 @@ function spawnDarkWoodsFinalBoss(): EnemyStats {
     name: 'Goblin Wolf Rider Boss', emoji: '🐺', category: 'humanoid', level,
     hp, maxHp: hp,
     attack: Math.round((6 + level * 3) * 2.5),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1415,8 +1423,8 @@ function spawnDemonRealmMidBoss(name: DemonRealmMidName): EnemyStats {
   return {
     name, emoji: emojiMap[name], category: 'demon', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.0),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1427,8 +1435,8 @@ function spawnDemonRealmBoss(): EnemyStats {
   return {
     name: 'Greater Chaos Spawn', emoji: '🔮', category: 'demon', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.0),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1460,8 +1468,8 @@ function spawnFrozenTundraMidBoss(name: FrozenTundraMidName): EnemyStats {
   return {
     name, emoji: emojiMap[name], category: catMap[name] as 'undead' | 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.0),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1472,8 +1480,8 @@ function spawnFrozenTundraBoss(): EnemyStats {
   return {
     name: 'Greater Permafrost Wyrm', emoji: '🐍', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.0),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1485,8 +1493,8 @@ function spawnVolcanicCraterMidBoss(): EnemyStats {
   return {
     name: 'Volcanic Hydra Mid', emoji: '🐉', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1497,8 +1505,8 @@ function spawnVolcanicCraterBoss(): EnemyStats {
   return {
     name: 'Volcanic Hydra Boss', emoji: '🐉', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1510,8 +1518,8 @@ function spawnSunkenRuinsMidBoss(): EnemyStats {
   return {
     name: 'Deep One Mystic Mid', emoji: '🦑', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1522,8 +1530,8 @@ function spawnSunkenRuinsBoss(): EnemyStats {
   return {
     name: 'Deep Reaper Boss', emoji: '💀', category: 'undead', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1535,8 +1543,8 @@ function spawnCursedSwampMidBoss(): EnemyStats {
   return {
     name: 'Cursed Turtle Mid', emoji: '🐢', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1547,8 +1555,8 @@ function spawnCursedSwampBoss(): EnemyStats {
   return {
     name: 'Swamp Witch Boss', emoji: '🧙', category: 'humanoid', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1561,7 +1569,7 @@ function spawnSkyFortressMidBoss(): EnemyStats {
     name: 'Lightning Dragon Mid', emoji: '🐉', category: 'beast', level,
     hp, maxHp: hp,
     attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1573,7 +1581,7 @@ function spawnSkyFortressBoss(): EnemyStats {
     name: 'Wind Djinn Boss', emoji: '⚡', category: 'demon', level,
     hp, maxHp: hp,
     attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1585,8 +1593,8 @@ function spawnCrystalCavernMidBoss(): EnemyStats {
   return {
     name: 'Ruby Colossus Mid', emoji: '🔴', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1597,8 +1605,8 @@ function spawnCrystalCavernBoss(): EnemyStats {
   return {
     name: 'Diamond Titan Boss', emoji: '💎', category: 'beast', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1610,8 +1618,8 @@ function spawnShadowRealmMidBoss(): EnemyStats {
   return {
     name: 'Umbra Dragon Mid', emoji: '🐉', category: 'demon', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1622,8 +1630,8 @@ function spawnShadowRealmBoss(): EnemyStats {
   return {
     name: 'Oblivion Fiend Lord Boss', emoji: '👹', category: 'demon', level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * 4.5),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1637,8 +1645,8 @@ function spawnGenericZoneBoss(zoneId: number): EnemyStats {
   return {
     name: `${template.name} Lord`, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * zoneAtkMult(zoneId)),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '💀 ZONE BOSS', rewardMult: 200,
   };
 }
@@ -1652,8 +1660,8 @@ function spawnGenericMidBoss(zoneId: number): EnemyStats {
   return {
     name: `${template.name} Champion`, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * zoneAtkMult(zoneId)),
+    defense: Math.round(2 + level * 0.6),
     isBoss: true, bossLabel: '⚔ MID BOSS', rewardMult: 50,
   };
 }
@@ -1714,7 +1722,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       name: template.name, emoji: template.emoji, category: template.category, level,
       hp, maxHp: hp,
       attack: Math.round((6 + level * 3) * 2.5),
-      defense: Math.round((2 + level * 1.4) * 1.05),
+      defense: Math.round(2 + level * 0.6),
     });
   }
   // Training Ground — Training Dummy
@@ -1742,7 +1750,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       name: VOID_BOSS.name, emoji: VOID_BOSS.emoji, category: VOID_BOSS.category, level,
       hp, maxHp: hp,
       attack: Math.round((6 + level * 3) * 5.0),
-      defense: Math.round((2 + level * 1.4) * 1.05),
+      defense: Math.round(2 + level * 0.6),
     });
   }
 
@@ -1755,7 +1763,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       name: fighter.name, emoji: fighter.emoji, category: fighter.category, level,
       hp, maxHp: hp,
       attack: Math.round((6 + level * 3) * 5.0),
-      defense: Math.round((2 + level * 1.4) * 1.05),
+      defense: Math.round(2 + level * 0.6),
     });
   }
 
@@ -1768,8 +1776,8 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
-    attack: Math.round((6 + level * 3) * 5.0),
-    defense: Math.round((2 + level * 1.4) * 1.05),
+    attack: Math.round((6 + level * 3) * zoneAtkMult(zoneId)),
+    defense: Math.round(2 + level * 0.6),
   });
 }
 
