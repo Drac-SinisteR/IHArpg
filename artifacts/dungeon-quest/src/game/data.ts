@@ -964,6 +964,8 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Dire Wolf':               '/enemies/dire wolf.jpg',
   'Goblin Wolf Rider Mid':   '/enemies/goblin wolf rider mid boss.jpg',
   'Goblin Wolf Rider Boss':  '/enemies/goblin wolf rider boss.jpg',
+  // Dark Woods — secret
+  'Void Shade of DracSinisteR': '/enemies/Void shade of DracSinisteR.jpg',
   // Dark Cave — goblin invaders
   'Goblin Champion':         '/enemies/goblin champion.jpg',
   'Goblin Hexer':            '/enemies/goblin hexer.jpg',
@@ -1241,8 +1243,26 @@ function hpLevelMult(level: number): number {
   return 1 + Math.max(0, level - 1000) * 0.09;
 }
 
+const VOID_SHADE_NAME = 'Void Shade of DracSinisteR';
+
+function spawnVoidShade(): EnemyStats {
+  const level = 4 + Math.floor(Math.random() * 4); // 4–7, same tier as Dark Woods
+  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3);
+  return {
+    name: VOID_SHADE_NAME,
+    emoji: '👤',
+    category: 'humanoid',
+    level,
+    hp, maxHp: hp,
+    attack:  Math.round((6 + level * 3) * 2.5),
+    defense: Math.round((2 + level * 1.4) * 1.05),
+    rewardMult: 100,
+  };
+}
+
 export function spawnPitEnemy(wave: number, killedEnemyNames: string[]): EnemyStats {
-  const pool = killedEnemyNames.length > 0 ? killedEnemyNames : [ALL_ENEMY_TEMPLATES[0].name];
+  const eligible = killedEnemyNames.filter(n => n !== VOID_SHADE_NAME);
+  const pool = eligible.length > 0 ? eligible : [ALL_ENEMY_TEMPLATES[0].name];
   const name = pool[Math.floor(Math.random() * pool.length)];
   const template = ALL_ENEMY_TEMPLATES.find(t => t.name === name) ?? ALL_ENEMY_TEMPLATES[0];
   const level = Math.max(1, wave);
@@ -1683,6 +1703,8 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
 
   // Normal enemy
   if (zoneId === 0) {
+    // 0.01% chance: secret Void Shade of DracSinisteR
+    if (Math.random() < 0.0001) return spawnVoidShade();
     const pool = ZONE_ENEMIES[0];
     const template = pool[Math.floor(Math.random() * pool.length)];
     const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
