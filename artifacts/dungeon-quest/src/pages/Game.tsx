@@ -23,6 +23,7 @@ import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
 import { GemDropPopup } from '@/components/GemDropPopup';
 import { LevelUpPopup } from '@/components/LevelUpPopup';
+import { GatherLevelUpPopup } from '@/components/GatherLevelUpPopup';
 import { motion } from 'framer-motion';
 import { useClerk } from '@clerk/react';
 
@@ -660,6 +661,7 @@ function GameContent() {
 
         {/* Fixed overlays — sit above everything */}
         <LevelUpPopup />
+        <GatherLevelUpPopup />
         <RareDropPopup />
         <GemDropPopup />
 

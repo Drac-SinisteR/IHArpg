@@ -1144,12 +1144,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: fn.type + ' node', rarity: 'legendary', color: '#a78bfa' });
       }
       for (const d of _drops) s = addDrop(s, d.emoji, d.label, d.qty, d.source, d.rarity, d.color);
+      const gatherLevelUpToast: GameState['gatherLevelUpToast'] = nodeLevel[gType] > curLv
+        ? { nodeType: gType, newLevel: nodeLevel[gType] }
+        : (state.gatherLevelUpToast ?? null);
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, meadowRushUntil };
+        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil };
       }
-      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, meadowRushUntil };
+      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
@@ -1286,9 +1289,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         meadowRushUntil = Date.now() + 120_000;
       }
       const logMsg = `🌿 +${finalAmount} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''}${lvlMsg}`;
+      const gatherLevelUpToast: GameState['gatherLevelUpToast'] = newLevel > level
+        ? { nodeType: node, newLevel }
+        : (state.gatherLevelUpToast ?? null);
       let _base: GameState = { ...state, meadowActiveNode: null, meadowGatherStart: null,
         meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
-        fieldMaterials, discoveredMaterials, rareDropToast, meadowRushUntil };
+        fieldMaterials, discoveredMaterials, rareDropToast, gatherLevelUpToast, meadowRushUntil };
       for (const d of _drops) _base = addDrop(_base, d.emoji, d.label, d.qty, d.source, d.rarity, d.color);
       if (hitLimit) {
         return addLog({ ..._base, meadowGatherCount: 0, zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
@@ -1296,6 +1302,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       }
       return addLog({ ..._base, meadowGatherCount: newGatherCount }, logMsg, 'system');
     }
+    case 'DISMISS_GATHER_LEVEL_UP':
+      return { ...state, gatherLevelUpToast: null };
     case 'DISMISS_RARE_TOAST':
       return { ...state, rareDropToast: null };
     case 'DISMISS_GEM_TOAST':

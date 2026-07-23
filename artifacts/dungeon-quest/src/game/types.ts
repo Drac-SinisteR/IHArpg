@@ -213,6 +213,7 @@ export interface GameState {
   gems?: number;
   gemBonuses?: Record<string, number>;
   gemDropToast?: boolean;
+  gatherLevelUpToast?: { nodeType: 'forest' | 'mountain' | 'quarry' | 'fishing'; newLevel: number } | null;
 }
 
 export type GameAction =
@@ -276,6 +277,7 @@ export type GameAction =
   | { type: 'FIELD_NODE_LEAVE' }
   | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } }
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }
+  | { type: 'DISMISS_GATHER_LEVEL_UP' }
   | { type: 'DISMISS_RARE_TOAST' }
   | { type: 'MARKET_LIST_ITEM';         payload: { itemKey: string; qty: number } }
   | { type: 'MARKET_BUY_ITEM';          payload: { itemKey: string; qty: number; costGold: number } }
