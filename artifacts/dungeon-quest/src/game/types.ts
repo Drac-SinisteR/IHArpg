@@ -231,6 +231,8 @@ export interface GameState {
   // Crafted gear system
   craftedEquipment?: CraftedEquipment;
   craftedBag?: CraftedBagItem[];
+  // Timestamp of last local save — used to resolve server vs local conflicts on load
+  savedAt?: number;
   // Combat XP potion (time-limited)
   combatXpPotionExpiry?: number | null;
   combatXpPotionMult?: number;

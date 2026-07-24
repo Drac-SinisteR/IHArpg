@@ -171,6 +171,7 @@ function createInitialState(): GameState {
     gemBonuses: {},
     craftedEquipment: {},
     craftedBag: [],
+    savedAt: 0,
     combatXpPotionExpiry: null,
     combatXpPotionMult: 1,
     gatherPotionMult: 1,
@@ -308,6 +309,7 @@ function loadSave(): GameState | null {
     if (!saved.gemBonuses)        saved.gemBonuses = {};
     if (!saved.craftedEquipment)             saved.craftedEquipment = {};
     if (!saved.craftedBag)                   saved.craftedBag = [];
+    if (saved.savedAt == null)               saved.savedAt = 0;
     if (saved.combatXpPotionExpiry === undefined) saved.combatXpPotionExpiry = null;
     if (saved.combatXpPotionMult   == null)  saved.combatXpPotionMult  = 1;
     if (saved.gatherPotionMult     == null)  saved.gatherPotionMult    = 1;
@@ -352,7 +354,7 @@ function loadSave(): GameState | null {
 
 function saveState(state: GameState) {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, savedAt: Date.now() }));
   } catch {}
 }
 
@@ -1761,8 +1763,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           : serverRaw.enemy,
       };
       const localSave = loadSave();
-      // Use whichever save has a higher player level — prevents stale server data overwriting local progress
-      const best = localSave && localSave.player.level > serverSave.player.level ? localSave : serverSave;
+      // Pick the save that was written most recently.
+      // savedAt is stamped on every localStorage write (including the beforeunload flush),
+      // so it reliably beats a stale server save even when both saves share the same player level.
+      // Fall back to level comparison for legacy saves that predate savedAt.
+      const localAt  = localSave?.savedAt  ?? 0;
+      const serverAt = serverSave.savedAt  ?? 0;
+      const useLocal = localSave && (
+        localAt > serverAt ||
+        (localAt === serverAt && localSave.player.level >= serverSave.player.level)
+      );
+      const best = useLocal ? localSave : serverSave;
       // Persist the winning save back to localStorage so future refreshes have the best version
       saveState(best);
       return { ...best, atkBonusExpiry: Date.now() + ATK_BONUS_DURATION };
