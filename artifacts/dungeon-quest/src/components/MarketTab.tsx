@@ -219,9 +219,13 @@ export function MarketTab() {
       out.push({ key, label: def.label, emoji: def.emoji,
         rarity: 'potion', color: def.color, category: 'potion', ownedQty: qty });
     }
-    // Crafted gear from bag
+    // Crafted gear from bag — skip equipped and locked items
+    const eq = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
     for (const bagItem of (state.craftedBag ?? [])) {
       if (bagItem.qty <= 0) continue;
+      if (bagItem.locked) continue;
+      const equippedSlot = eq[bagItem.slot];
+      if (equippedSlot?.typeId === bagItem.typeId && equippedSlot?.tier === bagItem.tier) continue;
       const def = getGearDef(bagItem.slot, bagItem.typeId, bagItem.tier);
       if (!def) continue;
       const minLevel = craftMinLevel(def.recipe.map(r => r.materialId));

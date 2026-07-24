@@ -293,6 +293,7 @@ export interface CraftedBagItem {
   typeId: string;
   tier: number;
   qty: number;
+  locked?: boolean;
 }
 
 export type GameAction =
@@ -300,6 +301,7 @@ export type GameAction =
   | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean; isDodge?: boolean } }
   | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number; goblinBloodKey?: string; demonBloodKey?: string; oculusKey?: string } }
   | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean; lockedLoop?: boolean; overflowOverkill?: number } }
+  | { type: 'TOGGLE_GEAR_LOCK'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
   | { type: 'PLAYER_DIED'; payload: { damage: number } }
   | { type: 'RESPAWN'; payload: { enemy: EnemyStats } }
   | { type: 'USE_POTION' }

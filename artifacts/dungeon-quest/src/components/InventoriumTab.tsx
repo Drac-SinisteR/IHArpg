@@ -69,7 +69,7 @@ function CraftedGearSection({
   const enriched = filtered.map(b => {
     const def = getGearDef(b.slot, b.typeId, b.tier);
     const isEquipped = equipped[b.slot]?.typeId === b.typeId && equipped[b.slot]?.tier === b.tier;
-    return { ...b, def, isEquipped };
+    return { ...b, def, isEquipped, locked: b.locked ?? false };
   }).filter(e => e.def != null);
 
   const sorted = [...enriched].sort((a, b) => {
@@ -164,7 +164,7 @@ function CraftedGearSection({
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          {sorted.map(({ slot, typeId, tier, qty, def, isEquipped }) => {
+          {sorted.map(({ slot, typeId, tier, qty, def, isEquipped, locked }) => {
             if (!def) return null;
             const slotMeta  = SLOT_META[slot];
             const statsEntries = Object.entries(def.stats).filter(([, v]) => v && (v as number) !== 0);
@@ -172,8 +172,8 @@ function CraftedGearSection({
               <div key={`${slot}-${typeId}-${tier}`}
                 className="px-3 py-3 rounded-xl flex flex-col gap-2"
                 style={{
-                  background: isEquipped ? 'rgba(74,222,128,0.05)' : 'rgba(15,23,42,0.85)',
-                  border: `1px solid ${isEquipped ? 'rgba(74,222,128,0.35)' : 'rgba(51,65,85,0.4)'}`,
+                  background: isEquipped ? 'rgba(74,222,128,0.05)' : locked ? 'rgba(251,191,36,0.04)' : 'rgba(15,23,42,0.85)',
+                  border: `1px solid ${isEquipped ? 'rgba(74,222,128,0.35)' : locked ? 'rgba(251,191,36,0.3)' : 'rgba(51,65,85,0.4)'}`,
                 }}>
                 {/* Top row */}
                 <div className="flex items-center gap-3">
@@ -202,6 +202,12 @@ function CraftedGearSection({
                           ✓ Equipped
                         </span>
                       )}
+                      {locked && (
+                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md"
+                          style={{ background: 'rgba(251,191,36,0.15)', color: '#fbbf24' }}>
+                          🔒 Locked
+                        </span>
+                      )}
                       {qty > 1 && (
                         <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md"
                           style={{ background: 'rgba(148,163,184,0.12)', color: '#cbd5e1' }}>
@@ -225,8 +231,8 @@ function CraftedGearSection({
                       )}
                     </div>
                   </div>
-                  {/* Equip / Unequip button */}
-                  <div className="flex-shrink-0">
+                  {/* Action buttons */}
+                  <div className="flex-shrink-0 flex flex-col gap-1.5 items-end">
                     {isEquipped ? (
                       <button
                         onClick={() => dispatch({ type: 'UNEQUIP_CRAFTED_ITEM', payload: { slot } })}
@@ -249,6 +255,20 @@ function CraftedGearSection({
                         Equip
                       </button>
                     )}
+                    {/* Lock toggle — prevents selling */}
+                    <button
+                      onClick={() => dispatch({ type: 'TOGGLE_GEAR_LOCK', payload: { slot, typeId, tier } })}
+                      title={locked ? 'Unlock — allow selling' : 'Lock — prevent selling'}
+                      className="text-[11px] font-bold px-2 py-1 rounded-lg transition-all active:scale-95"
+                      style={locked ? {
+                        background: 'rgba(251,191,36,0.15)', color: '#fbbf24',
+                        border: '1px solid rgba(251,191,36,0.4)', cursor: 'pointer',
+                      } : {
+                        background: 'rgba(30,41,59,0.6)', color: '#64748b',
+                        border: '1px solid rgba(51,65,85,0.4)', cursor: 'pointer',
+                      }}>
+                      {locked ? '🔒' : '🔓'}
+                    </button>
                   </div>
                 </div>
               </div>

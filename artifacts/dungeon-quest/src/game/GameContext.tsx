@@ -1716,8 +1716,27 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'DISMISS_LEVEL_UP':
       return { ...state, justLeveledUp: false, levelUpPopupOpen: false };
 
+    case 'TOGGLE_GEAR_LOCK': {
+      const { slot, typeId, tier } = action.payload;
+      const bag = (state.craftedBag ?? []).map(b =>
+        b.slot === slot && b.typeId === typeId && b.tier === tier
+          ? { ...b, locked: !b.locked }
+          : b
+      );
+      return { ...state, craftedBag: bag };
+    }
+
     case 'MARKET_LIST_ITEM': {
       const { itemKey, qty } = action.payload;
+      // Guard: cannot sell equipped gear
+      const gearGuardParsed = parseGearItemKey(itemKey);
+      if (gearGuardParsed) {
+        const { slot, typeId, tier } = gearGuardParsed;
+        const eq = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
+        if (eq?.typeId === typeId && eq?.tier === tier) return state; // equipped — refuse
+        const bagItem = (state.craftedBag ?? []).find(b => b.slot === slot && b.typeId === typeId && b.tier === tier);
+        if (bagItem?.locked) return state; // locked — refuse
+      }
       if (itemKey === 'skystone_fragment') {
         return { ...state, skyFortressMaterials: Math.max(0, (state.skyFortressMaterials ?? 0) - qty) };
       }
