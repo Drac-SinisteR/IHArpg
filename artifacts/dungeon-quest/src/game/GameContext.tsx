@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
-import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry } from './types';
+import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
 import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY } from './craftingData';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
@@ -137,6 +137,7 @@ function createInitialState(): GameState {
     gems: 0,
     gemBonuses: {},
     craftedEquipment: {},
+    craftedBag: [],
     combatXpPotionExpiry: null,
     combatXpPotionMult: 1,
     gatherPotionMult: 1,
@@ -262,6 +263,7 @@ function loadSave(): GameState | null {
     if (saved.gems       == null) saved.gems       = 0;
     if (!saved.gemBonuses)        saved.gemBonuses = {};
     if (!saved.craftedEquipment)             saved.craftedEquipment = {};
+    if (!saved.craftedBag)                   saved.craftedBag = [];
     if (saved.combatXpPotionExpiry === undefined) saved.combatXpPotionExpiry = null;
     if (saved.combatXpPotionMult   == null)  saved.combatXpPotionMult  = 1;
     if (saved.gatherPotionMult     == null)  saved.gatherPotionMult    = 1;
@@ -835,13 +837,36 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
         fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
       }
+      // Add to bag (increment qty if already owned)
+      const bag: CraftedBagItem[] = [...(state.craftedBag ?? [])];
+      const existingIdx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier);
+      if (existingIdx >= 0) {
+        bag[existingIdx] = { ...bag[existingIdx], qty: bag[existingIdx].qty + 1 };
+      } else {
+        bag.push({ slot, typeId, tier, qty: 1 });
+      }
+      const totalOwned = bag.find(b => b.slot === slot && b.typeId === typeId && b.tier === tier)?.qty ?? 1;
+      // Grant crafting XP
+      const cXp = (state.player.craftingXp ?? 0) + 5;
+      const cLvlOld = state.player.craftingLevel ?? 1;
+      const xpNeeded = cLvlOld * 50;
+      const cLvl = cXp >= xpNeeded ? cLvlOld + 1 : cLvlOld;
+      const cXpNew = cXp >= xpNeeded ? cXp - xpNeeded : cXp;
+      const p = { ...state.player, craftingXp: cXpNew, craftingLevel: cLvl };
+      const discoveredMats = [...(state.discoveredMaterials ?? [])];
+      return grantNewTitles(addLog(
+        { ...state, player: p, craftedBag: bag, fieldMaterials: fm, discoveredMaterials: discoveredMats },
+        `🔨 Crafted ${def.name} — added to bag (${totalOwned} owned). Equip from Inventorium!`, 'system'));
+    }
+    case 'EQUIP_CRAFTED_ITEM': {
+      const { slot, typeId, tier } = action.payload;
+      const def = getGearDef(slot as any, typeId, tier);
+      if (!def) return state;
       let p = { ...state.player };
       const oldEquipSlot = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
-      const oldHpBonus = (() => {
-        if (!oldEquipSlot) return 0;
-        const old = getGearDef(slot as any, oldEquipSlot.typeId, oldEquipSlot.tier);
-        return old?.stats.hp ?? 0;
-      })();
+      const oldHpBonus = oldEquipSlot
+        ? (getGearDef(slot as any, oldEquipSlot.typeId, oldEquipSlot.tier)?.stats.hp ?? 0)
+        : 0;
       const newHpBonus = def.stats.hp ?? 0;
       const hpDelta = newHpBonus - oldHpBonus;
       if (hpDelta !== 0) {
@@ -850,9 +875,22 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         else p.hp = Math.min(p.hp, p.maxHp);
       }
       const craftedEquipment = { ...(state.craftedEquipment ?? {}), [slot]: { typeId, tier } };
-      const discoveredMats = [...(state.discoveredMaterials ?? [])];
-      return grantNewTitles(addLog({ ...state, player: p, craftedEquipment, fieldMaterials: fm, discoveredMaterials: discoveredMats },
-        `🔨 Crafted & equipped ${def.name}!`, 'system'));
+      return grantNewTitles(addLog({ ...state, player: p, craftedEquipment }, `✅ Equipped ${def.name}!`, 'system'));
+    }
+    case 'UNEQUIP_CRAFTED_ITEM': {
+      const { slot } = action.payload;
+      const currentEquip = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
+      if (!currentEquip) return state;
+      const def = getGearDef(slot as any, currentEquip.typeId, currentEquip.tier);
+      let p = { ...state.player };
+      const oldHpBonus = def?.stats.hp ?? 0;
+      if (oldHpBonus > 0) {
+        p.maxHp = Math.max(p.maxHp - oldHpBonus, 1);
+        p.hp = Math.min(p.hp, p.maxHp);
+      }
+      const craftedEquipment = { ...(state.craftedEquipment ?? {}) } as Record<string, { typeId: string; tier: number } | undefined>;
+      delete craftedEquipment[slot];
+      return addLog({ ...state, player: p, craftedEquipment }, `🎒 Unequipped ${def?.name ?? slot} — back in your bag`, 'system');
     }
     case 'CRAFT_XP_POTION': {
       const { key } = action.payload;

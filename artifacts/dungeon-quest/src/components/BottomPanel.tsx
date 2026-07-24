@@ -581,6 +581,8 @@ function GearCraftingPane({ slot, typeDefs, }: {
   const isEquipped = equipped?.typeId === typeId && equipped?.tier === tier;
   const canCraft = def ? def.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty) : false;
   const equippedTypeDef = typeDefs.find(t => t.id === (equipped?.typeId ?? ''));
+  const craftedBag = state.craftedBag ?? [];
+  const bagQty = craftedBag.find(b => b.slot === slot && b.typeId === typeId && b.tier === tier)?.qty ?? 0;
 
   return (
     <div className="flex flex-col gap-4">
@@ -590,10 +592,13 @@ function GearCraftingPane({ slot, typeDefs, }: {
           style={{ background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.3)' }}>
           <span className="text-2xl">{equippedTypeDef?.emoji ?? '⚔️'}</span>
           <div className="flex-1 min-w-0">
-            <div className="text-sm font-black" style={{ color: '#4ade80' }}>Currently Equipped</div>
+            <div className="text-sm font-black" style={{ color: '#4ade80' }}>✓ Equipped in this slot</div>
             <div className="text-sm font-semibold truncate" style={{ color: '#e2e8f0' }}>
               {equippedTypeDef?.name ?? ''} {TIER_LABEL_ROM[equipped.tier - 1]}
             </div>
+          </div>
+          <div className="text-xs font-semibold flex-shrink-0" style={{ color: '#94a3b8' }}>
+            Manage in Inventorium
           </div>
         </div>
       )}
@@ -663,7 +668,7 @@ function GearCraftingPane({ slot, typeDefs, }: {
             <span className="text-3xl flex-shrink-0">{def.emoji}</span>
           </div>
 
-          {/* Stats */}
+          {/* Stats + ownership badges */}
           <div className="flex flex-wrap gap-1.5 mb-4">
             {Object.entries(def.stats).filter(([, v]) => v && (v as number) !== 0).map(([k, v]) => (
               <span key={k} className="text-xs font-bold px-2.5 py-1 rounded-full"
@@ -675,12 +680,18 @@ function GearCraftingPane({ slot, typeDefs, }: {
               <span className="text-xs font-bold px-2.5 py-1 rounded-full"
                 style={{ background: 'rgba(74,222,128,0.15)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.3)' }}>✓ Equipped</span>
             )}
+            {bagQty > 0 && (
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full"
+                style={{ background: 'rgba(148,163,184,0.12)', color: '#cbd5e1', border: '1px solid rgba(148,163,184,0.2)' }}>
+                🎒 {bagQty} in bag
+              </span>
+            )}
           </div>
 
           {/* Ingredients — hover for tooltip */}
           <div className="flex flex-col gap-2 mb-4">
             <div className="text-xs font-black uppercase tracking-widest" style={{ color: '#cbd5e1' }}>
-              Recipe — hover an ingredient to see details
+              Recipe — hover ingredient to see details
             </div>
             {def.recipe.map(ing => (
               <MatIngredientRow key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
@@ -688,21 +699,23 @@ function GearCraftingPane({ slot, typeDefs, }: {
           </div>
 
           <button
-            disabled={!canCraft || isEquipped}
+            disabled={!canCraft}
             onClick={() => dispatch({ type: 'CRAFT_COMBAT_GEAR', payload: { slot, typeId, tier } })}
             className="w-full rounded-xl py-3 text-base font-black uppercase tracking-widest transition-all active:scale-95"
-            style={isEquipped ? {
-              background: 'rgba(74,222,128,0.12)', color: '#4ade80', cursor: 'default',
-              border: '1px solid rgba(74,222,128,0.3)',
-            } : canCraft ? {
+            style={canCraft ? {
               background: 'linear-gradient(135deg, #c2410c, #fb923c)', color: '#fff',
               boxShadow: '0 0 24px rgba(251,146,60,0.4)', cursor: 'pointer',
             } : {
               background: 'rgba(20,30,50,0.8)', color: '#94a3b8',
               cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.5)',
             }}>
-            {isEquipped ? '✓ Currently Equipped' : canCraft ? `🔨 Craft & Equip` : '🔨 Collect More Materials'}
+            {canCraft
+              ? `🔨 Craft — Add to Bag${bagQty > 0 ? ` (${bagQty} owned)` : ''}`
+              : '🔨 Collect More Materials'}
           </button>
+          <div className="text-center text-xs mt-2 font-medium" style={{ color: '#64748b' }}>
+            Equip &amp; manage gear from the Inventorium tab
+          </div>
         </div>
       )}
     </div>

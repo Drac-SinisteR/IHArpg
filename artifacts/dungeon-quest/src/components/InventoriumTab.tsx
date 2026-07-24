@@ -1,9 +1,266 @@
+import { useState } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
-import { CRAFTING_MATERIALS } from '@/game/craftingData';
+import { CRAFTING_MATERIALS, getGearDef, type CraftedGearSlot } from '@/game/craftingData';
+import type { CraftedBagItem } from '@/game/types';
 import { fmtN } from '@/lib/utils';
 
 const NODE_KEYS: GatherNodeKey[] = ['forest', 'mountain', 'quarry', 'fishing'];
+
+// ── Crafted Gear Section ─────────────────────────────────────────────────────
+
+const SLOT_ORDER: CraftedGearSlot[] = ['weapon', 'armor', 'ring', 'necklace', 'talisman'];
+
+const SLOT_META: Record<CraftedGearSlot, { label: string; emoji: string; color: string }> = {
+  weapon:   { label: 'Weapon',   emoji: '⚔️',  color: '#fb923c' },
+  armor:    { label: 'Armor',    emoji: '🛡️',  color: '#60a5fa' },
+  ring:     { label: 'Ring',     emoji: '💍',  color: '#a78bfa' },
+  necklace: { label: 'Necklace', emoji: '📿',  color: '#f472b6' },
+  talisman: { label: 'Talisman', emoji: '🔮',  color: '#34d399' },
+};
+
+const STAT_LABEL_INV: Record<string, string> = {
+  atk: 'ATK', def: 'DEF', hp: 'HP',
+  critChance: 'Crit%', critDamage: 'CritDmg',
+  xpBonus: 'XP%', goldBonus: 'Gold%',
+  dodge: 'Dodge%', healOnKill: 'Lifesteal',
+};
+
+const TIER_ROM_INV = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+
+function fmtStatInv(key: string, val: number): string {
+  if (['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(key)) {
+    return `+${(val * 100).toFixed(0)}%`;
+  }
+  return `+${fmtN(Math.round(val))}`;
+}
+
+function getPrimaryStatPower(def: ReturnType<typeof getGearDef>): number {
+  if (!def) return 0;
+  if (def.stats.atk) return def.stats.atk;
+  if (def.stats.def) return def.stats.def;
+  if (def.stats.hp) return def.stats.hp;
+  const vals = Object.values(def.stats).filter((v): v is number => typeof v === 'number');
+  return vals[0] ?? 0;
+}
+
+const SORT_OPTIONS = [
+  { id: 'slot',      label: 'By Slot' },
+  { id: 'tier-desc', label: 'Tier ↓' },
+  { id: 'tier-asc',  label: 'Tier ↑' },
+  { id: 'name',      label: 'A–Z' },
+  { id: 'power',     label: 'Power' },
+];
+
+function CraftedGearSection({
+  bag, equipped, dispatch,
+}: {
+  bag: CraftedBagItem[];
+  equipped: Record<string, { typeId: string; tier: number } | undefined>;
+  dispatch: (a: any) => void;
+}) {
+  const [sort, setSort]       = useState<string>('slot');
+  const [slotFilter, setSlotFilter] = useState<string>('all');
+
+  const filtered = slotFilter === 'all' ? bag : bag.filter(b => b.slot === slotFilter);
+
+  const enriched = filtered.map(b => {
+    const def = getGearDef(b.slot, b.typeId, b.tier);
+    const isEquipped = equipped[b.slot]?.typeId === b.typeId && equipped[b.slot]?.tier === b.tier;
+    return { ...b, def, isEquipped };
+  }).filter(e => e.def != null);
+
+  const sorted = [...enriched].sort((a, b) => {
+    switch (sort) {
+      case 'slot': {
+        const si = SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot);
+        return si !== 0 ? si : b.tier - a.tier;
+      }
+      case 'tier-desc': return b.tier - a.tier;
+      case 'tier-asc':  return a.tier - b.tier;
+      case 'name':      return (a.def?.name ?? '').localeCompare(b.def?.name ?? '');
+      case 'power':     return getPrimaryStatPower(b.def) - getPrimaryStatPower(a.def);
+      default: return 0;
+    }
+  });
+
+  const totalItems    = bag.reduce((s, b) => s + b.qty, 0);
+  const equippedCount = Object.values(equipped).filter(Boolean).length;
+
+  return (
+    <div className="rounded-xl p-3" style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(251,146,60,0.2)' }}>
+
+      {/* Header */}
+      <div className="flex items-center gap-2 mb-3">
+        <span className="text-base leading-none">⚒️</span>
+        <span className="text-sm font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Crafted Gear</span>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-xs font-semibold px-2 py-0.5 rounded-full"
+            style={{ background: 'rgba(251,146,60,0.12)', color: '#fb923c' }}>
+            {totalItems} item{totalItems !== 1 ? 's' : ''}
+          </span>
+          {equippedCount > 0 && (
+            <span className="text-xs font-semibold px-2 py-0.5 rounded-full"
+              style={{ background: 'rgba(74,222,128,0.12)', color: '#4ade80' }}>
+              {equippedCount} equipped
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* Slot filter pills */}
+      <div className="flex gap-1.5 flex-wrap mb-3">
+        {(['all', ...SLOT_ORDER] as const).map(s => {
+          const active = slotFilter === s;
+          const meta = s === 'all'
+            ? { emoji: '⚡', label: 'All', color: '#e2e8f0' }
+            : SLOT_META[s];
+          return (
+            <button key={s}
+              onClick={() => setSlotFilter(s)}
+              className="px-2.5 py-1 rounded-lg text-xs font-bold transition-all active:scale-95"
+              style={active ? {
+                background: `${meta.color}25`, color: meta.color,
+                border: `1px solid ${meta.color}60`,
+              } : {
+                background: 'rgba(30,41,59,0.6)', color: '#94a3b8',
+                border: '1px solid rgba(51,65,85,0.4)', cursor: 'pointer',
+              }}>
+              {meta.emoji} {meta.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Sort pills */}
+      <div className="flex items-center gap-2 mb-3 flex-wrap">
+        <span className="text-xs font-bold" style={{ color: '#94a3b8' }}>Sort:</span>
+        <div className="flex gap-1.5 flex-wrap">
+          {SORT_OPTIONS.map(({ id, label }) => (
+            <button key={id}
+              onClick={() => setSort(id)}
+              className="px-2 py-0.5 rounded-md text-xs font-bold transition-all active:scale-95"
+              style={sort === id ? {
+                background: 'rgba(99,102,241,0.2)', color: '#818cf8',
+                border: '1px solid rgba(99,102,241,0.45)',
+              } : {
+                background: 'rgba(30,41,59,0.5)', color: '#64748b',
+                border: '1px solid rgba(51,65,85,0.35)', cursor: 'pointer',
+              }}>
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Items */}
+      {sorted.length === 0 ? (
+        <div className="text-sm italic px-1 py-2" style={{ color: '#475569' }}>
+          {bag.length === 0
+            ? 'No gear crafted yet — craft items in the Crafting tab and they appear here'
+            : 'No items in this slot'}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {sorted.map(({ slot, typeId, tier, qty, def, isEquipped }) => {
+            if (!def) return null;
+            const slotMeta  = SLOT_META[slot];
+            const statsEntries = Object.entries(def.stats).filter(([, v]) => v && (v as number) !== 0);
+            return (
+              <div key={`${slot}-${typeId}-${tier}`}
+                className="px-3 py-3 rounded-xl flex flex-col gap-2"
+                style={{
+                  background: isEquipped ? 'rgba(74,222,128,0.05)' : 'rgba(15,23,42,0.85)',
+                  border: `1px solid ${isEquipped ? 'rgba(74,222,128,0.35)' : 'rgba(51,65,85,0.4)'}`,
+                }}>
+                {/* Top row */}
+                <div className="flex items-center gap-3">
+                  <span className="text-2xl leading-none flex-shrink-0"
+                    style={{ filter: isEquipped ? 'drop-shadow(0 0 6px #4ade80)' : 'none' }}>
+                    {def.emoji}
+                  </span>
+                  <div className="flex-1 min-w-0">
+                    {/* Name + badges */}
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                      <span className="text-sm font-black leading-tight"
+                        style={{ color: isEquipped ? '#4ade80' : '#f1f5f9' }}>
+                        {def.name}
+                      </span>
+                      <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md"
+                        style={{ background: 'rgba(251,146,60,0.15)', color: '#fb923c' }}>
+                        T{tier} {TIER_ROM_INV[tier - 1]}
+                      </span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
+                        style={{ background: `${slotMeta.color}18`, color: slotMeta.color }}>
+                        {slotMeta.emoji} {slotMeta.label}
+                      </span>
+                      {isEquipped && (
+                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md"
+                          style={{ background: 'rgba(74,222,128,0.15)', color: '#4ade80' }}>
+                          ✓ Equipped
+                        </span>
+                      )}
+                      {qty > 1 && (
+                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md"
+                          style={{ background: 'rgba(148,163,184,0.12)', color: '#cbd5e1' }}>
+                          ×{qty}
+                        </span>
+                      )}
+                    </div>
+                    {/* Stats */}
+                    <div className="flex flex-wrap gap-1 mt-1.5">
+                      {statsEntries.slice(0, 4).map(([k, v]) => (
+                        <span key={k} className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                          style={{ background: 'rgba(251,146,60,0.09)', color: '#fdba74' }}>
+                          {STAT_LABEL_INV[k] ?? k} {fmtStatInv(k, v as number)}
+                        </span>
+                      ))}
+                      {statsEntries.length > 4 && (
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                          style={{ background: 'rgba(99,102,241,0.1)', color: '#818cf8' }}>
+                          +{statsEntries.length - 4} more
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  {/* Equip / Unequip button */}
+                  <div className="flex-shrink-0">
+                    {isEquipped ? (
+                      <button
+                        onClick={() => dispatch({ type: 'UNEQUIP_CRAFTED_ITEM', payload: { slot } })}
+                        className="text-xs font-black px-3 py-2 rounded-xl transition-all active:scale-95"
+                        style={{
+                          background: 'rgba(74,222,128,0.1)', color: '#4ade80',
+                          border: '1px solid rgba(74,222,128,0.3)', cursor: 'pointer',
+                        }}>
+                        Unequip
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => dispatch({ type: 'EQUIP_CRAFTED_ITEM', payload: { slot, typeId, tier } })}
+                        className="text-xs font-black px-3 py-2 rounded-xl transition-all active:scale-95"
+                        style={{
+                          background: 'linear-gradient(135deg, #c2410c, #fb923c)',
+                          color: '#fff', cursor: 'pointer',
+                          boxShadow: '0 0 12px rgba(251,146,60,0.3)',
+                        }}>
+                        Equip
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      <p className="text-xs mt-3 text-center font-medium" style={{ color: '#475569' }}>
+        You permanently own everything you craft — stack multiples, swap freely
+      </p>
+    </div>
+  );
+}
 
 const RARITY_ORDER: Record<string, number> = {
   common: 0, uncommon: 1, rare: 2, epic: 3, very_rare: 4,
@@ -12,7 +269,9 @@ const RARITY_ORDER: Record<string, number> = {
 
 export function InventoriumTab() {
   const { state, dispatch } = useGame();
-  const fieldMaterials = state.fieldMaterials ?? {};
+  const fieldMaterials    = state.fieldMaterials ?? {};
+  const craftedBag        = state.craftedBag ?? [];
+  const craftedEquipment  = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
   const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
 
   const dropLookup: Record<string, { item: FieldDropItem; nodeType: GatherNodeKey }> = {};
@@ -70,6 +329,9 @@ export function InventoriumTab() {
           </span>
         </div>
       </div>
+
+      {/* ── Crafted Gear ─────────────────────────────────────── */}
+      <CraftedGearSection bag={craftedBag} equipped={craftedEquipment} dispatch={dispatch} />
 
       {/* ── Combat Potions ────────────────────────────────────── */}
       {combatPotions.length > 0 && (

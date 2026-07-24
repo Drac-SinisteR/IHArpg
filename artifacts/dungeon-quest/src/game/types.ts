@@ -216,6 +216,7 @@ export interface GameState {
   gatherLevelUpToast?: { nodeType: 'forest' | 'mountain' | 'quarry' | 'fishing'; newLevel: number } | null;
   // Crafted gear system
   craftedEquipment?: CraftedEquipment;
+  craftedBag?: CraftedBagItem[];
   // Combat XP potion (time-limited)
   combatXpPotionExpiry?: number | null;
   combatXpPotionMult?: number;
@@ -237,6 +238,13 @@ export interface CraftedEquipment {
   ring?:     CraftedEquippedItem;
   necklace?: CraftedEquippedItem;
   talisman?: CraftedEquippedItem;
+}
+
+export interface CraftedBagItem {
+  slot: CraftedGearSlot;
+  typeId: string;
+  tier: number;
+  qty: number;
 }
 
 export type GameAction =
@@ -310,6 +318,8 @@ export type GameAction =
   | { type: 'CRAFT_MEADOW_POTION'; payload: { tier: number } }
   | { type: 'USE_MEADOW_POTION'; payload: { key: string } }
   | { type: 'CRAFT_COMBAT_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
+  | { type: 'EQUIP_CRAFTED_ITEM'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
+  | { type: 'UNEQUIP_CRAFTED_ITEM'; payload: { slot: CraftedGearSlot } }
   | { type: 'CRAFT_XP_POTION'; payload: { key: string } }
   | { type: 'USE_XP_POTION'; payload: { key: string } }
   | { type: 'CRAFT_GATHER_POTION'; payload: { key: string } }
