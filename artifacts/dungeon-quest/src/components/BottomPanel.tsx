@@ -8,7 +8,7 @@ import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
 import { ChatLogTab } from './ChatLogTab';
 import { fmtN } from '@/lib/utils';
-import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses, getBondHours } from '@/game/titles';
+import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses, getBondHours, TITLE_FONTS, TITLE_FONT_SIZES } from '@/game/titles';
 import type { TitleTier } from '@/game/titles';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
 import { TABS, type Tab } from '@/game/tabs';
@@ -5384,9 +5384,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             🏆 TITLES TAB
         ════════════════════════════════════════════════════════ */}
         {activeTab === '🏆 Titles' && (() => {
-          const earnedSet  = new Set(state.earnedTitles  ?? []);
-          const bondedSet  = new Set(state.bondedTitles  ?? []);
-          const equippedId = state.equippedTitleId ?? null;
+          const earnedSet    = new Set(state.earnedTitles  ?? []);
+          const bondedSet    = new Set(state.bondedTitles  ?? []);
+          const equippedId   = state.equippedTitleId ?? null;
+          const displayId    = state.displayTitleId  ?? null;
           const bondingSeconds = state.titleBondingSeconds ?? {};
           const bondedCount = bondedSet.size;
           const pendingCount = earnedSet.size;
@@ -5607,12 +5608,23 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                               {/* Name row */}
                               <div className="flex items-start justify-between gap-1">
-                                <span className={`text-base font-bold leading-tight ${
+                                <span className={`font-bold leading-tight ${
                                   isBonded ? c.text : isEquipped ? 'text-cyan-300' : isPending ? 'text-yellow-300' : 'text-slate-300'
-                                }`}>
+                                }`} style={{
+                                  fontFamily: TITLE_FONTS[title.id] ? `'${TITLE_FONTS[title.id]}', serif` : undefined,
+                                  fontSize: TITLE_FONTS[title.id] ? (TITLE_FONT_SIZES[TITLE_FONTS[title.id]] ?? '0.88rem') : '1rem',
+                                }}>
                                   {isBonded ? '⚡' : isEquipped ? '🔗' : isPending ? '⭐' : '🔒'} {title.name}
                                 </span>
-                                {isBonded && <span className={`text-sm font-black flex-shrink-0 ${c.text}`}>✓</span>}
+                                <div className="flex items-center gap-1 flex-shrink-0">
+                                  {isBonded && <span className={`text-sm font-black ${c.text}`}>✓</span>}
+                                  {displayId === title.id && (
+                                    <span className="text-[9px] font-black px-1 py-0.5 rounded"
+                                      style={{ background: 'rgba(251,146,60,0.2)', color: '#fb923c' }}>
+                                      ON PROFILE
+                                    </span>
+                                  )}
+                                </div>
                               </div>
 
                               {/* Flavor */}
@@ -5683,6 +5695,29 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               {/* Bonded */}
                               {isBonded && (
                                 <div className="text-sm text-emerald-500/80 mt-0.5 font-medium">⚡ Permanently bonded</div>
+                              )}
+
+                              {/* Display on Profile — available to any earned or bonded title */}
+                              {(isBonded || isPending) && (
+                                <button
+                                  onClick={() => dispatch({
+                                    type: 'SET_DISPLAY_TITLE',
+                                    payload: { titleId: displayId === title.id ? null : title.id },
+                                  })}
+                                  className="w-full py-1 rounded text-xs font-bold border transition-all active:scale-95 mt-0.5"
+                                  style={displayId === title.id ? {
+                                    background: 'rgba(251,146,60,0.15)',
+                                    color: '#fb923c',
+                                    borderColor: 'rgba(251,146,60,0.45)',
+                                    cursor: 'pointer',
+                                  } : {
+                                    background: 'rgba(30,41,59,0.5)',
+                                    color: '#94a3b8',
+                                    borderColor: 'rgba(51,65,85,0.5)',
+                                    cursor: 'pointer',
+                                  }}>
+                                  {displayId === title.id ? '✕ Remove from Profile' : '📌 Display on Profile'}
+                                </button>
                               )}
                             </div>
                           );

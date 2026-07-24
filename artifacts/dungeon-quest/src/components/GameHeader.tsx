@@ -5,6 +5,8 @@ import { fmtN } from '@/lib/utils';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
 import { getEventCountdown } from '@/lib/eventUtils';
 import { TABS, type Tab } from '@/game/tabs';
+import { useGame } from '@/game/useGame';
+import { TITLES, TIER_COLORS, TITLE_FONTS, TITLE_FONT_SIZES } from '@/game/titles';
 
 function zoneLabel(zoneId: number): string {
   return ZONES[zoneId]?.name ?? `Zone ${zoneId + 1}`;
@@ -52,6 +54,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
   const [showOnline, setShowOnline] = useState(false);
   const [, setTick] = useState(0);
   const globalStats = useGlobalStats();
+  const { state } = useGame();
   const popupRef = useRef<HTMLDivElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
 
@@ -148,25 +151,54 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           </div>
 
           {/* Name + level pill */}
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span
-              className="text-sm font-black text-white leading-none truncate"
-              style={{ textShadow: '0 0 12px rgba(255,255,255,0.3)' }}
-            >
-              {player.name}
-            </span>
-            <span
-              className="text-[13px] font-black px-2 py-0.5 rounded-full border flex-shrink-0 leading-none"
-              style={{
-                background: 'rgba(99,102,241,0.25)',
-                borderColor: 'rgba(129,140,248,0.6)',
-                color: '#a5b4fc',
-                textShadow: '0 0 8px rgba(129,140,248,0.8)',
-                boxShadow: '0 0 8px rgba(99,102,241,0.3)',
-              }}
-            >
-              Lv {fmtLvl(player.level)}
-            </span>
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span
+                className="text-sm font-black text-white leading-none truncate"
+                style={{ textShadow: '0 0 12px rgba(255,255,255,0.3)' }}
+              >
+                {player.name}
+              </span>
+              <span
+                className="text-[13px] font-black px-2 py-0.5 rounded-full border flex-shrink-0 leading-none"
+                style={{
+                  background: 'rgba(99,102,241,0.25)',
+                  borderColor: 'rgba(129,140,248,0.6)',
+                  color: '#a5b4fc',
+                  textShadow: '0 0 8px rgba(129,140,248,0.8)',
+                  boxShadow: '0 0 8px rgba(99,102,241,0.3)',
+                }}
+              >
+                Lv {fmtLvl(player.level)}
+              </span>
+            </div>
+            {(() => {
+              const dtId = state.displayTitleId;
+              if (!dtId) return null;
+              const t = TITLES.find(x => x.id === dtId);
+              if (!t) return null;
+              const col = TIER_COLORS[t.tier];
+              const font = TITLE_FONTS[dtId];
+              const sz = font ? (TITLE_FONT_SIZES[font] ?? '0.72rem') : '0.72rem';
+              return (
+                <span
+                  style={{
+                    fontFamily: font ? `'${font}', serif` : undefined,
+                    fontSize: sz,
+                    lineHeight: 1.1,
+                    filter: `drop-shadow(0 0 5px ${col.glow})`,
+                    maxWidth: '100%',
+                    overflow: 'hidden',
+                    whiteSpace: 'nowrap',
+                    textOverflow: 'ellipsis',
+                    display: 'block',
+                  }}
+                  className={col.text}
+                >
+                  {t.name}
+                </span>
+              );
+            })()}
           </div>
 
           {/* Gold — own row so large numbers never clip */}

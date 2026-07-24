@@ -485,3 +485,67 @@ export const TIER_COLORS: Record<TitleTier, { text: string; bg: string; border: 
 export const TIER_LABEL: Record<TitleTier, string> = {
   bronze:'Bronze', silver:'Silver', gold:'Gold', platinum:'Platinum', diamond:'Diamond'
 };
+
+// ── Special display fonts (≈30% of all titles) ──────────────────
+// Font name matches the Google Fonts family name exactly.
+export const TITLE_FONTS: Record<string, string> = {
+  // Creepster — horror/death/soul
+  DT001:'Creepster', DT002:'Creepster', DT003:'Creepster', DT004:'Creepster',
+  DT005:'Creepster', DT006:'Creepster', DT007:'Creepster', DT008:'Creepster',
+  VD001:'Creepster', VD002:'Creepster',
+  SL006:'Creepster', SL007:'Creepster', SL008:'Creepster',
+
+  // Metal Mania — destruction / mass-kill milestones
+  TK012:'Metal Mania', TK013:'Metal Mania', TK014:'Metal Mania',
+  TK015:'Metal Mania', TK016:'Metal Mania', TK017:'Metal Mania',
+  TK018:'Metal Mania', TK019:'Metal Mania', TK020:'Metal Mania',
+
+  // Cinzel Decorative — classical epic / legendary rank
+  LV011:'Cinzel Decorative', LV012:'Cinzel Decorative', LV013:'Cinzel Decorative',
+  LV014:'Cinzel Decorative', LV015:'Cinzel Decorative',
+  ZN009:'Cinzel Decorative', ZN010:'Cinzel Decorative',
+  WP008:'Cinzel Decorative', WP009:'Cinzel Decorative',
+  AR008:'Cinzel Decorative', AR009:'Cinzel Decorative',
+
+  // UnifrakturMaguntia — medieval blackletter / mastery + arena
+  BA001:'UnifrakturMaguntia', BA002:'UnifrakturMaguntia',
+  BA003:'UnifrakturMaguntia', BA004:'UnifrakturMaguntia',
+  MM001:'UnifrakturMaguntia', MM002:'UnifrakturMaguntia', MM003:'UnifrakturMaguntia',
+  MM004:'UnifrakturMaguntia', MM005:'UnifrakturMaguntia', MM006:'UnifrakturMaguntia',
+  MM007:'UnifrakturMaguntia', MM008:'UnifrakturMaguntia', MM009:'UnifrakturMaguntia',
+
+  // Pirata One — nautical / sunken ruins zone
+  E069:'Pirata One', E070:'Pirata One', E071:'Pirata One', E072:'Pirata One',
+  E073:'Pirata One', E074:'Pirata One', E075:'Pirata One', E076:'Pirata One',
+
+  // Press Start 2P — retro pixel / pit combat
+  PT004:'Press Start 2P', PT005:'Press Start 2P', PT006:'Press Start 2P',
+  PT007:'Press Start 2P', PT008:'Press Start 2P', PT009:'Press Start 2P',
+  PT010:'Press Start 2P',
+
+  // Rye — frontier/western / rarity hunter
+  RK001:'Rye', RK002:'Rye', RK003:'Rye', RK004:'Rye', RK005:'Rye',
+  RK006:'Rye', RK007:'Rye', RK008:'Rye', RK009:'Rye',
+
+  // Special Elite — worn typewriter / time-played veterans
+  TM004:'Special Elite', TM005:'Special Elite', TM006:'Special Elite',
+  TM007:'Special Elite', TM008:'Special Elite', TM009:'Special Elite',
+  TM010:'Special Elite',
+
+  // Audiowide — sci-fi tech / gold economy + sky fortress
+  GD007:'Audiowide', GD008:'Audiowide', GD009:'Audiowide', GD010:'Audiowide',
+  SF006:'Audiowide', SF007:'Audiowide', SF008:'Audiowide',
+};
+
+// Per-font size tweak so every font reads cleanly at the display size
+export const TITLE_FONT_SIZES: Record<string, string> = {
+  'Press Start 2P':      '0.48rem',
+  'UnifrakturMaguntia':  '1.05rem',
+  'Metal Mania':         '0.82rem',
+  'Cinzel Decorative':   '0.78rem',
+  'Creepster':           '1.0rem',
+  'Rye':                 '0.85rem',
+  'Pirata One':          '0.9rem',
+  'Special Elite':       '0.88rem',
+  'Audiowide':           '0.72rem',
+};

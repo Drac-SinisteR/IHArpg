@@ -115,6 +115,7 @@ function createInitialState(): GameState {
     totalTimePlayed: 0,
     earnedTitles: [],
     equippedTitleId: null,
+    displayTitleId: null,
     titleBondingSeconds: {},
     bondedTitles: [],
     titleGoldMult: 0,
@@ -229,6 +230,7 @@ function loadSave(): GameState | null {
     if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
     if (!saved.earnedTitles)              saved.earnedTitles = [];
     if (saved.equippedTitleId === undefined) saved.equippedTitleId = null;
+    if (saved.displayTitleId  === undefined) saved.displayTitleId  = null;
     if (!saved.titleBondingSeconds)       saved.titleBondingSeconds = {};
     if (!saved.bondedTitles)              saved.bondedTitles = [];
     if (saved.titleGoldMult == null)      saved.titleGoldMult = 0;
@@ -1789,6 +1791,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'UNEQUIP_TITLE': {
       return { ...state, equippedTitleId: null };
+    }
+    case 'SET_DISPLAY_TITLE': {
+      return { ...state, displayTitleId: action.payload.titleId };
     }
     case 'TICK_BONDING': {
       const id = state.equippedTitleId;

@@ -4,6 +4,7 @@ import { useClerk } from '@clerk/react';
 import { type Tab } from '@/game/tabs';
 import { fmtN } from '@/lib/utils';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
+import { TITLES, TIER_COLORS, TITLE_FONTS, TITLE_FONT_SIZES } from '@/game/titles';
 
 function GemIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polygon points="12 2 2 9 12 22 22 9"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="12" y1="2" x2="6" y2="9"/><line x1="12" y1="2" x2="18" y2="9"/></svg>; }
 
@@ -55,6 +56,34 @@ export const Sidebar = React.memo(function Sidebar({
             Lv. {fmtN(player.level)}
           </span>
           <span className="text-[14px]" style={{ color: '#94a3b8' }}>{getTier(player.level)}</span>
+          {(() => {
+            const dtId = state.displayTitleId;
+            if (!dtId) return null;
+            const t = TITLES.find(x => x.id === dtId);
+            if (!t) return null;
+            const col = TIER_COLORS[t.tier];
+            const font = TITLE_FONTS[dtId];
+            const sz = font ? (TITLE_FONT_SIZES[font] ?? '0.8rem') : '0.8rem';
+            return (
+              <span
+                title={`${t.tier.charAt(0).toUpperCase()+t.tier.slice(1)} title`}
+                style={{
+                  fontFamily: font ? `'${font}', serif` : undefined,
+                  fontSize: sz,
+                  color: col.text.replace('text-','').includes('-') ? undefined : col.glow,
+                  lineHeight: 1.2,
+                  textAlign: 'center',
+                  maxWidth: '100%',
+                  wordBreak: 'break-word',
+                  // derive colour from tier glow
+                  filter: `drop-shadow(0 0 4px ${col.glow})`,
+                }}
+                className={col.text}
+              >
+                {t.name}
+              </span>
+            );
+          })()}
         </div>
       </div>
 

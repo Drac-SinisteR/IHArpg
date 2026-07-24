@@ -168,6 +168,7 @@ export interface GameState {
   totalTimePlayed: number;
   earnedTitles: string[];
   equippedTitleId: string | null;
+  displayTitleId: string | null;
   titleBondingSeconds: Record<string, number>;
   bondedTitles: string[];
   titleGoldMult: number;
@@ -277,6 +278,7 @@ export type GameAction =
   | { type: 'CHECK_TITLES'; payload: { effectiveTimePlayed: number } }
   | { type: 'EQUIP_TITLE'; payload: { titleId: string } }
   | { type: 'UNEQUIP_TITLE' }
+  | { type: 'SET_DISPLAY_TITLE'; payload: { titleId: string | null } }
   | { type: 'TICK_BONDING'; payload: { seconds: number } }
   | { type: 'BUY_PIT_CRYSTAL' }
   | { type: 'BUY_ZERK_POTION' }
