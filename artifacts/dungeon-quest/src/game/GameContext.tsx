@@ -694,7 +694,20 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         s = addDrop(s, '💎', 'Gem', 1, state.enemy.name, 'legendary', '#a78bfa');
       }
 
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, gems, gemDropToast });
+      // Track the last combat mat that dropped for the combat-area drop card
+      let lastCombatDrop = state.lastCombatDrop ?? null;
+      {
+        // find the last matId that was actually added this kill
+        const allMatIds = Object.keys(fieldMaterials);
+        // pick the last one added (highest index in dropTable iteration = dropsThisKill last entry)
+        // We re-derive by checking which ids changed
+        for (const entry of getZoneDropTable(state.zone.zoneId)) {
+          const prev = (state.fieldMaterials ?? {})[entry.materialId] ?? 0;
+          const next = fieldMaterials[entry.materialId] ?? 0;
+          if (next > prev) lastCombatDrop = { matId: entry.materialId, ts: Date.now() };
+        }
+      }
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, gems, gemDropToast, lastCombatDrop });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;

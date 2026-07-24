@@ -251,6 +251,8 @@ export interface GameState {
   savedAt?: number;
   // Craft fail toast — shown as a popup when a craft attempt fails
   craftFailToast?: { itemName: string; itemEmoji: string; skillName: string; xpGained: number; ts: number } | null;
+  // Last combat material drop — shown next to enemy image
+  lastCombatDrop?: { matId: string; ts: number } | null;
   // Combat XP potion (time-limited)
   combatXpPotionExpiry?: number | null;
   combatXpPotionMult?: number;
