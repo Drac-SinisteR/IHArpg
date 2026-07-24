@@ -390,7 +390,7 @@ function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: nu
           <div className="text-sm font-bold leading-tight" style={{ color: '#f1f5f9' }}>{mat?.name ?? materialId}</div>
           {mat && (
             <div className="text-xs mt-0.5 font-semibold capitalize" style={{ color: rarityCol }}>
-              {mat.rarity} · Zone {mat.zone}
+              {mat.rarity} · Zone {mat.zone + 1}
             </div>
           )}
         </div>
@@ -419,7 +419,7 @@ function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: nu
             <div>
               <div style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '0.9rem', lineHeight: 1.2 }}>{mat.name}</div>
               <div style={{ color: rarityCol, fontSize: '0.72rem', fontWeight: 700, textTransform: 'capitalize', marginTop: 2 }}>
-                {mat.rarity} · Zone {mat.zone}
+                {mat.rarity} · Zone {mat.zone + 1}
               </div>
             </div>
           </div>
@@ -495,7 +495,7 @@ function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; 
             <div>
               <div style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '0.85rem' }}>{mat.name}</div>
               <div style={{ color: rarityCol, fontSize: '0.7rem', fontWeight: 700, textTransform: 'capitalize' }}>
-                {mat.rarity} · Zone {mat.zone}
+                {mat.rarity} · Zone {mat.zone + 1}
               </div>
             </div>
           </div>
@@ -1172,7 +1172,7 @@ function CraftingTab() {
                 <p className="text-[10px] text-center leading-relaxed" style={{ color: '#94a3b8' }}>
                   {canCraft
                     ? 'Crafted potions are stored in your Inventorium — use or sell from there'
-                    : `T${recipe.tier} ingredients drop from T${recipe.tier} enemies — Goblin Blood from Goblins · Demon Blood from Demon Realm · Oculus from Eclipse Golem (zone 9, 1%)`}
+                    : `T${recipe.tier} ingredients drop from T${recipe.tier} enemies — Goblin Blood from Goblins · Demon Blood from Demon Realm · Oculus from Eclipse Golem (Zone 10, 1%)`}
                 </p>
               </div>
             </div>
@@ -2918,7 +2918,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Crafting ── */}
                 <div id="guide-crafting"><SectionTitle icon="⚗️" color="text-orange-300">Crafting — Elixirs, Tonics &amp; Gear</SectionTitle></div>
                 <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  The <span className="text-orange-300 font-semibold">⚗ Crafting tab</span> is unlocked after clearing <span className="text-white font-semibold">Zone 1</span>. It has two pillars: <span className="text-blue-300 font-semibold">Alchemy</span> (consumable boosts) and <span className="text-orange-300 font-semibold">Gear Crafting</span> (equippable items). Materials for all recipes drop from enemies in combat zones — earlier recipes need Zone 0–2 mats, later ones require drops from deeper zones. Recipes are hidden/locked until you've reached the zone that drops their ingredients.
+                  The <span className="text-orange-300 font-semibold">⚗ Crafting tab</span> is unlocked after clearing <span className="text-white font-semibold">Zone 1</span>. It has two pillars: <span className="text-blue-300 font-semibold">Alchemy</span> (consumable boosts) and <span className="text-orange-300 font-semibold">Gear Crafting</span> (equippable items). Materials for all recipes drop from enemies in combat zones — earlier recipes need Zone 1–3 mats, later ones require drops from deeper zones. Recipes are hidden/locked until you've reached the zone that drops their ingredients.
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 mb-2">
@@ -3163,7 +3163,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Sky Fortress ── */}
                 <div id="guide-skyfortress"><SectionTitle icon="🏰" color="text-sky-300">Sky Fortress</SectionTitle></div>
                 <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  Defeat the <span className="text-sky-300 font-semibold">Zone 11 Boss</span> to permanently unlock your <span className="text-sky-300 font-semibold">Sky Fortress</span> — your endgame stronghold. Upgrade it to higher levels using <span className="text-amber-300 font-semibold">Foundation Stones 🧱</span> from the Sky Fortress tab. Each upgrade unlocks a new name and increases your prestige.
+                  Defeat the <span className="text-sky-300 font-semibold">Zone 12 Boss</span> to permanently unlock your <span className="text-sky-300 font-semibold">Sky Fortress</span> — your endgame stronghold. Upgrade it to higher levels using <span className="text-amber-300 font-semibold">Foundation Stones 🧱</span> from the Sky Fortress tab. Each upgrade unlocks a new name and increases your prestige.
                 </p>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-sky-700/40 bg-sky-900/10">
@@ -3205,7 +3205,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <p className="text-xs text-slate-300 leading-relaxed">Max your gear and ATK Surge before entering. The Pit scales infinitely — no zone bonuses apply inside.</p>
                   </div>
                 </div>
-                <Tip>Unlock the 💀 Souls tab by reaching Zone 3. The Pit pulls from enemies you have already killed — a bigger Hunter's DB means tougher (and more varied) waves.</Tip>
+                <Tip>Unlock the 💀 Souls tab by reaching Zone 4. The Pit pulls from enemies you have already killed — a bigger Hunter's DB means tougher (and more varied) waves.</Tip>
 
                 {/* ── Titles ── */}
                 <div id="guide-titles"><SectionTitle icon="🏆" color="text-yellow-300">Titles &amp; Bonding</SectionTitle></div>
@@ -3754,7 +3754,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         style={{ background: 'rgba(20,28,60,0.9)', borderColor: 'rgba(71,85,130,0.7)' }}>
                         <span className="text-2xl">🔒</span>
                         <span className="text-xs text-slate-300">
-                          Defeat the <span className="text-sky-300 font-bold">Sky Fortress boss (Zone 11)</span> to unlock the Gate Forge and open paths to the deeper world.
+                          Defeat the <span className="text-sky-300 font-bold">Sky Fortress boss (Zone 12)</span> to unlock the Gate Forge and open paths to the deeper world.
                         </span>
                       </div>
                     )}
