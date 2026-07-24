@@ -38,11 +38,6 @@ const FEATURES = [
     color: "border-orange-700/30 hover:border-orange-500/50",
   },
   {
-    icon: "✨", title: "Sky Forge Gear (Tiers 101–1000)",
-    desc: "Once base gear hits Tier 100, the Sky Forge unlocks — 900 more weapon, armor, and accessory tiers with 10× stronger stats. Each tier costs gathered materials + gold.",
-    color: "border-yellow-700/30 hover:border-yellow-500/50",
-  },
-  {
     icon: "💀", title: "The Pit — Soul Gauntlet",
     desc: "An endless wave mode using enemies from your kill history. Each wave cleared earns 1 Soul permanently. 3 free runs per day.",
     color: "border-fuchsia-700/30 hover:border-fuchsia-500/50",

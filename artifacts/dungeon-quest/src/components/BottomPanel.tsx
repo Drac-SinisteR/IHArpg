@@ -123,60 +123,6 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, ac
   );
 }
 
-/* ── sky forge shop item ──────────────────────────────────────────── */
-function SkyShopItem({ emoji, name, stat, matCost, goldCost, canAffordGold, canAffordMat, maxed, onClick, image }: {
-  emoji: string; name: string; stat: string; matCost: number; goldCost: number;
-  canAffordGold: boolean; canAffordMat: boolean; maxed: boolean; onClick: () => void; image?: string;
-}) {
-  const canAfford = canAffordGold && canAffordMat;
-  const accent = '#fbbf24';
-  const icon = image
-    ? <img src={image} alt={name} className="w-11 h-11 object-contain" style={{ filter: 'drop-shadow(0 0 10px rgba(250,204,21,0.55))' }} />
-    : <span className="text-3xl leading-none">{emoji}</span>;
-
-  if (maxed) return (
-    <div className="flex flex-col items-center gap-1 rounded-xl border border-yellow-800/20 bg-yellow-900/10 opacity-35 overflow-hidden">
-      <div className="flex items-center justify-center p-3">{icon}</div>
-      <div className="flex flex-col items-center gap-0.5 px-2 pb-2">
-        <span className="text-xs font-semibold text-yellow-200 text-center leading-tight">{name}</span>
-        <span className="text-[10px] text-yellow-600 font-bold uppercase tracking-wide">{stat}</span>
-      </div>
-      <div className="w-full px-2 py-1.5 text-[10px] font-bold text-center text-yellow-700 border-t border-yellow-800/20 uppercase tracking-wide">✓ Maxed</div>
-    </div>
-  );
-
-  return (
-    <button
-      onClick={onClick}
-      disabled={!canAfford}
-      className="flex flex-col rounded-xl border transition-all duration-150 active:scale-95 disabled:opacity-35 disabled:cursor-not-allowed overflow-hidden"
-      style={{
-        background: `linear-gradient(160deg, rgba(251,191,36,0.10) 0%, rgba(13,17,23,0.75) 100%)`,
-        borderColor: canAfford ? 'rgba(251,191,36,0.45)' : 'rgba(120,90,20,0.3)',
-        boxShadow: canAfford ? '0 0 14px rgba(251,191,36,0.18), inset 0 1px 0 rgba(251,191,36,0.12)' : 'none',
-      }}
-    >
-      <div className="flex items-center justify-center px-3 pt-3 pb-1.5">{icon}</div>
-      <div className="flex flex-col items-center gap-0.5 px-2 pb-2 flex-1">
-        <span className="text-xs font-bold text-yellow-100 text-center leading-tight">{name}</span>
-        <span className="text-xs font-black text-yellow-300 tabular-nums">{stat}</span>
-        <span className={`text-[10px] font-bold mt-0.5 ${canAffordMat ? 'text-emerald-400' : 'text-rose-400'}`}>
-          🌲⛰️🪨🐟 ×{fmtN(matCost)}
-        </span>
-      </div>
-      <div
-        className="w-full px-2 py-1.5 text-xs font-bold text-center transition-colors"
-        style={{
-          borderTop: `1px solid ${accent}22`,
-          color: canAffordGold ? '#f59e0b' : '#475569',
-          background: canAffordGold ? 'rgba(251,191,36,0.06)' : 'transparent',
-        }}
-      >
-        💰 {fmtN(goldCost)}
-      </div>
-    </button>
-  );
-}
 
 /* ── boards ───────────────────────────────────────────────────────── */
 function BoardCard({ icon, label, value, sub, color, glow }: { icon: string; label: string; value: string; sub?: string; color: string; glow: string }) {
@@ -2070,9 +2016,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
           const TIER_ACCENTS = ['#34d399', '#60a5fa', '#fb923c', '#c084fc'];
 
-          const skyVisible = state.player.name === 'testIHAsolo' || state.player.name === '1ManMonsteR'
-            || state.player.name === 'DracSinisteR' || state.player.name === 'SilverDragoN'
-            || state.player.name.toLowerCase() === 'tester' || state.zoneBossKilled?.[11] === true;
 
           return (
             <div className="flex flex-col gap-3">
@@ -2255,76 +2198,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
               </div>
 
-              {/* ── Sky Forge ── */}
-              {skyVisible && (() => {
-                const wTier = player.equipment.weaponTier;
-                const aTier = player.equipment.armorTier;
-                const xTier = player.equipment.accessoryTier;
-                const skyW = wTier >= 100 && wTier < 1000 ? WEAPONS[wTier + 1] : null;
-                const skyA = aTier >= 100 && aTier < 1000 ? ARMORS[aTier + 1] : null;
-                const skyX = xTier >= 100 && xTier < 1000 ? ACCESSORIES[xTier + 1] : null;
-                const mRes = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
-                const minMat = Math.min(mRes.forest ?? 0, mRes.mountain ?? 0, mRes.quarry ?? 0, mRes.fishing ?? 0);
-                return (
-                  <div className="pt-3 border-t" style={{ borderColor: 'rgba(251,191,36,0.15)' }}>
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xs font-bold uppercase tracking-widest" style={{ color: 'rgba(251,191,36,0.85)' }}>✨ Sky Forge</span>
-                      <span className="text-xs text-slate-300">Tier {Math.max(wTier, aTier, xTier) + 1} · requires gathered materials</span>
-                    </div>
-                    <div className="grid grid-cols-6 gap-2">
-                      <SkyShopItem
-                        emoji={skyW?.emoji ?? weapon.emoji}
-                        image={weaponImg(skyW?.tier ?? weapon.tier)}
-                        name={skyW?.name ?? weapon.name}
-                        stat={skyW ? `+${fmtN(skyW.attackBonus - weapon.attackBonus)} ATK` : `+${fmtN(weapon.attackBonus)} ATK`}
-                        matCost={skyW?.matCost ?? 0}
-                        goldCost={skyW?.goldCost ?? 0}
-                        canAffordGold={!!skyW && player.gold >= (skyW.goldCost ?? 0)}
-                        canAffordMat={!!skyW && minMat >= (skyW.matCost ?? 0)}
-                        maxed={wTier >= 1000}
-                        onClick={() => skyW && dispatch({ type: 'BUY_WEAPON', payload: { tier: wTier + 1 as WeaponTier, cost: 0, matCost: skyW.matCost } })}
-                      />
-                      <SkyShopItem
-                        emoji={skyA?.emoji ?? armor.emoji}
-                        image={armorImg(skyA?.tier ?? armor.tier)}
-                        name={skyA?.name ?? armor.name}
-                        stat={skyA ? `+${fmtN(skyA.defenseBonus - armor.defenseBonus)} DEF` : `+${fmtN(armor.defenseBonus)} DEF`}
-                        matCost={skyA?.matCost ?? 0}
-                        goldCost={skyA?.goldCost ?? 0}
-                        canAffordGold={!!skyA && player.gold >= (skyA.goldCost ?? 0)}
-                        canAffordMat={!!skyA && minMat >= (skyA.matCost ?? 0)}
-                        maxed={aTier >= 1000}
-                        onClick={() => skyA && dispatch({ type: 'BUY_ARMOR', payload: { tier: aTier + 1 as ArmorTier, cost: 0, matCost: skyA.matCost } })}
-                      />
-                      <SkyShopItem
-                        emoji={skyX?.emoji ?? accessory.emoji}
-                        name={skyX?.name ?? accessory.name}
-                        stat={skyX ? `+${fmtN(skyX.hpBonus - accessory.hpBonus)} MaxHP` : `+${fmtN(accessory.hpBonus)} MaxHP`}
-                        matCost={skyX?.matCost ?? 0}
-                        goldCost={skyX?.goldCost ?? 0}
-                        canAffordGold={!!skyX && player.gold >= (skyX.goldCost ?? 0)}
-                        canAffordMat={!!skyX && minMat >= (skyX.matCost ?? 0)}
-                        maxed={xTier >= 1000}
-                        onClick={() => skyX && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: xTier + 1 as AccessoryTier, cost: 0, matCost: skyX.matCost } })}
-                      />
-                      <div className="col-span-3 flex flex-col justify-center gap-1.5 px-3 rounded-xl border border-yellow-800/20 bg-yellow-900/8">
-                        {[
-                          { emoji: '🌲', label: 'Lumber',  val: mRes.forest   ?? 0 },
-                          { emoji: '⛰️', label: 'Ore',     val: mRes.mountain ?? 0 },
-                          { emoji: '🪨', label: 'Stone',   val: mRes.quarry   ?? 0 },
-                          { emoji: '🐟', label: 'Fish',    val: mRes.fishing  ?? 0 },
-                        ].map(r => (
-                          <div key={r.label} className="flex items-center gap-1.5">
-                            <span className="text-sm leading-none">{r.emoji}</span>
-                            <span className="text-xs text-slate-300 w-12">{r.label}</span>
-                            <span className="text-xs font-bold tabular-nums text-slate-200">{fmtN(r.val)}</span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
             </div>
           );
         })()}
@@ -2819,7 +2692,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: '⚡ Event',  anchor: 'event'     },
                       { label: '🌿 Meadow Window', anchor: 'meadowwindow' },
                       { label: '🏰 Sky Fortress', anchor: 'skyfortress' },
-                      { label: '✨ Sky Forge',     anchor: 'skyforge'   },
                       { label: 'The Pit',   anchor: 'pit'       },
                       { label: 'Titles',    anchor: 'titles'    },
                       { label: 'Beyond',    anchor: 'beyond'    },
@@ -3328,29 +3200,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <p className="text-xs text-slate-300 leading-relaxed">Buy ×1, ×10, or ×100 Foundation Stones at once from the SF tab. The random resource is chosen fresh per purchase. Stock up during high-material gathering sessions.</p>
                   </div>
                 </div>
-
-                {/* ── Sky Forge ── */}
-                <div id="guide-skyforge"><SectionTitle icon="✨" color="text-yellow-300">Sky Forge — Tiers 101–1000</SectionTitle></div>
-                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  Once your <span className="text-sky-300 font-semibold">Sky Fortress is unlocked</span> and you've maxed base gear to Tier 100, the <span className="text-yellow-300 font-semibold">✨ Sky Forge</span> section appears at the bottom of the Shop. It provides <span className="text-yellow-300 font-semibold">900 additional tiers</span> for Weapon, Armor, and Accessory — each with <span className="text-yellow-300 font-semibold">10× stronger stats</span> than the base tier formula.
-                </p>
-                <div className="grid grid-cols-2 gap-2 mb-2">
-                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
-                    <p className="text-xs font-black text-yellow-300 mb-1">💰 Cost Structure</p>
-                    <p className="text-xs text-slate-300 leading-relaxed mb-1.5">Each sky tier costs <span className="text-white font-semibold">all 4 materials equally + gold</span>. The amounts double with every tier:</p>
-                    <div className="flex flex-col gap-0.5">
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 101 (1st Sky)</span><span className="text-emerald-300 font-bold">100 each · 1M 💰</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 102</span><span className="text-emerald-300 font-bold">200 each · 2M 💰</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier 103</span><span className="text-emerald-300 font-bold">400 each · 4M 💰</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Tier N</span><span className="text-yellow-300 font-bold">100×2^(N−101) each</span></div>
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
-                    <p className="text-xs font-black text-orange-300 mb-1">📈 Stat Power</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Sky Forge items are <span className="text-white font-semibold">10× more powerful</span> than equivalent base tiers. A Tier 101 weapon gives roughly 10× the ATK of Tier 100. Stats continue scaling all the way to Tier 1000 — the ultimate endgame progression.</p>
-                  </div>
-                </div>
-                <Tip>The Sky Forge material cost is shown in green when you can afford it, red when you can't. Grind all four Meadow nodes in parallel so you're never bottlenecked by a single resource.</Tip>
 
                 {/* ── The Pit ── */}
                 <div id="guide-pit"><SectionTitle icon="💀" color="text-purple-300">The Pit &amp; Souls</SectionTitle></div>
