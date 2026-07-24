@@ -416,25 +416,29 @@ const MAT_RARITY_COL: Record<string, string> = {
 function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
   const [hovered, setHovered] = useState(false);
   const tipRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   const mat = MATERIAL_BY_ID[materialId];
   const have = fm[materialId] ?? 0;
   const enough = have >= qty;
   const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
 
-  const placeTip = (e: React.MouseEvent) => {
-    if (!tipRef.current) return;
-    const w = 244;
-    const x = Math.min(e.clientX + 16, window.innerWidth - w - 8);
-    const y = e.clientY + 20;
+  const placeTip = () => {
+    if (!tipRef.current || !rowRef.current) return;
+    const rect = rowRef.current.getBoundingClientRect();
+    const tipW = 244;
+    const tipH = tipRef.current.offsetHeight || 150;
+    let x = rect.left + rect.width / 2 - tipW / 2;
+    x = Math.max(8, Math.min(x, window.innerWidth - tipW - 8));
+    const yAbove = rect.top - tipH - 8;
+    const y = yAbove < 8 ? rect.bottom + 8 : yAbove;
     tipRef.current.style.left = `${x}px`;
     tipRef.current.style.top = `${y}px`;
   };
 
   return (
-    <div className="relative"
-      onMouseEnter={e => { setHovered(true); placeTip(e); }}
-      onMouseLeave={() => setHovered(false)}
-      onMouseMove={placeTip}>
+    <div ref={rowRef} className="relative"
+      onMouseEnter={() => { setHovered(true); placeTip(); }}
+      onMouseLeave={() => setHovered(false)}>
       <div className="flex items-center gap-3 px-3 py-3 rounded-xl transition-all"
         style={{
           background: enough ? 'rgba(74,222,128,0.07)' : 'rgba(248,113,113,0.07)',
@@ -503,25 +507,29 @@ function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: nu
 function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
   const [hovered, setHovered] = useState(false);
   const tipRef = useRef<HTMLDivElement>(null);
+  const chipRef = useRef<HTMLDivElement>(null);
   const mat = MATERIAL_BY_ID[materialId];
   const have = fm[materialId] ?? 0;
   const ok = have >= qty;
   const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
 
-  const placeTip = (e: React.MouseEvent) => {
-    if (!tipRef.current) return;
-    const w = 234;
-    const x = Math.min(e.clientX + 16, window.innerWidth - w - 8);
-    const y = e.clientY + 20;
+  const placeTip = () => {
+    if (!tipRef.current || !chipRef.current) return;
+    const rect = chipRef.current.getBoundingClientRect();
+    const tipW = 230;
+    const tipH = tipRef.current.offsetHeight || 130;
+    let x = rect.left + rect.width / 2 - tipW / 2;
+    x = Math.max(8, Math.min(x, window.innerWidth - tipW - 8));
+    const yAbove = rect.top - tipH - 8;
+    const y = yAbove < 8 ? rect.bottom + 8 : yAbove;
     tipRef.current.style.left = `${x}px`;
     tipRef.current.style.top = `${y}px`;
   };
 
   return (
-    <div className="relative inline-block"
-      onMouseEnter={e => { setHovered(true); placeTip(e); }}
-      onMouseLeave={() => setHovered(false)}
-      onMouseMove={placeTip}>
+    <div ref={chipRef} className="relative inline-block"
+      onMouseEnter={() => { setHovered(true); placeTip(); }}
+      onMouseLeave={() => setHovered(false)}>
       <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-all"
         style={{
           background: ok ? 'rgba(74,222,128,0.08)' : 'rgba(248,113,113,0.08)',
