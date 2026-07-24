@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY, MEADOW_POTION_RECIPES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier, CraftedGearSlot, CraftSkill, CraftingSkills } from '@/game/types';
-import { WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, getGearDef, MATERIAL_BY_ID, XP_POTION_DEFS, GATHER_POTION_DEFS, tierZone, craftFailChance, craftUpgradeChance } from '@/game/craftingData';
+import { WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, getGearDef, MATERIAL_BY_ID, XP_POTION_DEFS, GATHER_POTION_DEFS, COMBAT_RAGE_POTION_DEFS, COMBAT_RAGE_POTION_BY_KEY, COMBAT_BLITZ_POTION_DEFS, COMBAT_BLITZ_POTION_BY_KEY, GATHER_RAGE_POTION_DEFS, GATHER_RAGE_POTION_BY_KEY, GATHER_BLITZ_POTION_DEFS, GATHER_BLITZ_POTION_BY_KEY, tierZone, craftFailChance, craftUpgradeChance } from '@/game/craftingData';
 import { isMeadowWindowActive, getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
@@ -347,10 +347,19 @@ const MAT_RARITY_COL: Record<string, string> = {
   common: '#cbd5e1', uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
 };
 
+/** Unified mat info lookup — handles both combat drops (MATERIAL_BY_ID) and gather drops (FIELD_DROP_BY_KEY). */
+function resolveMatInfo(id: string): { name: string; emoji: string; rarity: string; zone: number | null; description: string } | null {
+  const cm = MATERIAL_BY_ID[id];
+  if (cm) return { name: cm.name, emoji: cm.emoji, rarity: cm.rarity, zone: cm.zone, description: cm.description };
+  const fd = FIELD_DROP_BY_KEY[id];
+  if (!fd) return null;
+  return { name: fd.label, emoji: fd.emoji, rarity: fd.rarity, zone: null, description: `A ${fd.rarity} gather drop.` };
+}
+
 // ── Material ingredient row ───────────────────────────────────────────────────
 
 function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
-  const mat = MATERIAL_BY_ID[materialId];
+  const mat = resolveMatInfo(materialId);
   const have = fm[materialId] ?? 0;
   const enough = have >= qty;
   const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
@@ -368,7 +377,7 @@ function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: nu
         {mat && (
           <>
             <div className="text-xs mt-0.5 font-semibold capitalize" style={{ color: rarityCol }}>
-              {mat.rarity} · Zone {mat.zone + 1}
+              {mat.rarity}{mat.zone !== null ? ` · Zone ${mat.zone + 1}` : ' · Gathered'}
             </div>
             <div className="text-xs mt-1 leading-snug" style={{ color: '#94a3b8' }}>
               {mat.description}
@@ -391,7 +400,7 @@ function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: nu
 // ── Potion ingredient card ────────────────────────────────────────────────────
 
 function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
-  const mat = MATERIAL_BY_ID[materialId];
+  const mat = resolveMatInfo(materialId);
   const have = fm[materialId] ?? 0;
   const ok = have >= qty;
   const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
@@ -414,7 +423,7 @@ function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; 
         {mat && (
           <>
             <div style={{ color: rarityCol, fontSize: '0.65rem', fontWeight: 600, textTransform: 'capitalize', marginTop: 1 }}>
-              {mat.rarity} · Zone {mat.zone + 1}
+              {mat.rarity}{mat.zone !== null ? ` · Zone ${mat.zone + 1}` : ' · Gathered'}
             </div>
             <div style={{ color: '#94a3b8', fontSize: '0.65rem', lineHeight: 1.4, marginTop: 2 }}>
               {mat.description}
@@ -813,6 +822,266 @@ function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: R
   );
 }
 
+// ── Combat Rage Potion Panel ─────────────────────────────────────────────────
+function CombatRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+  const { state } = useGame();
+  const now = Date.now();
+  const isActive = !!(state.combatRagePotionExpiry && state.combatRagePotionExpiry > now);
+  const remaining = isActive ? state.combatRagePotionExpiry! - now : 0;
+
+  return (
+    <div>
+      <div className="text-sm font-black uppercase tracking-widest mb-3" style={{ color: '#f87171' }}>⚔️ Combat Rage Potions</div>
+      <div className="text-xs mb-2 leading-snug" style={{ color: '#94a3b8' }}>
+        Multiply your total ATK for a limited time. Does not stack with itself — use the strongest tier you have.
+      </div>
+      {isActive && (
+        <div className="mb-3 px-4 py-3 rounded-xl flex items-center gap-3"
+          style={{ background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.35)' }}>
+          <span className="text-2xl">🔥</span>
+          <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>
+            <span className="font-black" style={{ color: '#fca5a5' }}>×{state.combatRagePotionMult?.toFixed(1)} ATK</span>
+            {' '}active — {fmtPotionCountdown(remaining)} remaining
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-3">
+        {COMBAT_RAGE_POTION_DEFS.map(pot => {
+          const have = fm[pot.key] ?? 0;
+          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          return (
+            <div key={pot.key} className="rounded-2xl border flex flex-col gap-3 p-4"
+              style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(248,113,113,0.2)' }}>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl flex-shrink-0">{pot.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-black" style={{ color: '#fca5a5' }}>{pot.name}</div>
+                  <div className="text-sm font-semibold mt-0.5" style={{ color: '#e2e8f0' }}>
+                    ×{pot.atkMult} ATK · {Math.round(pot.durationMs / 60000)} min · <span style={{ color: have > 0 ? '#4ade80' : '#94a3b8' }}>{have} in stock</span>
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-shrink-0">
+                  <button disabled={!canCraft} onClick={() => dispatch({ type: 'CRAFT_COMBAT_RAGE', payload: { key: pot.key } })}
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={canCraft ? { background: 'rgba(248,113,113,0.22)', color: '#fca5a5', cursor: 'pointer', border: '1px solid rgba(248,113,113,0.4)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
+                    Craft
+                  </button>
+                  <button disabled={have <= 0 || isActive} onClick={() => dispatch({ type: 'USE_COMBAT_RAGE', payload: { key: pot.key } })}
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={have > 0 && !isActive ? { background: 'rgba(248,113,113,0.32)', color: '#fecaca', cursor: 'pointer', border: '1px solid rgba(248,113,113,0.5)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
+                    Use
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {pot.recipe.map(ing => (
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Combat Blitz Potion Panel ─────────────────────────────────────────────────
+function CombatBlitzPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+  const { state } = useGame();
+  const now = Date.now();
+  const isActive = !!(state.combatBlitzPotionExpiry && state.combatBlitzPotionExpiry > now);
+  const remaining = isActive ? state.combatBlitzPotionExpiry! - now : 0;
+
+  return (
+    <div>
+      <div className="text-sm font-black uppercase tracking-widest mb-3" style={{ color: '#fb923c' }}>💥 Combat Blitz Potions</div>
+      <div className="text-xs mb-2 leading-snug" style={{ color: '#94a3b8' }}>
+        Fire extra strikes every auto-attack tick. Each extra hit is a full damage roll — crits count!
+      </div>
+      {isActive && (
+        <div className="mb-3 px-4 py-3 rounded-xl flex items-center gap-3"
+          style={{ background: 'rgba(251,146,60,0.1)', border: '1px solid rgba(251,146,60,0.35)' }}>
+          <span className="text-2xl">💨</span>
+          <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>
+            <span className="font-black" style={{ color: '#fdba74' }}>+{state.combatBlitzPotionHits} extra hit{(state.combatBlitzPotionHits ?? 0) > 1 ? 's' : ''}/tick</span>
+            {' '}active — {fmtPotionCountdown(remaining)} remaining
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-3">
+        {COMBAT_BLITZ_POTION_DEFS.map(pot => {
+          const have = fm[pot.key] ?? 0;
+          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          return (
+            <div key={pot.key} className="rounded-2xl border flex flex-col gap-3 p-4"
+              style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(251,146,60,0.2)' }}>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl flex-shrink-0">{pot.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-black" style={{ color: '#fdba74' }}>{pot.name}</div>
+                  <div className="text-sm font-semibold mt-0.5" style={{ color: '#e2e8f0' }}>
+                    +{pot.extraHits} hit{pot.extraHits > 1 ? 's' : ''}/tick · {Math.round(pot.durationMs / 60000)} min · <span style={{ color: have > 0 ? '#4ade80' : '#94a3b8' }}>{have} in stock</span>
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-shrink-0">
+                  <button disabled={!canCraft} onClick={() => dispatch({ type: 'CRAFT_COMBAT_BLITZ', payload: { key: pot.key } })}
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={canCraft ? { background: 'rgba(251,146,60,0.22)', color: '#fdba74', cursor: 'pointer', border: '1px solid rgba(251,146,60,0.4)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
+                    Craft
+                  </button>
+                  <button disabled={have <= 0 || isActive} onClick={() => dispatch({ type: 'USE_COMBAT_BLITZ', payload: { key: pot.key } })}
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={have > 0 && !isActive ? { background: 'rgba(251,146,60,0.32)', color: '#fed7aa', cursor: 'pointer', border: '1px solid rgba(251,146,60,0.5)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
+                    Use
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {pot.recipe.map(ing => (
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Gather Rage Tonic Panel ───────────────────────────────────────────────────
+function GatherRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+  const { state } = useGame();
+  const isActive = (state.gatherRagePotionTicksLeft ?? 0) > 0;
+
+  return (
+    <div>
+      <div className="text-sm font-black uppercase tracking-widest mb-3" style={{ color: '#4ade80' }}>🌱 Yield Tonics</div>
+      <div className="text-xs mb-2 leading-snug" style={{ color: '#94a3b8' }}>
+        Multiply how many items drop per gather action. Affects primary resource quantity.
+      </div>
+      {isActive && (
+        <div className="mb-3 px-4 py-3 rounded-xl flex items-center gap-3"
+          style={{ background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.35)' }}>
+          <span className="text-2xl">🌱</span>
+          <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>
+            <span className="font-black" style={{ color: '#86efac' }}>×{state.gatherRagePotionMult?.toFixed(0)} item yield</span>
+            {' '}— <span style={{ color: '#4ade80' }}>{state.gatherRagePotionTicksLeft?.toLocaleString()}</span> gathers left
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-3">
+        {GATHER_RAGE_POTION_DEFS.map(pot => {
+          const have = fm[pot.key] ?? 0;
+          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          return (
+            <div key={pot.key} className="rounded-2xl border flex flex-col gap-3 p-4"
+              style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(74,222,128,0.2)' }}>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl flex-shrink-0">{pot.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-black" style={{ color: '#86efac' }}>{pot.name}</div>
+                  <div className="text-sm font-semibold mt-0.5" style={{ color: '#e2e8f0' }}>
+                    ×{pot.yieldMult} yield · {pot.ticks.toLocaleString()} gathers · <span style={{ color: have > 0 ? '#4ade80' : '#94a3b8' }}>{have} in stock</span>
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-shrink-0">
+                  <button disabled={!canCraft} onClick={() => dispatch({ type: 'CRAFT_GATHER_RAGE', payload: { key: pot.key } })}
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={canCraft ? { background: 'rgba(74,222,128,0.22)', color: '#86efac', cursor: 'pointer', border: '1px solid rgba(74,222,128,0.4)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
+                    Craft
+                  </button>
+                  <button disabled={have <= 0 || isActive} onClick={() => dispatch({ type: 'USE_GATHER_RAGE', payload: { key: pot.key } })}
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={have > 0 && !isActive ? { background: 'rgba(74,222,128,0.32)', color: '#bbf7d0', cursor: 'pointer', border: '1px solid rgba(74,222,128,0.5)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
+                    Use
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {pot.recipe.map(ing => (
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Gather Blitz Tonic Panel ──────────────────────────────────────────────────
+function GatherBlitzPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+  const { state } = useGame();
+  const isActive = (state.gatherBlitzPotionTicksLeft ?? 0) > 0;
+
+  return (
+    <div>
+      <div className="text-sm font-black uppercase tracking-widest mb-3" style={{ color: '#a78bfa' }}>⚗️ Blitz Tonics</div>
+      <div className="text-xs mb-2 leading-snug" style={{ color: '#94a3b8' }}>
+        Add extra rare-drop rolls per gather tick. Each roll can yield epic or legendary materials independently.
+      </div>
+      {isActive && (
+        <div className="mb-3 px-4 py-3 rounded-xl flex items-center gap-3"
+          style={{ background: 'rgba(167,139,250,0.1)', border: '1px solid rgba(167,139,250,0.35)' }}>
+          <span className="text-2xl">⚗️</span>
+          <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>
+            <span className="font-black" style={{ color: '#c4b5fd' }}>+{state.gatherBlitzPotionRolls} rare roll{(state.gatherBlitzPotionRolls ?? 0) > 1 ? 's' : ''}/gather</span>
+            {' '}— <span style={{ color: '#a78bfa' }}>{state.gatherBlitzPotionTicksLeft?.toLocaleString()}</span> gathers left
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-3">
+        {GATHER_BLITZ_POTION_DEFS.map(pot => {
+          const have = fm[pot.key] ?? 0;
+          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          return (
+            <div key={pot.key} className="rounded-2xl border flex flex-col gap-3 p-4"
+              style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(167,139,250,0.2)' }}>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl flex-shrink-0">{pot.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-sm font-black" style={{ color: '#c4b5fd' }}>{pot.name}</div>
+                  <div className="text-sm font-semibold mt-0.5" style={{ color: '#e2e8f0' }}>
+                    +{pot.extraRolls} rare roll{pot.extraRolls > 1 ? 's' : ''}/gather · {pot.ticks.toLocaleString()} gathers · <span style={{ color: have > 0 ? '#4ade80' : '#94a3b8' }}>{have} in stock</span>
+                  </div>
+                </div>
+                <div className="flex gap-2 flex-shrink-0">
+                  <button disabled={!canCraft} onClick={() => dispatch({ type: 'CRAFT_GATHER_BLITZ', payload: { key: pot.key } })}
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={canCraft ? { background: 'rgba(167,139,250,0.22)', color: '#c4b5fd', cursor: 'pointer', border: '1px solid rgba(167,139,250,0.4)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
+                    Craft
+                  </button>
+                  <button disabled={have <= 0 || isActive} onClick={() => dispatch({ type: 'USE_GATHER_BLITZ', payload: { key: pot.key } })}
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={have > 0 && !isActive ? { background: 'rgba(167,139,250,0.32)', color: '#ddd6fe', cursor: 'pointer', border: '1px solid rgba(167,139,250,0.5)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
+                    Use
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {pot.recipe.map(ing => (
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // ── Gear sub-section with tabs ───────────────────────────────────────────────
 
 const GEAR_TABS = [
@@ -1009,6 +1278,18 @@ function CraftingTab() {
 
             {/* Gathering Tonics */}
             <GatherPotionPanel dispatch={dispatch} fm={fm} />
+
+            {/* Combat Rage Potions */}
+            <CombatRagePotionPanel dispatch={dispatch} fm={fm} />
+
+            {/* Combat Blitz Potions */}
+            <CombatBlitzPotionPanel dispatch={dispatch} fm={fm} />
+
+            {/* Gather Yield Tonics */}
+            <GatherRagePotionPanel dispatch={dispatch} fm={fm} />
+
+            {/* Gather Blitz Tonics */}
+            <GatherBlitzPotionPanel dispatch={dispatch} fm={fm} />
 
             {/* Meadow Potions */}
             <div>

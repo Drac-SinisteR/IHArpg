@@ -195,10 +195,50 @@ const TERTIARY_QTY = [
   800_000, 2_000_000, 5_000_000, 12_000_000,
 ];
 
+// ── Gathering material IDs per node type (4 nodes × 10 tier-bands) ──────────
+// Band 0 = T1 common, Band 9 = T10 legendary. Used to inject gather
+// ingredients into higher-tier gear recipes.
+const GATHER_NODE_MATS = [
+  // [0] forest
+  ['rough_lumber','forest_herb','dusk_mushroom','bloodbloom','beast_claw','ancient_bark','wisp_essence','bone_fungus','shadowwood_heart','forest_god_tear'],
+  // [1] mountain
+  ['iron_chunk','coal_seam','steel_scrap','frost_vein','silver_dust','mana_stone','gold_nugget','thunder_ore','dragonsteel_ore','volcano_core'],
+  // [2] quarry
+  ['common_stone','flint_shard','amber_chunk','sapphire_dust','blood_ruby','void_quartz','star_crystal','shattered_prism','titan_gem','world_stone'],
+  // [3] fishing
+  ['river_fish','marsh_shrimp','deepwater_fish','dark_squid','pearl_shell','tidal_rune','abyssal_crawler','void_shark_fin','sea_dragon_scale','leviathan_tooth'],
+] as const;
+
+// Per gear tier (0-indexed): [band1, qty1, band2, qty2] — band -1 = none
+// nodeIdx = typeIndex % 4 picks which gather node's materials are used.
+const GEAR_GATHER_BANDS: ReadonlyArray<[number, number, number, number]> = [
+  [-1,   0, -1,   0],  // T1
+  [-1,   0, -1,   0],  // T2
+  [-1,   0, -1,   0],  // T3
+  [-1,   0, -1,   0],  // T4
+  [-1,   0, -1,   0],  // T5
+  [ 0, 200, -1,   0],  // T6:  200 T1 gather mat
+  [ 0, 600, -1,   0],  // T7:  600 T1 gather mat
+  [ 1, 100, -1,   0],  // T8:  100 T2 gather mat
+  [ 1, 250,  0, 800],  // T9:  250 T2 + 800 T1
+  [ 2,  60,  1, 200],  // T10:  60 T3 + 200 T2
+  [ 2, 150,  1, 400],  // T11: 150 T3 + 400 T2
+  [ 3,  80,  2, 250],  // T12:  80 T4 + 250 T3
+  [ 3, 200,  2, 600],  // T13: 200 T4 + 600 T3
+  [ 4, 100,  3, 300],  // T14: 100 T5 + 300 T4
+  [ 4, 250,  3, 700],  // T15: 250 T5 + 700 T4
+  [ 5,  50,  4, 200],  // T16:  50 T6 + 200 T5
+  [ 6,  25,  5, 100],  // T17:  25 T7 + 100 T6
+  [ 7,  12,  6,  50],  // T18:  12 T8 +  50 T7
+  [ 8,   6,  7,  25],  // T19:   6 T9 +  25 T8
+  [ 9,   3,  8,  12],  // T20:   3 T10 + 12 T9
+];
+
 /**
  * Builds a recipe ingredient list for an item at a given tier.
  * typeIndex (0–19) shifts which rarity slot in the zone is used so
  * different item types use different materials even at the same tier.
+ * Tiers 6-20 also require gathering-node materials (typeIndex % 4 picks node).
  */
 function buildRecipe(tier: number, typeIndex: number): RecipeIngredient[] {
   const t0 = tier - 1; // 0-based
@@ -233,6 +273,16 @@ function buildRecipe(tier: number, typeIndex: number): RecipeIngredient[] {
     } else {
       ingredients.push({ materialId: tId, qty: TERTIARY_QTY[t0] });
     }
+  }
+
+  // Gathering ingredients for tiers 6-20
+  const [gBand1, gQty1, gBand2, gQty2] = GEAR_GATHER_BANDS[t0];
+  const nodeIdx = typeIndex % 4;
+  if (gBand1 >= 0 && gQty1 > 0) {
+    ingredients.push({ materialId: GATHER_NODE_MATS[nodeIdx][gBand1], qty: gQty1 });
+  }
+  if (gBand2 >= 0 && gQty2 > 0) {
+    ingredients.push({ materialId: GATHER_NODE_MATS[nodeIdx][gBand2], qty: gQty2 });
   }
 
   return ingredients;
@@ -626,8 +676,9 @@ export const XP_POTION_DEFS: XpPotionDef[] = [
     xpMult: 1.25,
     durationMs: 30 * 60 * 1000,
     recipe: [
-      { materialId: 'goblin_blood', qty: 10 },
-      { materialId: 'arcane_dust',  qty: 5 },
+      { materialId: 'goblin_blood',  qty: 10 },
+      { materialId: 'arcane_dust',   qty: 5  },
+      { materialId: 'rough_lumber',  qty: 50 },
     ],
   },
   {
@@ -637,9 +688,10 @@ export const XP_POTION_DEFS: XpPotionDef[] = [
     xpMult: 1.50,
     durationMs: 30 * 60 * 1000,
     recipe: [
-      { materialId: 'goblin_blood',    qty: 50 },
-      { materialId: 'arcane_dust',     qty: 30 },
-      { materialId: 'cave_crystal',    qty: 20 },
+      { materialId: 'goblin_blood',  qty: 50 },
+      { materialId: 'arcane_dust',   qty: 30 },
+      { materialId: 'cave_crystal',  qty: 20 },
+      { materialId: 'forest_herb',   qty: 30 },
     ],
   },
   {
@@ -649,9 +701,10 @@ export const XP_POTION_DEFS: XpPotionDef[] = [
     xpMult: 2.00,
     durationMs: 45 * 60 * 1000,
     recipe: [
-      { materialId: 'grave_dust',      qty: 200 },
-      { materialId: 'rune_stone',      qty: 100 },
-      { materialId: 'demon_claw',      qty: 150 },
+      { materialId: 'grave_dust',    qty: 200 },
+      { materialId: 'rune_stone',    qty: 100 },
+      { materialId: 'demon_claw',    qty: 150 },
+      { materialId: 'dusk_mushroom', qty: 25  },
     ],
   },
   {
@@ -661,10 +714,12 @@ export const XP_POTION_DEFS: XpPotionDef[] = [
     xpMult: 3.00,
     durationMs: 60 * 60 * 1000,
     recipe: [
-      { materialId: 'lich_crystal',    qty: 500 },
-      { materialId: 'mana_crystal',    qty: 300 },
-      { materialId: 'hellfire_core',   qty: 800 },
-      { materialId: 'frost_shard',     qty: 1_000 },
+      { materialId: 'lich_crystal',  qty: 500   },
+      { materialId: 'mana_crystal',  qty: 300   },
+      { materialId: 'hellfire_core', qty: 800   },
+      { materialId: 'frost_shard',   qty: 1_000 },
+      { materialId: 'beast_claw',    qty: 20    },
+      { materialId: 'blood_ruby',    qty: 15    },
     ],
   },
   {
@@ -678,7 +733,9 @@ export const XP_POTION_DEFS: XpPotionDef[] = [
       { materialId: 'dragon_heart',    qty: 100 },
       { materialId: 'chaos_crystal',   qty: 150 },
       { materialId: 'ancient_ice',     qty: 100 },
-      { materialId: 'primordial_flame',qty: 50 },
+      { materialId: 'primordial_flame',qty: 50  },
+      { materialId: 'ancient_bark',    qty: 10  },
+      { materialId: 'void_quartz',     qty: 5   },
     ],
   },
 ];
@@ -691,8 +748,10 @@ export const GATHER_POTION_DEFS: GatherPotionDef[] = [
     xpMult: 1.25,
     ticks: 100,
     recipe: [
-      { materialId: 'goblin_tooth',    qty: 20 },
-      { materialId: 'bat_wing',        qty: 20 },
+      { materialId: 'goblin_tooth',  qty: 20  },
+      { materialId: 'bat_wing',      qty: 20  },
+      { materialId: 'rough_lumber',  qty: 100 },
+      { materialId: 'river_fish',    qty: 50  },
     ],
   },
   {
@@ -702,9 +761,11 @@ export const GATHER_POTION_DEFS: GatherPotionDef[] = [
     xpMult: 1.50,
     ticks: 250,
     recipe: [
-      { materialId: 'wolf_fang',       qty: 80 },
-      { materialId: 'bone_shard',      qty: 60 },
-      { materialId: 'goblin_blood',    qty: 40 },
+      { materialId: 'wolf_fang',     qty: 80  },
+      { materialId: 'bone_shard',    qty: 60  },
+      { materialId: 'goblin_blood',  qty: 40  },
+      { materialId: 'coal_seam',     qty: 60  },
+      { materialId: 'forest_herb',   qty: 30  },
     ],
   },
   {
@@ -714,9 +775,11 @@ export const GATHER_POTION_DEFS: GatherPotionDef[] = [
     xpMult: 2.00,
     ticks: 500,
     recipe: [
-      { materialId: 'grave_dust',      qty: 300 },
-      { materialId: 'arcane_dust',     qty: 200 },
-      { materialId: 'demon_claw',      qty: 250 },
+      { materialId: 'grave_dust',    qty: 300 },
+      { materialId: 'arcane_dust',   qty: 200 },
+      { materialId: 'demon_claw',    qty: 250 },
+      { materialId: 'steel_scrap',   qty: 50  },
+      { materialId: 'amber_chunk',   qty: 25  },
     ],
   },
   {
@@ -726,10 +789,12 @@ export const GATHER_POTION_DEFS: GatherPotionDef[] = [
     xpMult: 3.00,
     ticks: 1_000,
     recipe: [
-      { materialId: 'mana_crystal',    qty: 500 },
-      { materialId: 'frost_shard',     qty: 800 },
-      { materialId: 'hellfire_core',   qty: 600 },
-      { materialId: 'shadow_shard',    qty: 400 },
+      { materialId: 'mana_crystal',  qty: 500 },
+      { materialId: 'frost_shard',   qty: 800 },
+      { materialId: 'hellfire_core', qty: 600 },
+      { materialId: 'shadow_shard',  qty: 400 },
+      { materialId: 'beast_claw',    qty: 30  },
+      { materialId: 'blood_ruby',    qty: 20  },
     ],
   },
   {
@@ -744,12 +809,267 @@ export const GATHER_POTION_DEFS: GatherPotionDef[] = [
       { materialId: 'blizzard_essence',qty: 300 },
       { materialId: 'volcanic_core',   qty: 250 },
       { materialId: 'void_crystal',    qty: 200 },
+      { materialId: 'ancient_bark',    qty: 15  },
+      { materialId: 'void_quartz',     qty: 8   },
+      { materialId: 'star_crystal',    qty: 5   },
     ],
   },
 ];
 
-export const XP_POTION_BY_KEY   = Object.fromEntries(XP_POTION_DEFS.map(p => [p.key, p]));
+export const XP_POTION_BY_KEY    = Object.fromEntries(XP_POTION_DEFS.map(p => [p.key, p]));
 export const GATHER_POTION_BY_KEY = Object.fromEntries(GATHER_POTION_DEFS.map(p => [p.key, p]));
+
+// ── COMBAT RAGE POTIONS ───────────────────────────────────────────────────────
+// Temporarily multiply the player's total ATK by atkMult for durationMs.
+export interface CombatRagePotionDef {
+  key: string; name: string; emoji: string;
+  atkMult: number; durationMs: number;
+  recipe: RecipeIngredient[];
+}
+
+export const COMBAT_RAGE_POTION_DEFS: CombatRagePotionDef[] = [
+  {
+    key: 'combat_rage_minor', name: 'Minor Rage Potion', emoji: '🔥',
+    atkMult: 1.5, durationMs: 10 * 60 * 1000,
+    recipe: [
+      { materialId: 'goblin_blood',  qty: 40  },
+      { materialId: 'wolf_fang',     qty: 20  },
+      { materialId: 'iron_chunk',    qty: 80  },
+    ],
+  },
+  {
+    key: 'combat_rage_lesser', name: 'Lesser Rage Potion', emoji: '🔥',
+    atkMult: 2.0, durationMs: 15 * 60 * 1000,
+    recipe: [
+      { materialId: 'cave_crystal',  qty: 100 },
+      { materialId: 'shadow_fur',    qty: 60  },
+      { materialId: 'coal_seam',     qty: 50  },
+      { materialId: 'forest_herb',   qty: 30  },
+    ],
+  },
+  {
+    key: 'combat_rage_normal', name: 'Rage Potion', emoji: '⚡',
+    atkMult: 3.0, durationMs: 20 * 60 * 1000,
+    recipe: [
+      { materialId: 'reaper_fragment', qty: 200 },
+      { materialId: 'mana_crystal',    qty: 100 },
+      { materialId: 'steel_scrap',     qty: 80  },
+      { materialId: 'dusk_mushroom',   qty: 40  },
+    ],
+  },
+  {
+    key: 'combat_rage_greater', name: 'Greater Rage Potion', emoji: '⚡',
+    atkMult: 5.0, durationMs: 25 * 60 * 1000,
+    recipe: [
+      { materialId: 'blizzard_essence', qty: 150 },
+      { materialId: 'volcanic_core',    qty: 100 },
+      { materialId: 'beast_claw',       qty: 50  },
+      { materialId: 'silver_dust',      qty: 30  },
+    ],
+  },
+  {
+    key: 'combat_rage_supreme', name: 'Supreme Rage Potion', emoji: '💢',
+    atkMult: 10.0, durationMs: 30 * 60 * 1000,
+    recipe: [
+      { materialId: 'primordial_flame', qty: 60 },
+      { materialId: 'ocean_soul',       qty: 40 },
+      { materialId: 'ancient_bark',     qty: 20 },
+      { materialId: 'mana_stone',       qty: 10 },
+      { materialId: 'void_quartz',      qty: 5  },
+    ],
+  },
+];
+
+export const COMBAT_RAGE_POTION_BY_KEY = Object.fromEntries(COMBAT_RAGE_POTION_DEFS.map(p => [p.key, p]));
+
+// ── COMBAT BLITZ POTIONS ──────────────────────────────────────────────────────
+// Fire extraHits additional strikes per auto-attack tick for durationMs.
+export interface CombatBlitzPotionDef {
+  key: string; name: string; emoji: string;
+  extraHits: number; durationMs: number;
+  recipe: RecipeIngredient[];
+}
+
+export const COMBAT_BLITZ_POTION_DEFS: CombatBlitzPotionDef[] = [
+  {
+    key: 'combat_blitz_minor', name: 'Minor Blitz Potion', emoji: '💨',
+    extraHits: 1, durationMs: 8 * 60 * 1000,
+    recipe: [
+      { materialId: 'shadow_fur',    qty: 30 },
+      { materialId: 'goblin_blood',  qty: 20 },
+      { materialId: 'rough_lumber',  qty: 60 },
+    ],
+  },
+  {
+    key: 'combat_blitz_lesser', name: 'Lesser Blitz Potion', emoji: '💨',
+    extraHits: 2, durationMs: 12 * 60 * 1000,
+    recipe: [
+      { materialId: 'vampire_dust',  qty: 80 },
+      { materialId: 'cave_crystal',  qty: 50 },
+      { materialId: 'forest_herb',   qty: 50 },
+      { materialId: 'iron_chunk',    qty: 30 },
+    ],
+  },
+  {
+    key: 'combat_blitz_normal', name: 'Blitz Potion', emoji: '⚡',
+    extraHits: 3, durationMs: 15 * 60 * 1000,
+    recipe: [
+      { materialId: 'infernal_gem',  qty: 150 },
+      { materialId: 'hellfire_core', qty: 80  },
+      { materialId: 'dusk_mushroom', qty: 60  },
+      { materialId: 'steel_scrap',   qty: 40  },
+    ],
+  },
+  {
+    key: 'combat_blitz_greater', name: 'Greater Blitz Potion', emoji: '⚡',
+    extraHits: 5, durationMs: 18 * 60 * 1000,
+    recipe: [
+      { materialId: 'cinder_essence', qty: 200 },
+      { materialId: 'volcanic_core',  qty: 150 },
+      { materialId: 'beast_claw',     qty: 80  },
+      { materialId: 'blood_ruby',     qty: 50  },
+    ],
+  },
+  {
+    key: 'combat_blitz_supreme', name: 'Supreme Blitz Potion', emoji: '💥',
+    extraHits: 8, durationMs: 22 * 60 * 1000,
+    recipe: [
+      { materialId: 'void_heart',    qty: 80 },
+      { materialId: 'infinity_gem',  qty: 50 },
+      { materialId: 'ancient_bark',  qty: 20 },
+      { materialId: 'mana_stone',    qty: 12 },
+      { materialId: 'star_crystal',  qty: 8  },
+    ],
+  },
+];
+
+export const COMBAT_BLITZ_POTION_BY_KEY = Object.fromEntries(COMBAT_BLITZ_POTION_DEFS.map(p => [p.key, p]));
+
+// ── GATHER RAGE TONICS ────────────────────────────────────────────────────────
+// Multiply item drop quantity by yieldMult for the next `ticks` gather actions.
+export interface GatherRagePotionDef {
+  key: string; name: string; emoji: string;
+  yieldMult: number; ticks: number;
+  recipe: RecipeIngredient[];
+}
+
+export const GATHER_RAGE_POTION_DEFS: GatherRagePotionDef[] = [
+  {
+    key: 'gather_rage_minor', name: 'Minor Yield Tonic', emoji: '🌱',
+    yieldMult: 2, ticks: 200,
+    recipe: [
+      { materialId: 'rough_lumber',  qty: 80 },
+      { materialId: 'forest_herb',   qty: 40 },
+      { materialId: 'goblin_tooth',  qty: 20 },
+    ],
+  },
+  {
+    key: 'gather_rage_lesser', name: 'Lesser Yield Tonic', emoji: '🌱',
+    yieldMult: 3, ticks: 300,
+    recipe: [
+      { materialId: 'iron_chunk',    qty: 200 },
+      { materialId: 'coal_seam',     qty: 100 },
+      { materialId: 'forest_herb',   qty: 60  },
+      { materialId: 'goblin_blood',  qty: 30  },
+    ],
+  },
+  {
+    key: 'gather_rage_normal', name: 'Yield Tonic', emoji: '🌿',
+    yieldMult: 5, ticks: 400,
+    recipe: [
+      { materialId: 'dusk_mushroom', qty: 100 },
+      { materialId: 'steel_scrap',   qty: 60  },
+      { materialId: 'arcane_dust',   qty: 40  },
+      { materialId: 'rune_stone',    qty: 25  },
+    ],
+  },
+  {
+    key: 'gather_rage_greater', name: 'Greater Yield Tonic', emoji: '🍃',
+    yieldMult: 8, ticks: 500,
+    recipe: [
+      { materialId: 'bloodbloom',    qty: 60 },
+      { materialId: 'frost_vein',    qty: 40 },
+      { materialId: 'lich_crystal',  qty: 30 },
+      { materialId: 'mana_crystal',  qty: 20 },
+    ],
+  },
+  {
+    key: 'gather_rage_supreme', name: 'Supreme Yield Tonic', emoji: '🌸',
+    yieldMult: 12, ticks: 600,
+    recipe: [
+      { materialId: 'beast_claw',       qty: 30 },
+      { materialId: 'silver_dust',      qty: 20 },
+      { materialId: 'blizzard_essence', qty: 15 },
+      { materialId: 'ancient_bark',     qty: 10 },
+      { materialId: 'mana_stone',       qty: 5  },
+    ],
+  },
+];
+
+export const GATHER_RAGE_POTION_BY_KEY = Object.fromEntries(GATHER_RAGE_POTION_DEFS.map(p => [p.key, p]));
+
+// ── GATHER BLITZ TONICS ───────────────────────────────────────────────────────
+// Each gather tick fires extraRolls bonus rare-drop rolls for the next `ticks` actions.
+export interface GatherBlitzPotionDef {
+  key: string; name: string; emoji: string;
+  extraRolls: number; ticks: number;
+  recipe: RecipeIngredient[];
+}
+
+export const GATHER_BLITZ_POTION_DEFS: GatherBlitzPotionDef[] = [
+  {
+    key: 'gather_blitz_minor', name: 'Minor Blitz Tonic', emoji: '⚗️',
+    extraRolls: 1, ticks: 150,
+    recipe: [
+      { materialId: 'common_stone',  qty: 60 },
+      { materialId: 'flint_shard',   qty: 30 },
+      { materialId: 'bat_wing',      qty: 20 },
+    ],
+  },
+  {
+    key: 'gather_blitz_lesser', name: 'Lesser Blitz Tonic', emoji: '⚗️',
+    extraRolls: 2, ticks: 250,
+    recipe: [
+      { materialId: 'iron_chunk',    qty: 150 },
+      { materialId: 'coal_seam',     qty: 80  },
+      { materialId: 'bone_shard',    qty: 50  },
+      { materialId: 'cave_crystal',  qty: 30  },
+    ],
+  },
+  {
+    key: 'gather_blitz_normal', name: 'Blitz Tonic', emoji: '🔮',
+    extraRolls: 3, ticks: 350,
+    recipe: [
+      { materialId: 'amber_chunk',   qty: 80 },
+      { materialId: 'sapphire_dust', qty: 50 },
+      { materialId: 'grave_dust',    qty: 40 },
+      { materialId: 'arcane_dust',   qty: 25 },
+    ],
+  },
+  {
+    key: 'gather_blitz_greater', name: 'Greater Blitz Tonic', emoji: '🔮',
+    extraRolls: 5, ticks: 500,
+    recipe: [
+      { materialId: 'blood_ruby',    qty: 40 },
+      { materialId: 'void_quartz',   qty: 25 },
+      { materialId: 'demon_essence', qty: 20 },
+      { materialId: 'mana_crystal',  qty: 15 },
+    ],
+  },
+  {
+    key: 'gather_blitz_supreme', name: 'Supreme Blitz Tonic', emoji: '💎',
+    extraRolls: 8, ticks: 600,
+    recipe: [
+      { materialId: 'star_crystal',   qty: 20 },
+      { materialId: 'shattered_prism',qty: 12 },
+      { materialId: 'plague_essence', qty: 8  },
+      { materialId: 'ancient_bark',   qty: 5  },
+      { materialId: 'mana_stone',     qty: 3  },
+    ],
+  },
+];
+
+export const GATHER_BLITZ_POTION_BY_KEY = Object.fromEntries(GATHER_BLITZ_POTION_DEFS.map(p => [p.key, p]));
 
 // ── MARKET HELPERS ────────────────────────────────────────────────────────────
 

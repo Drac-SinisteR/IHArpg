@@ -2,7 +2,7 @@ import React, { createContext, useContext, useReducer, useCallback, useRef, useE
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem, CraftLogEntry, CraftSkill, CraftingSkills } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
-import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, parseGearItemKey, craftFailChance, craftUpgradeChance } from './craftingData';
+import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, COMBAT_RAGE_POTION_BY_KEY, COMBAT_BLITZ_POTION_BY_KEY, GATHER_RAGE_POTION_BY_KEY, GATHER_BLITZ_POTION_BY_KEY, parseGearItemKey, craftFailChance, craftUpgradeChance } from './craftingData';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
@@ -177,6 +177,14 @@ function createInitialState(): GameState {
     combatXpPotionMult: 1,
     gatherPotionMult: 1,
     gatherPotionTicksLeft: 0,
+    combatRagePotionExpiry: null,
+    combatRagePotionMult: 1,
+    combatBlitzPotionExpiry: null,
+    combatBlitzPotionHits: 0,
+    gatherRagePotionMult: 1,
+    gatherRagePotionTicksLeft: 0,
+    gatherBlitzPotionRolls: 0,
+    gatherBlitzPotionTicksLeft: 0,
   };
 }
 
@@ -317,8 +325,16 @@ function loadSave(): GameState | null {
     if (saved.combatXpPotionMult   == null)  saved.combatXpPotionMult  = 1;
     if (saved.gatherPotionMult     == null)  saved.gatherPotionMult    = 1;
     if (saved.gatherPotionTicksLeft == null) saved.gatherPotionTicksLeft = 0;
-    // Never persist XP potion across sessions
+    if (saved.combatRagePotionMult  == null) saved.combatRagePotionMult  = 1;
+    if (saved.combatBlitzPotionHits == null) saved.combatBlitzPotionHits = 0;
+    if (saved.gatherRagePotionMult  == null) saved.gatherRagePotionMult  = 1;
+    if (saved.gatherRagePotionTicksLeft == null) saved.gatherRagePotionTicksLeft = 0;
+    if (saved.gatherBlitzPotionRolls == null) saved.gatherBlitzPotionRolls = 0;
+    if (saved.gatherBlitzPotionTicksLeft == null) saved.gatherBlitzPotionTicksLeft = 0;
+    // Never persist XP potion or combat potions across sessions
     saved.combatXpPotionExpiry = null;
+    saved.combatRagePotionExpiry = null;
+    saved.combatBlitzPotionExpiry = null;
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
     if (!saved.portalsBuilt) saved.portalsBuilt = {};
@@ -1031,6 +1047,100 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return addLog({ ...state, fieldMaterials: fm, gatherPotionMult: pot.xpMult, gatherPotionTicksLeft: pot.ticks },
         `${pot.emoji} ${pot.name} active! ×${pot.xpMult} gathering XP for ${pot.ticks} gathers.`, 'system');
     }
+    case 'CRAFT_COMBAT_RAGE': {
+      const pot = COMBAT_RAGE_POTION_BY_KEY[action.payload.key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const ing of pot.recipe) {
+        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
+        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
+      }
+      fm[pot.key] = (fm[pot.key] ?? 0) + 1;
+      const skillBefore = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
+      const { player: pl, leveled: lv, newLevel: nl } = applyCraftSkillXp(state.player, 'alchemy', 10);
+      const sc = addCraftLog({ ...state, player: pl, fieldMaterials: fm }, { result: 'success', skill: 'alchemy', craftType: 'combat_rage', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore, skillLevelAfter: nl });
+      return addLog(sc, `${pot.emoji} Crafted ${pot.name}!${lv ? ` ⬆ Alchemy Lv.${nl}!` : ''}`, 'system');
+    }
+    case 'USE_COMBAT_RAGE': {
+      const pot = COMBAT_RAGE_POTION_BY_KEY[action.payload.key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      if ((fm[pot.key] ?? 0) <= 0) return state;
+      fm[pot.key] = (fm[pot.key] ?? 0) - 1;
+      const expiry = Date.now() + pot.durationMs;
+      return addLog({ ...state, fieldMaterials: fm, combatRagePotionExpiry: expiry, combatRagePotionMult: pot.atkMult },
+        `${pot.emoji} ${pot.name} active! ×${pot.atkMult} ATK for ${Math.round(pot.durationMs / 60000)} min.`, 'system');
+    }
+    case 'CRAFT_COMBAT_BLITZ': {
+      const pot = COMBAT_BLITZ_POTION_BY_KEY[action.payload.key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const ing of pot.recipe) {
+        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
+        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
+      }
+      fm[pot.key] = (fm[pot.key] ?? 0) + 1;
+      const skillBefore2 = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
+      const { player: pl2, leveled: lv2, newLevel: nl2 } = applyCraftSkillXp(state.player, 'alchemy', 10);
+      const sc2 = addCraftLog({ ...state, player: pl2, fieldMaterials: fm }, { result: 'success', skill: 'alchemy', craftType: 'combat_blitz', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore2, skillLevelAfter: nl2 });
+      return addLog(sc2, `${pot.emoji} Crafted ${pot.name}!${lv2 ? ` ⬆ Alchemy Lv.${nl2}!` : ''}`, 'system');
+    }
+    case 'USE_COMBAT_BLITZ': {
+      const pot = COMBAT_BLITZ_POTION_BY_KEY[action.payload.key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      if ((fm[pot.key] ?? 0) <= 0) return state;
+      fm[pot.key] = (fm[pot.key] ?? 0) - 1;
+      const expiry = Date.now() + pot.durationMs;
+      return addLog({ ...state, fieldMaterials: fm, combatBlitzPotionExpiry: expiry, combatBlitzPotionHits: pot.extraHits },
+        `${pot.emoji} ${pot.name} active! +${pot.extraHits} extra hit${pot.extraHits > 1 ? 's' : ''} per attack for ${Math.round(pot.durationMs / 60000)} min.`, 'system');
+    }
+    case 'CRAFT_GATHER_RAGE': {
+      const pot = GATHER_RAGE_POTION_BY_KEY[action.payload.key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const ing of pot.recipe) {
+        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
+        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
+      }
+      fm[pot.key] = (fm[pot.key] ?? 0) + 1;
+      const skillBefore3 = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
+      const { player: pl3, leveled: lv3, newLevel: nl3 } = applyCraftSkillXp(state.player, 'alchemy', 10);
+      const sc3 = addCraftLog({ ...state, player: pl3, fieldMaterials: fm }, { result: 'success', skill: 'alchemy', craftType: 'gather_rage', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore3, skillLevelAfter: nl3 });
+      return addLog(sc3, `${pot.emoji} Crafted ${pot.name}!${lv3 ? ` ⬆ Alchemy Lv.${nl3}!` : ''}`, 'system');
+    }
+    case 'USE_GATHER_RAGE': {
+      const pot = GATHER_RAGE_POTION_BY_KEY[action.payload.key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      if ((fm[pot.key] ?? 0) <= 0) return state;
+      fm[pot.key] = (fm[pot.key] ?? 0) - 1;
+      return addLog({ ...state, fieldMaterials: fm, gatherRagePotionMult: pot.yieldMult, gatherRagePotionTicksLeft: pot.ticks },
+        `${pot.emoji} ${pot.name} active! ×${pot.yieldMult} item yield for ${pot.ticks} gathers.`, 'system');
+    }
+    case 'CRAFT_GATHER_BLITZ': {
+      const pot = GATHER_BLITZ_POTION_BY_KEY[action.payload.key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const ing of pot.recipe) {
+        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
+        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
+      }
+      fm[pot.key] = (fm[pot.key] ?? 0) + 1;
+      const skillBefore4 = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
+      const { player: pl4, leveled: lv4, newLevel: nl4 } = applyCraftSkillXp(state.player, 'alchemy', 10);
+      const sc4 = addCraftLog({ ...state, player: pl4, fieldMaterials: fm }, { result: 'success', skill: 'alchemy', craftType: 'gather_blitz', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore4, skillLevelAfter: nl4 });
+      return addLog(sc4, `${pot.emoji} Crafted ${pot.name}!${lv4 ? ` ⬆ Alchemy Lv.${nl4}!` : ''}`, 'system');
+    }
+    case 'USE_GATHER_BLITZ': {
+      const pot = GATHER_BLITZ_POTION_BY_KEY[action.payload.key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      if ((fm[pot.key] ?? 0) <= 0) return state;
+      fm[pot.key] = (fm[pot.key] ?? 0) - 1;
+      return addLog({ ...state, fieldMaterials: fm, gatherBlitzPotionRolls: pot.extraRolls, gatherBlitzPotionTicksLeft: pot.ticks },
+        `${pot.emoji} ${pot.name} active! +${pot.extraRolls} bonus rare roll${pot.extraRolls > 1 ? 's' : ''} per gather for ${pot.ticks} gathers.`, 'system');
+    }
     case 'BUY_POTION': {
       const { cost, potionTier } = action.payload;
       if (state.player.gold < cost) return state;
@@ -1323,6 +1433,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       let finalAmount = action.payload.amount;
       if (fBaseLv > 0 && finalAmount > 0) finalAmount = Math.ceil(finalAmount * (1 + 0.05 * fBaseLv));
       if (fTwinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fTwinLv) finalAmount *= 2;
+      // Gather Rage tonic — multiply item yield
+      const gatherRageTicksLeft = state.gatherRagePotionTicksLeft ?? 0;
+      const gatherRageActive = gatherRageTicksLeft > 0;
+      if (gatherRageActive && finalAmount > 0) finalAmount = Math.ceil(finalAmount * (state.gatherRagePotionMult ?? 1));
+      const nextRageTicks = gatherRageActive ? Math.max(0, gatherRageTicksLeft - 1) : 0;
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const baseKey = FIELD_NODE_DROPS[gType][0].key;
       if (action.payload.materialKey === baseKey) meadowResources[gType] += finalAmount;
@@ -1376,6 +1491,25 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           }
         }
       }
+      // Gather Blitz tonic — bonus rare-drop rolls per gather tick
+      const gatherBlitzTicksLeft = state.gatherBlitzPotionTicksLeft ?? 0;
+      const gatherBlitzActive = gatherBlitzTicksLeft > 0;
+      const blitzRolls = gatherBlitzActive ? (state.gatherBlitzPotionRolls ?? 0) : 0;
+      for (let _gbr = 0; _gbr < blitzRolls; _gbr++) {
+        const blitzDrop = rollFieldDrop(gType);
+        fieldMaterials[blitzDrop.key] = (fieldMaterials[blitzDrop.key] ?? 0) + 1;
+        if (!discoveredMaterials.includes(blitzDrop.key)) discoveredMaterials.push(blitzDrop.key);
+        if (blitzDrop.rarity !== 'common') {
+          const xpBB = RARE_DROP_XP_BONUS[blitzDrop.rarity] ?? 5;
+          const bxNew2 = nodeXp[gType] + xpBB;
+          const bxReq2 = Math.floor(41 * Math.pow(2, nodeLevel[gType] - 1));
+          if (bxNew2 >= bxReq2) { nodeLevel[gType] += 1; nodeXp[gType] = bxNew2 - bxReq2; }
+          else { nodeXp[gType] = bxNew2; }
+          if (!rareDropToast) rareDropToast = { key: blitzDrop.key, emoji: blitzDrop.emoji, label: blitzDrop.label, rarity: blitzDrop.rarity, color: blitzDrop.color, qty: 1, xpBonus: xpBB };
+          _drops.push({ emoji: blitzDrop.emoji, label: blitzDrop.label, qty: 1, source: fn.type + ' node (blitz)', rarity: blitzDrop.rarity, color: blitzDrop.color });
+        }
+      }
+      const nextBlitzTicks = gatherBlitzActive ? Math.max(0, gatherBlitzTicksLeft - 1) : 0;
       // Zerk Rush: chance to trigger 2-min rush from any gather of this type
       let meadowRushUntil = state.meadowRushUntil ?? 0;
       if (fZerkLv > 0 && meadowRushUntil < Date.now() && Math.random() < 0.003 * fZerkLv) {
@@ -1398,9 +1532,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult };
+        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls };
       }
-      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult };
+      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
@@ -2198,7 +2332,9 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     const rageActive = state.rageExpiry && Date.now() < state.rageExpiry;
     const rageLvl = state.rageLevel ?? 1;
     const rageMult = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
-    const totalAttack = Math.floor(baseAtk * rageMult);
+    const craftRageActive = state.combatRagePotionExpiry && Date.now() < state.combatRagePotionExpiry;
+    const craftRageMult = craftRageActive ? (state.combatRagePotionMult ?? 1) : 1;
+    const totalAttack = Math.floor(baseAtk * rageMult * craftRageMult);
     const ironskinActive = state.ironskinExpiry && Date.now() < state.ironskinExpiry;
     const ironskinLvl = state.ironskinLevel ?? 1;
     const ironskinMult = ironskinActive ? (1 + (5 + (ironskinLvl - 1) * 0.1) / 100) : 1;
@@ -2212,6 +2348,19 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     const newEnemyHp = Math.max(0, rawEnemyHpAfter);
 
     dispatch({ type: 'PLAYER_ATTACK', payload: { damage: playerHit.damage, newEnemyHp, isCrit: playerHit.isCrit } });
+
+    // Combat Blitz potion — extra rapid strikes per tick
+    const blitzPotActive = state.combatBlitzPotionExpiry && Date.now() < state.combatBlitzPotionExpiry;
+    const blitzHits = blitzPotActive ? (state.combatBlitzPotionHits ?? 0) : 0;
+    if (blitzHits > 0 && newEnemyHp > 0) {
+      let runningHp = newEnemyHp;
+      for (let _bh = 0; _bh < blitzHits && runningHp > 0; _bh++) {
+        const bHit = calculateDamage(totalAttack, state.enemy.defense, effectiveCritChance, effectiveCritDmg + _cCritDmg);
+        runningHp = Math.max(0, runningHp - bHit.damage);
+        const capturedHp = runningHp; const capturedHit = bHit; const hitDelay = _bh;
+        wSetTimeout(() => dispatch({ type: 'PLAYER_ATTACK', payload: { damage: capturedHit.damage, newEnemyHp: capturedHp, isCrit: capturedHit.isCrit } }), d(80 + hitDelay * 80));
+      }
+    }
 
     // Gem double-hit: 1% chance per 10 gems spent, fires a second strike
     const gemDoubleHitChance = Math.min(1, 0.01 * Math.floor((state.gemBonuses?.double_hit ?? 0) / 10));

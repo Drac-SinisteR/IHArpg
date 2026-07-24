@@ -257,6 +257,18 @@ export interface GameState {
   // Gathering XP potion (tick-limited)
   gatherPotionMult?: number;
   gatherPotionTicksLeft?: number;
+  // Combat Rage potion — ATK multiplier (time-limited)
+  combatRagePotionExpiry?: number | null;
+  combatRagePotionMult?: number;
+  // Combat Blitz potion — extra hits per auto-attack tick (time-limited)
+  combatBlitzPotionExpiry?: number | null;
+  combatBlitzPotionHits?: number;
+  // Gather Rage tonic — item yield multiplier (tick-limited)
+  gatherRagePotionMult?: number;
+  gatherRagePotionTicksLeft?: number;
+  // Gather Blitz tonic — extra rare-drop rolls per tick (tick-limited)
+  gatherBlitzPotionRolls?: number;
+  gatherBlitzPotionTicksLeft?: number;
 }
 
 export type CraftedGearSlot = 'weapon' | 'armor' | 'ring' | 'necklace' | 'talisman';
@@ -361,6 +373,14 @@ export type GameAction =
   | { type: 'CRAFT_GATHER_POTION'; payload: { key: string } }
   | { type: 'USE_GATHER_POTION'; payload: { key: string } }
   | { type: 'CLEAR_COMBAT_XP_POTION' }
+  | { type: 'CRAFT_COMBAT_RAGE'; payload: { key: string } }
+  | { type: 'USE_COMBAT_RAGE'; payload: { key: string } }
+  | { type: 'CRAFT_COMBAT_BLITZ'; payload: { key: string } }
+  | { type: 'USE_COMBAT_BLITZ'; payload: { key: string } }
+  | { type: 'CRAFT_GATHER_RAGE'; payload: { key: string } }
+  | { type: 'USE_GATHER_RAGE'; payload: { key: string } }
+  | { type: 'CRAFT_GATHER_BLITZ'; payload: { key: string } }
+  | { type: 'USE_GATHER_BLITZ'; payload: { key: string } }
   | { type: 'LOAD_SERVER_SAVE'; payload: GameState }
   | { type: 'SET_GEM_BONUSES'; payload: { gems: number; bonuses: Record<string, number> } }
   | { type: 'ADD_GEMS'; payload: { amount: number } }
