@@ -79,15 +79,15 @@ export const TITLES: Title[] = [
   { id:'LV015', name:'Omnipotent',         flavor:'Reach level 500,000',                  tier:'diamond',  requirement:{type:'level',value:500_000}, bonus:{maxHp:10000, attack:700, defense:180} },
 
   // ── ZONE PROGRESS (ZN001–ZN010) ──────────────────────────────
-  { id:'ZN001', name:'Cave Crawler',       flavor:'Reach Zone 5',                         tier:'bronze',   requirement:{type:'maxZone',value:5},    bonus:{defense:10} },
-  { id:'ZN002', name:'Dungeon Explorer',   flavor:'Reach Zone 10',                        tier:'bronze',   requirement:{type:'maxZone',value:10},   bonus:{defense:25, attack:25} },
-  { id:'ZN003', name:'Realm Walker',       flavor:'Reach Zone 15',                        tier:'silver',   requirement:{type:'maxZone',value:15},   bonus:{defense:40, attack:50} },
-  { id:'ZN004', name:'Shadow Strider',     flavor:'Reach Zone 20',                        tier:'silver',   requirement:{type:'maxZone',value:20},   bonus:{defense:60, attack:75, maxHp:200} },
-  { id:'ZN005', name:'Abyss Delver',       flavor:'Reach Zone 25',                        tier:'silver',   requirement:{type:'maxZone',value:25},   bonus:{defense:80, attack:100} },
-  { id:'ZN006', name:'Void Strider',       flavor:'Reach Zone 30',                        tier:'gold',     requirement:{type:'maxZone',value:30},   bonus:{defense:100, attack:125, maxHp:400} },
-  { id:'ZN007', name:'Chaos Walker',       flavor:'Reach Zone 35',                        tier:'gold',     requirement:{type:'maxZone',value:35},   bonus:{defense:120, attack:150} },
-  { id:'ZN008', name:'Dimension Breaker',  flavor:'Reach Zone 40',                        tier:'platinum', requirement:{type:'maxZone',value:40},   bonus:{defense:150, attack:200, maxHp:800} },
-  { id:'ZN009', name:'World Conqueror',    flavor:'Reach Zone 45',                        tier:'platinum', requirement:{type:'maxZone',value:45},   bonus:{defense:175, attack:250} },
+  { id:'ZN001', name:'Cave Crawler',       flavor:'Reach Zone 6',                         tier:'bronze',   requirement:{type:'maxZone',value:5},    bonus:{defense:10} },
+  { id:'ZN002', name:'Dungeon Explorer',   flavor:'Reach Zone 11',                        tier:'bronze',   requirement:{type:'maxZone',value:10},   bonus:{defense:25, attack:25} },
+  { id:'ZN003', name:'Realm Walker',       flavor:'Reach Zone 16',                        tier:'silver',   requirement:{type:'maxZone',value:15},   bonus:{defense:40, attack:50} },
+  { id:'ZN004', name:'Shadow Strider',     flavor:'Reach Zone 21',                        tier:'silver',   requirement:{type:'maxZone',value:20},   bonus:{defense:60, attack:75, maxHp:200} },
+  { id:'ZN005', name:'Abyss Delver',       flavor:'Reach Zone 26',                        tier:'silver',   requirement:{type:'maxZone',value:25},   bonus:{defense:80, attack:100} },
+  { id:'ZN006', name:'Void Strider',       flavor:'Reach Zone 31',                        tier:'gold',     requirement:{type:'maxZone',value:30},   bonus:{defense:100, attack:125, maxHp:400} },
+  { id:'ZN007', name:'Chaos Walker',       flavor:'Reach Zone 36',                        tier:'gold',     requirement:{type:'maxZone',value:35},   bonus:{defense:120, attack:150} },
+  { id:'ZN008', name:'Dimension Breaker',  flavor:'Reach Zone 41',                        tier:'platinum', requirement:{type:'maxZone',value:40},   bonus:{defense:150, attack:200, maxHp:800} },
+  { id:'ZN009', name:'World Conqueror',    flavor:'Reach Zone 46',                        tier:'platinum', requirement:{type:'maxZone',value:45},   bonus:{defense:175, attack:250} },
   { id:'ZN010', name:'Realm Conqueror',    flavor:'Conquer all 51 zones',                 tier:'diamond',  requirement:{type:'maxZone',value:50},   bonus:{defense:300, attack:400, maxHp:2000} },
 
   // ── TIME PLAYED (TM001–TM010) ─────────────────────────────────

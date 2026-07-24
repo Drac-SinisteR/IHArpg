@@ -4012,7 +4012,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                   }}>
                                   <span className="text-xs font-black leading-none"
                                     style={{ color: sealed ? '#4b5e80' : accent }}>
-                                    {sealed ? '?' : zId}
+                                    {sealed ? '?' : zId + 1}
                                   </span>
                                   {!sealed && (
                                     <span className="text-xs leading-none mt-0.5" style={{ color: `${accent}cc`, fontSize: '9px' }}>
@@ -4029,7 +4029,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                         color: built ? '#c4b5fd' : rev ? '#e2e8f0' : sealed ? '#4b5e80' : '#94a3b8',
                                         textShadow: built ? `0 0 10px ${accent}88` : 'none',
                                       }}>
-                                      {rev ? (zone?.name ?? `Zone ${zId}`) : sealed ? '??? — Sealed Realm' : '??? — Shrouded Zone'}
+                                      {rev ? (zone?.name ?? `Zone ${zId + 1}`) : sealed ? '??? — Sealed Realm' : '??? — Shrouded Zone'}
                                     </span>
                                     {built && (
                                       <span className="text-xs font-black px-1.5 py-0.5 rounded-full border flex-shrink-0"
@@ -5905,7 +5905,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             switch (req.type) {
               case 'totalKills':    return `${fmtN(player.totalKills)} / ${fmtN(req.value)} kills`;
               case 'level':         return `Lv ${player.level} / ${fmtN(req.value)}`;
-              case 'maxZone':       return `Zone ${maxZoneReached} / ${req.value}`;
+              case 'maxZone':       return `Zone ${maxZoneReached + 1} / ${req.value + 1}`;
               case 'timePlayed': {
                 const h = Math.floor(liveTotalTimePlayed / 3600);
                 return `${h}h / ${Math.floor(req.value/3600)}h played`;

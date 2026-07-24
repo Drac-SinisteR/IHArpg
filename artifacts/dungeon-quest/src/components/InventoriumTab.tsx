@@ -490,7 +490,7 @@ export function InventoriumTab() {
             <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#818cf8' }}>Sky Fortress Materials</span>
             <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
               style={{ background: 'rgba(129,140,248,0.12)', color: '#818cf8' }}>
-              Zone 12+
+              Zone 13+
             </span>
           </div>
           <div
@@ -504,7 +504,7 @@ export function InventoriumTab() {
                   style={{ background: 'rgba(129,140,248,0.18)', color: '#818cf8' }}>
                   uncommon
                 </span>
-                <span className="text-[10px]" style={{ color: '#475569' }}>1% drop · Zone 12 enemies · Sky Fortress upgrade material</span>
+                <span className="text-[10px]" style={{ color: '#475569' }}>1% drop · Zone 13 enemies · Sky Fortress upgrade material</span>
               </div>
             </div>
             <div className="flex-shrink-0 text-right">
@@ -683,7 +683,7 @@ export function InventoriumTab() {
               {Object.entries(byZone).sort(([a], [b]) => Number(a) - Number(b)).map(([zone, mats]) => (
                 <div key={zone}>
                   <div className="text-[9px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>
-                    Zone {zone}
+                    Zone {Number(zone) + 1}
                   </div>
                   <div className="flex flex-col gap-1">
                     {mats.map(({ mat, qty }) => (
