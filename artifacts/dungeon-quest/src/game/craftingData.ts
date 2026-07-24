@@ -113,7 +113,7 @@ export interface DropEntry {
   chance: number; // 0–1
 }
 
-const ZONE_DROP_CHANCES = [0.05, 0.01, 0.005, 0.0005, 0.00001];
+const ZONE_DROP_CHANCES = [0.025, 0.005, 0.0025, 0.00025, 0.000005];
 
 const ZONE_MATERIAL_IDS: string[][] = [
   ['goblin_tooth',    'goblin_blood',      'shadow_fur',         'forest_essence',   'goblin_soul'],        // 0

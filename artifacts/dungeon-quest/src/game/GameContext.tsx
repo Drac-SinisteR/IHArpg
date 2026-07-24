@@ -532,7 +532,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
       // Material drop: non-normal rarity enemies have a 10% chance to drop 1–5 of a random resource
       let meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
-      if (state.enemy.rarityTier !== undefined && !state.enemy.isBoss && Math.random() < 0.10) {
+      if (state.enemy.rarityTier !== undefined && !state.enemy.isBoss && Math.random() < 0.05) {
         const resList = ['forest', 'mountain', 'quarry', 'fishing'] as const;
         const resEmojis = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' } as const;
         const resLabels = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' } as const;
@@ -2160,13 +2160,13 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;
-      const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.005)
+      const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.0025)
         ? GOBLIN_BLOOD_BY_TIER[goblinTier].key
         : undefined;
-      const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.005)
+      const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.0025)
         ? DEMON_BLOOD_BY_TIER[demonTier].key
         : undefined;
-      const oculusKey = (eclipseTier >= 5 && OCULUS_BY_TIER[eclipseTier] && Math.random() < 0.005)
+      const oculusKey = (eclipseTier >= 5 && OCULUS_BY_TIER[eclipseTier] && Math.random() < 0.0025)
         ? OCULUS_BY_TIER[eclipseTier].key
         : undefined;
       wSetTimeout(() => {
