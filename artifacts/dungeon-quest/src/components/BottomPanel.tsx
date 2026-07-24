@@ -2709,56 +2709,56 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           );
 
           const zones = [
-            { name: 'Dark Woods',             diff: 'Novice',         quota: '5,000',    color: 'text-emerald-400' },
-            { name: 'Dark Cave',              diff: 'Apprentice',     quota: '10,000',   color: 'text-stone-300' },
-            { name: 'Graveyard',              diff: 'Veteran',        quota: '15,000',   color: 'text-violet-400' },
-            { name: 'Haunted Castle',         diff: 'Sinister',       quota: '20,000',   color: 'text-purple-400' },
-            { name: 'Demon Realm',            diff: 'Nightmare',      quota: '25,000',   color: 'text-red-400' },
-            { name: 'Frozen Tundra',          diff: 'Perilous',       quota: '30,000',   color: 'text-cyan-400' },
-            { name: 'Volcanic Crater',        diff: 'Infernal',       quota: '35,000',   color: 'text-orange-400' },
-            { name: 'Sunken Ruins',           diff: 'Treacherous',    quota: '40,000',   color: 'text-blue-400' },
-            { name: 'Cursed Swamp',           diff: 'Blighted',       quota: '45,000',   color: 'text-lime-400' },
-            { name: 'Shadow Realm',           diff: 'Obscure',        quota: '50,000',   color: 'text-slate-300' },
-            { name: 'Crystal Cavern',         diff: 'Prismatic',      quota: '55,000',   color: 'text-teal-400' },
-            { name: 'Sky Fortress',           diff: 'Aerial',         quota: '60,000',   color: 'text-sky-400' },
-            { name: 'Undead Crypt',           diff: 'Deathly',        quota: '65,000',   color: 'text-zinc-300' },
-            { name: "Dragon's Lair",          diff: 'Draconic',       quota: '70,000',   color: 'text-rose-400' },
-            { name: 'Abyssal Depths',         diff: 'Abyssal',        quota: '75,000',   color: 'text-indigo-400' },
-            { name: 'Plague Wastes',          diff: 'Pestilent',      quota: '80,000',   color: 'text-green-400' },
-            { name: 'Ancient Temple',         diff: 'Sacred',         quota: '85,000',   color: 'text-yellow-400' },
-            { name: 'Void Rift',              diff: 'Dimensional',    quota: '90,000',   color: 'text-purple-300' },
-            { name: 'Celestial Spire',        diff: 'Transcendent',   quota: '95,000',   color: 'text-amber-300' },
-            { name: 'Chaos Realm',            diff: 'Chaotic',        quota: '100,000',  color: 'text-fuchsia-400' },
-            { name: 'Infernal Core',          diff: 'Catastrophic',   quota: '105,000',  color: 'text-red-300' },
-            { name: 'Astral Wastes',          diff: 'Ethereal',       quota: '110,000',  color: 'text-violet-300' },
-            { name: 'Blood Ocean',            diff: 'Crimson',        quota: '115,000',  color: 'text-red-500' },
-            { name: 'Forsaken Nexus',         diff: 'Forsaken',       quota: '120,000',  color: 'text-slate-300' },
-            { name: 'Iron Kingdom',           diff: 'Iron',           quota: '125,000',  color: 'text-stone-400' },
-            { name: 'Burning Purgatory',      diff: 'Purgatorial',    quota: '130,000',  color: 'text-orange-300' },
-            { name: 'Eternal Frost',          diff: 'Ancient',        quota: '135,000',  color: 'text-cyan-300' },
-            { name: 'Ghost Realm',            diff: 'Spectral',       quota: '140,000',  color: 'text-white' },
-            { name: 'Necropolis',             diff: 'Deathbound',     quota: '145,000',  color: 'text-purple-300' },
-            { name: 'Lava Throne',            diff: 'Volcanic',       quota: '150,000',  color: 'text-amber-400' },
-            { name: 'Storm Citadel',          diff: 'Tempestuous',    quota: '155,000',  color: 'text-blue-300' },
-            { name: 'Jungle Ruins',           diff: 'Primal',         quota: '160,000',  color: 'text-green-300' },
-            { name: 'Kingdom of Dread',       diff: 'Dreadful',       quota: '165,000',  color: 'text-rose-500' },
-            { name: 'Shattered World',        diff: 'Fractured',      quota: '170,000',  color: 'text-pink-300' },
-            { name: 'Twilight Abyss',         diff: 'Twilight',       quota: '175,000',  color: 'text-indigo-300' },
-            { name: 'Underworld Gate',        diff: 'Hellbound',      quota: '180,000',  color: 'text-emerald-300' },
-            { name: 'Volcanic Empire',        diff: 'Imperial',       quota: '185,000',  color: 'text-orange-400' },
-            { name: 'Warp Rift',              diff: 'Warped',         quota: '190,000',  color: 'text-violet-400' },
-            { name: "Titan's Throne",         diff: 'Titanic',        quota: '195,000',  color: 'text-blue-400' },
-            { name: "God's Domain",           diff: 'Divine',         quota: '200,000',  color: 'text-yellow-200' },
-            { name: 'Omega Wasteland',        diff: 'Omega',          quota: '205,000',  color: 'text-red-400' },
-            { name: 'Soul Forges',            diff: 'Soulbound',      quota: '210,000',  color: 'text-emerald-400' },
-            { name: "Demon Emperor's Keep",   diff: 'Emperial',       quota: '215,000',  color: 'text-red-600' },
-            { name: "Void Emperor's Domain",  diff: 'Voidbound',      quota: '220,000',  color: 'text-purple-400' },
-            { name: 'Dimension Break',        diff: 'Shattering',     quota: '225,000',  color: 'text-pink-400' },
-            { name: "Eternity's End",         diff: 'Eternal',        quota: '230,000',  color: 'text-amber-200' },
-            { name: 'Absolute Void',          diff: 'Absolute',       quota: '235,000',  color: 'text-slate-200' },
-            { name: "Creation's Edge",        diff: 'Primordial',     quota: '240,000',  color: 'text-sky-300' },
-            { name: 'Final Abyss',            diff: 'Ultimate',       quota: '245,000',  color: 'text-indigo-300' },
-            { name: 'The Singularity',        diff: 'Singular',       quota: '250,000',  color: 'text-teal-300' },
+            { name: 'Dark Woods',             diff: 'Novice',         quota: '1,000',    color: 'text-emerald-400' },
+            { name: 'Dark Cave',              diff: 'Apprentice',     quota: '2,000',    color: 'text-stone-300' },
+            { name: 'Graveyard',              diff: 'Veteran',        quota: '3,000',    color: 'text-violet-400' },
+            { name: 'Haunted Castle',         diff: 'Sinister',       quota: '4,000',    color: 'text-purple-400' },
+            { name: 'Demon Realm',            diff: 'Nightmare',      quota: '6,000',    color: 'text-red-400' },
+            { name: 'Frozen Tundra',          diff: 'Perilous',       quota: '8,000',    color: 'text-cyan-400' },
+            { name: 'Volcanic Crater',        diff: 'Infernal',       quota: '10,000',   color: 'text-orange-400' },
+            { name: 'Sunken Ruins',           diff: 'Treacherous',    quota: '15,000',   color: 'text-blue-400' },
+            { name: 'Cursed Swamp',           diff: 'Blighted',       quota: '20,000',   color: 'text-lime-400' },
+            { name: 'Shadow Realm',           diff: 'Obscure',        quota: '25,000',   color: 'text-slate-300' },
+            { name: 'Crystal Cavern',         diff: 'Prismatic',      quota: '30,000',   color: 'text-teal-400' },
+            { name: 'Sky Fortress',           diff: 'Aerial',         quota: '35,000',   color: 'text-sky-400' },
+            { name: 'Meadow',                 diff: 'Pastoral',       quota: '40,000',   color: 'text-green-400', note: '🌿 Gathering unlocks here' },
+            { name: "Dragon's Lair",          diff: 'Draconic',       quota: '45,000',   color: 'text-rose-400' },
+            { name: 'Abyssal Depths',         diff: 'Abyssal',        quota: '50,000',   color: 'text-indigo-400' },
+            { name: 'Plague Wastes',          diff: 'Pestilent',      quota: '55,000',   color: 'text-green-300' },
+            { name: 'Ancient Temple',         diff: 'Sacred',         quota: '60,000',   color: 'text-yellow-400' },
+            { name: 'Void Rift',              diff: 'Dimensional',    quota: '65,000',   color: 'text-purple-300' },
+            { name: 'Celestial Spire',        diff: 'Transcendent',   quota: '70,000',   color: 'text-amber-300' },
+            { name: 'Chaos Realm',            diff: 'Chaotic',        quota: '75,000',   color: 'text-fuchsia-400' },
+            { name: 'Infernal Core',          diff: 'Catastrophic',   quota: '80,000',   color: 'text-red-300' },
+            { name: 'Astral Wastes',          diff: 'Ethereal',       quota: '85,000',   color: 'text-violet-300' },
+            { name: 'Blood Ocean',            diff: 'Crimson',        quota: '90,000',   color: 'text-red-500' },
+            { name: 'Forsaken Nexus',         diff: 'Forsaken',       quota: '95,000',   color: 'text-slate-300' },
+            { name: 'Iron Kingdom',           diff: 'Iron',           quota: '100,000',  color: 'text-stone-400' },
+            { name: 'Burning Purgatory',      diff: 'Purgatorial',    quota: '105,000',  color: 'text-orange-300' },
+            { name: 'Eternal Frost',          diff: 'Ancient',        quota: '110,000',  color: 'text-cyan-300' },
+            { name: 'Ghost Realm',            diff: 'Spectral',       quota: '115,000',  color: 'text-white' },
+            { name: 'Necropolis',             diff: 'Deathbound',     quota: '120,000',  color: 'text-purple-300' },
+            { name: 'Lava Throne',            diff: 'Volcanic',       quota: '125,000',  color: 'text-amber-400' },
+            { name: 'Storm Citadel',          diff: 'Tempestuous',    quota: '130,000',  color: 'text-blue-300' },
+            { name: 'Jungle Ruins',           diff: 'Primal',         quota: '135,000',  color: 'text-green-300' },
+            { name: 'Kingdom of Dread',       diff: 'Dreadful',       quota: '140,000',  color: 'text-rose-500' },
+            { name: 'Shattered World',        diff: 'Fractured',      quota: '145,000',  color: 'text-pink-300' },
+            { name: 'Twilight Abyss',         diff: 'Twilight',       quota: '150,000',  color: 'text-indigo-300' },
+            { name: 'Underworld Gate',        diff: 'Hellbound',      quota: '155,000',  color: 'text-emerald-300' },
+            { name: 'Volcanic Empire',        diff: 'Imperial',       quota: '160,000',  color: 'text-orange-400' },
+            { name: 'Warp Rift',              diff: 'Warped',         quota: '165,000',  color: 'text-violet-400' },
+            { name: "Titan's Throne",         diff: 'Titanic',        quota: '170,000',  color: 'text-blue-400' },
+            { name: "God's Domain",           diff: 'Divine',         quota: '175,000',  color: 'text-yellow-200' },
+            { name: 'Omega Wasteland',        diff: 'Omega',          quota: '180,000',  color: 'text-red-400' },
+            { name: 'Soul Forges',            diff: 'Soulbound',      quota: '185,000',  color: 'text-emerald-400' },
+            { name: "Demon Emperor's Keep",   diff: 'Emperial',       quota: '190,000',  color: 'text-red-600' },
+            { name: "Void Emperor's Domain",  diff: 'Voidbound',      quota: '195,000',  color: 'text-purple-400' },
+            { name: 'Dimension Break',        diff: 'Shattering',     quota: '200,000',  color: 'text-pink-400' },
+            { name: "Eternity's End",         diff: 'Eternal',        quota: '205,000',  color: 'text-amber-200' },
+            { name: 'Absolute Void',          diff: 'Absolute',       quota: '210,000',  color: 'text-slate-200' },
+            { name: "Creation's Edge",        diff: 'Primordial',     quota: '215,000',  color: 'text-sky-300' },
+            { name: 'Final Abyss',            diff: 'Ultimate',       quota: '220,000',  color: 'text-indigo-300' },
+            { name: 'The Singularity',        diff: 'Singular',       quota: '225,000',  color: 'text-teal-300' },
             { name: 'Origin of All',          diff: 'Omnipotent',     quota: '∞',        color: 'text-amber-300' },
           ];
 
@@ -2806,6 +2806,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: 'Bosses',    anchor: 'bosses'    },
                       { label: 'Shop',      anchor: 'shop'      },
                       { label: 'Gathering', anchor: 'gathering' },
+                      { label: '⚗️ Crafting', anchor: 'crafting' },
                       { label: '🏬 Market', anchor: 'market'    },
                       { label: '⚡ Event',  anchor: 'event'     },
                       { label: '🌿 Meadow Window', anchor: 'meadowwindow' },
@@ -2901,9 +2902,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     </thead>
                     <tbody>
                       {zones.map((z, i) => (
-                        <tr key={z.name} className={`border-b border-slate-800/60 ${i % 2 === 0 ? 'bg-slate-800/20' : 'bg-slate-900/20'} hover:bg-slate-700/20 transition-colors`}>
+                        <tr key={z.name} className={`border-b border-slate-800/60 ${(z as any).note ? 'bg-emerald-950/20' : i % 2 === 0 ? 'bg-slate-800/20' : 'bg-slate-900/20'} hover:bg-slate-700/20 transition-colors`}>
                           <td className="px-2.5 py-1 text-slate-300 tabular-nums">{i + 1}</td>
-                          <td className={`px-2.5 py-1 font-semibold ${z.color}`}>{z.name}</td>
+                          <td className={`px-2.5 py-1 font-semibold ${z.color}`}>
+                            {z.name}
+                            {(z as any).note && <span className="ml-1.5 text-[10px] font-bold text-green-400 opacity-80">{(z as any).note}</span>}
+                          </td>
                           <td className="px-2.5 py-1 text-slate-300">{z.diff}</td>
                           <td className="px-2.5 py-1 text-right text-amber-400 font-bold tabular-nums">{z.quota}</td>
                         </tr>
@@ -3045,6 +3049,71 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
 
                 <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together. Field nodes found during combat use the same rare-drop system as Meadow gathering. 🔒 Zone Lock a favourite zone to maximise field-node frequency per session.</Tip>
+
+                {/* ── Crafting ── */}
+                <div id="guide-crafting"><SectionTitle icon="⚗️" color="text-orange-300">Crafting — Elixirs, Tonics &amp; Gear</SectionTitle></div>
+                <p className="text-xs text-slate-300 mb-2 leading-relaxed">
+                  The <span className="text-orange-300 font-semibold">⚗ Crafting tab</span> is unlocked after clearing <span className="text-white font-semibold">Zone 1</span>. It has two pillars: <span className="text-blue-300 font-semibold">Alchemy</span> (consumable boosts) and <span className="text-orange-300 font-semibold">Gear Crafting</span> (equippable items). Materials for all recipes drop from enemies in combat zones — earlier recipes need Zone 0–2 mats, later ones require drops from deeper zones. Recipes are hidden/locked until you've reached the zone that drops their ingredients.
+                </p>
+
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-blue-700/40 bg-blue-900/10">
+                    <p className="text-xs font-black text-blue-300 mb-1">🧪 XP Elixirs (5 tiers)</p>
+                    <p className="text-xs text-slate-300 leading-relaxed mb-1">Multiply your combat XP for a limited time. Craft them, store them, and pop one before a boss push or event weekend for maximum gains.</p>
+                    <div className="flex flex-col gap-0.5">
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Minor</span><span className="text-blue-300 font-bold">×1.25 XP · 30 min</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Lesser</span><span className="text-blue-300 font-bold">×1.5 XP · 30 min</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Standard</span><span className="text-blue-300 font-bold">×2.0 XP · 45 min</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Greater</span><span className="text-blue-300 font-bold">×3.0 XP · 60 min</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Supreme</span><span className="text-blue-300 font-bold">×5.0 XP · 60 min</span></div>
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
+                    <p className="text-xs font-black text-emerald-300 mb-1">🌿 Gathering Tonics (5 tiers)</p>
+                    <p className="text-xs text-slate-300 leading-relaxed mb-1">Multiply Gather XP earned per gather tick. Unlike Elixirs, Tonics are measured in total gather attempts (ticks) rather than time.</p>
+                    <div className="flex flex-col gap-0.5">
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Minor</span><span className="text-emerald-300 font-bold">×1.25 · 100 gathers</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Lesser</span><span className="text-emerald-300 font-bold">×1.5 · 250 gathers</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Standard</span><span className="text-emerald-300 font-bold">×2.0 · 500 gathers</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Greater</span><span className="text-emerald-300 font-bold">×3.0 · 1,000 gathers</span></div>
+                      <div className="flex justify-between text-xs"><span className="text-slate-300">Supreme</span><span className="text-emerald-300 font-bold">×5.0 · 2,500 gathers</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10 mb-2">
+                  <p className="text-xs font-black text-orange-300 mb-1.5">⚔ Crafted Gear — 5 Slots × 20 Types × 20 Tiers</p>
+                  <p className="text-xs text-slate-300 leading-relaxed mb-1.5">
+                    Craft gear for <span className="text-white font-semibold">Weapon, Armor, Ring, Necklace, and Talisman</span> slots. Each slot has up to <span className="text-white font-semibold">20 distinct gear types</span>, each with a unique stat focus, and <span className="text-white font-semibold">20 tiers</span> of power per type. Choose your type, choose your tier, collect the combat-material recipe, and craft it into your bag.
+                  </p>
+                  <div className="grid grid-cols-5 gap-1.5 mb-1.5">
+                    {[
+                      { slot: '⚔ Weapon',   desc: 'ATK / Crit focused'   },
+                      { slot: '🛡 Armor',    desc: 'DEF / HP focused'     },
+                      { slot: '💍 Ring',     desc: 'Mixed offensive'      },
+                      { slot: '📿 Necklace', desc: 'Utility / Gold / XP'  },
+                      { slot: '🔮 Talisman', desc: 'Crit / Dodge / Atk'  },
+                    ].map(s => (
+                      <div key={s.slot} className="p-1.5 rounded-lg border border-orange-800/40 bg-orange-950/20 flex flex-col gap-0.5">
+                        <span className="text-[11px] font-black text-orange-200">{s.slot}</span>
+                        <span className="text-[10px] text-slate-400 leading-tight">{s.desc}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-300 leading-relaxed">Crafted gear goes into your <span className="text-white font-semibold">🎒 Bag</span> — view and equip it from the <span className="text-white font-semibold">Inventorium tab</span>. Each slot can hold one equipped item; you can store multiple in the bag. Equipping and unequipping is free and instant.</p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-slate-700/40 bg-slate-800/20">
+                    <p className="text-xs font-black text-slate-200 mb-1">🔒 Zone-Locked Recipes</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Recipes whose ingredients drop in zones you haven't reached yet are shown as locked placeholders — you see the recipe exists but not its details. Reach the required zone to unlock it.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
+                    <p className="text-xs font-black text-amber-300 mb-1">📈 Crafting Level</p>
+                    <p className="text-xs text-slate-300 leading-relaxed">Every craft awards Crafting XP. Your Crafting Level reduces the fail rate and adds a small chance of a bonus tier upgrade on gear crafts. Level up by crafting regularly.</p>
+                  </div>
+                </div>
+                <Tip>Elixir + Event weekend stack multiplicatively — pop a ×5 Supreme XP Elixir during the Friday–Sunday ×5 event for a combined ×25 XP multiplier on every kill.</Tip>
 
                 {/* ── Player Market ── */}
                 <div id="guide-market"><SectionTitle icon="🏬" color="text-red-300">Player Market</SectionTitle></div>
@@ -3299,20 +3368,28 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Titles ── */}
                 <div id="guide-titles"><SectionTitle icon="🏆" color="text-yellow-300">Titles &amp; Bonding</SectionTitle></div>
                 <p className="text-xs text-slate-300 mb-2 leading-relaxed">
-                  There are <span className="text-yellow-300 font-semibold">{TITLES.length} Titles</span> to earn by hitting milestones — total kills, zone clears, deaths, rare enemy kills, Sky Fortress levels, Foundation Stones, Meadow node levels, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bond</span> a title to steadily unlock its powerful permanent stat bonus. All title bonuses are <span className="text-green-300 font-semibold">3× their base values</span> — greatly rewarding consistent play.
+                  There are <span className="text-yellow-300 font-semibold">{TITLES.length} Titles</span> to earn by hitting milestones — total kills, zone clears, deaths, rare enemy kills, Sky Fortress levels, Foundation Stones, Meadow node levels, crafting levels, items crafted, and more. Earning a title is permanent. <span className="text-cyan-300 font-semibold">Bond</span> a title to steadily unlock its powerful permanent stat bonus. All title bonuses are <span className="text-green-300 font-semibold">3× their base values</span> — greatly rewarding consistent play.
                 </p>
-                <div className="grid grid-cols-3 gap-2 mb-2">
-                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
-                    <p className="text-xs font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Titles unlock automatically when you meet their requirements. Check the Titles tab to see all {TITLES.length} titles, your progress, and newly earned ones.</p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="grid grid-cols-1 gap-2">
+                    <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
+                      <p className="text-xs font-black text-yellow-300 mb-1">🏆 Earning Titles</p>
+                      <p className="text-xs text-slate-300 leading-relaxed">Titles unlock automatically when you meet their requirements. Check the Titles tab to see all {TITLES.length} titles, your progress, and newly earned ones.</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-cyan-700/40 bg-cyan-900/10">
+                      <p className="text-xs font-black text-cyan-300 mb-1">⚡ Bonding</p>
+                      <p className="text-xs text-slate-300 leading-relaxed">Bond one title at a time. Progress accrues while it stays bonded. Swap anytime — each title remembers its own bond progress independently.</p>
+                    </div>
                   </div>
-                  <div className="p-2.5 rounded-xl border border-cyan-700/40 bg-cyan-900/10">
-                    <p className="text-xs font-black text-cyan-300 mb-1">⚡ Bonding</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Bond one title at a time. Progress accrues while it stays bonded. Swap anytime — each title remembers its own bond progress independently.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-green-700/40 bg-green-900/10">
-                    <p className="text-xs font-black text-green-300 mb-1">⏱ Bond Time</p>
-                    <p className="text-xs text-slate-300 leading-relaxed">Bond time is <span className="text-white font-semibold">60% shorter</span> than before. Weaker titles bond in ~10 hours; powerful diamond titles take up to ~400 hours. Beyond Arena titles: <span className="text-white font-semibold">32h</span>. Void titles: <span className="text-white font-semibold">48h</span>.</p>
+                  <div className="grid grid-cols-1 gap-2">
+                    <div className="p-2.5 rounded-xl border border-green-700/40 bg-green-900/10">
+                      <p className="text-xs font-black text-green-300 mb-1">⏱ Bond Time</p>
+                      <p className="text-xs text-slate-300 leading-relaxed">Weaker titles bond in ~10 hours; powerful diamond titles take up to ~400 hours. Beyond Arena: <span className="text-white font-semibold">32h</span>. Void: <span className="text-white font-semibold">48h</span>.</p>
+                    </div>
+                    <div className="p-2.5 rounded-xl border border-violet-700/40 bg-violet-900/10">
+                      <p className="text-xs font-black text-violet-300 mb-1">📌 Display Title</p>
+                      <p className="text-xs text-slate-300 leading-relaxed">Any earned title can be <span className="text-white font-semibold">pinned as your Display Title</span> — it appears under your name in the sidebar and header for all to see. Independent from bonding; pin any title you're proud of.</p>
+                    </div>
                   </div>
                 </div>
                 <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10 mb-2">

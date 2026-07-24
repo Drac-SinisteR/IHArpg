@@ -24,13 +24,18 @@ const FEATURES = [
   },
   {
     icon: "🏰", title: "Sky Fortress",
-    desc: "Conquer Zone 11 to unlock your Sky Fortress — an upgradeable endgame stronghold. Level it up using Foundation Stones forged from gathered materials. 200+ upgrade levels.",
+    desc: "Conquer Zone 12 to unlock your Sky Fortress — an upgradeable endgame stronghold. Level it up using Foundation Stones forged from gathered materials. 200+ upgrade levels.",
     color: "border-sky-700/30 hover:border-sky-500/50",
   },
   {
-    icon: "🌿", title: "Gathering & Rare Finds",
-    desc: "Harvest Lumber, Ore, Stone, and Fish from leveling resource nodes in The Meadow. Enemies also spawn field nodes mid-combat — tap one to start gathering and get ×2 the normal attempts. Rare higher-tier drops trigger a glowing popup and award bonus Gather XP.",
+    icon: "🌿", title: "Gathering & The Meadow",
+    desc: "Harvest Lumber, Ore, Stone, and Fish from leveling resource nodes. Enemies also spawn field nodes mid-combat — tap one for ×2 gather attempts. Rare higher-tier finds trigger a glowing popup and award bonus Gather XP.",
     color: "border-emerald-700/30 hover:border-emerald-500/50",
+  },
+  {
+    icon: "⚗️", title: "Crafting — Elixirs, Tonics & Gear",
+    desc: "Craft XP Elixirs (up to ×5 combat XP) and Gathering Tonics from combat materials. Forge gear across 5 crafted slots — Weapons, Armor, Rings, Necklaces, and Talismans — each with 20 types and 20 tiers of unique bonuses. Manage your crafted loadout in the Inventorium.",
+    color: "border-orange-700/30 hover:border-orange-500/50",
   },
   {
     icon: "✨", title: "Sky Forge Gear (Tiers 101–1000)",
@@ -39,12 +44,12 @@ const FEATURES = [
   },
   {
     icon: "💀", title: "The Pit — Soul Gauntlet",
-    desc: "An endless wave mode using enemies from your kill history. Each wave cleared earns 1 Soul permanently. 3 free runs per day; buy extra with Pit Crystals.",
+    desc: "An endless wave mode using enemies from your kill history. Each wave cleared earns 1 Soul permanently. 3 free runs per day.",
     color: "border-fuchsia-700/30 hover:border-fuchsia-500/50",
   },
   {
     icon: "🏆", title: "250+ Titles & Bonding",
-    desc: "250+ titles earned by hitting milestones — kill counts, zone clears, deaths, Sky Fortress levels, Meadow gathering, rare kills and more. Bond a title to unlock its permanent stat bonus.",
+    desc: "Earn titles by hitting milestones — kill counts, zone clears, crafting levels, gathering, rare kills and more. Bond a title for its permanent stat bonus. Pin any earned title under your name to wear it as a badge.",
     color: "border-amber-700/30 hover:border-amber-500/50",
   },
   {
@@ -72,10 +77,10 @@ const FEATURES = [
 const COMING_SOON = [
   { icon: "🗺️", label: "Hundreds of New Zones" },
   { icon: "👹", label: "New Enemy Factions" },
-  { icon: "⚗️", label: "Alchemy & Potions Expansion" },
   { icon: "🌐", label: "Clan System" },
   { icon: "🔱", label: "Prestige & Ascension" },
-  { icon: "🛡️", label: "New Gear Enchantments" },
+  { icon: "🛡️", label: "Gear Enchantments" },
+  { icon: "⚔️", label: "PvP Duels" },
 ];
 
 const EMBERS = Array.from({ length: 40 }, (_, i) => ({

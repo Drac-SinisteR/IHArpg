@@ -3,6 +3,13 @@ import { useLocation } from "wouter";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
+const PERKS = [
+  { icon: "⚔️", text: "51 zones to conquer" },
+  { icon: "⚗️", text: "Craft gear & elixirs" },
+  { icon: "🏆", text: "250+ titles to earn" },
+  { icon: "🌿", text: "Gather & build your fortress" },
+];
+
 export function SignInPage() {
   const [, setLocation] = useLocation();
 
@@ -18,23 +25,35 @@ export function SignInPage() {
       {/* Back to home */}
       <button
         onClick={() => setLocation("/")}
-        className="absolute top-6 left-6 text-slate-300 hover:text-amber-400 text-sm flex items-center gap-2 transition-colors"
+        className="absolute top-6 left-6 text-slate-400 hover:text-amber-400 text-sm flex items-center gap-1.5 transition-colors"
       >
         ← Back
       </button>
 
-      {/* Logo */}
-      <div className="mb-8 flex flex-col items-center gap-3 z-10">
-        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-16 h-16" />
-        <span className="text-amber-400 font-black tracking-widest text-xs uppercase">IHAsolo</span>
+      {/* Logo + title */}
+      <div className="mb-6 flex flex-col items-center gap-2 z-10">
+        <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="IHAsolo" className="w-14 h-14" />
+        <span className="text-amber-400 font-black tracking-widest text-sm uppercase">IHAsolo</span>
+        <p className="text-slate-400 text-xs">Your legend continues here.</p>
       </div>
 
+      {/* Clerk form */}
       <div className="z-10 w-full max-w-[440px]">
         <SignIn
           routing="path"
           path={`${basePath}/sign-in`}
           signUpUrl={`${basePath}/sign-up`}
         />
+      </div>
+
+      {/* Feature pills */}
+      <div className="mt-6 z-10 flex flex-wrap justify-center gap-2">
+        {PERKS.map(p => (
+          <span key={p.text}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-300 border border-white/8 bg-white/[0.03]">
+            <span>{p.icon}</span>{p.text}
+          </span>
+        ))}
       </div>
     </div>
   );
