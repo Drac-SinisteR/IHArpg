@@ -347,169 +347,81 @@ const MAT_RARITY_COL: Record<string, string> = {
   common: '#cbd5e1', uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
 };
 
-// ── Material ingredient row with hover tooltip ───────────────────────────────
+// ── Material ingredient row ───────────────────────────────────────────────────
 
 function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
-  const [hovered, setHovered] = useState(false);
-  const tipRef = useRef<HTMLDivElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
   const mat = MATERIAL_BY_ID[materialId];
   const have = fm[materialId] ?? 0;
   const enough = have >= qty;
   const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
 
-  const placeTip = () => {
-    if (!tipRef.current || !rowRef.current) return;
-    const rect = rowRef.current.getBoundingClientRect();
-    const tipW = 244;
-    const tipH = tipRef.current.offsetHeight || 150;
-    let x = rect.left + rect.width / 2 - tipW / 2;
-    x = Math.max(8, Math.min(x, window.innerWidth - tipW - 8));
-    const yAbove = rect.top - tipH - 8;
-    const y = yAbove < 8 ? rect.bottom + 8 : yAbove;
-    tipRef.current.style.left = `${x}px`;
-    tipRef.current.style.top = `${y}px`;
-  };
-
   return (
-    <div ref={rowRef} className="relative"
-      onMouseEnter={() => { setHovered(true); placeTip(); }}
-      onMouseLeave={() => setHovered(false)}>
-      <div className="flex items-center gap-3 px-3 py-3 rounded-xl transition-all"
-        style={{
-          background: enough ? 'rgba(74,222,128,0.07)' : 'rgba(248,113,113,0.07)',
-          border: `1px solid ${enough
-            ? (hovered ? 'rgba(74,222,128,0.55)' : 'rgba(74,222,128,0.25)')
-            : (hovered ? 'rgba(248,113,113,0.55)' : 'rgba(248,113,113,0.25)')}`,
-          boxShadow: hovered ? (enough ? '0 0 10px rgba(74,222,128,0.1)' : '0 0 10px rgba(248,113,113,0.1)') : 'none',
-          cursor: 'default',
-          transition: 'border-color 0.15s, box-shadow 0.15s',
-        }}>
-        <span className="text-2xl flex-shrink-0 leading-none">{mat?.emoji ?? '❓'}</span>
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-bold leading-tight" style={{ color: '#f1f5f9' }}>{mat?.name ?? materialId}</div>
-          {mat && (
+    <div className="flex items-start gap-3 px-3 py-3 rounded-xl"
+      style={{
+        background: enough ? 'rgba(74,222,128,0.07)' : 'rgba(248,113,113,0.07)',
+        border: `1px solid ${enough ? 'rgba(74,222,128,0.25)' : 'rgba(248,113,113,0.25)'}`,
+        cursor: 'default',
+      }}>
+      <span className="text-2xl flex-shrink-0 leading-none mt-0.5">{mat?.emoji ?? '❓'}</span>
+      <div className="flex-1 min-w-0">
+        <div className="text-sm font-bold leading-tight" style={{ color: '#f1f5f9' }}>{mat?.name ?? materialId}</div>
+        {mat && (
+          <>
             <div className="text-xs mt-0.5 font-semibold capitalize" style={{ color: rarityCol }}>
               {mat.rarity} · Zone {mat.zone + 1}
             </div>
-          )}
+            <div className="text-xs mt-1 leading-snug" style={{ color: '#94a3b8' }}>
+              {mat.description}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="text-right flex-shrink-0">
+        <div className="text-base font-black tabular-nums leading-tight" style={{ color: enough ? '#4ade80' : '#f87171' }}>
+          {fmtN(have)}<span style={{ color: '#64748b', fontWeight: 400 }}>/</span>{fmtN(qty)}
         </div>
-        <div className="text-right flex-shrink-0">
-          <div className="text-base font-black tabular-nums leading-tight" style={{ color: enough ? '#4ade80' : '#f87171' }}>
-            {fmtN(have)}<span style={{ color: '#64748b', fontWeight: 400 }}>/</span>{fmtN(qty)}
-          </div>
-          <div className="text-xs font-semibold mt-0.5" style={{ color: enough ? '#4ade80' : '#f87171' }}>
-            {enough ? '✓ Ready' : `Need ${fmtN(qty - have)} more`}
-          </div>
+        <div className="text-xs font-semibold mt-0.5" style={{ color: enough ? '#4ade80' : '#f87171' }}>
+          {enough ? '✓ Ready' : `Need ${fmtN(qty - have)} more`}
         </div>
       </div>
-
-      {/* Tooltip — always in DOM so ref is valid on first mouseenter */}
-      {mat && (
-        <div ref={tipRef} style={{
-          position: 'fixed', left: 0, top: 0, width: 240, zIndex: 9999,
-          visibility: hovered ? 'visible' : 'hidden',
-          background: 'rgba(6,9,18,0.98)',
-          border: `1px solid ${rarityCol}55`,
-          borderRadius: 14, padding: '12px 14px', pointerEvents: 'none',
-          boxShadow: `0 12px 40px rgba(0,0,0,0.9), 0 0 16px ${rarityCol}22`,
-        }}>
-          <div className="flex items-center gap-2.5 mb-2">
-            <span style={{ fontSize: '1.75rem', lineHeight: 1 }}>{mat.emoji}</span>
-            <div>
-              <div style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '0.9rem', lineHeight: 1.2 }}>{mat.name}</div>
-              <div style={{ color: rarityCol, fontSize: '0.72rem', fontWeight: 700, textTransform: 'capitalize', marginTop: 2 }}>
-                {mat.rarity} · Zone {mat.zone + 1}
-              </div>
-            </div>
-          </div>
-          <div style={{ color: '#e2e8f0', fontSize: '0.75rem', lineHeight: 1.55, borderTop: `1px solid ${rarityCol}25`, paddingTop: 10 }}>
-            {mat.description}
-          </div>
-          <div style={{ marginTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem' }}>
-            <span style={{ color: '#94a3b8', fontWeight: 600 }}>In your stash</span>
-            <span style={{ color: have >= qty ? '#4ade80' : '#f87171', fontWeight: 800, fontFamily: 'monospace', fontSize: '0.85rem' }}>
-              {fmtN(have)} / {fmtN(qty)}
-            </span>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-// ── Compact potion ingredient chip with tooltip ──────────────────────────────
+// ── Potion ingredient card ────────────────────────────────────────────────────
 
 function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
-  const [hovered, setHovered] = useState(false);
-  const tipRef = useRef<HTMLDivElement>(null);
-  const chipRef = useRef<HTMLDivElement>(null);
   const mat = MATERIAL_BY_ID[materialId];
   const have = fm[materialId] ?? 0;
   const ok = have >= qty;
   const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
 
-  const placeTip = () => {
-    if (!tipRef.current || !chipRef.current) return;
-    const rect = chipRef.current.getBoundingClientRect();
-    const tipW = 230;
-    const tipH = tipRef.current.offsetHeight || 130;
-    let x = rect.left + rect.width / 2 - tipW / 2;
-    x = Math.max(8, Math.min(x, window.innerWidth - tipW - 8));
-    const yAbove = rect.top - tipH - 8;
-    const y = yAbove < 8 ? rect.bottom + 8 : yAbove;
-    tipRef.current.style.left = `${x}px`;
-    tipRef.current.style.top = `${y}px`;
-  };
-
   return (
-    <div ref={chipRef} className="relative inline-block"
-      onMouseEnter={() => { setHovered(true); placeTip(); }}
-      onMouseLeave={() => setHovered(false)}>
-      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-all"
-        style={{
-          background: ok ? 'rgba(74,222,128,0.08)' : 'rgba(248,113,113,0.08)',
-          border: `1px solid ${ok ? (hovered ? 'rgba(74,222,128,0.6)' : 'rgba(74,222,128,0.25)') : (hovered ? 'rgba(248,113,113,0.6)' : 'rgba(248,113,113,0.25)')}`,
-          cursor: 'default', transition: 'border-color 0.15s',
-        }}>
-        <span style={{ fontSize: '1rem', lineHeight: 1 }}>{mat?.emoji ?? '❓'}</span>
-        <div>
+    <div className="flex items-start gap-2 px-2.5 py-2 rounded-xl"
+      style={{
+        background: ok ? 'rgba(74,222,128,0.08)' : 'rgba(248,113,113,0.08)',
+        border: `1px solid ${ok ? 'rgba(74,222,128,0.25)' : 'rgba(248,113,113,0.25)'}`,
+        cursor: 'default',
+      }}>
+      <span style={{ fontSize: '1.25rem', lineHeight: 1, flexShrink: 0, marginTop: 1 }}>{mat?.emoji ?? '❓'}</span>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between gap-2">
           <div style={{ color: '#f1f5f9', fontSize: '0.72rem', fontWeight: 700, lineHeight: 1.2 }}>{mat?.name ?? materialId}</div>
-          <div style={{ color: ok ? '#4ade80' : '#f87171', fontSize: '0.68rem', fontWeight: 600, fontFamily: 'monospace' }}>
+          <div style={{ color: ok ? '#4ade80' : '#f87171', fontSize: '0.68rem', fontWeight: 700, fontFamily: 'monospace', flexShrink: 0 }}>
             {fmtN(have)}/{fmtN(qty)} {ok ? '✓' : '✗'}
           </div>
         </div>
-      </div>
-
-      {/* Tooltip — always in DOM so ref is valid on first mouseenter */}
-      {mat && (
-        <div ref={tipRef} style={{
-          position: 'fixed', left: 0, top: 0, width: 230, zIndex: 9999,
-          visibility: hovered ? 'visible' : 'hidden',
-          background: 'rgba(6,9,18,0.98)', border: `1px solid ${rarityCol}55`,
-          borderRadius: 12, padding: '10px 12px', pointerEvents: 'none',
-          boxShadow: `0 12px 40px rgba(0,0,0,0.9), 0 0 12px ${rarityCol}22`,
-        }}>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>{mat.emoji}</span>
-            <div>
-              <div style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '0.85rem' }}>{mat.name}</div>
-              <div style={{ color: rarityCol, fontSize: '0.7rem', fontWeight: 700, textTransform: 'capitalize' }}>
-                {mat.rarity} · Zone {mat.zone + 1}
-              </div>
+        {mat && (
+          <>
+            <div style={{ color: rarityCol, fontSize: '0.65rem', fontWeight: 600, textTransform: 'capitalize', marginTop: 1 }}>
+              {mat.rarity} · Zone {mat.zone + 1}
             </div>
-          </div>
-          <div style={{ color: '#e2e8f0', fontSize: '0.72rem', lineHeight: 1.5, borderTop: `1px solid ${rarityCol}25`, paddingTop: 8 }}>
-            {mat.description}
-          </div>
-          <div style={{ marginTop: 8, display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
-            <span style={{ color: '#94a3b8', fontWeight: 600 }}>Stash</span>
-            <span style={{ color: ok ? '#4ade80' : '#f87171', fontWeight: 800, fontFamily: 'monospace' }}>
-              {fmtN(have)} / {fmtN(qty)}
-            </span>
-          </div>
-        </div>
-      )}
+            <div style={{ color: '#94a3b8', fontSize: '0.65rem', lineHeight: 1.4, marginTop: 2 }}>
+              {mat.description}
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -675,7 +587,7 @@ function GearCraftingPane({ slot, typeDefs, }: {
 
           <div className="flex flex-col gap-2 mb-4">
             <div className="text-xs font-black uppercase tracking-widest" style={{ color: '#cbd5e1' }}>
-              Recipe — hover ingredient to see details
+              Recipe
             </div>
             {def.recipe.map(ing => (
               <MatIngredientRow key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
