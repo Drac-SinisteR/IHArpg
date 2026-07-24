@@ -23,6 +23,17 @@ const ZONE_BG_CLASSES = [
   'zone-singular','zone-origin',
 ];
 
+const G = {
+  sectionBg:  'rgba(4,5,8,0.98)',
+  sectionBdr: '1px solid rgba(55,70,90,0.65)',
+  rowBg:      'rgba(9,11,16,0.97)',
+  rowBdr:     '1px solid rgba(50,65,85,0.45)',
+  accent:     '#4a6278',
+  bone:       '#b8c8d8',
+  boneDim:    '#5a7080',
+  bright:     '#8aaac8',
+};
+
 
 interface CombatZoneProps {
   autoAttack: boolean;
@@ -139,7 +150,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
               <div className="flex flex-col gap-1">
 
                 {/* ── Stats + fortress + resources: one unified card ── */}
-                <div className="rounded-lg border border-white/10 bg-white/5 px-2 py-1.5 flex flex-col gap-1">
+                <div className="rounded-lg px-2 py-1.5 flex flex-col gap-1" style={{ background: G.rowBg, border: G.rowBdr }}>
 
                   {/* Level + combat stats */}
                   <div className="flex items-start gap-2">
@@ -159,7 +170,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                         { label: '⚡ BERSERK', value: zerkSecsLeft > 0 ? `×4 spd (${zerkSecsLeft}s)` : '×4 spd', color: 'text-red-400 animate-pulse', hide: !zerkActive },
                       ].map(stat => (
                         <div key={stat.label} className={`flex flex-col leading-none ${stat.hide ? 'invisible' : ''}`}>
-                          <span className="text-[12px] text-slate-300 uppercase tracking-wide">{stat.label}</span>
+                          <span className="text-[12px] uppercase tracking-wide" style={{ color: G.boneDim }}>{stat.label}</span>
                           <span className={`text-sm font-bold ${stat.color}`}>{stat.value}</span>
                         </div>
                       ))}
@@ -167,7 +178,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                   </div>
 
                   {/* Divider */}
-                  <div className="border-t border-white/10" />
+                  <div className="border-t" style={{ borderColor: 'rgba(50,65,85,0.45)' }} />
 
                   {/* Fortress + gathering resources — same label/value style as stats */}
                   <div className="grid grid-cols-6 gap-x-2 gap-y-0.5">
@@ -180,7 +191,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
                       { emoji: '🐟', label: 'Fish',     value: fmtN(fish),      color: 'text-cyan-300'    },
                     ] as const).map(r => (
                       <div key={r.label} className="flex flex-col leading-none">
-                        <span className="text-[12px] text-slate-300 uppercase tracking-wide">{r.emoji} {r.label}</span>
+                        <span className="text-[12px] uppercase tracking-wide" style={{ color: G.boneDim }}>{r.emoji} {r.label}</span>
                         <span className={`text-sm font-bold tabular-nums ${r.color}`}>{r.value}</span>
                       </div>
                     ))}
@@ -214,7 +225,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
 
           {/* HP bar */}
           <div>
-            <div className="flex justify-between text-sm text-white mb-0.5">
+            <div className="flex justify-between text-sm mb-0.5" style={{ color: G.bone }}>
               <span className="font-semibold">❤ HP</span>
               <span className="font-mono tabular-nums font-bold">{fmtN(player.hp)}/{fmtN(player.maxHp)}</span>
             </div>
@@ -223,12 +234,12 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
 
           {/* Gold + Gems — under HP bar */}
           <div className="flex items-center gap-3 text-sm">
-            <span className="font-semibold flex-shrink-0" style={{ color: '#94a3b8' }}>💰 Gold</span>
+            <span className="font-semibold flex-shrink-0" style={{ color: G.boneDim }}>💰 Gold</span>
             <span className="font-mono tabular-nums font-bold" style={{ color: '#f59e0b' }}>{fmtN(player.gold)}</span>
             {(state.gems ?? 0) > 0 && (
               <>
-                <span className="flex-shrink-0" style={{ color: '#475569', fontSize: '10px' }}>·</span>
-                <span className="font-semibold flex-shrink-0" style={{ color: '#94a3b8' }}>💎 Gems</span>
+                <span className="flex-shrink-0" style={{ color: G.boneDim, fontSize: '10px' }}>·</span>
+                <span className="font-semibold flex-shrink-0" style={{ color: G.boneDim }}>💎 Gems</span>
                 <span className="font-mono tabular-nums font-bold" style={{ color: '#c084fc' }}>{fmtN(state.gems ?? 0)}</span>
               </>
             )}
@@ -236,7 +247,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
 
           {/* XP bar */}
           <div>
-            <div className="flex justify-between text-base text-white mb-0.5">
+            <div className="flex justify-between text-base mb-0.5" style={{ color: G.bone }}>
               <span className="font-semibold">✨ XP</span>
               <span className="font-mono tabular-nums font-bold">{fmtN(player.xp)}/{fmtN(player.xpToNext)}</span>
             </div>
@@ -245,7 +256,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
 
           {/* Row 6: charge bar — always rendered so height stays fixed */}
           <div className={playerDead ? 'invisible' : ''}>
-            <div className="flex justify-between text-sm text-white mb-0.5">
+            <div className="flex justify-between text-sm mb-0.5" style={{ color: G.bone }}>
               <span>⚡ Charge</span>
               <span className={locked ? 'text-amber-400 font-bold' : 'text-emerald-400 font-bold'}>{locked ? 'charging…' : 'READY'}</span>
             </div>

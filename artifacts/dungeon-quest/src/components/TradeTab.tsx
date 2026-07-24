@@ -11,25 +11,44 @@ import { fmtN } from '@/lib/utils';
 
 type SubTab = 'offer' | 'inbox' | 'sent' | 'claim';
 
+const G = {
+  sectionBg:  'rgba(4,5,8,0.98)',
+  sectionBdr: '1px solid rgba(55,70,90,0.65)',
+  rowBg:      'rgba(9,11,16,0.97)',
+  rowBdr:     '1px solid rgba(50,65,85,0.45)',
+  rowBdrHot:  '1px solid rgba(100,130,165,0.7)',
+  accent:     '#4a6278',
+  bright:     '#8aaac8',
+  bone:       '#b8c8d8',
+  boneDim:    '#5a7080',
+  ash:        '#2a3a4a',
+  ashDim:     '#161e28',
+  pos:        '#7ab8a0',
+  neg:        '#b87a7a',
+};
+
 const ROW = "flex items-center gap-2 px-3 py-1.5 rounded text-[12px]";
 const BTN = "px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-wide transition-all disabled:opacity-40";
 
 function ItemPill({ item, onRemove }: { item: TItem; onRemove?: () => void }) {
   return (
     <div className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium"
-      style={{ background: 'rgba(255,255,255,0.07)', border: '1px solid rgba(255,255,255,0.10)', color: item.color }}>
+      style={{ background: G.rowBg, border: G.rowBdr, color: item.color }}>
       <span>{item.emoji}</span>
-      <span className="text-white/80">{item.label}</span>
+      <span style={{ color: G.bone }}>{item.label}</span>
       <span style={{ color: item.color }}>×{fmtN(item.qty)}</span>
       {onRemove && (
-        <button onClick={onRemove} className="ml-0.5 text-white/40 hover:text-red-400 transition-colors leading-none">✕</button>
+        <button onClick={onRemove} className="ml-0.5 leading-none transition-colors"
+          style={{ color: G.boneDim }}
+          onMouseEnter={e => (e.currentTarget.style.color = G.neg)}
+          onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>✕</button>
       )}
     </div>
   );
 }
 
 function ItemsList({ items }: { items: TItem[] }) {
-  if (!items.length) return <span className="text-white/30 text-[11px] italic">Nothing</span>;
+  if (!items.length) return <span style={{ color: G.boneDim, fontSize: '11px', fontStyle: 'italic' }}>Nothing</span>;
   return (
     <div className="flex flex-wrap gap-1">
       {items.map(it => <ItemPill key={it.key} item={it} />)}
@@ -39,7 +58,7 @@ function ItemsList({ items }: { items: TItem[] }) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[10px] font-black uppercase tracking-widest text-white/30 mt-3 mb-1">{children}</div>
+    <div className="text-[10px] font-black uppercase tracking-widest mt-3 mb-1" style={{ color: G.boneDim }}>{children}</div>
   );
 }
 
@@ -92,29 +111,33 @@ function InboxCard({
   const expiresIn = Math.max(0, Math.round((new Date(offer.expires_at).getTime() - Date.now()) / 86400000));
 
   return (
-    <div className="rounded-lg p-3 mb-2" style={{ background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.25)' }}>
+    <div className="rounded-lg p-3 mb-2" style={{ background: G.rowBg, border: G.rowBdr }}>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-black" style={{ color: '#818cf8' }}>From {offer.sender_name}</span>
-        <span className="text-[10px] text-white/30">{expiresIn}d left</span>
+        <span className="text-[11px] font-black" style={{ color: G.bright }}>From {offer.sender_name}</span>
+        <span className="text-[10px]" style={{ color: G.boneDim }}>{expiresIn}d left</span>
       </div>
-      <div className="text-[11px] text-white/50 mb-0.5">They offer:</div>
+      <div className="text-[11px] mb-0.5" style={{ color: G.boneDim }}>They offer:</div>
       <ItemsList items={offer.offer_items} />
       {offer.request_items.length > 0 && (
         <>
-          <div className="text-[11px] text-white/50 mt-2 mb-0.5">They want:</div>
+          <div className="text-[11px] mt-2 mb-0.5" style={{ color: G.boneDim }}>They want:</div>
           <ItemsList items={offer.request_items} />
         </>
       )}
       {missingItems.length > 0 && (
-        <div className="mt-2 text-[11px] text-red-400">Missing: {missingItems.join(', ')}</div>
+        <div className="mt-2 text-[11px]" style={{ color: G.neg }}>Missing: {missingItems.join(', ')}</div>
       )}
-      {msg && <div className="mt-1 text-[11px] text-green-400">{msg}</div>}
+      {msg && <div className="mt-1 text-[11px]" style={{ color: G.pos }}>{msg}</div>}
       <div className="flex gap-2 mt-3">
         <button
           disabled={busy || !canAccept}
           onClick={handleAccept}
           className={`${BTN} flex-1`}
-          style={{ background: canAccept ? 'rgba(34,197,94,0.18)' : 'rgba(255,255,255,0.04)', color: canAccept ? '#4ade80' : '#64748b', border: `1px solid ${canAccept ? 'rgba(34,197,94,0.35)' : 'rgba(255,255,255,0.08)'}` }}
+          style={{
+            background: canAccept ? `rgba(122,184,160,0.18)` : G.ash,
+            color: canAccept ? G.pos : G.boneDim,
+            border: canAccept ? `1px solid rgba(122,184,160,0.4)` : G.rowBdr,
+          }}
         >
           {busy ? '…' : '✓ Accept'}
         </button>
@@ -123,9 +146,9 @@ function InboxCard({
           onClick={handleDecline}
           className={`${BTN} flex-1`}
           style={{
-            background: confirmDecline ? 'rgba(239,68,68,0.18)' : 'rgba(255,255,255,0.04)',
-            color: confirmDecline ? '#f87171' : '#94a3b8',
-            border: `1px solid ${confirmDecline ? 'rgba(239,68,68,0.35)' : 'rgba(255,255,255,0.08)'}`,
+            background: confirmDecline ? `rgba(184,122,122,0.18)` : G.ash,
+            color: confirmDecline ? G.neg : G.bone,
+            border: confirmDecline ? `1px solid rgba(184,122,122,0.4)` : G.rowBdr,
           }}
         >
           {confirmDecline ? '✕ Confirm Decline' : 'Decline'}
@@ -154,16 +177,16 @@ function SentCard({ offer, onCancel }: { offer: TradeOffer; onCancel: (o: TradeO
   }
 
   return (
-    <div className="rounded-lg p-3 mb-2" style={{ background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.09)' }}>
+    <div className="rounded-lg p-3 mb-2" style={{ background: G.rowBg, border: G.rowBdr }}>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-black text-white/70">To {offer.recipient_name}</span>
-        <span className="text-[10px] text-white/30">{expiresIn}d left</span>
+        <span className="text-[11px] font-black" style={{ color: G.bone }}>To {offer.recipient_name}</span>
+        <span className="text-[10px]" style={{ color: G.boneDim }}>{expiresIn}d left</span>
       </div>
-      <div className="text-[11px] text-white/50 mb-0.5">You offer:</div>
+      <div className="text-[11px] mb-0.5" style={{ color: G.boneDim }}>You offer:</div>
       <ItemsList items={offer.offer_items} />
       {offer.request_items.length > 0 && (
         <>
-          <div className="text-[11px] text-white/50 mt-2 mb-0.5">You want:</div>
+          <div className="text-[11px] mt-2 mb-0.5" style={{ color: G.boneDim }}>You want:</div>
           <ItemsList items={offer.request_items} />
         </>
       )}
@@ -173,9 +196,9 @@ function SentCard({ offer, onCancel }: { offer: TradeOffer; onCancel: (o: TradeO
           onClick={handleCancel}
           className={`${BTN} flex-1`}
           style={{
-            background: confirmCancel ? 'rgba(239,68,68,0.18)' : 'rgba(255,255,255,0.04)',
-            color: confirmCancel ? '#f87171' : '#94a3b8',
-            border: `1px solid ${confirmCancel ? 'rgba(239,68,68,0.35)' : 'rgba(255,255,255,0.08)'}`,
+            background: confirmCancel ? `rgba(184,122,122,0.18)` : G.ash,
+            color: confirmCancel ? G.neg : G.bone,
+            border: confirmCancel ? `1px solid rgba(184,122,122,0.4)` : G.rowBdr,
           }}
         >
           {confirmCancel ? '✕ Confirm Cancel' : 'Cancel Offer'}
@@ -194,14 +217,14 @@ function ReceiptCard({ receipt, onClaim }: { receipt: TradeReceipt; onClaim: (r:
     : `From ${receipt.sender_name}`;
 
   return (
-    <div className="rounded-lg p-3 mb-2" style={{ background: 'rgba(34,197,94,0.07)', border: '1px solid rgba(34,197,94,0.2)' }}>
-      <div className="text-[11px] font-bold mb-2" style={{ color: isCancelled ? '#94a3b8' : '#4ade80' }}>{from}</div>
+    <div className="rounded-lg p-3 mb-2" style={{ background: G.rowBg, border: G.rowBdr }}>
+      <div className="text-[11px] font-bold mb-2" style={{ color: isCancelled ? G.boneDim : G.bone }}>{from}</div>
       <ItemsList items={receipt.items} />
       <button
         disabled={busy}
         onClick={() => { setBusy(true); onClaim(receipt).finally(() => setBusy(false)); }}
         className={`${BTN} mt-3 w-full`}
-        style={{ background: 'rgba(34,197,94,0.18)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.35)' }}
+        style={{ background: G.ash, color: G.bright, border: G.rowBdrHot }}
       >
         {busy ? '…' : '🎁 Claim Items'}
       </button>
@@ -416,31 +439,31 @@ export function TradeTab() {
   ];
 
   return (
-    <div className="flex flex-col min-h-full" style={{ background: 'rgba(6,9,18,0.7)' }}>
+    <div className="flex flex-col min-h-full" style={{ background: G.sectionBg }}>
       {/* Header */}
-      <div className="flex-shrink-0 px-5 pt-5 pb-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.10)' }}>
-        <h2 className="text-2xl font-black tracking-tight" style={{ color: '#818cf8', textShadow: '0 0 16px rgba(129,140,248,0.35)' }}>
+      <div className="flex-shrink-0 px-5 pt-5 pb-3 border-b" style={{ borderColor: 'rgba(55,70,90,0.65)' }}>
+        <h2 className="text-2xl font-black tracking-tight" style={{ color: G.bone }}>
           🤝 Trading
         </h2>
-        <p className="text-[11px] text-white/40 mt-0.5">Send items to other players · Offers expire in 7 days</p>
+        <p className="text-[11px] mt-0.5" style={{ color: G.boneDim }}>Send items to other players · Offers expire in 7 days</p>
       </div>
 
       {/* Sub-tab bar */}
-      <div className="flex-shrink-0 flex border-b" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+      <div className="flex-shrink-0 flex border-b" style={{ borderColor: 'rgba(55,70,90,0.65)' }}>
         {SUB_TABS.map(t => (
           <button
             key={t.id}
             onClick={() => setSub(t.id)}
             className="flex items-center gap-1 px-4 py-2 text-[12px] font-medium transition-all whitespace-nowrap"
             style={{
-              color: sub === t.id ? '#818cf8' : '#64748b',
-              borderBottom: sub === t.id ? '2px solid #818cf8' : '2px solid transparent',
-              background: sub === t.id ? 'rgba(129,140,248,0.07)' : 'transparent',
+              color: sub === t.id ? G.bright : G.boneDim,
+              borderBottom: sub === t.id ? `2px solid ${G.bright}` : '2px solid transparent',
+              background: sub === t.id ? 'rgba(138,170,200,0.07)' : 'transparent',
             }}
           >
             {t.label}
             {t.badge ? (
-              <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black" style={{ background: '#818cf8', color: '#fff' }}>{t.badge}</span>
+              <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black" style={{ background: G.ash, color: G.bright }}>{t.badge}</span>
             ) : null}
           </button>
         ))}
@@ -449,7 +472,7 @@ export function TradeTab() {
       {/* Notification banner */}
       {notify && (
         <div className="flex-shrink-0 px-4 py-2 text-[12px] font-medium text-center"
-          style={{ background: 'rgba(129,140,248,0.12)', color: '#c4b5fd', borderBottom: '1px solid rgba(129,140,248,0.2)' }}>
+          style={{ background: G.rowBg, color: G.bone, borderBottom: G.rowBdr }}>
           {notify}
         </div>
       )}
@@ -462,7 +485,11 @@ export function TradeTab() {
           <div>
             {sendMsg && (
               <div className="mb-3 px-3 py-2 rounded text-[12px] font-medium"
-                style={{ background: sendMsg.startsWith('✓') ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.12)', color: sendMsg.startsWith('✓') ? '#4ade80' : '#f87171', border: `1px solid ${sendMsg.startsWith('✓') ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.3)'}` }}>
+                style={{
+                  background: sendMsg.startsWith('✓') ? 'rgba(122,184,160,0.12)' : 'rgba(184,122,122,0.12)',
+                  color: sendMsg.startsWith('✓') ? G.pos : G.neg,
+                  border: sendMsg.startsWith('✓') ? '1px solid rgba(122,184,160,0.3)' : '1px solid rgba(184,122,122,0.3)',
+                }}>
                 {sendMsg}
               </div>
             )}
@@ -470,9 +497,13 @@ export function TradeTab() {
             <SectionLabel>Recipient Player</SectionLabel>
             {recipient ? (
               <div className="flex items-center justify-between px-3 py-2 rounded-lg mb-2"
-                style={{ background: 'rgba(129,140,248,0.12)', border: '1px solid rgba(129,140,248,0.3)' }}>
-                <span className="text-[13px] font-bold" style={{ color: '#c4b5fd' }}>⚔️ {recipient}</span>
-                <button onClick={() => { setRecipient(''); setPlayerSearch(''); }} className="text-[11px] text-white/40 hover:text-white/70">✕ Change</button>
+                style={{ background: 'rgba(74,98,120,0.18)', border: G.rowBdrHot }}>
+                <span className="text-[13px] font-bold" style={{ color: G.bright }}>⚔️ {recipient}</span>
+                <button onClick={() => { setRecipient(''); setPlayerSearch(''); }}
+                  className="text-[11px] transition-colors"
+                  style={{ color: G.boneDim }}
+                  onMouseEnter={e => (e.currentTarget.style.color = G.bone)}
+                  onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>✕ Change</button>
               </div>
             ) : (
               <>
@@ -482,20 +513,22 @@ export function TradeTab() {
                   value={playerSearch}
                   onChange={e => setPlayerSearch(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg text-[12px] mb-2 outline-none"
-                  style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)', color: '#e2e8f0' }}
+                  style={{ background: G.ashDim, border: G.rowBdr, color: G.bone }}
                 />
-                {loading && <div className="text-[11px] text-white/30 mb-2">Loading players…</div>}
+                {loading && <div className="text-[11px] mb-2" style={{ color: G.boneDim }}>Loading players…</div>}
                 <div className="max-h-40 overflow-y-auto rounded-lg mb-2" style={{ scrollbarWidth: 'none' }}>
                   {filteredPlayers.slice(0, 50).map(p => (
                     <button key={p.username} onClick={() => setRecipient(p.username)}
-                      className="w-full flex items-center justify-between px-3 py-2 text-[12px] hover:bg-white/5 transition-colors text-left"
-                      style={{ borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-                      <span className="text-white/80">{p.username}</span>
-                      <span className="text-white/30">Lv {p.player_level}</span>
+                      className="w-full flex items-center justify-between px-3 py-2 text-[12px] transition-colors text-left"
+                      style={{ background: G.rowBg, borderBottom: G.rowBdr, color: G.bone }}
+                      onMouseEnter={e => (e.currentTarget.style.background = G.ash)}
+                      onMouseLeave={e => (e.currentTarget.style.background = G.rowBg)}>
+                      <span style={{ color: G.bone }}>{p.username}</span>
+                      <span style={{ color: G.boneDim }}>Lv {p.player_level}</span>
                     </button>
                   ))}
                   {filteredPlayers.length === 0 && !loading && (
-                    <div className="px-3 py-2 text-[11px] text-white/30">No players found</div>
+                    <div className="px-3 py-2 text-[11px]" style={{ color: G.boneDim }}>No players found</div>
                   )}
                 </div>
               </>
@@ -505,12 +538,12 @@ export function TradeTab() {
             <SectionLabel>Items You're Offering</SectionLabel>
             <div className="flex flex-wrap gap-1 mb-2">
               {offerBag.map(it => <ItemPill key={it.key} item={it} onRemove={() => removeFromBasket('offer', it.key)} />)}
-              {offerBag.length === 0 && <span className="text-[11px] text-white/30 italic">None added yet</span>}
+              {offerBag.length === 0 && <span className="text-[11px] italic" style={{ color: G.boneDim }}>None added yet</span>}
             </div>
             <button
               onClick={() => { setPickerFor('offer'); setPickerQ(''); setPicked(null); setPickedQty(1); }}
               className={`${BTN} mb-3`}
-              style={{ background: 'rgba(99,102,241,0.12)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.25)' }}>
+              style={{ background: G.ash, color: G.bright, border: G.rowBdrHot }}>
               ＋ Add Item
             </button>
 
@@ -518,12 +551,12 @@ export function TradeTab() {
             <SectionLabel>Items You're Requesting (Optional)</SectionLabel>
             <div className="flex flex-wrap gap-1 mb-2">
               {reqBag.map(it => <ItemPill key={it.key} item={it} onRemove={() => removeFromBasket('request', it.key)} />)}
-              {reqBag.length === 0 && <span className="text-[11px] text-white/30 italic">None — send as a gift</span>}
+              {reqBag.length === 0 && <span className="text-[11px] italic" style={{ color: G.boneDim }}>None — send as a gift</span>}
             </div>
             <button
               onClick={() => { setPickerFor('request'); setPickerQ(''); setPicked(null); setPickedQty(1); }}
               className={`${BTN} mb-4`}
-              style={{ background: 'rgba(99,102,241,0.12)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.25)' }}>
+              style={{ background: G.ash, color: G.bright, border: G.rowBdrHot }}>
               ＋ Add Request
             </button>
 
@@ -531,7 +564,7 @@ export function TradeTab() {
               disabled={!recipient || offerBag.length === 0 || sending}
               onClick={handleSend}
               className={`${BTN} w-full py-2.5`}
-              style={{ background: 'rgba(129,140,248,0.18)', color: '#c4b5fd', border: '1px solid rgba(129,140,248,0.35)', fontSize: '13px' }}>
+              style={{ background: 'rgba(74,100,128,0.35)', color: G.bright, border: G.rowBdrHot, fontSize: '13px' }}>
               {sending ? 'Sending…' : `🤝 Send Trade Offer${recipient ? ` to ${recipient}` : ''}`}
             </button>
 
@@ -540,12 +573,15 @@ export function TradeTab() {
               <div className="fixed inset-0 z-50 flex items-end justify-center" style={{ background: 'rgba(0,0,0,0.6)' }}
                 onClick={(e) => { if (e.target === e.currentTarget) { setPickerFor(null); setPicked(null); } }}>
                 <div className="w-full max-w-sm rounded-t-2xl p-4 pb-6"
-                  style={{ background: '#0d1117', border: '1px solid rgba(129,140,248,0.25)', maxHeight: '70vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                  style={{ background: G.sectionBg, border: G.sectionBdr, maxHeight: '70vh', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[13px] font-bold text-white/80">
+                    <span className="text-[13px] font-bold" style={{ color: G.bone }}>
                       {pickerFor === 'offer' ? 'Add Item to Offer' : 'Add Item to Request'}
                     </span>
-                    <button onClick={() => { setPickerFor(null); setPicked(null); }} className="text-white/40 hover:text-white/70">✕</button>
+                    <button onClick={() => { setPickerFor(null); setPicked(null); }}
+                      style={{ color: G.boneDim }}
+                      onMouseEnter={e => (e.currentTarget.style.color = G.bone)}
+                      onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>✕</button>
                   </div>
 
                   {!picked ? (
@@ -557,32 +593,38 @@ export function TradeTab() {
                         onChange={e => setPickerQ(e.target.value)}
                         autoFocus
                         className="w-full px-3 py-2 rounded-lg text-[12px] mb-2 outline-none"
-                        style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.10)', color: '#e2e8f0' }}
+                        style={{ background: G.ashDim, border: G.rowBdr, color: G.bone }}
                       />
                       <div className="overflow-y-auto flex-1" style={{ scrollbarWidth: 'none' }}>
                         {filteredPicker.map(item => (
                           <button key={item.key} onClick={() => { setPicked(item); setPickedQty(1); }}
-                            className={`${ROW} w-full hover:bg-white/5 transition-colors`}>
+                            className={`${ROW} w-full transition-colors`}
+                            style={{ background: 'transparent' }}
+                            onMouseEnter={e => (e.currentTarget.style.background = G.ash)}
+                            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
                             <span className="text-base">{item.emoji}</span>
                             <span className="flex-1 text-left" style={{ color: item.color }}>{item.label}</span>
-                            <span className="text-white/40">×{fmtN(item.qty)}</span>
+                            <span style={{ color: G.boneDim }}>×{fmtN(item.qty)}</span>
                           </button>
                         ))}
-                        {filteredPicker.length === 0 && <div className="text-[11px] text-white/30 px-3 py-2">No items found</div>}
+                        {filteredPicker.length === 0 && <div className="text-[11px] px-3 py-2" style={{ color: G.boneDim }}>No items found</div>}
                       </div>
                     </>
                   ) : (
                     <div className="flex flex-col gap-3">
-                      <div className={`${ROW} rounded-lg`} style={{ background: 'rgba(255,255,255,0.05)' }}>
+                      <div className={`${ROW} rounded-lg`} style={{ background: G.rowBg }}>
                         <span className="text-xl">{picked.emoji}</span>
                         <div className="flex-1">
                           <div className="text-[13px] font-bold" style={{ color: picked.color }}>{picked.label}</div>
-                          <div className="text-[10px] text-white/40">You own: {fmtN(picked.qty)}</div>
+                          <div className="text-[10px]" style={{ color: G.boneDim }}>You own: {fmtN(picked.qty)}</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
                         <button onClick={() => setPickedQty(q => Math.max(1, q - 1))}
-                          className="w-8 h-8 rounded-lg text-lg font-bold text-white/60 hover:text-white hover:bg-white/10 transition-colors">−</button>
+                          className="w-8 h-8 rounded-lg text-lg font-bold transition-colors"
+                          style={{ color: G.boneDim, background: G.ash }}
+                          onMouseEnter={e => (e.currentTarget.style.color = G.bone)}
+                          onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>−</button>
                         <input
                           type="number"
                           min={1}
@@ -590,20 +632,26 @@ export function TradeTab() {
                           value={pickedQty}
                           onChange={e => setPickedQty(Math.min(picked.qty, Math.max(1, parseInt(e.target.value) || 1)))}
                           className="flex-1 text-center px-2 py-1.5 rounded-lg text-[14px] font-bold outline-none"
-                          style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', color: '#e2e8f0' }}
+                          style={{ background: G.ashDim, border: G.rowBdr, color: G.bone }}
                         />
                         <button onClick={() => setPickedQty(q => Math.min(picked.qty, q + 1))}
-                          className="w-8 h-8 rounded-lg text-lg font-bold text-white/60 hover:text-white hover:bg-white/10 transition-colors">＋</button>
+                          className="w-8 h-8 rounded-lg text-lg font-bold transition-colors"
+                          style={{ color: G.boneDim, background: G.ash }}
+                          onMouseEnter={e => (e.currentTarget.style.color = G.bone)}
+                          onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>＋</button>
                       </div>
                       <button onClick={() => setPickedQty(picked.qty)}
-                        className="text-[11px] text-white/40 hover:text-white/60 text-center">Max ({fmtN(picked.qty)})</button>
+                        className="text-[11px] text-center transition-colors"
+                        style={{ color: G.boneDim }}
+                        onMouseEnter={e => (e.currentTarget.style.color = G.bone)}
+                        onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>Max ({fmtN(picked.qty)})</button>
                       <div className="flex gap-2">
                         <button onClick={() => setPicked(null)} className={`${BTN} flex-1`}
-                          style={{ background: 'rgba(255,255,255,0.04)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.10)' }}>
+                          style={{ background: G.ash, color: G.bone, border: G.rowBdr }}>
                           ← Back
                         </button>
                         <button onClick={() => addToBasket(pickerFor!)} className={`${BTN} flex-1`}
-                          style={{ background: 'rgba(129,140,248,0.18)', color: '#c4b5fd', border: '1px solid rgba(129,140,248,0.35)' }}>
+                          style={{ background: 'rgba(74,100,128,0.35)', color: G.bright, border: G.rowBdrHot }}>
                           Add ×{fmtN(pickedQty)}
                         </button>
                       </div>
@@ -618,9 +666,9 @@ export function TradeTab() {
         {/* ═══════ INBOX TAB ═══════ */}
         {sub === 'inbox' && (
           <div>
-            {loading && <div className="text-[11px] text-white/30 mb-3">Refreshing…</div>}
+            {loading && <div className="text-[11px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
             {offers.inbox.length === 0 && !loading && (
-              <div className="text-center py-10 text-white/25 text-[12px]">No incoming trade offers</div>
+              <div className="text-center py-10 text-[12px]" style={{ color: G.boneDim }}>No incoming trade offers</div>
             )}
             {offers.inbox.map(offer => (
               <InboxCard
@@ -638,9 +686,9 @@ export function TradeTab() {
         {/* ═══════ SENT TAB ═══════ */}
         {sub === 'sent' && (
           <div>
-            {loading && <div className="text-[11px] text-white/30 mb-3">Refreshing…</div>}
+            {loading && <div className="text-[11px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
             {offers.outbox.length === 0 && !loading && (
-              <div className="text-center py-10 text-white/25 text-[12px]">No pending outgoing offers</div>
+              <div className="text-center py-10 text-[12px]" style={{ color: G.boneDim }}>No pending outgoing offers</div>
             )}
             {offers.outbox.map(offer => (
               <SentCard key={offer.id} offer={offer} onCancel={handleCancel} />
@@ -651,9 +699,9 @@ export function TradeTab() {
         {/* ═══════ CLAIM TAB ═══════ */}
         {sub === 'claim' && (
           <div>
-            {loading && <div className="text-[11px] text-white/30 mb-3">Refreshing…</div>}
+            {loading && <div className="text-[11px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
             {receipts.length === 0 && !loading && (
-              <div className="text-center py-10 text-white/25 text-[12px]">No items waiting to be claimed</div>
+              <div className="text-center py-10 text-[12px]" style={{ color: G.boneDim }}>No items waiting to be claimed</div>
             )}
             {receipts.map(receipt => (
               <ReceiptCard key={receipt.id} receipt={receipt} onClaim={handleClaim} />

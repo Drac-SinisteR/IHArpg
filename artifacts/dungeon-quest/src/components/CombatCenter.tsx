@@ -12,6 +12,17 @@ import { fmtN } from '@/lib/utils';
 
 const FIELD_GATHER_MS = 10_000;
 
+const G = {
+  sectionBg:  'rgba(4,5,8,0.98)',
+  sectionBdr: '1px solid rgba(55,70,90,0.65)',
+  rowBg:      'rgba(9,11,16,0.97)',
+  rowBdr:     '1px solid rgba(50,65,85,0.45)',
+  accent:     '#4a6278',
+  bone:       '#b8c8d8',
+  boneDim:    '#5a7080',
+  bright:     '#8aaac8',
+};
+
 function fmtC(n: number): string {
   if (n >= 1_000_000_000_000) return (n / 1_000_000_000_000).toFixed(1).replace(/\.0$/, '') + 'T';
   if (n >= 1_000_000_000)     return (n / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'B';
@@ -640,7 +651,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             Lv.{enemy.level}
           </span>
           <span className="text-[12px] capitalize px-1.5 py-0.5 rounded"
-            style={{ background: 'rgba(255,255,255,0.07)', color: '#94a3b8', border: '1px solid rgba(255,255,255,0.12)' }}>
+            style={{ background: G.rowBg, color: G.boneDim, border: G.rowBdr }}>
             {enemy.category}
           </span>
           {(() => {
@@ -684,7 +695,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             <span className={`text-[12px] font-bold flex-shrink-0 ${bonus.color}`}>+{bonus.label}</span>
           )}
           <div className="flex-1 min-w-0">
-            <div className="flex justify-between text-[12px] mb-0.5" style={{ color: '#94a3b8' }}>
+            <div className="flex justify-between text-[12px] mb-0.5" style={{ color: G.boneDim }}>
               <span>HP</span>
               <span className="tabular-nums font-medium" style={{ color: '#e2e8f0' }}>{fmtN(enemy.hp)}/{fmtN(enemy.maxHp)}</span>
             </div>
@@ -727,7 +738,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
         return (
           <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto"
             style={{ background: 'rgba(5,8,15,0.88)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-            <span className="text-[10px] font-black uppercase tracking-widest flex-shrink-0" style={{ color: '#475569' }}>Buffs</span>
+            <span className="text-[10px] font-black uppercase tracking-widest flex-shrink-0" style={{ color: G.boneDim }}>Buffs</span>
             {xpActive && (
               <div className="flex items-center gap-1 px-2 py-0.5 rounded-full flex-shrink-0"
                 style={{ background: 'rgba(96,165,250,0.12)', border: '1px solid rgba(96,165,250,0.35)' }}>

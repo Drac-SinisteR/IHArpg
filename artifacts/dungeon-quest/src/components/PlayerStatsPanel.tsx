@@ -6,6 +6,22 @@ import { fmtN } from '@/lib/utils';
 import { getGearDef, craftFailChance, craftUpgradeChance } from '@/game/craftingData';
 import type { CraftedGearSlot } from '@/game/craftingData';
 
+const G = {
+  sectionBg:  'rgba(4,5,8,0.98)',
+  sectionBdr: '1px solid rgba(55,70,90,0.65)',
+  rowBg:      'rgba(9,11,16,0.97)',
+  rowBdr:     '1px solid rgba(50,65,85,0.45)',
+  rowBdrHot:  '1px solid rgba(100,130,165,0.7)',
+  accent:     '#4a6278',
+  bright:     '#8aaac8',
+  bone:       '#b8c8d8',
+  boneDim:    '#5a7080',
+  ash:        '#2a3a4a',
+  ashDim:     '#161e28',
+  pos:        '#7ab8a0',
+  neg:        '#b87a7a',
+};
+
 function fmtC(n: number): string {
   if (n >= 1_000_000_000_000) return (n / 1_000_000_000_000).toFixed(1).replace(/\.0$/, '') + 'T';
   if (n >= 1_000_000_000)     return (n / 1_000_000_000).toFixed(1).replace(/\.0$/, '') + 'B';
@@ -32,8 +48,8 @@ function fmtGearStat(key: string, val: number): string {
 function SectionHeader({ label }: { label: string }) {
   return (
     <div
-      className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-widest border-b"
-      style={{ color: '#94a3b8', borderColor: 'rgba(255,255,255,0.06)' }}
+      className="px-3 pt-2 pb-0.5 text-[11px] font-black uppercase tracking-wider border-b"
+      style={{ color: G.accent, borderBottom: G.sectionBdr }}
     >
       {label}
     </div>
@@ -50,13 +66,13 @@ function StatRow({
   return (
     <div className="flex items-start px-3 py-[3px]">
       <span className="text-sm mr-1.5 flex-shrink-0 w-4 text-center leading-none mt-px">{icon}</span>
-      <span className="text-[12px] flex-1 leading-tight" style={{ color: '#94a3b8' }}>{label}</span>
+      <span className="text-[12px] flex-1 leading-tight" style={{ color: G.boneDim }}>{label}</span>
       <div className="flex flex-col items-end">
-        <span className="text-[12px] font-bold tabular-nums" style={{ color: valueColor ?? '#e2e8f0' }}>
+        <span className="text-[12px] font-bold tabular-nums" style={{ color: valueColor ?? G.bone }}>
           {value}{buffLabel && <span style={{ color: '#f87171', fontWeight: 900 }}> {buffLabel}</span>}
         </span>
         {sub && (
-          <span className="text-[10px] tabular-nums" style={{ color: 'rgba(148,163,184,0.45)' }}>
+          <span className="text-[10px] tabular-nums" style={{ color: G.boneDim }}>
             {sub}
           </span>
         )}
@@ -231,58 +247,58 @@ export function PlayerStatsPanel() {
     <div
       className="flex flex-col h-full overflow-y-auto"
       style={{
-        background: '#0d1117',
+        background: G.sectionBg,
         scrollbarWidth: 'thin',
-        scrollbarColor: 'rgba(255,255,255,0.06) transparent',
+        scrollbarColor: `${G.ash} transparent`,
       }}
     >
       <SectionHeader label="Stats" />
 
       <div className="px-3 pt-1 pb-1.5">
-        <div className="flex justify-between text-[11px] mb-1" style={{ color: '#94a3b8' }}>
+        <div className="flex justify-between text-[11px] mb-1" style={{ color: G.boneDim }}>
           <span>XP</span>
           <span className="tabular-nums">{fmtC(player.xp)} / {fmtC(player.xpToNext)}</span>
         </div>
         <HpBar current={player.xp} max={player.xpToNext} color="xp" size="sm" showText={false} />
       </div>
 
-      <div className="mx-3 my-0.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+      <div className="mx-3 my-0.5 border-t" style={{ borderColor: 'rgba(55,70,90,0.35)' }} />
 
-      {/* ATK */}
+      {/* ATK — keep rage orange/red: meaningful buff state */}
       <StatRow
         icon={rageActive || craftRageActive ? '🔥' : '⚔'}
         label="ATK"
         value={fmtC(totalAtk)}
         sub={atkSub}
-        valueColor={rageActive || craftRageActive ? '#f87171' : gearAtkContrib > 0 ? '#fb923c' : '#ffffff'}
+        valueColor={rageActive || craftRageActive ? '#f87171' : gearAtkContrib > 0 ? '#fb923c' : G.bone}
         buffLabel={atkBuffLabel}
       />
 
-      {/* DEF */}
+      {/* DEF — keep ironskin blue: meaningful buff state */}
       <StatRow
         icon={ironskinActive ? '🔵' : '🛡'}
         label="DEF"
         value={ironskinActive ? `${fmtC(totalDef)} (+${(5 + (ironskinLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalDef)}
         sub={defSub}
-        valueColor={ironskinActive ? '#60a5fa' : gearDefContrib > 0 ? '#93c5fd' : '#ffffff'}
+        valueColor={ironskinActive ? '#60a5fa' : gearDefContrib > 0 ? '#93c5fd' : G.bone}
       />
 
-      {/* Agility */}
+      {/* Agility — keep burst green: meaningful buff state */}
       <StatRow
         icon={burstActive ? '🟢' : '⚡'}
         label="Agil"
         value={burstActive ? `${player.agility} (+${(5 + (burstLvl - 1) * 0.1).toFixed(1)}% Dodge)` : String(player.agility)}
-        valueColor={burstActive ? '#86efac' : '#ffffff'}
+        valueColor={burstActive ? '#86efac' : G.bone}
       />
 
-      <div className="mx-3 my-1 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
+      <div className="mx-3 my-1 border-t" style={{ borderColor: 'rgba(55,70,90,0.35)' }} />
 
-      {/* Dodge */}
+      {/* Dodge — keep burst green: meaningful buff state */}
       <StatRow
         icon="💨"
         label="Dodge"
         value={burstActive ? `${(effectiveDodge * 100).toFixed(1)}%` : `${(player.dodge * 100).toFixed(1)}%`}
-        valueColor={burstActive ? '#86efac' : '#ffffff'}
+        valueColor={burstActive ? '#86efac' : G.bone}
       />
 
       {/* Crit % */}
@@ -291,7 +307,7 @@ export function PlayerStatsPanel() {
         label="Crit%"
         value={`${(totalCrit * 100).toFixed(1)}%`}
         sub={critSub}
-        valueColor={gearCrit > 0 ? '#f87171' : '#ffffff'}
+        valueColor={gearCrit > 0 ? '#f87171' : G.bone}
       />
 
       {/* Crit × */}
@@ -300,7 +316,7 @@ export function PlayerStatsPanel() {
         label="Crit×"
         value={`×${totalCritDmg.toFixed(2)}`}
         sub={critDmgSub}
-        valueColor={gearCritDmg > 0 || gemCritDmgMult > 1 ? '#fbbf24' : '#ffffff'}
+        valueColor={gearCritDmg > 0 || gemCritDmgMult > 1 ? '#fbbf24' : G.bone}
       />
 
       {/* XP & Gold % from gear (only shown when non-zero) */}
@@ -315,17 +331,21 @@ export function PlayerStatsPanel() {
 
       <StatRow icon="🏰"  label="Fort."  value={`Lv.${sfLevel}`}  valueColor="#38bdf8" />
       <StatRow icon="🌲"  label="Wood"   value={fmtC(wood)}        valueColor="#86efac" />
-      <StatRow icon="⛰"   label="Ore"    value={fmtC(ore)}         valueColor="#cbd5e1" />
+      <StatRow icon="⛰"   label="Ore"    value={fmtC(ore)}         valueColor={G.bone} />
       <StatRow icon="🪨"  label="Stone"  value={fmtC(stone)}       valueColor="#fdba74" />
       <StatRow icon="🐟"  label="Fish"   value={fmtC(fish)}        valueColor="#67e8f9" />
 
       {/* ── Crafted Gear ─────────────────────────────────────────── */}
-      <div className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-widest border-b flex items-center gap-2"
-        style={{ color: '#94a3b8', borderColor: 'rgba(255,255,255,0.06)' }}>
+      <div
+        className="px-3 pt-2 pb-0.5 text-[11px] font-black uppercase tracking-wider border-b flex items-center gap-2"
+        style={{ color: G.accent, borderBottom: G.sectionBdr }}
+      >
         <span>Crafted Gear</span>
         {equippedCount > 0 && (
-          <span className="ml-auto text-[10px] font-black px-1.5 py-px rounded-full"
-            style={{ background: 'rgba(74,222,128,0.12)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.2)' }}>
+          <span
+            className="ml-auto text-[10px] font-black px-1.5 py-px rounded-full"
+            style={{ background: G.ash, color: G.bright }}
+          >
             {equippedCount}/5
           </span>
         )}
@@ -341,9 +361,9 @@ export function PlayerStatsPanel() {
             return (
               <div key={slot}
                 className="flex items-center gap-1.5 px-2 py-1 rounded"
-                style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                style={{ background: G.ashDim, border: G.rowBdr }}>
                 <span className="text-sm leading-none opacity-30">{meta.emoji}</span>
-                <span className="text-[11px] italic" style={{ color: 'rgba(148,163,184,0.30)' }}>
+                <span className="text-[11px] italic" style={{ color: G.boneDim }}>
                   {meta.label} — empty
                 </span>
               </div>
@@ -357,18 +377,18 @@ export function PlayerStatsPanel() {
             <div key={slot}
               className="rounded px-2 pt-1.5 pb-1"
               style={{
-                background: `${meta.color}08`,
-                border: `1px solid ${meta.color}28`,
+                background: G.rowBg,
+                border: G.rowBdr,
                 borderLeft: `3px solid ${meta.color}99`,
               }}>
               <div className="flex items-center gap-1 mb-1">
                 <span className="text-sm leading-none flex-shrink-0">{meta.emoji}</span>
                 <span className="text-[12px] font-bold flex-1 leading-tight truncate"
-                  style={{ color: meta.color }}>
+                  style={{ color: G.bone }}>
                   {def.name}
                 </span>
                 <span className="text-[10px] font-black flex-shrink-0 px-1 py-px rounded"
-                  style={{ background: `${meta.color}1a`, color: meta.color, letterSpacing: '0.05em' }}>
+                  style={{ background: G.ash, color: G.bright, letterSpacing: '0.05em' }}>
                   {tierLabel}
                 </span>
               </div>
@@ -379,10 +399,10 @@ export function PlayerStatsPanel() {
                   if (!sm) return null;
                   return (
                     <div key={k} className="flex items-center justify-between">
-                      <span className="text-[10px] uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.6)' }}>
+                      <span className="text-[10px] uppercase tracking-wider" style={{ color: G.boneDim }}>
                         {sm.label}
                       </span>
-                      <span className="text-[11px] font-black tabular-nums" style={{ color: sm.color }}>
+                      <span className="text-[11px] font-black tabular-nums" style={{ color: G.bright }}>
                         {fmtGearStat(k, v as number)}
                       </span>
                     </div>
@@ -412,8 +432,8 @@ export function PlayerStatsPanel() {
         if (parts.length === 0) return null;
         return (
           <div className="mx-2 mb-2 px-2 py-1.5 rounded"
-            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
-            <div className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: '#64748b' }}>
+            style={{ background: G.rowBg, border: G.rowBdr }}>
+            <div className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: G.boneDim }}>
               Total from gear
             </div>
             <div className="flex flex-col gap-px">
@@ -422,10 +442,10 @@ export function PlayerStatsPanel() {
                 if (!sm) return null;
                 return (
                   <div key={k} className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.5)' }}>
+                    <span className="text-[10px] uppercase tracking-wider" style={{ color: G.boneDim }}>
                       {sm.label}
                     </span>
-                    <span className="text-[11px] font-black tabular-nums" style={{ color: sm.color }}>
+                    <span className="text-[11px] font-black tabular-nums" style={{ color: G.bright }}>
                       {fmtGearStat(k, v)}
                     </span>
                   </div>
@@ -447,16 +467,16 @@ export function PlayerStatsPanel() {
             <div key={key}
               className="rounded px-2 py-1.5"
               style={{
-                background: `${color}08`,
-                border: `1px solid ${color}20`,
+                background: G.rowBg,
+                border: G.rowBdr,
                 borderLeft: `3px solid ${color}80`,
               }}>
               <div className="flex items-center gap-1.5 mb-1">
                 <span className="text-sm leading-none flex-shrink-0">{emoji}</span>
-                <span className="text-[12px] font-bold flex-1" style={{ color }}>{label}</span>
+                <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>{label}</span>
                 <span
                   className="text-[11px] font-black px-1.5 py-px rounded"
-                  style={{ background: `${color}1a`, color, letterSpacing: '0.05em' }}
+                  style={{ background: G.ash, color: G.bright, letterSpacing: '0.05em' }}
                 >
                   Lv.{lvl}
                 </span>
@@ -464,20 +484,20 @@ export function PlayerStatsPanel() {
               <div className="flex gap-2">
                 <div className="flex-1">
                   <div className="flex justify-between mb-0.5">
-                    <span className="text-[9px] uppercase tracking-widest" style={{ color: 'rgba(148,163,184,0.5)' }}>Fail</span>
-                    <span className="text-[10px] font-bold tabular-nums" style={{ color: '#f87171' }}>{fail.toFixed(1)}%</span>
+                    <span className="text-[9px] uppercase tracking-widest" style={{ color: G.boneDim }}>Fail</span>
+                    <span className="text-[10px] font-bold tabular-nums" style={{ color: G.neg }}>{fail.toFixed(1)}%</span>
                   </div>
-                  <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(248,113,113,0.15)' }}>
-                    <div style={{ width: `${Math.min(100, (fail / 25) * 100)}%`, height: '100%', background: '#f87171', borderRadius: '9999px' }} />
+                  <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(184,122,122,0.15)' }}>
+                    <div style={{ width: `${Math.min(100, (fail / 25) * 100)}%`, height: '100%', background: G.neg, borderRadius: '9999px' }} />
                   </div>
                 </div>
                 <div className="flex-1">
                   <div className="flex justify-between mb-0.5">
-                    <span className="text-[9px] uppercase tracking-widest" style={{ color: 'rgba(148,163,184,0.5)' }}>Upgrade</span>
-                    <span className="text-[10px] font-bold tabular-nums" style={{ color: '#4ade80' }}>{upg.toFixed(1)}%</span>
+                    <span className="text-[9px] uppercase tracking-widest" style={{ color: G.boneDim }}>Upgrade</span>
+                    <span className="text-[10px] font-bold tabular-nums" style={{ color: G.bright }}>{upg.toFixed(1)}%</span>
                   </div>
-                  <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(74,222,128,0.15)' }}>
-                    <div style={{ width: `${Math.min(100, (upg / 15) * 100)}%`, height: '100%', background: '#4ade80', borderRadius: '9999px' }} />
+                  <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(138,170,200,0.15)' }}>
+                    <div style={{ width: `${Math.min(100, (upg / 15) * 100)}%`, height: '100%', background: G.bright, borderRadius: '9999px' }} />
                   </div>
                 </div>
               </div>
