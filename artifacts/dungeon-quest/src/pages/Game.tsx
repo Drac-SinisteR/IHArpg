@@ -810,6 +810,10 @@ function GameContent() {
           0%, 100% { box-shadow: 0 0 0 2px rgba(140,0,0,0.12), 0 0 12px 4px rgba(160,0,0,0.35), inset 0 0 10px rgba(200,20,20,0.1); }
           50%       { box-shadow: 0 0 0 3px rgba(160,0,0,0.2),  0 0 20px 7px rgba(200,0,0,0.5),  inset 0 0 14px rgba(220,30,30,0.16); }
         }
+        @keyframes shadowDotPulse {
+          0%, 100% { opacity: 1; box-shadow: 0 0 6px 2px rgba(255,50,50,0.8); }
+          50%       { opacity: 0.6; box-shadow: 0 0 10px 4px rgba(255,80,80,0.5); }
+        }
       `}</style>
     </div>
   );

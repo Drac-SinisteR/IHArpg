@@ -149,7 +149,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         <button
           onClick={onShadowToggle}
           title={shadowMode ? 'Lift the Shadow' : 'Cast Shadow'}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded border transition-all active:scale-95"
+          className="relative flex items-center gap-1.5 px-2.5 py-1 rounded border transition-all active:scale-95"
           style={{
             background: shadowMode
               ? 'radial-gradient(circle at 40% 35%, #2a0000 0%, #060000 100%)'
@@ -162,6 +162,21 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
             transition: 'box-shadow 0.4s ease, background 0.4s ease, border-color 0.4s ease',
           }}
         >
+          {/* Active indicator dot */}
+          {shadowMode && (
+            <span style={{
+              position: 'absolute',
+              top: -4,
+              right: -4,
+              width: 8,
+              height: 8,
+              borderRadius: '50%',
+              background: '#ff3333',
+              boxShadow: '0 0 6px 2px rgba(255,50,50,0.8)',
+              animation: 'shadowDotPulse 1.2s ease-in-out infinite',
+              border: '1px solid rgba(255,100,100,0.6)',
+            }} />
+          )}
           <span style={{
             fontSize: '13px',
             lineHeight: 1,
