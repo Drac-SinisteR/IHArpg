@@ -4697,25 +4697,160 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 })()}
               </div>}
 
-              {/* ── Equipped ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest text-slate-200 font-bold mb-1.5">🏪 Equipped Gear</div>
-                <div className="grid grid-cols-3 gap-1.5">
-                  {[
-                    { slot: 'Weapon', item: weapon, bonus: `+${wpnBonus} ATK`, color: 'text-amber-300', tier: player.equipment.weaponTier },
-                    { slot: 'Armor',  item: armor,  bonus: `+${armBonus} DEF`, color: 'text-blue-300',   tier: player.equipment.armorTier  },
-                    { slot: 'Access', item: accessory, bonus: accessory.tier > 0 ? `+${accHp} HP` : 'No bonus', color: 'text-emerald-300', tier: player.equipment.accessoryTier },
-                  ].map(g => (
-                    <div key={g.slot} className="flex flex-col items-center gap-0.5 px-2 py-2 rounded-lg bg-slate-800/40 border border-slate-700/40 text-center">
-                      <span className="text-lg leading-none">{g.item.emoji}</span>
-                      <span className="text-xs text-slate-300 uppercase tracking-wide">{g.slot}</span>
-                      <span className="text-sm font-semibold text-slate-200 leading-tight">{g.item.name}</span>
-                      <span className={`text-sm font-black ${g.color} tabular-nums`}>{g.bonus}</span>
-                      {g.tier > 0 && <span className="text-xs text-slate-300">Tier {g.tier}</span>}
+              {/* ── Crafted Equipment ── */}
+              {(() => {
+                const ce = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
+                const slotOrder: CraftedGearSlot[] = ['weapon', 'armor', 'ring', 'necklace', 'talisman'];
+                const slotMeta: Record<CraftedGearSlot, { label: string; emoji: string; color: string }> = {
+                  weapon:   { label: 'Weapon',   emoji: '⚔️',  color: '#fb923c' },
+                  armor:    { label: 'Armor',    emoji: '🛡️',  color: '#60a5fa' },
+                  ring:     { label: 'Ring',     emoji: '💍',  color: '#a78bfa' },
+                  necklace: { label: 'Necklace', emoji: '📿',  color: '#f472b6' },
+                  talisman: { label: 'Talisman', emoji: '🔮',  color: '#34d399' },
+                };
+                const statMeta: Record<string, { label: string; color: string }> = {
+                  atk:        { label: 'ATK',       color: '#fb923c' },
+                  def:        { label: 'DEF',       color: '#60a5fa' },
+                  hp:         { label: 'HP',        color: '#4ade80' },
+                  critChance: { label: 'Crit%',     color: '#f87171' },
+                  critDamage: { label: 'CritDmg',   color: '#fbbf24' },
+                  xpBonus:    { label: 'XP%',       color: '#a78bfa' },
+                  goldBonus:  { label: 'Gold%',     color: '#fbbf24' },
+                  dodge:      { label: 'Dodge',     color: '#67e8f9' },
+                  healOnKill: { label: 'Lifesteal', color: '#f9a8d4' },
+                };
+                const tierRom = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+                const fmtPct = (val: number) => {
+                  const pct = val * 100;
+                  const r = Math.round(pct);
+                  return `+${r > 0 ? r : pct.toFixed(1)}%`;
+                };
+                const fmtStat = (key: string, val: number) =>
+                  ['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(key)
+                    ? fmtPct(val)
+                    : `+${fmtN(Math.round(val))}`;
+
+                const equippedCount = slotOrder.filter(s => ce[s] != null).length;
+
+                // Aggregate totals across all slots
+                const totals: Record<string, number> = {};
+                for (const slot of slotOrder) {
+                  const eq = ce[slot];
+                  if (!eq) continue;
+                  const def = getGearDef(slot, eq.typeId, eq.tier);
+                  if (!def) continue;
+                  for (const [k, v] of Object.entries(def.stats)) {
+                    if (typeof v === 'number' && v !== 0) totals[k] = (totals[k] ?? 0) + (v as number);
+                  }
+                }
+
+                return (
+                  <div>
+                    <div className="flex items-center gap-2 mb-2">
+                      <div className="text-xs uppercase tracking-widest text-slate-200 font-bold">⚒️ Crafted Equipment</div>
+                      {equippedCount > 0 && (
+                        <span className="text-xs font-black px-1.5 py-px rounded-full"
+                          style={{ background: 'rgba(74,222,128,0.12)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.2)' }}>
+                          {equippedCount}/5
+                        </span>
+                      )}
                     </div>
-                  ))}
-                </div>
-              </div>
+
+                    <div className="flex flex-col gap-1.5">
+                      {slotOrder.map(slot => {
+                        const meta = slotMeta[slot];
+                        const eq   = ce[slot];
+                        const def  = eq ? getGearDef(slot, eq.typeId, eq.tier) : null;
+
+                        if (!def || !eq) {
+                          return (
+                            <div key={slot} className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
+                              style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                              <span className="text-base leading-none opacity-25">{meta.emoji}</span>
+                              <span className="text-xs italic" style={{ color: 'rgba(148,163,184,0.3)' }}>
+                                {meta.label} — empty
+                              </span>
+                            </div>
+                          );
+                        }
+
+                        const tierLabel = tierRom[eq.tier - 1] ?? `T${eq.tier}`;
+                        const stats = Object.entries(def.stats).filter(([, v]) => typeof v === 'number' && (v as number) !== 0);
+
+                        return (
+                          <div key={slot} className="rounded-lg px-3 py-2"
+                            style={{
+                              background: `${meta.color}08`,
+                              border: `1px solid ${meta.color}25`,
+                              borderLeft: `3px solid ${meta.color}90`,
+                            }}>
+                            {/* Name row */}
+                            <div className="flex items-center gap-1.5 mb-1.5">
+                              <span className="text-sm leading-none flex-shrink-0">{meta.emoji}</span>
+                              <span className="text-sm font-bold flex-1 leading-tight truncate" style={{ color: meta.color }}>
+                                {def.name}
+                              </span>
+                              <span className="text-[10px] font-black flex-shrink-0 px-1.5 py-px rounded"
+                                style={{ background: `${meta.color}1a`, color: meta.color }}>
+                                {tierLabel}
+                              </span>
+                            </div>
+                            {/* Stat rows */}
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                              {stats.map(([k, v]) => {
+                                const sm = statMeta[k];
+                                if (!sm) return null;
+                                return (
+                                  <div key={k} className="flex items-center justify-between">
+                                    <span className="text-[10px] uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.55)' }}>
+                                      {sm.label}
+                                    </span>
+                                    <span className="text-[11px] font-black tabular-nums" style={{ color: sm.color }}>
+                                      {fmtStat(k, v as number)}
+                                    </span>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Total bonuses summary */}
+                    {equippedCount > 0 && Object.keys(totals).length > 0 && (
+                      <div className="mt-2 px-3 py-2 rounded-lg"
+                        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                        <div className="text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>
+                          Total from all gear
+                        </div>
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
+                          {Object.entries(totals).map(([k, v]) => {
+                            const sm = statMeta[k];
+                            if (!sm) return null;
+                            return (
+                              <div key={k} className="flex items-center justify-between">
+                                <span className="text-[10px] uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.45)' }}>
+                                  {sm.label}
+                                </span>
+                                <span className="text-[11px] font-black tabular-nums" style={{ color: sm.color }}>
+                                  {fmtStat(k, v)}
+                                </span>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {equippedCount === 0 && (
+                      <p className="text-xs italic mt-1" style={{ color: '#475569' }}>
+                        No crafted gear equipped — visit the ⚗️ Crafting tab to forge and equip gear.
+                      </p>
+                    )}
+                  </div>
+                );
+              })()}
 
               {/* ── Lifetime & Session ── */}
               <div className="grid grid-cols-2 gap-2">
