@@ -3,6 +3,8 @@ import { WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
 import { getTotalAttack, getTotalDefense } from '@/game/engine';
 import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
+import { getGearDef } from '@/game/craftingData';
+import type { CraftedGearSlot } from '@/game/craftingData';
 
 function fmtC(n: number): string {
   if (n >= 1_000_000_000_000) return (n / 1_000_000_000_000).toFixed(1).replace(/\.0$/, '') + 'T';
@@ -10,6 +12,15 @@ function fmtC(n: number): string {
   if (n >= 1_000_000)         return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
   if (n >= 10_000)            return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
   return fmtN(n);
+}
+
+function fmtGearStat(key: string, val: number): string {
+  if (['critChance', 'critDamage', 'xpBonus', 'goldBonus', 'dodge', 'healOnKill'].includes(key)) {
+    const pct = val * 100;
+    const rounded = Math.round(pct);
+    return `+${rounded > 0 ? rounded : pct.toFixed(1)}%`;
+  }
+  return `+${fmtC(Math.round(val))}`;
 }
 
 function SectionHeader({ label }: { label: string }) {
@@ -30,16 +41,55 @@ function StatRow({
     <div className="flex items-center px-3 py-[3px]">
       <span className="text-sm mr-1.5 flex-shrink-0 w-4 text-center leading-none">{icon}</span>
       <span className="text-[12px] flex-1 leading-tight" style={{ color: '#94a3b8' }}>{label}</span>
-      <span
-        className="text-[12px] font-bold tabular-nums"
-        style={{ color: valueColor ?? '#e2e8f0' }}
-      >
+      <span className="text-[12px] font-bold tabular-nums" style={{ color: valueColor ?? '#e2e8f0' }}>
         {value}
       </span>
     </div>
   );
 }
 
+function GearRow({ slot, name, bonus, bonusColor }: { slot: string; name: string; bonus: string; bonusColor: string }) {
+  return (
+    <div className="flex items-center justify-between text-[12px]">
+      <span
+        className="flex-shrink-0 w-4 h-4 flex items-center justify-center rounded text-[10px] font-black leading-none"
+        style={{ background: 'rgba(255,255,255,0.08)', color: '#94a3b8' }}
+      >
+        {slot}
+      </span>
+      <span className="flex-1 px-1.5 truncate" style={{ color: '#e2e8f0' }}>{name}</span>
+      <span className="font-bold tabular-nums flex-shrink-0" style={{ color: bonusColor }}>{bonus}</span>
+    </div>
+  );
+}
+
+/* ── crafted gear constants ─────────────────────────────────────────────── */
+const SLOT_ORDER: CraftedGearSlot[] = ['weapon', 'armor', 'ring', 'necklace', 'talisman'];
+
+const SLOT_META: Record<CraftedGearSlot, { label: string; emoji: string; color: string }> = {
+  weapon:   { label: 'Weapon',   emoji: '⚔️',  color: '#fb923c' },
+  armor:    { label: 'Armor',    emoji: '🛡️',  color: '#60a5fa' },
+  ring:     { label: 'Ring',     emoji: '💍',  color: '#a78bfa' },
+  necklace: { label: 'Necklace', emoji: '📿',  color: '#f472b6' },
+  talisman: { label: 'Talisman', emoji: '🔮',  color: '#34d399' },
+};
+
+const STAT_META: Record<string, { label: string; color: string }> = {
+  atk:        { label: 'ATK',       color: '#fb923c' },
+  def:        { label: 'DEF',       color: '#60a5fa' },
+  hp:         { label: 'HP',        color: '#4ade80' },
+  critChance: { label: 'Crit%',     color: '#f87171' },
+  critDamage: { label: 'CritDmg',   color: '#fbbf24' },
+  xpBonus:    { label: 'XP%',       color: '#a78bfa' },
+  goldBonus:  { label: 'Gold%',     color: '#fbbf24' },
+  dodge:      { label: 'Dodge',     color: '#67e8f9' },
+  healOnKill: { label: 'Lifesteal', color: '#f9a8d4' },
+};
+
+const TIER_ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X',
+                  'XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+
+/* ── component ──────────────────────────────────────────────────────────── */
 export function PlayerStatsPanel() {
   const { state } = useGame();
   const { player } = state;
@@ -69,6 +119,10 @@ export function PlayerStatsPanel() {
   const burstLvl        = state.burstLevel ?? 1;
   const burstDodgeMult  = burstActive ? (1 + (5 + (burstLvl - 1) * 0.1) / 100) : 1;
   const effectiveDodge  = Math.min(0.80, player.dodge * burstDodgeMult);
+
+  /* crafted equipment */
+  const ce = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
+  const equippedCount = SLOT_ORDER.filter(s => ce[s] != null).length;
 
   return (
     <div
@@ -109,7 +163,7 @@ export function PlayerStatsPanel() {
       <StatRow icon="🪨"  label="Stone"  value={fmtC(stone)}       valueColor="#fdba74" />
       <StatRow icon="🐟"  label="Fish"   value={fmtC(fish)}        valueColor="#67e8f9" />
 
-      <SectionHeader label="Equip" />
+      <SectionHeader label="Base Equip" />
 
       <div className="px-3 py-1.5 flex flex-col gap-1">
         <GearRow slot="W" name={weapon.name}    bonus={`+${fmtC(weapon.attackBonus)} ATK`}      bonusColor="#f59e0b" />
@@ -119,20 +173,125 @@ export function PlayerStatsPanel() {
         )}
       </div>
 
-    </div>
-  );
-}
+      {/* ── Crafted Gear ─────────────────────────────────────────── */}
+      <div className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-widest border-b flex items-center gap-2"
+        style={{ color: '#94a3b8', borderColor: 'rgba(255,255,255,0.06)' }}>
+        <span>Crafted Gear</span>
+        {equippedCount > 0 && (
+          <span className="ml-auto text-[10px] font-black px-1.5 py-px rounded-full"
+            style={{ background: 'rgba(74,222,128,0.12)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.2)' }}>
+            {equippedCount}/5
+          </span>
+        )}
+      </div>
 
-function GearRow({ slot, name, bonus, bonusColor }: { slot: string; name: string; bonus: string; bonusColor: string }) {
-  return (
-    <div className="flex items-center justify-between text-[12px]">
-      <span
-        className="flex-shrink-0 w-4 h-4 flex items-center justify-center rounded text-[10px] font-black leading-none"
-        style={{ background: 'rgba(255,255,255,0.08)', color: '#94a3b8' }}
-      >
-        {slot}
-      </span>
-      <span className="font-bold tabular-nums" style={{ color: bonusColor }}>{bonus}</span>
+      <div className="px-2 py-1.5 flex flex-col gap-1.5">
+        {SLOT_ORDER.map(slot => {
+          const meta = SLOT_META[slot];
+          const eq   = ce[slot];
+          const def  = eq ? getGearDef(slot, eq.typeId, eq.tier) : null;
+
+          if (!def || !eq) {
+            return (
+              <div key={slot}
+                className="flex items-center gap-1.5 px-2 py-1 rounded"
+                style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.04)' }}>
+                <span className="text-sm leading-none opacity-30">{meta.emoji}</span>
+                <span className="text-[11px] italic" style={{ color: 'rgba(148,163,184,0.30)' }}>
+                  {meta.label} — empty
+                </span>
+              </div>
+            );
+          }
+
+          const tierLabel = TIER_ROM[eq.tier - 1] ?? `T${eq.tier}`;
+          const stats = Object.entries(def.stats).filter(([, v]) => typeof v === 'number' && (v as number) !== 0);
+
+          return (
+            <div key={slot}
+              className="rounded px-2 pt-1.5 pb-1"
+              style={{
+                background: `${meta.color}08`,
+                border: `1px solid ${meta.color}28`,
+                borderLeft: `3px solid ${meta.color}99`,
+              }}>
+              {/* name + tier */}
+              <div className="flex items-center gap-1 mb-1">
+                <span className="text-sm leading-none flex-shrink-0">{meta.emoji}</span>
+                <span className="text-[12px] font-bold flex-1 leading-tight truncate"
+                  style={{ color: meta.color }}>
+                  {def.name}
+                </span>
+                <span className="text-[10px] font-black flex-shrink-0 px-1 py-px rounded"
+                  style={{ background: `${meta.color}1a`, color: meta.color, letterSpacing: '0.05em' }}>
+                  {tierLabel}
+                </span>
+              </div>
+
+              {/* stats */}
+              <div className="flex flex-col gap-px">
+                {stats.map(([k, v]) => {
+                  const sm = STAT_META[k];
+                  if (!sm) return null;
+                  return (
+                    <div key={k} className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.6)' }}>
+                        {sm.label}
+                      </span>
+                      <span className="text-[11px] font-black tabular-nums" style={{ color: sm.color }}>
+                        {fmtGearStat(k, v as number)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Total crafted bonus summary */}
+      {equippedCount > 0 && (() => {
+        const totals: Record<string, number> = {};
+        for (const slot of SLOT_ORDER) {
+          const eq = ce[slot];
+          if (!eq) continue;
+          const def = getGearDef(slot, eq.typeId, eq.tier);
+          if (!def) continue;
+          for (const [k, v] of Object.entries(def.stats)) {
+            if (typeof v === 'number' && v !== 0) {
+              totals[k] = (totals[k] ?? 0) + (v as number);
+            }
+          }
+        }
+        const parts = Object.entries(totals).filter(([, v]) => v !== 0);
+        if (parts.length === 0) return null;
+        return (
+          <div className="mx-2 mb-2 px-2 py-1.5 rounded"
+            style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)' }}>
+            <div className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: '#64748b' }}>
+              Total from gear
+            </div>
+            <div className="flex flex-col gap-px">
+              {parts.map(([k, v]) => {
+                const sm = STAT_META[k];
+                if (!sm) return null;
+                return (
+                  <div key={k} className="flex items-center justify-between">
+                    <span className="text-[10px] uppercase tracking-wider" style={{ color: 'rgba(148,163,184,0.5)' }}>
+                      {sm.label}
+                    </span>
+                    <span className="text-[11px] font-black tabular-nums" style={{ color: sm.color }}>
+                      {fmtGearStat(k, v)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })()}
+
     </div>
   );
 }
