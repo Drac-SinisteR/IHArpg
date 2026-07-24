@@ -55,16 +55,6 @@ function towerTotalBonus(effectPerLevel: string, curLevel: number): string {
 
 /* ── shop image helpers ───────────────────────────────────────────── */
 const BASE = import.meta.env.BASE_URL;
-function weaponImg(tier: number): string {
-  if (tier <= 0) return '';
-  const idx = tier > 100 ? 9 : Math.floor((tier - 1) / 10) % 10;
-  return `${BASE}shop/wpn_${idx}.png`;
-}
-function armorImg(tier: number): string {
-  if (tier <= 0) return '';
-  const idx = tier > 100 ? 9 : Math.floor((tier - 1) / 10) % 10;
-  return `${BASE}shop/arm_${idx}.png`;
-}
 
 /* ── shop item ────────────────────────────────────────────────────── */
 function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, accentHex = '#f59e0b', currentName }: {
@@ -1514,9 +1504,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const weapon      = WEAPONS[player.equipment.weaponTier];
   const armor       = ARMORS[player.equipment.armorTier];
   const accessory   = ACCESSORIES[player.equipment.accessoryTier];
-  const nextWeapon    = player.equipment.weaponTier    < 100 ? WEAPONS[player.equipment.weaponTier + 1]    : null;
-  const nextArmor     = player.equipment.armorTier     < 100 ? ARMORS[player.equipment.armorTier + 1]      : null;
-  const nextAccessory = player.equipment.accessoryTier < 100 ? ACCESSORIES[player.equipment.accessoryTier + 1] : null;
 
   const unlockedZones = useMemo(() => ZONES.filter(z => z.id < maxZoneReached), [maxZoneReached]);
 
@@ -2033,48 +2020,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <span className="text-xs font-bold text-red-400 animate-pulse uppercase tracking-wide">⚡ Berserk Active</span>
                 )}
                 <span className="ml-auto text-xs text-slate-300 uppercase tracking-widest">Lv. {fmtN(player.level)}</span>
-              </div>
-
-              {/* ── Equipment ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest font-bold text-slate-300 mb-2">⚔ Equipment</div>
-                <div className="grid grid-cols-3 gap-2">
-                  <ShopItem
-                    emoji={nextWeapon?.emoji ?? weapon.emoji}
-                    image={weaponImg(nextWeapon?.tier ?? weapon.tier)}
-                    name={nextWeapon?.name ?? weapon.name}
-                    sub={nextWeapon ? `+${fmtN(nextWeapon.attackBonus - weapon.attackBonus)} ATK` : `+${fmtN(weapon.attackBonus)} ATK`}
-                    cost={nextWeapon?.cost ?? 0}
-                    canAfford={!!nextWeapon && player.gold >= nextWeapon.cost}
-                    maxed={!nextWeapon}
-                    accentHex="#f59e0b"
-                    currentName={weapon.name}
-                    onClick={() => nextWeapon && dispatch({ type: 'BUY_WEAPON', payload: { tier: (player.equipment.weaponTier + 1) as WeaponTier, cost: nextWeapon.cost } })}
-                  />
-                  <ShopItem
-                    emoji={nextArmor?.emoji ?? armor.emoji}
-                    image={armorImg(nextArmor?.tier ?? armor.tier)}
-                    name={nextArmor?.name ?? armor.name}
-                    sub={nextArmor ? `+${fmtN(nextArmor.defenseBonus - armor.defenseBonus)} DEF` : `+${fmtN(armor.defenseBonus)} DEF`}
-                    cost={nextArmor?.cost ?? 0}
-                    canAfford={!!nextArmor && player.gold >= nextArmor.cost}
-                    maxed={!nextArmor}
-                    accentHex="#60a5fa"
-                    currentName={armor.name}
-                    onClick={() => nextArmor && dispatch({ type: 'BUY_ARMOR', payload: { tier: (player.equipment.armorTier + 1) as ArmorTier, cost: nextArmor.cost } })}
-                  />
-                  <ShopItem
-                    emoji={nextAccessory?.emoji ?? accessory.emoji}
-                    name={nextAccessory?.name ?? accessory.name}
-                    sub={nextAccessory ? `+${fmtN(nextAccessory.hpBonus - accessory.hpBonus)} MaxHP` : `+${fmtN(accessory.hpBonus)} MaxHP`}
-                    cost={nextAccessory?.cost ?? 0}
-                    canAfford={!!nextAccessory && player.gold >= nextAccessory.cost}
-                    maxed={!nextAccessory}
-                    accentHex="#34d399"
-                    currentName={accessory.name}
-                    onClick={() => nextAccessory && dispatch({ type: 'BUY_ACCESSORY', payload: { tier: (player.equipment.accessoryTier + 1) as AccessoryTier, cost: nextAccessory.cost } })}
-                  />
-                </div>
               </div>
 
               {/* ── Consumables ── */}
@@ -2868,22 +2813,16 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <p className="text-xs text-slate-300 mb-2 leading-relaxed">Zones 1–6 feature hand-crafted named bosses. Zones 7–51 use powerful zone-themed Lords that scale with zone level.</p>
 
                 {/* ── Shop ── */}
-                <div id="guide-shop"><SectionTitle icon="🏪" color="text-amber-300">Shop &amp; Gear</SectionTitle></div>
-                <div className="grid grid-cols-2 gap-1.5 mb-2">
-                  <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
-                    <p className="text-xs font-black text-slate-200 mb-1.5">⚔ Weapon / 🛡 Armor / 💍 Accessory</p>
-                    <p className="text-xs text-slate-300 leading-relaxed"><span className="text-white font-semibold">100 base tiers</span> each (gold only) — purchased sequentially. Weapon adds ATK · Armor adds DEF · Accessory adds max HP. After Tier 100, the <span className="text-yellow-300 font-semibold">✨ Sky Forge</span> unlocks 900 more tiers requiring gathered materials (see below).</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30">
-                    <p className="text-xs font-black text-slate-200 mb-1.5">🧪 Potions (max 3)</p>
-                    <div className="flex flex-col gap-1 mt-1">
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Potion (lv &lt;300)</span><span className="text-green-300 font-bold">40 HP · 30g</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Super Potion (lv 300+)</span><span className="text-green-300 font-bold">250 HP · 500g</span></div>
-                      <div className="flex justify-between text-xs"><span className="text-slate-300">Grand Potion (lv 1000+)</span><span className="text-green-300 font-bold">1,500 HP · 2,000g</span></div>
-                    </div>
+                <div id="guide-shop"><SectionTitle icon="🏪" color="text-amber-300">Shop</SectionTitle></div>
+                <div className="p-2.5 rounded-xl border border-slate-700/50 bg-slate-800/30 mb-2">
+                  <p className="text-xs font-black text-slate-200 mb-1.5">🧪 Potions (max 3)</p>
+                  <div className="flex flex-col gap-1 mt-1">
+                    <div className="flex justify-between text-xs"><span className="text-slate-300">Potion (lv &lt;300)</span><span className="text-green-300 font-bold">40 HP · 30g</span></div>
+                    <div className="flex justify-between text-xs"><span className="text-slate-300">Super Potion (lv 300+)</span><span className="text-green-300 font-bold">250 HP · 500g</span></div>
+                    <div className="flex justify-between text-xs"><span className="text-slate-300">Grand Potion (lv 1000+)</span><span className="text-green-300 font-bold">1,500 HP · 2,000g</span></div>
                   </div>
                 </div>
-                <Tip>Hunt target a high-gold enemy while using AUTO to rapidly farm gear upgrades — then push the next zone boss.</Tip>
+                <Tip>All gear is crafted — head to the ⚗️ Crafting tab to forge weapons, armor, rings, necklaces, and talismans from materials you collect.</Tip>
 
                 {/* ── Gathering ── */}
                 <div id="guide-gathering"><SectionTitle icon="🌿" color="text-emerald-300">Gathering &amp; The Meadow</SectionTitle></div>

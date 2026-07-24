@@ -163,15 +163,6 @@ export function PlayerStatsPanel() {
       <StatRow icon="🪨"  label="Stone"  value={fmtC(stone)}       valueColor="#fdba74" />
       <StatRow icon="🐟"  label="Fish"   value={fmtC(fish)}        valueColor="#67e8f9" />
 
-      <SectionHeader label="Base Equip" />
-
-      <div className="px-3 py-1.5 flex flex-col gap-1">
-        <GearRow slot="W" name={weapon.name}    bonus={`+${fmtC(weapon.attackBonus)} ATK`}      bonusColor="#f59e0b" />
-        <GearRow slot="A" name={armor.name}     bonus={`+${fmtC(armor.defenseBonus)} DEF`}      bonusColor="#60a5fa" />
-        {player.equipment.accessoryTier > 0 && (
-          <GearRow slot="J" name={accessory.name} bonus={`+${fmtC(accessory.hpBonus)} HP`}      bonusColor="#34d399" />
-        )}
-      </div>
 
       {/* ── Crafted Gear ─────────────────────────────────────────── */}
       <div className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-widest border-b flex items-center gap-2"
