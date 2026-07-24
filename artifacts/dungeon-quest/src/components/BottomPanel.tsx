@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY, MEADOW_POTION_RECIPES } from '@/game/data';
 import type { WeaponTier, ArmorTier, AccessoryTier, CraftedGearSlot } from '@/game/types';
-import { WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, getGearDef, MATERIAL_BY_ID, XP_POTION_DEFS, GATHER_POTION_DEFS } from '@/game/craftingData';
+import { WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, getGearDef, MATERIAL_BY_ID, XP_POTION_DEFS, GATHER_POTION_DEFS, tierZone } from '@/game/craftingData';
 import { isMeadowWindowActive, getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
@@ -570,6 +570,12 @@ function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; 
   );
 }
 
+// ── Zone-lock helper ─────────────────────────────────────────────────────────
+/** Returns the highest zone index required to grind all ingredients in a list of materialIds. */
+function recipeZone(materialIds: string[]): number {
+  return Math.max(0, ...materialIds.map(id => MATERIAL_BY_ID[id]?.zone ?? 0));
+}
+
 // ── GearCraftingPane ─────────────────────────────────────────────────────────
 
 function GearCraftingPane({ slot, typeDefs, }: {
@@ -585,10 +591,12 @@ function GearCraftingPane({ slot, typeDefs, }: {
   const [tier, setTier] = useState(1);
 
   const fm = state.fieldMaterials ?? {};
+  const maxZone = state.maxZoneReached ?? 0;
   const equipped = (state.craftedEquipment ?? {})[slot];
   const def = getGearDef(slot, typeId, tier);
+  const tierLocked = tierZone(tier) > maxZone;
   const isEquipped = equipped?.typeId === typeId && equipped?.tier === tier;
-  const canCraft = def ? def.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty) : false;
+  const canCraft = !tierLocked && (def ? def.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty) : false);
   const equippedTypeDef = typeDefs.find(t => t.id === (equipped?.typeId ?? ''));
   const craftedBag = state.craftedBag ?? [];
   const bagQty = craftedBag.find(b => b.slot === slot && b.typeId === typeId && b.tier === tier)?.qty ?? 0;
@@ -640,7 +648,7 @@ function GearCraftingPane({ slot, typeDefs, }: {
         </div>
       </div>
 
-      {/* Tier grid: 5 columns */}
+      {/* Tier grid: 5 columns — lock tiers requiring zones not yet reached */}
       <div>
         <div className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: '#cbd5e1' }}>Choose Tier</div>
         <div className="grid grid-cols-5 gap-1.5">
@@ -648,24 +656,44 @@ function GearCraftingPane({ slot, typeDefs, }: {
             const t = i + 1;
             const isSel = tier === t;
             const isEq = equipped?.typeId === typeId && equipped?.tier === t;
+            const locked = tierZone(t) > maxZone;
             return (
               <button key={t}
                 onClick={() => setTier(t)}
                 className="py-2 rounded-xl text-center transition-all active:scale-95"
+                title={locked ? `Reach ${getZoneName(tierZone(t))} to unlock` : undefined}
                 style={{
-                  background: isEq ? 'rgba(74,222,128,0.2)' : isSel ? 'rgba(251,146,60,0.2)' : 'rgba(30,41,59,0.6)',
-                  border: `1px solid ${isEq ? 'rgba(74,222,128,0.5)' : isSel ? 'rgba(251,146,60,0.5)' : 'rgba(51,65,85,0.4)'}`,
-                  cursor: 'pointer',
+                  background: locked ? 'rgba(15,20,35,0.5)' : isEq ? 'rgba(74,222,128,0.2)' : isSel ? 'rgba(251,146,60,0.2)' : 'rgba(30,41,59,0.6)',
+                  border: `1px solid ${locked ? 'rgba(51,65,85,0.25)' : isEq ? 'rgba(74,222,128,0.5)' : isSel ? 'rgba(251,146,60,0.5)' : 'rgba(51,65,85,0.4)'}`,
+                  cursor: locked ? 'default' : 'pointer',
+                  opacity: locked ? 0.45 : 1,
                 }}>
-                <div className="text-sm font-black" style={{ color: isEq ? '#4ade80' : isSel ? '#fb923c' : '#cbd5e1' }}>{lbl}</div>
+                {locked
+                  ? <div className="text-xs" style={{ color: '#475569' }}>🔒</div>
+                  : <div className="text-sm font-black" style={{ color: isEq ? '#4ade80' : isSel ? '#fb923c' : '#cbd5e1' }}>{lbl}</div>
+                }
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Recipe card */}
-      {def && (
+      {/* Recipe card — locked state */}
+      {tierLocked && (
+        <div className="rounded-2xl border p-5 flex flex-col items-center gap-2 text-center"
+          style={{ background: 'rgba(10,14,26,0.8)', borderColor: 'rgba(51,65,85,0.35)' }}>
+          <span className="text-3xl">🔒</span>
+          <div className="text-sm font-black" style={{ color: '#475569' }}>Recipe Locked</div>
+          <div className="text-xs leading-relaxed" style={{ color: '#374151' }}>
+            Tier {tier} gear requires materials from{' '}
+            <span style={{ color: '#64748b', fontWeight: 700 }}>{getZoneName(tierZone(tier))}</span>.
+            <br />Reach that zone to unlock this recipe.
+          </div>
+        </div>
+      )}
+
+      {/* Recipe card — unlocked */}
+      {!tierLocked && def && (
         <div className="rounded-2xl border p-4" style={{ background: 'rgba(13,17,23,0.95)', borderColor: 'rgba(251,146,60,0.2)' }}>
           <div className="flex items-start justify-between gap-3 mb-3">
             <div>
@@ -677,7 +705,6 @@ function GearCraftingPane({ slot, typeDefs, }: {
             <span className="text-3xl flex-shrink-0">{def.emoji}</span>
           </div>
 
-          {/* Stats + ownership badges */}
           <div className="flex flex-wrap gap-1.5 mb-4">
             {Object.entries(def.stats).filter(([, v]) => v && (v as number) !== 0).map(([k, v]) => (
               <span key={k} className="text-xs font-bold px-2.5 py-1 rounded-full"
@@ -697,7 +724,6 @@ function GearCraftingPane({ slot, typeDefs, }: {
             )}
           </div>
 
-          {/* Ingredients — hover for tooltip */}
           <div className="flex flex-col gap-2 mb-4">
             <div className="text-xs font-black uppercase tracking-widest" style={{ color: '#cbd5e1' }}>
               Recipe — hover ingredient to see details
@@ -738,6 +764,11 @@ function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Recor
   const now = Date.now();
   const isActive = !!(state.combatXpPotionExpiry && state.combatXpPotionExpiry > now);
   const remaining = isActive ? state.combatXpPotionExpiry! - now : 0;
+  const maxZone = state.maxZoneReached ?? 0;
+
+  const unlocked = XP_POTION_DEFS.filter(p => recipeZone(p.recipe.map(i => i.materialId)) <= maxZone);
+  const locked   = XP_POTION_DEFS.filter(p => recipeZone(p.recipe.map(i => i.materialId)) >  maxZone);
+
   return (
     <div>
       <div className="text-sm font-black uppercase tracking-widest mb-3" style={{ color: '#60a5fa' }}>⭐ XP Elixirs</div>
@@ -752,7 +783,7 @@ function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Recor
         </div>
       )}
       <div className="flex flex-col gap-3">
-        {XP_POTION_DEFS.map(pot => {
+        {unlocked.map(pot => {
           const have = fm[pot.key] ?? 0;
           const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
           return (
@@ -781,11 +812,26 @@ function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Recor
                   </button>
                 </div>
               </div>
-              {/* Ingredient chips with tooltips */}
               <div className="flex flex-wrap gap-2">
                 {pot.recipe.map(ing => (
                   <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
                 ))}
+              </div>
+            </div>
+          );
+        })}
+        {/* Locked recipes — show name + zone hint only */}
+        {locked.map(pot => {
+          const zoneNeeded = recipeZone(pot.recipe.map(i => i.materialId));
+          return (
+            <div key={pot.key} className="rounded-xl border px-4 py-3 flex items-center gap-3"
+              style={{ background: 'rgba(10,14,26,0.7)', borderColor: 'rgba(51,65,85,0.3)' }}>
+              <span className="text-xl flex-shrink-0 opacity-40">{pot.emoji}</span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-black" style={{ color: '#374151' }}>{pot.name}</div>
+                <div className="text-xs mt-0.5" style={{ color: '#374151' }}>
+                  🔒 Reach <span style={{ color: '#4b5563' }}>{getZoneName(zoneNeeded)}</span> to unlock
+                </div>
               </div>
             </div>
           );
@@ -798,6 +844,11 @@ function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Recor
 function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
   const { state } = useGame();
   const isActive = (state.gatherPotionTicksLeft ?? 0) > 0;
+  const maxZone = state.maxZoneReached ?? 0;
+
+  const unlocked = GATHER_POTION_DEFS.filter(p => recipeZone(p.recipe.map(i => i.materialId)) <= maxZone);
+  const locked   = GATHER_POTION_DEFS.filter(p => recipeZone(p.recipe.map(i => i.materialId)) >  maxZone);
+
   return (
     <div>
       <div className="text-sm font-black uppercase tracking-widest mb-3" style={{ color: '#34d399' }}>🌿 Gathering Tonics</div>
@@ -812,7 +863,7 @@ function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: R
         </div>
       )}
       <div className="flex flex-col gap-3">
-        {GATHER_POTION_DEFS.map(pot => {
+        {unlocked.map(pot => {
           const have = fm[pot.key] ?? 0;
           const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
           return (
@@ -841,11 +892,25 @@ function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: R
                   </button>
                 </div>
               </div>
-              {/* Ingredient chips with tooltips */}
               <div className="flex flex-wrap gap-2">
                 {pot.recipe.map(ing => (
                   <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
                 ))}
+              </div>
+            </div>
+          );
+        })}
+        {locked.map(pot => {
+          const zoneNeeded = recipeZone(pot.recipe.map(i => i.materialId));
+          return (
+            <div key={pot.key} className="rounded-xl border px-4 py-3 flex items-center gap-3"
+              style={{ background: 'rgba(10,14,26,0.7)', borderColor: 'rgba(51,65,85,0.3)' }}>
+              <span className="text-xl flex-shrink-0 opacity-40">{pot.emoji}</span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-black" style={{ color: '#374151' }}>{pot.name}</div>
+                <div className="text-xs mt-0.5" style={{ color: '#374151' }}>
+                  🔒 Reach <span style={{ color: '#4b5563' }}>{getZoneName(zoneNeeded)}</span> to unlock
+                </div>
               </div>
             </div>
           );

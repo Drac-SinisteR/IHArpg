@@ -155,7 +155,7 @@ export interface RecipeIngredient {
  * Returns the primary zone a given craft tier (1–20) draws materials from.
  * Tier 1–4 → zone 0–2, 5–8 → zone 3–5, 9–12 → zone 6–8, 13–16 → zone 9–10, 17–20 → zone 11
  */
-function tierZone(tier: number): number {
+export function tierZone(tier: number): number {
   if (tier <= 4)  return Math.floor((tier - 1) * 0.75); // 0,0,1,2
   if (tier <= 8)  return Math.floor((tier - 5) * 0.75) + 3; // 3,3,4,5
   if (tier <= 12) return Math.floor((tier - 9) * 0.75) + 6; // 6,6,7,8
