@@ -13,6 +13,7 @@ import type { TitleTier } from '@/game/titles';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
 import { TABS, type Tab } from '@/game/tabs';
 import { MarketTab } from './MarketTab';
+import { TradeTab } from './TradeTab';
 
 const ENEMY_ZONE_MAP: Record<string, number> = (() => {
   const map: Record<string, number> = {};
@@ -4364,6 +4365,11 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             🏬 MARKET TAB
         ════════════════════════════════════════════════════════ */}
         {activeTab === '🏬 Market' && <MarketTab />}
+
+        {/* ══════════════════════════════════════════════════════
+            🤝 TRADING TAB
+        ════════════════════════════════════════════════════════ */}
+        {activeTab === '🤝 Trading' && <TradeTab />}
 
         {/* ══════════════════════════════════════════════════════
             🏰 ZONE TOWER TAB

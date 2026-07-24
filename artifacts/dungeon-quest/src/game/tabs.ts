@@ -14,6 +14,7 @@ export const TABS = [
   '🎒 Inventorium',
   '⚒ Crafting',
   '🏬 Market',
+  '🤝 Trading',
   '🏰 Zone Tower',
   '💎 Premium',
 ] as const;

@@ -1772,6 +1772,87 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         `💰 Sold ${def2?.name ?? 'item'} to NPC for ${goldEarned.toLocaleString()} ◈.`, 'system');
     }
 
+    case 'TRADE_DEDUCT_ITEMS': {
+      let s = { ...state };
+      for (const { key, qty } of action.payload.items) {
+        if (qty <= 0) continue;
+        if (key === '_gold') {
+          s = { ...s, player: { ...s.player, gold: Math.max(0, s.player.gold - qty) } };
+        } else if (key === 'skystone_fragment') {
+          s = { ...s, skyFortressMaterials: Math.max(0, (s.skyFortressMaterials ?? 0) - qty) };
+        } else if (key.startsWith('potion_t')) {
+          const tier = parseInt(key.slice(-1), 10);
+          const pl = { ...s.player };
+          if (tier === 1) pl.potions      = Math.max(0, pl.potions - qty);
+          if (tier === 2) pl.midPotions   = Math.max(0, (pl.midPotions ?? 0) - qty);
+          if (tier === 3) pl.largePotions = Math.max(0, (pl.largePotions ?? 0) - qty);
+          if (tier === 4) pl.superPotions = Math.max(0, (pl.superPotions ?? 0) - qty);
+          s = { ...s, player: pl };
+        } else if (key.startsWith('meadow_')) {
+          const nodeKey = key.slice(7) as 'forest' | 'mountain' | 'quarry' | 'fishing';
+          const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(s.meadowResources ?? {}) };
+          res[nodeKey] = Math.max(0, res[nodeKey] - qty);
+          s = { ...s, meadowResources: res };
+        } else {
+          const gp = parseGearItemKey(key);
+          if (gp) {
+            const bag = [...(s.craftedBag ?? [])];
+            const idx = bag.findIndex(b => b.slot === gp.slot && b.typeId === gp.typeId && b.tier === gp.tier);
+            if (idx >= 0) {
+              const newQty = bag[idx].qty - qty;
+              if (newQty <= 0) bag.splice(idx, 1);
+              else bag[idx] = { ...bag[idx], qty: newQty };
+              s = { ...s, craftedBag: bag };
+            }
+          } else {
+            s = { ...s, fieldMaterials: { ...(s.fieldMaterials ?? {}), [key]: Math.max(0, ((s.fieldMaterials ?? {})[key] ?? 0) - qty) } };
+          }
+        }
+      }
+      return s;
+    }
+
+    case 'TRADE_RECEIVE_ITEMS': {
+      let s = { ...state };
+      for (const { key, qty } of action.payload.items) {
+        if (qty <= 0) continue;
+        if (key === '_gold') {
+          s = { ...s, player: { ...s.player, gold: s.player.gold + qty } };
+        } else if (key === 'skystone_fragment') {
+          s = { ...s, skyFortressMaterials: (s.skyFortressMaterials ?? 0) + qty };
+        } else if (key.startsWith('potion_t')) {
+          const tier = parseInt(key.slice(-1), 10);
+          const pl = { ...s.player };
+          if (tier === 1) pl.potions      = pl.potions + qty;
+          if (tier === 2) pl.midPotions   = (pl.midPotions ?? 0) + qty;
+          if (tier === 3) pl.largePotions = (pl.largePotions ?? 0) + qty;
+          if (tier === 4) pl.superPotions = (pl.superPotions ?? 0) + qty;
+          s = { ...s, player: pl };
+        } else if (key.startsWith('meadow_')) {
+          const nodeKey = key.slice(7) as 'forest' | 'mountain' | 'quarry' | 'fishing';
+          const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(s.meadowResources ?? {}) };
+          res[nodeKey] = res[nodeKey] + qty;
+          s = { ...s, meadowResources: res };
+        } else {
+          const gp = parseGearItemKey(key);
+          if (gp) {
+            const bag = [...(s.craftedBag ?? [])];
+            const existIdx = bag.findIndex(b => b.slot === gp.slot && b.typeId === gp.typeId && b.tier === gp.tier);
+            if (existIdx >= 0) {
+              bag[existIdx] = { ...bag[existIdx], qty: bag[existIdx].qty + qty };
+            } else {
+              bag.push({ slot: gp.slot, typeId: gp.typeId, tier: gp.tier, qty });
+            }
+            s = { ...s, craftedBag: bag };
+          } else {
+            s = { ...s, fieldMaterials: { ...(s.fieldMaterials ?? {}), [key]: ((s.fieldMaterials ?? {})[key] ?? 0) + qty } };
+          }
+        }
+      }
+      const src = action.payload.source;
+      return src ? addLog(s, `🤝 Trade received! ${src}`, 'system') : s;
+    }
+
     case 'MARKET_LIST_ITEM': {
       const { itemKey, qty } = action.payload;
       // Guard: cannot sell equipped gear

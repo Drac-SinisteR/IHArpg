@@ -304,6 +304,8 @@ export type GameAction =
   | { type: 'TOGGLE_GEAR_LOCK'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
   | { type: 'DISMANTLE_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
   | { type: 'NPC_SELL_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
+  | { type: 'TRADE_DEDUCT_ITEMS'; payload: { items: Array<{ key: string; qty: number }> } }
+  | { type: 'TRADE_RECEIVE_ITEMS'; payload: { items: Array<{ key: string; qty: number }>; source?: string } }
   | { type: 'PLAYER_DIED'; payload: { damage: number } }
   | { type: 'RESPAWN'; payload: { enemy: EnemyStats } }
   | { type: 'USE_POTION' }

@@ -417,6 +417,7 @@ const TAB_LABELS: Record<string, string> = {
   '🌌 The Beyond':   'The Beyond',
   '📘 Guide':        'Guide',
   '🏰 Sky Fortress': 'Sky Fortress',
+  '🤝 Trading':      'Trading',
 };
 
 function TabsStrip({ activeTab, onTabChange, skyFortressUnlocked, maxZoneReached }: {

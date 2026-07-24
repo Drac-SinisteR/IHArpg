@@ -8,6 +8,7 @@ import marketRouter from "./market";
 import saveRouter from "./save";
 import whopRouter from "./whop";
 import sessionRouter from "./session";
+import tradeRouter from "./trade";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use("/market", marketRouter);
 router.use("/save", saveRouter);
 router.use("/whop", whopRouter);
 router.use("/session", sessionRouter);
+router.use("/trade", tradeRouter);
 
 export default router;
