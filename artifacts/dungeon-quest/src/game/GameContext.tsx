@@ -917,7 +917,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         const gearSuccessXp = 5;
         const gearFailXp = Math.max(1, Math.round(gearSuccessXp * 0.25));
         const { player: fp, leveled: fl, newLevel: fn } = applyCraftSkillXp(state.player, gearSkill, gearFailXp);
-        const craftFailToast = { itemName: def.name, itemEmoji: def.emoji, skillName: capSkillLabel(gearSkill), xpGained: gearFailXp };
+        const craftFailToast = { itemName: def.name, itemEmoji: def.emoji, skillName: capSkillLabel(gearSkill), xpGained: gearFailXp, ts: Date.now() };
         const s0 = addCraftLog({ ...state, player: fp, fieldMaterials: fm, craftFailToast }, {
           result: 'fail', skill: gearSkill, craftType: 'gear',
           itemName: def.name, itemEmoji: def.emoji, tier, actualTier: tier,
@@ -1857,7 +1857,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const xpGain  = failed ? Math.max(1, Math.round(successXp * 0.25)) : successXp;
       const { player: pl, leveled: leveledUp, newLevel: newAlchLvl } = applyCraftSkillXp(state.player, 'alchemy', xpGain);
       if (failed) {
-        const craftFailToast = { itemName: recipe.label, itemEmoji: '🧪', skillName: 'Alchemy', xpGained: xpGain };
+        const craftFailToast = { itemName: recipe.label, itemEmoji: '🧪', skillName: 'Alchemy', xpGained: xpGain, ts: Date.now() };
         const saf = addCraftLog({ ...state, player: pl, fieldMaterials: fm, craftFailToast }, {
           result: 'fail', skill: 'alchemy', craftType: 'meadow_potion',
           itemName: recipe.label, itemEmoji: '🧪', tier: recipe.tier, actualTier: recipe.tier,

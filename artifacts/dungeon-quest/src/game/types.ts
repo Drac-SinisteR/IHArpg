@@ -250,7 +250,7 @@ export interface GameState {
   // Timestamp of last local save — used to resolve server vs local conflicts on load
   savedAt?: number;
   // Craft fail toast — shown as a popup when a craft attempt fails
-  craftFailToast?: { itemName: string; itemEmoji: string; skillName: string; xpGained: number } | null;
+  craftFailToast?: { itemName: string; itemEmoji: string; skillName: string; xpGained: number; ts: number } | null;
   // Combat XP potion (time-limited)
   combatXpPotionExpiry?: number | null;
   combatXpPotionMult?: number;
