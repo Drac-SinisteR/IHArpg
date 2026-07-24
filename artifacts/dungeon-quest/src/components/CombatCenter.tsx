@@ -114,6 +114,34 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
     return () => clearInterval(id);
   }, [state.exhaustionExpiry]);
 
+  // ── Crafted potion countdowns ────────────────────────────────────────────
+  const [xpPotSecsLeft, setXpPotSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.combatXpPotionExpiry) { setXpPotSecsLeft(0); return; }
+    const tick = () => setXpPotSecsLeft(Math.max(0, Math.ceil((state.combatXpPotionExpiry! - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.combatXpPotionExpiry]);
+
+  const [ragePotSecsLeft, setRagePotSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.combatRagePotionExpiry) { setRagePotSecsLeft(0); return; }
+    const tick = () => setRagePotSecsLeft(Math.max(0, Math.ceil((state.combatRagePotionExpiry! - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.combatRagePotionExpiry]);
+
+  const [blitzPotSecsLeft, setBlitzPotSecsLeft] = useState(0);
+  useEffect(() => {
+    if (!state.combatBlitzPotionExpiry) { setBlitzPotSecsLeft(0); return; }
+    const tick = () => setBlitzPotSecsLeft(Math.max(0, Math.ceil((state.combatBlitzPotionExpiry! - Date.now()) / 1000)));
+    tick();
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [state.combatBlitzPotionExpiry]);
+
   const [_nodeTick, setNodeTick] = useState(0);
   const [fieldAutoGather, setFieldAutoGather] = useState(false);
   const [fieldPopups, setFieldPopups] = useState<FieldPopup[]>([]);
@@ -678,6 +706,76 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
           </div>
         )}
       </div>
+
+      {/* ── Active potion buff strip ── */}
+      {(() => {
+        const now = Date.now();
+        const xpActive    = !!(state.combatXpPotionExpiry && state.combatXpPotionExpiry > now);
+        const rageActive  = !!(state.combatRagePotionExpiry && state.combatRagePotionExpiry > now);
+        const blitzActive = !!(state.combatBlitzPotionExpiry && state.combatBlitzPotionExpiry > now);
+        const gPotActive  = (state.gatherPotionTicksLeft ?? 0) > 0;
+        const gRageActive = (state.gatherRagePotionTicksLeft ?? 0) > 0;
+        const gBlitzActive = (state.gatherBlitzPotionTicksLeft ?? 0) > 0;
+        if (!xpActive && !rageActive && !blitzActive && !gPotActive && !gRageActive && !gBlitzActive) return null;
+        const fmtSecs = (s: number) => {
+          const m = Math.floor(s / 60), r = s % 60;
+          return m > 0 ? `${m}m ${String(r).padStart(2,'0')}s` : `${s}s`;
+        };
+        return (
+          <div className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 overflow-x-auto"
+            style={{ background: 'rgba(5,8,15,0.88)', borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
+            <span className="text-[10px] font-black uppercase tracking-widest flex-shrink-0" style={{ color: '#475569' }}>Buffs</span>
+            {xpActive && (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: 'rgba(96,165,250,0.12)', border: '1px solid rgba(96,165,250,0.35)' }}>
+                <span className="text-[11px]">📘</span>
+                <span className="text-[11px] font-black tabular-nums" style={{ color: '#93c5fd' }}>×{state.combatXpPotionMult} XP</span>
+                <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{fmtSecs(xpPotSecsLeft)}</span>
+              </div>
+            )}
+            {rageActive && (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.38)' }}>
+                <span className="text-[11px]">🔥</span>
+                <span className="text-[11px] font-black tabular-nums" style={{ color: '#fca5a5' }}>×{state.combatRagePotionMult?.toFixed(1)} ATK</span>
+                <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{fmtSecs(ragePotSecsLeft)}</span>
+              </div>
+            )}
+            {blitzActive && (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: 'rgba(251,146,60,0.12)', border: '1px solid rgba(251,146,60,0.38)' }}>
+                <span className="text-[11px]">💥</span>
+                <span className="text-[11px] font-black tabular-nums" style={{ color: '#fdba74' }}>+{state.combatBlitzPotionHits} hits</span>
+                <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{fmtSecs(blitzPotSecsLeft)}</span>
+              </div>
+            )}
+            {gPotActive && (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: 'rgba(52,211,153,0.12)', border: '1px solid rgba(52,211,153,0.35)' }}>
+                <span className="text-[11px]">🌿</span>
+                <span className="text-[11px] font-black tabular-nums" style={{ color: '#6ee7b7' }}>×{state.gatherPotionMult} G·XP</span>
+                <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{(state.gatherPotionTicksLeft ?? 0).toLocaleString()} left</span>
+              </div>
+            )}
+            {gRageActive && (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: 'rgba(74,222,128,0.12)', border: '1px solid rgba(74,222,128,0.35)' }}>
+                <span className="text-[11px]">🌱</span>
+                <span className="text-[11px] font-black tabular-nums" style={{ color: '#86efac' }}>×{state.gatherRagePotionMult} yield</span>
+                <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{(state.gatherRagePotionTicksLeft ?? 0).toLocaleString()} left</span>
+              </div>
+            )}
+            {gBlitzActive && (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full flex-shrink-0"
+                style={{ background: 'rgba(167,139,250,0.12)', border: '1px solid rgba(167,139,250,0.35)' }}>
+                <span className="text-[11px]">⚗️</span>
+                <span className="text-[11px] font-black tabular-nums" style={{ color: '#c4b5fd' }}>+{state.gatherBlitzPotionRolls} rolls</span>
+                <span className="text-[10px] tabular-nums" style={{ color: '#64748b' }}>{(state.gatherBlitzPotionTicksLeft ?? 0).toLocaleString()} left</span>
+              </div>
+            )}
+          </div>
+        );
+      })()}
 
       {/* ── Enemy image + right stats ── */}
       <div className="relative flex-1 min-h-0 flex overflow-hidden">
