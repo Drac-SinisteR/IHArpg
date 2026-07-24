@@ -1008,6 +1008,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const { key } = action.payload;
       const pot = XP_POTION_BY_KEY[key];
       if (!pot) return state;
+      // Block if this type is already active
+      if (state.combatXpPotionExpiry && state.combatXpPotionExpiry > Date.now()) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
       if ((fm[key] ?? 0) <= 0) return state;
       fm[key] = (fm[key] ?? 0) - 1;
@@ -1041,6 +1043,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const { key } = action.payload;
       const pot = GATHER_POTION_BY_KEY[key];
       if (!pot) return state;
+      // Block if this type is already active
+      if ((state.gatherPotionTicksLeft ?? 0) > 0) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
       if ((fm[key] ?? 0) <= 0) return state;
       fm[key] = (fm[key] ?? 0) - 1;
@@ -1064,6 +1068,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'USE_COMBAT_RAGE': {
       const pot = COMBAT_RAGE_POTION_BY_KEY[action.payload.key];
       if (!pot) return state;
+      if (state.combatRagePotionExpiry && state.combatRagePotionExpiry > Date.now()) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
       if ((fm[pot.key] ?? 0) <= 0) return state;
       fm[pot.key] = (fm[pot.key] ?? 0) - 1;
@@ -1088,6 +1093,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'USE_COMBAT_BLITZ': {
       const pot = COMBAT_BLITZ_POTION_BY_KEY[action.payload.key];
       if (!pot) return state;
+      if (state.combatBlitzPotionExpiry && state.combatBlitzPotionExpiry > Date.now()) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
       if ((fm[pot.key] ?? 0) <= 0) return state;
       fm[pot.key] = (fm[pot.key] ?? 0) - 1;
@@ -1112,6 +1118,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'USE_GATHER_RAGE': {
       const pot = GATHER_RAGE_POTION_BY_KEY[action.payload.key];
       if (!pot) return state;
+      if ((state.gatherRagePotionTicksLeft ?? 0) > 0) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
       if ((fm[pot.key] ?? 0) <= 0) return state;
       fm[pot.key] = (fm[pot.key] ?? 0) - 1;
@@ -1135,6 +1142,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'USE_GATHER_BLITZ': {
       const pot = GATHER_BLITZ_POTION_BY_KEY[action.payload.key];
       if (!pot) return state;
+      if ((state.gatherBlitzPotionTicksLeft ?? 0) > 0) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
       if ((fm[pot.key] ?? 0) <= 0) return state;
       fm[pot.key] = (fm[pot.key] ?? 0) - 1;
