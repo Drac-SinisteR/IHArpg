@@ -697,11 +697,40 @@ function GearCraftingPane({ slot, typeDefs, }: {
               ? `🔨 Craft — Add to Bag${bagQty > 0 ? ` (${bagQty} owned)` : ''}`
               : '🔨 Collect More Materials'}
           </button>
+
+          {/* Equip / Unequip inline — no need to switch to Inventorium */}
+          {(bagQty > 0 || isEquipped) && (
+            <div className="flex gap-2 mt-2">
+              {isEquipped ? (
+                <button
+                  onClick={() => dispatch({ type: 'UNEQUIP_CRAFTED_ITEM', payload: { slot } })}
+                  className="flex-1 rounded-xl py-2.5 text-sm font-black uppercase tracking-widest transition-all active:scale-95"
+                  style={{
+                    background: 'rgba(74,222,128,0.1)', color: '#4ade80',
+                    border: '1px solid rgba(74,222,128,0.35)', cursor: 'pointer',
+                  }}>
+                  ✓ Equipped — Unequip
+                </button>
+              ) : (
+                <button
+                  onClick={() => dispatch({ type: 'EQUIP_CRAFTED_ITEM', payload: { slot, typeId, tier } })}
+                  className="flex-1 rounded-xl py-2.5 text-sm font-black uppercase tracking-widest transition-all active:scale-95"
+                  style={{
+                    background: 'linear-gradient(135deg, #1d4ed8, #3b82f6)', color: '#fff',
+                    boxShadow: '0 0 16px rgba(59,130,246,0.35)', cursor: 'pointer',
+                    border: '1px solid rgba(59,130,246,0.4)',
+                  }}>
+                  ⚡ Equip Now{equipped ? ' (replaces current)' : ''}
+                </button>
+              )}
+            </div>
+          )}
+
           <div className="flex items-center justify-between mt-2 text-[10px] gap-2">
             <span style={{ color: '#64748b' }}>
               {_slotLabel} Lv.{_gearSkillLvl} · {_gearFailPct.toFixed(1)}% fail · {_gearUpgradePct.toFixed(2)}% bonus tier
             </span>
-            <span style={{ color: '#475569' }}>Equip from Inventorium</span>
+            <span style={{ color: '#475569' }}>Manage all gear in Inventorium</span>
           </div>
         </div>
       )}
