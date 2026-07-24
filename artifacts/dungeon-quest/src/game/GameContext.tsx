@@ -2,6 +2,7 @@ import React, { createContext, useContext, useReducer, useCallback, useRef, useE
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
+import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY } from './craftingData';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
@@ -135,6 +136,11 @@ function createInitialState(): GameState {
     rareDropToast: null,
     gems: 0,
     gemBonuses: {},
+    craftedEquipment: {},
+    combatXpPotionExpiry: null,
+    combatXpPotionMult: 1,
+    gatherPotionMult: 1,
+    gatherPotionTicksLeft: 0,
   };
 }
 
@@ -255,6 +261,13 @@ function loadSave(): GameState | null {
     saved.gemDropToast  = false;  // never persist gem toast across sessions
     if (saved.gems       == null) saved.gems       = 0;
     if (!saved.gemBonuses)        saved.gemBonuses = {};
+    if (!saved.craftedEquipment)             saved.craftedEquipment = {};
+    if (saved.combatXpPotionExpiry === undefined) saved.combatXpPotionExpiry = null;
+    if (saved.combatXpPotionMult   == null)  saved.combatXpPotionMult  = 1;
+    if (saved.gatherPotionMult     == null)  saved.gatherPotionMult    = 1;
+    if (saved.gatherPotionTicksLeft == null) saved.gatherPotionTicksLeft = 0;
+    // Never persist XP potion across sessions
+    saved.combatXpPotionExpiry = null;
     if (saved.foundationStones     == null) saved.foundationStones     = 0;
     if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
     if (!saved.portalsBuilt) saved.portalsBuilt = {};
@@ -573,6 +586,32 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (oculusItem) { s = addLog(s, `👁️ ${oculusItem.label} dropped from ${state.enemy.name}!`, 'system'); s = addDrop(s, oculusItem.emoji, oculusItem.label, 1, state.enemy.name, oculusItem.rarity, oculusItem.color); }
       }
 
+      // Zone crafting material drops (zones 0–11, no pit mode)
+      if (!state.pitMode && state.zone.zoneId >= 0 && state.zone.zoneId <= 11) {
+        const dropTable = getZoneDropTable(state.zone.zoneId);
+        let dropsThisKill = 0;
+        const maxDrops = state.enemy.isBoss ? 2 : 1;
+        for (const entry of dropTable) {
+          if (dropsThisKill >= maxDrops) break;
+          if (Math.random() < entry.chance) {
+            const matId = entry.materialId;
+            fieldMaterials[matId] = (fieldMaterials[matId] ?? 0) + 1;
+            if (!discoveredMaterials.includes(matId)) discoveredMaterials.push(matId);
+            dropsThisKill++;
+            const mat = MATERIAL_BY_ID[matId];
+            if (mat && mat.rarity !== 'common') {
+              const rarityColors: Record<string, string> = {
+                uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
+              };
+              s = addDrop(s, mat.emoji, mat.name, 1, state.enemy.name, mat.rarity, rarityColors[mat.rarity] ?? '#94a3b8');
+              if (mat.rarity === 'epic' || mat.rarity === 'legendary') {
+                s = addLog(s, `${mat.emoji} ${mat.name} dropped from ${state.enemy.name}! [${mat.rarity}]`, 'system');
+              }
+            }
+          }
+        }
+      }
+
       // Gem drop: 0.0001% chance per enemy kill
       let gems = state.gems ?? 0;
       let gemDropToast = false;
@@ -786,6 +825,94 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         equipment: { ...state.player.equipment, accessoryTier: tier as AccessoryTier },
       };
       return grantNewTitles(addLog({ ...state, player: p, meadowResources: newRes ?? state.meadowResources }, `Equipped ${accessory.name}! +${accessory.hpBonus} Max HP.`, 'system'));
+    }
+    case 'CRAFT_COMBAT_GEAR': {
+      const { slot, typeId, tier } = action.payload;
+      const def = getGearDef(slot as any, typeId, tier);
+      if (!def) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const ing of def.recipe) {
+        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
+        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
+      }
+      let p = { ...state.player };
+      const oldEquipSlot = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
+      const oldHpBonus = (() => {
+        if (!oldEquipSlot) return 0;
+        const old = getGearDef(slot as any, oldEquipSlot.typeId, oldEquipSlot.tier);
+        return old?.stats.hp ?? 0;
+      })();
+      const newHpBonus = def.stats.hp ?? 0;
+      const hpDelta = newHpBonus - oldHpBonus;
+      if (hpDelta !== 0) {
+        p.maxHp = Math.max(p.hp, p.maxHp + hpDelta);
+        if (hpDelta > 0) p.hp = Math.min(p.maxHp, p.hp + Math.floor(hpDelta * 0.5));
+        else p.hp = Math.min(p.hp, p.maxHp);
+      }
+      const craftedEquipment = { ...(state.craftedEquipment ?? {}), [slot]: { typeId, tier } };
+      const discoveredMats = [...(state.discoveredMaterials ?? [])];
+      return grantNewTitles(addLog({ ...state, player: p, craftedEquipment, fieldMaterials: fm, discoveredMaterials: discoveredMats },
+        `🔨 Crafted & equipped ${def.name}!`, 'system'));
+    }
+    case 'CRAFT_XP_POTION': {
+      const { key } = action.payload;
+      const pot = XP_POTION_BY_KEY[key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const ing of pot.recipe) {
+        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
+        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
+      }
+      fm[key] = (fm[key] ?? 0) + 1;
+      const cXp  = (state.player.craftingXp ?? 0) + 10;
+      const cLvlOld = state.player.craftingLevel ?? 1;
+      const xpNeeded = cLvlOld * 50;
+      const cLvl = cXp >= xpNeeded ? cLvlOld + 1 : cLvlOld;
+      const cXpNew = cXp >= xpNeeded ? cXp - xpNeeded : cXp;
+      const pl = { ...state.player, craftingXp: cXpNew, craftingLevel: cLvl };
+      return addLog({ ...state, player: pl, fieldMaterials: fm }, `🧪 Crafted ${pot.name}!`, 'system');
+    }
+    case 'USE_XP_POTION': {
+      const { key } = action.payload;
+      const pot = XP_POTION_BY_KEY[key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      if ((fm[key] ?? 0) <= 0) return state;
+      fm[key] = (fm[key] ?? 0) - 1;
+      const expiry = Date.now() + pot.durationMs;
+      return addLog({ ...state, fieldMaterials: fm, combatXpPotionExpiry: expiry, combatXpPotionMult: pot.xpMult },
+        `${pot.emoji} ${pot.name} active! ×${pot.xpMult} XP for ${Math.round(pot.durationMs / 60000)} min.`, 'system');
+    }
+    case 'CLEAR_COMBAT_XP_POTION': {
+      return { ...state, combatXpPotionExpiry: null, combatXpPotionMult: 1 };
+    }
+    case 'CRAFT_GATHER_POTION': {
+      const { key } = action.payload;
+      const pot = GATHER_POTION_BY_KEY[key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      for (const ing of pot.recipe) {
+        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
+        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
+      }
+      fm[key] = (fm[key] ?? 0) + 1;
+      const cXp  = (state.player.craftingXp ?? 0) + 10;
+      const cLvlOld = state.player.craftingLevel ?? 1;
+      const xpNeeded = cLvlOld * 50;
+      const cLvl = cXp >= xpNeeded ? cLvlOld + 1 : cLvlOld;
+      const cXpNew = cXp >= xpNeeded ? cXp - xpNeeded : cXp;
+      const pl = { ...state.player, craftingXp: cXpNew, craftingLevel: cLvl };
+      return addLog({ ...state, player: pl, fieldMaterials: fm }, `🌿 Crafted ${pot.name}!`, 'system');
+    }
+    case 'USE_GATHER_POTION': {
+      const { key } = action.payload;
+      const pot = GATHER_POTION_BY_KEY[key];
+      if (!pot) return state;
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      if ((fm[key] ?? 0) <= 0) return state;
+      fm[key] = (fm[key] ?? 0) - 1;
+      return addLog({ ...state, fieldMaterials: fm, gatherPotionMult: pot.xpMult, gatherPotionTicksLeft: pot.ticks },
+        `${pot.emoji} ${pot.name} active! ×${pot.xpMult} gathering XP for ${pot.ticks} gathers.`, 'system');
     }
     case 'BUY_POTION': {
       const { cost, potionTier } = action.payload;
@@ -1090,7 +1217,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const nodeLevel = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
       const curLv  = nodeLevel[gType];
       const xpReq  = Math.floor(41 * Math.pow(2, curLv - 1));
-      const gatherXpMult = action.payload.xpMult ?? 1;
+      const gatherPotTicks = state.gatherPotionTicksLeft ?? 0;
+      const gatherPotActive = gatherPotTicks > 0;
+      const gatherPotMult = gatherPotActive ? (state.gatherPotionMult ?? 1) : 1;
+      const gatherXpMult = (action.payload.xpMult ?? 1) * gatherPotMult;
+      const nextPotTicks = gatherPotActive ? Math.max(0, gatherPotTicks - 1) : 0;
       const newXp  = nodeXp[gType] + Math.round(fn.tier * gatherXpMult);
       if (newXp >= xpReq) { nodeLevel[gType] = curLv + 1; nodeXp[gType] = newXp - xpReq; }
       else { nodeXp[gType] = newXp; }
@@ -1150,9 +1281,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil };
+        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult };
       }
-      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil };
+      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
@@ -1869,8 +2000,36 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     const spd = (state.zerkExpiry && Date.now() < state.zerkExpiry ? 4 : 1) * speedRef.current;
     const d = (ms: number) => Math.max(16, Math.round(ms / spd));
 
-    const weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
-    const armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
+    // Crafted gear stat aggregation
+    const _ce = state.craftedEquipment ?? {};
+    let weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
+    if (_ce.weapon) {
+      const _wd = getGearDef('weapon', _ce.weapon.typeId, _ce.weapon.tier);
+      if (_wd) weaponBonus = _wd.stats.atk ?? 0;
+    }
+    let armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
+    if (_ce.armor) {
+      const _ad = getGearDef('armor', _ce.armor.typeId, _ce.armor.tier);
+      if (_ad) armorBonus = _ad.stats.def ?? 0;
+    }
+    // Ring / necklace / talisman bonuses
+    let _cAtk = 0, _cDef = 0, _cCrit = 0, _cCritDmg = 0, _cXp = 0, _cGold = 0;
+    for (const _sl of ['ring', 'necklace', 'talisman'] as const) {
+      const _eq = _ce[_sl];
+      if (_eq) {
+        const _d = getGearDef(_sl, _eq.typeId, _eq.tier);
+        if (_d) {
+          _cAtk     += _d.stats.atk        ?? 0;
+          _cDef     += _d.stats.def        ?? 0;
+          _cCrit    += _d.stats.critChance ?? 0;
+          _cCritDmg += _d.stats.critDamage ?? 0;
+          _cXp      += _d.stats.xpBonus    ?? 0;
+          _cGold    += _d.stats.goldBonus  ?? 0;
+        }
+      }
+    }
+    weaponBonus += _cAtk;
+    armorBonus  += _cDef;
     const atkBonus = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
     const gemAtkMult = 1 + 0.01 * Math.floor((state.gemBonuses?.atk ?? 0) / 10);
     const gemDefMult = 1 + 0.01 * Math.floor((state.gemBonuses?.def ?? 0) / 10);
@@ -1886,7 +2045,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
 
     const gemCritDmgMult  = 1 + 0.01 * Math.floor((state.gemBonuses?.crit_dmg  ?? 0) / 10);
     const effectiveCritDmg = state.player.critDamage * gemCritDmgMult;
-    const playerHit = calculateDamage(totalAttack, state.enemy.defense, state.player.critChance, effectiveCritDmg);
+    const effectiveCritChance = Math.min(0.99, state.player.critChance + _cCrit);
+    const playerHit = calculateDamage(totalAttack, state.enemy.defense, effectiveCritChance, effectiveCritDmg + _cCritDmg);
     const rawEnemyHpAfter = state.enemy.hp - playerHit.damage;
     const newEnemyHp = Math.max(0, rawEnemyHpAfter);
 
@@ -1921,8 +2081,9 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       const pb = playerBoostRef.current;
       const pbXp   = (pb.active && pb.remainingMs > 0) ? pb.xpMultiplier   : 1;
       const pbGold = (pb.active && pb.remainingMs > 0) ? pb.goldMultiplier : 1;
-      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * pbXp);
-      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * pbGold);
+      const combatXpPotMult = (state.combatXpPotionExpiry && Date.now() < state.combatXpPotionExpiry) ? (state.combatXpPotionMult ?? 1) : 1;
+      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * pbXp * combatXpPotMult * (1 + _cXp));
+      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * pbGold * (1 + _cGold));
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;

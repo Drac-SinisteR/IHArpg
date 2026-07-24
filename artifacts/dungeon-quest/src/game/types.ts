@@ -214,6 +214,29 @@ export interface GameState {
   gemBonuses?: Record<string, number>;
   gemDropToast?: boolean;
   gatherLevelUpToast?: { nodeType: 'forest' | 'mountain' | 'quarry' | 'fishing'; newLevel: number } | null;
+  // Crafted gear system
+  craftedEquipment?: CraftedEquipment;
+  // Combat XP potion (time-limited)
+  combatXpPotionExpiry?: number | null;
+  combatXpPotionMult?: number;
+  // Gathering XP potion (tick-limited)
+  gatherPotionMult?: number;
+  gatherPotionTicksLeft?: number;
+}
+
+export type CraftedGearSlot = 'weapon' | 'armor' | 'ring' | 'necklace' | 'talisman';
+
+export interface CraftedEquippedItem {
+  typeId: string;
+  tier: number;
+}
+
+export interface CraftedEquipment {
+  weapon?:   CraftedEquippedItem;
+  armor?:    CraftedEquippedItem;
+  ring?:     CraftedEquippedItem;
+  necklace?: CraftedEquippedItem;
+  talisman?: CraftedEquippedItem;
 }
 
 export type GameAction =
@@ -286,6 +309,12 @@ export type GameAction =
   | { type: 'MARKET_FILL_BUY_ORDER';    payload: { itemKey: string; qty: number; earnedGold: number } }
   | { type: 'CRAFT_MEADOW_POTION'; payload: { tier: number } }
   | { type: 'USE_MEADOW_POTION'; payload: { key: string } }
+  | { type: 'CRAFT_COMBAT_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
+  | { type: 'CRAFT_XP_POTION'; payload: { key: string } }
+  | { type: 'USE_XP_POTION'; payload: { key: string } }
+  | { type: 'CRAFT_GATHER_POTION'; payload: { key: string } }
+  | { type: 'USE_GATHER_POTION'; payload: { key: string } }
+  | { type: 'CLEAR_COMBAT_XP_POTION' }
   | { type: 'LOAD_SERVER_SAVE'; payload: GameState }
   | { type: 'SET_GEM_BONUSES'; payload: { gems: number; bonuses: Record<string, number> } }
   | { type: 'ADD_GEMS'; payload: { amount: number } }

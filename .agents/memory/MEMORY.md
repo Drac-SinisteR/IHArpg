@@ -1,4 +1,5 @@
 - [Background-tab timer fix](background-timer-fix.md) — all game timers moved to Web Worker (workerTimer.ts) so combat runs when tab is minimized.
+- [Crafting & drop system](crafting-system.md) — full crafting/drop system: zone 0-11 material drops, 5 gear slots × 20 types × 20 tiers, XP elixirs, gathering tonics, InventoriumTab combat materials section.
 - [Combat phase persists on reload](combat-phase-persist-bug.md) — transient phases must be reset to idle in migration or auto-attack locks forever after refresh.
 - [ZoneEventRow scope bug pattern](zoneeventrow-scope.md) — module-level components can't access GameContent locals; always verify variable scope when adding zone-12 branches.
 - [GemIcon HMR fix](gemicon-hmr.md) — icon helper fns used inside React.memo must be defined BEFORE the memo call or Vite HMR gets "not defined" on hot reload.

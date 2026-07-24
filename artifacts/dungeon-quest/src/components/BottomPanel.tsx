@@ -1,7 +1,8 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY, MEADOW_POTION_RECIPES } from '@/game/data';
-import type { WeaponTier, ArmorTier, AccessoryTier } from '@/game/types';
+import type { WeaponTier, ArmorTier, AccessoryTier, CraftedGearSlot } from '@/game/types';
+import { WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, getGearDef, MATERIAL_BY_ID, XP_POTION_DEFS, GATHER_POTION_DEFS } from '@/game/craftingData';
 import { isMeadowWindowActive, getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
@@ -385,7 +386,371 @@ const PURCHASE_ACTIONS = new Set([
   'BUY_ZERK_POTION','UPGRADE_POTIONS','UPGRADE_SKY_FORTRESS','BUY_FOUNDATION_STONE',
   'BUILD_PORTAL','ZONE_TOWER_UPGRADE','UNLOCK_ZONE','CRAFT_MEADOW_POTION',
   'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START','UPGRADE_RAGE','UPGRADE_IRONSKIN','UPGRADE_BURST',
+  'CRAFT_COMBAT_GEAR','CRAFT_XP_POTION','USE_XP_POTION','CRAFT_GATHER_POTION','USE_GATHER_POTION',
 ]);
+
+// ── Gear crafting helpers ────────────────────────────────────────────────────
+
+function fmtStatValue(key: string, val: number): string {
+  if (['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(key)) {
+    return `+${(val * 100).toFixed(2)}%`;
+  }
+  return `+${fmtN(Math.round(val))}`;
+}
+
+const STAT_LABEL: Record<string, string> = {
+  atk: '⚔️ ATK', def: '🛡️ DEF', hp: '❤️ HP',
+  critChance: '🎯 Crit', critDamage: '💥 Crit Dmg',
+  xpBonus: '⭐ XP', goldBonus: '💰 Gold',
+  dodge: '💨 Dodge', healOnKill: '💚 Heal/Kill',
+};
+
+const TIER_LABEL_ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+
+function GearCraftingPane({ slot, typeDefs, }: {
+  slot: CraftedGearSlot;
+  typeDefs: Array<{ id: string; name: string; emoji: string; description: string }>;
+}) {
+  const { state, dispatch: _dispatch, saveGame } = useGame();
+  const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
+    _dispatch(a);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+  }, [_dispatch, saveGame]);
+  const [typeId, setTypeId] = useState(typeDefs[0].id);
+  const [tier, setTier] = useState(1);
+
+  const fm = state.fieldMaterials ?? {};
+  const equipped = (state.craftedEquipment ?? {})[slot];
+  const def = getGearDef(slot, typeId, tier);
+  const isEquipped = equipped?.typeId === typeId && equipped?.tier === tier;
+  const canCraft = def ? def.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty) : false;
+  const equippedTypeDef = typeDefs.find(t => t.id === (equipped?.typeId ?? ''));
+
+  return (
+    <div className="flex flex-col gap-3">
+      {/* Equipped indicator */}
+      {equipped && (
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg"
+          style={{ background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.25)' }}>
+          <span className="text-xl">{equippedTypeDef?.emoji ?? '⚔️'}</span>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-black" style={{ color: '#4ade80' }}>Equipped</div>
+            <div className="text-[11px] truncate" style={{ color: '#94a3b8' }}>
+              {equippedTypeDef?.name ?? ''} {TIER_LABEL_ROM[equipped.tier - 1]}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Type grid: 4 columns */}
+      <div>
+        <div className="text-[9px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>Choose Type</div>
+        <div className="grid grid-cols-4 gap-1">
+          {typeDefs.map(t => {
+            const isEq = equipped?.typeId === t.id;
+            const isSel = typeId === t.id;
+            return (
+              <button key={t.id}
+                onClick={() => { setTypeId(t.id); setTier(1); }}
+                className="px-1 py-1.5 rounded-lg text-center transition-all active:scale-95"
+                title={t.description}
+                style={{
+                  background: isSel ? 'rgba(251,146,60,0.18)' : isEq ? 'rgba(74,222,128,0.08)' : 'rgba(30,41,59,0.6)',
+                  border: `1px solid ${isSel ? 'rgba(251,146,60,0.5)' : isEq ? 'rgba(74,222,128,0.3)' : 'rgba(51,65,85,0.4)'}`,
+                  cursor: 'pointer',
+                }}>
+                <div className="text-sm leading-none">{t.emoji}</div>
+                <div className="text-[8px] font-bold mt-0.5 leading-tight" style={{ color: isSel ? '#fb923c' : isEq ? '#4ade80' : '#64748b' }}>
+                  {t.name.split(' ').slice(0, 2).join(' ').substring(0, 8)}
+                </div>
+                {isEq && <div className="text-[8px]" style={{ color: '#4ade80' }}>{TIER_LABEL_ROM[(equipped?.tier ?? 1) - 1]}</div>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tier grid: 5 columns */}
+      <div>
+        <div className="text-[9px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>Choose Tier</div>
+        <div className="grid grid-cols-5 gap-1">
+          {TIER_LABEL_ROM.map((lbl, i) => {
+            const t = i + 1;
+            const isSel = tier === t;
+            const isEq = equipped?.typeId === typeId && equipped?.tier === t;
+            return (
+              <button key={t}
+                onClick={() => setTier(t)}
+                className="py-1.5 rounded-lg text-center transition-all active:scale-95"
+                style={{
+                  background: isEq ? 'rgba(74,222,128,0.18)' : isSel ? 'rgba(251,146,60,0.18)' : 'rgba(30,41,59,0.5)',
+                  border: `1px solid ${isEq ? 'rgba(74,222,128,0.4)' : isSel ? 'rgba(251,146,60,0.4)' : 'rgba(51,65,85,0.3)'}`,
+                  cursor: 'pointer',
+                }}>
+                <div className="text-xs font-black" style={{ color: isEq ? '#4ade80' : isSel ? '#fb923c' : '#475569' }}>{lbl}</div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Recipe card */}
+      {def && (
+        <div className="rounded-xl border p-3" style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(251,146,60,0.15)' }}>
+          <div className="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <div className="text-sm font-black leading-tight" style={{ color: '#fb923c' }}>{def.name}</div>
+              <div className="text-[10px] mt-0.5 leading-snug" style={{ color: '#475569' }}>
+                {typeDefs.find(t => t.id === typeId)?.description}
+              </div>
+            </div>
+            <span className="text-2xl flex-shrink-0">{def.emoji}</span>
+          </div>
+
+          {/* Stats */}
+          <div className="flex flex-wrap gap-1 mb-2.5">
+            {Object.entries(def.stats).filter(([, v]) => v && (v as number) !== 0).map(([k, v]) => (
+              <span key={k} className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                style={{ background: 'rgba(251,146,60,0.10)', color: '#fdba74' }}>
+                {STAT_LABEL[k] ?? k} {fmtStatValue(k, v as number)}
+              </span>
+            ))}
+            {isEquipped && (
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
+                style={{ background: 'rgba(74,222,128,0.15)', color: '#4ade80' }}>✓ Equipped</span>
+            )}
+          </div>
+
+          {/* Ingredients */}
+          <div className="flex flex-col gap-1 mb-2.5">
+            <div className="text-[9px] font-bold uppercase tracking-widest" style={{ color: '#475569' }}>Recipe</div>
+            {def.recipe.map(ing => {
+              const mat = MATERIAL_BY_ID[ing.materialId];
+              const have = fm[ing.materialId] ?? 0;
+              const enough = have >= ing.qty;
+              return (
+                <div key={ing.materialId}
+                  className="flex items-center gap-2 px-2 py-1 rounded-lg"
+                  style={{
+                    background: enough ? 'rgba(74,222,128,0.06)' : 'rgba(248,113,113,0.06)',
+                    border: `1px solid ${enough ? 'rgba(74,222,128,0.18)' : 'rgba(248,113,113,0.18)'}`,
+                  }}>
+                  <span className="text-base leading-none">{mat?.emoji ?? '❓'}</span>
+                  <div className="flex-1 min-w-0 text-xs font-bold truncate" style={{ color: '#e2e8f0' }}>
+                    {mat?.name ?? ing.materialId}
+                  </div>
+                  <div className="text-[10px] tabular-nums flex-shrink-0"
+                    style={{ color: enough ? '#4ade80' : '#f87171' }}>
+                    {fmtN(have)}/{fmtN(ing.qty)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <button
+            disabled={!canCraft || isEquipped}
+            onClick={() => dispatch({ type: 'CRAFT_COMBAT_GEAR', payload: { slot, typeId, tier } })}
+            className="w-full rounded-xl py-2.5 text-sm font-black uppercase tracking-widest transition-all active:scale-95"
+            style={isEquipped ? {
+              background: 'rgba(74,222,128,0.10)', color: '#4ade80', cursor: 'default',
+              border: '1px solid rgba(74,222,128,0.25)',
+            } : canCraft ? {
+              background: 'linear-gradient(135deg, #c2410c, #fb923c)', color: '#fff',
+              boxShadow: '0 0 20px rgba(251,146,60,0.35)', cursor: 'pointer',
+            } : {
+              background: 'rgba(30,41,59,0.6)', color: '#475569',
+              cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.4)',
+            }}>
+            {isEquipped ? '✓ Currently Equipped' : canCraft ? `🔨 Craft & Equip` : '🔨 Need More Materials'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── XP Potion + Gather Potion panels ────────────────────────────────────────
+
+function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+  const { state } = useGame();
+  const now = Date.now();
+  const isActive = !!(state.combatXpPotionExpiry && state.combatXpPotionExpiry > now);
+  const remaining = isActive ? state.combatXpPotionExpiry! - now : 0;
+  return (
+    <div>
+      <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: '#60a5fa' }}>⭐ XP Elixirs</div>
+      {isActive && (
+        <div className="mb-2 px-3 py-2 rounded-lg flex items-center gap-2"
+          style={{ background: 'rgba(96,165,250,0.08)', border: '1px solid rgba(96,165,250,0.3)' }}>
+          <span className="text-lg">⭐</span>
+          <div className="text-xs" style={{ color: '#93c5fd' }}>
+            <span className="font-black">×{state.combatXpPotionMult?.toFixed(1)} XP</span> active — {fmtPotionCountdown(remaining)} left
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-1.5">
+        {XP_POTION_DEFS.map(pot => {
+          const have = fm[pot.key] ?? 0;
+          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          return (
+            <div key={pot.key} className="rounded-lg p-2.5 border flex flex-col gap-1.5"
+              style={{ background: 'rgba(13,17,23,0.8)', borderColor: 'rgba(96,165,250,0.15)' }}>
+              <div className="flex items-center gap-2">
+                <span className="text-lg">{pot.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-black" style={{ color: '#93c5fd' }}>{pot.name}</div>
+                  <div className="text-[10px]" style={{ color: '#64748b' }}>
+                    ×{pot.xpMult} XP · {Math.round(pot.durationMs / 60000)} min · {have} in stock
+                  </div>
+                </div>
+                <div className="flex gap-1">
+                  <button disabled={!canCraft} onClick={() => dispatch({ type: 'CRAFT_XP_POTION', payload: { key: pot.key } })}
+                    className="text-[10px] font-black px-2 py-1 rounded-lg transition-all active:scale-95"
+                    style={canCraft ? { background: 'rgba(96,165,250,0.2)', color: '#93c5fd', cursor: 'pointer' }
+                      : { background: 'rgba(30,41,59,0.4)', color: '#475569', cursor: 'not-allowed' }}>
+                    Craft
+                  </button>
+                  <button disabled={have <= 0 || isActive} onClick={() => dispatch({ type: 'USE_XP_POTION', payload: { key: pot.key } })}
+                    className="text-[10px] font-black px-2 py-1 rounded-lg transition-all active:scale-95"
+                    style={have > 0 && !isActive ? { background: 'rgba(96,165,250,0.3)', color: '#bfdbfe', cursor: 'pointer' }
+                      : { background: 'rgba(30,41,59,0.4)', color: '#475569', cursor: 'not-allowed' }}>
+                    Use
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {pot.recipe.map(ing => {
+                  const mat = MATERIAL_BY_ID[ing.materialId];
+                  const h = fm[ing.materialId] ?? 0;
+                  const ok = h >= ing.qty;
+                  return (
+                    <span key={ing.materialId} className="text-[9px] px-1.5 py-0.5 rounded-full"
+                      style={{ background: ok ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.1)', color: ok ? '#4ade80' : '#f87171' }}>
+                      {mat?.emoji} {h}/{ing.qty}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+  const { state } = useGame();
+  const isActive = (state.gatherPotionTicksLeft ?? 0) > 0;
+  return (
+    <div>
+      <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: '#34d399' }}>🌿 Gathering Tonics</div>
+      {isActive && (
+        <div className="mb-2 px-3 py-2 rounded-lg flex items-center gap-2"
+          style={{ background: 'rgba(52,211,153,0.08)', border: '1px solid rgba(52,211,153,0.3)' }}>
+          <span className="text-lg">🌿</span>
+          <div className="text-xs" style={{ color: '#6ee7b7' }}>
+            <span className="font-black">×{state.gatherPotionMult?.toFixed(1)} Gather XP</span> — {state.gatherPotionTicksLeft} gathers left
+          </div>
+        </div>
+      )}
+      <div className="flex flex-col gap-1.5">
+        {GATHER_POTION_DEFS.map(pot => {
+          const have = fm[pot.key] ?? 0;
+          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          return (
+            <div key={pot.key} className="rounded-lg p-2.5 border flex flex-col gap-1.5"
+              style={{ background: 'rgba(13,17,23,0.8)', borderColor: 'rgba(52,211,153,0.15)' }}>
+              <div className="flex items-center gap-2">
+                <span className="text-lg">{pot.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-black" style={{ color: '#6ee7b7' }}>{pot.name}</div>
+                  <div className="text-[10px]" style={{ color: '#64748b' }}>
+                    ×{pot.xpMult} Gather XP · {pot.ticks} gathers · {have} in stock
+                  </div>
+                </div>
+                <div className="flex gap-1">
+                  <button disabled={!canCraft} onClick={() => dispatch({ type: 'CRAFT_GATHER_POTION', payload: { key: pot.key } })}
+                    className="text-[10px] font-black px-2 py-1 rounded-lg transition-all active:scale-95"
+                    style={canCraft ? { background: 'rgba(52,211,153,0.2)', color: '#6ee7b7', cursor: 'pointer' }
+                      : { background: 'rgba(30,41,59,0.4)', color: '#475569', cursor: 'not-allowed' }}>
+                    Craft
+                  </button>
+                  <button disabled={have <= 0 || isActive} onClick={() => dispatch({ type: 'USE_GATHER_POTION', payload: { key: pot.key } })}
+                    className="text-[10px] font-black px-2 py-1 rounded-lg transition-all active:scale-95"
+                    style={have > 0 && !isActive ? { background: 'rgba(52,211,153,0.3)', color: '#a7f3d0', cursor: 'pointer' }
+                      : { background: 'rgba(30,41,59,0.4)', color: '#475569', cursor: 'not-allowed' }}>
+                    Use
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-1">
+                {pot.recipe.map(ing => {
+                  const mat = MATERIAL_BY_ID[ing.materialId];
+                  const h = fm[ing.materialId] ?? 0;
+                  const ok = h >= ing.qty;
+                  return (
+                    <span key={ing.materialId} className="text-[9px] px-1.5 py-0.5 rounded-full"
+                      style={{ background: ok ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.1)', color: ok ? '#4ade80' : '#f87171' }}>
+                      {mat?.emoji} {h}/{ing.qty}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Gear sub-section with tabs ───────────────────────────────────────────────
+
+const GEAR_TABS = [
+  { id: 'weapons',   label: '⚔️',  title: 'Weapons',   typeDefs: WEAPON_TYPES,   slot: 'weapon'   as const },
+  { id: 'armor',     label: '🛡️',  title: 'Armor',     typeDefs: ARMOR_TYPES,    slot: 'armor'    as const },
+  { id: 'rings',     label: '💍',  title: 'Rings',     typeDefs: RING_TYPES,     slot: 'ring'     as const },
+  { id: 'necklaces', label: '📿',  title: 'Necklaces', typeDefs: NECKLACE_TYPES, slot: 'necklace' as const },
+  { id: 'talismans', label: '🔮',  title: 'Talismans', typeDefs: TALISMAN_TYPES, slot: 'talisman' as const },
+];
+
+function GearSubSection() {
+  const [gearTab, setGearTab] = useState<string>('weapons');
+  const active = GEAR_TABS.find(t => t.id === gearTab) ?? GEAR_TABS[0];
+  return (
+    <div>
+      {/* Section header */}
+      <div className="flex items-center gap-2 mb-3 pb-1.5 border-b" style={{ borderColor: 'rgba(251,146,60,0.2)' }}>
+        <span className="text-base">⚒️</span>
+        <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Gear Crafting</span>
+        <span className="text-[10px] ml-auto" style={{ color: '#475569' }}>Craft & equip immediately</span>
+      </div>
+      {/* Gear type tab bar */}
+      <div className="flex gap-1 mb-3 overflow-x-auto pb-1">
+        {GEAR_TABS.map(t => (
+          <button key={t.id}
+            onClick={() => setGearTab(t.id)}
+            className="flex-shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-black transition-all active:scale-95"
+            style={gearTab === t.id ? {
+              background: 'rgba(251,146,60,0.2)', color: '#fb923c',
+              border: '1px solid rgba(251,146,60,0.4)',
+            } : {
+              background: 'rgba(30,41,59,0.5)', color: '#475569',
+              border: '1px solid rgba(51,65,85,0.3)', cursor: 'pointer',
+            }}>
+            {t.label} {t.title}
+          </button>
+        ))}
+      </div>
+      {/* Pane */}
+      <GearCraftingPane key={active.id} slot={active.slot} typeDefs={active.typeDefs} />
+    </div>
+  );
+}
+
+// ── Main CraftingTab ─────────────────────────────────────────────────────────
 
 function CraftingTab() {
   const { state, dispatch: _dispatch, saveGame } = useGame();
@@ -485,6 +850,19 @@ function CraftingTab() {
             <span className="text-base">🧪</span>
             <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Alchemy</span>
           </div>
+
+          {/* XP Potions */}
+          <div className="mb-4">
+            <XpPotionPanel dispatch={dispatch} fm={fm} />
+          </div>
+
+          {/* Gather Potions */}
+          <div className="mb-4">
+            <GatherPotionPanel dispatch={dispatch} fm={fm} />
+          </div>
+
+          {/* Meadow Potions header */}
+          <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: '#a78bfa' }}>🌿 Meadow Potions</div>
 
           {/* Recipe selector */}
           <div className="mb-4">
@@ -590,24 +968,8 @@ function CraftingTab() {
           </div>
         </div>
 
-        {/* Future sections placeholder */}
-        <div className="flex flex-col gap-2">
-          {[
-            { icon: '🪵', label: 'Weapon Crafting', desc: 'Forge weapons from raw materials' },
-            { icon: '🪨', label: 'Armor Smithing',  desc: 'Smelt stone & ore into armor'    },
-          ].map(r => (
-            <div key={r.label} className="flex items-center gap-3 px-3 py-2.5 rounded-xl border opacity-40"
-              style={{ background: 'rgba(251,146,60,0.04)', borderColor: 'rgba(251,146,60,0.12)' }}>
-              <span className="text-xl">{r.icon}</span>
-              <div className="flex-1 text-left">
-                <div className="text-xs font-bold uppercase tracking-wide" style={{ color: '#fb923c' }}>{r.label}</div>
-                <div className="text-[11px]" style={{ color: '#94a3b8' }}>{r.desc}</div>
-              </div>
-              <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full"
-                style={{ background: 'rgba(251,146,60,0.1)', color: '#78350f' }}>Soon</span>
-            </div>
-          ))}
-        </div>
+        {/* ── Gear Sub-tabs ────────────────────────────────────── */}
+        <GearSubSection />
 
       </div>
     </div>

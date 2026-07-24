@@ -1,5 +1,6 @@
 import { useGame } from '@/game/useGame';
 import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
+import { CRAFTING_MATERIALS } from '@/game/craftingData';
 import { fmtN } from '@/lib/utils';
 
 const NODE_KEYS: GatherNodeKey[] = ['forest', 'mountain', 'quarry', 'fishing'];
@@ -370,6 +371,83 @@ export function InventoriumTab() {
                 A potion is already active — wait for it to expire before using another
               </p>
             )}
+          </div>
+        );
+      })()}
+
+      {/* ── Combat Drop Materials ────────────────────────────── */}
+      {(() => {
+        const RARITY_ORDER = ['common','uncommon','rare','epic','legendary'];
+        const RARITY_COLORS: Record<string, string> = {
+          common: '#94a3b8', uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
+        };
+        const RARITY_BG: Record<string, string> = {
+          common: 'rgba(148,163,184,0.06)', uncommon: 'rgba(74,222,128,0.06)', rare: 'rgba(96,165,250,0.06)',
+          epic: 'rgba(167,139,250,0.06)', legendary: 'rgba(245,158,11,0.06)',
+        };
+        const RARITY_BORDER: Record<string, string> = {
+          common: 'rgba(148,163,184,0.12)', uncommon: 'rgba(74,222,128,0.18)', rare: 'rgba(96,165,250,0.18)',
+          epic: 'rgba(167,139,250,0.22)', legendary: 'rgba(245,158,11,0.28)',
+        };
+
+        const combatMats = CRAFTING_MATERIALS
+          .map(mat => ({ mat, qty: fieldMaterials[mat.id] ?? 0 }))
+          .filter(({ qty }) => qty > 0)
+          .sort((a, b) => RARITY_ORDER.indexOf(b.mat.rarity) - RARITY_ORDER.indexOf(a.mat.rarity));
+
+        if (combatMats.length === 0) return null;
+
+        // Group by zone
+        const byZone: Record<number, typeof combatMats> = {};
+        for (const entry of combatMats) {
+          const z = entry.mat.zone;
+          if (!byZone[z]) byZone[z] = [];
+          byZone[z].push(entry);
+        }
+
+        return (
+          <div className="rounded-xl p-3" style={{ background: 'rgba(15,23,42,0.7)', border: '1px solid rgba(251,146,60,0.15)' }}>
+            <div className="flex items-center gap-2 mb-2.5">
+              <span className="text-base leading-none">⚔️</span>
+              <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Combat Materials</span>
+              <span className="ml-auto text-[10px] font-semibold px-1.5 py-0.5 rounded-full"
+                style={{ background: 'rgba(251,146,60,0.1)', color: '#fb923c' }}>
+                {combatMats.length} type{combatMats.length !== 1 ? 's' : ''}
+              </span>
+            </div>
+            <div className="flex flex-col gap-3">
+              {Object.entries(byZone).sort(([a], [b]) => Number(a) - Number(b)).map(([zone, mats]) => (
+                <div key={zone}>
+                  <div className="text-[9px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>
+                    Zone {zone}
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    {mats.map(({ mat, qty }) => (
+                      <div key={mat.id}
+                        className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg"
+                        style={{ background: RARITY_BG[mat.rarity], border: `1px solid ${RARITY_BORDER[mat.rarity]}` }}>
+                        <span className="text-xl leading-none flex-shrink-0">{mat.emoji}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-xs font-bold leading-tight truncate" style={{ color: '#e2e8f0' }}>
+                            {mat.name}
+                          </div>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full capitalize"
+                              style={{ background: RARITY_BG[mat.rarity], color: RARITY_COLORS[mat.rarity] }}>
+                              {mat.rarity}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="text-base font-black tabular-nums flex-shrink-0"
+                          style={{ color: RARITY_COLORS[mat.rarity], textShadow: `0 0 8px ${RARITY_COLORS[mat.rarity]}60` }}>
+                          ×{fmtN(qty)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         );
       })()}
