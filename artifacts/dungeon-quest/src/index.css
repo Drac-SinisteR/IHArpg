@@ -570,6 +570,9 @@
   grid-template-columns: minmax(190px,1.1fr) minmax(0,1.4fr) auto minmax(0,2.2fr);
 }
 
+/* ── TopBar height (was inline; CSS so mobile can override) ─────── */
+.topbar-shell { height: 130px; }
+
 /* ── Combat zone stable sizing ─────────────────────────────────── */
 /* Enemy image: fixed height so the image container never collapses  */
 .combat-enemy-img { min-height: 260px; }
@@ -594,10 +597,64 @@
   .combat-data           { padding: 6px 10px !important; gap: 4px !important; }
   .combat-enemy-data     { padding: 6px 10px !important; gap: 4px !important; }
 
-  /* BottomPanel: shrink to just the tab bar */
-  .bottom-panel-outer    { height: auto !important; }
-  .bottom-panel-content  { display: none !important; }
-  .bottom-panel-tabs     { padding: 3px 8px !important; }
+  /* TopBar: collapse to single compact row */
+  .topbar-shell  { height: 44px !important; }
+  .topbar-logo   { display: none !important; }
+  .topbar-center {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    padding: 0 6px !important;
+    gap: 4px !important;
+  }
+  .topbar-center::-webkit-scrollbar { display: none !important; }
+  .topbar-center > div { flex-shrink: 0 !important; }
+  .topbar-right {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 4px !important;
+    padding: 0 6px !important;
+    flex-shrink: 0 !important;
+  }
+}
+
+/* ── Mobile TopBar: portrait phones ────────────────────────────── */
+@media (max-width: 767px) {
+  /* Collapse from 130px to 56px */
+  .topbar-shell {
+    height: 56px !important;
+  }
+  /* Hide logo — saves ~260px of horizontal space */
+  .topbar-logo {
+    display: none !important;
+  }
+  /* Events/boosts: switch from vertical stack → single scrolling row */
+  .topbar-center {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: none !important;
+    padding: 0 8px !important;
+    gap: 6px !important;
+  }
+  .topbar-center::-webkit-scrollbar { display: none !important; }
+  .topbar-center > div { flex-shrink: 0 !important; }
+  /* Right controls: switch from vertical stack → single compact row */
+  .topbar-right {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    padding: 0 8px !important;
+    flex-shrink: 0 !important;
+    flex-wrap: nowrap !important;
+  }
 }
 
 /* ── Mobile portrait (narrow phones ≤ 600px) ───────────────────── */
@@ -680,14 +737,45 @@
 
 /* ── Mobile layout (portrait phones < 768px) ─────────────────── */
 @media (max-width: 767px) {
-  /* Combat area: give it a proper floor so it is fully visible */
-  .mobile-combat-area { min-height: 480px; }
-  /* Chat panel: full height on scrollable layout */
-  .chat-panel-wrapper { height: 200px !important; }
-  /* Push left+center column content above the fixed bottom nav */
+  /* Combat area: floor so the battle scene is always fully visible */
+  .mobile-combat-area { min-height: 400px; }
+  /* Chat panel: fixed compact height */
+  .chat-panel-wrapper { height: 160px !important; }
+  /* Push content above the fixed bottom nav */
   .mobile-safe-bottom { padding-bottom: 52px; }
   /* Shadow button: lift above the 52px mobile nav */
   .shadow-btn { bottom: 80px !important; }
+
+  /* ── Tab panel: horizontal scroll for wide grid tables ──────── */
+  .tab-panel-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* ── ZoneEventRow: allow kills+HP to wrap on very narrow screens */
+  .zone-stats-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  /* HP bar section: full width when wrapped */
+  .zone-stats-row > .flex-1 {
+    min-width: 160px;
+  }
+
+  /* ── BottomPanel outer: allow it to grow (don't shrink) ─────── */
+  .bottom-panel-outer {
+    flex-shrink: 0;
+  }
+
+  /* ── Options panel: keep within screen bounds ───────────────── */
+  .options-panel-mobile {
+    right: 4px !important;
+    left: 4px !important;
+    width: auto !important;
+    max-width: calc(100vw - 8px) !important;
+    max-height: 80dvh !important;
+    overflow-y: auto !important;
+  }
 }
 
 /* ── Crit effects ─────────────────────────────────────────────── */

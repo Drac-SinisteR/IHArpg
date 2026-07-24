@@ -98,7 +98,7 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, 
     <>
       {showResetModal && <ResetConfirmModal onConfirm={() => { setShowResetModal(false); onClose(); resetGame(); }} onCancel={() => setShowResetModal(false)} />}
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="absolute top-12 right-3 z-50 w-60 bg-card border border-border rounded-xl shadow-2xl p-4 flex flex-col gap-3">
+      <div className="options-panel-mobile absolute top-12 right-3 z-50 w-60 bg-card border border-border rounded-xl shadow-2xl p-4 flex flex-col gap-3">
         <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">⚙ Options</div>
         <div className="flex flex-col gap-2">
           <Toggle label="Animations" enabled={animationsEnabled} onToggle={onToggleAnimations} />
@@ -345,7 +345,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
         </div>
 
         {/* Kills/gather progress + HP bar */}
-        <div className="flex items-center gap-3">
+        <div className="zone-stats-row flex items-center gap-3">
           {zone.zoneId === 12 ? (
             /* Meadow: gather session progress + potion timer */
             <div className="flex items-center gap-2 flex-shrink-0">
@@ -719,7 +719,7 @@ function GameContent() {
                 )}
               </div>
               {activeTab !== null && (
-                <div className="md:flex-1 md:min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
+                <div className="tab-panel-wrapper md:flex-1 md:min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
                   <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
                 </div>
               )}

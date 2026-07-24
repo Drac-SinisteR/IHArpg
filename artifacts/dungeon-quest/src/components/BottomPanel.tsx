@@ -5833,9 +5833,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               case 'deaths':        return `${fmtN(state.totalDeaths ?? 0)} / ${fmtN(req.value)} deaths`;
               case 'souls':         return `${fmtN(state.souls ?? 0)} / ${fmtN(req.value)} souls`;
               case 'pitBestWave':   return `Wave ${state.pitBestWave ?? 0} / ${req.value}`;
-              case 'weaponTier':    return `Weapon T${player.equipment.weaponTier} / T${req.value}`;
-              case 'armorTier':     return `Armor T${player.equipment.armorTier} / T${req.value}`;
-              case 'accessoryTier': return `Acc T${player.equipment.accessoryTier} / T${req.value}`;
+              case 'weaponTier':    return `Weapon T${player.equipment?.weaponTier ?? 0} / T${req.value}`;
+              case 'armorTier':     return `Armor T${player.equipment?.armorTier ?? 0} / T${req.value}`;
+              case 'accessoryTier': return `Acc T${player.equipment?.accessoryTier ?? 0} / T${req.value}`;
               case 'gold':          return `${fmtN(player.gold)} / ${fmtN(req.value)} gold`;
               case 'killsOfEnemy':  return `${fmtN(state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0)} / ${fmtN(req.value)} kills`;
               case 'masteryMarks': {
@@ -5847,6 +5847,23 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 for (const byTier of Object.values(state.rarityKillCounts ?? {}))
                   for (const c of Object.values(byTier as Record<number,number>)) total += c;
                 return `${fmtN(total)} / ${fmtN(req.value)} rare kills`;
+              }
+              case 'beyondArenaComplete': {
+                const kc = state.enemyKillCounts ?? {};
+                const minKills = Math.min(kc['Furjo Renki'] ?? 0, kc['Gojentaka'] ?? 0, kc['Giest Talok, Paliden of Iserak'] ?? 0);
+                return `${fmtN(minKills)} / ${fmtN(req.value)} arena kills`;
+              }
+              case 'skyFortressLevel':       return `Fortress Lv ${state.skyFortressLevel ?? 0} / ${req.value}`;
+              case 'foundationStonesBought': return `${fmtN(state.foundationStonesBought ?? 0)} / ${fmtN(req.value)} stones`;
+              case 'meadowNodeLevel': {
+                const n = state.meadowNodeLevel ?? { forest: 1, mountain: 1, quarry: 1, fishing: 1 };
+                const minLvl = Math.min(n.forest, n.mountain, n.quarry, n.fishing);
+                return `Nodes Lv ${minLvl} / ${req.value}`;
+              }
+              case 'craftingLevel':      return `Crafting Lv ${player.craftingLevel ?? 1} / ${req.value}`;
+              case 'craftedItemsTotal': {
+                const total = (state.craftedBag ?? []).reduce((s: number, b: { qty?: number }) => s + (b.qty ?? 1), 0);
+                return `${fmtN(total)} / ${fmtN(req.value)} crafted`;
               }
               default: return '';
             }
@@ -5862,9 +5879,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               case 'deaths':        cur = state.totalDeaths ?? 0; max = req.value; break;
               case 'souls':         cur = state.souls ?? 0; max = req.value; break;
               case 'pitBestWave':   cur = state.pitBestWave ?? 0; max = req.value; break;
-              case 'weaponTier':    cur = player.equipment.weaponTier; max = req.value; break;
-              case 'armorTier':     cur = player.equipment.armorTier; max = req.value; break;
-              case 'accessoryTier': cur = player.equipment.accessoryTier; max = req.value; break;
+              case 'weaponTier':    cur = player.equipment?.weaponTier ?? 0; max = req.value; break;
+              case 'armorTier':     cur = player.equipment?.armorTier ?? 0; max = req.value; break;
+              case 'accessoryTier': cur = player.equipment?.accessoryTier ?? 0; max = req.value; break;
               case 'gold':          cur = player.gold; max = req.value; break;
               case 'killsOfEnemy':  cur = state.enemyKillCounts?.[req.enemyName ?? ''] ?? 0; max = req.value; break;
               case 'masteryMarks':  cur = Object.values(state.enemyKillCounts ?? {}).reduce((a, k) => a + Math.floor((k as number) / 50_000), 0); max = req.value; break;
@@ -5874,6 +5891,23 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   for (const c of Object.values(byTier as Record<number,number>)) total += c;
                 cur = total; max = req.value; break;
               }
+              case 'beyondArenaComplete': {
+                const kc = state.enemyKillCounts ?? {};
+                cur = Math.min(kc['Furjo Renki'] ?? 0, kc['Gojentaka'] ?? 0, kc['Giest Talok, Paliden of Iserak'] ?? 0);
+                max = req.value; break;
+              }
+              case 'skyFortressLevel':       cur = state.skyFortressLevel ?? 0; max = req.value; break;
+              case 'foundationStonesBought': cur = state.foundationStonesBought ?? 0; max = req.value; break;
+              case 'meadowNodeLevel': {
+                const n = state.meadowNodeLevel ?? { forest: 1, mountain: 1, quarry: 1, fishing: 1 };
+                cur = Math.min(n.forest, n.mountain, n.quarry, n.fishing); max = req.value; break;
+              }
+              case 'craftingLevel':      cur = player.craftingLevel ?? 1; max = req.value; break;
+              case 'craftedItemsTotal': {
+                cur = (state.craftedBag ?? []).reduce((s: number, b: { qty?: number }) => s + (b.qty ?? 1), 0);
+                max = req.value; break;
+              }
+              default: break;
             }
             return Math.min(100, (cur / Math.max(1, max)) * 100);
           }

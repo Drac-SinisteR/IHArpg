@@ -49,16 +49,15 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
 
   return (
     <div
-      className="flex-shrink-0 flex items-center gap-0 border-b"
+      className="topbar-shell flex-shrink-0 flex items-center gap-0 border-b"
       style={{
-        height: '130px',
         background: '#0d1117',
         borderColor: 'rgba(50,65,85,0.5)',
       }}
     >
       {/* Branding — matches sidebar width */}
       <div
-        className="flex items-center justify-center px-1 flex-shrink-0 h-full border-r md:w-[260px] w-auto overflow-visible"
+        className="topbar-logo flex items-center justify-center px-1 flex-shrink-0 h-full border-r md:w-[260px] w-auto overflow-visible"
         style={{ borderColor: 'rgba(50,65,85,0.5)' }}
       >
         <img
@@ -70,7 +69,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
       </div>
 
       {/* Center — events + boosts */}
-      <div className="flex-1 flex items-center gap-2 px-4 min-w-0 overflow-hidden">
+      <div className="topbar-center flex-1 flex items-center gap-2 px-4 min-w-0 overflow-hidden">
 
         {/* Weekend event + Boost — stacked 2 lines */}
         <div className="flex flex-col justify-center gap-1">
@@ -144,7 +143,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
       </div>
 
       {/* Right — shadow + BETA notice + dev controls */}
-      <div className="flex flex-col items-end justify-center gap-1.5 px-3 h-full">
+      <div className="topbar-right flex flex-col items-end justify-center gap-1.5 px-3 h-full">
         {/* Shadow button */}
         <button
           onClick={onShadowToggle}
