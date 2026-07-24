@@ -24,9 +24,11 @@ interface TopBarProps {
   speedMultiplier: number;
   onSpeedChange: (v: number) => void;
   announcementsEnabled: boolean;
+  shadowMode: boolean;
+  onShadowToggle: () => void;
 }
 
-export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speedMultiplier, onSpeedChange, announcementsEnabled }: TopBarProps) {
+export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speedMultiplier, onSpeedChange, announcementsEnabled, shadowMode, onShadowToggle }: TopBarProps) {
   const { state, playerBoost } = useGame();
   const { player } = state;
   const { active: boostActive, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
@@ -141,8 +143,41 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
 
       </div>
 
-      {/* Right — BETA notice + dev controls */}
+      {/* Right — shadow + BETA notice + dev controls */}
       <div className="flex flex-col items-end justify-center gap-1.5 px-3 h-full">
+        {/* Shadow button */}
+        <button
+          onClick={onShadowToggle}
+          title={shadowMode ? 'Lift the Shadow' : 'Cast Shadow'}
+          className="flex items-center gap-1.5 px-2.5 py-1 rounded border transition-all active:scale-95"
+          style={{
+            background: shadowMode
+              ? 'radial-gradient(circle at 40% 35%, #2a0000 0%, #060000 100%)'
+              : 'rgba(30,0,0,0.55)',
+            borderColor: shadowMode ? 'rgba(255,30,30,0.75)' : 'rgba(150,20,20,0.5)',
+            boxShadow: shadowMode
+              ? '0 0 10px 3px rgba(220,0,0,0.45), inset 0 0 8px rgba(255,40,40,0.12)'
+              : '0 0 6px 1px rgba(160,0,0,0.25)',
+            animation: shadowMode ? 'shadowPulse 1.6s ease-in-out infinite' : 'shadowIdlePulse 3s ease-in-out infinite',
+            transition: 'box-shadow 0.4s ease, background 0.4s ease, border-color 0.4s ease',
+          }}
+        >
+          <span style={{
+            fontSize: '13px',
+            lineHeight: 1,
+            filter: shadowMode
+              ? 'drop-shadow(0 0 4px rgba(255,60,60,0.9))'
+              : 'drop-shadow(0 0 3px rgba(200,20,20,0.6))',
+          }}>🌑</span>
+          <span style={{
+            fontSize: '11px',
+            fontWeight: 900,
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+            color: shadowMode ? '#ff5555' : '#cc2222',
+            textShadow: shadowMode ? '0 0 6px rgba(255,60,60,0.8)' : '0 0 4px rgba(180,20,20,0.5)',
+          }}>{shadowMode ? 'Resume' : 'Shadow'}</span>
+        </button>
         {/* BETA refresh reminder */}
         <div className="flex items-center gap-1.5 px-2.5 py-1 rounded border"
           style={{ background: 'rgba(239,68,68,0.10)', borderColor: 'rgba(239,68,68,0.40)' }}>
