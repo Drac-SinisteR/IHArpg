@@ -50,8 +50,8 @@ function InboxCard({
   offer: TradeOffer;
   myName: string;
   sellable: TItem[];
-  onAccept: (o: TradeOffer) => void;
-  onDecline: (o: TradeOffer) => void;
+  onAccept: (o: TradeOffer) => Promise<void>;
+  onDecline: (o: TradeOffer) => Promise<void>;
 }) {
   const [confirmDecline, setConfirmDecline] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -136,7 +136,7 @@ function InboxCard({
 }
 
 /* ───────────── Sent card ─────────────── */
-function SentCard({ offer, onCancel }: { offer: TradeOffer; onCancel: (o: TradeOffer) => void }) {
+function SentCard({ offer, onCancel }: { offer: TradeOffer; onCancel: (o: TradeOffer) => Promise<void> }) {
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [busy, setBusy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -186,7 +186,7 @@ function SentCard({ offer, onCancel }: { offer: TradeOffer; onCancel: (o: TradeO
 }
 
 /* ───────────── Receipt card ─────────────── */
-function ReceiptCard({ receipt, onClaim }: { receipt: TradeReceipt; onClaim: (r: TradeReceipt) => void }) {
+function ReceiptCard({ receipt, onClaim }: { receipt: TradeReceipt; onClaim: (r: TradeReceipt) => Promise<void> }) {
   const [busy, setBusy] = useState(false);
   const isCancelled = receipt.trade_status === 'cancelled' || receipt.trade_status === 'declined';
   const from = receipt.trade_status === 'cancelled' || receipt.trade_status === 'declined'
