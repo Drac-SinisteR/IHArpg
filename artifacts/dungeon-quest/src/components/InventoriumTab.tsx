@@ -30,7 +30,9 @@ const TIER_ROM_INV = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','X
 
 function fmtStatInv(key: string, val: number): string {
   if (['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(key)) {
-    return `+${(val * 100).toFixed(0)}%`;
+    const pct = val * 100;
+    const rounded = Math.round(pct);
+    return `+${rounded > 0 ? rounded : pct.toFixed(1)}%`;
   }
   return `+${fmtN(Math.round(val))}`;
 }
