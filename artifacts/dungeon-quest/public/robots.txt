@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://SoloIHA.replit.app/sitemap.xml

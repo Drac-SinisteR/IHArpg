@@ -27,8 +27,8 @@ interface GatherPopup {
 function rollOutcome(): Outcome {
   const r = Math.random();
   if (r < 0.0002) return 'omega';
-  if (r < 0.051) return 'crit';
-  if (r < 0.061) return 'fail';
+  if (r < 0.051)  return 'crit';
+  if (r < 0.061)  return 'fail';
   return 'normal';
 }
 
@@ -44,64 +44,39 @@ function fmtRes(n: number): string {
 
 let popupId = 0;
 
+/* ── Floating +amount popup anchored to a row ── */
 function FloatNumber({ popup }: { popup: GatherPopup }) {
   const isFail  = popup.type === 'fail';
   const isCrit  = popup.type === 'crit';
   const isOmega = popup.type === 'omega';
-
-  const color  = isFail ? '#fca5a5' : isOmega ? '#fde047' : popup.color;
-  const size   = isOmega ? 22 : isCrit ? 18 : isFail ? 14 : 15;
-  const label  = isFail
-    ? '✕ Failed'
-    : `+${popup.amount}${isCrit ? ' ✦' : isOmega ? ' ⚡' : ''}`;
-  const sub    = isFail ? '' : popup.resource;
-
+  const color   = isFail ? '#fca5a5' : isOmega ? '#fde047' : popup.color;
+  const size    = isOmega ? 20 : isCrit ? 17 : isFail ? 13 : 14;
+  const label   = isFail ? '✕ Failed' : `+${popup.amount}${isCrit ? ' ✦' : isOmega ? ' ⚡' : ''}`;
+  const sub     = isFail ? '' : popup.resource;
   return (
     <motion.div
       initial={{ opacity: 0, y: 0, scale: 0.7 }}
-      animate={{ opacity: 1, y: -60, scale: 1 }}
-      exit={{ opacity: 0, y: -90, scale: 0.85 }}
+      animate={{ opacity: 1, y: -50, scale: 1 }}
+      exit={{ opacity: 0, y: -76, scale: 0.85 }}
       transition={{ duration: isOmega ? 1.8 : isCrit ? 1.4 : 1.1, ease: 'easeOut' }}
       style={{
-        position: 'absolute',
-        bottom: '38px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 20,
-        pointerEvents: 'none',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '1px',
-        whiteSpace: 'nowrap',
+        position: 'absolute', right: '12px', top: '50%',
+        transform: 'translateY(-50%)', zIndex: 20, pointerEvents: 'none',
+        display: 'flex', flexDirection: 'column', alignItems: 'flex-end',
+        gap: '1px', whiteSpace: 'nowrap',
       }}
     >
       <span style={{
-        fontSize: `${size}px`,
-        fontWeight: 900,
-        color,
-        textShadow: isFail
-          ? '0 0 8px rgba(239,68,68,0.7)'
-          : isOmega
-          ? '0 0 16px rgba(253,224,71,0.9), 0 0 32px rgba(253,224,71,0.5)'
-          : isCrit
-          ? `0 0 12px ${popup.color}cc`
+        fontSize: `${size}px`, fontWeight: 900, color,
+        textShadow: isFail ? '0 0 8px rgba(239,68,68,0.7)'
+          : isOmega ? '0 0 16px rgba(253,224,71,0.9), 0 0 32px rgba(253,224,71,0.5)'
+          : isCrit ? `0 0 12px ${popup.color}cc`
           : `0 0 8px ${popup.color}88`,
         letterSpacing: isOmega ? '0.05em' : 'normal',
         fontVariantNumeric: 'tabular-nums',
-      }}>
-        {label}
-      </span>
+      }}>{label}</span>
       {sub && (
-        <span style={{
-          fontSize: '11px',
-          fontWeight: 700,
-          color,
-          opacity: 0.8,
-          letterSpacing: '0.08em',
-        }}>
-          {sub}
-        </span>
+        <span style={{ fontSize: '10px', fontWeight: 700, color, opacity: 0.8, letterSpacing: '0.08em' }}>{sub}</span>
       )}
     </motion.div>
   );
@@ -127,8 +102,8 @@ export function MeadowZone() {
   const nodeXp      = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
   const resources   = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
 
-  nodeLevelRef.current  = nodeLevel;
-  rushUntilRef.current  = state.meadowRushUntil ?? 0;
+  nodeLevelRef.current = nodeLevel;
+  rushUntilRef.current = state.meadowRushUntil ?? 0;
 
   useEffect(() => {
     dispatchedRef.current = false;
@@ -138,29 +113,21 @@ export function MeadowZone() {
       const gatherMs = rushUntilRef.current > t ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
       if (activeNode && gatherStart !== null && t - gatherStart >= gatherMs && !dispatchedRef.current) {
         dispatchedRef.current = true;
-
         const outcome  = rollOutcome();
         const level    = nodeLevelRef.current[activeNode];
         const base     = rollYield(level);
         let   amount   = 0;
-
         if      (outcome === 'normal') amount = base;
         else if (outcome === 'crit')   amount = base * 2;
         else if (outcome === 'omega')  amount = base * 15;
-
         const nodeInfo = NODES.find(n => n.key === activeNode)!;
         const popup: GatherPopup = {
-          id: ++popupId,
-          type: outcome,
-          amount,
-          nodeKey: activeNode,
-          resource: nodeInfo.resource,
-          color: nodeInfo.color,
+          id: ++popupId, type: outcome, amount,
+          nodeKey: activeNode, resource: nodeInfo.resource, color: nodeInfo.color,
         };
         setPopups(prev => [...prev, popup]);
         const dur = outcome === 'omega' ? 2400 : outcome === 'crit' ? 2000 : outcome === 'fail' ? 1600 : 1400;
         setTimeout(() => setPopups(prev => prev.filter(p => p.id !== popup.id)), dur);
-
         const _gXpMult = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
         dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult } });
       }
@@ -190,13 +157,15 @@ export function MeadowZone() {
   const omegaPopup = popups.find(p => p.type === 'omega') ?? null;
   const critPopups = popups.filter(p => p.type === 'crit');
 
-  const rushActive    = (state.meadowRushUntil ?? 0) > now;
-  const rushSecsLeft  = rushActive ? Math.max(0, Math.ceil(((state.meadowRushUntil ?? 0) - now) / 1000)) : 0;
-  const rushMins      = Math.floor(rushSecsLeft / 60);
-  const rushSecs      = rushSecsLeft % 60;
+  const rushActive   = (state.meadowRushUntil ?? 0) > now;
+  const rushSecsLeft = rushActive ? Math.max(0, Math.ceil(((state.meadowRushUntil ?? 0) - now) / 1000)) : 0;
+  const rushMins     = Math.floor(rushSecsLeft / 60);
+  const rushSecs     = rushSecsLeft % 60;
+
+  const totalLevels = NODES.reduce((s, n) => s + nodeLevel[n.key], 0);
 
   return (
-    <div className="flex flex-col zone-meadow h-full" style={{ position: 'relative', overflow: 'hidden' }}>
+    <div className="flex flex-col h-full zone-meadow" style={{ position: 'relative', overflow: 'hidden', background: 'rgba(6,8,14,0.99)' }}>
 
       {/* ── OMEGA OVERLAY ── */}
       <AnimatePresence>
@@ -245,7 +214,7 @@ export function MeadowZone() {
       </AnimatePresence>
 
       {/* ── CRIT BANNERS ── */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: '8px', zIndex: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', pointerEvents: 'none' }}>
+      <div style={{ position: 'absolute', left: 0, right: 0, top: '44px', zIndex: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', pointerEvents: 'none' }}>
         <AnimatePresence>
           {critPopups.map(p => (
             <motion.div
@@ -253,187 +222,230 @@ export function MeadowZone() {
               initial={{ y: -24, opacity: 0, scale: 0.65 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -12, opacity: 0, scale: 0.9 }}
               transition={{ type: 'spring', stiffness: 420, damping: 20 }}
               style={{
-                display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 22px', borderRadius: '16px',
-                background: 'rgba(0,18,8,0.97)', border: `2px solid ${p.color}`,
-                boxShadow: `0 0 30px ${p.color}99, 0 0 60px ${p.color}44`,
+                display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 20px', borderRadius: '10px',
+                background: 'rgba(0,6,14,0.97)', border: `1px solid ${p.color}`,
+                boxShadow: `0 0 20px ${p.color}88, 0 0 40px ${p.color}33`,
               }}
             >
-              <span style={{ fontSize: '22px' }}>✨</span>
+              <span style={{ fontSize: '18px' }}>✨</span>
               <div>
-                <div style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.2em', color: p.color }}>Critical Gather!</div>
-                <div style={{ fontSize: '26px', fontWeight: 900, color: p.color, textShadow: `0 0 14px ${p.color}`, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
-                  +{p.amount} <span style={{ fontSize: '14px', fontWeight: 600 }}>{p.resource}</span>
+                <div style={{ fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.2em', color: p.color }}>Critical Gather!</div>
+                <div style={{ fontSize: '22px', fontWeight: 900, color: p.color, textShadow: `0 0 10px ${p.color}`, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
+                  +{p.amount} <span style={{ fontSize: '13px', fontWeight: 600 }}>{p.resource}</span>
                 </div>
               </div>
-              <div style={{ fontSize: '18px', fontWeight: 900, color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.7)', marginLeft: '4px' }}>×2</div>
+              <div style={{ fontSize: '16px', fontWeight: 900, color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.7)', marginLeft: '4px' }}>×2</div>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
 
+      {/* ── COMMAND HEADER ── */}
+      <div style={{ flexShrink: 0, background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', zIndex: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 10px', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '13px', fontWeight: 900, color: '#4ade80' }}>🌿 Gathering</span>
+          <span style={{ fontSize: '13px', fontWeight: 700, color: '#86efac' }}>Σ Lv {totalLevels}</span>
+          {activeNode && (
+            <span style={{ fontSize: '13px', fontWeight: 700, color: '#4ade80' }} className="animate-pulse">
+              ⛏ {NODES.find(n => n.key === activeNode)?.label}{autoNode ? ' · AUTO' : ''}
+            </span>
+          )}
+          {rushActive && (
+            <span style={{ fontSize: '13px', fontWeight: 900, color: '#fb923c' }} className="animate-pulse">
+              🔥 Zerk Rush · {rushMins}:{String(rushSecs).padStart(2, '0')}
+            </span>
+          )}
+          <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'rgba(140,160,185,0.7)' }}>
+            12am–2am &amp; 12pm–2pm ET
+          </span>
+        </div>
+      </div>
 
-      {/* ── Node cards ── */}
-      <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 p-2 overflow-y-auto"
-        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(50,65,85,0.5) transparent', gridAutoRows: '1fr' }}>
-        {NODES.map(node => {
-          const level      = nodeLevel[node.key];
-          const xp         = nodeXp[node.key];
-          const xpRequired = Math.floor(41 * Math.pow(2, level - 1));
-          const res        = resources[node.key];
-          const isActive   = activeNode === node.key;
-          const isAutoThis = autoNode === node.key;
-          const isOther    = (!isActive && activeNode !== null) || (!isAutoThis && autoNode !== null);
+      {/* ── COLUMN HEADERS ── */}
+      <div style={{
+        flexShrink: 0,
+        display: 'grid',
+        gridTemplateColumns: '28px 90px 36px 1fr 90px 120px',
+        gap: '0 8px',
+        alignItems: 'center',
+        padding: '3px 10px',
+        background: 'rgba(8,12,20,0.98)',
+        borderBottom: '1px solid rgba(74,98,120,0.4)',
+      }}>
+        {['', 'NODE', 'LV', 'STOCK', 'NODE XP', 'GATHER'].map((h, i) => (
+          <span key={i} style={{ color: '#7ab8a0', fontSize: '11px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{h}</span>
+        ))}
+      </div>
+
+      {/* ── NODE ROWS ── */}
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', scrollbarWidth: 'thin', scrollbarColor: 'rgba(50,65,85,0.5) transparent' }}>
+        {NODES.map((node, idx) => {
+          const level       = nodeLevel[node.key];
+          const xp          = nodeXp[node.key];
+          const xpRequired  = Math.floor(41 * Math.pow(2, level - 1));
+          const res         = resources[node.key];
+          const isActive    = activeNode === node.key;
+          const isAutoThis  = autoNode === node.key;
+          const isOther     = (!isActive && activeNode !== null) || (!isAutoThis && autoNode !== null);
           const nodeRush    = (state.meadowRushUntil ?? 0) > now;
           const curGatherMs = nodeRush ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
-          const elapsed    = isActive && gatherStart !== null ? Math.max(0, Math.min(now - gatherStart, curGatherMs)) : 0;
-          const pct        = isActive ? (elapsed / curGatherMs) * 100 : 0;
-          const secsLeft   = isActive ? Math.max(0, Math.ceil((curGatherMs - elapsed) / 1000)) : 0;
-          const xpPct      = Math.min(100, (xp / xpRequired) * 100);
-          const minYield   = level;
-          const maxYield   = level % 2 === 0 ? Math.floor(level * 2.5) : level * 2 + 1;
-          const isPending  = isAutoThis && !isActive;
+          const elapsed     = isActive && gatherStart !== null ? Math.max(0, Math.min(now - gatherStart, curGatherMs)) : 0;
+          const pct         = isActive ? (elapsed / curGatherMs) * 100 : 0;
+          const secsLeft    = isActive ? Math.max(0, Math.ceil((curGatherMs - elapsed) / 1000)) : 0;
+          const xpPct       = Math.min(100, (xp / xpRequired) * 100);
+          const minYield    = level;
+          const maxYield    = level % 2 === 0 ? Math.floor(level * 2.5) : level * 2 + 1;
+          const isPending   = isAutoThis && !isActive;
+          const nodePopups  = popups.filter(p => p.nodeKey === node.key);
 
-          const nodePopups = popups.filter(p => p.nodeKey === node.key);
+          const rowBg = isActive
+            ? `rgba(${node.key === 'forest' ? '20,60,20' : node.key === 'mountain' ? '20,30,45' : node.key === 'quarry' ? '50,25,10' : '10,35,55'},0.55)`
+            : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
 
           return (
-            <div
-              key={node.key}
-              className="rounded-xl flex flex-col gap-1.5 p-2"
-              style={{
-                position: 'relative',
-                background: (isActive || isPending) ? 'rgba(0,18,8,0.85)' : isOther ? 'rgba(0,10,5,0.35)' : 'rgba(0,14,6,0.55)',
-                border: `1px solid ${(isActive || isPending) ? node.border : isOther ? 'rgba(50,65,85,0.2)' : 'rgba(50,65,85,0.35)'}`,
-                boxShadow: isActive ? `0 0 24px ${node.glow}` : isAutoThis ? `0 0 14px ${node.glow}55` : 'none',
+            <div key={node.key} style={{ position: 'relative' }}>
+              {/* Main row */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: '28px 90px 36px 1fr 90px 120px',
+                gap: '0 8px',
+                alignItems: 'center',
+                padding: '7px 10px',
+                background: rowBg,
+                borderBottom: '1px solid rgba(40,55,75,0.35)',
+                borderLeft: isActive ? `3px solid ${node.color}` : '3px solid transparent',
                 opacity: isOther ? 0.45 : 1,
-                transition: 'border-color 0.3s, box-shadow 0.3s, opacity 0.3s',
-                overflow: 'visible',
-              }}
-            >
-              {/* ── Floating numbers ── */}
-              <AnimatePresence>
-                {nodePopups.map(p => <FloatNumber key={p.id} popup={p} />)}
-              </AnimatePresence>
+                transition: 'background 0.3s, opacity 0.3s, border-left-color 0.3s',
+                position: 'relative',
+              }}>
+                {/* Float popups */}
+                <AnimatePresence>
+                  {nodePopups.map(p => <FloatNumber key={p.id} popup={p} />)}
+                </AnimatePresence>
 
-              {/* ── Zerk Rush banner — center top of this node only ── */}
-              <AnimatePresence>
-                {isActive && nodeRush && (
-                  <motion.div
-                    key="zerk"
-                    initial={{ opacity: 0, scaleX: 0.7, y: -4 }}
-                    animate={{ opacity: 1, scaleX: 1, y: 0 }}
-                    exit={{ opacity: 0, scaleX: 0.7, y: -4 }}
-                    transition={{ type: 'spring', stiffness: 420, damping: 22 }}
-                    className="flex items-center justify-center gap-1.5 py-0.5 rounded-lg"
-                    style={{
-                      background: 'rgba(249,115,22,0.18)',
-                      border: '1px solid rgba(249,115,22,0.55)',
-                      boxShadow: '0 0 14px rgba(249,115,22,0.4)',
-                    }}
-                  >
-                    <span style={{ fontSize: '12px' }}>🔥</span>
-                    <span className="text-[10px] font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>
-                      Zerk Rush · {rushMins}:{String(rushSecs).padStart(2, '0')}
-                    </span>
-                    <span style={{ fontSize: '12px' }}>🔥</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                {/* Emoji */}
+                <span style={{ fontSize: '18px', lineHeight: 1, userSelect: 'none' }}>{node.emoji}</span>
 
-              {/* Header row */}
-              <div className="flex items-center gap-2">
-                <span className="text-2xl leading-none select-none flex-shrink-0">{node.emoji}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="font-black text-sm leading-tight truncate" style={{ color: isOther ? '#5a7080' : node.color }}>
-                    {node.label} Node
+                {/* Name + resource label */}
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '12px', fontWeight: 900, color: isOther ? 'rgba(140,160,185,0.4)' : node.color, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {node.label}
                   </div>
-                  <div className="text-xs font-medium" style={{ color: isOther ? '#5a7080' : '#b8c8d8' }}>
-                    +{node.resource} · {minYield}–{maxYield}/gather
+                  <div style={{ fontSize: '10px', color: 'rgba(140,160,185,0.55)', lineHeight: 1.2 }}>
+                    {node.resource}
                   </div>
                 </div>
-                {isAutoThis && (
-                  <span className="flex-shrink-0 text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded-full"
-                    style={{ background: 'rgba(74,222,128,0.18)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.45)' }}>
-                    AUTO
-                  </span>
-                )}
-                <div className="text-xs font-black px-2 py-0.5 rounded-full border flex-shrink-0"
-                  style={{ borderColor: isOther ? 'rgba(50,65,85,0.4)' : node.border, color: isOther ? '#5a7080' : node.color, background: 'rgba(0,0,0,0.5)' }}>
-                  Lv {level}
-                </div>
-              </div>
 
-              {/* Resource count */}
-              <div className="text-lg font-black leading-none tabular-nums" style={{ color: isOther ? '#5a7080' : node.color }}>
-                {fmtRes(res)} <span className="text-xs font-semibold opacity-80">{node.resource}</span>
-              </div>
-
-              {/* XP bar */}
-              <div>
-                <div className="flex justify-between text-xs mb-1 font-medium" style={{ color: '#5a7080' }}>
-                  <span>Node XP</span>
-                  <span className="tabular-nums">{xp} / {xpRequired}</span>
+                {/* Level */}
+                <div style={{
+                  fontSize: '12px', fontWeight: 900, textAlign: 'center', color: isOther ? 'rgba(140,160,185,0.4)' : node.color,
+                  border: `1px solid ${isOther ? 'rgba(50,65,85,0.3)' : node.border}`, borderRadius: '4px',
+                  padding: '1px 0', background: isOther ? 'transparent' : `${node.color}14`,
+                }}>
+                  {level}
                 </div>
-                <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
-                  <div className="h-full rounded-full" style={{
-                    width: `${xpPct}%`,
-                    background: isOther ? 'rgba(71,85,105,0.4)' : `linear-gradient(90deg,${node.color}66,${node.color})`,
-                    transition: 'width 0.4s ease',
-                  }} />
-                </div>
-              </div>
 
-              {/* Gather control */}
-              <div style={{ minHeight: '52px', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-              {isActive ? (
-                <div className="flex flex-col gap-1.5">
-                  <div className="h-3 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
-                    <div key={gatherStart ?? 'idle'} className="h-full rounded-full" style={{
-                      width: `${pct}%`,
-                      background: `linear-gradient(90deg,${node.color}55,${node.color})`,
-                      boxShadow: `0 0 8px ${node.glow}`,
+                {/* Stock */}
+                <div style={{ fontSize: '13px', fontWeight: 700, color: isOther ? 'rgba(140,160,185,0.4)' : '#d4dfe8', fontVariantNumeric: 'tabular-nums' }}>
+                  {fmtRes(res)}
+                </div>
+
+                {/* XP bar + text */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <div style={{ height: '5px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.45)' }}>
+                    <div style={{
+                      height: '100%', width: `${xpPct}%`,
+                      background: isOther ? 'rgba(71,85,105,0.3)' : `linear-gradient(90deg,${node.color}55,${node.color})`,
+                      transition: 'width 0.4s ease',
                     }} />
                   </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 text-xs font-bold text-center" style={{ color: node.color }}>
-                      ⛏ Gathering… {secsLeft}s{isAutoThis ? ' · Auto' : ''}
-                    </div>
-                    {isAutoThis && (
-                      <button onClick={stopAuto}
-                        className="flex-shrink-0 text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-lg transition-all active:scale-95"
-                        style={{ background: 'rgba(100,0,0,0.55)', border: '1px solid rgba(239,68,68,0.45)', color: '#fca5a5' }}>
-                        ◼ Stop
-                      </button>
-                    )}
+                  <div style={{ fontSize: '10px', color: 'rgba(140,160,185,0.55)', fontVariantNumeric: 'tabular-nums' }}>
+                    {xp}/{xpRequired}
                   </div>
                 </div>
-              ) : isPending ? (
-                <div className="flex items-center gap-2">
-                  <div className="flex-1 text-xs font-bold text-center" style={{ color: node.color, opacity: 0.7 }}>↺ Restarting…</div>
-                  <button onClick={stopAuto}
-                    className="flex-shrink-0 text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-lg transition-all active:scale-95"
-                    style={{ background: 'rgba(100,0,0,0.55)', border: '1px solid rgba(239,68,68,0.45)', color: '#fca5a5' }}>
-                    ◼ Stop
-                  </button>
+
+                {/* Gather control */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>
+                  {isActive ? (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
+                      <div style={{ height: '5px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.55)' }}>
+                        <div style={{
+                          height: '100%', width: `${pct}%`,
+                          background: `linear-gradient(90deg,${node.color}55,${node.color})`,
+                          boxShadow: `0 0 6px ${node.glow}`,
+                        }} />
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <span style={{ fontSize: '10px', fontWeight: 700, color: node.color, flex: 1 }}>
+                          ⛏ {secsLeft}s{isAutoThis ? ' · AUTO' : ''}
+                        </span>
+                        {isAutoThis && (
+                          <button onClick={stopAuto}
+                            style={{ fontSize: '10px', fontWeight: 900, padding: '1px 6px', borderRadius: '3px',
+                              background: 'rgba(100,0,0,0.5)', border: '1px solid rgba(239,68,68,0.4)', color: '#fca5a5', cursor: 'pointer' }}>
+                            ◼
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : isPending ? (
+                    <span style={{ fontSize: '10px', fontWeight: 700, color: node.color, opacity: 0.7 }}>↺ …</span>
+                  ) : (
+                    <button
+                      disabled={isOther}
+                      onClick={() => startAuto(node.key)}
+                      style={{
+                        fontSize: '11px', fontWeight: 900, padding: '3px 10px', borderRadius: '4px',
+                        border: `1px solid ${isOther ? 'rgba(50,65,85,0.25)' : node.border}`,
+                        background: isOther ? 'transparent' : `${node.color}14`,
+                        color: isOther ? 'rgba(140,160,185,0.3)' : node.color,
+                        cursor: isOther ? 'not-allowed' : 'pointer',
+                        transition: 'background 0.2s',
+                        letterSpacing: '0.04em',
+                        textTransform: 'uppercase',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      ⚡ Auto
+                    </button>
+                  )}
                 </div>
-              ) : (
-                <button
-                  disabled={isOther}
-                  onClick={() => startAuto(node.key)}
-                  className="py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-200 active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed"
-                  style={{
-                    background: isOther ? 'rgba(0,0,0,0.2)' : 'rgba(0,20,8,0.65)',
-                    border: `1px solid ${isOther ? 'rgba(71,85,105,0.2)' : node.border}`,
-                    color: isOther ? '#5a7080' : node.color,
-                    boxShadow: isOther ? 'none' : `0 0 14px ${node.glow}`,
-                  }}
-                >
-                  ⚡ Auto Gather
-                </button>
-              )}
               </div>
+
+              {/* Gather progress strip (full-width) when active */}
+              {isActive && (
+                <div style={{ height: '2px', background: 'rgba(0,0,0,0.6)' }}>
+                  <div style={{
+                    height: '100%', width: `${pct}%`,
+                    background: node.color,
+                    boxShadow: `0 0 8px ${node.glow}`,
+                    transition: 'none',
+                  }} />
+                </div>
+              )}
             </div>
           );
         })}
+
+        {/* ── STOCK SUMMARY ── */}
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: '0', borderTop: '1px solid rgba(74,98,120,0.4)', marginTop: '2px',
+        }}>
+          {NODES.map((node, i) => (
+            <div key={node.key} style={{
+              display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '8px 4px',
+              background: i % 2 === 0 ? 'rgba(8,12,20,0.98)' : 'rgba(6,9,15,0.98)',
+              borderRight: i < 3 ? '1px solid rgba(40,55,75,0.35)' : undefined,
+            }}>
+              <span style={{ fontSize: '16px', lineHeight: 1, marginBottom: '2px' }}>{node.emoji}</span>
+              <span style={{ fontSize: '13px', fontWeight: 900, color: node.color, fontVariantNumeric: 'tabular-nums' }}>
+                {fmtRes(resources[node.key])}
+              </span>
+              <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.5)' }}>{node.resource}</span>
+            </div>
+          ))}
+        </div>
       </div>
 
     </div>

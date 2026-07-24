@@ -1836,135 +1836,184 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             );
           };
 
+          const totalCleared = completedZones.length + portalZones.filter(z => bossKilled[z.id]).length;
+
           return (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0">
 
-              {/* Locked zone banner */}
-              {lockedZone && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-amber-900/25 border border-amber-600/40">
-                  <span className="text-base leading-none">🔒</span>
-                  <div className="flex-1 min-w-0">
-                    <span className="text-xs font-bold text-amber-300">Zone Locked — </span>
-                    <span className="text-xs text-amber-200/80">looping <span className="font-semibold">{lockedZone.name}</span>, auto-advance disabled</span>
-                  </div>
-                  <button
-                    onClick={() => dispatch({ type: 'UNLOCK_ZONE' })}
-                    className="text-xs font-bold text-amber-400 hover:text-amber-200 px-2 py-0.5 rounded border border-amber-600/40 hover:border-amber-400/60 transition-colors flex-shrink-0"
-                  >
-                    Unlock
-                  </button>
-                </div>
-              )}
-
-              {/* Kill stats */}
-              <div className="flex gap-2">
-                <div className="flex-1 px-3 py-2 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
-                  <div className="text-xs uppercase tracking-wide font-semibold mb-0.5" style={{ color: G.boneDim }}>Total Kills</div>
-                  <div className="text-lg font-black tabular-nums text-amber-400 font-mono">{fmtN(player.totalKills)}</div>
-                </div>
-                <div className="flex-1 px-3 py-2 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
-                  <div className="text-xs uppercase tracking-wide font-semibold mb-0.5" style={{ color: G.boneDim }}>Zones Cleared</div>
-                  <div className="text-lg font-black tabular-nums text-emerald-400 font-mono">{completedZones.length + portalZones.filter(z => bossKilled[z.id]).length} <span className="text-base font-normal" style={{ color: G.boneDim }}>/ {isMeadowPlayer ? ZONES.length : ZONES.length - 1}</span></div>
+              {/* ── Command header ── */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
+                <div className="flex items-center gap-3 px-3 py-1.5 flex-wrap">
+                  <span className="text-sm font-black" style={{ color: G.bone }}>🗺 Atlas</span>
+                  <span className="text-sm font-bold tabular-nums" style={{ color: '#fbbf24' }}>☠ {fmtN(player.totalKills)} kills</span>
+                  <span className="text-sm font-bold" style={{ color: '#4ade80' }}>✓ {totalCleared} cleared</span>
+                  {lockedZone && (
+                    <span className="text-sm font-bold text-amber-400">
+                      🔒 Locked: {lockedZone.name}
+                    </span>
+                  )}
+                  {lockedZone && (
+                    <button onClick={() => dispatch({ type: 'UNLOCK_ZONE' })}
+                      className="text-sm font-bold px-2 py-0.5 rounded border transition-all active:scale-95"
+                      style={{ background: 'rgba(180,130,0,0.15)', borderColor: 'rgba(245,158,11,0.4)', color: '#fbbf24' }}>
+                      Unlock
+                    </button>
+                  )}
+                  <span className="ml-auto text-sm" style={{ color: G.boneDim }}>Zone {zone.zoneId + 1}</span>
                 </div>
               </div>
 
-              {/* In-progress zones */}
-              {inProgressZones.length > 0 && (
-                <div className="flex flex-col gap-1">
-                  <div className="text-xs font-bold uppercase tracking-widest text-amber-500/80 px-1 mb-0.5 flex items-center gap-1.5">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                    In Progress — {inProgressZones.length} zone{inProgressZones.length !== 1 ? 's' : ''}
-                  </div>
-                  {inProgressZones.map(z => (
-                    <ZoneRow key={z.id} z={z} badge={
-                      <span className="text-xs text-amber-400 font-bold flex-shrink-0">⚔</span>
-                    } />
+              {/* ── IN-PROGRESS section ── */}
+              {inProgressZones.length > 0 && (<>
+                <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px', marginTop: 2 }}>
+                  <span style={{ color: '#fbbf24', fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
+                    ⚔ In Progress <span style={{ color: G.boneDim, fontWeight: 400 }}>— {inProgressZones.length} zone{inProgressZones.length !== 1 ? 's' : ''}</span>
+                  </span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr 80px 70px 60px', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)' }}>
+                  {['#', 'NAME', 'DIFFICULTY', 'STATUS', ''].map((h, i) => (
+                    <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
                   ))}
                 </div>
-              )}
-
-              {/* ── Meadow Event Zone ─────────────────────────────── */}
-              <div className="flex flex-col gap-1">
-                <div className="text-xs font-bold uppercase tracking-widest text-emerald-400/80 px-1 mb-0.5 flex items-center gap-1.5">
-                  <span className={`inline-block w-1.5 h-1.5 rounded-full ${canEnterMeadow ? 'bg-emerald-400 animate-pulse' : ''}`} style={canEnterMeadow ? {} : { background: '#2a3a4a' }} />
-                  Meadow Event
-                </div>
-                <div className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border transition-all ${
-                  state.zone.zoneId === 12
-                    ? 'bg-emerald-900/40 border-emerald-600/40'
-                    : canEnterMeadow
-                    ? 'bg-emerald-900/20 border-emerald-600/30'
-                    : ''
-                }`}>
-                  <button
-                    onClick={() => canEnterMeadow && travelTo(12, true)}
-                    disabled={!canEnterMeadow}
-                    className="flex items-center gap-2 flex-1 min-w-0 text-left disabled:cursor-default active:scale-[0.99]"
-                  >
-                    <span className="text-xs font-mono font-bold w-5 text-center flex-shrink-0" style={{ color: G.boneDim }}>🌿</span>
-                    <span className={`text-sm font-semibold flex-1 truncate ${state.zone.zoneId === 12 ? 'text-emerald-100' : canEnterMeadow ? 'text-emerald-200' : ''}`}>
-                      {state.zone.zoneId === 12 && <span className="text-emerald-400 mr-1">▶</span>}Verdant Meadow
-                    </span>
-                    {canEnterMeadow ? (
-                      <span className="text-xs font-bold text-emerald-400 flex-shrink-0">
-                        {meadowInfo.active ? `OPEN · closes ${meadowInfo.endsIn}` : meadowPotion ? 'POTION ACTIVE' : 'OPEN'}
-                      </span>
-                    ) : (
-                      <span className="text-xs flex-shrink-0 text-right" style={{ color: G.boneDim }}>
-                        {meadowInfo.nextWindowLabel}<br/>
-                        <span className="text-emerald-400/70">opens in {meadowInfo.startsIn}</span>
-                      </span>
-                    )}
-                  </button>
-                </div>
-                <div className="text-[11px] px-1" style={{ color: G.boneDim }}>
-                  Daily gathering event · <span className="text-emerald-400/80">12am–2am &amp; 12pm–2pm ET</span>
-                </div>
-              </div>
-
-              {/* Completed zones list */}
-              <div className="flex flex-col gap-1">
-                <div className="text-xs font-bold uppercase tracking-widest px-1 mb-0.5" style={{ color: G.boneDim }}>
-                  Completed — {completedZones.length} / 11
-                </div>
-                {completedZones.length === 0 ? (
-                  <p className="text-sm italic px-1" style={{ color: G.boneDim }}>Defeat a zone boss to record it here.</p>
-                ) : (
-                  completedZones.map(z => {
-                    const count = (state.zoneBossKillCount ?? {})[z.id] ?? 1;
+                <div>
+                  {inProgressZones.map((z, idx) => {
+                    const isCurrent = zone.zoneId === z.id;
+                    const rowBg = isCurrent ? 'rgba(251,191,36,0.06)' : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
                     return (
-                      <ZoneRow key={z.id} z={z} lockable badge={
-                        <span className={`text-xs font-bold flex-shrink-0 flex items-center gap-1 ${lockedZoneId === z.id ? 'text-amber-400' : 'text-emerald-500'}`}>
-                          {lockedZoneId === z.id ? '🔒' : '✓'}
-                          <span className="font-normal" style={{ color: G.boneDim }}>×{count}</span>
+                      <button key={z.id} onClick={() => travelTo(z.id, true)}
+                        className="w-full text-left transition-all active:scale-[0.99]"
+                        style={{ display: 'grid', gridTemplateColumns: '32px 1fr 80px 70px 60px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)', cursor: 'pointer' }}
+                        onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                        onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = rowBg; }}>
+                        <span className="text-sm font-bold tabular-nums" style={{ color: G.boneDim }}>{z.id + 1}</span>
+                        <span className="text-sm font-bold truncate" style={{ color: isCurrent ? '#fbbf24' : G.bone }}>
+                          {isCurrent && <span style={{ color: '#fbbf24' }}>▶ </span>}{z.name}
                         </span>
-                      } />
-                    );
-                  })
-                )}
-              </div>
-
-              {/* Available Portals */}
-              {portalZones.length > 0 && (
-                <div className="flex flex-col gap-1">
-                  <div className="text-xs font-bold uppercase tracking-widest px-1 mb-0.5 flex items-center gap-1.5"
-                    style={{ color: '#a78bfa' }}>
-                    🌀 Available Portals — {portalZones.length}
-                  </div>
-                  {portalZones.map(z => {
-                    const count = (state.zoneBossKillCount ?? {})[z.id] ?? 0;
-                    const cleared = bossKilled[z.id] === true;
-                    return (
-                      <ZoneRow key={z.id} z={z} lockable badge={
-                        <span className={`text-xs font-bold flex-shrink-0 flex items-center gap-1 ${lockedZoneId === z.id ? 'text-amber-400' : cleared ? 'text-emerald-500' : 'text-violet-400'}`}>
-                          {lockedZoneId === z.id ? '🔒' : cleared ? '✓' : '🌀'}
-                          {cleared && <span className="font-normal" style={{ color: G.boneDim }}>×{count}</span>}
-                        </span>
-                      } />
+                        <span className="text-sm" style={{ color: G.boneDim }}>{z.difficulty}</span>
+                        <span className="text-sm font-bold" style={{ color: '#fbbf24' }}>⚔ Active</span>
+                        <span />
+                      </button>
                     );
                   })}
                 </div>
-              )}
+              </>)}
+
+              {/* ── MEADOW EVENT row ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', borderTop: inProgressZones.length > 0 ? '1px solid rgba(74,98,120,0.4)' : undefined, padding: '3px 10px', marginTop: 2 }}>
+                <span style={{ color: '#4ade80', fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>🌿 Meadow Event</span>
+              </div>
+              {(() => {
+                const isCurrent = state.zone.zoneId === 12;
+                const rowBg = isCurrent ? 'rgba(74,222,128,0.06)' : canEnterMeadow ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                return (
+                  <button onClick={() => canEnterMeadow && travelTo(12, true)} disabled={!canEnterMeadow}
+                    className="w-full text-left disabled:cursor-default transition-all active:scale-[0.99]"
+                    style={{ display: 'grid', gridTemplateColumns: '32px 1fr 1fr 120px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)' }}
+                    onMouseEnter={e => { if (canEnterMeadow) (e.currentTarget as HTMLButtonElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = rowBg; }}>
+                    <span className="text-sm" style={{ color: '#4ade80' }}>🌿</span>
+                    <span className="text-sm font-bold truncate" style={{ color: isCurrent ? '#4ade80' : canEnterMeadow ? '#86efac' : G.boneDim }}>
+                      {isCurrent && <span style={{ color: '#4ade80' }}>▶ </span>}Verdant Meadow
+                    </span>
+                    <span className="text-sm" style={{ color: G.boneDim }}>12am–2am &amp; 12pm–2pm ET</span>
+                    {canEnterMeadow ? (
+                      <span className="text-sm font-bold" style={{ color: '#4ade80' }}>
+                        {meadowInfo.active ? `OPEN · ${meadowInfo.endsIn}` : 'POTION ACTIVE'}
+                      </span>
+                    ) : (
+                      <span className="text-sm" style={{ color: G.boneDim }}>opens {meadowInfo.startsIn}</span>
+                    )}
+                  </button>
+                );
+              })()}
+
+              {/* ── COMPLETED ZONES section ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', borderTop: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px', marginTop: 2 }}>
+                <span style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
+                  ✓ Completed <span style={{ color: G.boneDim, fontWeight: 400 }}>— {completedZones.length}/11</span>
+                </span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr 80px 70px 60px', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)' }}>
+                {['#', 'NAME', 'DIFFICULTY', 'BOSS KILLS', 'LOCK'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+              <div>
+                {completedZones.length === 0 ? (
+                  <div className="px-3 py-2 text-sm italic" style={{ color: G.boneDim }}>Defeat a zone boss to record it here.</div>
+                ) : completedZones.map((z, idx) => {
+                  const count = (state.zoneBossKillCount ?? {})[z.id] ?? 1;
+                  const isCurrent = zone.zoneId === z.id;
+                  const isLocked = lockedZoneId === z.id;
+                  const rowBg = isLocked ? 'rgba(180,130,0,0.06)' : isCurrent ? 'rgba(74,98,120,0.08)' : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                  return (
+                    <div key={z.id} style={{ display: 'grid', gridTemplateColumns: '32px 1fr 80px 70px 60px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)' }}>
+                      <span className="text-sm font-bold tabular-nums" style={{ color: G.boneDim }}>{z.id + 1}</span>
+                      <button onClick={() => travelTo(z.id, true)}
+                        className="text-sm font-bold truncate text-left active:scale-[0.99] transition-all"
+                        style={{ color: isLocked ? '#fbbf24' : isCurrent ? G.bright : G.bone }}>
+                        {isCurrent && <span style={{ color: G.bright }}>▶ </span>}{z.name}
+                      </button>
+                      <span className="text-sm" style={{ color: G.boneDim }}>{z.difficulty}</span>
+                      <span className="text-sm font-bold tabular-nums" style={{ color: '#4ade80' }}>×{count}</span>
+                      <button onClick={() => toggleLock(z.id)}
+                        title={isLocked ? 'Unlock zone' : 'Lock zone (loop here)'}
+                        className="text-sm font-bold px-1.5 py-0.5 rounded border transition-all active:scale-90"
+                        style={isLocked
+                          ? { background: 'rgba(180,130,0,0.2)', borderColor: 'rgba(245,158,11,0.5)', color: '#fbbf24' }
+                          : { background: 'transparent', borderColor: 'rgba(50,65,85,0.4)', color: G.boneDim }}>
+                        {isLocked ? '🔒' : '🔓'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* ── PORTAL ZONES section ── */}
+              {portalZones.length > 0 && (<>
+                <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', borderTop: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px', marginTop: 2 }}>
+                  <span style={{ color: '#a78bfa', fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>
+                    🌀 Portals <span style={{ color: G.boneDim, fontWeight: 400 }}>— {portalZones.length} built</span>
+                  </span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '32px 1fr 80px 70px 60px', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)' }}>
+                  {['#', 'NAME', 'DIFFICULTY', 'STATUS', 'LOCK'].map((h, i) => (
+                    <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                  ))}
+                </div>
+                <div>
+                  {portalZones.map((z, idx) => {
+                    const count = (state.zoneBossKillCount ?? {})[z.id] ?? 0;
+                    const cleared = bossKilled[z.id] === true;
+                    const isCurrent = zone.zoneId === z.id;
+                    const isLocked = lockedZoneId === z.id;
+                    const rowBg = isLocked ? 'rgba(180,130,0,0.06)' : isCurrent ? 'rgba(139,92,246,0.06)' : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                    return (
+                      <div key={z.id} style={{ display: 'grid', gridTemplateColumns: '32px 1fr 80px 70px 60px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)' }}>
+                        <span className="text-sm font-bold tabular-nums" style={{ color: G.boneDim }}>{z.id + 1}</span>
+                        <button onClick={() => travelTo(z.id, true)}
+                          className="text-sm font-bold truncate text-left active:scale-[0.99] transition-all"
+                          style={{ color: isLocked ? '#fbbf24' : isCurrent ? '#c4b5fd' : G.bone }}>
+                          {isCurrent && <span style={{ color: '#c4b5fd' }}>▶ </span>}{z.name}
+                        </button>
+                        <span className="text-sm" style={{ color: G.boneDim }}>{z.difficulty}</span>
+                        <span className="text-sm font-bold" style={{ color: cleared ? '#4ade80' : '#a78bfa' }}>
+                          {cleared ? `✓ ×${count}` : '🌀 Active'}
+                        </span>
+                        <button onClick={() => toggleLock(z.id)}
+                          title={isLocked ? 'Unlock zone' : 'Lock zone (loop here)'}
+                          className="text-sm font-bold px-1.5 py-0.5 rounded border transition-all active:scale-90"
+                          style={isLocked
+                            ? { background: 'rgba(180,130,0,0.2)', borderColor: 'rgba(245,158,11,0.5)', color: '#fbbf24' }
+                            : { background: 'transparent', borderColor: 'rgba(50,65,85,0.4)', color: G.boneDim }}>
+                          {isLocked ? '🔒' : '🔓'}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>)}
+
             </div>
           );
         })()}
@@ -4660,106 +4709,89 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           }
 
           return (
-            <div className="flex flex-col gap-3 max-w-lg">
+            <div className="flex flex-col gap-0">
 
-              {/* Header stats row */}
-              <div className="flex items-center gap-4">
-                <div className="flex flex-col items-center justify-center w-20 h-20 rounded-2xl border border-purple-500/40 bg-purple-900/20 shadow-[0_0_16px_rgba(168,85,247,0.12)]">
-                  <span className="text-3xl leading-none">💀</span>
-                  <span className="text-xl font-black text-purple-200 mt-0.5">{souls}</span>
-                  <span className="text-xs text-purple-400 uppercase tracking-widest">Souls</span>
+              {/* ── Command header ── */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
+                <div className="flex items-center gap-3 px-3 py-1.5 flex-wrap">
+                  <span className="text-sm font-black" style={{ color: '#c4b5fd' }}>💀 The Pit</span>
+                  <span className="text-sm font-black tabular-nums" style={{ color: '#c4b5fd' }}>💀 {souls} souls</span>
+                  <span className="text-sm font-bold" style={{ color: pitBestWave > 0 ? '#fbbf24' : G.boneDim }}>
+                    Best: {pitBestWave > 0 ? `Wave ${pitBestWave}` : '—'}
+                  </span>
+                  <span className="text-sm font-bold" style={{ color: freeRunsLeft > 0 ? '#86efac' : G.boneDim }}>
+                    {freeRunsLeft}/3 runs
+                  </span>
+                  {pitCrystals > 0 && <span className="text-sm font-bold" style={{ color: G.bright }}>💎 {pitCrystals}</span>}
+                  {pitMode && <span className="text-sm font-bold text-green-400 animate-pulse">⚔ Wave {pitWave} · {pitSoulsThisRun}💀</span>}
                 </div>
+              </div>
 
-                <div className="flex flex-col gap-1.5 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs w-20" style={{ color: G.boneDim }}>Runs today</span>
-                    <div className="flex gap-1">
+              {/* ── Enter / Active banner ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', padding: '8px 10px' }}>
+                {pitMode ? (
+                  <div className="flex items-center gap-2 px-3 py-2 rounded text-sm font-bold"
+                    style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', color: '#86efac' }}>
+                    ⚔ Pit run in progress — Wave {pitWave}. Fight in the battle area above.
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button onClick={handleEnterPit} disabled={!canEnter || killedNames.length === 0}
+                      className="text-sm font-black px-4 py-1.5 rounded border transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                      style={usingCrystal
+                        ? { background: 'rgba(74,98,120,0.25)', borderColor: 'rgba(100,130,165,0.6)', color: G.bright }
+                        : { background: 'rgba(139,92,246,0.18)', borderColor: 'rgba(139,92,246,0.5)', color: '#c4b5fd' }}>
+                      {usingCrystal ? '💎 Use Crystal & Enter Pit' : '💀 Enter the Pit'}
+                    </button>
+                    {/* run pips */}
+                    <div className="flex items-center gap-1.5">
                       {[0,1,2].map(i => (
-                        <div key={i} className={`w-4 h-4 rounded-sm border ${i < (3 - freeRunsLeft) ? 'bg-purple-600/60 border-purple-500/50' : ''}`} />
+                        <div key={i} className="w-3.5 h-3.5 rounded-sm border"
+                          style={i < (3 - freeRunsLeft)
+                            ? { background: 'rgba(139,92,246,0.5)', borderColor: 'rgba(139,92,246,0.6)' }
+                            : { borderColor: 'rgba(50,65,85,0.5)' }} />
                       ))}
+                      <span className="text-sm" style={{ color: G.boneDim }}>{freeRunsLeft} left</span>
                     </div>
-                    <span className="text-xs" style={{ color: G.boneDim }}>{freeRunsLeft} left</span>
+                    {killedNames.length === 0 && <span className="text-sm italic" style={{ color: G.boneDim }}>defeat enemies first</span>}
+                    {freeRunsLeft === 0 && pitCrystals === 0 && <span className="text-sm italic" style={{ color: G.boneDim }}>resets tomorrow</span>}
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs w-20" style={{ color: G.boneDim }}>💎 Crystals</span>
-                    <span className={`text-xs font-bold`} style={pitCrystals > 0 ? { color: G.bright } : {}}>
-                      {pitCrystals > 0 ? `${pitCrystals} held` : 'none — buy in Shop'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs w-20" style={{ color: G.boneDim }}>Best wave</span>
-                    <span className="text-xs font-bold text-amber-300">{pitBestWave > 0 ? `Wave ${pitBestWave}` : '—'}</span>
-                  </div>
-                  {pitMode && (
-                    <div className="flex items-center gap-2">
-                      <span className="text-xs w-20" style={{ color: G.boneDim }}>Current run</span>
-                      <span className="text-xs font-bold text-green-300">Wave {pitWave} · {pitSoulsThisRun} 💀</span>
-                    </div>
-                  )}
-                </div>
+                )}
+                <p className="text-sm mt-2 leading-relaxed" style={{ color: G.boneDim }}>
+                  Endless gauntlet from your kill history. Each wave survived earns <span style={{ color: '#c4b5fd', fontWeight: 700 }}>1 Soul 💀</span>. 3 free runs/day — extra runs cost <span style={{ color: G.bright, fontWeight: 700 }}>💎 Pit Crystals</span> (1 000 000g in Shop).
+                </p>
               </div>
 
-              {/* Description */}
-              <div className="text-xs leading-relaxed rounded-xl p-2.5" style={{ color: G.boneDim, border: G.rowBdr, background: G.rowBg }}>
-                <span className="text-purple-300 font-semibold">The Pit</span> — an endless gauntlet drawn from enemies you have already slain. Each wave you survive earns <span className="text-purple-300 font-semibold">1 Soul 💀</span>. Die and the run ends. No zone bonuses apply. <span className="text-amber-300 font-semibold">3 free runs per day.</span> Need more? Buy <span className="font-semibold" style={{ color: G.bright }}>💎 Pit Crystals</span> in the Shop for 1,000,000g each — they carry over indefinitely.
-              </div>
-
-              {/* Enter button */}
-              {pitMode ? (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl border border-green-500/40 bg-green-900/20 text-xs text-green-300">
-                  ⚔ Pit run in progress — Wave {pitWave}. Fight in the battle area above.
+              {/* ── Run history ── */}
+              {state.pitRunHistory.length > 0 && (<>
+                <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', borderTop: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px', marginTop: 2 }}>
+                  <span style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>Recent Runs</span>
                 </div>
-              ) : (
-                <button
-                  onClick={handleEnterPit}
-                  disabled={!canEnter || killedNames.length === 0}
-                  className={`flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border font-semibold text-xs transition-all active:scale-95
-                    disabled:opacity-30 disabled:cursor-not-allowed
-                    ${usingCrystal
-                      ? 'border-[rgba(100,130,165,0.7)] text-[#b8c8d8] hover:bg-[rgba(30,45,70,0.5)] shadow-[0_0_12px_rgba(100,130,165,0.2)]'
-                      : 'border-purple-500/50 bg-purple-900/30 text-purple-200 hover:bg-purple-800/40 hover:border-purple-400/60 shadow-[0_0_12px_rgba(168,85,247,0.15)]'
-                    }`}
-                >
-                  {usingCrystal ? '💎 Use Crystal & Enter Pit' : '💀 Enter the Pit'}
-                  {!usingCrystal && freeRunsLeft === 0 && pitCrystals === 0 && <span className="text-xs text-purple-400 ml-1">(resets tomorrow)</span>}
-                  {killedNames.length === 0 && <span className="text-xs text-purple-400 ml-1">(defeat enemies first)</span>}
-                </button>
-              )}
-
-              {/* Run history */}
-              {state.pitRunHistory.length > 0 && (
-                <div className="flex flex-col gap-1">
-                  <div className="text-xs uppercase tracking-widest font-semibold mt-1" style={{ color: G.boneDim }}>Recent Runs</div>
-                  <div className="flex flex-col gap-1">
-                    {state.pitRunHistory.map((run, i) => (
-                      <div
-                        key={i}
-                        className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-xs ${
-                          i === 0
-                            ? 'border-purple-500/30 bg-purple-900/15'
-                            : ''
-                        }`}
-                      >
-                        {/* rank badge */}
-                        <span className={`text-xs font-black w-4 text-center ${i === 0 ? 'text-purple-400' : ''}`}>
-                          #{i + 1}
+                <div style={{ display: 'grid', gridTemplateColumns: '32px 24px 1fr 60px 60px 80px 64px', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)' }}>
+                  {['#', '', 'KILLED BY', 'WAVE', 'SOULS', 'MAX HIT', 'DATE'].map((h, i) => (
+                    <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                  ))}
+                </div>
+                <div>
+                  {state.pitRunHistory.map((run, i) => {
+                    const isBest = run.wave === pitBestWave && pitBestWave > 0;
+                    const rowBg = i === 0 ? 'rgba(139,92,246,0.06)' : i % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                    return (
+                      <div key={i} style={{ display: 'grid', gridTemplateColumns: '32px 24px 1fr 60px 60px 80px 64px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)' }}>
+                        <span className="text-sm font-black tabular-nums" style={{ color: i === 0 ? '#c4b5fd' : G.boneDim }}>#{i + 1}</span>
+                        <span className="text-sm">{run.killedByEmoji}</span>
+                        <span className="text-sm truncate" style={{ color: G.bone }}>{run.killedBy}</span>
+                        <span className="text-sm font-bold tabular-nums" style={{ color: isBest ? '#fbbf24' : '#fcd34d' }}>
+                          {isBest ? '★ ' : ''}W{run.wave}
                         </span>
-                        {/* killed by */}
-                        <span className="text-base leading-none">{run.killedByEmoji}</span>
-                        <span className="flex-1 truncate" style={{ color: G.boneDim }}>{run.killedBy}</span>
-                        {/* wave */}
-                        <span className="text-amber-300 font-bold whitespace-nowrap">W{run.wave}</span>
-                        {/* souls */}
-                        <span className="text-purple-300 whitespace-nowrap">+{run.soulsEarned}💀</span>
-                        {/* max hit */}
-                        <span className="text-red-400 whitespace-nowrap">⚔{run.maxDamage}</span>
-                        {/* date */}
-                        <span className="whitespace-nowrap text-xs" style={{ color: G.boneDim }}>{run.date.slice(5)}</span>
+                        <span className="text-sm font-bold tabular-nums" style={{ color: '#c4b5fd' }}>+{run.soulsEarned}💀</span>
+                        <span className="text-sm tabular-nums" style={{ color: '#f87171' }}>⚔ {fmtN(run.maxDamage)}</span>
+                        <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{run.date.slice(5)}</span>
                       </div>
-                    ))}
-                  </div>
+                    );
+                  })}
                 </div>
-              )}
+              </>)}
 
             </div>
           );
@@ -5761,446 +5793,6 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           );
         })()}
 
-        {/* ════════════════════════════════════════════════════════
-            ⚔ SKILLS TAB — DEAD CODE GUARD (old body removed)
-        ════════════════════════════════════════════════════════ */}
-        {false && (() => {
-          return (
-            <div className="flex flex-col gap-3">
-
-              {/* ── Combat Skills ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: G.bone }}>⚔ Combat Skills</div>
-                <div className="grid grid-cols-2 gap-2">
-
-                  {/* Rage */}
-                  {(() => {
-                    const rageLvl = state.rageLevel ?? 1;
-                    const SKILL_MAX = 10_000;
-                    const ragePct = (5 + (rageLvl - 1) * 0.1).toFixed(1);
-                    const rageDurSec = 600 + (rageLvl - 1) * 10;
-                    const rageDurMin = Math.floor(rageDurSec / 60);
-                    const rageDurRemSec = rageDurSec % 60;
-                    const upgradeCost = rageLvl >= SKILL_MAX ? 0
-                      : rageLvl >= 500 ? 32_000_000 + 1_000_000 * (rageLvl - 500)
-                      : rageLvl >= 200 ? 2_000_000  +   100_000 * (rageLvl - 200)
-                      :                               10_000     * rageLvl;
-                    const canAfford = player.gold >= upgradeCost;
-                    const rageActive = !!(state.rageExpiry && state.rageExpiry > Date.now());
-                    return (
-                      <div className="rounded-xl p-3 flex flex-col gap-2" style={{ background: G.rowBg, border: `1px solid ${rageActive ? 'rgba(239,68,68,0.5)' : 'rgba(239,68,68,0.2)'}` }}>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #ef4444)' }}>👊</span>
-                          <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#f87171' }}>Rage</span>
-                          <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444' }}>Lv.{rageLvl}</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.18)' }}>
-                            <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#ef4444' }}>ATK Bonus</span>
-                            <span className="text-base font-black" style={{ color: '#f87171' }}>+{ragePct}%</span>
-                          </div>
-                          <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.18)' }}>
-                            <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#ef4444' }}>Duration</span>
-                            <span className="text-base font-black" style={{ color: '#f87171' }}>{rageDurMin}m{rageDurRemSec > 0 ? ` ${rageDurRemSec}s` : ''}</span>
-                          </div>
-                        </div>
-                        {rageActive && (
-                          <div className="text-xs font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(239,68,68,0.18)', color: '#f87171' }}>🔥 Active!</div>
-                        )}
-                        {rageLvl < SKILL_MAX ? (
-                          <div>
-                            <div className="text-xs mb-1 px-0.5" style={{ color: G.boneDim }}>
-                              Next → +{(5 + rageLvl * 0.1).toFixed(1)}% · {Math.floor((600 + rageLvl * 10) / 60)}m{((600 + rageLvl * 10) % 60) > 0 ? ` ${(600 + rageLvl * 10) % 60}s` : ''}
-                            </div>
-                            <button onClick={() => dispatch({ type: 'UPGRADE_RAGE' })} disabled={!canAfford}
-                              className="w-full py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                              style={canAfford ? { background: 'linear-gradient(135deg, #dc2626, #991b1b)', color: '#fff', boxShadow: '0 0 10px rgba(239,68,68,0.3)', border: '1px solid rgba(239,68,68,0.5)' } : { background: G.ash, color: G.boneDim, border: G.rowBdr }}>
-                              ⬆ {fmtN(upgradeCost)}g
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-bold py-1 rounded-lg" style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', border: '1px solid rgba(239,68,68,0.2)' }}>✦ Max Level</div>
-                        )}
-                        <p className="text-xs px-0.5" style={{ color: G.boneDim }}>Activate 👊 RAGE in combat</p>
-                      </div>
-                    );
-                  })()}
-
-                  {/* Ironskin */}
-                  {(() => {
-                    const ironLvl = state.ironskinLevel ?? 1;
-                    const SKILL_MAX = 10_000;
-                    const ironPct = (5 + (ironLvl - 1) * 0.1).toFixed(1);
-                    const ironDurSec = 600 + (ironLvl - 1) * 10;
-                    const ironDurMin = Math.floor(ironDurSec / 60);
-                    const ironDurRemSec = ironDurSec % 60;
-                    const upgradeCost = ironLvl >= SKILL_MAX ? 0
-                      : ironLvl >= 500 ? 32_000_000 + 1_000_000 * (ironLvl - 500)
-                      : ironLvl >= 200 ? 2_000_000  +   100_000 * (ironLvl - 200)
-                      :                               10_000     * ironLvl;
-                    const canAfford = player.gold >= upgradeCost;
-                    const ironActive = !!(state.ironskinExpiry && state.ironskinExpiry > Date.now());
-                    return (
-                      <div className="rounded-xl p-3 flex flex-col gap-2" style={{ background: G.rowBg, border: `1px solid ${ironActive ? 'rgba(59,130,246,0.5)' : 'rgba(59,130,246,0.2)'}` }}>
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #3b82f6)' }}>🛡</span>
-                          <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#93c5fd' }}>Ironskin</span>
-                          <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(59,130,246,0.15)', color: '#3b82f6' }}>Lv.{ironLvl}</span>
-                        </div>
-                        <div className="grid grid-cols-2 gap-1.5">
-                          <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.18)' }}>
-                            <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#3b82f6' }}>DEF Bonus</span>
-                            <span className="text-base font-black" style={{ color: '#93c5fd' }}>+{ironPct}%</span>
-                          </div>
-                          <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(59,130,246,0.08)', border: '1px solid rgba(59,130,246,0.18)' }}>
-                            <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#3b82f6' }}>Duration</span>
-                            <span className="text-base font-black" style={{ color: '#93c5fd' }}>{ironDurMin}m{ironDurRemSec > 0 ? ` ${ironDurRemSec}s` : ''}</span>
-                          </div>
-                        </div>
-                        {ironActive && (
-                          <div className="text-xs font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(59,130,246,0.18)', color: '#93c5fd' }}>🔵 Active!</div>
-                        )}
-                        {ironLvl < SKILL_MAX ? (
-                          <div>
-                            <div className="text-xs mb-1 px-0.5" style={{ color: G.boneDim }}>
-                              Next → +{(5 + ironLvl * 0.1).toFixed(1)}% · {Math.floor((600 + ironLvl * 10) / 60)}m{((600 + ironLvl * 10) % 60) > 0 ? ` ${(600 + ironLvl * 10) % 60}s` : ''}
-                            </div>
-                            <button onClick={() => dispatch({ type: 'UPGRADE_IRONSKIN' })} disabled={!canAfford}
-                              className="w-full py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
-                              style={canAfford ? { background: 'linear-gradient(135deg, #1d4ed8, #1e3a8a)', color: '#fff', boxShadow: '0 0 10px rgba(59,130,246,0.3)', border: '1px solid rgba(59,130,246,0.5)' } : { background: G.ash, color: G.boneDim, border: G.rowBdr }}>
-                              ⬆ {fmtN(upgradeCost)}g
-                            </button>
-                          </div>
-                        ) : (
-                          <div className="text-center text-xs font-bold py-1 rounded-lg" style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6', border: '1px solid rgba(59,130,246,0.2)' }}>✦ Max Level</div>
-                        )}
-                        <p className="text-xs px-0.5" style={{ color: G.boneDim }}>Activate 🛡 IRON in combat</p>
-                      </div>
-                    );
-                  })()}
-
-                </div>
-
-                {/* Burst — full width below */}
-                {(() => {
-                  const burstLvl = state.burstLevel ?? 1;
-                  const SKILL_MAX = 10_000;
-                  const burstPct = (5 + (burstLvl - 1) * 0.1).toFixed(1);
-                  const burstDurSec = 600 + (burstLvl - 1) * 10;
-                  const burstDurMin = Math.floor(burstDurSec / 60);
-                  const burstDurRemSec = burstDurSec % 60;
-                  const upgradeCost = burstLvl >= SKILL_MAX ? 0
-                    : burstLvl >= 500 ? 32_000_000 + 1_000_000 * (burstLvl - 500)
-                    : burstLvl >= 200 ? 2_000_000  +   100_000 * (burstLvl - 200)
-                    :                               10_000     * burstLvl;
-                  const canAfford = player.gold >= upgradeCost;
-                  const burstActive = !!(state.burstExpiry && state.burstExpiry > Date.now());
-                  return (
-                    <div className="rounded-xl p-3 flex flex-col gap-2 mt-1" style={{ background: G.rowBg, border: `1px solid ${burstActive ? 'rgba(34,197,94,0.5)' : 'rgba(34,197,94,0.2)'}` }}>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #22c55e)' }}>⚡</span>
-                        <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#86efac' }}>Burst</span>
-                        <span className="text-xs ml-1" style={{ color: G.boneDim }}>— +Dodge (Agility)</span>
-                        <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e' }}>Lv.{burstLvl}</span>
-                      </div>
-                      <div className="grid grid-cols-3 gap-1.5">
-                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
-                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Dodge Bonus</span>
-                          <span className="text-base font-black" style={{ color: '#86efac' }}>+{burstPct}%</span>
-                        </div>
-                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
-                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Duration</span>
-                          <span className="text-base font-black" style={{ color: '#86efac' }}>{burstDurMin}m{burstDurRemSec > 0 ? ` ${burstDurRemSec}s` : ''}</span>
-                        </div>
-                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg" style={{ background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.18)' }}>
-                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#22c55e' }}>Stat</span>
-                          <span className="text-base font-black" style={{ color: '#86efac' }}>Agility</span>
-                        </div>
-                      </div>
-                      {burstActive && (
-                        <div className="text-xs font-bold text-center py-0.5 rounded-lg animate-pulse" style={{ background: 'rgba(34,197,94,0.18)', color: '#86efac' }}>🟢 Burst Active! Dodge boosted!</div>
-                      )}
-                      {burstLvl < SKILL_MAX ? (
-                        <div className="flex items-center gap-2">
-                          <div className="text-xs flex-1" style={{ color: G.boneDim }}>
-                            Next → +{(5 + burstLvl * 0.1).toFixed(1)}% Dodge · {Math.floor((600 + burstLvl * 10) / 60)}m{((600 + burstLvl * 10) % 60) > 0 ? ` ${(600 + burstLvl * 10) % 60}s` : ''}
-                          </div>
-                          <button onClick={() => dispatch({ type: 'UPGRADE_BURST' })} disabled={!canAfford}
-                            className="py-1.5 px-3 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed flex-shrink-0"
-                            style={canAfford ? { background: 'linear-gradient(135deg, #16a34a, #14532d)', color: '#fff', boxShadow: '0 0 10px rgba(34,197,94,0.3)', border: '1px solid rgba(34,197,94,0.5)' } : { background: G.ash, color: G.boneDim, border: G.rowBdr }}>
-                            ⬆ {fmtN(upgradeCost)}g
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="text-center text-xs font-bold py-1 rounded-lg" style={{ background: 'rgba(34,197,94,0.1)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.2)' }}>✦ Max Level</div>
-                      )}
-                      <p className="text-xs px-0.5" style={{ color: G.boneDim }}>Activate ⚡ BURST in combat · multiplies dodge chance · capped at 80%</p>
-                    </div>
-                  );
-                })()}
-
-                {/* Overflow Status */}
-                {(() => {
-                  const now = Date.now();
-                  const overflowActive = !!(state.overflowExpiry && now < state.overflowExpiry);
-                  const exhaustionActive = !!(state.exhaustionExpiry && now < state.exhaustionExpiry) && !overflowActive;
-                  const overflowSecs = overflowActive ? Math.ceil((state.overflowExpiry! - now) / 1000) : 0;
-                  const exhaustSecs = exhaustionActive ? Math.ceil((state.exhaustionExpiry! - now) / 1000) : 0;
-                  return (
-                    <div className="rounded-xl p-3 flex flex-col gap-2 mt-1" style={{ background: G.rowBg, border: `1px solid ${overflowActive ? 'rgba(250,204,21,0.5)' : exhaustionActive ? 'rgba(100,116,139,0.35)' : 'rgba(255,255,255,0.06)'}` }}>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-base leading-none">{overflowActive ? '💥' : exhaustionActive ? '😴' : '🌀'}</span>
-                        <span className="text-xs font-black uppercase tracking-widest" style={{ color: overflowActive ? '#fbbf24' : exhaustionActive ? G.boneDim : G.boneDim }}>
-                          {overflowActive ? 'OVERFLOW ACTIVE' : exhaustionActive ? 'SKILLS EXHAUSTED' : 'Overflow (Passive)'}
-                        </span>
-                        {overflowActive && (
-                          <span className="ml-auto text-xs font-black px-1.5 py-0.5 rounded-full animate-pulse" style={{ background: 'rgba(250,204,21,0.2)', color: '#fbbf24' }}>
-                            {Math.floor(overflowSecs/60)}:{String(overflowSecs%60).padStart(2,'0')}
-                          </span>
-                        )}
-                        {exhaustionActive && (
-                          <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded-full" style={{ background: 'rgba(100,116,139,0.15)', color: G.boneDim }}>
-                            {Math.floor(exhaustSecs/60)}:{String(exhaustSecs%60).padStart(2,'0')}
-                          </span>
-                        )}
-                      </div>
-                      {overflowActive && (
-                        <div className="text-xs font-bold text-center py-1 rounded-lg animate-pulse" style={{ background: 'rgba(250,204,21,0.15)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.3)' }}>
-                          💥 Overkill damage is carrying over to the next enemy!
-                        </div>
-                      )}
-                      {exhaustionActive && (
-                        <div className="text-xs font-bold text-center py-1 rounded-lg" style={{ background: 'rgba(100,116,139,0.12)', color: G.boneDim, border: '1px solid rgba(100,116,139,0.25)' }}>
-                          😴 Skills locked — exhausted after Overflow
-                        </div>
-                      )}
-                      {(() => {
-                        const ovLvl = state.overflowLevel ?? 1;
-                        const triggerPct = (0.05 + (ovLvl - 1) * 0.01).toFixed(2);
-                        const dmgBonus = ovLvl;
-                        return (
-                          <p className="text-xs" style={{ color: G.boneDim }}>
-                            🌀 While all 3 skills are active in combat, there is a <strong style={{ color: '#fbbf24' }}>{triggerPct}%</strong> chance per minute of triggering <strong style={{ color: '#fbbf24' }}>MASSIVE OVERFLOW</strong>: overkill damage (×<strong style={{ color: '#fbbf24' }}>{(1 + (dmgBonus - 1) * 0.01).toFixed(2)}</strong> bonus) chains through enemies for 10 min. Afterwards, skills are exhausted for 30 min.
-                          </p>
-                        );
-                      })()}
-                    </div>
-                  );
-                })()}
-
-                {/* Overflow Level */}
-                {(() => {
-                  const OVERFLOW_MAX_LVL = 1000;
-                  const ovLvl  = state.overflowLevel ?? 1;
-                  const ovXp   = state.overflowXp ?? 0;
-                  const ovAct  = state.overflowTotalActivations ?? 0;
-                  const xpReq  = Math.floor(41 * Math.pow(2, ovLvl - 1));
-                  const xpPct  = ovLvl >= OVERFLOW_MAX_LVL ? 100 : Math.min(100, (ovXp / xpReq) * 100);
-                  const triggerChance = (0.05 + (ovLvl - 1) * 0.01).toFixed(2);
-                  const dmgBonus = ovLvl;
-                  return (
-                    <div className="rounded-xl p-3 flex flex-col gap-2 mt-1"
-                      style={{ background: G.rowBg, border: '1px solid rgba(250,204,21,0.2)' }}>
-                      <div className="flex items-center gap-2">
-                        <span className="text-base leading-none" style={{ filter: 'drop-shadow(0 0 6px #fbbf24)' }}>🌀</span>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-xs font-black uppercase tracking-widest leading-none" style={{ color: '#fbbf24' }}>Overflow Skill</div>
-                          <div className="text-xs leading-none mt-0.5" style={{ color: G.boneDim }}>Passive — activates automatically</div>
-                        </div>
-                        <div className="flex flex-col items-end gap-0.5">
-                          <span className="text-base font-black tabular-nums leading-none" style={{ color: '#fbbf24' }}>
-                            {ovLvl >= OVERFLOW_MAX_LVL ? '✦ MAX' : `Lv.${ovLvl}`}
-                          </span>
-                          <span className="text-xs tabular-nums" style={{ color: G.boneDim }}>{ovAct.toLocaleString()} activations</span>
-                        </div>
-                      </div>
-                      {ovLvl < OVERFLOW_MAX_LVL ? (
-                        <div>
-                          <div className="flex justify-between text-xs mb-0.5" style={{ color: G.boneDim }}>
-                            <span>XP to next level</span>
-                            <span className="tabular-nums">{ovXp} / {xpReq}</span>
-                          </div>
-                          <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                            <div className="h-full rounded-full transition-all duration-500"
-                              style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg, rgba(251,191,36,0.6), #fbbf24)' }} />
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="text-xs font-bold text-center py-0.5 rounded-lg"
-                          style={{ background: 'rgba(251,191,36,0.12)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.3)' }}>
-                          ✦ Maximum Level Reached
-                        </div>
-                      )}
-                      <div className="grid grid-cols-2 gap-1.5">
-                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg"
-                          style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.2)' }}>
-                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#fbbf24' }}>Overkill Dmg</span>
-                          <span className="text-base font-black" style={{ color: '#fde68a' }}>×{(1 + (dmgBonus - 1) * 0.01).toFixed(2)}</span>
-                        </div>
-                        <div className="flex flex-col gap-0.5 px-2 py-1.5 rounded-lg"
-                          style={{ background: 'rgba(251,191,36,0.08)', border: '1px solid rgba(251,191,36,0.2)' }}>
-                          <span className="text-xs uppercase tracking-wide font-bold" style={{ color: '#fbbf24' }}>Trigger Chance</span>
-                          <span className="text-base font-black" style={{ color: '#fde68a' }}>{triggerChance}%<span className="text-xs font-normal">/min</span></span>
-                        </div>
-                      </div>
-                      {ovLvl < OVERFLOW_MAX_LVL && (
-                        <div className="text-xs px-0.5" style={{ color: G.boneDim }}>
-                          Next → ×{(1 + ovLvl * 0.01).toFixed(2)} overkill · {(0.05 + ovLvl * 0.01).toFixed(2)}% trigger · 1 XP per activation
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* ── Gathering Skills ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: '#c9a227' }}>🌿 Gathering Skills</div>
-                <div className="grid grid-cols-2 gap-2">
-                  {(['forest', 'mountain', 'quarry', 'fishing'] as const).map(nodeType => {
-                    const nInfo   = GATHER_NODE_INFO[nodeType];
-                    const lvl     = (state.meadowNodeLevel ?? {})[nodeType] ?? 1;
-                    const xp      = (state.meadowNodeXp   ?? {})[nodeType] ?? 0;
-                    const xpReq   = Math.floor(41 * Math.pow(2, lvl - 1));
-                    const xpPct   = Math.min(100, (xp / xpReq) * 100);
-                    const drops   = FIELD_NODE_DROPS[nodeType];
-                    const discovered = state.discoveredMaterials ?? [];
-                    const foundDrops = drops.filter(d => discovered.includes(d.key));
-                    const remaining  = drops.length - foundDrops.length;
-                    return (
-                      <div key={nodeType} className="flex flex-col gap-2 px-3 py-2.5 rounded-xl" style={{ background: G.rowBg, border: `1px solid ${nInfo.color}30` }}>
-                        <div className="flex items-center gap-2">
-                          <span style={{ fontSize: '20px', filter: `drop-shadow(0 0 6px ${nInfo.color})`, lineHeight: 1 }}>{nInfo.emoji}</span>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: nInfo.color }}>{nInfo.label}</div>
-                            <div className="text-xs leading-none mt-0.5" style={{ color: G.boneDim }}>Gathering</div>
-                          </div>
-                          <div className="flex flex-col items-end">
-                            <span className="text-base font-black tabular-nums leading-none" style={{ color: nInfo.color }}>Lv.{lvl}</span>
-                          </div>
-                        </div>
-                        <div>
-                          <div className="flex justify-between text-xs mb-0.5" style={{ color: G.boneDim }}>
-                            <span>XP to next</span>
-                            <span className="tabular-nums">{xp} / {xpReq}</span>
-                          </div>
-                          <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                            <div className="h-full rounded-full transition-all duration-500"
-                              style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nInfo.color}88, ${nInfo.color})` }} />
-                          </div>
-                        </div>
-                        {foundDrops.length > 0 ? (
-                          <div className="flex flex-col gap-0.5">
-                            <div className="text-xs uppercase tracking-widest font-bold mb-0.5" style={{ color: G.boneDim }}>Drops found</div>
-                            {foundDrops.map(d => (
-                              <div key={d.key} className="flex items-center justify-between">
-                                <span className="text-xs font-bold truncate" style={{ color: d.color }}>{d.emoji} {d.label}</span>
-                                <span className="text-xs tabular-nums font-bold ml-1 flex-shrink-0" style={{ color: G.boneDim }}>{FIELD_DROP_RATES[d.rarity]}</span>
-                              </div>
-                            ))}
-                            {remaining > 0 && (
-                              <div className="text-xs italic mt-0.5" style={{ color: G.boneDim }}>+{remaining} undiscovered…</div>
-                            )}
-                          </div>
-                        ) : (
-                          <div className="text-xs italic" style={{ color: G.pos }}>Gather from this node to reveal drops</div>
-                        )}
-                        {(() => {
-                          const mUpg = (state.zoneUpgrades ?? {})[12] ?? {};
-                          const baseLv = (mUpg[`${nodeType}_base`] ?? 0) as number;
-                          const twinLv = (mUpg[`${nodeType}_twin`] ?? 0) as number;
-                          const zerkLv = (mUpg[`${nodeType}_zerk`] ?? 0) as number;
-                          const veinLv = (mUpg[`${nodeType}_vein`] ?? 0) as number;
-                          const any = baseLv + twinLv + zerkLv + veinLv > 0;
-                          return (
-                            <div className="border-t pt-1.5" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-                              {any ? (
-                                <div className="grid grid-cols-2 gap-x-1.5 gap-y-0.5">
-                                  {baseLv > 0 && <div className="text-xs font-bold" style={{ color: '#4ade80' }}>🌾 +{baseLv * 5}% yield</div>}
-                                  {twinLv > 0 && <div className="text-xs font-bold" style={{ color: '#fbbf24' }}>⚡ {(twinLv * 0.5).toFixed(1)}% twin</div>}
-                                  {zerkLv > 0 && <div className="text-xs font-bold" style={{ color: '#f97316' }}>🔥 {(zerkLv * 0.3).toFixed(1)}% rush</div>}
-                                  {veinLv > 0 && <div className="text-xs font-bold" style={{ color: '#a78bfa' }}>💎 +{(veinLv * 0.5).toFixed(1)}% rare</div>}
-                                </div>
-                              ) : (
-                                <div className="text-xs italic" style={{ color: G.boneDim }}>No tower upgrades yet — visit Tower tab</div>
-                              )}
-                            </div>
-                          );
-                        })()}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* ── Crafting Skills ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: '#fb923c' }}>⚒️ Crafting Skills</div>
-                {(() => {
-                  const skills   = player.craftingSkills   ?? { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
-                  const skillXps = player.craftingSkillXps ?? { alchemy:0, weapon:0, armor:0, ring:0, necklace:0, talisman:0 };
-                  const SKILL_DEFS: Array<{ key: CraftSkill; emoji: string; label: string; desc: string; color: string }> = [
-                    { key: 'alchemy',  emoji: '⚗',  label: 'Alchemy',  desc: 'XP elixirs, tonics & potions', color: '#fb923c' },
-                    { key: 'weapon',   emoji: '⚔️', label: 'Weapon',   desc: 'Swords, bows & staves',         color: '#f87171' },
-                    { key: 'armor',    emoji: '🛡️', label: 'Armor',    desc: 'Plate, leather & robes',        color: '#60a5fa' },
-                    { key: 'ring',     emoji: '💍', label: 'Ring',     desc: 'Spell rings & bands',            color: '#a78bfa' },
-                    { key: 'necklace', emoji: '📿', label: 'Necklace', desc: 'Pendants & chains',              color: '#f472b6' },
-                    { key: 'talisman', emoji: '🔮', label: 'Talisman', desc: 'Orbs, idols & charms',          color: '#34d399' },
-                  ];
-                  return (
-                    <div className="flex flex-col gap-1.5">
-                      <p className="text-[10px] leading-relaxed mb-1" style={{ color: G.boneDim }}>
-                        Each craft type levels independently. Higher level = lower fail chance &amp; better odds of getting one tier higher.
-                        Formula: 25% fail at Lv.1 → 0% at Lv.251. Bonus tier 0% at Lv.1 → 15% cap at Lv.301.
-                      </p>
-                      {SKILL_DEFS.map(({ key, emoji, label, desc, color }) => {
-                        const lvl      = (skills as any)[key]   ?? 1;
-                        const xp       = (skillXps as any)[key] ?? 0;
-                        const xpNeeded = lvl * 50;
-                        const pct      = Math.min(100, (xp / xpNeeded) * 100);
-                        const fail     = craftFailChance(lvl) * 100;
-                        const upgrade  = craftUpgradeChance(lvl) * 100;
-                        return (
-                          <div key={key} className="flex flex-col gap-1.5 px-3 py-2 rounded-xl border"
-                            style={{ background: `${color}08`, borderColor: `${color}20`, borderLeft: `3px solid ${color}55` }}>
-                            {/* Name + level */}
-                            <div className="flex items-center gap-2">
-                              <span className="text-base leading-none flex-shrink-0">{emoji}</span>
-                              <div className="flex-1 min-w-0">
-                                <div className="text-[11px] font-black uppercase tracking-wide leading-none" style={{ color }}>{label}</div>
-                                <div className="text-[9px] leading-none mt-0.5" style={{ color: G.boneDim }}>{desc}</div>
-                              </div>
-                              <span className="text-sm font-black tabular-nums leading-none flex-shrink-0" style={{ color }}>Lv.{lvl}</span>
-                            </div>
-                            {/* XP bar */}
-                            <div>
-                              <div className="flex justify-between text-[9px] mb-0.5" style={{ color: G.boneDim }}>
-                                <span>XP to next</span>
-                                <span className="tabular-nums">{xp} / {xpNeeded}</span>
-                              </div>
-                              <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
-                                <div className="h-full rounded-full transition-all duration-500"
-                                  style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}70, ${color})` }} />
-                              </div>
-                            </div>
-                            {/* Fail + upgrade stats */}
-                            <div className="grid grid-cols-2 gap-x-3 text-[9px]">
-                              <span style={{ color: G.boneDim }}>💥 Fail chance</span>
-                              <span className="tabular-nums font-bold text-right" style={{ color: '#f87171' }}>{fail.toFixed(1)}%</span>
-                              <span style={{ color: G.boneDim }}>✨ Bonus tier</span>
-                              <span className="tabular-nums font-bold text-right" style={{ color: '#fbbf24' }}>{upgrade.toFixed(2)}%</span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })()}
-              </div>
-
-            </div>
-          );
-        })()}
 
         {/* ════════════════════════════════════════════════════════
             🏅 BOARDS TAB
