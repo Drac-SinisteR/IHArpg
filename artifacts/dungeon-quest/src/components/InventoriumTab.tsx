@@ -56,9 +56,9 @@ function Hdr({ icon, label, badge }: { icon: string; label: string; badge?: stri
   return (
     <div className="flex items-center gap-1.5 mb-1">
       <span className="text-sm leading-none">{icon}</span>
-      <span className="text-xs font-black uppercase tracking-wider" style={{ color: G.red }}>{label}</span>
+      <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>{label}</span>
       {badge && (
-        <span className="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded"
+        <span className="ml-auto text-xs font-bold px-1.5 py-0.5 rounded"
           style={{ background: G.ashRedDim, color: G.redBright, border: `1px solid ${G.ashRed}` }}>
           {badge}
         </span>
@@ -72,9 +72,9 @@ function ItemRow({ emoji, label, qty, sub }: { emoji: string; label: string; qty
   return (
     <div className="flex items-center gap-1.5 px-2 py-1 rounded" style={{ background: G.rowBg, border: G.rowBdr }}>
       <span className="text-base leading-none flex-shrink-0">{emoji}</span>
-      <span className="flex-1 text-xs font-bold truncate" style={{ color: G.bone }}>{label}</span>
-      {sub && <span className="text-[10px] font-semibold flex-shrink-0" style={{ color: G.boneDim }}>{sub.replace(/_/g,' ')}</span>}
-      <span className="text-sm font-black tabular-nums flex-shrink-0" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
+      <span className="flex-1 text-sm font-bold truncate" style={{ color: G.bone }}>{label}</span>
+      {sub && <span className="text-xs font-semibold flex-shrink-0" style={{ color: G.boneDim }}>{sub.replace(/_/g,' ')}</span>}
+      <span className="text-base font-black tabular-nums flex-shrink-0" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
     </div>
   );
 }
@@ -140,8 +140,8 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
       {/* Header + sort */}
       <div className="flex items-center gap-1 mb-1 flex-wrap">
         <span className="text-sm">⚒️</span>
-        <span className="text-xs font-black uppercase tracking-wider" style={{ color: G.red }}>Crafted Gear</span>
-        <span className="text-[10px] font-bold px-1 rounded" style={{ background: G.ashRedDim, color: G.redBright }}>
+        <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>Crafted Gear</span>
+        <span className="text-xs font-bold px-1 rounded" style={{ background: G.ashRedDim, color: G.redBright }}>
           {totalItems}{equippedCount > 0 ? ` · ${equippedCount}eq` : ''}
         </span>
         <div className="ml-auto flex gap-0.5">
@@ -199,30 +199,30 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                 <div className="flex items-center gap-1.5">
                   <span className="text-base leading-none flex-shrink-0">{def.emoji}</span>
                   <div className="flex-1 min-w-0 flex items-center gap-1 flex-wrap">
-                    <span className="text-xs font-black" style={{ color: isEquipped ? G.bone : '#d4b896' }}>
+                    <span className="text-sm font-black" style={{ color: isEquipped ? G.bone : '#d4b896' }}>
                       {def.name}
                     </span>
-                    <span className="text-[10px] font-bold px-1 rounded" style={{ background: G.ashRedDim, color: G.redBright }}>
+                    <span className="text-xs font-bold px-1 rounded" style={{ background: G.ashRedDim, color: G.redBright }}>
                       T{tier} {TIER_ROM[tier-1]}
                     </span>
-                    <span className="text-[10px] font-bold" style={{ color: G.boneDim }}>
+                    <span className="text-xs font-bold" style={{ color: G.boneDim }}>
                       {sm.emoji} {sm.label}
                     </span>
-                    {qty > 1 && <span className="text-[10px] font-bold" style={{ color: G.boneDim }}>×{qty}</span>}
-                    {isEquipped && <span className="text-[10px] font-black" style={{ color: G.redBright }}>✓EQ</span>}
-                    {locked && <span className="text-[10px]" style={{ color: G.boneDim }}>🔒</span>}
+                    {qty > 1 && <span className="text-xs font-bold" style={{ color: G.boneDim }}>×{qty}</span>}
+                    {isEquipped && <span className="text-xs font-black" style={{ color: G.redBright }}>✓EQ</span>}
+                    {locked && <span className="text-xs" style={{ color: G.boneDim }}>🔒</span>}
                   </div>
                   {/* Equip + Lock */}
                   <div className="flex-shrink-0 flex items-center gap-1">
                     {isEquipped ? (
                       <button onClick={() => dispatch({ type: 'UNEQUIP_CRAFTED_ITEM', payload: { slot } })}
-                        className="text-[10px] font-black px-2 py-0.5 rounded transition-all active:scale-95"
+                        className="text-xs font-black px-2 py-0.5 rounded transition-all active:scale-95"
                         style={{ background: G.ashRed, color: G.bone, border: `1px solid ${G.red}`, cursor: 'pointer' }}>
                         Unequip
                       </button>
                     ) : (
                       <button onClick={() => dispatch({ type: 'EQUIP_CRAFTED_ITEM', payload: { slot, typeId, tier } })}
-                        className="text-[10px] font-black px-2 py-0.5 rounded transition-all active:scale-95"
+                        className="text-xs font-black px-2 py-0.5 rounded transition-all active:scale-95"
                         style={{ background: 'rgba(140,20,20,0.55)', color: '#f0d0b0', border: `1px solid ${G.red}`, cursor: 'pointer' }}>
                         Equip
                       </button>
@@ -241,11 +241,11 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                 {stats.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-0.5 ml-7">
                     {stats.slice(0, 6).map(([k, v]) => (
-                      <span key={k} className="text-[10px] font-semibold" style={{ color: G.boneDim }}>
+                      <span key={k} className="text-xs font-semibold" style={{ color: G.boneDim }}>
                         {STAT_LABEL[k]??k} <span style={{ color: G.bone }}>{fmtStat(k, v as number)}</span>
                       </span>
                     ))}
-                    {stats.length > 6 && <span className="text-[10px]" style={{ color: G.ashRed }}>+{stats.length-6}</span>}
+                    {stats.length > 6 && <span className="text-xs" style={{ color: G.ashRed }}>+{stats.length-6}</span>}
                   </div>
                 )}
 
@@ -255,7 +255,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                     {pa === 'dismantle' ? (
                       <>
                         <button onClick={() => { disarm(key); dispatch({ type:'DISMANTLE_GEAR', payload:{ slot, typeId, tier } }); }}
-                          className="flex-1 text-[10px] font-black px-2 py-0.5 rounded active:scale-95"
+                          className="flex-1 text-xs font-black px-2 py-0.5 rounded active:scale-95"
                           style={{ background:'rgba(120,14,14,0.4)', color:'#f87171', border:'1px solid rgba(180,30,30,0.6)', cursor:'pointer' }}>
                           ✓ Confirm Dismantle
                         </button>
@@ -272,7 +272,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                     {pa === 'npc_sell' ? (
                       <>
                         <button onClick={() => { disarm(key); dispatch({ type:'NPC_SELL_GEAR', payload:{ slot, typeId, tier } }); }}
-                          className="flex-1 text-[10px] font-black px-2 py-0.5 rounded active:scale-95"
+                          className="flex-1 text-xs font-black px-2 py-0.5 rounded active:scale-95"
                           style={{ background:'rgba(80,50,0,0.4)', color:'#d4a020', border:'1px solid rgba(120,80,0,0.5)', cursor:'pointer' }}>
                           ✓ Confirm Sell
                         </button>
@@ -349,9 +349,9 @@ export function InventoriumTab() {
               <div key={key} className="flex items-center gap-1.5 px-2 py-1 rounded"
                 style={{ background: G.rowBg, border: G.rowBdr }}>
                 <span className="text-base leading-none">{def.emoji}</span>
-                <span className="flex-1 text-xs font-bold truncate" style={{ color: G.bone }}>{def.label}</span>
-                <span className="text-[10px] font-semibold" style={{ color: G.boneDim }}>❤️{fmtN(def.restore)}</span>
-                <span className="text-sm font-black tabular-nums" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
+                <span className="flex-1 text-sm font-bold truncate" style={{ color: G.bone }}>{def.label}</span>
+                <span className="text-xs font-semibold" style={{ color: G.boneDim }}>❤️{fmtN(def.restore)}</span>
+                <span className="text-base font-black tabular-nums" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
               </div>
             ))}
           </div>
@@ -368,8 +368,8 @@ export function InventoriumTab() {
               <div key={nk} className="flex items-center gap-1.5 px-2 py-1 rounded"
                 style={{ background: G.rowBg, border: G.rowBdr }}>
                 <span className="text-base leading-none">{n.emoji}</span>
-                <span className="flex-1 text-xs font-bold" style={{ color: G.bone }}>{n.resource}</span>
-                <span className="text-sm font-black tabular-nums" style={{ color: G.redBright }}>×{fmtN(mres[nk])}</span>
+                <span className="flex-1 text-sm font-bold" style={{ color: G.bone }}>{n.resource}</span>
+                <span className="text-base font-black tabular-nums" style={{ color: G.redBright }}>×{fmtN(mres[nk])}</span>
               </div>
             );
           })}
@@ -440,10 +440,10 @@ export function InventoriumTab() {
                 <div key={key} className="flex items-center gap-1.5 px-2 py-1 rounded"
                   style={{ background: G.rowBg, border: G.rowBdr }}>
                   <span className="text-base leading-none">{def.emoji}</span>
-                  <span className="flex-1 text-xs font-bold truncate" style={{ color: G.bone }}>{def.label}</span>
-                  <span className="text-sm font-black tabular-nums mr-1" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
+                  <span className="flex-1 text-sm font-bold truncate" style={{ color: G.bone }}>{def.label}</span>
+                  <span className="text-base font-black tabular-nums mr-1" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
                   <button onClick={() => dispatch({ type:'USE_MEADOW_POTION', payload:{ key } })} disabled={active}
-                    className="text-[10px] font-black px-1.5 py-0.5 rounded uppercase tracking-wide active:scale-95"
+                    className="text-xs font-black px-1.5 py-0.5 rounded uppercase tracking-wide active:scale-95"
                     style={active
                       ? { background:G.ashRedDim, color:G.ashRed, cursor:'not-allowed', border:`1px solid ${G.ashRed}` }
                       : { background:'rgba(130,20,20,0.5)', color:G.bone, cursor:'pointer', border:`1px solid ${G.red}` }}>
@@ -474,7 +474,7 @@ export function InventoriumTab() {
             <div className="flex flex-col gap-1">
               {Object.entries(byZone).sort(([a],[b])=>Number(a)-Number(b)).map(([zone, entries]) => (
                 <div key={zone}>
-                  <div className="text-[10px] font-black uppercase tracking-wider mb-0.5" style={{ color: G.ashRed }}>
+                  <div className="text-xs font-black uppercase tracking-wider mb-0.5" style={{ color: G.ashRed }}>
                     Zone {Number(zone)+1}
                   </div>
                   <div className="grid grid-cols-2 gap-0.5">
