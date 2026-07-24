@@ -2,7 +2,7 @@ import React, { createContext, useContext, useReducer, useCallback, useRef, useE
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem, CraftLogEntry, CraftSkill, CraftingSkills } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
-import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, COMBAT_RAGE_POTION_BY_KEY, COMBAT_BLITZ_POTION_BY_KEY, GATHER_RAGE_POTION_BY_KEY, GATHER_BLITZ_POTION_BY_KEY, parseGearItemKey, craftFailChance, craftUpgradeChance } from './craftingData';
+import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, COMBAT_RAGE_POTION_BY_KEY, COMBAT_BLITZ_POTION_BY_KEY, GATHER_RAGE_POTION_BY_KEY, GATHER_BLITZ_POTION_BY_KEY, parseGearItemKey, craftFailChance, craftUpgradeChance, gearGoldValue } from './craftingData';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
@@ -1724,6 +1724,52 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           : b
       );
       return { ...state, craftedBag: bag };
+    }
+
+    case 'DISMANTLE_GEAR': {
+      const { slot, typeId, tier } = action.payload;
+      const bag = [...(state.craftedBag ?? [])];
+      const idx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier);
+      if (idx < 0) return state;
+      const bagItem = bag[idx];
+      // Guard: cannot dismantle equipped or locked gear
+      const eqSlot = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
+      if (eqSlot?.typeId === typeId && eqSlot?.tier === tier) return state;
+      if (bagItem.locked) return state;
+      // Remove one from bag
+      if (bagItem.qty <= 1) bag.splice(idx, 1);
+      else bag[idx] = { ...bagItem, qty: bagItem.qty - 1 };
+      // Return 38% of recipe materials (floored, min 0)
+      const def = getGearDef(slot as any, typeId, tier);
+      const fm = { ...(state.fieldMaterials ?? {}) };
+      if (def) {
+        for (const ing of def.recipe) {
+          const returned = Math.floor(ing.qty * 0.38);
+          if (returned > 0) fm[ing.materialId] = (fm[ing.materialId] ?? 0) + returned;
+        }
+      }
+      return addLog({ ...state, craftedBag: bag, fieldMaterials: fm },
+        `🔨 Dismantled ${def?.name ?? 'item'} — recovered 38% materials.`, 'system');
+    }
+
+    case 'NPC_SELL_GEAR': {
+      const { slot, typeId, tier } = action.payload;
+      const bag = [...(state.craftedBag ?? [])];
+      const idx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier);
+      if (idx < 0) return state;
+      const bagItem = bag[idx];
+      // Guard: cannot sell equipped or locked gear
+      const eqSlot2 = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
+      if (eqSlot2?.typeId === typeId && eqSlot2?.tier === tier) return state;
+      if (bagItem.locked) return state;
+      // Remove one from bag and award gold
+      if (bagItem.qty <= 1) bag.splice(idx, 1);
+      else bag[idx] = { ...bagItem, qty: bagItem.qty - 1 };
+      const goldEarned = Math.round(gearGoldValue(tier) * 0.30);
+      const def2 = getGearDef(slot as any, typeId, tier);
+      const player = { ...state.player, gold: state.player.gold + goldEarned };
+      return addLog({ ...state, craftedBag: bag, player },
+        `💰 Sold ${def2?.name ?? 'item'} to NPC for ${goldEarned.toLocaleString()} ◈.`, 'system');
     }
 
     case 'MARKET_LIST_ITEM': {

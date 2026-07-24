@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_NODE_DROPS, FIELD_DROP_RATES, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
-import { CRAFTING_MATERIALS, getGearDef, type CraftedGearSlot } from '@/game/craftingData';
+import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, type CraftedGearSlot } from '@/game/craftingData';
 import type { CraftedBagItem } from '@/game/types';
 import { fmtN } from '@/lib/utils';
 
@@ -54,6 +54,9 @@ const SORT_OPTIONS = [
   { id: 'power',     label: 'Power' },
 ];
 
+type PendingKey = string; // `${slot}:${typeId}:${tier}`
+type PendingAction = 'dismantle' | 'npc_sell';
+
 function CraftedGearSection({
   bag, equipped, dispatch,
 }: {
@@ -63,6 +66,24 @@ function CraftedGearSection({
 }) {
   const [sort, setSort]       = useState<string>('slot');
   const [slotFilter, setSlotFilter] = useState<string>('all');
+  const [pending, setPending] = useState<Record<PendingKey, PendingAction | undefined>>({});
+  const timers = useRef<Record<PendingKey, ReturnType<typeof setTimeout>>>({});
+
+  // Auto-cancel confirm after 3 s
+  const arm = (key: PendingKey, action: PendingAction) => {
+    clearTimeout(timers.current[key]);
+    setPending(p => ({ ...p, [key]: action }));
+    timers.current[key] = setTimeout(() => {
+      setPending(p => { const n = { ...p }; delete n[key]; return n; });
+    }, 3000);
+  };
+  const disarm = (key: PendingKey) => {
+    clearTimeout(timers.current[key]);
+    setPending(p => { const n = { ...p }; delete n[key]; return n; });
+  };
+
+  // Clean up timers on unmount
+  useEffect(() => () => { Object.values(timers.current).forEach(clearTimeout); }, []);
 
   const filtered = slotFilter === 'all' ? bag : bag.filter(b => b.slot === slotFilter);
 
@@ -168,6 +189,10 @@ function CraftedGearSection({
             if (!def) return null;
             const slotMeta  = SLOT_META[slot];
             const statsEntries = Object.entries(def.stats).filter(([, v]) => v && (v as number) !== 0);
+            const itemKey: PendingKey = `${slot}:${typeId}:${tier}`;
+            const pendingAction = pending[itemKey];
+            const npcGold = Math.round(gearGoldValue(tier) * 0.30);
+            const canAct = !isEquipped && !locked;
             return (
               <div key={`${slot}-${typeId}-${tier}`}
                 className="px-3 py-3 rounded-xl flex flex-col gap-2"
@@ -255,10 +280,10 @@ function CraftedGearSection({
                         Equip
                       </button>
                     )}
-                    {/* Lock toggle — prevents selling */}
+                    {/* Lock toggle — prevents selling/dismantling */}
                     <button
-                      onClick={() => dispatch({ type: 'TOGGLE_GEAR_LOCK', payload: { slot, typeId, tier } })}
-                      title={locked ? 'Unlock — allow selling' : 'Lock — prevent selling'}
+                      onClick={() => { disarm(itemKey); dispatch({ type: 'TOGGLE_GEAR_LOCK', payload: { slot, typeId, tier } }); }}
+                      title={locked ? 'Unlock — allow selling & dismantling' : 'Lock — prevent selling & dismantling'}
                       className="text-[11px] font-bold px-2 py-1 rounded-lg transition-all active:scale-95"
                       style={locked ? {
                         background: 'rgba(251,191,36,0.15)', color: '#fbbf24',
@@ -271,6 +296,67 @@ function CraftedGearSection({
                     </button>
                   </div>
                 </div>
+
+                {/* Dismantle / NPC Sell row — hidden when equipped or locked */}
+                {canAct && (
+                  <div className="flex gap-2 pt-1 border-t border-white/5">
+                    {/* Dismantle */}
+                    {pendingAction === 'dismantle' ? (
+                      <div className="flex gap-1.5 flex-1">
+                        <button
+                          onClick={() => {
+                            disarm(itemKey);
+                            dispatch({ type: 'DISMANTLE_GEAR', payload: { slot, typeId, tier } });
+                          }}
+                          className="flex-1 text-[11px] font-black px-2 py-1.5 rounded-lg transition-all active:scale-95"
+                          style={{ background: 'rgba(239,68,68,0.2)', color: '#f87171', border: '1px solid rgba(239,68,68,0.5)', cursor: 'pointer' }}>
+                          ✓ Confirm Dismantle
+                        </button>
+                        <button onClick={() => disarm(itemKey)}
+                          className="text-[11px] font-bold px-2 py-1.5 rounded-lg"
+                          style={{ background: 'rgba(30,41,59,0.6)', color: '#64748b', border: '1px solid rgba(51,65,85,0.4)', cursor: 'pointer' }}>
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => arm(itemKey, 'dismantle')}
+                        title="Returns 38% of crafting materials"
+                        className="flex-1 text-[11px] font-bold px-2 py-1.5 rounded-lg transition-all active:scale-95"
+                        style={{ background: 'rgba(30,41,59,0.6)', color: '#94a3b8', border: '1px solid rgba(51,65,85,0.4)', cursor: 'pointer' }}>
+                        🔨 Dismantle <span style={{ color: '#64748b' }}>(38% mats)</span>
+                      </button>
+                    )}
+
+                    {/* NPC Sell */}
+                    {pendingAction === 'npc_sell' ? (
+                      <div className="flex gap-1.5 flex-1">
+                        <button
+                          onClick={() => {
+                            disarm(itemKey);
+                            dispatch({ type: 'NPC_SELL_GEAR', payload: { slot, typeId, tier } });
+                          }}
+                          className="flex-1 text-[11px] font-black px-2 py-1.5 rounded-lg transition-all active:scale-95"
+                          style={{ background: 'rgba(251,191,36,0.2)', color: '#fbbf24', border: '1px solid rgba(251,191,36,0.5)', cursor: 'pointer' }}>
+                          ✓ Confirm Sell
+                        </button>
+                        <button onClick={() => disarm(itemKey)}
+                          className="text-[11px] font-bold px-2 py-1.5 rounded-lg"
+                          style={{ background: 'rgba(30,41,59,0.6)', color: '#64748b', border: '1px solid rgba(51,65,85,0.4)', cursor: 'pointer' }}>
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => arm(itemKey, 'npc_sell')}
+                        title={`NPC buys for ${npcGold.toLocaleString()} ◈ (30% value)`}
+                        className="flex-1 text-[11px] font-bold px-2 py-1.5 rounded-lg transition-all active:scale-95"
+                        style={{ background: 'rgba(30,41,59,0.6)', color: '#94a3b8', border: '1px solid rgba(51,65,85,0.4)', cursor: 'pointer' }}>
+                        💰 NPC Sell <span style={{ color: '#64748b' }}>{npcGold.toLocaleString()} ◈</span>
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}

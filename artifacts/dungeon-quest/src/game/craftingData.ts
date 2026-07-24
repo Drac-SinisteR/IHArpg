@@ -1101,6 +1101,14 @@ export function parseGearItemKey(key: string): { slot: CraftedGearSlot; typeId: 
   return { slot: slot as CraftedGearSlot, typeId, tier };
 }
 
+/**
+ * Gold value of crafted gear at a given tier (used for NPC sell at 30%).
+ * Formula: 500 × tier² — scales from 500g (T1) to 200,000g (T20).
+ */
+export function gearGoldValue(tier: number): number {
+  return Math.round(500 * tier * tier);
+}
+
 // ── CRAFT SKILL FORMULA ──────────────────────────────────────────────────────
 // Same formula for all 6 craft skills — each leveled independently.
 // Level 1: fail 25%, upgrade 0% | Level 251: fail 0% | Level 301: upgrade 15% (cap)
