@@ -526,7 +526,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const enemyKillCounts = { ...prevCounts, [state.enemy.name]: newKills };
 
       const gemDropMult = 1 + 0.01 * Math.floor((state.gemBonuses?.drop_chance ?? 0) / 10);
-      const potionDrop = Math.random() < Math.min(1, (1 / 30) * gemDropMult) && Math.random() < 0.5;
+      const potionDrop = Math.random() < Math.min(1, (1 / 60) * gemDropMult) && Math.random() < 0.5;
       if (potionDrop) p.potions += 1;
 
       let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
@@ -566,7 +566,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       }
       // Skystone Fragments: 1% drop from any normal enemy in Zone 11+
       let skyFortressMaterials = state.skyFortressMaterials ?? 0;
-      if (state.zone.zoneId >= 11 && !state.enemy.isBoss && Math.random() < 0.01) {
+      if (state.zone.zoneId >= 11 && !state.enemy.isBoss && Math.random() < 0.005) {
         skyFortressMaterials += 1;
         s = addLog(s, `🪨 Skystone Fragment found! (${skyFortressMaterials} total)`, 'system');
         s = addDrop(s, '🪨', 'Skystone Fragment', 1, state.enemy.name, 'uncommon', '#818cf8');
@@ -574,7 +574,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
       // Material drop: non-normal rarity enemies have a 10% chance to drop 1–5 of a random resource
       let meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
-      if (state.enemy.rarityTier !== undefined && !state.enemy.isBoss && Math.random() < 0.05) {
+      if (state.enemy.rarityTier !== undefined && !state.enemy.isBoss && Math.random() < 0.025) {
         const resList = ['forest', 'mountain', 'quarry', 'fishing'] as const;
         const resEmojis = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' } as const;
         const resLabels = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' } as const;
@@ -592,7 +592,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const nodeLureLv  = (_zoneUpg['node_lure']  ?? 0);
       const nodeSpawnLv = (_zoneUpg['node_spawn'] ?? 0);
       const nodeSizeLv  = (_zoneUpg['node_size']  ?? 0);
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.01 + 0.001 * nodeLureLv + 0.0001 * nodeSpawnLv)) {
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.005 + 0.001 * nodeLureLv + 0.0001 * nodeSpawnLv)) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
@@ -2194,13 +2194,13 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;
-      const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.0025)
+      const goblinBloodKey = (goblinTier >= 5 && GOBLIN_BLOOD_BY_TIER[goblinTier] && Math.random() < 0.00125)
         ? GOBLIN_BLOOD_BY_TIER[goblinTier].key
         : undefined;
-      const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.0025)
+      const demonBloodKey = (demonTier >= 5 && DEMON_BLOOD_BY_TIER[demonTier] && Math.random() < 0.00125)
         ? DEMON_BLOOD_BY_TIER[demonTier].key
         : undefined;
-      const oculusKey = (eclipseTier >= 5 && OCULUS_BY_TIER[eclipseTier] && Math.random() < 0.0025)
+      const oculusKey = (eclipseTier >= 5 && OCULUS_BY_TIER[eclipseTier] && Math.random() < 0.00125)
         ? OCULUS_BY_TIER[eclipseTier].key
         : undefined;
       wSetTimeout(() => {
