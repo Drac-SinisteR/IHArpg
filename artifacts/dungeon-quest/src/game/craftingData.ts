@@ -113,7 +113,7 @@ export interface DropEntry {
   chance: number; // 0–1
 }
 
-const ZONE_DROP_CHANCES = [0.012, 0.0025, 0.00125, 0.000125, 0.0000025];
+const ZONE_DROP_CHANCES = [0.006, 0.00125, 0.000625, 0.0000625, 0.00000125];
 
 const ZONE_MATERIAL_IDS: string[][] = [
   ['goblin_tooth',    'goblin_blood',      'shadow_fur',         'forest_essence',   'goblin_soul'],        // 0
@@ -132,7 +132,7 @@ const ZONE_MATERIAL_IDS: string[][] = [
 
 // Zone 0 has a second common (wolf_fang) in position 0 — add it to the pool
 const ZONE_EXTRA: Record<number, { materialId: string; chance: number }[]> = {
-  0: [{ materialId: 'wolf_fang', chance: 0.025 }],
+  0: [{ materialId: 'wolf_fang', chance: 0.0125 }],
 };
 
 /** Returns the full drop table for enemies in a given zone (0–11). */
