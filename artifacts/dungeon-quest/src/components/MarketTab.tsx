@@ -1,23 +1,37 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_DROP_BY_KEY, POTION_TIERS, GATHER_NODE_INFO, MEADOW_POTION_ITEM_BY_KEY, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY } from '@/game/data';
+import { XP_POTION_DEFS, GATHER_POTION_DEFS, ALL_WEAPON_DEFS, ALL_ARMOR_DEFS, ALL_RING_DEFS, ALL_NECKLACE_DEFS, ALL_TALISMAN_DEFS, craftMinLevel, gearItemKey, getGearDef } from '@/game/craftingData';
 import { fmtN } from '@/lib/utils';
 import { useMarket } from '@/hooks/useMarket';
 import type { MarketListing, MarketTransaction, MarketBuyOrder } from '@/hooks/useMarket';
 
-type MarketCat = 'common' | 'rare' | 'potion' | 'orders' | 'log' | 'mine';
-type SellCat   = 'common' | 'rare' | 'potion';
+type MarketCat = 'common' | 'rare' | 'potion' | 'crafted' | 'orders' | 'log' | 'mine';
+type SellCat   = 'common' | 'rare' | 'potion' | 'crafted';
 type AppView   = 'browse' | 'sell' | 'new-buy-order';
 
 interface SellableItem {
   key: string; label: string; emoji: string;
   rarity: string; color: string; category: SellCat; ownedQty: number;
+  minLevel?: number;
 }
 
 const RARITY_ORDER: Record<string, number> = {
   common: 0, uncommon: 1, rare: 2, epic: 3, very_rare: 4,
   scarce: 5, ultra_rare: 6, mythic: 7, ancient: 8, legendary: 9,
 };
+
+const SLOT_COLORS: Record<string, string> = {
+  weapon: '#f87171', armor: '#60a5fa', ring: '#a78bfa',
+  necklace: '#34d399', talisman: '#fbbf24',
+};
+function gearRarity(tier: number): string {
+  if (tier <= 4) return 'uncommon';
+  if (tier <= 8) return 'rare';
+  if (tier <= 12) return 'epic';
+  if (tier <= 16) return 'very_rare';
+  return 'legendary';
+}
 
 /* ── palette ──────────────────────────────────────────────────────────────── */
 const C = {
@@ -205,8 +219,37 @@ export function MarketTab() {
       out.push({ key, label: def.label, emoji: def.emoji,
         rarity: 'potion', color: def.color, category: 'potion', ownedQty: qty });
     }
+    // Crafted gear from bag
+    for (const bagItem of (state.craftedBag ?? [])) {
+      if (bagItem.qty <= 0) continue;
+      const def = getGearDef(bagItem.slot, bagItem.typeId, bagItem.tier);
+      if (!def) continue;
+      const minLevel = craftMinLevel(def.recipe.map(r => r.materialId));
+      out.push({
+        key: gearItemKey(bagItem.slot, bagItem.typeId, bagItem.tier),
+        label: def.name, emoji: def.emoji,
+        rarity: gearRarity(bagItem.tier), color: SLOT_COLORS[bagItem.slot] ?? '#94a3b8',
+        category: 'crafted', ownedQty: bagItem.qty, minLevel,
+      });
+    }
+    // XP Elixirs
+    for (const pot of XP_POTION_DEFS) {
+      const qty = (state.fieldMaterials ?? {})[pot.key] ?? 0;
+      if (qty <= 0) continue;
+      const minLevel = craftMinLevel(pot.recipe.map(r => r.materialId));
+      out.push({ key: pot.key, label: pot.name, emoji: pot.emoji,
+        rarity: 'rare', color: '#818cf8', category: 'crafted', ownedQty: qty, minLevel });
+    }
+    // Gathering Tonics
+    for (const pot of GATHER_POTION_DEFS) {
+      const qty = (state.fieldMaterials ?? {})[pot.key] ?? 0;
+      if (qty <= 0) continue;
+      const minLevel = craftMinLevel(pot.recipe.map(r => r.materialId));
+      out.push({ key: pot.key, label: pot.name, emoji: pot.emoji,
+        rarity: 'uncommon', color: '#34d399', category: 'crafted', ownedQty: qty, minLevel });
+    }
     return out.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
-  }, [state.fieldMaterials, state.meadowResources, state.player, state.skyFortressMaterials]);
+  }, [state.fieldMaterials, state.meadowResources, state.player, state.skyFortressMaterials, state.craftedBag]);
 
   /* ── full catalog for buy-order item picker ─────────────────────────────── */
   const fullCatalog = useMemo((): SellableItem[] => {
@@ -242,6 +285,28 @@ export function MarketTab() {
     for (const [key, def] of Object.entries(MEADOW_POTION_ITEM_BY_KEY)) {
       items.push({ key, label: def.label, emoji: def.emoji,
         rarity: 'potion', color: def.color, category: 'potion', ownedQty: 0 });
+    }
+    // All crafted gear
+    const allGearDefs = [...ALL_WEAPON_DEFS, ...ALL_ARMOR_DEFS, ...ALL_RING_DEFS, ...ALL_NECKLACE_DEFS, ...ALL_TALISMAN_DEFS];
+    for (const def of allGearDefs) {
+      items.push({
+        key: gearItemKey(def.slot, def.typeId, def.tier),
+        label: def.name, emoji: def.emoji,
+        rarity: gearRarity(def.tier), color: SLOT_COLORS[def.slot] ?? '#94a3b8',
+        category: 'crafted', ownedQty: 0, minLevel: craftMinLevel(def.recipe.map(r => r.materialId)),
+      });
+    }
+    // All XP Elixirs
+    for (const pot of XP_POTION_DEFS) {
+      items.push({ key: pot.key, label: pot.name, emoji: pot.emoji,
+        rarity: 'rare', color: '#818cf8', category: 'crafted', ownedQty: 0,
+        minLevel: craftMinLevel(pot.recipe.map(r => r.materialId)) });
+    }
+    // All Gathering Tonics
+    for (const pot of GATHER_POTION_DEFS) {
+      items.push({ key: pot.key, label: pot.name, emoji: pot.emoji,
+        rarity: 'uncommon', color: '#34d399', category: 'crafted', ownedQty: 0,
+        minLevel: craftMinLevel(pot.recipe.map(r => r.materialId)) });
     }
     return items.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
   }, []);
@@ -282,6 +347,7 @@ export function MarketTab() {
     const r = await listItem(
       state.player.name, selected.key, selected.label, selected.emoji,
       selected.rarity, selected.color, selected.category, sellQtyN, sellPriceN,
+      selected.minLevel ?? 0,
     );
     setBusy(false);
     if (r.ok) {
@@ -427,9 +493,9 @@ export function MarketTab() {
           <div>
             <TechLabel>// Select Category</TechLabel>
             <div className="flex gap-1 mt-1.5">
-              {(['common','rare','potion'] as SellCat[]).map(c => (
+              {(['common','rare','potion','crafted'] as SellCat[]).map(c => (
                 <CatBtn key={c} active={sellCat === c} onClick={() => { setSellCat(c); setSelected(null); }}>
-                  {c === 'common' ? '◈ Common' : c === 'rare' ? '◆ Rare' : '⬡ Potions'}
+                  {c === 'common' ? '◈ Common' : c === 'rare' ? '◆ Rare' : c === 'potion' ? '⬡ Potions' : '⚗️ Crafted'}
                 </CatBtn>
               ))}
             </div>
@@ -569,9 +635,9 @@ export function MarketTab() {
           <div>
             <TechLabel>// Select Category</TechLabel>
             <div className="flex gap-1 mt-1.5">
-              {(['common','rare','potion'] as SellCat[]).map(c => (
+              {(['common','rare','potion','crafted'] as SellCat[]).map(c => (
                 <CatBtn key={c} active={ordersCat === c} onClick={() => { setOrdersCat(c); setOrderItem(null); }}>
-                  {c === 'common' ? '◈ Common' : c === 'rare' ? '◆ Rare' : '⬡ Potions'}
+                  {c === 'common' ? '◈ Common' : c === 'rare' ? '◆ Rare' : c === 'potion' ? '⬡ Potions' : '⚗️ Crafted'}
                 </CatBtn>
               ))}
             </div>
@@ -684,7 +750,7 @@ export function MarketTab() {
   /* ═══════════════════════════════════════════════════════════════════════
      BROWSE / ORDERS / LOG PANEL
   ═══════════════════════════════════════════════════════════════════════ */
-  const isBrowseCatActive = cat === 'common' || cat === 'rare' || cat === 'potion' || cat === 'mine';
+  const isBrowseCatActive = cat === 'common' || cat === 'rare' || cat === 'potion' || cat === 'crafted' || cat === 'mine';
 
   return (
     <div className="flex flex-col h-full" style={shellStyle}>
@@ -730,10 +796,11 @@ export function MarketTab() {
           )}
 
           {/* category tabs */}
-          <div className="flex gap-1">
+          <div className="flex gap-1 flex-wrap">
             <CatBtn active={cat === 'common'}  onClick={() => setCat('common')}>◈ Common</CatBtn>
             <CatBtn active={cat === 'rare'}    onClick={() => setCat('rare')}>◆ Rare</CatBtn>
             <CatBtn active={cat === 'potion'}  onClick={() => setCat('potion')}>⬡ Pots</CatBtn>
+            <CatBtn active={cat === 'crafted'} onClick={() => setCat('crafted')}>⚗️ Crafted</CatBtn>
             <CatBtn active={cat === 'orders'}  onClick={() => setCat('orders')}>📋 Orders</CatBtn>
             <CatBtn active={cat === 'log'}     onClick={() => setCat('log')}>📜 Log</CatBtn>
             <CatBtn active={cat === 'mine'}    onClick={() => setCat('mine')}>⊞ Mine</CatBtn>
@@ -771,11 +838,11 @@ export function MarketTab() {
             {!ordersMine && (
               <>
                 <div className="w-px h-4 mx-1" style={{ background: C.border }} />
-                {(['common','rare','potion'] as SellCat[]).map(c => (
+                {(['common','rare','potion','crafted'] as SellCat[]).map(c => (
                   <button key={c} onClick={() => setOrdersCat(c)}
                     className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5 transition-all"
                     style={{ color: ordersCat === c ? C.cyan : C.textMuted, background: ordersCat === c ? C.cyanDim : 'transparent', border: `1px solid ${ordersCat === c ? C.borderHi : C.border}` }}>
-                    {c === 'common' ? '◈' : c === 'rare' ? '◆' : '⬡'}
+                    {c === 'common' ? '◈' : c === 'rare' ? '◆' : c === 'potion' ? '⬡' : '⚗️'}
                   </button>
                 ))}
               </>
@@ -999,6 +1066,10 @@ export function MarketTab() {
                   const col      = listing.item_color || C.cyan;
                   const listingQty = Number(listing.qty);
 
+                  // level requirement
+                  const minLvl     = listing.min_level ?? 0;
+                  const meetsLevel = minLvl === 0 || state.player.level >= minLvl;
+
                   // partial buy resolved qty
                   const isBuyExpanded = buyingId === listing.id;
                   const parsedBuyQty  = Math.max(1, Math.min(Math.floor(Number(buyQtyStr)) || 1, listingQty));
@@ -1048,19 +1119,19 @@ export function MarketTab() {
                             </button>
                           ) : (
                             <button
-                              disabled={busy || !canAffordPartial}
+                              disabled={busy || !canAffordPartial || !meetsLevel}
                               onClick={() => {
                                 setBuyingId(listing.id);
                                 setBuyQtyStr('1');
                               }}
                               className="text-[13px] font-black uppercase tracking-wider px-2 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
                               style={{
-                                background: canAffordPartial ? C.cyanDim : 'transparent',
-                                color: canAffordPartial ? C.cyan : C.textMuted,
-                                border: `1px solid ${canAffordPartial ? C.borderHi : C.border}`,
-                                boxShadow: canAffordPartial ? `0 0 8px ${C.cyanGlow}` : 'none',
+                                background: (!canAffordPartial || !meetsLevel) ? 'transparent' : C.cyanDim,
+                                color: (!canAffordPartial || !meetsLevel) ? C.textMuted : C.cyan,
+                                border: `1px solid ${(!canAffordPartial || !meetsLevel) ? C.border : C.borderHi}`,
+                                boxShadow: (!canAffordPartial || !meetsLevel) ? 'none' : `0 0 8px ${C.cyanGlow}`,
                               }}>
-                              {canAffordPartial ? '▶ BUY' : 'NO GOLD'}
+                              {!meetsLevel ? `LV.${minLvl} REQ` : canAffordPartial ? '▶ BUY' : 'NO GOLD'}
                             </button>
                           )}
                         </div>
@@ -1120,16 +1191,16 @@ export function MarketTab() {
                               = {fmtN(buyTotal)} ◈
                             </span>
                             <button
-                              disabled={busy || state.player.gold < buyTotal || parsedBuyQty < 1}
+                              disabled={busy || state.player.gold < buyTotal || parsedBuyQty < 1 || !meetsLevel}
                               onClick={() => handleBuy(listing, parsedBuyQty)}
                               className="ml-auto text-[13px] font-black uppercase tracking-wider px-3 py-1 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
                               style={{
-                                background: state.player.gold >= buyTotal ? C.cyanDim : 'transparent',
-                                color: state.player.gold >= buyTotal ? C.cyan : C.textMuted,
-                                border: `1px solid ${state.player.gold >= buyTotal ? C.borderHi : C.border}`,
-                                boxShadow: state.player.gold >= buyTotal ? `0 0 10px ${C.cyanGlow}` : 'none',
+                                background: (state.player.gold >= buyTotal && meetsLevel) ? C.cyanDim : 'transparent',
+                                color: (state.player.gold >= buyTotal && meetsLevel) ? C.cyan : C.textMuted,
+                                border: `1px solid ${(state.player.gold >= buyTotal && meetsLevel) ? C.borderHi : C.border}`,
+                                boxShadow: (state.player.gold >= buyTotal && meetsLevel) ? `0 0 10px ${C.cyanGlow}` : 'none',
                               }}>
-                              {busy ? '…' : `▶ BUY ×${fmtN(parsedBuyQty)}`}
+                              {busy ? '…' : !meetsLevel ? `NEED LV.${minLvl}` : `▶ BUY ×${fmtN(parsedBuyQty)}`}
                             </button>
                           </div>
                         );

@@ -2,7 +2,7 @@ import React, { createContext, useContext, useReducer, useCallback, useRef, useE
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
-import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY } from './craftingData';
+import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, parseGearItemKey } from './craftingData';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
@@ -1502,6 +1502,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         res[nodeKey] = Math.max(0, res[nodeKey] - qty);
         return { ...state, meadowResources: res };
       }
+      const gearListParsed = parseGearItemKey(itemKey);
+      if (gearListParsed) {
+        const bag = [...(state.craftedBag ?? [])];
+        const idx = bag.findIndex(b => b.slot === gearListParsed.slot && b.typeId === gearListParsed.typeId && b.tier === gearListParsed.tier);
+        if (idx >= 0) {
+          const newQty = bag[idx].qty - qty;
+          if (newQty <= 0) bag.splice(idx, 1);
+          else bag[idx] = { ...bag[idx], qty: newQty };
+        }
+        return { ...state, craftedBag: bag };
+      }
       return {
         ...state,
         fieldMaterials: {
@@ -1541,6 +1552,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         res[nodeKey] = Math.max(0, res[nodeKey] - qty);
         return { ...state, player: pl, meadowResources: res };
       }
+      const gearFillParsed = parseGearItemKey(itemKey);
+      if (gearFillParsed) {
+        const bag = [...(state.craftedBag ?? [])];
+        const idx = bag.findIndex(b => b.slot === gearFillParsed.slot && b.typeId === gearFillParsed.typeId && b.tier === gearFillParsed.tier);
+        if (idx >= 0) {
+          const newQty = bag[idx].qty - qty;
+          if (newQty <= 0) bag.splice(idx, 1);
+          else bag[idx] = { ...bag[idx], qty: newQty };
+        }
+        return { ...state, player: pl, craftedBag: bag };
+      }
       return {
         ...state,
         player: pl,
@@ -1570,6 +1592,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         const res = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
         res[nodeKey] = res[nodeKey] + qty;
         return { ...state, player: pl, meadowResources: res };
+      }
+      const gearBuyParsed = parseGearItemKey(itemKey);
+      if (gearBuyParsed) {
+        const bag = [...(state.craftedBag ?? [])];
+        const idx = bag.findIndex(b => b.slot === gearBuyParsed.slot && b.typeId === gearBuyParsed.typeId && b.tier === gearBuyParsed.tier);
+        if (idx >= 0) bag[idx] = { ...bag[idx], qty: bag[idx].qty + qty };
+        else bag.push({ slot: gearBuyParsed.slot, typeId: gearBuyParsed.typeId, tier: gearBuyParsed.tier, qty });
+        return { ...state, player: pl, craftedBag: bag };
       }
       const discovered = state.discoveredMaterials ?? [];
       const discoveredMaterials = discovered.includes(itemKey) ? discovered : [...discovered, itemKey];

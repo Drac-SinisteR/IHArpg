@@ -1,6 +1,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // CRAFTING DATA — enemy drops, materials, gear recipes, potions
 // ─────────────────────────────────────────────────────────────────────────────
+import { zoneBaseLevel } from './data';
 
 // ── CRAFTING MATERIALS ────────────────────────────────────────────────────────
 
@@ -749,3 +750,33 @@ export const GATHER_POTION_DEFS: GatherPotionDef[] = [
 
 export const XP_POTION_BY_KEY   = Object.fromEntries(XP_POTION_DEFS.map(p => [p.key, p]));
 export const GATHER_POTION_BY_KEY = Object.fromEntries(GATHER_POTION_DEFS.map(p => [p.key, p]));
+
+// ── MARKET HELPERS ────────────────────────────────────────────────────────────
+
+/**
+ * Returns the minimum player level required to trade an item whose recipe
+ * uses the given material IDs.  Equals the zone-base-level of the highest-zone
+ * ingredient (minimum 1 so zone-0 items always have a floor of 1).
+ */
+export function craftMinLevel(materialIds: string[]): number {
+  let maxZone = 0;
+  for (const id of materialIds) {
+    const m = MATERIAL_BY_ID[id];
+    if (m) maxZone = Math.max(maxZone, m.zone);
+  }
+  return Math.max(1, zoneBaseLevel(maxZone));
+}
+
+/** Encodes a crafted-gear bag item as a stable market item_key. */
+export function gearItemKey(slot: CraftedGearSlot, typeId: string, tier: number): string {
+  return `crafted_gear:${slot}:${typeId}:${tier}`;
+}
+
+/** Parses a market item_key back into bag coordinates, or returns null. */
+export function parseGearItemKey(key: string): { slot: CraftedGearSlot; typeId: string; tier: number } | null {
+  if (!key.startsWith('crafted_gear:')) return null;
+  const [, slot, typeId, tierStr] = key.split(':');
+  const tier = parseInt(tierStr ?? '', 10);
+  if (!slot || !typeId || !Number.isFinite(tier)) return null;
+  return { slot: slot as CraftedGearSlot, typeId, tier };
+}

@@ -68,6 +68,8 @@ async function ensureTable() {
   `);
   await pool.query(`ALTER TABLE market_buy_orders ADD COLUMN IF NOT EXISTS escrowed_gold BIGINT NOT NULL DEFAULT 0`);
   await pool.query(`ALTER TABLE market_buy_orders ADD COLUMN IF NOT EXISTS qty_filled     BIGINT NOT NULL DEFAULT 0`);
+  await pool.query(`ALTER TABLE market_listings   ADD COLUMN IF NOT EXISTS min_level      INTEGER NOT NULL DEFAULT 0`);
+  await pool.query(`ALTER TABLE market_buy_orders ADD COLUMN IF NOT EXISTS min_level      INTEGER NOT NULL DEFAULT 0`);
   tableReady = true;
 }
 
@@ -97,7 +99,8 @@ router.get("/listings", async (req, res): Promise<void> => {
 
   const result = await pool.query(
     `SELECT id, seller_id, seller_name, item_key, item_label, item_emoji,
-            item_rarity, item_color, category, qty, price_gold, created_at, expires_at
+            item_rarity, item_color, category, qty, price_gold, created_at, expires_at,
+            COALESCE(min_level, 0) AS min_level
      FROM market_listings
      ${where}
      ORDER BY created_at DESC LIMIT 200`,
@@ -112,11 +115,12 @@ router.post("/list", async (req, res): Promise<void> => {
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
   await ensureTable();
 
-  const { sellerName, itemKey, itemLabel, itemEmoji, itemRarity, itemColor, category, qty, priceGold } = req.body as {
+  const { sellerName, itemKey, itemLabel, itemEmoji, itemRarity, itemColor, category, qty, priceGold, minLevel } = req.body as {
     sellerName: string; itemKey: string; itemLabel: string; itemEmoji: string;
     itemRarity: string; itemColor: string; category: string;
-    qty: number; priceGold: number;
+    qty: number; priceGold: number; minLevel?: number;
   };
+  const minLevelN = Math.max(0, Math.floor(Number(minLevel) || 0));
 
   if (!sellerName || !itemKey || !itemLabel || !qty || priceGold == null) {
     res.status(400).json({ error: "Missing required fields" }); return;
@@ -140,14 +144,14 @@ router.post("/list", async (req, res): Promise<void> => {
 
   const result = await pool.query(
     `INSERT INTO market_listings
-       (seller_id, seller_name, item_key, item_label, item_emoji, item_rarity, item_color, category, qty, price_gold, expires_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10, NOW() + INTERVAL '90 days')
+       (seller_id, seller_name, item_key, item_label, item_emoji, item_rarity, item_color, category, qty, price_gold, min_level, expires_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11, NOW() + INTERVAL '90 days')
      RETURNING id`,
     [
       auth.userId, sellerName.slice(0, 30), itemKey.slice(0, 100),
       itemLabel.slice(0, 100), itemEmoji.slice(0, 20), (itemRarity || "common").slice(0, 30),
       (itemColor || "#94a3b8").slice(0, 20), (category || "common").slice(0, 20),
-      qtyN, priceN,
+      qtyN, priceN, minLevelN,
     ],
   );
   res.json({ ok: true, id: result.rows[0].id });

@@ -14,6 +14,7 @@ export interface MarketListing {
   price_gold: number;
   created_at: string;
   expires_at: string;
+  min_level?: number;
 }
 
 export interface MarketTransaction {
@@ -94,13 +95,14 @@ export function useMarket(category: string, search: string, showMine: boolean) {
     itemKey: string, itemLabel: string, itemEmoji: string,
     itemRarity: string, itemColor: string, cat: string,
     qty: number, priceGold: number,
+    minLevel = 0,
   ): Promise<{ ok: boolean; error?: string; id?: number }> => {
     try {
       const res = await fetch('/api/market/list', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ sellerName, itemKey, itemLabel, itemEmoji, itemRarity, itemColor, category: cat, qty, priceGold }),
+        body: JSON.stringify({ sellerName, itemKey, itemLabel, itemEmoji, itemRarity, itemColor, category: cat, qty, priceGold, minLevel }),
       });
       const data = await res.json();
       if (!res.ok) return { ok: false, error: data.error };
