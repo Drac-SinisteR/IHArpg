@@ -901,12 +901,29 @@ function GearSubSection() {
 
 // ── Main CraftingTab ─────────────────────────────────────────────────────────
 
+const CRAFTING_SECTIONS = [
+  { id: 'alchemy',   emoji: '🧪', label: 'Alchemy'   },
+  { id: 'weapons',   emoji: '⚔️', label: 'Weapons'   },
+  { id: 'armor',     emoji: '🛡️', label: 'Armor'     },
+  { id: 'rings',     emoji: '💍', label: 'Rings'     },
+  { id: 'necklaces', emoji: '📿', label: 'Necklaces' },
+  { id: 'talismans', emoji: '🔮', label: 'Talismans' },
+] as const;
+type CraftingSection = typeof CRAFTING_SECTIONS[number]['id'];
+
+// Gear sections map to existing GEAR_TABS entries
+const GEAR_SECTION_MAP: Record<string, (typeof GEAR_TABS)[number]> = Object.fromEntries(
+  GEAR_TABS.map(t => [t.id, t])
+);
+
 function CraftingTab() {
   const { state, dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
     if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
   }, [_dispatch, saveGame]);
+
+  const [section, setSection] = useState<CraftingSection>('alchemy');
   const [selectedTier, setSelectedTier] = useState(5);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -928,197 +945,193 @@ function CraftingTab() {
   });
   const canCraft = ingredientStatus.every(i => i.enough);
 
+  // Crafting level info (used in header)
+  const cLvl = state.player.craftingLevel ?? 1;
+  const cXp  = state.player.craftingXp    ?? 0;
+  const xpNeeded = cLvl * 50;
+  const xpPct = Math.min(100, (cXp / xpNeeded) * 100);
+  const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
+  const upgradePct = (cLvl - 1) * 0.01;
+
   return (
     <div className="flex flex-col min-h-full" style={{ background: 'rgba(6,9,18,0.7)' }}>
-      {/* Header */}
-      <div className="flex-shrink-0 px-5 pt-5 pb-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.10)' }}>
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-2xl">⚒</span>
-          <h2 className="text-2xl font-black tracking-tight" style={{ color: '#fb923c', textShadow: '0 0 16px rgba(251,146,60,0.3)' }}>
-            Crafting
-          </h2>
-        </div>
-        <p className="text-xs leading-relaxed mb-3" style={{ color: '#94a3b8' }}>
-          Combine zone drops into powerful consumables and upgrades.
-        </p>
-        {/* Crafting XP / Level bar */}
-        {(() => {
-          const cLvl = state.player.craftingLevel ?? 1;
-          const cXp  = state.player.craftingXp    ?? 0;
-          const xpNeeded = cLvl * 50;
-          const pct = Math.min(100, (cXp / xpNeeded) * 100);
-          return (
-            <div className="rounded-xl border px-3 py-2.5" style={{ background: 'rgba(251,146,60,0.06)', borderColor: 'rgba(251,146,60,0.25)' }}>
-              <div className="flex items-center justify-between mb-1.5">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-base">⚗</span>
-                  <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Crafting</span>
-                  <span className="text-base font-black tabular-nums ml-1" style={{ color: '#fdba74' }}>Lv.{cLvl}</span>
-                </div>
-                <span className="text-[10px] tabular-nums" style={{ color: '#94a3b8' }}>{cXp} / {xpNeeded} XP</span>
+
+      {/* ── Sticky header: title + XP bar + section nav ── */}
+      <div className="flex-shrink-0 border-b" style={{ borderColor: 'rgba(255,255,255,0.10)', background: 'rgba(6,9,18,0.95)' }}>
+
+        {/* Title row + XP bar */}
+        <div className="px-5 pt-4 pb-3">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-xl">⚒</span>
+            <h2 className="text-xl font-black tracking-tight" style={{ color: '#fb923c', textShadow: '0 0 16px rgba(251,146,60,0.3)' }}>
+              Crafting
+            </h2>
+          </div>
+          {/* XP bar */}
+          <div className="rounded-lg border px-3 py-2" style={{ background: 'rgba(251,146,60,0.06)', borderColor: 'rgba(251,146,60,0.22)' }}>
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm">⚗</span>
+                <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Crafting Lv.{cLvl}</span>
               </div>
-              <div className="w-full h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                <div className="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
-              </div>
-              {(() => {
-                const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
-                const upgradePct = (cLvl - 1) * 0.01;
-                return (
-                  <div className="flex justify-between mt-1" style={{ color: '#94a3b8' }}>
-                    <span className="text-[9px]">{failPct.toFixed(2)}% fail · {upgradePct.toFixed(2)}% bonus tier</span>
-                    <span className="text-[9px]">{xpNeeded - cXp} XP to next level</span>
-                  </div>
-                );
-              })()}
+              <span className="text-[10px] tabular-nums" style={{ color: '#94a3b8' }}>{cXp}/{xpNeeded} XP</span>
             </div>
-          );
-        })()}
+            <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+              <div className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
+            </div>
+            <div className="flex justify-between mt-0.5">
+              <span className="text-[9px]" style={{ color: '#64748b' }}>{failPct.toFixed(2)}% fail · {upgradePct.toFixed(2)}% bonus tier</span>
+              <span className="text-[9px]" style={{ color: '#64748b' }}>{xpNeeded - cXp} XP to next</span>
+            </div>
+          </div>
+        </div>
+
+        {/* ── Section nav row ── */}
+        <div className="flex gap-1 px-3 pb-3 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+          {CRAFTING_SECTIONS.map(s => {
+            const active = section === s.id;
+            return (
+              <button
+                key={s.id}
+                onClick={() => setSection(s.id)}
+                className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-black transition-all active:scale-95"
+                style={active ? {
+                  background: 'rgba(251,146,60,0.22)',
+                  color: '#fb923c',
+                  border: '1px solid rgba(251,146,60,0.55)',
+                  boxShadow: '0 0 10px rgba(251,146,60,0.18)',
+                } : {
+                  background: 'rgba(30,41,59,0.55)',
+                  color: '#94a3b8',
+                  border: '1px solid rgba(51,65,85,0.4)',
+                  cursor: 'pointer',
+                }}
+              >
+                <span style={{ fontSize: '1rem', lineHeight: 1 }}>{s.emoji}</span>
+                <span>{s.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
+      {/* ── Section content ── */}
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">
 
-        {/* Active Potion Status */}
-        {potionActive && (
-          <div className="rounded-xl border px-4 py-3 flex items-center gap-3"
-            style={{ background: 'rgba(129,140,248,0.08)', borderColor: 'rgba(129,140,248,0.35)' }}>
-            <span className="text-2xl">🧪</span>
-            <div className="flex-1 min-w-0">
-              <div className="text-xs font-black uppercase tracking-wide" style={{ color: '#a78bfa' }}>Meadow Potion Active</div>
-              <div className="text-xs mt-0.5" style={{ color: '#cbd5e1' }}>
-                Expires in <span className="font-bold tabular-nums" style={{ color: '#818cf8' }}>{fmtPotionCountdown(potionExpiry - now)}</span>
-                <span className="ml-2 opacity-60">· x2 drops during events</span>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Section: Alchemy */}
-        <div>
-          <div className="flex items-center gap-2 mb-3 pb-1.5 border-b" style={{ borderColor: 'rgba(251,146,60,0.2)' }}>
-            <span className="text-base">🧪</span>
-            <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Alchemy</span>
-          </div>
-
-          {/* XP Potions */}
-          <div className="mb-4">
-            <XpPotionPanel dispatch={dispatch} fm={fm} />
-          </div>
-
-          {/* Gather Potions */}
-          <div className="mb-4">
-            <GatherPotionPanel dispatch={dispatch} fm={fm} />
-          </div>
-
-          {/* Meadow Potions header */}
-          <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: '#a78bfa' }}>🌿 Meadow Potions</div>
-
-          {/* Recipe selector */}
-          <div className="mb-4">
-            <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#94a3b8' }}>
-              Select Potion
-            </label>
-            <select
-              value={selectedTier}
-              onChange={e => setSelectedTier(Number(e.target.value))}
-              className="w-full rounded-lg px-3 py-2 text-sm font-semibold appearance-none cursor-pointer focus:outline-none"
-              style={{
-                background: 'rgba(15,23,42,0.95)',
-                color: '#e2e8f0',
-                border: '1px solid rgba(129,140,248,0.35)',
-                boxShadow: '0 0 0 0 transparent',
-              }}
-            >
-              {MEADOW_POTION_RECIPES.map(r => (
-                <option key={r.tier} value={r.tier}>
-                  🧪 {r.label} — {r.durationLabel} Meadow Access
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Recipe card */}
-          <div className="rounded-xl border p-4 flex flex-col gap-4"
-            style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(129,140,248,0.18)' }}>
-
-            {/* Recipe title + effect */}
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="text-sm font-black" style={{ color: '#a78bfa' }}>{recipe.label}</div>
-                <div className="text-[11px] mt-0.5 leading-snug" style={{ color: '#94a3b8' }}>
-                  Grants <span style={{ color: '#4ade80', fontWeight: 700 }}>{recipe.durationLabel}</span> of Meadow access.
-                  {' '}x2 tier-1 drops during 2-hour events while active.
+        {/* ── ALCHEMY ── */}
+        {section === 'alchemy' && (
+          <>
+            {/* Active Meadow Potion banner */}
+            {potionActive && (
+              <div className="rounded-xl border px-4 py-3 flex items-center gap-3"
+                style={{ background: 'rgba(129,140,248,0.08)', borderColor: 'rgba(129,140,248,0.35)' }}>
+                <span className="text-2xl">🧪</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-xs font-black uppercase tracking-wide" style={{ color: '#a78bfa' }}>Meadow Potion Active</div>
+                  <div className="text-xs mt-0.5" style={{ color: '#cbd5e1' }}>
+                    Expires in <span className="font-bold tabular-nums" style={{ color: '#818cf8' }}>{fmtPotionCountdown(potionExpiry - now)}</span>
+                    <span className="ml-2 opacity-60">· x2 drops during events</span>
+                  </div>
                 </div>
               </div>
-              <span className="text-2xl flex-shrink-0">🌿</span>
-            </div>
+            )}
 
-            {/* Ingredients */}
-            <div className="flex flex-col gap-2">
-              <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Ingredients</div>
-              {ingredientStatus.map(ing => (
-                <div key={ing.key}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2.5"
-                  style={{
-                    background: ing.enough ? 'rgba(74,222,128,0.07)' : 'rgba(248,113,113,0.07)',
-                    border: `1px solid ${ing.enough ? 'rgba(74,222,128,0.25)' : 'rgba(248,113,113,0.25)'}`,
-                  }}>
-                  <span className="text-xl flex-shrink-0">{ing.emoji}</span>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold leading-tight" style={{ color: '#e2e8f0' }}>
-                      {ing.label}
-                    </div>
-                    <div className="text-[10px] mt-0.5 tabular-nums" style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>
-                      {ing.enough ? '✓' : '✗'} {fmtN(ing.have)} / {ing.qty} needed
+            {/* XP Elixirs */}
+            <XpPotionPanel dispatch={dispatch} fm={fm} />
+
+            {/* Gathering Tonics */}
+            <GatherPotionPanel dispatch={dispatch} fm={fm} />
+
+            {/* Meadow Potions */}
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: '#a78bfa' }}>🌿 Meadow Potions</div>
+
+              <div className="mb-3">
+                <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#94a3b8' }}>
+                  Select Potion
+                </label>
+                <select
+                  value={selectedTier}
+                  onChange={e => setSelectedTier(Number(e.target.value))}
+                  className="w-full rounded-lg px-3 py-2 text-sm font-semibold appearance-none cursor-pointer focus:outline-none"
+                  style={{ background: 'rgba(15,23,42,0.95)', color: '#e2e8f0', border: '1px solid rgba(129,140,248,0.35)' }}
+                >
+                  {MEADOW_POTION_RECIPES.map(r => (
+                    <option key={r.tier} value={r.tier}>
+                      🧪 {r.label} — {r.durationLabel} Meadow Access
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="rounded-xl border p-4 flex flex-col gap-4"
+                style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(129,140,248,0.18)' }}>
+
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-black" style={{ color: '#a78bfa' }}>{recipe.label}</div>
+                    <div className="text-[11px] mt-0.5 leading-snug" style={{ color: '#94a3b8' }}>
+                      Grants <span style={{ color: '#4ade80', fontWeight: 700 }}>{recipe.durationLabel}</span> of Meadow access.
+                      {' '}x2 tier-1 drops during 2-hour events while active.
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold flex-shrink-0"
-                    style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>
-                    ×{ing.qty}
-                  </span>
+                  <span className="text-2xl flex-shrink-0">🌿</span>
                 </div>
-              ))}
+
+                <div className="flex flex-col gap-2">
+                  <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Ingredients</div>
+                  {ingredientStatus.map(ing => (
+                    <div key={ing.key}
+                      className="flex items-center gap-3 rounded-lg px-3 py-2.5"
+                      style={{
+                        background: ing.enough ? 'rgba(74,222,128,0.07)' : 'rgba(248,113,113,0.07)',
+                        border: `1px solid ${ing.enough ? 'rgba(74,222,128,0.25)' : 'rgba(248,113,113,0.25)'}`,
+                      }}>
+                      <span className="text-xl flex-shrink-0">{ing.emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-bold leading-tight" style={{ color: '#e2e8f0' }}>{ing.label}</div>
+                        <div className="text-[10px] mt-0.5 tabular-nums" style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>
+                          {ing.enough ? '✓' : '✗'} {fmtN(ing.have)} / {ing.qty} needed
+                        </div>
+                      </div>
+                      <span className="text-[10px] font-bold flex-shrink-0" style={{ color: ing.enough ? '#4ade80' : '#f87171' }}>×{ing.qty}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  disabled={!canCraft}
+                  onClick={() => dispatch({ type: 'CRAFT_MEADOW_POTION', payload: { tier: recipe.tier } })}
+                  className="w-full rounded-xl py-3 text-sm font-black uppercase tracking-widest transition-all duration-150 active:scale-95"
+                  style={canCraft ? {
+                    background: 'linear-gradient(135deg, #7c3aed, #4f46e5)', color: '#fff',
+                    boxShadow: '0 0 20px rgba(124,58,237,0.45)', cursor: 'pointer',
+                  } : {
+                    background: 'rgba(30,41,59,0.6)', color: '#94a3b8',
+                    cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.4)',
+                  }}>
+                  {canCraft ? '⚗ Craft → Inventory' : '⚗ Missing Ingredients'}
+                </button>
+
+                <p className="text-[10px] text-center leading-relaxed" style={{ color: '#94a3b8' }}>
+                  {canCraft
+                    ? 'Crafted potions are stored in your Inventorium — use or sell from there'
+                    : `T${recipe.tier} ingredients drop from T${recipe.tier} enemies — Goblin Blood from Goblins · Demon Blood from Demon Realm · Oculus from Eclipse Golem (zone 9, 1%)`}
+                </p>
+              </div>
             </div>
+          </>
+        )}
 
-            {/* Craft button */}
-            <button
-              disabled={!canCraft}
-              onClick={() => dispatch({ type: 'CRAFT_MEADOW_POTION', payload: { tier: recipe.tier } })}
-              className="w-full rounded-xl py-3 text-sm font-black uppercase tracking-widest transition-all duration-150 active:scale-95"
-              style={canCraft ? {
-                background: 'linear-gradient(135deg, #7c3aed, #4f46e5)',
-                color: '#fff',
-                boxShadow: '0 0 20px rgba(124,58,237,0.45)',
-                cursor: 'pointer',
-              } : {
-                background: 'rgba(30,41,59,0.6)',
-                color: '#94a3b8',
-                cursor: 'not-allowed',
-                border: '1px solid rgba(51,65,85,0.4)',
-              }}>
-              {canCraft ? `⚗ Craft → Inventory` : '⚗ Missing Ingredients'}
-            </button>
-
-            {canCraft && (
-              <p className="text-[10px] text-center leading-relaxed" style={{ color: '#94a3b8' }}>
-                Crafted potions are stored in your Inventorium — use or sell from there
-              </p>
-            )}
-
-            {/* How to obtain hint */}
-            {!canCraft && (
-              <p className="text-[10px] text-center leading-relaxed" style={{ color: '#94a3b8' }}>
-                T{recipe.tier} ingredients drop from T{recipe.tier} enemies —
-                Goblin Blood from any T{recipe.tier} Goblin ·
-                Demon Blood from T{recipe.tier} Demon Realm enemies ·
-                Oculus from T{recipe.tier} Eclipse Golem (zone 9, 1% chance)
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* ── Gear Sub-tabs ────────────────────────────────────── */}
-        <GearSubSection />
+        {/* ── GEAR SECTIONS ── */}
+        {section !== 'alchemy' && (() => {
+          const gearDef = GEAR_SECTION_MAP[section];
+          if (!gearDef) return null;
+          return (
+            <GearCraftingPane key={gearDef.id} slot={gearDef.slot} typeDefs={gearDef.typeDefs} />
+          );
+        })()}
 
       </div>
     </div>
