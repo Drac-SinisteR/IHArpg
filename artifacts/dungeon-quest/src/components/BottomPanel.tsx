@@ -464,10 +464,11 @@ function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: nu
         </div>
       </div>
 
-      {/* Tooltip — positioned via ref, no re-render on mouse move */}
-      {hovered && mat && (
+      {/* Tooltip — always in DOM so ref is valid on first mouseenter */}
+      {mat && (
         <div ref={tipRef} style={{
           position: 'fixed', left: 0, top: 0, width: 240, zIndex: 9999,
+          visibility: hovered ? 'visible' : 'hidden',
           background: 'rgba(6,9,18,0.98)',
           border: `1px solid ${rarityCol}55`,
           borderRadius: 14, padding: '12px 14px', pointerEvents: 'none',
@@ -536,10 +537,11 @@ function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; 
         </div>
       </div>
 
-      {/* Tooltip — positioned via ref, tracks cursor without re-renders */}
-      {hovered && mat && (
+      {/* Tooltip — always in DOM so ref is valid on first mouseenter */}
+      {mat && (
         <div ref={tipRef} style={{
           position: 'fixed', left: 0, top: 0, width: 230, zIndex: 9999,
+          visibility: hovered ? 'visible' : 'hidden',
           background: 'rgba(6,9,18,0.98)', border: `1px solid ${rarityCol}55`,
           borderRadius: 12, padding: '10px 12px', pointerEvents: 'none',
           boxShadow: `0 12px 40px rgba(0,0,0,0.9), 0 0 12px ${rarityCol}22`,
