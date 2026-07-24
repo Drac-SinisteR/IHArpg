@@ -302,14 +302,14 @@ export const TITLES: Title[] = [
   { id:'E089', name:'Umbra Dragon Slayer', flavor:'Kill 1,000 Umbra Dragons',            tier:'gold',     requirement:{type:'killsOfEnemy',value:1_000, enemyName:'Umbra Dragon'},   bonus:{attack:45, defense:15} },
 
   // ── BEYOND ARENA # 3J9-H88 (BA001–BA004) ─────────────────────
-  { id:'BA001', name:"Renki's Bane",      flavor:'Kill 100,000 Furjo Renki',                        tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Furjo Renki'},                         bonus:{attack:50}, bondHours:32 },
-  { id:'BA002', name:"Taka's Nemesis",    flavor:'Kill 100,000 Gojentaka',                          tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Gojentaka'},                          bonus:{attack:50}, bondHours:32 },
-  { id:'BA003', name:"Iserak's Judgment", flavor:'Kill 100,000 Giest Talok, Paliden of Iserak',     tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Giest Talok, Paliden of Iserak'},     bonus:{attack:50}, bondHours:32 },
-  { id:'BA004', name:'Arena Sovereign',   flavor:'Kill 500,000 each of all three Arena Champions',  tier:'diamond', requirement:{type:'beyondArenaComplete',value:500_000},                                         bonus:{attack:300, goldMult:0.35}, bondHours:32 },
+  { id:'BA001', name:"Renki's Bane",      flavor:'Kill 100,000 Furjo Renki',                        tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Furjo Renki'},                         bonus:{attack:50}, bondHours:13 },
+  { id:'BA002', name:"Taka's Nemesis",    flavor:'Kill 100,000 Gojentaka',                          tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Gojentaka'},                          bonus:{attack:50}, bondHours:13 },
+  { id:'BA003', name:"Iserak's Judgment", flavor:'Kill 100,000 Giest Talok, Paliden of Iserak',     tier:'diamond', requirement:{type:'killsOfEnemy',value:100_000,enemyName:'Giest Talok, Paliden of Iserak'},     bonus:{attack:50}, bondHours:13 },
+  { id:'BA004', name:'Arena Sovereign',   flavor:'Kill 500,000 each of all three Arena Champions',  tier:'diamond', requirement:{type:'beyondArenaComplete',value:500_000},                                         bonus:{attack:300, goldMult:0.35}, bondHours:13 },
 
   // ── THE VOID (VD001–VD002) ────────────────────────────────────────
-  { id:'VD001', name:'Void Witness',  flavor:'Defeat Tarvokna, the Void Lord, at least once',   tier:'diamond', requirement:{type:'killsOfEnemy',value:1,    enemyName:'Tarvokna, the Void Lord'}, bonus:{defense:60, xpMult:0.25}, bondHours:48 },
-  { id:'VD002', name:'Void Sovereign',flavor:'Kill Tarvokna, the Void Lord, 50,000 times',       tier:'diamond', requirement:{type:'killsOfEnemy',value:50_000,enemyName:'Tarvokna, the Void Lord'}, bonus:{attack:80, xpMult:0.40}, bondHours:48 },
+  { id:'VD001', name:'Void Witness',  flavor:'Defeat Tarvokna, the Void Lord, at least once',   tier:'diamond', requirement:{type:'killsOfEnemy',value:1,    enemyName:'Tarvokna, the Void Lord'}, bonus:{defense:60, xpMult:0.25}, bondHours:19 },
+  { id:'VD002', name:'Void Sovereign',flavor:'Kill Tarvokna, the Void Lord, 50,000 times',       tier:'diamond', requirement:{type:'killsOfEnemy',value:50_000,enemyName:'Tarvokna, the Void Lord'}, bonus:{attack:80, xpMult:0.40}, bondHours:19 },
 
   // ── SKY FORTRESS LEVEL (SF001–SF008) ─────────────────────────────
   { id:'SF001', name:'Fortress Unlocked',    flavor:'Raise your Sky Fortress to level 1',       tier:'bronze',   requirement:{type:'skyFortressLevel',value:1},   bonus:{defense:20,  maxHp:100} },
@@ -471,7 +471,7 @@ export function getBondHours(bonus: TitleBonus): number {
   score += (bonus.xpMult     ?? 0) * 300;
   score += (bonus.agility    ?? 0) * 2;
   const pct = Math.min(1, score / 80);
-  return Math.round((24 + pct * 976) * 0.4);
+  return Math.round((24 + pct * 976) * 0.16);
 }
 
 export const TIER_COLORS: Record<TitleTier, { text: string; bg: string; border: string; glow: string }> = {

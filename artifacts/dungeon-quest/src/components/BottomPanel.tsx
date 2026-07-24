@@ -1199,57 +1199,38 @@ function CraftingTab() {
   const upgradePct = craftUpgradeChance(cLvl) * 100;
 
   return (
-    <div className="flex flex-col min-h-full" style={{ background: G.sectionBg }}>
+    <div className="flex flex-col min-h-full gap-0" style={{ background: G.sectionBg }}>
 
-      {/* ── Sticky header: title + XP bar + section nav ── */}
-      <div className="flex-shrink-0 border-b" style={{ borderColor: 'rgba(55,70,90,0.5)', background: G.sectionBg }}>
-
-        {/* Title row + XP bar */}
-        <div className="px-5 pt-4 pb-3">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="text-xl">⚒</span>
-            <h2 className="text-xl font-black tracking-tight" style={{ color: G.accent }}>
-              Crafting
-            </h2>
-          </div>
-          {/* XP bar */}
-          <div className="rounded-lg border px-3 py-2" style={{ background: G.rowBg, borderColor: 'rgba(55,70,90,0.65)' }}>
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm">{CRAFTING_SECTIONS.find(s => s.id === section)?.emoji ?? '⚗'}</span>
-                <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: G.accent }}>
-                  {CRAFTING_SECTIONS.find(s => s.id === section)?.label ?? 'Crafting'} Lv.{cLvl}
-                </span>
-              </div>
-              <span className="text-[10px] tabular-nums" style={{ color: G.boneDim }}>{cXp}/{xpNeeded} XP</span>
-            </div>
-            <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-              <div className="h-full rounded-full transition-all duration-500"
-                style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
-            </div>
-            <div className="flex justify-between mt-0.5">
-              <span className="text-[9px]" style={{ color: G.boneDim }}>{failPct.toFixed(2)}% fail · {upgradePct.toFixed(2)}% bonus tier</span>
-              <span className="text-[9px]" style={{ color: G.boneDim }}>{xpNeeded - cXp} XP to next</span>
-            </div>
-          </div>
+      {/* ── Command header ── */}
+      <div className="flex-shrink-0" style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
+        <div className="flex items-center gap-3 px-3 py-1.5 flex-wrap">
+          <span className="text-sm font-black" style={{ color: G.accent }}>⚒ Crafting</span>
+          <span className="text-sm" style={{ color: G.boneDim }}>{CRAFTING_SECTIONS.find(s => s.id === section)?.emoji ?? '⚗'} {CRAFTING_SECTIONS.find(s => s.id === section)?.label ?? ''} <span className="font-bold" style={{ color: G.accent }}>Lv.{cLvl}</span></span>
+          <span className="text-sm" style={{ color: G.boneDim }}>{failPct.toFixed(1)}% fail · {upgradePct.toFixed(2)}% bonus</span>
+          <span className="ml-auto text-sm tabular-nums" style={{ color: G.boneDim }}>{cXp}/{xpNeeded} XP</span>
         </div>
+        <div className="h-0.5" style={{ background: 'rgba(255,255,255,0.04)' }}>
+          <div className="h-full transition-all duration-500" style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
+        </div>
+      </div>
 
-        {/* ── Section nav row ── */}
-        <div className="flex gap-1 px-3 pb-3 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+      {/* ── Section nav ── */}
+      <div className="flex-shrink-0" style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(55,70,90,0.5)' }}>
+        <div className="flex gap-1 px-3 py-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
           {CRAFTING_SECTIONS.map(s => {
             const active = section === s.id;
             return (
               <button
                 key={s.id}
                 onClick={() => setSection(s.id)}
-                className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-black transition-all active:scale-95"
+                className="flex-shrink-0 flex items-center gap-1.5 px-3 py-1 rounded text-sm font-bold transition-all active:scale-95"
                 style={active ? {
                   background: 'rgba(74,100,128,0.35)', color: G.bright, border: G.rowBdrHot,
                 } : {
                   background: G.ash, color: G.boneDim, border: G.rowBdr, cursor: 'pointer',
                 }}
               >
-                <span style={{ fontSize: '1rem', lineHeight: 1 }}>{s.emoji}</span>
+                <span style={{ fontSize: '0.9rem', lineHeight: 1 }}>{s.emoji}</span>
                 <span>{s.label}</span>
               </button>
             );
@@ -2600,86 +2581,142 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
 
           return (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0">
 
-              {/* ── Wallet bar ── */}
-              <div
-                className="flex items-center gap-4 px-4 py-2 rounded-xl border"
-                style={{ background: 'rgba(15,20,30,0.6)', borderColor: 'rgba(245,158,11,0.2)', boxShadow: 'inset 0 1px 0 rgba(245,158,11,0.08)' }}
-              >
-                <span className="text-sm font-black text-amber-400 tabular-nums">💰 {fmtN(player.gold)}</span>
-                {pitCrystalsHeld > 0 && (
-                  <span className="text-sm font-bold tabular-nums" style={{ color: G.bright }}>💎 {pitCrystalsHeld} crystal{pitCrystalsHeld !== 1 ? 's' : ''}</span>
-                )}
-                {zerkActive && (
-                  <span className="text-xs font-bold text-red-400 animate-pulse uppercase tracking-wide">⚡ Berserk Active</span>
-                )}
-                <span className="ml-auto text-xs uppercase tracking-widest" style={{ color: G.boneDim }}>Lv. {fmtN(player.level)}</span>
-              </div>
-
-              {/* ── Consumables ── */}
-              <div>
-                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: G.accent }}>🧪 Consumables</div>
-                <div className="grid grid-cols-6 gap-2">
-                  {POTION_TIERS.map((pt, i) => {
-                    const count = getPotionCount(player, pt.tier);
-                    const locked = player.level < pt.minLevel;
-                    const accent = TIER_ACCENTS[i] ?? '#34d399';
-                    const shortName = pt.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
-                    return (
-                      <ShopItem
-                        key={pt.tier}
-                        emoji={pt.emoji}
-                        name={shortName}
-                        sub={locked ? `Lv.${fmtN(pt.minLevel)}` : `${fmtN(count)} held`}
-                        cost={pt.cost}
-                        canAfford={!locked && player.gold >= pt.cost}
-                        maxed={locked}
-                        accentHex={accent}
-                        onClick={() => !locked && dispatch({ type: 'BUY_POTION', payload: { cost: pt.cost, potionTier: pt.tier } })}
-                      />
-                    );
-                  })}
-                  <ShopItem
-                    emoji="💎"
-                    name="Pit Crystal"
-                    sub={pitMaxed ? `${pitCrystalsHeld}/20` : pitLimitReached ? '5/day max' : `${pitBuysToday}/5 today`}
-                    cost={pitCost}
-                    canAfford={player.gold >= pitCost && !pitLimitReached && !pitMaxed}
-                    maxed={pitMaxed}
-                    accentHex="#22d3ee"
-                    onClick={() => dispatch({ type: 'BUY_PIT_CRYSTAL' })}
-                  />
-                  <ShopItem
-                    emoji="⚡"
-                    name="Berserk"
-                    sub={zerkActive ? 'Active!' : zerkLimitReached ? '5/day max' : `×4 spd (${zerkBuysToday}/5)`}
-                    cost={zerkCost}
-                    canAfford={player.gold >= zerkCost && !zerkLimitReached}
-                    maxed={false}
-                    accentHex="#f87171"
-                    onClick={() => dispatch({ type: 'BUY_ZERK_POTION' })}
-                  />
+              {/* ── Command header ── */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
+                <div className="flex items-center gap-3 px-3 py-1.5 flex-wrap">
+                  <span className="text-sm font-black text-amber-400">🏪 Shop</span>
+                  <span className="text-sm font-black tabular-nums text-amber-400">💰 {fmtN(player.gold)}</span>
+                  {pitCrystalsHeld > 0 && <span className="text-sm font-bold tabular-nums" style={{ color: G.bright }}>💎 {pitCrystalsHeld} crystal{pitCrystalsHeld !== 1 ? 's' : ''}</span>}
+                  {zerkActive && <span className="text-sm font-bold text-red-400 animate-pulse">⚡ Berserk Active</span>}
+                  <span className="ml-auto text-sm" style={{ color: G.boneDim }}>Lv. {fmtN(player.level)}</span>
                 </div>
               </div>
 
-              {/* ── Potion Upgrades ── */}
+              {/* ── Consumables section label ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px' }}>
+                <span style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>🧪 Consumables</span>
+              </div>
+              {/* column headers */}
+              <div style={{ display: 'grid', gridTemplateColumns: '28px 1fr 130px 130px 80px', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', position: 'sticky', top: 0, zIndex: 2 }}>
+                {['', 'ITEM', 'STOCK', 'COST', 'BUY'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+
+              {/* ── Potion rows ── */}
               <div>
-                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: G.accent }}>⚗ Potion Upgrades</div>
-                <div className="flex flex-col gap-1.5">
-                  {POTION_TIERS.slice(0, 3).map((fromTierDef, i) => {
-                    const nextTierDef = POTION_TIERS[fromTierDef.tier];
-                    const have = getPotionCount(player, fromTierDef.tier);
-                    const need = nextTierDef.upgradeFrom;
-                    const canUpgrade = have >= need;
-                    const locked = player.level < nextTierDef.minLevel;
-                    const pct = Math.min(100, Math.round(have / need * 100));
-                    const accent = TIER_ACCENTS[i] ?? '#34d399';
-                    const fromShort = fromTierDef.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
-                    const toShort   = nextTierDef.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
-                    return (
+                {POTION_TIERS.map((pt, i) => {
+                  const count = getPotionCount(player, pt.tier);
+                  const locked = player.level < pt.minLevel;
+                  const accent = TIER_ACCENTS[i] ?? '#34d399';
+                  const shortName = pt.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
+                  const canAfford = !locked && player.gold >= pt.cost;
+                  const rowBg = i % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                  return (
+                    <div key={pt.tier} style={{ display: 'grid', gridTemplateColumns: '28px 1fr 130px 130px 80px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)', opacity: locked ? 0.5 : 1 }}>
+                      <span style={{ fontSize: '18px' }}>{pt.emoji}</span>
+                      <div>
+                        <div className="text-sm font-bold" style={{ color: G.bone }}>{shortName}</div>
+                        {locked && <div className="text-sm" style={{ color: G.boneDim }}>Req Lv.{fmtN(pt.minLevel)}</div>}
+                      </div>
+                      <div className="text-sm tabular-nums" style={{ color: G.boneDim }}>{locked ? '—' : `${fmtN(count)} held`}</div>
+                      <div className="text-sm font-bold" style={{ color: canAfford ? '#fbbf24' : G.boneDim }}>💰 {fmtN(pt.cost)}</div>
+                      <button disabled={locked || player.gold < pt.cost}
+                        onClick={() => !locked && dispatch({ type: 'BUY_POTION', payload: { cost: pt.cost, potionTier: pt.tier } })}
+                        className="text-sm font-bold px-2 py-1 rounded border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={canAfford ? { background: `${accent}22`, borderColor: `${accent}66`, color: accent } : { background: G.ashDim, borderColor: 'rgba(50,65,85,0.35)', color: G.boneDim }}>
+                        Buy
+                      </button>
+                    </div>
+                  );
+                })}
+
+                {/* Pit Crystal */}
+                {(() => {
+                  const canAfford = player.gold >= pitCost && !pitLimitReached && !pitMaxed;
+                  return (
+                    <div style={{ display: 'grid', gridTemplateColumns: '28px 1fr 130px 130px 80px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: 'rgba(9,11,16,0.97)', borderBottom: '1px solid rgba(40,55,75,0.35)' }}>
+                      <span style={{ fontSize: '18px' }}>💎</span>
+                      <div>
+                        <div className="text-sm font-bold" style={{ color: G.bone }}>Pit Crystal</div>
+                        <div className="text-sm" style={{ color: G.boneDim }}>{pitMaxed ? '20/20 max' : `${pitBuysToday}/5 today`}</div>
+                      </div>
+                      <div className="text-sm tabular-nums" style={{ color: G.boneDim }}>{pitCrystalsHeld}/20</div>
+                      <div className="text-sm font-bold" style={{ color: canAfford ? '#fbbf24' : G.boneDim }}>💰 {fmtN(pitCost)}</div>
+                      <button disabled={!canAfford} onClick={() => dispatch({ type: 'BUY_PIT_CRYSTAL' })}
+                        className="text-sm font-bold px-2 py-1 rounded border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={canAfford ? { background: 'rgba(34,211,238,0.15)', borderColor: 'rgba(34,211,238,0.4)', color: '#22d3ee' } : { background: G.ashDim, borderColor: 'rgba(50,65,85,0.35)', color: G.boneDim }}>
+                        Buy
+                      </button>
+                    </div>
+                  );
+                })()}
+
+                {/* Berserk */}
+                {(() => {
+                  const canAfford = player.gold >= zerkCost && !zerkLimitReached;
+                  return (
+                    <div style={{ display: 'grid', gridTemplateColumns: '28px 1fr 130px 130px 80px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: 'rgba(6,8,12,0.97)', borderBottom: '1px solid rgba(40,55,75,0.35)' }}>
+                      <span style={{ fontSize: '18px' }}>⚡</span>
+                      <div>
+                        <div className="text-sm font-bold" style={{ color: G.bone }}>Berserk</div>
+                        <div className="text-sm" style={{ color: zerkActive ? '#f87171' : G.boneDim }}>{zerkActive ? '⚡ Active!' : zerkLimitReached ? '5/day max' : `×4 speed (${zerkBuysToday}/5 today)`}</div>
+                      </div>
+                      <div className="text-sm tabular-nums" style={{ color: G.boneDim }}>{zerkBuysToday}/5</div>
+                      <div className="text-sm font-bold" style={{ color: canAfford ? '#fbbf24' : G.boneDim }}>💰 {fmtN(zerkCost)}</div>
+                      <button disabled={!canAfford} onClick={() => dispatch({ type: 'BUY_ZERK_POTION' })}
+                        className="text-sm font-bold px-2 py-1 rounded border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={canAfford ? { background: 'rgba(248,113,113,0.15)', borderColor: 'rgba(248,113,113,0.4)', color: '#f87171' } : { background: G.ashDim, borderColor: 'rgba(50,65,85,0.35)', color: G.boneDim }}>
+                        Buy
+                      </button>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* ── Potion Upgrades section ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', borderTop: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px', marginTop: 2 }}>
+                <span style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>⚗ Potion Upgrades</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 90px', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)' }}>
+                {['FROM', 'PROGRESS', 'TO', 'ACTION'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+              <div>
+                {POTION_TIERS.slice(0, 3).map((fromTierDef, i) => {
+                  const nextTierDef = POTION_TIERS[fromTierDef.tier];
+                  const have = getPotionCount(player, fromTierDef.tier);
+                  const need = nextTierDef.upgradeFrom;
+                  const canUpgrade = have >= need;
+                  const locked = player.level < nextTierDef.minLevel;
+                  const pct = Math.min(100, Math.round(have / need * 100));
+                  const accent = TIER_ACCENTS[i] ?? '#34d399';
+                  const fromShort = fromTierDef.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
+                  const toShort   = nextTierDef.label.replace(' HP Potion', '').replace('HP Potion', 'HP');
+                  const rowBg = i % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                  return (
+                    <div key={fromTierDef.tier} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 90px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)', opacity: locked ? 0.5 : 1 }}>
+                      <div className="flex items-center gap-1.5">
+                        <span style={{ fontSize: '16px' }}>{fromTierDef.emoji}</span>
+                        <span className="text-sm font-bold" style={{ color: G.bone }}>{fromShort}</span>
+                      </div>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm tabular-nums" style={{ color: canUpgrade ? accent : G.boneDim }}>{fmtN(have)}/{fmtN(need)}</span>
+                          <span className="text-sm font-bold" style={{ color: canUpgrade ? accent : G.boneDim }}>{pct}%</span>
+                        </div>
+                        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(71,85,105,0.4)' }}>
+                          <div className="h-full rounded-full transition-all duration-300" style={{ width: `${pct}%`, background: canUpgrade ? accent : G.boneDim }} />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span style={{ fontSize: '16px' }}>{nextTierDef.emoji}</span>
+                        <span className="text-sm font-bold" style={{ color: G.bone }}>{toShort}</span>
+                      </div>
                       <button
-                        key={fromTierDef.tier}
                         disabled={!canUpgrade || locked}
                         onClick={() => {
                           const now = Date.now();
@@ -2688,54 +2725,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           upgradeLastFiredRef.current[fromTierDef.tier] = now;
                           dispatch({ type: 'UPGRADE_POTIONS', payload: { fromTier: fromTierDef.tier } });
                         }}
-                        className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl border transition-all active:scale-[0.98] disabled:cursor-not-allowed"
-                        style={{
-                          background: canUpgrade && !locked ? `${accent}10` : 'rgba(15,20,30,0.5)',
-                          borderColor: canUpgrade && !locked ? `${accent}40` : 'rgba(71,85,105,0.25)',
-                          boxShadow: canUpgrade && !locked ? `0 0 12px ${accent}14` : 'none',
-                          opacity: locked ? 0.4 : 1,
-                        }}
-                      >
-                        {/* From */}
-                        <span className="text-lg leading-none shrink-0">{fromTierDef.emoji}</span>
-                        <span className="text-xs font-semibold shrink-0 w-12 text-left leading-tight" style={{ color: G.boneDim }}>{fromShort}</span>
-                        {/* Progress */}
-                        <div className="flex-1 flex flex-col gap-1 min-w-0">
-                          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(71,85,105,0.4)' }}>
-                            <div
-                              className="h-full rounded-full transition-all duration-300"
-                              style={{ width: `${pct}%`, background: canUpgrade ? accent : G.boneDim }}
-                            />
-                          </div>
-                          <span className="text-[10px] tabular-nums" style={{ color: canUpgrade ? accent : G.boneDim }}>
-                            {fmtN(have)} / {fmtN(need)}
-                          </span>
-                        </div>
-                        {/* Arrow */}
-                        <span className="text-xs shrink-0" style={{ color: G.boneDim }}>→</span>
-                        {/* To */}
-                        <span className="text-lg leading-none shrink-0">{nextTierDef.emoji}</span>
-                        <span className="text-xs font-semibold shrink-0 w-10 text-left leading-tight" style={{ color: G.boneDim }}>{toShort}</span>
-                        {/* Badge */}
-                        {!locked && (
-                          <span
-                            className="text-[10px] font-black uppercase tracking-wider shrink-0 px-2 py-0.5 rounded-lg transition-all"
-                            style={{
-                              background: canUpgrade ? `${accent}22` : 'rgba(71,85,105,0.2)',
-                              color: canUpgrade ? accent : G.boneDim,
-                              border: `1px solid ${canUpgrade ? accent + '44' : 'rgba(71,85,105,0.19)'}`,
-                            }}
-                          >
-                            {canUpgrade ? 'Upgrade' : `${pct}%`}
-                          </span>
-                        )}
-                        {locked && (
-                          <span className="text-[10px] shrink-0" style={{ color: G.boneDim }}>Lv.{fmtN(nextTierDef.minLevel)}</span>
-                        )}
+                        className="text-sm font-bold px-2 py-1 rounded border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                        style={canUpgrade && !locked ? { background: `${accent}22`, borderColor: `${accent}66`, color: accent } : { background: G.ashDim, borderColor: 'rgba(50,65,85,0.35)', color: G.boneDim }}>
+                        {locked ? `Lv.${fmtN(nextTierDef.minLevel)}` : 'Upgrade'}
                       </button>
-                    );
-                  })}
-                </div>
+                    </div>
+                  );
+                })}
               </div>
 
             </div>
@@ -2859,238 +2855,177 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             { name: 'Gojentaka',                     level: 600, role: 'Sorcerer', img: '/enemies/gojentaka.png',                         emoji: '🔮' },
             { name: 'Giest Talok, Paliden of Iserak',level: 700, role: 'Paladin',  img: '/enemies/giest talok paliden of iserak.png',      emoji: '🛡️' },
           ];
+          const dummyKills = (state.enemyKillCounts ?? {})['Training Dummy'] ?? 0;
+          const dummyLevel = 1 + Math.floor(dummyKills / 500);
+          const voidKills  = (state.enemyKillCounts ?? {})['Tarvokna, the Void Lord'] ?? 0;
+          const voidImg    = '/enemies/tarvokna the void lord.png';
+
+          const beyondRows = [
+            { id: 'training', icon: '🪆', name: 'Training Ground',         status: 'open-green',  diff: 'For beginners',   desc: `Lv ${dummyLevel} dummy · ${fmtN(dummyKills)} kills`, zoneId: TRAINING_DUMMY_ZONE_ID },
+            { id: 'arena',    icon: '⚔️', name: 'Combat Arena # 3J9-H88',  status: 'open-amber',  diff: 'Extreme',         desc: 'Three legendary warriors stand eternal guard', zoneId: BEYOND_ARENA_ID },
+            { id: 'void',     icon: '👁️', name: 'The Void',                status: 'open-violet', diff: '???',             desc: `Tarvokna, the Void Lord · ${fmtN(voidKills)} kills`, zoneId: VOID_ZONE_ID },
+            { id: 'crimson',  icon: '🩸', name: 'The Crimson Wastes',       status: 'sealed',      diff: '—',               desc: 'A sea of red dust that remembers every death.', zoneId: -1 },
+            { id: 'hollow',   icon: '🌑', name: 'The Hollow Dark',          status: 'sealed',      diff: '—',               desc: 'Where light has never reached and nothing hungers quietly.', zoneId: -1 },
+            { id: 'vault',    icon: '⛓',  name: 'The Shattered Vault',      status: 'sealed',      diff: '—',               desc: 'Something enormous was locked here once. The locks are breaking.', zoneId: -1 },
+            { id: 'abyss',   icon: '🌊', name: 'The Sunken Abyss',         status: 'sealed',      diff: '—',               desc: 'Leagues below where the ocean floor should be.', zoneId: -1 },
+            { id: 'spire',   icon: '🔥', name: 'The Ashen Spire',          status: 'sealed',      diff: '—',               desc: 'A tower that burned for a thousand years and never fell.', zoneId: -1 },
+          ];
+
+          const statusBadge = (s: string) => {
+            if (s === 'open-green')  return { bg: 'rgba(22,101,52,0.3)',  border: '1px solid rgba(22,163,74,0.4)',   color: '#4ade80',  label: '🔓 Open' };
+            if (s === 'open-amber')  return { bg: 'rgba(78,46,0,0.4)',    border: '1px solid rgba(217,119,6,0.4)',   color: '#fbbf24',  label: '🔓 Open' };
+            if (s === 'open-violet') return { bg: 'rgba(46,16,101,0.4)',  border: '1px solid rgba(109,40,217,0.4)', color: '#a78bfa',  label: '🔓 Open' };
+            return { bg: G.ashDim, border: G.rowBdr, color: G.boneDim, label: '🔒 Sealed' };
+          };
+
+          const accentBorder = (s: string) => {
+            if (s === 'open-green')  return 'rgba(34,197,94,0.5)';
+            if (s === 'open-amber')  return 'rgba(217,119,6,0.5)';
+            if (s === 'open-violet') return 'rgba(109,40,217,0.5)';
+            return 'rgba(74,98,120,0.5)';
+          };
+
           return (
-            <div className="flex flex-col gap-4">
-              {/* Header */}
-              <div className="relative rounded-xl overflow-hidden border border-violet-800/40 bg-gradient-to-br from-slate-900/80 via-violet-950/40 to-slate-900/80 px-4 py-4">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(139,92,246,0.12),transparent_70%)] pointer-events-none" />
-                <div className="flex items-start gap-3">
-                  <span className="text-3xl mt-0.5 drop-shadow-[0_0_12px_rgba(139,92,246,0.8)]">🌌</span>
-                  <div className="flex flex-col gap-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-base font-black uppercase tracking-widest text-violet-300">The Beyond</span>
-                      <span className="flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-emerald-900/50 border border-emerald-600/40 text-emerald-300 font-bold">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
-                        2 zones discovered
-                      </span>
-                    </div>
-                    <p className="text-sm leading-relaxed" style={{ color: G.boneDim }}>
-                      Realms that exist beyond the known world of IHA. As the world grows, new hunting grounds will tear through the veil and appear here — forever open to any hunter brave enough to enter.
-                    </p>
-                  </div>
+            <div className="flex flex-col gap-0">
+
+              {/* ── Command header ── */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
+                <div className="flex items-center gap-3 px-3 py-1.5">
+                  <span className="text-sm font-black text-violet-300">🌌 The Beyond</span>
+                  <span className="flex items-center gap-1 text-sm px-2 py-0.5 rounded-full font-bold" style={{ background: 'rgba(6,78,59,0.4)', border: '1px solid rgba(16,185,129,0.4)', color: '#34d399' }}>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
+                    2 zones discovered
+                  </span>
+                  <span className="ml-auto text-sm italic" style={{ color: G.boneDim }}>Realms beyond the known world — each permanent once opened</span>
                 </div>
               </div>
 
-              {/* Lore note */}
-              <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
-                <span className="text-base mt-0.5 flex-shrink-0">📜</span>
-                <p className="text-sm italic leading-relaxed" style={{ color: G.boneDim }}>
-                  <span className="not-italic font-semibold" style={{ color: G.boneDim }}>Zones of The Beyond</span> are different from the 51 cursed lands — they arrive without warning, each one permanent. Once a Beyond zone opens, it never closes. Hunters who discover them early earn the right to claim their glory first.
-                </p>
-              </div>
-
-              {/* ── Training Ground ── */}
-              {(() => {
-                const dummyKills = (state.enemyKillCounts ?? {})['Training Dummy'] ?? 0;
-                const dummyLevel = 1 + Math.floor(dummyKills / 500);
-                const nextLevelKills = dummyLevel * 500;
-                return (
-                  <div className="flex flex-col gap-2">
-                    <div className="text-xs font-bold uppercase tracking-widest text-green-600 mb-1">Training Ground</div>
-                    <div className="rounded-xl border border-green-800/40 bg-gradient-to-br from-slate-900/80 via-green-950/20 to-slate-900/80 overflow-hidden">
-                      <div className="flex items-center gap-2 px-3 pt-3 pb-2 border-b border-green-900/30">
-                        <span className="text-lg">🪆</span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="text-sm font-black text-green-300 tracking-wide">Training Ground</span>
-                            <span className="text-xs px-1.5 py-0.5 rounded-full bg-green-900/50 border border-green-600/40 text-green-300 font-bold">🔓 Always Open</span>
-                            <span className="text-xs italic" style={{ color: G.boneDim }}>For beginners</span>
-                          </div>
-                          <p className="text-sm italic mt-0.5" style={{ color: G.boneDim }}>A safe place to sharpen your skills. The dummy never strikes back.</p>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3 px-3 py-2.5">
-                        <div className="w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden" style={{ border: G.rowBdr, background: G.sectionBg }}>
-                          <img src="/enemies/training dummy.jpg" alt="Training Dummy" className="w-full h-full object-cover object-top" onError={e => { (e.target as HTMLImageElement).style.display='none'; }} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-sm font-bold" style={{ color: G.bone }}>Training Dummy</span>
-                          </div>
-                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                            <span className="text-sm text-green-400 font-bold">Lv {dummyLevel}</span>
-                            <span className="text-xs" style={{ color: G.boneDim }}>HP {dummyLevel}</span>
-                            <span className="text-xs" style={{ color: G.boneDim }}>ATK 1</span>
-                            <span className="text-xs" style={{ color: G.boneDim }}>DEF 1</span>
-                          </div>
-                          <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                            <span className="text-xs" style={{ color: G.boneDim }}>{fmtN(dummyKills)} kills · next level at {fmtN(nextLevelKills)}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="px-3 py-2.5 border-t border-green-900/20 flex items-center gap-3" style={{ background: G.sectionBg }}>
-                        <button
-                          onClick={() => travelTo(TRAINING_DUMMY_ZONE_ID)}
-                          className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
-                            zone.zoneId === TRAINING_DUMMY_ZONE_ID
-                              ? 'bg-green-700/60 border-green-500/70 text-green-100'
-                              : 'bg-green-900/40 border-green-600/50 text-green-300 hover:bg-green-800/50'
-                          }`}
-                        >
-                          🪆 {zone.zoneId === TRAINING_DUMMY_ZONE_ID ? 'Training ▶' : 'Enter Training Ground'}
-                        </button>
-                        <p className="text-xs italic leading-relaxed" style={{ color: G.boneDim }}>The dummy never attacks. Stats start at 1 — levels up every 500 kills.</p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* ── Discovered: Combat Arena # 3J9-H88 ── */}
-              <div className="flex flex-col gap-2">
-                <div className="text-xs font-bold uppercase tracking-widest text-emerald-600 mb-1">Discovered Zones</div>
-                <div className="rounded-xl border border-amber-700/40 bg-gradient-to-br from-slate-900/80 via-amber-950/20 to-slate-900/80 overflow-hidden">
-                  {/* Zone header */}
-                  <div className="flex items-center gap-2 px-3 pt-3 pb-2 border-b border-amber-800/30">
-                    <span className="text-lg">⚔️</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-black text-amber-300 tracking-wide">Combat Arena # 3J9-H88</span>
-                        <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-900/50 border border-amber-600/40 text-amber-300 font-bold">🔓 Open</span>
-                        <span className="text-xs italic" style={{ color: G.boneDim }}>Beyond Difficulty: Extreme</span>
-                      </div>
-                      <p className="text-sm italic mt-0.5" style={{ color: G.boneDim }}>Three legendary warriors stand eternal guard. No one knows who built this arena — or why they will not stop fighting.</p>
-                    </div>
-                  </div>
-                  {/* Fighter cards */}
-                  <div className="flex flex-col divide-y divide-slate-800/50">
-                    {arenaFighters.map(f => {
-                      const kills = arenaKills[f.name] ?? 0;
-                      const mark100k = kills >= 50_000;
-                      return (
-                        <button key={f.name} onClick={() => travelTo(BEYOND_ARENA_ID)}
-                          className="flex items-center gap-3 px-3 py-2.5 w-full text-left hover:bg-amber-900/15 transition-colors active:scale-[0.99]">
-                          <div className="w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden" style={{ border: G.rowBdr, background: G.sectionBg }}>
-                            <img src={f.img} alt={f.name} className="w-full h-full object-cover object-top" onError={e => { (e.target as HTMLImageElement).style.display='none'; }} />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="text-sm font-bold leading-tight" style={{ color: G.bone }}>{f.name}</span>
-                              {mark100k && <span className="text-xs px-1 py-0.5 rounded bg-violet-900/60 border border-violet-500/40 text-violet-300 font-bold">✦ 100k</span>}
-                            </div>
-                            <div className="flex items-center gap-2 mt-0.5">
-                              <span className="text-sm text-amber-400 font-bold">Lv {f.level}</span>
-                              <span className="text-sm" style={{ color: G.boneDim }}>{f.role}</span>
-                              <span className="text-sm" style={{ color: G.boneDim }}>· {fmtN(kills)} kills</span>
-                            </div>
-                          </div>
-                          <span className="ml-auto flex-shrink-0 text-xs text-amber-600/60">▶ Enter</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {/* Enter + titles hint */}
-                  <div className="px-3 py-2.5 border-t border-amber-800/20 flex items-center gap-3" style={{ background: G.sectionBg }}>
-                    <button
-                      onClick={() => travelTo(BEYOND_ARENA_ID)}
-                      className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
-                        zone.zoneId === BEYOND_ARENA_ID
-                          ? 'bg-amber-700/60 border-amber-500/70 text-amber-100'
-                          : 'bg-amber-900/40 border-amber-600/50 text-amber-300 hover:bg-amber-800/50'
-                      }`}
-                    >
-                      ⚔️ {zone.zoneId === BEYOND_ARENA_ID ? 'In Arena ▶' : 'Enter Arena'}
-                    </button>
-                    <p className="text-xs italic leading-relaxed" style={{ color: G.boneDim }}>Kill 100k of any fighter → +10 ATK title (80h bond) · Kill 500k of all three → Arena Sovereign (+100 ATK, +25% gold, 80h bond)</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* ── Discovered: The Void ── */}
-              {(() => {
-                const voidKills = (state.enemyKillCounts ?? {})['Tarvokna, the Void Lord'] ?? 0;
-                const voidImg = '/enemies/tarvokna the void lord.png';
-                return (
-                  <div className="rounded-xl border border-violet-800/40 bg-gradient-to-br from-slate-900 via-violet-950/20 to-slate-900 overflow-hidden">
-                    {/* Header */}
-                    <div className="flex items-center gap-3 px-3 pt-3 pb-2">
-                      <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0" style={{ border: '1px solid rgba(109,40,217,0.4)', background: G.ash }}>
-                        <img src={voidImg} alt="Tarvokna" className="w-full h-full object-cover object-top" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="text-sm font-black text-violet-300 tracking-wide">The Void</span>
-                          <span className="text-xs px-1.5 py-0.5 rounded-full bg-violet-900/50 border border-violet-600/40 text-violet-300 font-bold">🔓 Open</span>
-                          <span className="text-xs italic" style={{ color: G.boneDim }}>Beyond Difficulty: ???</span>
-                        </div>
-                        <p className="text-sm italic mt-0.5" style={{ color: G.boneDim }}>Something ancient tears through the veil. It has no name that mortal tongues can speak — only one that hunters whisper after surviving it.</p>
-                      </div>
-                    </div>
-
-                    {/* Tarvokna row */}
-                    <div className="px-3 py-2 border-t border-violet-800/20" style={{ background: G.sectionBg }}>
-                      <button onClick={() => travelTo(VOID_ZONE_ID)} className="flex items-center gap-2.5 w-full text-left hover:bg-violet-900/20 rounded-lg px-1 py-0.5 transition-colors active:scale-[0.99]">
-                        <div className="w-8 h-8 rounded-md overflow-hidden flex-shrink-0" style={{ border: '1px solid rgba(109,40,217,0.5)', background: G.ash }}>
-                          <img src={voidImg} alt="Tarvokna" className="w-full h-full object-cover object-top" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="text-sm font-bold" style={{ color: G.bone }}>Tarvokna, the Void Lord</span>
-                            <span className="text-xs text-violet-400">Lv.10,000</span>
-                            <span className="text-xs" style={{ color: G.boneDim }}>Demon</span>
-                          </div>
-                          <div className="text-xs mt-0.5" style={{ color: G.boneDim }}>
-                            Kills: <span className="text-violet-300 font-bold tabular-nums font-mono">{fmtN(voidKills)}</span>
-                            {voidKills >= 50_000 && <span className="ml-1.5 text-xs px-1.5 py-0.5 rounded-full bg-violet-900/60 border border-violet-500/40 text-violet-300 font-bold">✦50k</span>}
-                            {voidKills >= 1 && voidKills < 50_000 && <span className="ml-1.5 text-xs px-1.5 py-0.5 rounded-full bg-violet-900/40 border border-violet-700/40 text-violet-400 font-bold">Slain</span>}
-                          </div>
-                        </div>
-                        <span className="ml-auto flex-shrink-0 text-xs text-violet-600/60">▶ Enter</span>
-                      </button>
-                    </div>
-
-                    {/* Enter + titles hint */}
-                    <div className="px-3 py-2.5 border-t border-violet-800/20 flex items-center gap-3" style={{ background: G.sectionBg }}>
-                      <button
-                        onClick={() => travelTo(VOID_ZONE_ID)}
-                        className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
-                          zone.zoneId === VOID_ZONE_ID
-                            ? 'bg-violet-700/60 border-violet-500/70 text-violet-100'
-                            : 'bg-violet-900/40 border-violet-600/50 text-violet-300 hover:bg-violet-800/50'
-                        }`}
-                      >
-                        👁️ {zone.zoneId === VOID_ZONE_ID ? 'In The Void ▶' : 'Enter The Void'}
-                      </button>
-                      <p className="text-xs italic leading-relaxed" style={{ color: G.boneDim }}>Slay once → Void Witness (+20 DEF, +20% XP, 120h bond) · Slay 50k → Void Sovereign (+30 ATK, +30% XP, 120h bond)</p>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {/* Sealed realms */}
-              <div className="flex flex-col gap-2">
-                <div className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: G.boneDim }}>Sealed Realms — Awaiting Discovery</div>
-                {[
-                  { icon: '🩸', name: 'The Crimson Wastes',  hint: 'A sea of red dust that remembers every death.' },
-                  { icon: '🌑', name: 'The Hollow Dark',      hint: 'Where light has never reached and nothing hungers quietly.' },
-                  { icon: '⛓',  name: 'The Shattered Vault', hint: 'Something enormous was locked here once. The locks are breaking.' },
-                  { icon: '🌊', name: 'The Sunken Abyss',     hint: 'Leagues below where the ocean floor should be.' },
-                  { icon: '🔥', name: 'The Ashen Spire',      hint: 'A tower that burned for a thousand years and never fell.' },
-                ].map(realm => (
-                  <div key={realm.name} className="flex items-center gap-3 px-3 py-2.5 rounded-xl opacity-50 select-none" style={{ border: G.rowBdr, background: G.rowBg }}>
-                    <span className="text-xl flex-shrink-0 grayscale opacity-50">{realm.icon}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold truncate" style={{ color: G.boneDim }}>{realm.name}</span>
-                        <span className="flex-shrink-0 text-xs px-1.5 py-0.5 rounded-full font-bold" style={{ background: G.ash, border: G.rowBdr, color: G.boneDim }}>🔒 Sealed</span>
-                      </div>
-                      <p className="text-sm italic mt-0.5 leading-tight" style={{ color: G.boneDim }}>{realm.hint}</p>
-                    </div>
-                  </div>
+              {/* ── Column headers ── */}
+              <div style={{
+                display: 'grid', gridTemplateColumns: '28px 1fr 110px 1fr 110px',
+                gap: '0 8px', alignItems: 'center', padding: '4px 10px',
+                background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)',
+                position: 'sticky', top: 0, zIndex: 2,
+              }}>
+                {['', 'ZONE', 'STATUS', 'DESCRIPTION', 'ACTION'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
                 ))}
               </div>
 
-              {/* Footer tease */}
+              {/* ── Rows ── */}
+              <div>
+                {beyondRows.map((row, idx) => {
+                  const isHere     = zone.zoneId === row.zoneId;
+                  const isExpanded = huntExpanded === row.id;
+                  const sealed     = row.status === 'sealed';
+                  const badge      = statusBadge(row.status);
+                  const rowBg      = isHere ? 'rgba(20,30,50,0.95)' : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+
+                  return (
+                    <div key={row.id}>
+                      <div
+                        onClick={() => !sealed && setHuntExpanded(isExpanded ? null : row.id)}
+                        style={{
+                          display: 'grid', gridTemplateColumns: '28px 1fr 110px 1fr 110px',
+                          gap: '0 8px', alignItems: 'center', padding: '6px 10px',
+                          background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)',
+                          cursor: sealed ? 'default' : 'pointer',
+                          opacity: sealed ? 0.5 : 1,
+                        }}
+                        onMouseEnter={e => { if (!sealed) (e.currentTarget as HTMLDivElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                        onMouseLeave={e => { if (!sealed) (e.currentTarget as HTMLDivElement).style.background = rowBg; }}
+                      >
+                        <span style={{ fontSize: '16px', filter: sealed ? 'grayscale(1)' : 'none' }}>{row.icon}</span>
+                        <div className="text-sm font-bold truncate" style={{ color: sealed ? G.boneDim : G.bone }}>{row.name}</div>
+                        <div className="text-sm font-bold px-1.5 py-0.5 rounded text-center" style={{ background: badge.bg, border: badge.border, color: badge.color }}>{badge.label}</div>
+                        <div className="text-sm truncate" style={{ color: G.boneDim }}>{row.desc}</div>
+                        {sealed ? (
+                          <span className="text-sm" style={{ color: G.boneDim }}>—</span>
+                        ) : (
+                          <button
+                            onClick={e => { e.stopPropagation(); travelTo(row.zoneId); }}
+                            className="text-sm font-bold px-3 py-1 rounded border transition-all"
+                            style={isHere
+                              ? { background: 'rgba(74,100,128,0.5)', borderColor: 'rgba(100,140,180,0.7)', color: G.bright, cursor: 'pointer' }
+                              : { background: 'rgba(9,11,16,0.9)', borderColor: 'rgba(74,98,120,0.5)', color: G.bone, cursor: 'pointer' }}>
+                            {isHere ? '▶ Here' : 'Enter'}
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Expanded detail */}
+                      {isExpanded && (
+                        <div style={{ padding: '10px 12px', background: 'rgba(4,7,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', borderLeft: `3px solid ${accentBorder(row.status)}` }}>
+
+                          {row.id === 'training' && (
+                            <div className="flex items-center gap-4">
+                              <div style={{ width: 62, height: 62, borderRadius: 8, overflow: 'hidden', border: G.rowBdr, flexShrink: 0 }}>
+                                <img src="/enemies/training dummy.jpg" alt="Training Dummy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                              </div>
+                              <div className="flex flex-col gap-1">
+                                <div className="text-sm font-bold" style={{ color: G.bone }}>Training Dummy — Lv {dummyLevel}</div>
+                                <div className="text-sm" style={{ color: G.boneDim }}>HP {dummyLevel} · ATK 1 · DEF 1</div>
+                                <div className="text-sm" style={{ color: G.boneDim }}>{fmtN(dummyKills)} kills · next level at {fmtN(dummyLevel * 500)}</div>
+                                <div className="text-sm italic" style={{ color: G.boneDim }}>The dummy never attacks. Stats start at 1.</div>
+                              </div>
+                            </div>
+                          )}
+
+                          {row.id === 'arena' && (
+                            <div className="flex flex-col gap-3">
+                              <div className="text-sm italic" style={{ color: G.boneDim }}>Three legendary warriors stand eternal guard. No one knows who built this arena — or why they will not stop fighting.</div>
+                              <div className="flex flex-col gap-2.5">
+                                {arenaFighters.map(f => {
+                                  const kills = arenaKills[f.name] ?? 0;
+                                  return (
+                                    <div key={f.name} className="flex items-center gap-3">
+                                      <div style={{ width: 62, height: 62, borderRadius: 8, overflow: 'hidden', border: G.rowBdr, flexShrink: 0 }}>
+                                        <img src={f.img} alt={f.name} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                                      </div>
+                                      <div className="flex-1 min-w-0">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                          <span className="text-sm font-bold" style={{ color: G.bone }}>{f.name}</span>
+                                          {kills >= 50_000 && <span className="text-xs px-1 py-0.5 rounded" style={{ background: 'rgba(88,28,135,0.4)', border: '1px solid rgba(167,139,250,0.4)', color: '#c4b5fd' }}>✦ 100k</span>}
+                                        </div>
+                                        <div className="flex items-center gap-2 mt-0.5">
+                                          <span className="text-sm font-bold text-amber-400">Lv {f.level}</span>
+                                          <span className="text-sm" style={{ color: G.boneDim }}>{f.role}</span>
+                                          <span className="text-sm" style={{ color: G.boneDim }}>· {fmtN(kills)} kills</span>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                              <div className="text-sm italic" style={{ color: G.boneDim }}>Kill 100k of any fighter → +10 ATK title · Kill 500k of all three → Arena Sovereign (+100 ATK, +25% gold)</div>
+                            </div>
+                          )}
+
+                          {row.id === 'void' && (
+                            <div className="flex items-center gap-4">
+                              <div style={{ width: 62, height: 62, borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(109,40,217,0.4)', flexShrink: 0 }}>
+                                <img src={voidImg} alt="Tarvokna" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }} />
+                              </div>
+                              <div className="flex flex-col gap-1">
+                                <div className="text-sm font-bold text-violet-300">Tarvokna, the Void Lord</div>
+                                <div className="text-sm" style={{ color: G.boneDim }}>Lv 10,000 · Demon</div>
+                                <div className="text-sm" style={{ color: G.boneDim }}>
+                                  Kills: <span className="text-violet-300 font-bold">{fmtN(voidKills)}</span>
+                                  {voidKills >= 50_000 && <span className="ml-2 text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(88,28,135,0.4)', border: '1px solid rgba(139,92,246,0.4)', color: '#c4b5fd' }}>✦50k</span>}
+                                  {voidKills >= 1 && voidKills < 50_000 && <span className="ml-2 text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(46,16,101,0.4)', border: '1px solid rgba(109,40,217,0.4)', color: '#a78bfa' }}>Slain</span>}
+                                </div>
+                                <div className="text-sm italic" style={{ color: G.boneDim }}>Slay once → Void Witness · Slay 50k → Void Sovereign</div>
+                              </div>
+                            </div>
+                          )}
+
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
               <div className="text-center py-2">
                 <p className="text-sm italic" style={{ color: G.boneDim }}>The veil grows thin. Watch this space.</p>
               </div>
@@ -3775,7 +3710,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="grid grid-cols-1 gap-2">
                     <div className="p-2.5 rounded-xl border border-green-700/40 bg-green-900/10">
                       <p className="text-xs font-black text-green-300 mb-1">⏱ Bond Time</p>
-                      <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Weaker titles bond in ~10 hours; powerful diamond titles take up to ~400 hours. Beyond Arena: <span className="font-semibold" style={{ color: G.bright }}>32h</span>. Void: <span className="font-semibold" style={{ color: G.bright }}>48h</span>.</p>
+                      <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Weaker titles bond in ~4 hours; powerful diamond titles take up to ~160 hours. Beyond Arena: <span className="font-semibold" style={{ color: G.bright }}>13h</span>. Void: <span className="font-semibold" style={{ color: G.bright }}>19h</span>.</p>
                     </div>
                     <div className="p-2.5 rounded-xl border border-violet-700/40 bg-violet-900/10">
                       <p className="text-xs font-black text-violet-300 mb-1">📌 Display Title</p>
@@ -4023,495 +3958,261 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
           const fmtG = (n: number) => n.toLocaleString('en-US');
 
+          const pBuilt   = state.portalsBuilt ?? {};
+          const gold     = player.gold;
+          const souls    = state.souls ?? 0;
+          const fm       = state.fieldMaterials ?? {};
+          const sfGateOk = isTester || (state.zoneBossKilled?.[11] === true);
+          const resOrder = ['forest','mountain','quarry','fishing'] as const;
+          const nextResKey  = resOrder[stonesBought % 4];
+          const nextResAmt  = mRes[nextResKey] ?? 0;
+          const canBuyStone = nextResAmt >= currentBuyCost;
+
+          // Reveal logic
+          const bosses      = state.zoneBossKilled ?? {};
+          const bossZones   = Object.keys(bosses).map(Number).filter(z => bosses[z]);
+          const maxBossZone = isTester ? 50 : (bossZones.length > 0 ? Math.max(...bossZones) : 11);
+          const isRevealed  = (zId: number) => isTester || zId <= 22 || pBuilt[zId] === true || bosses[zId - 1] === true;
+          const isGlimpsed  = (zId: number) => !isRevealed(zId) && zId <= maxBossZone + 12;
+
+          const borderColorToHex: Record<string, string> = {
+            'border-emerald-700':'#059669','border-stone-600':'#78716c','border-violet-700':'#7c3aed',
+            'border-purple-600':'#9333ea','border-red-700':'#b91c1c','border-cyan-700':'#0e7490',
+            'border-orange-700':'#c2410c','border-blue-700':'#1d4ed8','border-lime-700':'#4d7c0f',
+            'border-slate-600':'#475569','border-teal-600':'#0d9488','border-sky-600':'#0284c7',
+            'border-green-600':'#16a34a','border-rose-700':'#be123c','border-indigo-800':'#3730a3',
+            'border-green-800':'#166534','border-yellow-700':'#a16207','border-purple-800':'#5b21b6',
+            'border-amber-500':'#f59e0b','border-fuchsia-700':'#a21caf','border-red-900':'#7f1d1d',
+            'border-violet-500':'#8b5cf6','border-red-800':'#991b1b','border-cyan-600':'#0891b2',
+            'border-gray-500':'#6b7280','border-orange-800':'#9a3412','border-blue-400':'#60a5fa',
+            'border-slate-400':'#94a3b8','border-stone-700':'#44403c','border-orange-900':'#7c2d12',
+            'border-sky-500':'#0ea5e9','border-fuchsia-600':'#c026d3','border-purple-400':'#c084fc',
+            'border-yellow-600':'#ca8a04','border-orange-600':'#ea580c','border-pink-600':'#db2777',
+            'border-amber-700':'#b45309','border-yellow-400':'#facc15','border-violet-900':'#2e1065',
+            'border-amber-600':'#d97706','border-purple-900':'#4a1772','border-teal-500':'#14b8a6',
+            'border-blue-300':'#93c5fd','border-indigo-900':'#1e1b4b','border-white':'#f8fafc',
+            'border-red-950':'#450a0a',
+          };
+          const zoneAccent = (zId: number) => borderColorToHex[ZONES[zId]?.borderColor ?? ''] ?? '#7c3aed';
+
           return (
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-0">
 
-              {/* ── Image with overlaid info + upgrade sections ── */}
-              <div className="relative rounded-xl overflow-hidden" style={{ boxShadow: '0 0 28px rgba(56,189,248,0.35)', border: '1px solid rgba(56,189,248,0.35)' }}>
-                <img
-                  src={`${import.meta.env.BASE_URL}enemies/sky_fortress.webp`}
-                  alt="Sky Fortress"
-                  className="w-full block"
-                  style={{ height: 'auto' }}
-                />
-
-                {/* Very light vignette — just enough contrast at edges, image stays fully visible */}
-                <div
-                  className="absolute inset-0 pointer-events-none"
-                  style={{ background: 'linear-gradient(to top, rgba(1,8,20,0.55) 0%, rgba(1,8,20,0.12) 30%, transparent 55%)' }}
-                />
-
-                {/* Overlaid content pinned to the bottom */}
-                <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2 px-4 pb-4 pt-2">
-
-                  {/* Section 1 — Identity card — crystal glass */}
-                  <div
-                    className="rounded-2xl border px-4 py-2.5"
-                    style={{
-                      background: 'rgba(1,15,40,0.72)',
-                      borderColor: 'rgba(125,211,252,0.65)',
-                      boxShadow: '0 0 16px rgba(56,189,248,0.3)',
-                      backdropFilter: 'blur(10px)',
-                    }}
-                  >
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className="text-xs font-black uppercase tracking-[0.2em]"
-                          style={{ color: '#7dd3fc', textShadow: '0 0 12px rgba(56,189,248,1)' }}
-                        >Sky Fortress</span>
-                        <span
-                          className="text-xs font-black px-2 py-0.5 rounded-full border uppercase tracking-wide"
-                          style={{
-                            background: 'rgba(56,189,248,0.08)',
-                            borderColor: 'rgba(125,211,252,0.5)',
-                            color: '#bae6fd',
-                            textShadow: '0 0 8px rgba(56,189,248,0.9)',
-                          }}
-                        >
-                          Level {sfLevel} — {sfLevelName(sfLevel)}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs" style={{ color: '#bae6fd' }}>🪨</span>
-                        <span
-                          className="text-sm font-black tabular-nums font-mono"
-                          style={{ color: '#38bdf8', textShadow: '0 0 14px rgba(56,189,248,1)' }}
-                        >{sfMats.toLocaleString()}</span>
-                        <span className="text-xs" style={{ color: '#bae6fd' }}>frags</span>
-                      </div>
+              {/* ── Hero image ── */}
+              <div className="relative overflow-hidden" style={{ boxShadow: '0 0 28px rgba(56,189,248,0.35)', border: '1px solid rgba(56,189,248,0.35)', borderRadius: '10px 10px 0 0' }}>
+                <img src={`${import.meta.env.BASE_URL}enemies/sky_fortress.webp`} alt="Sky Fortress" className="w-full block" style={{ height: 'auto' }} />
+                <div className="absolute inset-0 pointer-events-none" style={{ background: 'linear-gradient(to top, rgba(1,8,20,0.65) 0%, rgba(1,8,20,0.15) 35%, transparent 60%)' }} />
+                <div className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-2">
+                  <div className="flex items-end justify-between gap-3 flex-wrap">
+                    <div>
+                      <div className="text-xs font-black uppercase tracking-[0.2em]" style={{ color: '#7dd3fc', textShadow: '0 0 10px rgba(56,189,248,1)' }}>Sky Fortress</div>
+                      <div className="text-2xl font-black tracking-widest leading-tight" style={{ color: '#fff', textShadow: '0 0 24px rgba(56,189,248,1), 0 2px 4px rgba(0,0,0,0.9)' }}>{sfLevelName(sfLevel)}</div>
+                      <div className="text-sm" style={{ color: '#bae6fd' }}>Level {sfLevel} · 🪨 {sfMats.toLocaleString()} frags</div>
                     </div>
-                    <div
-                      className="text-2xl font-black tracking-widest leading-tight mt-0.5"
-                      style={{
-                        color: '#ffffff',
-                        textShadow: '0 0 28px rgba(56,189,248,1), 0 0 8px rgba(56,189,248,0.7), 0 2px 4px rgba(0,0,0,0.9)',
-                      }}
-                    >
-                      {sfLevelName(sfLevel)}
+                    <div className="flex flex-col items-end gap-1.5">
+                      {sfStoneReq !== null ? (
+                        <>
+                          <div className="text-sm" style={{ color: canUpgrade ? '#34d399' : '#bae6fd' }}>🧱 {stones.toLocaleString()} / {sfStoneReq.toLocaleString()}</div>
+                          <div className="w-40 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(56,80,110,0.4)' }}>
+                            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${progressPct}%`, background: canUpgrade ? 'linear-gradient(90deg,#065f46,#10b981,#34d399)' : 'linear-gradient(90deg,#0c4a6e,#0284c7,#38bdf8)', boxShadow: canUpgrade ? '0 0 8px rgba(52,211,153,0.9)' : '0 0 8px rgba(56,189,248,0.9)' }} />
+                          </div>
+                          <button onClick={() => dispatch({ type: 'UPGRADE_SKY_FORTRESS' })} disabled={!canUpgrade}
+                            className="px-3 py-1 rounded-lg border text-sm font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                            style={canUpgrade ? { background: 'rgba(5,46,22,0.5)', borderColor: 'rgba(52,211,153,0.7)', color: '#6ee7b7', backdropFilter: 'blur(8px)' } : { background: 'rgba(1,15,40,0.5)', borderColor: 'rgba(56,189,248,0.3)', color: '#7dd3fc', backdropFilter: 'blur(8px)' }}>
+                            ⚒ Upgrade → Lv {sfLevel + 1}
+                          </button>
+                        </>
+                      ) : (
+                        <div className="text-sm font-bold" style={{ color: '#fcd34d' }}>✨ MAX — Absolute Sky!</div>
+                      )}
                     </div>
                   </div>
-
-                  {/* Section 2 — Upgrade with Foundation Stones */}
-                  <div
-                    className="rounded-2xl border px-4 py-2.5 flex flex-col gap-2"
-                    style={{
-                      background: 'rgba(1,15,40,0.72)',
-                      borderColor: 'rgba(125,211,252,0.55)',
-                      boxShadow: '0 0 14px rgba(56,189,248,0.25)',
-                      backdropFilter: 'blur(10px)',
-                    }}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div
-                        className="text-xs font-black uppercase tracking-[0.18em]"
-                        style={{ color: '#7dd3fc', textShadow: '0 0 10px rgba(56,189,248,0.9)' }}
-                      >⚙ Rebuild &amp; Upgrade</div>
-                      <div className="flex items-center gap-1">
-                        <span className="text-xs" style={{ color: '#fde68a' }}>🧱</span>
-                        <span className="text-xs font-black font-mono tabular-nums" style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>
-                          {stones.toLocaleString()}
-                        </span>
-                        <span className="text-xs" style={{ color: '#fde68a' }}>stones</span>
-                      </div>
-                    </div>
-                    {sfStoneReq !== null ? (
-                      <>
-                        <div className="flex items-center justify-between text-xs">
-                          <span style={{ color: G.bone }}>
-                            → Lv {sfLevel + 1}&nbsp;
-                            <span style={{ color: G.bright, textShadow: '0 0 6px rgba(200,215,235,0.4)' }}>
-                              {sfLevelName(sfLevel + 1)}
-                            </span>
-                          </span>
-                          <span className="font-mono font-bold tabular-nums"
-                            style={{ color: canUpgrade ? '#34d399' : G.bone, textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none' }}>
-                            {stones.toLocaleString()} / {sfStoneReq.toLocaleString()} 🧱
-                          </span>
-                        </div>
-                        <div className="h-1.5 rounded-full overflow-hidden"
-                          style={{ background: 'rgba(56,80,110,0.25)', boxShadow: '0 0 0 1px rgba(56,189,248,0.18)' }}>
-                          <div className="h-full rounded-full transition-all duration-500"
-                            style={{
-                              width: `${progressPct}%`,
-                              background: canUpgrade ? 'linear-gradient(90deg,#065f46,#10b981,#34d399)' : 'linear-gradient(90deg,#0c4a6e,#0284c7,#38bdf8)',
-                              boxShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.9)' : '0 0 10px rgba(56,189,248,0.9)',
-                            }} />
-                        </div>
-                        <button
-                          onClick={() => dispatch({ type: 'UPGRADE_SKY_FORTRESS' })}
-                          disabled={!canUpgrade}
-                          className="px-4 py-1.5 rounded-xl border text-xs font-black uppercase tracking-widest transition-all active:scale-95 disabled:opacity-25 disabled:cursor-not-allowed"
-                          style={canUpgrade ? {
-                            background: 'rgba(5,46,22,0.35)', borderColor: 'rgba(52,211,153,0.65)', color: '#6ee7b7',
-                            boxShadow: '0 0 18px rgba(52,211,153,0.35)', textShadow: '0 0 10px rgba(110,231,183,0.9)', backdropFilter: 'blur(8px)',
-                          } : {
-                            background: G.ashDim, borderColor: 'rgba(50,65,85,0.4)', color: G.boneDim, backdropFilter: 'blur(8px)',
-                          }}
-                        >
-                          ⚒ Upgrade to Lv {sfLevel + 1} — {sfStoneReq.toLocaleString()} stones
-                        </button>
-                      </>
-                    ) : (
-                      <div className="text-xs font-bold text-center py-1"
-                        style={{ color: '#fcd34d', textShadow: '0 0 10px rgba(252,211,77,0.8)' }}>
-                        ✨ Sky Fortress at MAX level (1000) — Absolute Sky!
-                      </div>
-                    )}
-                  </div>
-
                 </div>
               </div>
 
-              {/* ── Foundation Stones Shop ── */}
-              <div className="rounded-2xl border flex flex-col gap-3 px-4 py-3"
-                style={{ background: 'rgba(22,28,55,0.92)', borderColor: 'rgba(251,191,36,0.55)', boxShadow: '0 0 22px rgba(251,191,36,0.22)' }}>
-
-                {/* Header */}
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="text-xs font-black uppercase tracking-[0.2em]"
-                    style={{ color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.8)' }}>🧱 Foundation Stones</div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xl font-black font-mono tabular-nums"
-                      style={{ color: '#fbbf24', textShadow: '0 0 18px rgba(251,191,36,0.9)' }}>{stones.toLocaleString()}</span>
-                    <span className="text-xs font-bold" style={{ color: '#fde68a' }}>stones</span>
+              {/* ── Foundation Stones command header ── */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', borderTop: '1px solid rgba(251,191,36,0.3)' }}>
+                <div className="flex items-center gap-3 px-3 py-1.5 flex-wrap">
+                  <span className="text-sm font-black" style={{ color: '#fbbf24' }}>🧱 Foundation Stones</span>
+                  <span className="text-sm font-black tabular-nums" style={{ color: '#fbbf24' }}>{stones.toLocaleString()}</span>
+                  <span className="text-sm" style={{ color: G.boneDim }}>·</span>
+                  <span className="text-sm" style={{ color: G.bone }}>Next: <span className="font-bold" style={{ color: '#fff' }}>{resIcons[nextResKey]} {resLabels[nextResKey]}</span> × <span className="font-bold text-amber-300">{currentBuyCost.toLocaleString()}</span></span>
+                  {nextTierBought && nextTierCost && <span className="text-sm" style={{ color: G.boneDim }}>tier up @ {nextTierBought} → <span style={{ color: '#f87171' }}>{nextTierCost.toLocaleString()}</span></span>}
+                  <div className="ml-auto flex items-center gap-2">
+                    {([1, 10, 100] as const).map(qty => (
+                      <button key={qty} onClick={() => dispatch({ type: 'BUY_FOUNDATION_STONE', payload: { quantity: qty } })} disabled={!canBuyStone}
+                        className="px-2.5 py-0.5 rounded border text-sm font-black transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                        style={canBuyStone ? { background: 'rgba(92,58,0,0.4)', borderColor: 'rgba(251,191,36,0.6)', color: '#fbbf24' } : { background: G.ashDim, borderColor: 'rgba(50,65,85,0.35)', color: G.boneDim }}>
+                        ×{qty}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* Cost info — shows which resource is next */}
-                {(() => {
-                  const resOrder = ['forest','mountain','quarry','fishing'] as const;
-                  const nextKey  = resOrder[stonesBought % 4];
-                  const nextAmt  = mRes[nextKey] ?? 0;
-                  const canBuy   = nextAmt >= currentBuyCost;
-                  return (
-                    <>
-                      <div className="flex items-center justify-between text-xs px-0.5">
-                        <div style={{ color: G.bone }}>
-                          Next:&nbsp;
-                          <span className="font-bold" style={{ color: '#ffffff' }}>{resIcons[nextKey]} {resLabels[nextKey]}</span>
-                          &nbsp;×&nbsp;<span className="font-bold text-amber-300">{currentBuyCost.toLocaleString()}</span>
+                {/* Resource row */}
+                <div className="grid grid-cols-4 gap-1.5 px-3 pb-2">
+                  {resOrder.map(k => {
+                    const amt    = mRes[k] ?? 0;
+                    const isNext = k === nextResKey;
+                    const enough = isNext && amt >= currentBuyCost;
+                    return (
+                      <div key={k} className="rounded px-2 py-1 flex items-center gap-1.5"
+                        style={{ background: enough ? 'rgba(5,60,28,0.5)' : isNext ? 'rgba(92,58,0,0.3)' : 'rgba(255,255,255,0.04)', border: `1px solid ${enough ? 'rgba(52,211,153,0.4)' : isNext ? 'rgba(251,191,36,0.4)' : 'rgba(255,255,255,0.08)'}` }}>
+                        <span className="text-base">{resIcons[k]}</span>
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold truncate" style={{ color: enough ? '#6ee7b7' : isNext ? '#fbbf24' : G.boneDim }}>{fmtG(amt)}</div>
+                          <div className="text-sm leading-none" style={{ color: isNext ? G.bone : G.boneDim }}>{resLabels[k]}</div>
                         </div>
-                        {nextTierBought && nextTierCost ? (
-                          <div style={{ color: G.boneDim }}>
-                            tier up @&nbsp;<span style={{ color: '#fbbf24' }}>{nextTierBought}</span>&nbsp;→ <span style={{ color: '#f87171' }}>{nextTierCost.toLocaleString()}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* ── Gate Forge command header ── */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', borderTop: '1px solid rgba(167,139,250,0.25)' }}>
+                <div className="flex items-center gap-3 px-3 py-1.5">
+                  <span className="text-sm font-black" style={{ color: '#a78bfa' }}>🌀 Gate Forge</span>
+                  <span className="text-sm" style={{ color: '#7dd3fc' }}>🪨 {fmtN(sfMats)}</span>
+                  <span className="text-sm" style={{ color: '#fbbf24' }}>💰 {fmtN(gold)}</span>
+                  <span className="text-sm" style={{ color: '#c4b5fd' }}>💀 {fmtN(souls)}</span>
+                  {!sfGateOk && <span className="ml-auto text-sm italic" style={{ color: G.boneDim }}>🔒 Defeat Sky Fortress boss (Zone 12) to unlock</span>}
+                </div>
+              </div>
+
+              {/* Gate Forge column headers */}
+              {sfGateOk && (
+                <div style={{
+                  display: 'grid', gridTemplateColumns: '44px 1fr 130px 1fr 90px',
+                  gap: '0 8px', alignItems: 'center', padding: '4px 10px',
+                  background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)',
+                  position: 'sticky', top: 0, zIndex: 2,
+                }}>
+                  {['ZONE', 'NAME', 'LEVEL RANGE', 'REQUIREMENTS', 'ACTION'].map((h, i) => (
+                    <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                  ))}
+                </div>
+              )}
+
+              {/* Gate Forge rows */}
+              {sfGateOk && (
+                <div>
+                  {PORTAL_COSTS.map((p, idx) => {
+                    const zId    = p.zoneId;
+                    const built  = pBuilt[zId] === true;
+                    const zn     = ZONES[zId];
+                    const rev    = isRevealed(zId);
+                    const glimp  = isGlimpsed(zId);
+                    const sealed = !rev && !glimp;
+                    const accent = zoneAccent(zId);
+
+                    const sfOk    = sfLevel >= p.sfLvReq;
+                    const sfMtOk  = sfMats  >= p.sfMats;
+                    const goldOk  = gold    >= p.gold;
+                    const soulsOk = souls   >= p.souls;
+                    const matsOk  = Object.entries(p.mats).every(([k, v]) => (fm[k] ?? 0) >= v);
+                    const allOk   = !sealed && sfOk && sfMtOk && goldOk && soulsOk && matsOk;
+
+                    const lvBase   = zoneBaseLevel(zId);
+                    const lvMax    = lvBase + 150;
+                    const lvApprox = Math.round(lvBase / 500) * 500;
+
+                    const isExpanded = huntExpanded === `portal-${zId}`;
+                    const rowBg = built ? 'rgba(40,10,80,0.6)' : allOk ? 'rgba(0,30,15,0.6)' : sealed ? 'rgba(10,14,28,0.95)' : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+
+                    const nameColor = built ? '#c4b5fd' : rev ? G.bone : sealed ? '#4b5e80' : G.boneDim;
+                    const lvText    = rev ? `Lv ${lvBase.toLocaleString()}–${lvMax.toLocaleString()}` : glimp ? `~${lvApprox.toLocaleString()}+` : '???';
+
+                    // cost summary for the inline column
+                    const reqBits = sealed ? ['???'] : [
+                      `🏰${p.sfLvReq}`,
+                      `🪨${fmtN(p.sfMats)}`,
+                      `💰${fmtN(p.gold)}`,
+                      `💀${fmtN(p.souls)}`,
+                    ];
+
+                    return (
+                      <div key={zId}>
+                        <div
+                          onClick={() => !sealed && setHuntExpanded(isExpanded ? null : `portal-${zId}`)}
+                          style={{
+                            display: 'grid', gridTemplateColumns: '44px 1fr 130px 1fr 90px',
+                            gap: '0 8px', alignItems: 'center', padding: '5px 10px',
+                            background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)',
+                            cursor: sealed ? 'default' : 'pointer',
+                            opacity: sealed ? 0.45 : 1,
+                          }}
+                          onMouseEnter={e => { if (!sealed) (e.currentTarget as HTMLDivElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                          onMouseLeave={e => { if (!sealed) (e.currentTarget as HTMLDivElement).style.background = rowBg; }}
+                        >
+                          {/* Zone badge */}
+                          <div className="flex flex-col items-center justify-center rounded" style={{ width: 36, height: 32, background: sealed ? 'rgba(25,32,65,0.9)' : `${accent}22`, border: `1px solid ${sealed ? 'rgba(55,70,115,0.6)' : `${accent}66`}` }}>
+                            <span className="text-sm font-black leading-none" style={{ color: sealed ? '#4b5e80' : accent }}>{sealed ? '?' : zId + 1}</span>
+                            {!sealed && <span style={{ color: `${accent}aa`, fontSize: '10px', lineHeight: 1.2 }}>ZONE</span>}
                           </div>
-                        ) : (
-                          <div style={{ color: G.boneDim }}>max tier</div>
+
+                          {/* Name */}
+                          <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-sm font-bold truncate" style={{ color: nameColor, textShadow: built ? `0 0 8px ${accent}88` : 'none' }}>
+                              {rev ? (zn?.name ?? `Zone ${zId + 1}`) : sealed ? '??? Sealed' : '??? Shrouded'}
+                            </span>
+                            {built && <span className="text-sm font-black px-1 py-0.5 rounded flex-shrink-0" style={{ background: 'rgba(88,28,135,0.4)', border: '1px solid rgba(167,139,250,0.5)', color: '#a78bfa' }}>✦</span>}
+                          </div>
+
+                          {/* Level range */}
+                          <div className="text-sm" style={{ color: G.boneDim }}>
+                            {rev && zn?.difficulty && <span className="mr-1.5 font-semibold" style={{ color: `${accent}cc` }}>{zn.difficulty}</span>}
+                            <span>{lvText}</span>
+                          </div>
+
+                          {/* Cost summary */}
+                          <div className="flex flex-wrap gap-x-1.5 gap-y-0.5">
+                            {reqBits.map((bit, i) => (
+                              <span key={i} className="text-sm" style={{ color: sealed ? '#4b5e80' : G.boneDim }}>{bit}</span>
+                            ))}
+                          </div>
+
+                          {/* Action */}
+                          {built ? (
+                            <span className="text-lg" style={{ filter: `drop-shadow(0 0 5px ${accent})` }}>🌀</span>
+                          ) : sealed ? (
+                            <span className="text-sm" style={{ color: '#4b5e80' }}>🔮 ???</span>
+                          ) : (
+                            <button
+                              onClick={e => { e.stopPropagation(); dispatch({ type: 'BUILD_PORTAL', payload: { zoneId: zId } }); }}
+                              disabled={!allOk}
+                              className="px-2.5 py-1 rounded border text-sm font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                              style={allOk ? { background: `${accent}30`, border: `1px solid ${accent}99`, color: accent, boxShadow: `0 0 10px ${accent}44` } : { background: G.ashDim, border: '1px solid rgba(50,65,85,0.4)', color: G.boneDim }}>
+                              Forge
+                            </button>
+                          )}
+                        </div>
+
+                        {/* Expanded cost detail */}
+                        {isExpanded && !sealed && (
+                          <div style={{ padding: '8px 12px 10px', background: 'rgba(4,7,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', borderLeft: `3px solid ${accent}66` }}>
+                            <div className="flex flex-wrap gap-x-4 gap-y-1">
+                              <span className="text-sm font-semibold" style={{ color: sfOk ? '#34d399' : G.boneDim }}>🏰 SF Lv {p.sfLvReq}</span>
+                              <span className="text-sm font-semibold" style={{ color: sfMtOk ? '#34d399' : G.boneDim }}>🪨 {fmtN(p.sfMats)} frags</span>
+                              <span className="text-sm font-semibold" style={{ color: goldOk ? '#34d399' : G.boneDim }}>💰 {fmtN(p.gold)}</span>
+                              <span className="text-sm font-semibold" style={{ color: soulsOk ? '#34d399' : '#8a9ab8' }}>💀 {fmtN(p.souls)}</span>
+                              {Object.entries(p.mats).map(([key, qty]) => {
+                                const drop = FIELD_DROP_BY_KEY[key];
+                                const ok   = (fm[key] ?? 0) >= qty;
+                                return <span key={key} className="text-sm font-semibold" style={{ color: ok ? '#34d399' : '#8a9ab8' }}>{drop?.emoji ?? '📦'} {fmtN(qty)} {drop?.label ?? key}</span>;
+                              })}
+                            </div>
+                          </div>
                         )}
                       </div>
+                    );
+                  })}
+                </div>
+              )}
 
-                      {/* Resource bar — highlights the next required resource */}
-                      <div className="grid grid-cols-4 gap-1.5">
-                        {resOrder.map(k => {
-                          const amt    = mRes[k] ?? 0;
-                          const isNext = k === nextKey;
-                          const enough = isNext && amt >= currentBuyCost;
-                          return (
-                            <div key={k} className="rounded-lg px-2 py-1.5 flex flex-col items-center gap-0.5"
-                              style={{
-                                background: enough ? 'rgba(5,60,28,0.6)' : isNext ? 'rgba(92,58,0,0.35)' : 'rgba(255,255,255,0.06)',
-                                border: `1px solid ${enough ? 'rgba(52,211,153,0.5)' : isNext ? 'rgba(251,191,36,0.5)' : 'rgba(255,255,255,0.12)'}`,
-                              }}>
-                              <span className="text-base">{resIcons[k]}</span>
-                              <span className="text-xs font-bold" style={{ color: enough ? '#6ee7b7' : isNext ? '#fbbf24' : G.boneDim }}>
-                                {fmtG(amt)}
-                              </span>
-                              <span className="text-xs" style={{ color: isNext ? G.bone : G.boneDim }}>{resLabels[k]}</span>
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Buy buttons */}
-                      <div className="flex gap-2">
-                        {([1, 10, 100] as const).map(qty => (
-                          <button key={qty}
-                            onClick={() => dispatch({ type: 'BUY_FOUNDATION_STONE', payload: { quantity: qty } })}
-                            disabled={!canBuy}
-                            className="flex-1 py-2 rounded-xl border text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
-                            style={canBuy ? {
-                              background: 'rgba(92,58,0,0.35)', borderColor: 'rgba(251,191,36,0.55)', color: '#fbbf24',
-                              boxShadow: '0 0 14px rgba(251,191,36,0.25)', textShadow: '0 0 8px rgba(251,191,36,0.8)',
-                            } : {
-                              background: G.ashDim, borderColor: 'rgba(50,65,85,0.35)', color: G.boneDim,
-                            }}>
-                            ×{qty}
-                          </button>
-                        ))}
-                      </div>
-                    </>
-                  );
-                })()}
+              <div className="px-3 py-1.5" style={{ background: 'rgba(6,8,14,0.99)', borderTop: '1px solid rgba(40,55,75,0.35)' }}>
+                <p className="text-sm" style={{ color: G.boneDim }}>🌾 Meadow nodes · 🪨 Skystone Fragments from Sky Fortress · 💀 Souls from the Pit</p>
               </div>
-
-
-              {/* ── Gate Forge ── */}
-              {(() => {
-                const pBuilt   = state.portalsBuilt ?? {};
-                const gold     = player.gold;
-                const souls    = state.souls ?? 0;
-                const fm       = state.fieldMaterials ?? {};
-                const sfGateOk = isTester || (state.zoneBossKilled?.[11] === true);
-
-                // Reveal logic — which zones players know about
-                const bosses     = state.zoneBossKilled ?? {};
-                const bossZones  = Object.keys(bosses).map(Number).filter(z => bosses[z]);
-                const maxBossZone= isTester ? 50 : (bossZones.length > 0 ? Math.max(...bossZones) : 11);
-                const isRevealed = (zId: number) => isTester || zId <= 22 || pBuilt[zId] === true || bosses[zId - 1] === true;
-                const isGlimpsed = (zId: number) => !isRevealed(zId) && zId <= maxBossZone + 12;
-
-                // Extract accent colour from ZONES borderColor string
-                const borderColorToHex: Record<string, string> = {
-                  'border-emerald-700':'#059669','border-stone-600':'#78716c','border-violet-700':'#7c3aed',
-                  'border-purple-600':'#9333ea','border-red-700':'#b91c1c','border-cyan-700':'#0e7490',
-                  'border-orange-700':'#c2410c','border-blue-700':'#1d4ed8','border-lime-700':'#4d7c0f',
-                  'border-slate-600':'#475569','border-teal-600':'#0d9488','border-sky-600':'#0284c7',
-                  'border-green-600':'#16a34a','border-rose-700':'#be123c','border-indigo-800':'#3730a3',
-                  'border-green-800':'#166534','border-yellow-700':'#a16207','border-purple-800':'#5b21b6',
-                  'border-amber-500':'#f59e0b','border-fuchsia-700':'#a21caf','border-red-900':'#7f1d1d',
-                  'border-violet-500':'#8b5cf6','border-red-800':'#991b1b','border-cyan-600':'#0891b2',
-                  'border-gray-500':'#6b7280','border-orange-800':'#9a3412','border-blue-400':'#60a5fa',
-                  'border-slate-400':'#94a3b8','border-stone-700':'#44403c','border-orange-900':'#7c2d12',
-                  'border-sky-500':'#0ea5e9','border-fuchsia-600':'#c026d3','border-purple-400':'#c084fc',
-                  'border-yellow-600':'#ca8a04','border-orange-600':'#ea580c','border-pink-600':'#db2777',
-                  'border-amber-700':'#b45309','border-yellow-400':'#facc15','border-violet-900':'#2e1065',
-                  'border-amber-600':'#d97706','border-purple-900':'#4a1772','border-teal-500':'#14b8a6',
-                  'border-blue-300':'#93c5fd','border-indigo-900':'#1e1b4b','border-white':'#f8fafc',
-                  'border-red-950':'#450a0a',
-                };
-                const zoneAccent = (zId: number) => borderColorToHex[ZONES[zId]?.borderColor ?? ''] ?? '#7c3aed';
-
-                return (
-                  <div className="flex flex-col gap-3">
-
-                    {/* Header */}
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div className="text-xs font-black uppercase tracking-widest"
-                        style={{ color: '#a78bfa', textShadow: '0 0 12px rgba(167,139,250,0.6)' }}>
-                        🌀 Gate Forge
-                      </div>
-                      <div className="flex items-center gap-3 text-xs font-mono">
-                        <span style={{ color: '#7dd3fc' }}>🪨 {fmtN(sfMats)}</span>
-                        <span style={{ color: '#fbbf24' }}>💰 {fmtN(gold)}</span>
-                        <span style={{ color: '#c4b5fd' }}>💀 {fmtN(souls)}</span>
-                      </div>
-                    </div>
-
-                    {!sfGateOk && (
-                      <div className="rounded-xl px-4 py-3 flex items-center gap-3 border"
-                        style={{ background: 'rgba(20,28,60,0.9)', borderColor: 'rgba(71,85,130,0.7)' }}>
-                        <span className="text-2xl">🔒</span>
-                        <span className="text-xs" style={{ color: G.boneDim }}>
-                          Defeat the <span className="text-sky-300 font-bold">Sky Fortress boss (Zone 12)</span> to unlock the Gate Forge and open paths to the deeper world.
-                        </span>
-                      </div>
-                    )}
-
-                    {sfGateOk && (
-                      <div className="flex flex-col gap-2">
-                        {PORTAL_COSTS.map(p => {
-                          const zId    = p.zoneId;
-                          const built  = pBuilt[zId] === true;
-                          const zone   = ZONES[zId];
-                          const rev    = isRevealed(zId);
-                          const glimp  = isGlimpsed(zId);
-                          const sealed = !rev && !glimp;
-                          const accent = zoneAccent(zId);
-
-                          const sfOk    = sfLevel >= p.sfLvReq;
-                          const sfMtOk  = sfMats  >= p.sfMats;
-                          const goldOk  = gold    >= p.gold;
-                          const soulsOk = souls   >= p.souls;
-                          const matsOk  = Object.entries(p.mats).every(([k, v]) => (fm[k] ?? 0) >= v);
-                          const allOk   = !sealed && sfOk && sfMtOk && goldOk && soulsOk && matsOk;
-
-                          const lvBase  = zoneBaseLevel(zId);
-                          const lvMax   = lvBase + 150;
-                          const lvApprox= Math.round(lvBase / 500) * 500;
-
-                          const cardBg = built
-                            ? 'rgba(70,20,140,0.45)'
-                            : sealed
-                            ? 'rgba(14,18,42,0.88)'
-                            : allOk
-                            ? `rgba(0,40,20,0.65)`
-                            : 'rgba(20,25,55,0.82)';
-                          const cardBorder = built
-                            ? 'rgba(167,139,250,0.65)'
-                            : sealed
-                            ? 'rgba(50,60,100,0.7)'
-                            : allOk
-                            ? `${accent}bb`
-                            : 'rgba(80,100,140,0.45)';
-
-                          return (
-                            <div key={zId} className="rounded-xl border overflow-hidden transition-all"
-                              style={{
-                                background: cardBg,
-                                borderColor: cardBorder,
-                                boxShadow: built
-                                  ? `0 0 20px ${accent}44, inset 0 0 20px rgba(139,92,246,0.08)`
-                                  : allOk
-                                  ? `0 0 10px ${accent}28`
-                                  : 'none',
-                              }}>
-
-                              {/* Card header row */}
-                              <div className="flex items-center gap-2.5 px-3 py-2.5">
-
-                                {/* Zone ID badge */}
-                                <div className="flex-shrink-0 w-9 h-9 rounded-lg flex flex-col items-center justify-center border"
-                                  style={{
-                                    background: sealed ? 'rgba(25,32,65,0.9)' : `${accent}28`,
-                                    borderColor: sealed ? 'rgba(55,70,115,0.7)' : `${accent}88`,
-                                  }}>
-                                  <span className="text-xs font-black leading-none"
-                                    style={{ color: sealed ? '#4b5e80' : accent }}>
-                                    {sealed ? '?' : zId + 1}
-                                  </span>
-                                  {!sealed && (
-                                    <span className="text-xs leading-none mt-0.5" style={{ color: `${accent}cc`, fontSize: '14px' }}>
-                                      ZONE
-                                    </span>
-                                  )}
-                                </div>
-
-                                {/* Zone name + meta */}
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-xs font-black truncate"
-                                      style={{
-                                        color: built ? '#c4b5fd' : rev ? G.bone : sealed ? '#4b5e80' : G.boneDim,
-                                        textShadow: built ? `0 0 10px ${accent}88` : 'none',
-                                      }}>
-                                      {rev ? (zone?.name ?? `Zone ${zId + 1}`) : sealed ? '??? — Sealed Realm' : '??? — Shrouded Zone'}
-                                    </span>
-                                    {built && (
-                                      <span className="text-xs font-black px-1.5 py-0.5 rounded-full border flex-shrink-0"
-                                        style={{
-                                          background: 'rgba(88,28,135,0.4)',
-                                          borderColor: 'rgba(167,139,250,0.55)',
-                                          color: '#a78bfa',
-                                          textShadow: '0 0 8px rgba(167,139,250,0.8)',
-                                        }}>
-                                        ✦ ACTIVE
-                                      </span>
-                                    )}
-                                  </div>
-                                  <div className="flex items-center gap-2 mt-0.5 flex-wrap">
-                                    {/* Difficulty */}
-                                    {rev && zone?.difficulty && (
-                                      <span className="text-xs font-semibold px-1.5 py-0 rounded-full border"
-                                        style={{
-                                          background: `${accent}15`,
-                                          borderColor: `${accent}40`,
-                                          color: `${accent}dd`,
-                                          fontSize: '14px',
-                                        }}>
-                                        {zone.difficulty}
-                                      </span>
-                                    )}
-                                    {glimp && !rev && (
-                                      <span className="text-xs font-semibold px-1.5 py-0 rounded-full border"
-                                        style={{ background: 'rgba(40,45,90,0.7)', borderColor: 'rgba(80,95,150,0.6)', color: '#6b7fa8', fontSize: '14px' }}>
-                                        ???
-                                      </span>
-                                    )}
-                                    {/* Level range */}
-                                    <span className="text-xs font-mono"
-                                      style={{ color: rev ? G.boneDim : sealed ? '#4b5e80' : G.boneDim }}>
-                                      {rev
-                                        ? `⚔️ Lv ${lvBase.toLocaleString()}–${lvMax.toLocaleString()}`
-                                        : glimp
-                                        ? `⚔️ Lv ~${lvApprox.toLocaleString()}+`
-                                        : '⚔️ ???'}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {/* Right side — icon or button */}
-                                {built ? (
-                                  <span className="text-xl flex-shrink-0" style={{ filter: `drop-shadow(0 0 6px ${accent})` }}>🌀</span>
-                                ) : sealed ? (
-                                  <div className="flex-shrink-0 text-xs font-bold px-2 py-1 rounded-lg border"
-                                    style={{ background: 'rgba(25,32,65,0.85)', borderColor: 'rgba(55,70,115,0.65)', color: '#4b5e80' }}>
-                                    🔮 ???
-                                  </div>
-                                ) : (
-                                  <button
-                                    onClick={() => dispatch({ type: 'BUILD_PORTAL', payload: { zoneId: zId } })}
-                                    disabled={!allOk}
-                                    className="flex-shrink-0 px-3 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
-                                    style={allOk ? {
-                                      background: `${accent}38`,
-                                      border: `1px solid ${accent}aa`,
-                                      color: accent,
-                                      boxShadow: `0 0 14px ${accent}55`,
-                                      textShadow: `0 0 8px ${accent}`,
-                                    } : {
-                                      background: G.ashDim,
-                                      border: '1px solid rgba(50,65,85,0.4)',
-                                      color: G.boneDim,
-                                    }}>
-                                    Forge
-                                  </button>
-                                )}
-                              </div>
-
-                              {/* Costs row — shown for all non-built, non-sealed zones */}
-                              {!built && !sealed && (
-                                <div className="px-3 pb-2.5 flex flex-wrap gap-x-2.5 gap-y-1 border-t"
-                                  style={{ borderColor: 'rgba(74,98,120,0.3)' }}>
-                                  <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: sfOk ? '#34d399' : G.boneDim }}>
-                                    🏰 SF Lv {p.sfLvReq}
-                                  </span>
-                                  <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: sfMtOk ? '#34d399' : G.boneDim }}>
-                                    🪨 {fmtN(p.sfMats)} frags
-                                  </span>
-                                  <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: goldOk ? '#34d399' : G.boneDim }}>
-                                    💰 {fmtN(p.gold)}
-                                  </span>
-                                  <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: soulsOk ? '#34d399' : '#8a9ab8' }}>
-                                    💀 {fmtN(p.souls)}
-                                  </span>
-                                  {Object.entries(p.mats).map(([key, qty]) => {
-                                    const drop = FIELD_DROP_BY_KEY[key];
-                                    const have = fm[key] ?? 0;
-                                    const ok   = have >= qty;
-                                    return (
-                                      <span key={key} className="mt-1.5 text-xs font-semibold"
-                                        style={{ color: ok ? '#34d399' : '#8a9ab8' }}>
-                                        {drop?.emoji ?? '📦'} {fmtN(qty)} {drop?.label ?? key}
-                                      </span>
-                                    );
-                                  })}
-                                </div>
-                              )}
-
-                              {/* Sealed hint */}
-                              {!built && sealed && (
-                                <div className="px-3 pb-2 text-xs italic"
-                                  style={{ color: '#4b5e80' }}>
-                                  Venture deeper to uncover this realm...
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-
-                    <p className="text-xs mt-1" style={{ color: G.boneDim }}>
-                      🌾 Field materials from Meadow nodes · 🪨 Skystone Fragments from Sky Fortress · 💀 Souls from the Pit
-                    </p>
-                  </div>
-                );
-              })()}
 
             </div>
           );
@@ -5795,6 +5496,275 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             ⚔ SKILLS TAB
         ════════════════════════════════════════════════════════ */}
         {activeTab === '⚔ Skills' && (() => {
+          const nowMs = Date.now();
+          const SKILL_MAX = 10_000;
+          const rageLvl  = state.rageLevel     ?? 1;
+          const ironLvl  = state.ironskinLevel  ?? 1;
+          const burstLvl = state.burstLevel     ?? 1;
+          const ovLvl    = state.overflowLevel  ?? 1;
+          const ovXp     = state.overflowXp     ?? 0;
+          const ovAct    = state.overflowTotalActivations ?? 0;
+          const rageActive      = !!(state.rageExpiry     && state.rageExpiry     > nowMs);
+          const ironActive      = !!(state.ironskinExpiry && state.ironskinExpiry > nowMs);
+          const burstActive     = !!(state.burstExpiry    && state.burstExpiry    > nowMs);
+          const overflowActive  = !!(state.overflowExpiry && nowMs < state.overflowExpiry);
+          const exhaustionActive= !!(state.exhaustionExpiry && nowMs < state.exhaustionExpiry) && !overflowActive;
+          const skillUpgCost = (lvl: number) => lvl >= SKILL_MAX ? 0
+            : lvl >= 500 ? 32_000_000 + 1_000_000 * (lvl - 500)
+            : lvl >= 200 ? 2_000_000  +   100_000 * (lvl - 200)
+            :                             10_000   * lvl;
+          const skillDurStr = (lvl: number) => { const s = 600 + (lvl-1)*10; return `${Math.floor(s/60)}m${s%60>0?` ${s%60}s`:''}`; };
+          const combatSkills = [
+            { id:'rage',     emoji:'👊', name:'Rage',     statLabel:'ATK',   color:'#f87171', accentRgb:'239,68,68',  lvl:rageLvl,  active:rageActive,  bonus:(5+(rageLvl-1)*0.1).toFixed(1),  dur:skillDurStr(rageLvl),  nextBonus:(5+rageLvl*0.1).toFixed(1),  nextDur:skillDurStr(rageLvl+1)  },
+            { id:'ironskin', emoji:'🛡', name:'Ironskin', statLabel:'DEF',   color:'#93c5fd', accentRgb:'59,130,246',  lvl:ironLvl,  active:ironActive,  bonus:(5+(ironLvl-1)*0.1).toFixed(1),  dur:skillDurStr(ironLvl),  nextBonus:(5+ironLvl*0.1).toFixed(1),  nextDur:skillDurStr(ironLvl+1)  },
+            { id:'burst',    emoji:'⚡', name:'Burst',    statLabel:'Dodge', color:'#86efac', accentRgb:'34,197,94',   lvl:burstLvl, active:burstActive, bonus:(5+(burstLvl-1)*0.1).toFixed(1), dur:skillDurStr(burstLvl), nextBonus:(5+burstLvl*0.1).toFixed(1), nextDur:skillDurStr(burstLvl+1) },
+          ];
+          const upgradeSkill = (id: string) => {
+            if (id==='rage')     dispatch({ type: 'UPGRADE_RAGE' });
+            else if (id==='ironskin') dispatch({ type: 'UPGRADE_IRONSKIN' });
+            else if (id==='burst')    dispatch({ type: 'UPGRADE_BURST' });
+          };
+          const craftSkills   = player.craftingSkills   ?? { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
+          const craftSkillXps = player.craftingSkillXps ?? { alchemy:0, weapon:0, armor:0, ring:0, necklace:0, talisman:0 };
+          const CRAFT_DEFS = [
+            { key:'alchemy',  emoji:'⚗',  label:'Alchemy',  color:'#fb923c' },
+            { key:'weapon',   emoji:'⚔️', label:'Weapon',   color:'#f87171' },
+            { key:'armor',    emoji:'🛡️', label:'Armor',    color:'#60a5fa' },
+            { key:'ring',     emoji:'💍', label:'Ring',     color:'#a78bfa' },
+            { key:'necklace', emoji:'📿', label:'Necklace', color:'#f472b6' },
+            { key:'talisman', emoji:'🔮', label:'Talisman', color:'#34d399' },
+          ] as const;
+
+          return (
+            <div className="flex flex-col gap-0">
+
+              {/* Command header */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
+                <div className="flex items-center gap-3 px-3 py-1.5 flex-wrap">
+                  <span className="text-sm font-black" style={{ color: G.bone }}>⚔ Skills</span>
+                  <span className="text-sm" style={{ color: '#fbbf24' }}>💰 {fmtN(player.gold)}</span>
+                  {(rageActive || ironActive || burstActive) && <span className="text-sm font-bold text-emerald-400 animate-pulse">● Skills Active</span>}
+                  {overflowActive && <span className="text-sm font-bold text-yellow-400 animate-pulse">💥 Overflow!</span>}
+                  {exhaustionActive && <span className="text-sm font-bold" style={{ color: G.boneDim }}>😴 Exhausted</span>}
+                </div>
+              </div>
+
+              {/* ── COMBAT SKILLS ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px' }}>
+                <span style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>⚔ Combat Skills</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 110px 80px 110px', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', position: 'sticky', top: 0, zIndex: 2 }}>
+                {['', 'SKILL', 'LVL', 'BONUS', 'DUR', 'UPGRADE'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+              <div>
+                {combatSkills.map((sk, idx) => {
+                  const cost = skillUpgCost(sk.lvl);
+                  const canAfford = player.gold >= cost && sk.lvl < SKILL_MAX;
+                  const isExpanded = huntExpanded === `skill-${sk.id}`;
+                  const rowBg = sk.active ? `rgba(${sk.accentRgb},0.07)` : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                  return (
+                    <div key={sk.id}>
+                      <div onClick={() => setHuntExpanded(isExpanded ? null : `skill-${sk.id}`)}
+                        style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 110px 80px 110px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)', cursor: 'pointer' }}
+                        onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                        onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = rowBg; }}>
+                        <span style={{ fontSize: '16px', filter: sk.active ? `drop-shadow(0 0 5px ${sk.color})` : 'none' }}>{sk.emoji}</span>
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-sm font-bold" style={{ color: sk.color }}>{sk.name}</span>
+                          {sk.active && <span className="text-sm font-bold animate-pulse" style={{ color: sk.color }}>●</span>}
+                        </div>
+                        <span className="text-sm font-bold tabular-nums" style={{ color: sk.color }}>Lv.{fmtN(sk.lvl)}</span>
+                        <span className="text-sm" style={{ color: G.bone }}>+{sk.bonus}% {sk.statLabel}</span>
+                        <span className="text-sm" style={{ color: G.boneDim }}>{sk.dur}</span>
+                        <button disabled={sk.lvl >= SKILL_MAX || !canAfford}
+                          onClick={e => { e.stopPropagation(); upgradeSkill(sk.id); }}
+                          className="text-sm font-bold px-2 py-1 rounded border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+                          style={sk.lvl >= SKILL_MAX ? { background: 'rgba(250,204,21,0.08)', borderColor: 'rgba(250,204,21,0.3)', color: '#fbbf24' } : canAfford ? { background: `rgba(${sk.accentRgb},0.15)`, borderColor: `${sk.color}66`, color: sk.color } : { background: G.ashDim, borderColor: 'rgba(50,65,85,0.35)', color: G.boneDim }}>
+                          {sk.lvl >= SKILL_MAX ? '✦ MAX' : `⬆ ${fmtN(cost)}g`}
+                        </button>
+                      </div>
+                      {isExpanded && (
+                        <div style={{ padding: '8px 12px 10px', background: 'rgba(4,7,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', borderLeft: `3px solid ${sk.color}55` }}>
+                          <div className="text-sm" style={{ color: G.boneDim }}>
+                            Next → <span className="font-bold" style={{ color: sk.color }}>+{sk.nextBonus}% {sk.statLabel}</span> · {sk.nextDur}
+                            <span className="ml-3 italic">Activate in combat</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {/* Overflow row */}
+                {(() => {
+                  const xpReq  = Math.floor(41 * Math.pow(2, ovLvl - 1));
+                  const xpPct  = ovLvl >= 1000 ? 100 : Math.min(100, (ovXp / xpReq) * 100);
+                  const triggerPct = (0.05 + (ovLvl - 1) * 0.01).toFixed(2);
+                  const dmgBonus   = (1 + (ovLvl - 1) * 0.01).toFixed(2);
+                  const overflowSecs = overflowActive ? Math.ceil((state.overflowExpiry! - nowMs) / 1000) : 0;
+                  const exhaustSecs  = exhaustionActive ? Math.ceil((state.exhaustionExpiry! - nowMs) / 1000) : 0;
+                  const isExpanded = huntExpanded === 'skill-overflow';
+                  const rowBg = overflowActive ? 'rgba(250,204,21,0.06)' : 'rgba(9,11,16,0.97)';
+                  return (
+                    <div>
+                      <div onClick={() => setHuntExpanded(isExpanded ? null : 'skill-overflow')}
+                        style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 110px 80px 110px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)', cursor: 'pointer' }}
+                        onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                        onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = rowBg; }}>
+                        <span style={{ fontSize: '16px', filter: overflowActive ? 'drop-shadow(0 0 5px #fbbf24)' : 'none' }}>🌀</span>
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <span className="text-sm font-bold" style={{ color: '#fbbf24' }}>Overflow</span>
+                          {overflowActive && <span className="text-sm font-bold text-yellow-400 animate-pulse">💥 {Math.floor(overflowSecs/60)}:{String(overflowSecs%60).padStart(2,'0')}</span>}
+                          {exhaustionActive && <span className="text-sm" style={{ color: G.boneDim }}>😴 {Math.floor(exhaustSecs/60)}:{String(exhaustSecs%60).padStart(2,'0')}</span>}
+                        </div>
+                        <span className="text-sm font-bold tabular-nums" style={{ color: '#fbbf24' }}>Lv.{fmtN(ovLvl)}</span>
+                        <span className="text-sm" style={{ color: G.bone }}>×{dmgBonus} overkill</span>
+                        <span className="text-sm" style={{ color: G.boneDim }}>{triggerPct}%</span>
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          {ovLvl < 1000 ? (
+                            <>
+                              <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                                <div className="h-full rounded-full" style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg,rgba(251,191,36,0.6),#fbbf24)' }} />
+                              </div>
+                              <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{ovXp}/{xpReq} XP</span>
+                            </>
+                          ) : <span className="text-sm font-bold" style={{ color: '#fbbf24' }}>✦ MAX</span>}
+                        </div>
+                      </div>
+                      {isExpanded && (
+                        <div style={{ padding: '8px 12px 10px', background: 'rgba(4,7,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', borderLeft: '3px solid rgba(251,191,36,0.4)' }}>
+                          <p className="text-sm" style={{ color: G.boneDim }}>Passive — triggers at <strong style={{ color:'#fbbf24' }}>{triggerPct}%</strong>/min when all 3 skills active. Overkill ×<strong style={{ color:'#fbbf24' }}>{dmgBonus}</strong> chains for 10 min. Exhaustion 30 min after. <span className="tabular-nums">{ovAct.toLocaleString()}</span> activations · 1 XP each.</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+              </div>
+
+              {/* ── GATHERING SKILLS ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', borderTop: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px', marginTop: 2 }}>
+                <span style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>🌿 Gathering Skills</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 1fr 90px', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)' }}>
+                {['', 'NODE', 'LVL', 'XP PROGRESS', 'DROPS'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+              <div>
+                {(['forest','mountain','quarry','fishing'] as const).map((nodeType, idx) => {
+                  const nInfo = GATHER_NODE_INFO[nodeType];
+                  const lvl   = (state.meadowNodeLevel ?? {})[nodeType] ?? 1;
+                  const xp    = (state.meadowNodeXp   ?? {})[nodeType] ?? 0;
+                  const xpReq = Math.floor(41 * Math.pow(2, lvl - 1));
+                  const xpPct = Math.min(100, (xp / xpReq) * 100);
+                  const drops = FIELD_NODE_DROPS[nodeType];
+                  const discovered = state.discoveredMaterials ?? [];
+                  const foundDrops = drops.filter(d => discovered.includes(d.key));
+                  const mUpg = (state.zoneUpgrades ?? {})[12] ?? {};
+                  const isExpanded = huntExpanded === `gather-${nodeType}`;
+                  const rowBg = idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                  return (
+                    <div key={nodeType}>
+                      <div onClick={() => setHuntExpanded(isExpanded ? null : `gather-${nodeType}`)}
+                        style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 1fr 90px', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)', cursor: 'pointer' }}
+                        onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                        onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = rowBg; }}>
+                        <span style={{ fontSize: '16px', filter: `drop-shadow(0 0 5px ${nInfo.color})` }}>{nInfo.emoji}</span>
+                        <span className="text-sm font-bold" style={{ color: nInfo.color }}>{nInfo.label}</span>
+                        <span className="text-sm font-bold tabular-nums" style={{ color: nInfo.color }}>Lv.{lvl}</span>
+                        <div className="flex flex-col gap-0.5 min-w-0">
+                          <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                            <div className="h-full rounded-full transition-all duration-500" style={{ width: `${xpPct}%`, background: `linear-gradient(90deg,${nInfo.color}88,${nInfo.color})` }} />
+                          </div>
+                          <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{xp}/{xpReq} XP</span>
+                        </div>
+                        <span className="text-sm" style={{ color: G.boneDim }}>{foundDrops.length}/{drops.length} drops</span>
+                      </div>
+                      {isExpanded && (
+                        <div style={{ padding: '8px 12px 10px', background: 'rgba(4,7,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', borderLeft: `3px solid ${nInfo.color}55` }}>
+                          {foundDrops.length > 0 ? (
+                            <div className="flex flex-col gap-0.5">
+                              {foundDrops.map(d => (
+                                <div key={d.key} className="flex items-center justify-between">
+                                  <span className="text-sm font-bold" style={{ color: d.color }}>{d.emoji} {d.label}</span>
+                                  <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{FIELD_DROP_RATES[d.rarity]}</span>
+                                </div>
+                              ))}
+                              {drops.length - foundDrops.length > 0 && <div className="text-sm italic" style={{ color: G.boneDim }}>+{drops.length - foundDrops.length} undiscovered…</div>}
+                            </div>
+                          ) : <span className="text-sm italic" style={{ color: G.pos }}>Gather to reveal drops</span>}
+                          {(() => {
+                            const baseLv = (mUpg[`${nodeType}_base`] ?? 0) as number;
+                            const twinLv = (mUpg[`${nodeType}_twin`] ?? 0) as number;
+                            const zerkLv = (mUpg[`${nodeType}_zerk`] ?? 0) as number;
+                            const veinLv = (mUpg[`${nodeType}_vein`] ?? 0) as number;
+                            const any = baseLv + twinLv + zerkLv + veinLv > 0;
+                            if (!any) return <div className="text-sm italic mt-1" style={{ color: G.boneDim }}>No tower upgrades yet</div>;
+                            return (
+                              <div className="flex flex-wrap gap-x-3 mt-1">
+                                {baseLv > 0 && <span className="text-sm font-bold" style={{ color: '#4ade80' }}>🌾 +{baseLv*5}% yield</span>}
+                                {twinLv > 0 && <span className="text-sm font-bold" style={{ color: '#fbbf24' }}>⚡ {(twinLv*0.5).toFixed(1)}% twin</span>}
+                                {zerkLv > 0 && <span className="text-sm font-bold" style={{ color: '#f97316' }}>🔥 {(zerkLv*0.3).toFixed(1)}% rush</span>}
+                                {veinLv > 0 && <span className="text-sm font-bold" style={{ color: '#a78bfa' }}>💎 +{(veinLv*0.5).toFixed(1)}% rare</span>}
+                              </div>
+                            );
+                          })()}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* ── CRAFTING SKILLS ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', borderTop: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px', marginTop: 2 }}>
+                <span style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>⚒️ Crafting Skills</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 80px 90px 1fr', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)' }}>
+                {['', 'SKILL', 'LVL', 'FAIL%', 'BONUS%', 'XP PROGRESS'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+              <div>
+                {CRAFT_DEFS.map(({ key, emoji, label, color }, idx) => {
+                  const lvl      = (craftSkills as any)[key]   ?? 1;
+                  const xp       = (craftSkillXps as any)[key] ?? 0;
+                  const xpNeeded = lvl * 50;
+                  const pct      = Math.min(100, (xp / xpNeeded) * 100);
+                  const fail     = (craftFailChance(lvl) * 100).toFixed(1);
+                  const bonus    = (craftUpgradeChance(lvl) * 100).toFixed(2);
+                  const rowBg    = idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+                  return (
+                    <div key={key} style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 80px 90px 1fr', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: rowBg, borderBottom: '1px solid rgba(40,55,75,0.35)' }}>
+                      <span style={{ fontSize: '16px' }}>{emoji}</span>
+                      <span className="text-sm font-bold" style={{ color }}>{label}</span>
+                      <span className="text-sm font-bold tabular-nums" style={{ color }}>Lv.{lvl}</span>
+                      <span className="text-sm tabular-nums" style={{ color: '#f87171' }}>{fail}%</span>
+                      <span className="text-sm tabular-nums" style={{ color: '#fbbf24' }}>{bonus}%</span>
+                      <div className="flex flex-col gap-0.5 min-w-0">
+                        <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                          <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: `linear-gradient(90deg,${color}70,${color})` }} />
+                        </div>
+                        <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{xp}/{xpNeeded} XP</span>
+                      </div>
+                    </div>
+                  );
+                })}
+                <div className="px-3 py-1.5" style={{ background: 'rgba(6,8,14,0.99)', borderTop: '1px solid rgba(40,55,75,0.35)' }}>
+                  <p className="text-sm" style={{ color: G.boneDim }}>Each craft type levels independently · 25% fail at Lv.1 → 0% at Lv.251 · Bonus tier 0% → 15% cap at Lv.301</p>
+                </div>
+              </div>
+
+            </div>
+          );
+        })()}
+
+        {/* ════════════════════════════════════════════════════════
+            ⚔ SKILLS TAB — DEAD CODE GUARD (old body removed)
+        ════════════════════════════════════════════════════════ */}
+        {false && (() => {
           return (
             <div className="flex flex-col gap-3">
 
@@ -6349,234 +6319,244 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           });
 
           return (
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-0">
 
-              {/* ── Summary ── */}
-              <div className="px-3 py-3 rounded-xl bg-gradient-to-r from-yellow-900/30 to-amber-900/20 border border-yellow-700/40">
-                <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-base font-bold text-yellow-300">🏆 Titles</span>
-                  <span className="text-sm text-yellow-600">
+              {/* ── Command header ── */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
+
+                {/* Top bar: summary stats */}
+                <div className="flex items-center gap-3 px-3 py-1.5" style={{ borderBottom: '1px solid rgba(50,65,85,0.4)' }}>
+                  <span className="text-sm font-black text-yellow-300">🏆 Titles</span>
+                  <span className="text-sm" style={{ color: G.boneDim }}>
                     <span className="text-emerald-400 font-bold">{bondedCount}</span> bonded ·{' '}
                     <span className="text-yellow-300 font-bold">{pendingCount}</span> pending ·{' '}
                     <span style={{ color: G.boneDim }}>{TITLES.length - unlockedCount}</span> locked
                   </span>
-                </div>
-                <div className="w-full h-1.5 rounded-full overflow-hidden mb-2 flex" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                  <div className="h-full bg-emerald-500 transition-all" style={{width:`${(bondedCount/200)*100}%`}} />
-                  <div className="h-full bg-yellow-500/60 transition-all" style={{width:`${(pendingCount/200)*100}%`}} />
-                </div>
-                {bonusParts.length > 0
-                  ? <div className="text-sm text-emerald-400/80 leading-snug">Active: {bonusParts.join(' · ')}</div>
-                  : <div className="text-sm" style={{ color: G.boneDim }}>Bond titles to unlock permanent stat bonuses.</div>
-                }
-                {equippedId && (() => {
-                  const t = TITLES.find(x => x.id === equippedId);
-                  if (!t) return null;
-                  const req = (t.bondHours ?? getBondHours(t.bonus)) * 3600;
-                  const done = bondingSeconds[equippedId] ?? 0;
-                  const pct = Math.min(100, (done / req) * 100);
-                  const rem = Math.max(0, req - done);
-                  return (
-                    <div className="mt-2 pt-2 border-t border-yellow-700/30">
-                      <div className="flex items-center justify-between mb-1">
-                        <span className="text-sm font-semibold" style={{ color: G.bright }}>⚡ Bonding: {t.name}</span>
-                        <span className="text-sm" style={{ color: G.boneDim }}>{fmtTimeRemaining(rem)} left</span>
-                      </div>
-                      <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                        <div className="h-full rounded-full bg-gradient-to-r from-cyan-600 to-cyan-400 transition-all"
-                             style={{width:`${pct}%`}} />
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              {/* ── How it works hint ── */}
-              <div className="px-3 py-2 rounded-lg text-sm leading-relaxed" style={{ background: G.rowBg, border: G.rowBdr, color: G.boneDim }}>
-                <span className="font-semibold" style={{ color: G.bone }}>How bonding works:</span> Unlock a title → equip ONE at a time → keep it equipped for 24–1000h (based on bonus power) → bonuses permanently applied.
-              </div>
-
-              {/* ── Filters ── */}
-              <div className="flex flex-wrap gap-1.5">
-                {(['all','earned','locked'] as const).map(f => (
-                  <button key={f} onClick={() => setTitleFilter(f)}
-                    className="px-2.5 py-1 rounded text-sm font-semibold border transition-all active:scale-95"
-                    style={titleFilter === f ? { background: 'rgba(74,100,128,0.35)', color: G.bright, border: G.rowBdrHot } : { background: G.ash, color: G.boneDim, border: G.rowBdr }}>
-                    {f === 'all' ? `All (${TITLES.length})` : f === 'earned' ? `⭐ Unlocked (${unlockedCount})` : `🔒 Locked (${TITLES.length-unlockedCount})`}
-                  </button>
-                ))}
-                <div className="flex gap-1 ml-auto">
-                  {(['all', ...TIER_ORDER] as const).map(tier => {
-                    const colors = tier === 'all' ? null : TIER_COLORS[tier];
+                  {equippedId && (() => {
+                    const t = TITLES.find(x => x.id === equippedId);
+                    if (!t) return null;
+                    const req = (t.bondHours ?? getBondHours(t.bonus)) * 3600;
+                    const done = bondingSeconds[equippedId] ?? 0;
+                    const rem = Math.max(0, req - done);
+                    const pct = Math.min(100, (done / req) * 100);
                     return (
-                      <button key={tier} onClick={() => setTitleTierFilter(tier as TitleTier | 'all')}
-                        className={`px-2 py-1 rounded text-sm font-bold border transition-all active:scale-95 ${titleTierFilter === tier && colors ? `${colors.bg} ${colors.text} ${colors.border}` : ''}`}
-                        style={titleTierFilter === tier ? (colors ? {} : { background: G.ash, color: G.bright, border: G.rowBdrHot }) : { background: G.ashDim, color: G.boneDim, border: G.rowBdr }}>
-                        {tier === 'all' ? '◉' : TIER_LABEL[tier]}
-                      </button>
+                      <div className="ml-auto flex items-center gap-2">
+                        <span className="text-sm font-semibold" style={{ color: G.bright }}>🔗 {t.name}</span>
+                        <div style={{ width: 80, height: 6, background: 'rgba(255,255,255,0.06)', borderRadius: 3, overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(to right,#0891b2,#22d3ee)', borderRadius: 3 }} />
+                        </div>
+                        <span className="text-sm" style={{ color: G.boneDim }}>{fmtTimeRemaining(rem)}</span>
+                      </div>
+                    );
+                  })()}
+                  {bonusParts.length > 0 && !equippedId && (
+                    <span className="ml-auto text-sm text-emerald-400/80">{bonusParts.join(' · ')}</span>
+                  )}
+                </div>
+
+                {/* Filters row */}
+                <div className="flex items-center gap-1.5 px-3 py-2 flex-wrap">
+                  {(['all','earned','locked'] as const).map(f => (
+                    <button key={f} onClick={() => setTitleFilter(f)}
+                      className="px-2.5 py-0.5 rounded text-sm font-semibold border transition-all"
+                      style={titleFilter === f
+                        ? { background: 'rgba(74,100,128,0.35)', color: G.bright, borderColor: 'rgba(100,140,180,0.7)', cursor: 'pointer' }
+                        : { background: 'rgba(9,11,16,0.9)', color: G.boneDim, borderColor: 'rgba(50,65,85,0.45)', cursor: 'pointer' }}>
+                      {f === 'all' ? `All (${TITLES.length})` : f === 'earned' ? `⭐ Unlocked (${unlockedCount})` : `🔒 Locked (${TITLES.length-unlockedCount})`}
+                    </button>
+                  ))}
+                  <div className="flex gap-1 ml-auto">
+                    {(['all', ...TIER_ORDER] as const).map(tier => {
+                      const colors = tier === 'all' ? null : TIER_COLORS[tier];
+                      const active = titleTierFilter === tier;
+                      return (
+                        <button key={tier} onClick={() => setTitleTierFilter(tier as TitleTier | 'all')}
+                          className={`px-2 py-0.5 rounded text-sm font-bold border transition-all ${active && colors ? `${colors.bg} ${colors.text} ${colors.border}` : ''}`}
+                          style={active ? (colors ? { cursor: 'pointer' } : { background: 'rgba(74,100,128,0.35)', color: G.bright, borderColor: 'rgba(100,140,180,0.7)', cursor: 'pointer' })
+                            : { background: 'rgba(9,11,16,0.9)', color: G.boneDim, borderColor: 'rgba(50,65,85,0.45)', cursor: 'pointer' }}>
+                          {tier === 'all' ? 'All' : TIER_LABEL[tier]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* ── Column headers ── */}
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: '20px 1fr 100px 1fr 130px',
+                gap: '0 8px',
+                alignItems: 'center',
+                padding: '4px 10px',
+                background: 'rgba(8,12,20,0.98)',
+                borderBottom: '1px solid rgba(74,98,120,0.4)',
+                position: 'sticky',
+                top: 0,
+                zIndex: 2,
+              }}>
+                {['', 'TITLE', 'TIER', 'BONUS', 'PROGRESS / ACTION'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+
+              {/* ── Rows ── */}
+              {filteredTitles.length === 0 ? (
+                <div className="text-center py-8 text-sm" style={{ color: G.boneDim }}>No titles match this filter.</div>
+              ) : (
+                <div>
+                  {filteredTitles.map((title, idx) => {
+                    const isBonded   = bondedSet.has(title.id);
+                    const isPending  = earnedSet.has(title.id);
+                    const isEquipped = equippedId === title.id;
+                    const isExpanded = huntExpanded === title.id;
+                    const bondH      = title.bondHours ?? getBondHours(title.bonus);
+                    const bondSec    = bondH * 3600;
+                    const doneSec    = bondingSeconds[title.id] ?? 0;
+                    const bondPct    = isEquipped || isBonded ? Math.min(100, (doneSec / bondSec) * 100) : 0;
+                    const remSec     = Math.max(0, bondSec - doneSec);
+                    const reqPct     = isPending || isBonded ? 100 : getTitlePct(title.requirement);
+                    const reqTxt     = getTitleProgress(title.requirement);
+                    const c          = TIER_COLORS[title.tier];
+                    const bonusStr   = fmtBonus(title.bonus);
+
+                    const statusIcon = isBonded ? '⚡' : isEquipped ? '🔗' : isPending ? '⭐' : '🔒';
+                    const nameColor  = isBonded ? c.text : isEquipped ? 'text-cyan-300' : isPending ? 'text-yellow-300' : '';
+
+                    const rowBg = isEquipped
+                      ? 'rgba(8,40,50,0.9)'
+                      : isBonded
+                      ? 'rgba(8,22,8,0.9)'
+                      : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+
+                    return (
+                      <div key={title.id}>
+                        {/* Main row */}
+                        <div
+                          onClick={() => setHuntExpanded(isExpanded ? null : title.id)}
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: '20px 1fr 100px 1fr 130px',
+                            gap: '0 8px',
+                            alignItems: 'center',
+                            padding: '5px 10px',
+                            background: rowBg,
+                            borderBottom: '1px solid rgba(40,55,75,0.35)',
+                            cursor: 'pointer',
+                            opacity: !isPending && !isBonded && !isEquipped ? 0.65 : 1,
+                          }}
+                          onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                          onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = rowBg; }}
+                        >
+                          {/* Status icon */}
+                          <span style={{ fontSize: '14px', lineHeight: 1 }}>{statusIcon}</span>
+
+                          {/* Name */}
+                          <div style={{ minWidth: 0 }}>
+                            <div className={`text-sm font-bold truncate ${nameColor}`}
+                              style={{ fontFamily: TITLE_FONTS[title.id] ? `'${TITLE_FONTS[title.id]}', serif` : undefined }}>
+                              {title.name}
+                            </div>
+                            {displayId === title.id && (
+                              <span className="text-xs font-bold" style={{ color: '#fb923c' }}>📌 on profile</span>
+                            )}
+                          </div>
+
+                          {/* Tier badge */}
+                          <div className={`text-sm font-bold px-1.5 py-0.5 rounded text-center truncate ${c.bg} ${c.text} ${c.border}`} style={{ border: undefined }}>
+                            {TIER_LABEL[title.tier]}
+                          </div>
+
+                          {/* Bonus */}
+                          <div className={`text-sm font-semibold truncate ${isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : ''}`}
+                            style={{ color: !isBonded && !isPending && !isEquipped ? G.boneDim : undefined }}>
+                            {bonusStr}
+                          </div>
+
+                          {/* Progress / action */}
+                          <div style={{ minWidth: 0 }}>
+                            {isBonded ? (
+                              <span className="text-sm text-emerald-500 font-semibold">⚡ Bonded</span>
+                            ) : isEquipped ? (
+                              <div>
+                                <div style={{ height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 }}>
+                                  <div style={{ height: '100%', width: `${bondPct}%`, background: 'linear-gradient(to right,#0891b2,#22d3ee)' }} />
+                                </div>
+                                <span className="text-sm" style={{ color: G.boneDim }}>{fmtTimeRemaining(remSec)} left</span>
+                              </div>
+                            ) : isPending ? (
+                              <div className="flex items-center gap-1.5">
+                                {doneSec > 0 && (
+                                  <div style={{ flex: 1, height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden' }}>
+                                    <div style={{ height: '100%', width: `${bondPct}%`, background: 'rgba(234,179,8,0.5)' }} />
+                                  </div>
+                                )}
+                                <button
+                                  onClick={e => { e.stopPropagation(); dispatch({ type: 'EQUIP_TITLE', payload: { titleId: title.id } }); }}
+                                  disabled={!!equippedId}
+                                  className="text-sm font-bold px-2 py-0.5 rounded border transition-all"
+                                  style={equippedId
+                                    ? { background: 'rgba(9,11,16,0.9)', color: G.boneDim, borderColor: 'rgba(50,65,85,0.4)', cursor: 'not-allowed' }
+                                    : { background: 'rgba(74,100,128,0.3)', color: G.bright, borderColor: 'rgba(100,140,180,0.6)', cursor: 'pointer' }}>
+                                  {equippedId ? 'In use' : 'Equip'}
+                                </button>
+                              </div>
+                            ) : (
+                              <div>
+                                <div style={{ height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 }}>
+                                  <div style={{ height: '100%', width: `${reqPct}%`, background: 'rgba(74,98,120,0.6)' }} />
+                                </div>
+                                <span className="text-sm truncate" style={{ color: G.boneDim }}>{reqTxt}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Expanded detail */}
+                        {isExpanded && (
+                          <div style={{
+                            padding: '8px 12px',
+                            background: 'rgba(4,7,14,0.99)',
+                            borderBottom: '1px solid rgba(74,98,120,0.5)',
+                            borderLeft: '3px solid rgba(74,98,120,0.5)',
+                          }}>
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px' }}>
+                              <div>
+                                <div className="text-sm italic mb-1.5" style={{ color: G.boneDim }}>{title.flavor}</div>
+                                <div className={`text-sm font-semibold mb-2 ${isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : ''}`}>
+                                  {bonusStr || '—'}
+                                </div>
+                                {!isBonded && <div className="text-sm" style={{ color: G.boneDim }}>Bond time: <span style={{ color: G.bone }}>{bondH}h</span></div>}
+                              </div>
+                              <div className="flex flex-col gap-1.5">
+                                {isEquipped && (
+                                  <button onClick={e => { e.stopPropagation(); dispatch({ type: 'UNEQUIP_TITLE' }); }}
+                                    className="w-full py-1 rounded text-sm font-bold border"
+                                    style={{ background: 'rgba(9,11,16,0.9)', color: G.bone, borderColor: 'rgba(50,65,85,0.5)', cursor: 'pointer' }}>
+                                    Unequip
+                                  </button>
+                                )}
+                                {isBonded && (
+                                  <div className="text-sm text-emerald-500 font-medium">⚡ Permanently bonded</div>
+                                )}
+                                {(isBonded || isPending) && (
+                                  <button
+                                    onClick={e => { e.stopPropagation(); dispatch({ type: 'SET_DISPLAY_TITLE', payload: { titleId: displayId === title.id ? null : title.id } }); }}
+                                    className="w-full py-1 rounded text-sm font-bold border"
+                                    style={displayId === title.id
+                                      ? { background: 'rgba(251,146,60,0.15)', color: '#fb923c', borderColor: 'rgba(251,146,60,0.45)', cursor: 'pointer' }
+                                      : { background: 'rgba(9,11,16,0.9)', color: G.boneDim, borderColor: 'rgba(50,65,85,0.45)', cursor: 'pointer' }}>
+                                    {displayId === title.id ? '✕ Remove from Profile' : '📌 Display on Profile'}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     );
                   })}
                 </div>
-              </div>
-
-              {/* ── Tier sections ── */}
-              {filteredTitles.length === 0 ? (
-                <div className="text-center py-8 text-base" style={{ color: G.boneDim }}>No titles match this filter.</div>
-              ) : (
-                TIER_ORDER.filter(tier =>
-                  (titleTierFilter === 'all' || titleTierFilter === tier) &&
-                  filteredTitles.some(t => t.tier === tier)
-                ).map(tier => {
-                  const tierTitles = filteredTitles.filter(t => t.tier === tier);
-                  const c = TIER_COLORS[tier];
-                  const tierBonded = tierTitles.filter(t => bondedSet.has(t.id)).length;
-                  const tierUnlocked = tierTitles.filter(t => bondedSet.has(t.id) || earnedSet.has(t.id)).length;
-                  return (
-                    <div key={tier}>
-                      <div className={`text-sm uppercase tracking-widest font-bold mb-2 ${c.text}`}>
-                        {TIER_LABEL[tier]} — <span className="text-emerald-400">{tierBonded}</span>/{tierTitles.length} bonded
-                        {tierUnlocked > tierBonded && <span className="text-yellow-500/80"> · {tierUnlocked-tierBonded} pending</span>}
-                      </div>
-                      <div className="grid grid-cols-2 gap-2">
-                        {tierTitles.map(title => {
-                          const isBonded   = bondedSet.has(title.id);
-                          const isPending  = earnedSet.has(title.id);
-                          const isEquipped = equippedId === title.id;
-                          const bondH      = title.bondHours ?? getBondHours(title.bonus);
-                          const bondSec    = bondH * 3600;
-                          const doneSec    = bondingSeconds[title.id] ?? 0;
-                          const bondPct    = isEquipped || isBonded ? Math.min(100, (doneSec / bondSec) * 100) : 0;
-                          const remSec     = Math.max(0, bondSec - doneSec);
-                          const reqPct     = isPending || isBonded ? 100 : getTitlePct(title.requirement);
-                          const reqTxt     = getTitleProgress(title.requirement);
-
-                          return (
-                            <div key={title.id}
-                              className={`rounded-lg border p-2.5 flex flex-col gap-1.5 transition-all ${
-                                isBonded   ? `${c.bg} ${c.border}`
-                                : isEquipped ? ''
-                                : isPending  ? ''
-                                :              'opacity-60'
-                              }`}>
-
-                              {/* Name row */}
-                              <div className="flex items-start justify-between gap-1">
-                                <span className={`font-bold leading-tight ${
-                                  isBonded ? c.text : isPending ? 'text-yellow-300' : ''
-                                }`} style={{
-                                  fontFamily: TITLE_FONTS[title.id] ? `'${TITLE_FONTS[title.id]}', serif` : undefined,
-                                  fontSize: TITLE_FONTS[title.id] ? (TITLE_FONT_SIZES[TITLE_FONTS[title.id]] ?? '0.88rem') : '1rem',
-                                }}>
-                                  {isBonded ? '⚡' : isEquipped ? '🔗' : isPending ? '⭐' : '🔒'} {title.name}
-                                </span>
-                                <div className="flex items-center gap-1 flex-shrink-0">
-                                  {isBonded && <span className={`text-sm font-black ${c.text}`}>✓</span>}
-                                  {displayId === title.id && (
-                                    <span className="text-[9px] font-black px-1 py-0.5 rounded"
-                                      style={{ background: 'rgba(251,146,60,0.2)', color: '#fb923c' }}>
-                                      ON PROFILE
-                                    </span>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Flavor */}
-                              <div className="text-sm leading-snug" style={{ color: G.boneDim }}>{title.flavor}</div>
-
-                              {/* Bonus */}
-                              <div className={`text-sm font-semibold leading-snug ${
-                                isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : ''
-                              }`}>
-                                {fmtBonus(title.bonus)}
-                              </div>
-
-                              {/* Locked: unlock progress */}
-                              {!isPending && !isBonded && (
-                                <div>
-                                  <div className="w-full h-1 rounded-full overflow-hidden mb-1" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                                    <div className="h-full transition-all" style={{ width:`${reqPct}%`, background: 'rgba(74,98,120,0.6)' }} />
-                                  </div>
-                                  <div className="text-sm truncate" style={{ color: G.boneDim }}>{reqTxt}</div>
-                                </div>
-                              )}
-
-                              {/* Pending (unequipped): show bond time + equip button */}
-                              {isPending && !isEquipped && (
-                                <div className="flex flex-col gap-1.5 mt-0.5">
-                                  <div className="text-sm text-yellow-600">Bond time: {bondH}h</div>
-                                  {doneSec > 0 && (
-                                    <div>
-                                      <div className="w-full h-1 rounded-full overflow-hidden mb-1" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                                        <div className="h-full bg-yellow-500/50 transition-all" style={{width:`${bondPct}%`}} />
-                                      </div>
-                                      <div className="text-sm" style={{ color: G.boneDim }}>{fmtTimeRemaining(remSec)} left</div>
-                                    </div>
-                                  )}
-                                  <button
-                                    onClick={() => dispatch({ type: 'EQUIP_TITLE', payload: { titleId: title.id } })}
-                                    disabled={!!equippedId}
-                                    className="w-full py-1 rounded text-sm font-bold border transition-all active:scale-95"
-                                    style={equippedId ? { background: G.ashDim, color: G.boneDim, border: G.rowBdr, cursor: 'not-allowed' } : { background: G.ash, color: G.bright, border: G.rowBdrHot }}>
-                                    {equippedId ? 'Slot in use' : 'Equip to Bond'}
-                                  </button>
-                                </div>
-                              )}
-
-                              {/* Bonding (equipped): show timer + unequip */}
-                              {isEquipped && (
-                                <div className="flex flex-col gap-1.5 mt-0.5">
-                                  <div>
-                                    <div className="flex justify-between text-sm mb-1">
-                                      <span className="font-semibold" style={{ color: G.bright }}>Bonding…</span>
-                                      <span style={{ color: G.boneDim }}>{fmtTimeRemaining(remSec)} left</span>
-                                    </div>
-                                    <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                                      <div className="h-full rounded-full bg-gradient-to-r from-cyan-600 to-cyan-300 transition-all"
-                                           style={{width:`${bondPct}%`}} />
-                                    </div>
-                                  </div>
-                                  <button
-                                    onClick={() => dispatch({ type: 'UNEQUIP_TITLE' })}
-                                    className="w-full py-1 rounded text-sm font-bold border transition-all active:scale-95" style={{ background: G.ash, color: G.bone, border: G.rowBdr }}>
-                                    Unequip
-                                  </button>
-                                </div>
-                              )}
-
-                              {/* Bonded */}
-                              {isBonded && (
-                                <div className="text-sm text-emerald-500/80 mt-0.5 font-medium">⚡ Permanently bonded</div>
-                              )}
-
-                              {/* Display on Profile — available to any earned or bonded title */}
-                              {(isBonded || isPending) && (
-                                <button
-                                  onClick={() => dispatch({
-                                    type: 'SET_DISPLAY_TITLE',
-                                    payload: { titleId: displayId === title.id ? null : title.id },
-                                  })}
-                                  className="w-full py-1 rounded text-xs font-bold border transition-all active:scale-95 mt-0.5"
-                                  style={displayId === title.id ? {
-                                    background: 'rgba(251,146,60,0.15)',
-                                    color: '#fb923c',
-                                    borderColor: 'rgba(251,146,60,0.45)',
-                                    cursor: 'pointer',
-                                  } : {
-                                    background: G.ash,
-                                    color: G.boneDim,
-                                    borderColor: 'rgba(50,65,85,0.45)',
-                                    cursor: 'pointer',
-                                  }}>
-                                  {displayId === title.id ? '✕ Remove from Profile' : '📌 Display on Profile'}
-                                </button>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  );
-                })
               )}
             </div>
           );
