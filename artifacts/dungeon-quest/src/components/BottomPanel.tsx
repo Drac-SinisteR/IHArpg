@@ -407,6 +407,162 @@ const STAT_LABEL: Record<string, string> = {
 
 const TIER_LABEL_ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
 
+const MAT_RARITY_COL: Record<string, string> = {
+  common: '#cbd5e1', uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
+};
+
+// ── Material ingredient row with hover tooltip ───────────────────────────────
+
+function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
+  const [hovered, setHovered] = useState(false);
+  const [tipPos, setTipPos] = useState({ x: 0, y: 0 });
+  const mat = MATERIAL_BY_ID[materialId];
+  const have = fm[materialId] ?? 0;
+  const enough = have >= qty;
+  const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    setTipPos({ x: e.clientX, y: e.clientY });
+  };
+
+  return (
+    <div className="relative"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onMouseMove={handleMouseMove}>
+      <div className="flex items-center gap-3 px-3 py-3 rounded-xl transition-all"
+        style={{
+          background: enough ? 'rgba(74,222,128,0.07)' : 'rgba(248,113,113,0.07)',
+          border: `1px solid ${enough
+            ? (hovered ? 'rgba(74,222,128,0.55)' : 'rgba(74,222,128,0.25)')
+            : (hovered ? 'rgba(248,113,113,0.55)' : 'rgba(248,113,113,0.25)')}`,
+          boxShadow: hovered ? (enough ? '0 0 10px rgba(74,222,128,0.1)' : '0 0 10px rgba(248,113,113,0.1)') : 'none',
+          cursor: 'default',
+          transition: 'border-color 0.15s, box-shadow 0.15s',
+        }}>
+        <span className="text-2xl flex-shrink-0 leading-none">{mat?.emoji ?? '❓'}</span>
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-bold leading-tight" style={{ color: '#f1f5f9' }}>{mat?.name ?? materialId}</div>
+          {mat && (
+            <div className="text-xs mt-0.5 font-semibold capitalize" style={{ color: rarityCol }}>
+              {mat.rarity} · Zone {mat.zone}
+            </div>
+          )}
+        </div>
+        <div className="text-right flex-shrink-0">
+          <div className="text-base font-black tabular-nums leading-tight" style={{ color: enough ? '#4ade80' : '#f87171' }}>
+            {fmtN(have)}<span style={{ color: '#64748b', fontWeight: 400 }}>/</span>{fmtN(qty)}
+          </div>
+          <div className="text-xs font-semibold mt-0.5" style={{ color: enough ? '#4ade80' : '#f87171' }}>
+            {enough ? '✓ Ready' : `Need ${fmtN(qty - have)} more`}
+          </div>
+        </div>
+      </div>
+
+      {/* Fixed-position tooltip */}
+      {hovered && mat && (() => {
+        const tipX = Math.min(tipPos.x + 14, (typeof window !== 'undefined' ? window.innerWidth : 400) - 250);
+        const tipY = Math.max(8, tipPos.y - 100);
+        return (
+          <div style={{
+            position: 'fixed', left: tipX, top: tipY, width: 240, zIndex: 9999,
+            background: 'rgba(6,9,18,0.98)',
+            border: `1px solid ${rarityCol}55`,
+            borderRadius: 14, padding: '12px 14px', pointerEvents: 'none',
+            boxShadow: `0 12px 40px rgba(0,0,0,0.9), 0 0 16px ${rarityCol}22`,
+          }}>
+            <div className="flex items-center gap-2.5 mb-2">
+              <span style={{ fontSize: '1.75rem', lineHeight: 1 }}>{mat.emoji}</span>
+              <div>
+                <div style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '0.9rem', lineHeight: 1.2 }}>{mat.name}</div>
+                <div style={{ color: rarityCol, fontSize: '0.72rem', fontWeight: 700, textTransform: 'capitalize', marginTop: 2 }}>
+                  {mat.rarity} · Zone {mat.zone}
+                </div>
+              </div>
+            </div>
+            <div style={{ color: '#e2e8f0', fontSize: '0.75rem', lineHeight: 1.55, borderTop: `1px solid ${rarityCol}25`, paddingTop: 10 }}>
+              {mat.description}
+            </div>
+            <div style={{ marginTop: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem' }}>
+              <span style={{ color: '#94a3b8', fontWeight: 600 }}>In your stash</span>
+              <span style={{ color: have >= qty ? '#4ade80' : '#f87171', fontWeight: 800, fontFamily: 'monospace', fontSize: '0.85rem' }}>
+                {fmtN(have)} / {fmtN(qty)}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+// ── Compact potion ingredient chip with tooltip ──────────────────────────────
+
+function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
+  const [hovered, setHovered] = useState(false);
+  const [tipPos, setTipPos] = useState({ x: 0, y: 0 });
+  const mat = MATERIAL_BY_ID[materialId];
+  const have = fm[materialId] ?? 0;
+  const ok = have >= qty;
+  const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
+
+  return (
+    <div className="relative inline-block"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onMouseMove={e => setTipPos({ x: e.clientX, y: e.clientY })}>
+      <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl transition-all"
+        style={{
+          background: ok ? 'rgba(74,222,128,0.08)' : 'rgba(248,113,113,0.08)',
+          border: `1px solid ${ok ? (hovered ? 'rgba(74,222,128,0.6)' : 'rgba(74,222,128,0.25)') : (hovered ? 'rgba(248,113,113,0.6)' : 'rgba(248,113,113,0.25)')}`,
+          cursor: 'default', transition: 'border-color 0.15s',
+        }}>
+        <span style={{ fontSize: '1rem', lineHeight: 1 }}>{mat?.emoji ?? '❓'}</span>
+        <div>
+          <div style={{ color: '#f1f5f9', fontSize: '0.72rem', fontWeight: 700, lineHeight: 1.2 }}>{mat?.name ?? materialId}</div>
+          <div style={{ color: ok ? '#4ade80' : '#f87171', fontSize: '0.68rem', fontWeight: 600, fontFamily: 'monospace' }}>
+            {fmtN(have)}/{fmtN(qty)} {ok ? '✓' : '✗'}
+          </div>
+        </div>
+      </div>
+
+      {hovered && mat && (() => {
+        const tipX = Math.min(tipPos.x + 14, (typeof window !== 'undefined' ? window.innerWidth : 400) - 250);
+        const tipY = Math.max(8, tipPos.y - 100);
+        return (
+          <div style={{
+            position: 'fixed', left: tipX, top: tipY, width: 230, zIndex: 9999,
+            background: 'rgba(6,9,18,0.98)', border: `1px solid ${rarityCol}55`,
+            borderRadius: 12, padding: '10px 12px', pointerEvents: 'none',
+            boxShadow: `0 12px 40px rgba(0,0,0,0.9), 0 0 12px ${rarityCol}22`,
+          }}>
+            <div className="flex items-center gap-2 mb-1.5">
+              <span style={{ fontSize: '1.5rem', lineHeight: 1 }}>{mat.emoji}</span>
+              <div>
+                <div style={{ color: '#f1f5f9', fontWeight: 800, fontSize: '0.85rem' }}>{mat.name}</div>
+                <div style={{ color: rarityCol, fontSize: '0.7rem', fontWeight: 700, textTransform: 'capitalize' }}>
+                  {mat.rarity} · Zone {mat.zone}
+                </div>
+              </div>
+            </div>
+            <div style={{ color: '#e2e8f0', fontSize: '0.72rem', lineHeight: 1.5, borderTop: `1px solid ${rarityCol}25`, paddingTop: 8 }}>
+              {mat.description}
+            </div>
+            <div style={{ marginTop: 8, display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem' }}>
+              <span style={{ color: '#94a3b8', fontWeight: 600 }}>Stash</span>
+              <span style={{ color: ok ? '#4ade80' : '#f87171', fontWeight: 800, fontFamily: 'monospace' }}>
+                {fmtN(have)} / {fmtN(qty)}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
+
+// ── GearCraftingPane ─────────────────────────────────────────────────────────
+
 function GearCraftingPane({ slot, typeDefs, }: {
   slot: CraftedGearSlot;
   typeDefs: Array<{ id: string; name: string; emoji: string; description: string }>;
@@ -427,15 +583,15 @@ function GearCraftingPane({ slot, typeDefs, }: {
   const equippedTypeDef = typeDefs.find(t => t.id === (equipped?.typeId ?? ''));
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {/* Equipped indicator */}
       {equipped && (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg"
-          style={{ background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.25)' }}>
-          <span className="text-xl">{equippedTypeDef?.emoji ?? '⚔️'}</span>
+        <div className="flex items-center gap-3 px-4 py-3 rounded-xl"
+          style={{ background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.3)' }}>
+          <span className="text-2xl">{equippedTypeDef?.emoji ?? '⚔️'}</span>
           <div className="flex-1 min-w-0">
-            <div className="text-xs font-black" style={{ color: '#4ade80' }}>Equipped</div>
-            <div className="text-[11px] truncate" style={{ color: '#94a3b8' }}>
+            <div className="text-sm font-black" style={{ color: '#4ade80' }}>Currently Equipped</div>
+            <div className="text-sm font-semibold truncate" style={{ color: '#e2e8f0' }}>
               {equippedTypeDef?.name ?? ''} {TIER_LABEL_ROM[equipped.tier - 1]}
             </div>
           </div>
@@ -444,26 +600,26 @@ function GearCraftingPane({ slot, typeDefs, }: {
 
       {/* Type grid: 4 columns */}
       <div>
-        <div className="text-[9px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>Choose Type</div>
-        <div className="grid grid-cols-4 gap-1">
+        <div className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: '#cbd5e1' }}>Choose Type</div>
+        <div className="grid grid-cols-4 gap-1.5">
           {typeDefs.map(t => {
             const isEq = equipped?.typeId === t.id;
             const isSel = typeId === t.id;
             return (
               <button key={t.id}
                 onClick={() => { setTypeId(t.id); setTier(1); }}
-                className="px-1 py-1.5 rounded-lg text-center transition-all active:scale-95"
+                className="px-1 py-2 rounded-xl text-center transition-all active:scale-95"
                 title={t.description}
                 style={{
-                  background: isSel ? 'rgba(251,146,60,0.18)' : isEq ? 'rgba(74,222,128,0.08)' : 'rgba(30,41,59,0.6)',
-                  border: `1px solid ${isSel ? 'rgba(251,146,60,0.5)' : isEq ? 'rgba(74,222,128,0.3)' : 'rgba(51,65,85,0.4)'}`,
+                  background: isSel ? 'rgba(251,146,60,0.2)' : isEq ? 'rgba(74,222,128,0.1)' : 'rgba(30,41,59,0.7)',
+                  border: `1px solid ${isSel ? 'rgba(251,146,60,0.6)' : isEq ? 'rgba(74,222,128,0.4)' : 'rgba(51,65,85,0.5)'}`,
                   cursor: 'pointer',
                 }}>
-                <div className="text-sm leading-none">{t.emoji}</div>
-                <div className="text-[8px] font-bold mt-0.5 leading-tight" style={{ color: isSel ? '#fb923c' : isEq ? '#4ade80' : '#64748b' }}>
-                  {t.name.split(' ').slice(0, 2).join(' ').substring(0, 8)}
+                <div className="text-lg leading-none">{t.emoji}</div>
+                <div className="text-[10px] font-bold mt-1 leading-tight" style={{ color: isSel ? '#fb923c' : isEq ? '#4ade80' : '#cbd5e1' }}>
+                  {t.name.split(' ').slice(0, 2).join(' ').substring(0, 9)}
                 </div>
-                {isEq && <div className="text-[8px]" style={{ color: '#4ade80' }}>{TIER_LABEL_ROM[(equipped?.tier ?? 1) - 1]}</div>}
+                {isEq && <div className="text-[10px] font-black mt-0.5" style={{ color: '#4ade80' }}>{TIER_LABEL_ROM[(equipped?.tier ?? 1) - 1]}</div>}
               </button>
             );
           })}
@@ -472,8 +628,8 @@ function GearCraftingPane({ slot, typeDefs, }: {
 
       {/* Tier grid: 5 columns */}
       <div>
-        <div className="text-[9px] font-bold uppercase tracking-widest mb-1.5" style={{ color: '#475569' }}>Choose Tier</div>
-        <div className="grid grid-cols-5 gap-1">
+        <div className="text-xs font-black uppercase tracking-widest mb-2" style={{ color: '#cbd5e1' }}>Choose Tier</div>
+        <div className="grid grid-cols-5 gap-1.5">
           {TIER_LABEL_ROM.map((lbl, i) => {
             const t = i + 1;
             const isSel = tier === t;
@@ -481,13 +637,13 @@ function GearCraftingPane({ slot, typeDefs, }: {
             return (
               <button key={t}
                 onClick={() => setTier(t)}
-                className="py-1.5 rounded-lg text-center transition-all active:scale-95"
+                className="py-2 rounded-xl text-center transition-all active:scale-95"
                 style={{
-                  background: isEq ? 'rgba(74,222,128,0.18)' : isSel ? 'rgba(251,146,60,0.18)' : 'rgba(30,41,59,0.5)',
-                  border: `1px solid ${isEq ? 'rgba(74,222,128,0.4)' : isSel ? 'rgba(251,146,60,0.4)' : 'rgba(51,65,85,0.3)'}`,
+                  background: isEq ? 'rgba(74,222,128,0.2)' : isSel ? 'rgba(251,146,60,0.2)' : 'rgba(30,41,59,0.6)',
+                  border: `1px solid ${isEq ? 'rgba(74,222,128,0.5)' : isSel ? 'rgba(251,146,60,0.5)' : 'rgba(51,65,85,0.4)'}`,
                   cursor: 'pointer',
                 }}>
-                <div className="text-xs font-black" style={{ color: isEq ? '#4ade80' : isSel ? '#fb923c' : '#475569' }}>{lbl}</div>
+                <div className="text-sm font-black" style={{ color: isEq ? '#4ade80' : isSel ? '#fb923c' : '#cbd5e1' }}>{lbl}</div>
               </button>
             );
           })}
@@ -496,73 +652,56 @@ function GearCraftingPane({ slot, typeDefs, }: {
 
       {/* Recipe card */}
       {def && (
-        <div className="rounded-xl border p-3" style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(251,146,60,0.15)' }}>
-          <div className="flex items-start justify-between gap-2 mb-2">
+        <div className="rounded-2xl border p-4" style={{ background: 'rgba(13,17,23,0.95)', borderColor: 'rgba(251,146,60,0.2)' }}>
+          <div className="flex items-start justify-between gap-3 mb-3">
             <div>
-              <div className="text-sm font-black leading-tight" style={{ color: '#fb923c' }}>{def.name}</div>
-              <div className="text-[10px] mt-0.5 leading-snug" style={{ color: '#475569' }}>
+              <div className="text-base font-black leading-tight" style={{ color: '#fb923c' }}>{def.name}</div>
+              <div className="text-sm mt-1 leading-snug font-medium" style={{ color: '#e2e8f0' }}>
                 {typeDefs.find(t => t.id === typeId)?.description}
               </div>
             </div>
-            <span className="text-2xl flex-shrink-0">{def.emoji}</span>
+            <span className="text-3xl flex-shrink-0">{def.emoji}</span>
           </div>
 
           {/* Stats */}
-          <div className="flex flex-wrap gap-1 mb-2.5">
+          <div className="flex flex-wrap gap-1.5 mb-4">
             {Object.entries(def.stats).filter(([, v]) => v && (v as number) !== 0).map(([k, v]) => (
-              <span key={k} className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                style={{ background: 'rgba(251,146,60,0.10)', color: '#fdba74' }}>
+              <span key={k} className="text-xs font-bold px-2.5 py-1 rounded-full"
+                style={{ background: 'rgba(251,146,60,0.12)', color: '#fdba74', border: '1px solid rgba(251,146,60,0.2)' }}>
                 {STAT_LABEL[k] ?? k} {fmtStatValue(k, v as number)}
               </span>
             ))}
             {isEquipped && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                style={{ background: 'rgba(74,222,128,0.15)', color: '#4ade80' }}>✓ Equipped</span>
+              <span className="text-xs font-bold px-2.5 py-1 rounded-full"
+                style={{ background: 'rgba(74,222,128,0.15)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.3)' }}>✓ Equipped</span>
             )}
           </div>
 
-          {/* Ingredients */}
-          <div className="flex flex-col gap-1 mb-2.5">
-            <div className="text-[9px] font-bold uppercase tracking-widest" style={{ color: '#475569' }}>Recipe</div>
-            {def.recipe.map(ing => {
-              const mat = MATERIAL_BY_ID[ing.materialId];
-              const have = fm[ing.materialId] ?? 0;
-              const enough = have >= ing.qty;
-              return (
-                <div key={ing.materialId}
-                  className="flex items-center gap-2 px-2 py-1 rounded-lg"
-                  style={{
-                    background: enough ? 'rgba(74,222,128,0.06)' : 'rgba(248,113,113,0.06)',
-                    border: `1px solid ${enough ? 'rgba(74,222,128,0.18)' : 'rgba(248,113,113,0.18)'}`,
-                  }}>
-                  <span className="text-base leading-none">{mat?.emoji ?? '❓'}</span>
-                  <div className="flex-1 min-w-0 text-xs font-bold truncate" style={{ color: '#e2e8f0' }}>
-                    {mat?.name ?? ing.materialId}
-                  </div>
-                  <div className="text-[10px] tabular-nums flex-shrink-0"
-                    style={{ color: enough ? '#4ade80' : '#f87171' }}>
-                    {fmtN(have)}/{fmtN(ing.qty)}
-                  </div>
-                </div>
-              );
-            })}
+          {/* Ingredients — hover for tooltip */}
+          <div className="flex flex-col gap-2 mb-4">
+            <div className="text-xs font-black uppercase tracking-widest" style={{ color: '#cbd5e1' }}>
+              Recipe — hover an ingredient to see details
+            </div>
+            {def.recipe.map(ing => (
+              <MatIngredientRow key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+            ))}
           </div>
 
           <button
             disabled={!canCraft || isEquipped}
             onClick={() => dispatch({ type: 'CRAFT_COMBAT_GEAR', payload: { slot, typeId, tier } })}
-            className="w-full rounded-xl py-2.5 text-sm font-black uppercase tracking-widest transition-all active:scale-95"
+            className="w-full rounded-xl py-3 text-base font-black uppercase tracking-widest transition-all active:scale-95"
             style={isEquipped ? {
-              background: 'rgba(74,222,128,0.10)', color: '#4ade80', cursor: 'default',
-              border: '1px solid rgba(74,222,128,0.25)',
+              background: 'rgba(74,222,128,0.12)', color: '#4ade80', cursor: 'default',
+              border: '1px solid rgba(74,222,128,0.3)',
             } : canCraft ? {
               background: 'linear-gradient(135deg, #c2410c, #fb923c)', color: '#fff',
-              boxShadow: '0 0 20px rgba(251,146,60,0.35)', cursor: 'pointer',
+              boxShadow: '0 0 24px rgba(251,146,60,0.4)', cursor: 'pointer',
             } : {
-              background: 'rgba(30,41,59,0.6)', color: '#475569',
-              cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.4)',
+              background: 'rgba(20,30,50,0.8)', color: '#94a3b8',
+              cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.5)',
             }}>
-            {isEquipped ? '✓ Currently Equipped' : canCraft ? `🔨 Craft & Equip` : '🔨 Need More Materials'}
+            {isEquipped ? '✓ Currently Equipped' : canCraft ? `🔨 Craft & Equip` : '🔨 Collect More Materials'}
           </button>
         </div>
       )}
@@ -579,58 +718,52 @@ function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Recor
   const remaining = isActive ? state.combatXpPotionExpiry! - now : 0;
   return (
     <div>
-      <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: '#60a5fa' }}>⭐ XP Elixirs</div>
+      <div className="text-sm font-black uppercase tracking-widest mb-3" style={{ color: '#60a5fa' }}>⭐ XP Elixirs</div>
       {isActive && (
-        <div className="mb-2 px-3 py-2 rounded-lg flex items-center gap-2"
-          style={{ background: 'rgba(96,165,250,0.08)', border: '1px solid rgba(96,165,250,0.3)' }}>
-          <span className="text-lg">⭐</span>
-          <div className="text-xs" style={{ color: '#93c5fd' }}>
-            <span className="font-black">×{state.combatXpPotionMult?.toFixed(1)} XP</span> active — {fmtPotionCountdown(remaining)} left
+        <div className="mb-3 px-4 py-3 rounded-xl flex items-center gap-3"
+          style={{ background: 'rgba(96,165,250,0.1)', border: '1px solid rgba(96,165,250,0.35)' }}>
+          <span className="text-2xl">⭐</span>
+          <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>
+            <span className="font-black" style={{ color: '#93c5fd' }}>×{state.combatXpPotionMult?.toFixed(1)} XP</span>
+            {' '}active — {fmtPotionCountdown(remaining)} remaining
           </div>
         </div>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-3">
         {XP_POTION_DEFS.map(pot => {
           const have = fm[pot.key] ?? 0;
           const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
           return (
-            <div key={pot.key} className="rounded-lg p-2.5 border flex flex-col gap-1.5"
-              style={{ background: 'rgba(13,17,23,0.8)', borderColor: 'rgba(96,165,250,0.15)' }}>
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{pot.emoji}</span>
+            <div key={pot.key} className="rounded-2xl border flex flex-col gap-3 p-4"
+              style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(96,165,250,0.2)' }}>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl flex-shrink-0">{pot.emoji}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-black" style={{ color: '#93c5fd' }}>{pot.name}</div>
-                  <div className="text-[10px]" style={{ color: '#64748b' }}>
-                    ×{pot.xpMult} XP · {Math.round(pot.durationMs / 60000)} min · {have} in stock
+                  <div className="text-sm font-black" style={{ color: '#93c5fd' }}>{pot.name}</div>
+                  <div className="text-sm font-semibold mt-0.5" style={{ color: '#e2e8f0' }}>
+                    ×{pot.xpMult} XP · {Math.round(pot.durationMs / 60000)} min · <span style={{ color: have > 0 ? '#4ade80' : '#94a3b8' }}>{have} in stock</span>
                   </div>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex gap-2 flex-shrink-0">
                   <button disabled={!canCraft} onClick={() => dispatch({ type: 'CRAFT_XP_POTION', payload: { key: pot.key } })}
-                    className="text-[10px] font-black px-2 py-1 rounded-lg transition-all active:scale-95"
-                    style={canCraft ? { background: 'rgba(96,165,250,0.2)', color: '#93c5fd', cursor: 'pointer' }
-                      : { background: 'rgba(30,41,59,0.4)', color: '#475569', cursor: 'not-allowed' }}>
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={canCraft ? { background: 'rgba(96,165,250,0.22)', color: '#93c5fd', cursor: 'pointer', border: '1px solid rgba(96,165,250,0.4)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
                     Craft
                   </button>
                   <button disabled={have <= 0 || isActive} onClick={() => dispatch({ type: 'USE_XP_POTION', payload: { key: pot.key } })}
-                    className="text-[10px] font-black px-2 py-1 rounded-lg transition-all active:scale-95"
-                    style={have > 0 && !isActive ? { background: 'rgba(96,165,250,0.3)', color: '#bfdbfe', cursor: 'pointer' }
-                      : { background: 'rgba(30,41,59,0.4)', color: '#475569', cursor: 'not-allowed' }}>
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={have > 0 && !isActive ? { background: 'rgba(96,165,250,0.32)', color: '#bfdbfe', cursor: 'pointer', border: '1px solid rgba(96,165,250,0.5)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
                     Use
                   </button>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-1">
-                {pot.recipe.map(ing => {
-                  const mat = MATERIAL_BY_ID[ing.materialId];
-                  const h = fm[ing.materialId] ?? 0;
-                  const ok = h >= ing.qty;
-                  return (
-                    <span key={ing.materialId} className="text-[9px] px-1.5 py-0.5 rounded-full"
-                      style={{ background: ok ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.1)', color: ok ? '#4ade80' : '#f87171' }}>
-                      {mat?.emoji} {h}/{ing.qty}
-                    </span>
-                  );
-                })}
+              {/* Ingredient chips with tooltips */}
+              <div className="flex flex-wrap gap-2">
+                {pot.recipe.map(ing => (
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                ))}
               </div>
             </div>
           );
@@ -645,58 +778,52 @@ function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: R
   const isActive = (state.gatherPotionTicksLeft ?? 0) > 0;
   return (
     <div>
-      <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: '#34d399' }}>🌿 Gathering Tonics</div>
+      <div className="text-sm font-black uppercase tracking-widest mb-3" style={{ color: '#34d399' }}>🌿 Gathering Tonics</div>
       {isActive && (
-        <div className="mb-2 px-3 py-2 rounded-lg flex items-center gap-2"
-          style={{ background: 'rgba(52,211,153,0.08)', border: '1px solid rgba(52,211,153,0.3)' }}>
-          <span className="text-lg">🌿</span>
-          <div className="text-xs" style={{ color: '#6ee7b7' }}>
-            <span className="font-black">×{state.gatherPotionMult?.toFixed(1)} Gather XP</span> — {state.gatherPotionTicksLeft} gathers left
+        <div className="mb-3 px-4 py-3 rounded-xl flex items-center gap-3"
+          style={{ background: 'rgba(52,211,153,0.1)', border: '1px solid rgba(52,211,153,0.35)' }}>
+          <span className="text-2xl">🌿</span>
+          <div className="text-sm font-semibold" style={{ color: '#e2e8f0' }}>
+            <span className="font-black" style={{ color: '#6ee7b7' }}>×{state.gatherPotionMult?.toFixed(1)} Gather XP</span>
+            {' '}— <span style={{ color: '#4ade80' }}>{state.gatherPotionTicksLeft?.toLocaleString()}</span> gathers left
           </div>
         </div>
       )}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-3">
         {GATHER_POTION_DEFS.map(pot => {
           const have = fm[pot.key] ?? 0;
           const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
           return (
-            <div key={pot.key} className="rounded-lg p-2.5 border flex flex-col gap-1.5"
-              style={{ background: 'rgba(13,17,23,0.8)', borderColor: 'rgba(52,211,153,0.15)' }}>
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{pot.emoji}</span>
+            <div key={pot.key} className="rounded-2xl border flex flex-col gap-3 p-4"
+              style={{ background: 'rgba(13,17,23,0.9)', borderColor: 'rgba(52,211,153,0.2)' }}>
+              <div className="flex items-center gap-3">
+                <span className="text-2xl flex-shrink-0">{pot.emoji}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-black" style={{ color: '#6ee7b7' }}>{pot.name}</div>
-                  <div className="text-[10px]" style={{ color: '#64748b' }}>
-                    ×{pot.xpMult} Gather XP · {pot.ticks} gathers · {have} in stock
+                  <div className="text-sm font-black" style={{ color: '#6ee7b7' }}>{pot.name}</div>
+                  <div className="text-sm font-semibold mt-0.5" style={{ color: '#e2e8f0' }}>
+                    ×{pot.xpMult} Gather XP · {pot.ticks.toLocaleString()} gathers · <span style={{ color: have > 0 ? '#4ade80' : '#94a3b8' }}>{have} in stock</span>
                   </div>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex gap-2 flex-shrink-0">
                   <button disabled={!canCraft} onClick={() => dispatch({ type: 'CRAFT_GATHER_POTION', payload: { key: pot.key } })}
-                    className="text-[10px] font-black px-2 py-1 rounded-lg transition-all active:scale-95"
-                    style={canCraft ? { background: 'rgba(52,211,153,0.2)', color: '#6ee7b7', cursor: 'pointer' }
-                      : { background: 'rgba(30,41,59,0.4)', color: '#475569', cursor: 'not-allowed' }}>
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={canCraft ? { background: 'rgba(52,211,153,0.22)', color: '#6ee7b7', cursor: 'pointer', border: '1px solid rgba(52,211,153,0.4)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
                     Craft
                   </button>
                   <button disabled={have <= 0 || isActive} onClick={() => dispatch({ type: 'USE_GATHER_POTION', payload: { key: pot.key } })}
-                    className="text-[10px] font-black px-2 py-1 rounded-lg transition-all active:scale-95"
-                    style={have > 0 && !isActive ? { background: 'rgba(52,211,153,0.3)', color: '#a7f3d0', cursor: 'pointer' }
-                      : { background: 'rgba(30,41,59,0.4)', color: '#475569', cursor: 'not-allowed' }}>
+                    className="text-sm font-black px-3 py-1.5 rounded-lg transition-all active:scale-95"
+                    style={have > 0 && !isActive ? { background: 'rgba(52,211,153,0.32)', color: '#a7f3d0', cursor: 'pointer', border: '1px solid rgba(52,211,153,0.5)' }
+                      : { background: 'rgba(30,41,59,0.5)', color: '#64748b', cursor: 'not-allowed', border: '1px solid rgba(51,65,85,0.3)' }}>
                     Use
                   </button>
                 </div>
               </div>
-              <div className="flex flex-wrap gap-1">
-                {pot.recipe.map(ing => {
-                  const mat = MATERIAL_BY_ID[ing.materialId];
-                  const h = fm[ing.materialId] ?? 0;
-                  const ok = h >= ing.qty;
-                  return (
-                    <span key={ing.materialId} className="text-[9px] px-1.5 py-0.5 rounded-full"
-                      style={{ background: ok ? 'rgba(74,222,128,0.1)' : 'rgba(248,113,113,0.1)', color: ok ? '#4ade80' : '#f87171' }}>
-                      {mat?.emoji} {h}/{ing.qty}
-                    </span>
-                  );
-                })}
+              {/* Ingredient chips with tooltips */}
+              <div className="flex flex-wrap gap-2">
+                {pot.recipe.map(ing => (
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                ))}
               </div>
             </div>
           );
@@ -722,23 +849,23 @@ function GearSubSection() {
   return (
     <div>
       {/* Section header */}
-      <div className="flex items-center gap-2 mb-3 pb-1.5 border-b" style={{ borderColor: 'rgba(251,146,60,0.2)' }}>
-        <span className="text-base">⚒️</span>
-        <span className="text-xs font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Gear Crafting</span>
-        <span className="text-[10px] ml-auto" style={{ color: '#475569' }}>Craft & equip immediately</span>
+      <div className="flex items-center gap-2 mb-3 pb-2 border-b" style={{ borderColor: 'rgba(251,146,60,0.25)' }}>
+        <span className="text-lg">⚒️</span>
+        <span className="text-sm font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Gear Crafting</span>
+        <span className="text-xs font-semibold ml-auto" style={{ color: '#e2e8f0' }}>Craft & equip immediately</span>
       </div>
       {/* Gear type tab bar */}
-      <div className="flex gap-1 mb-3 overflow-x-auto pb-1">
+      <div className="flex gap-1.5 mb-4 overflow-x-auto pb-1">
         {GEAR_TABS.map(t => (
           <button key={t.id}
             onClick={() => setGearTab(t.id)}
-            className="flex-shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-black transition-all active:scale-95"
+            className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
             style={gearTab === t.id ? {
-              background: 'rgba(251,146,60,0.2)', color: '#fb923c',
-              border: '1px solid rgba(251,146,60,0.4)',
+              background: 'rgba(251,146,60,0.22)', color: '#fb923c',
+              border: '1px solid rgba(251,146,60,0.5)',
             } : {
-              background: 'rgba(30,41,59,0.5)', color: '#475569',
-              border: '1px solid rgba(51,65,85,0.3)', cursor: 'pointer',
+              background: 'rgba(30,41,59,0.6)', color: '#cbd5e1',
+              border: '1px solid rgba(51,65,85,0.4)', cursor: 'pointer',
             }}>
             {t.label} {t.title}
           </button>
