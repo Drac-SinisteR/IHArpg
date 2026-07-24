@@ -3,7 +3,7 @@ import { WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
 import { getTotalAttack, getTotalDefense } from '@/game/engine';
 import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
-import { getGearDef } from '@/game/craftingData';
+import { getGearDef, craftFailChance, craftUpgradeChance } from '@/game/craftingData';
 import type { CraftedGearSlot } from '@/game/craftingData';
 
 function fmtC(n: number): string {
@@ -12,6 +12,12 @@ function fmtC(n: number): string {
   if (n >= 1_000_000)         return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M';
   if (n >= 10_000)            return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
   return fmtN(n);
+}
+
+function fmtPct(v: number): string {
+  const pct = v * 100;
+  const r = Math.round(pct);
+  return `${r > 0 ? r : pct.toFixed(1)}%`;
 }
 
 function fmtGearStat(key: string, val: number): string {
@@ -34,31 +40,27 @@ function SectionHeader({ label }: { label: string }) {
   );
 }
 
+/** A stat row with optional gear-bonus breakdown hint */
 function StatRow({
-  icon, label, value, valueColor,
-}: { icon: string; label: string; value: string | number; valueColor?: string }) {
+  icon, label, value, sub, valueColor, buffLabel,
+}: {
+  icon: string; label: string; value: string | number;
+  sub?: string; valueColor?: string; buffLabel?: string;
+}) {
   return (
-    <div className="flex items-center px-3 py-[3px]">
-      <span className="text-sm mr-1.5 flex-shrink-0 w-4 text-center leading-none">{icon}</span>
+    <div className="flex items-start px-3 py-[3px]">
+      <span className="text-sm mr-1.5 flex-shrink-0 w-4 text-center leading-none mt-px">{icon}</span>
       <span className="text-[12px] flex-1 leading-tight" style={{ color: '#94a3b8' }}>{label}</span>
-      <span className="text-[12px] font-bold tabular-nums" style={{ color: valueColor ?? '#e2e8f0' }}>
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function GearRow({ slot, name, bonus, bonusColor }: { slot: string; name: string; bonus: string; bonusColor: string }) {
-  return (
-    <div className="flex items-center justify-between text-[12px]">
-      <span
-        className="flex-shrink-0 w-4 h-4 flex items-center justify-center rounded text-[10px] font-black leading-none"
-        style={{ background: 'rgba(255,255,255,0.08)', color: '#94a3b8' }}
-      >
-        {slot}
-      </span>
-      <span className="flex-1 px-1.5 truncate" style={{ color: '#e2e8f0' }}>{name}</span>
-      <span className="font-bold tabular-nums flex-shrink-0" style={{ color: bonusColor }}>{bonus}</span>
+      <div className="flex flex-col items-end">
+        <span className="text-[12px] font-bold tabular-nums" style={{ color: valueColor ?? '#e2e8f0' }}>
+          {value}{buffLabel && <span style={{ color: '#f87171', fontWeight: 900 }}> {buffLabel}</span>}
+        </span>
+        {sub && (
+          <span className="text-[10px] tabular-nums" style={{ color: 'rgba(148,163,184,0.45)' }}>
+            {sub}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -89,40 +91,141 @@ const STAT_META: Record<string, { label: string; color: string }> = {
 const TIER_ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X',
                   'XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
 
+const SKILL_META: { key: string; label: string; emoji: string; color: string }[] = [
+  { key: 'weapon',   label: 'Weaponsmith', emoji: '⚔️',  color: '#fb923c' },
+  { key: 'armor',    label: 'Armorsmith',  emoji: '🛡️',  color: '#60a5fa' },
+  { key: 'ring',     label: 'Jeweler',     emoji: '💍',  color: '#a78bfa' },
+  { key: 'necklace', label: 'Jeweler',     emoji: '📿',  color: '#f472b6' },
+  { key: 'talisman', label: 'Enchanter',   emoji: '🔮',  color: '#34d399' },
+  { key: 'alchemy',  label: 'Alchemy',     emoji: '⚗️',  color: '#818cf8' },
+];
+
 /* ── component ──────────────────────────────────────────────────────────── */
 export function PlayerStatsPanel() {
   const { state } = useGame();
   const { player } = state;
 
-  const weapon    = WEAPONS[player.equipment.weaponTier];
-  const armor     = ARMORS[player.equipment.armorTier];
-  const accessory = ACCESSORIES[player.equipment.accessoryTier];
   const sfLevel   = state.skyFortressLevel ?? 0;
   const wood  = state.meadowResources?.forest   ?? 0;
   const ore   = state.meadowResources?.mountain ?? 0;
   const stone = state.meadowResources?.quarry   ?? 0;
   const fish  = state.meadowResources?.fishing  ?? 0;
 
-  const weaponBonus = weapon?.attackBonus ?? 0;
-  const armorBonus  = armor?.defenseBonus ?? 0;
-  const atkBonus    = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
-  const baseAtk     = getTotalAttack(player, weaponBonus) + atkBonus;
+  /* ── Mirror the exact combat-loop gear aggregation ─────────────────── */
+  const ce = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
+  const equippedCount = SLOT_ORDER.filter(s => ce[s] != null).length;
+
+  // Base weapon/armor from tier system (overridden by crafted piece if equipped)
+  const baseWeapon = WEAPONS[player.equipment.weaponTier];
+  const baseArmor  = ARMORS[player.equipment.armorTier];
+
+  let weaponBonus = baseWeapon?.attackBonus ?? 0;
+  let craftedWeaponAtk = 0;
+  if (ce.weapon) {
+    const wd = getGearDef('weapon', ce.weapon.typeId, ce.weapon.tier);
+    if (wd) { weaponBonus = wd.stats.atk ?? 0; craftedWeaponAtk = wd.stats.atk ?? 0; }
+  }
+
+  let armorBonus = baseArmor?.defenseBonus ?? 0;
+  let craftedArmorDef = 0;
+  if (ce.armor) {
+    const ad = getGearDef('armor', ce.armor.typeId, ce.armor.tier);
+    if (ad) { armorBonus = ad.stats.def ?? 0; craftedArmorDef = ad.stats.def ?? 0; }
+  }
+
+  // Accumulate accessory-slot bonuses
+  let gearAtk = 0, gearDef = 0, gearCrit = 0, gearCritDmg = 0;
+  let gearXp = 0, gearGold = 0;
+  for (const sl of ['ring', 'necklace', 'talisman'] as const) {
+    const eq = ce[sl];
+    if (eq) {
+      const d = getGearDef(sl, eq.typeId, eq.tier);
+      if (d) {
+        gearAtk     += d.stats.atk        ?? 0;
+        gearDef     += d.stats.def        ?? 0;
+        gearCrit    += d.stats.critChance  ?? 0;
+        gearCritDmg += d.stats.critDamage  ?? 0;
+        gearXp      += d.stats.xpBonus     ?? 0;
+        gearGold    += d.stats.goldBonus   ?? 0;
+      }
+    }
+  }
+  weaponBonus += gearAtk;
+  armorBonus  += gearDef;
+
+  // Gem multipliers
+  const gemAtkMult    = 1 + 0.01 * Math.floor((state.gemBonuses?.atk      ?? 0) / 10);
+  const gemDefMult    = 1 + 0.01 * Math.floor((state.gemBonuses?.def      ?? 0) / 10);
+  const gemCritDmgMult = 1 + 0.01 * Math.floor((state.gemBonuses?.crit_dmg ?? 0) / 10);
+
+  // Active buffs
+  const atkBonus        = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
   const rageActive      = !!(state.rageExpiry && state.rageExpiry > Date.now());
   const rageLvl         = state.rageLevel ?? 1;
   const rageMult        = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
-  const totalAtk        = Math.floor(baseAtk * rageMult);
+  const craftRageActive = !!(state.combatRagePotionExpiry && state.combatRagePotionExpiry > Date.now());
+  const craftRageMult   = craftRageActive ? (state.combatRagePotionMult ?? 1) : 1;
   const ironskinActive  = !!(state.ironskinExpiry && state.ironskinExpiry > Date.now());
   const ironskinLvl     = state.ironskinLevel ?? 1;
   const ironskinMult    = ironskinActive ? (1 + (5 + (ironskinLvl - 1) * 0.1) / 100) : 1;
-  const totalDef        = Math.floor(getTotalDefense(player, armorBonus) * ironskinMult);
   const burstActive     = !!(state.burstExpiry && state.burstExpiry > Date.now());
   const burstLvl        = state.burstLevel ?? 1;
   const burstDodgeMult  = burstActive ? (1 + (5 + (burstLvl - 1) * 0.1) / 100) : 1;
-  const effectiveDodge  = Math.min(0.80, player.dodge * burstDodgeMult);
 
-  /* crafted equipment */
-  const ce = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
-  const equippedCount = SLOT_ORDER.filter(s => ce[s] != null).length;
+  // Final totals (matching combat loop exactly)
+  const baseAtk   = Math.floor((getTotalAttack(player, weaponBonus) + atkBonus) * gemAtkMult);
+  const totalAtk  = Math.floor(baseAtk * rageMult * craftRageMult);
+  const baseDef   = Math.floor(getTotalDefense(player, armorBonus) * gemDefMult);
+  const totalDef  = Math.floor(baseDef * ironskinMult);
+  const totalCrit = Math.min(0.99, player.critChance + gearCrit);
+  const totalCritDmg = player.critDamage * gemCritDmgMult + gearCritDmg;
+  const effectiveDodge = Math.min(0.80, player.dodge * burstDodgeMult);
+
+  // Gear contribution labels for ATK/DEF sub-rows
+  const gearAtkContrib = (craftedWeaponAtk || gearAtk)
+    ? craftedWeaponAtk + gearAtk : 0;
+  const gearDefContrib = (craftedArmorDef || gearDef)
+    ? craftedArmorDef + gearDef : 0;
+  const gemAtkPct = Math.round((gemAtkMult - 1) * 100);
+  const gemDefPct = Math.round((gemDefMult - 1) * 100);
+
+  // Build ATK sub-label
+  let atkSub: string | undefined;
+  if (gearAtkContrib > 0 || gemAtkPct > 0) {
+    const parts = [`base ${fmtC(player.baseAttack)}`];
+    if (gearAtkContrib > 0) parts.push(`+${fmtC(gearAtkContrib)} gear`);
+    if (gemAtkPct > 0) parts.push(`×${gemAtkMult.toFixed(2)} gem`);
+    atkSub = parts.join(' ');
+  }
+  // Build DEF sub-label
+  let defSub: string | undefined;
+  if (gearDefContrib > 0 || gemDefPct > 0) {
+    const parts = [`base ${fmtC(player.baseDefense)}`];
+    if (gearDefContrib > 0) parts.push(`+${fmtC(gearDefContrib)} gear`);
+    if (gemDefPct > 0) parts.push(`×${gemDefMult.toFixed(2)} gem`);
+    defSub = parts.join(' ');
+  }
+  // Crit sub-label
+  let critSub: string | undefined;
+  if (gearCrit > 0) critSub = `base ${fmtPct(player.critChance)} +${fmtPct(gearCrit)} gear`;
+  // CritDmg sub-label
+  let critDmgSub: string | undefined;
+  if (gearCritDmg > 0 || gemCritDmgMult > 1) {
+    const parts = [`base ×${player.critDamage.toFixed(1)}`];
+    if (gemCritDmgMult > 1) parts.push(`×${gemCritDmgMult.toFixed(2)} gem`);
+    if (gearCritDmg > 0)    parts.push(`+${fmtPct(gearCritDmg)} gear`);
+    critDmgSub = parts.join(' ');
+  }
+
+  // ATK buff label
+  let atkBuffLabel: string | undefined;
+  const buffParts: string[] = [];
+  if (rageActive) buffParts.push(`Rage +${(5 + (rageLvl - 1) * 0.1).toFixed(1)}%`);
+  if (craftRageActive) buffParts.push(`×${(state.combatRagePotionMult ?? 1).toFixed(1)} Rage`);
+  if (buffParts.length) atkBuffLabel = buffParts.join(' ');
+
+  /* ── crafting skills ─────────────────────────────────────────────────── */
+  const craftSkills = player.craftingSkills ?? { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
 
   return (
     <div
@@ -145,15 +248,68 @@ export function PlayerStatsPanel() {
 
       <div className="mx-3 my-0.5 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
 
-      <StatRow icon={rageActive ? '🔥' : '⚔'} label="ATK" value={rageActive ? `${fmtC(totalAtk)} (+${(5 + (rageLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalAtk)} valueColor={rageActive ? '#f87171' : '#ffffff'} />
-      <StatRow icon={ironskinActive ? '🔵' : '🛡'} label="DEF" value={ironskinActive ? `${fmtC(totalDef)} (+${(5 + (ironskinLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalDef)} valueColor={ironskinActive ? '#60a5fa' : '#ffffff'} />
-      <StatRow icon={burstActive ? '🟢' : '⚡'} label="Agil" value={burstActive ? `${player.agility} (+${(5 + (burstLvl - 1) * 0.1).toFixed(1)}% Dodge)` : String(player.agility)} valueColor={burstActive ? '#86efac' : '#ffffff'} />
+      {/* ATK */}
+      <StatRow
+        icon={rageActive || craftRageActive ? '🔥' : '⚔'}
+        label="ATK"
+        value={fmtC(totalAtk)}
+        sub={atkSub}
+        valueColor={rageActive || craftRageActive ? '#f87171' : gearAtkContrib > 0 ? '#fb923c' : '#ffffff'}
+        buffLabel={atkBuffLabel}
+      />
+
+      {/* DEF */}
+      <StatRow
+        icon={ironskinActive ? '🔵' : '🛡'}
+        label="DEF"
+        value={ironskinActive ? `${fmtC(totalDef)} (+${(5 + (ironskinLvl - 1) * 0.1).toFixed(1)}%)` : fmtC(totalDef)}
+        sub={defSub}
+        valueColor={ironskinActive ? '#60a5fa' : gearDefContrib > 0 ? '#93c5fd' : '#ffffff'}
+      />
+
+      {/* Agility */}
+      <StatRow
+        icon={burstActive ? '🟢' : '⚡'}
+        label="Agil"
+        value={burstActive ? `${player.agility} (+${(5 + (burstLvl - 1) * 0.1).toFixed(1)}% Dodge)` : String(player.agility)}
+        valueColor={burstActive ? '#86efac' : '#ffffff'}
+      />
 
       <div className="mx-3 my-1 border-t" style={{ borderColor: 'rgba(255,255,255,0.05)' }} />
 
-      <StatRow icon="💨"  label="Dodge"  value={burstActive ? `${(effectiveDodge * 100).toFixed(1)}%` : `${Math.round(player.dodge * 100)}%`} valueColor={burstActive ? '#86efac' : '#ffffff'} />
-      <StatRow icon="🎯"  label="Crit%"  value={`${Math.round(player.critChance * 100)}%`} valueColor="#ffffff" />
-      <StatRow icon="💥"  label="Crit×"  value={`×${player.critDamage.toFixed(1)}`}        valueColor="#ffffff" />
+      {/* Dodge */}
+      <StatRow
+        icon="💨"
+        label="Dodge"
+        value={burstActive ? `${(effectiveDodge * 100).toFixed(1)}%` : `${(player.dodge * 100).toFixed(1)}%`}
+        valueColor={burstActive ? '#86efac' : '#ffffff'}
+      />
+
+      {/* Crit % */}
+      <StatRow
+        icon="🎯"
+        label="Crit%"
+        value={`${(totalCrit * 100).toFixed(1)}%`}
+        sub={critSub}
+        valueColor={gearCrit > 0 ? '#f87171' : '#ffffff'}
+      />
+
+      {/* Crit × */}
+      <StatRow
+        icon="💥"
+        label="Crit×"
+        value={`×${totalCritDmg.toFixed(2)}`}
+        sub={critDmgSub}
+        valueColor={gearCritDmg > 0 || gemCritDmgMult > 1 ? '#fbbf24' : '#ffffff'}
+      />
+
+      {/* XP & Gold % from gear (only shown when non-zero) */}
+      {gearXp > 0 && (
+        <StatRow icon="✨" label="XP%" value={`+${fmtPct(gearXp)}`} valueColor="#a78bfa" sub="from gear" />
+      )}
+      {gearGold > 0 && (
+        <StatRow icon="💰" label="Gold%" value={`+${fmtPct(gearGold)}`} valueColor="#fbbf24" sub="from gear" />
+      )}
 
       <SectionHeader label="Resources" />
 
@@ -163,6 +319,57 @@ export function PlayerStatsPanel() {
       <StatRow icon="🪨"  label="Stone"  value={fmtC(stone)}       valueColor="#fdba74" />
       <StatRow icon="🐟"  label="Fish"   value={fmtC(fish)}        valueColor="#67e8f9" />
 
+      {/* ── Crafting Skills ──────────────────────────────────────────── */}
+      <SectionHeader label="Crafting Skills" />
+      <div className="px-2 py-1.5 flex flex-col gap-1">
+        {SKILL_META.map(({ key, label, emoji, color }) => {
+          const lvl = (craftSkills as Record<string, number>)[key] ?? 1;
+          const fail = craftFailChance(lvl) * 100;
+          const upg  = craftUpgradeChance(lvl) * 100;
+          return (
+            <div key={key}
+              className="rounded px-2 py-1.5"
+              style={{
+                background: `${color}08`,
+                border: `1px solid ${color}20`,
+                borderLeft: `3px solid ${color}80`,
+              }}>
+              {/* skill name + level */}
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="text-sm leading-none flex-shrink-0">{emoji}</span>
+                <span className="text-[12px] font-bold flex-1" style={{ color }}>{label}</span>
+                <span
+                  className="text-[11px] font-black px-1.5 py-px rounded"
+                  style={{ background: `${color}1a`, color, letterSpacing: '0.05em' }}
+                >
+                  Lv.{lvl}
+                </span>
+              </div>
+              {/* fail / upgrade bars */}
+              <div className="flex gap-2">
+                <div className="flex-1">
+                  <div className="flex justify-between mb-0.5">
+                    <span className="text-[9px] uppercase tracking-widest" style={{ color: 'rgba(148,163,184,0.5)' }}>Fail</span>
+                    <span className="text-[10px] font-bold tabular-nums" style={{ color: '#f87171' }}>{fail.toFixed(1)}%</span>
+                  </div>
+                  <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(248,113,113,0.15)' }}>
+                    <div style={{ width: `${Math.min(100, (fail / 25) * 100)}%`, height: '100%', background: '#f87171', borderRadius: '9999px' }} />
+                  </div>
+                </div>
+                <div className="flex-1">
+                  <div className="flex justify-between mb-0.5">
+                    <span className="text-[9px] uppercase tracking-widest" style={{ color: 'rgba(148,163,184,0.5)' }}>Upgrade</span>
+                    <span className="text-[10px] font-bold tabular-nums" style={{ color: '#4ade80' }}>{upg.toFixed(1)}%</span>
+                  </div>
+                  <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(74,222,128,0.15)' }}>
+                    <div style={{ width: `${Math.min(100, (upg / 15) * 100)}%`, height: '100%', background: '#4ade80', borderRadius: '9999px' }} />
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
 
       {/* ── Crafted Gear ─────────────────────────────────────────── */}
       <div className="px-3 pt-2 pb-0.5 text-[11px] font-semibold uppercase tracking-widest border-b flex items-center gap-2"
@@ -206,7 +413,6 @@ export function PlayerStatsPanel() {
                 border: `1px solid ${meta.color}28`,
                 borderLeft: `3px solid ${meta.color}99`,
               }}>
-              {/* name + tier */}
               <div className="flex items-center gap-1 mb-1">
                 <span className="text-sm leading-none flex-shrink-0">{meta.emoji}</span>
                 <span className="text-[12px] font-bold flex-1 leading-tight truncate"
@@ -219,7 +425,6 @@ export function PlayerStatsPanel() {
                 </span>
               </div>
 
-              {/* stats */}
               <div className="flex flex-col gap-px">
                 {stats.map(([k, v]) => {
                   const sm = STAT_META[k];
