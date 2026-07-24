@@ -159,6 +159,7 @@ export const Sidebar = React.memo(function Sidebar({
         <NavBtn icon={<BagIcon />}      label="Inventorium" active={activeTab === '🎒 Inventorium'}  onClick={() => nav('🎒 Inventorium')} />
         <NavBtn icon={<CraftIcon />}    label="Crafting"    active={activeTab === '⚒ Crafting'}      onClick={() => nav('⚒ Crafting')} />
         <NavBtn icon={<MarketIcon />}   label="Market"      active={activeTab === '🏬 Market'}        onClick={() => nav('🏬 Market')} />
+        <NavBtn icon={<TradeIcon />}    label="Trading"     active={activeTab === '🤝 Trading'}       onClick={() => nav('🤝 Trading')} />
 
         {/* Progression */}
         <Divider label="Character" />
@@ -295,3 +296,4 @@ function GearIcon()   { return <svg width="13" height="13" viewBox="0 0 24 24" f
 function BagIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>; }
 function CraftIcon()  { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>; }
 function MarketIcon() { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg>; }
+function TradeIcon()  { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>; }
