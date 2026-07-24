@@ -45,9 +45,11 @@ interface CombatCenterProps {
   autoAttack: boolean;
   setAutoAttack: React.Dispatch<React.SetStateAction<boolean>>;
   speedMultiplier?: number;
+  showCombatDrop?: boolean;
+  showCombatNodes?: boolean;
 }
 
-export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }: CombatCenterProps) {
+export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, showCombatDrop = true, showCombatNodes = true }: CombatCenterProps) {
   const { state, dispatch, handleAttack, handlePotion, locked, playerBoost } = useGame();
   const { player, enemy, zone, phase } = state;
 
@@ -1117,9 +1119,9 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1 }:
         {/* ── Right-side panel: gather nodes (max 3) + last combat drop ── */}
         {(() => {
           const pendingNodes = (state.fieldNodes ?? []).filter(n => !n.active);
-          const showNodes = !gatheringActive && pendingNodes.length > 0;
+          const showNodes = showCombatNodes && !gatheringActive && pendingNodes.length > 0;
           const lastDrop = state.lastCombatDrop ?? null;
-          const dropMat = lastDrop ? MATERIAL_BY_ID[lastDrop.matId] : null;
+          const dropMat = showCombatDrop && lastDrop ? MATERIAL_BY_ID[lastDrop.matId] : null;
           const dropQty = lastDrop ? ((state.fieldMaterials ?? {})[lastDrop.matId] ?? 0) : 0;
           const rarityColor: Record<string, string> = {
             common: '#94a3b8', uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',

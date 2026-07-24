@@ -83,9 +83,11 @@ function Toggle({ label, enabled, onToggle, note }: { label: string; enabled: bo
   );
 }
 
-function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, onToggleAnimations, onToggleSounds, onToggleAnnouncements, onClose }: {
+function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, showCombatDrop, showCombatNodes, onToggleAnimations, onToggleSounds, onToggleAnnouncements, onToggleCombatDrop, onToggleCombatNodes, onClose }: {
   animationsEnabled: boolean; soundsEnabled: boolean; announcementsEnabled: boolean;
-  onToggleAnimations: () => void; onToggleSounds: () => void; onToggleAnnouncements: () => void; onClose: () => void;
+  showCombatDrop: boolean; showCombatNodes: boolean;
+  onToggleAnimations: () => void; onToggleSounds: () => void; onToggleAnnouncements: () => void;
+  onToggleCombatDrop: () => void; onToggleCombatNodes: () => void; onClose: () => void;
 }) {
   const { saveGame, resetGame, setHeroImage, heroImage } = useGame();
   const { signOut } = useClerk();
@@ -102,6 +104,13 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, 
           <Toggle label="Animations" enabled={animationsEnabled} onToggle={onToggleAnimations} />
           <Toggle label="Sounds" enabled={soundsEnabled} onToggle={onToggleSounds} note="(coming soon)" />
           <Toggle label="World Announcements" enabled={announcementsEnabled} onToggle={onToggleAnnouncements} />
+        </div>
+        <div className="border-t border-border pt-2 flex flex-col gap-1.5">
+          <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Combat UI</div>
+          <div className="flex flex-col gap-2">
+            <Toggle label="Last Drop Card" enabled={showCombatDrop} onToggle={onToggleCombatDrop} />
+            <Toggle label="Node Spawns" enabled={showCombatNodes} onToggle={onToggleCombatNodes} />
+          </div>
         </div>
         <div className="border-t border-border pt-2 flex flex-col gap-1.5">
           <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Hero Image</div>
@@ -563,6 +572,14 @@ function GameContent() {
   const toggleAnnouncements = useCallback(() => {
     setAnnouncementsEnabled(v => { const n = !v; localStorage.setItem('dq-announcements', String(n)); return n; });
   }, []);
+  const [showCombatDrop, setShowCombatDrop] = useState(() => localStorage.getItem('dq-combat-drop') !== 'false');
+  const [showCombatNodes, setShowCombatNodes] = useState(() => localStorage.getItem('dq-combat-nodes') !== 'false');
+  const toggleCombatDrop = useCallback(() => {
+    setShowCombatDrop(v => { const n = !v; localStorage.setItem('dq-combat-drop', String(n)); return n; });
+  }, []);
+  const toggleCombatNodes = useCallback(() => {
+    setShowCombatNodes(v => { const n = !v; localStorage.setItem('dq-combat-nodes', String(n)); return n; });
+  }, []);
 
   const skyFortressUnlocked =
     state.player.name === 'testIHAsolo' ||
@@ -654,9 +671,13 @@ function GameContent() {
               animationsEnabled={animationsEnabled}
               soundsEnabled={soundsEnabled}
               announcementsEnabled={announcementsEnabled}
+              showCombatDrop={showCombatDrop}
+              showCombatNodes={showCombatNodes}
               onToggleAnimations={toggleAnimations}
               onToggleSounds={toggleSounds}
               onToggleAnnouncements={toggleAnnouncements}
+              onToggleCombatDrop={toggleCombatDrop}
+              onToggleCombatNodes={toggleCombatNodes}
               onClose={() => setOptionsOpen(false)}
             />
           )}
@@ -693,7 +714,7 @@ function GameContent() {
               {/* Always mounted so auto-attack/gather keeps running — hidden when a tab is open */}
               <div className={activeTab !== null ? 'hidden' : 'flex flex-col mobile-combat-area md:flex-1 md:min-w-0 overflow-hidden'}>
                 {isMeadowZone ? <MeadowZone /> : (
-                  <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} />
+                  <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} />
                 )}
               </div>
               {activeTab !== null && (
