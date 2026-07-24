@@ -1,8 +1,8 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spawnPitEnemy, ALL_ENEMY_TEMPLATES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ZONE_ENEMIES, zoneBaseLevel, BEYOND_ARENA_ID, VOID_ZONE_ID, TRAINING_DUMMY_ZONE_ID, getZoneName, PORTAL_COSTS, GATHER_NODE_INFO, FIELD_NODE_DROPS, FIELD_DROP_RATES, ZONE_TOWER_UPGRADES, FIELD_DROP_BY_KEY, MEADOW_POTION_RECIPES } from '@/game/data';
-import type { WeaponTier, ArmorTier, AccessoryTier, CraftedGearSlot } from '@/game/types';
-import { WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, getGearDef, MATERIAL_BY_ID, XP_POTION_DEFS, GATHER_POTION_DEFS, tierZone } from '@/game/craftingData';
+import type { WeaponTier, ArmorTier, AccessoryTier, CraftedGearSlot, CraftSkill, CraftingSkills } from '@/game/types';
+import { WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, getGearDef, MATERIAL_BY_ID, XP_POTION_DEFS, GATHER_POTION_DEFS, tierZone, craftFailChance, craftUpgradeChance } from '@/game/craftingData';
 import { isMeadowWindowActive, getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
@@ -544,6 +544,11 @@ function GearCraftingPane({ slot, typeDefs, }: {
   const equippedTypeDef = typeDefs.find(t => t.id === (equipped?.typeId ?? ''));
   const craftedBag = state.craftedBag ?? [];
   const bagQty = craftedBag.find(b => b.slot === slot && b.typeId === typeId && b.tier === tier)?.qty ?? 0;
+  // Skill info for this slot
+  const _gearSkillLvl   = ((state.player.craftingSkills ?? {}) as Record<string, number>)[slot] ?? 1;
+  const _gearFailPct    = craftFailChance(_gearSkillLvl) * 100;
+  const _gearUpgradePct = craftUpgradeChance(_gearSkillLvl) * 100;
+  const _slotLabel = (slot as string).charAt(0).toUpperCase() + (slot as string).slice(1);
 
   return (
     <div className="flex flex-col gap-4">
@@ -692,8 +697,11 @@ function GearCraftingPane({ slot, typeDefs, }: {
               ? `🔨 Craft — Add to Bag${bagQty > 0 ? ` (${bagQty} owned)` : ''}`
               : '🔨 Collect More Materials'}
           </button>
-          <div className="text-center text-xs mt-2 font-medium" style={{ color: '#64748b' }}>
-            Equip &amp; manage gear from the Inventorium tab
+          <div className="flex items-center justify-between mt-2 text-[10px] gap-2">
+            <span style={{ color: '#64748b' }}>
+              {_slotLabel} Lv.{_gearSkillLvl} · {_gearFailPct.toFixed(1)}% fail · {_gearUpgradePct.toFixed(2)}% bonus tier
+            </span>
+            <span style={{ color: '#475569' }}>Equip from Inventorium</span>
           </div>
         </div>
       )}
@@ -954,13 +962,20 @@ function CraftingTab() {
   });
   const canCraft = ingredientStatus.every(i => i.enough);
 
-  // Crafting level info (used in header)
-  const cLvl = state.player.craftingLevel ?? 1;
-  const cXp  = state.player.craftingXp    ?? 0;
+  // Per-section crafting skill info (used in header)
+  const SECTION_SKILL_KEY: Record<CraftingSection, CraftSkill> = {
+    alchemy: 'alchemy', weapons: 'weapon', armor: 'armor',
+    rings: 'ring', necklaces: 'necklace', talismans: 'talisman',
+  };
+  const _skillKey  = SECTION_SKILL_KEY[section];
+  const _skills    = state.player.craftingSkills   ?? { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
+  const _skillXps  = state.player.craftingSkillXps ?? { alchemy:0, weapon:0, armor:0, ring:0, necklace:0, talisman:0 };
+  const cLvl     = _skills[_skillKey]   ?? 1;
+  const cXp      = _skillXps[_skillKey] ?? 0;
   const xpNeeded = cLvl * 50;
-  const xpPct = Math.min(100, (cXp / xpNeeded) * 100);
-  const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
-  const upgradePct = (cLvl - 1) * 0.01;
+  const xpPct    = Math.min(100, (cXp / xpNeeded) * 100);
+  const failPct    = craftFailChance(cLvl) * 100;
+  const upgradePct = craftUpgradeChance(cLvl) * 100;
 
   return (
     <div className="flex flex-col min-h-full" style={{ background: 'rgba(6,9,18,0.7)' }}>
@@ -980,8 +995,10 @@ function CraftingTab() {
           <div className="rounded-lg border px-3 py-2" style={{ background: 'rgba(251,146,60,0.06)', borderColor: 'rgba(251,146,60,0.22)' }}>
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center gap-1.5">
-                <span className="text-sm">⚗</span>
-                <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>Crafting Lv.{cLvl}</span>
+                <span className="text-sm">{CRAFTING_SECTIONS.find(s => s.id === section)?.emoji ?? '⚗'}</span>
+                <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#fb923c' }}>
+                  {CRAFTING_SECTIONS.find(s => s.id === section)?.label ?? 'Crafting'} Lv.{cLvl}
+                </span>
               </div>
               <span className="text-[10px] tabular-nums" style={{ color: '#94a3b8' }}>{cXp}/{xpNeeded} XP</span>
             </div>
@@ -4454,7 +4471,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     { icon: '⛰', label: 'Mountain',  value: state.meadowNodeLevel?.mountain  ?? 1,  color: '#94a3b8' },
                     { icon: '🪨', label: 'Quarry',    value: state.meadowNodeLevel?.quarry   ?? 1,   color: '#fb923c' },
                     { icon: '🎣', label: 'Fishing',   value: state.meadowNodeLevel?.fishing  ?? 1,   color: '#60a5fa' },
-                    { icon: '⚗', label: 'Crafting',  value: player.craftingLevel ?? 1,              color: '#fb923c' },
+                    { icon: '⚗', label: 'Alchemy',   value: (player.craftingSkills?.alchemy ?? player.craftingLevel ?? 1),  color: '#fb923c' },
                   ].map(({ icon, label, value, color }) => (
                     <div key={label} className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-800/40 border border-slate-700/30">
                       <div className="flex items-center gap-1.5">
@@ -5411,49 +5428,66 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
               </div>
 
-              {/* ── Crafting Skill ── */}
+              {/* ── Crafting Skills ── */}
               <div>
-                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: '#fb923c' }}>⚗ Crafting Skill</div>
+                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: '#fb923c' }}>⚒️ Crafting Skills</div>
                 {(() => {
-                  const cLvl = player.craftingLevel ?? 1;
-                  const cXp  = player.craftingXp    ?? 0;
-                  const xpNeeded = cLvl * 50;
-                  const pct = Math.min(100, (cXp / xpNeeded) * 100);
+                  const skills   = player.craftingSkills   ?? { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
+                  const skillXps = player.craftingSkillXps ?? { alchemy:0, weapon:0, armor:0, ring:0, necklace:0, talisman:0 };
+                  const SKILL_DEFS: Array<{ key: CraftSkill; emoji: string; label: string; desc: string; color: string }> = [
+                    { key: 'alchemy',  emoji: '⚗',  label: 'Alchemy',  desc: 'XP elixirs, tonics & potions', color: '#fb923c' },
+                    { key: 'weapon',   emoji: '⚔️', label: 'Weapon',   desc: 'Swords, bows & staves',         color: '#f87171' },
+                    { key: 'armor',    emoji: '🛡️', label: 'Armor',    desc: 'Plate, leather & robes',        color: '#60a5fa' },
+                    { key: 'ring',     emoji: '💍', label: 'Ring',     desc: 'Spell rings & bands',            color: '#a78bfa' },
+                    { key: 'necklace', emoji: '📿', label: 'Necklace', desc: 'Pendants & chains',              color: '#f472b6' },
+                    { key: 'talisman', emoji: '🔮', label: 'Talisman', desc: 'Orbs, idols & charms',          color: '#34d399' },
+                  ];
                   return (
-                    <div className="flex flex-col gap-2 px-3 py-2.5 rounded-xl border bg-slate-900/60"
-                      style={{ borderColor: 'rgba(251,146,60,0.25)' }}>
-                      <div className="flex items-center gap-2">
-                        <span style={{ fontSize: '20px', filter: 'drop-shadow(0 0 6px #fb923c)', lineHeight: 1 }}>⚗</span>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-xs font-black uppercase tracking-wide leading-none" style={{ color: '#fb923c' }}>Alchemy</div>
-                          <div className="text-xs text-slate-300 leading-none mt-0.5">Crafting</div>
-                        </div>
-                        <div className="flex flex-col items-end">
-                          <span className="text-base font-black tabular-nums leading-none" style={{ color: '#fb923c' }}>Lv.{cLvl}</span>
-                        </div>
-                      </div>
-                      <div>
-                        <div className="flex justify-between text-xs mb-0.5" style={{ color: '#94a3b8' }}>
-                          <span>XP to next level</span>
-                          <span className="tabular-nums">{cXp} / {xpNeeded}</span>
-                        </div>
-                        <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-                          <div className="h-full rounded-full transition-all duration-500"
-                            style={{ width: `${pct}%`, background: 'linear-gradient(90deg, #c2410cc0, #fb923c)' }} />
-                        </div>
-                      </div>
-                      {(() => {
-                        const failPct    = Math.max(0, 25 - (cLvl - 1) * 0.01);
-                        const upgradePct = (cLvl - 1) * 0.01;
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-[10px] leading-relaxed mb-1" style={{ color: '#475569' }}>
+                        Each craft type levels independently. Higher level = lower fail chance &amp; better odds of getting one tier higher.
+                        Formula: 25% fail at Lv.1 → 0% at Lv.251. Bonus tier 0% at Lv.1 → 15% cap at Lv.301.
+                      </p>
+                      {SKILL_DEFS.map(({ key, emoji, label, desc, color }) => {
+                        const lvl      = (skills as any)[key]   ?? 1;
+                        const xp       = (skillXps as any)[key] ?? 0;
+                        const xpNeeded = lvl * 50;
+                        const pct      = Math.min(100, (xp / xpNeeded) * 100);
+                        const fail     = craftFailChance(lvl) * 100;
+                        const upgrade  = craftUpgradeChance(lvl) * 100;
                         return (
-                          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-xs" style={{ color: '#94a3b8' }}>
-                            <span>💥 Fail chance</span>
-                            <span className="tabular-nums font-bold text-right" style={{ color: '#f87171' }}>{failPct.toFixed(2)}%</span>
-                            <span>✨ Bonus tier chance</span>
-                            <span className="tabular-nums font-bold text-right" style={{ color: '#fbbf24' }}>{upgradePct.toFixed(2)}%</span>
+                          <div key={key} className="flex flex-col gap-1.5 px-3 py-2 rounded-xl border"
+                            style={{ background: `${color}08`, borderColor: `${color}20`, borderLeft: `3px solid ${color}55` }}>
+                            {/* Name + level */}
+                            <div className="flex items-center gap-2">
+                              <span className="text-base leading-none flex-shrink-0">{emoji}</span>
+                              <div className="flex-1 min-w-0">
+                                <div className="text-[11px] font-black uppercase tracking-wide leading-none" style={{ color }}>{label}</div>
+                                <div className="text-[9px] leading-none mt-0.5" style={{ color: '#475569' }}>{desc}</div>
+                              </div>
+                              <span className="text-sm font-black tabular-nums leading-none flex-shrink-0" style={{ color }}>Lv.{lvl}</span>
+                            </div>
+                            {/* XP bar */}
+                            <div>
+                              <div className="flex justify-between text-[9px] mb-0.5" style={{ color: '#475569' }}>
+                                <span>XP to next</span>
+                                <span className="tabular-nums">{xp} / {xpNeeded}</span>
+                              </div>
+                              <div className="w-full h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.05)' }}>
+                                <div className="h-full rounded-full transition-all duration-500"
+                                  style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${color}70, ${color})` }} />
+                              </div>
+                            </div>
+                            {/* Fail + upgrade stats */}
+                            <div className="grid grid-cols-2 gap-x-3 text-[9px]">
+                              <span style={{ color: '#475569' }}>💥 Fail chance</span>
+                              <span className="tabular-nums font-bold text-right" style={{ color: '#f87171' }}>{fail.toFixed(1)}%</span>
+                              <span style={{ color: '#475569' }}>✨ Bonus tier</span>
+                              <span className="tabular-nums font-bold text-right" style={{ color: '#fbbf24' }}>{upgrade.toFixed(2)}%</span>
+                            </div>
                           </div>
                         );
-                      })()}
+                      })}
                     </div>
                   );
                 })()}

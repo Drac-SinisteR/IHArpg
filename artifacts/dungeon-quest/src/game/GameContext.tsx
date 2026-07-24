@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
-import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem } from './types';
+import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem, CraftSkill, CraftingSkills } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
-import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, parseGearItemKey } from './craftingData';
+import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, parseGearItemKey, craftFailChance, craftUpgradeChance } from './craftingData';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
@@ -10,6 +10,36 @@ import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
 import type { TitleBonus } from './titles';
 import { notifyCloudSaved } from '@/lib/cloudSaveSignal';
 import { usePlayerBoost, type PlayerBoostState } from '@/hooks/usePlayerBoost';
+
+// ── Craft-skill helpers ──────────────────────────────────────────────────────
+const DEFAULT_CRAFT_SKILLS: CraftingSkills = { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
+const DEFAULT_CRAFT_XPS:    CraftingSkills = { alchemy:0, weapon:0, armor:0, ring:0, necklace:0, talisman:0 };
+
+function applyCraftSkillXp(
+  player: PlayerStats,
+  skill: CraftSkill,
+  xpGain: number,
+): { player: PlayerStats; leveled: boolean; newLevel: number } {
+  const skills = { ...(player.craftingSkills ?? DEFAULT_CRAFT_SKILLS) };
+  const xps    = { ...(player.craftingSkillXps ?? DEFAULT_CRAFT_XPS) };
+  let lvl = skills[skill] ?? 1;
+  let xp  = (xps[skill] ?? 0) + xpGain;
+  let leveled = false;
+  let xpNeeded = lvl * 50;
+  while (xp >= xpNeeded) {
+    xp      -= xpNeeded;
+    lvl++;
+    xpNeeded = lvl * 50;
+    leveled  = true;
+  }
+  skills[skill] = lvl;
+  xps[skill]    = xp;
+  return { player: { ...player, craftingSkills: skills, craftingSkillXps: xps }, leveled, newLevel: lvl };
+}
+
+function capSkillLabel(skill: CraftSkill): string {
+  return skill.charAt(0).toUpperCase() + skill.slice(1);
+}
 
 // Per-user localStorage keys — updated before any read/write so each
 // Clerk account is fully isolated on the same device.
@@ -44,6 +74,8 @@ function createInitialPlayer(): PlayerStats {
     totalKills: 0,
     craftingXp: 0,
     craftingLevel: 1,
+    craftingSkills:   { ...DEFAULT_CRAFT_SKILLS },
+    craftingSkillXps: { ...DEFAULT_CRAFT_XPS },
   };
 }
 
@@ -260,6 +292,16 @@ function loadSave(): GameState | null {
     if (saved.meadowPotionExpiry === undefined) saved.meadowPotionExpiry = null;
     if (saved.player.craftingXp    == null) saved.player.craftingXp    = 0;
     if (saved.player.craftingLevel == null) saved.player.craftingLevel = 1;
+    // Migrate to per-skill crafting levels (keep old craftingLevel as alchemy seed)
+    if (!saved.player.craftingSkills) {
+      const oldLvl = saved.player.craftingLevel ?? 1;
+      const oldXp  = saved.player.craftingXp    ?? 0;
+      saved.player.craftingSkills   = { alchemy: oldLvl, weapon: 1, armor: 1, ring: 1, necklace: 1, talisman: 1 };
+      saved.player.craftingSkillXps = { alchemy: oldXp,  weapon: 0, armor: 0, ring: 0, necklace: 0, talisman: 0 };
+    }
+    if (!saved.player.craftingSkillXps) {
+      saved.player.craftingSkillXps = { ...DEFAULT_CRAFT_XPS };
+    }
     saved.rareDropToast = null;   // never persist toasts across sessions
     saved.gemDropToast  = false;  // never persist gem toast across sessions
     if (saved.gems       == null) saved.gems       = 0;
@@ -835,30 +877,41 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const def = getGearDef(slot as any, typeId, tier);
       if (!def) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
+      // Consume ingredients first
       for (const ing of def.recipe) {
         if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
         fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
       }
-      // Add to bag (increment qty if already owned)
+      // Determine skill for this slot and roll fail/upgrade
+      const gearSkill  = slot as CraftSkill;
+      const skillLvl   = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS)[gearSkill] ?? 1;
+      const failed      = Math.random() < craftFailChance(skillLvl);
+      if (failed) {
+        const { player: fp, leveled: fl, newLevel: fn } = applyCraftSkillXp(state.player, gearSkill, 2);
+        return grantNewTitles(addLog(
+          { ...state, player: fp, fieldMaterials: fm },
+          `💥 Craft failed! Materials lost. +2 ${capSkillLabel(gearSkill)} XP${fl ? ` ⬆ ${capSkillLabel(gearSkill)} Lv.${fn}!` : ''}`, 'system'));
+      }
+      // Check tier upgrade bonus
+      const MAX_GEAR_TIER = 20;
+      const gotUpgrade = tier < MAX_GEAR_TIER && Math.random() < craftUpgradeChance(skillLvl);
+      const actualTier = gotUpgrade ? tier + 1 : tier;
+      const actualDef  = gotUpgrade ? (getGearDef(slot as any, typeId, actualTier) ?? def) : def;
+      // Add to bag
       const bag: CraftedBagItem[] = [...(state.craftedBag ?? [])];
-      const existingIdx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier);
+      const existingIdx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === actualTier);
       if (existingIdx >= 0) {
         bag[existingIdx] = { ...bag[existingIdx], qty: bag[existingIdx].qty + 1 };
       } else {
-        bag.push({ slot, typeId, tier, qty: 1 });
+        bag.push({ slot, typeId, tier: actualTier, qty: 1 });
       }
-      const totalOwned = bag.find(b => b.slot === slot && b.typeId === typeId && b.tier === tier)?.qty ?? 1;
-      // Grant crafting XP
-      const cXp = (state.player.craftingXp ?? 0) + 5;
-      const cLvlOld = state.player.craftingLevel ?? 1;
-      const xpNeeded = cLvlOld * 50;
-      const cLvl = cXp >= xpNeeded ? cLvlOld + 1 : cLvlOld;
-      const cXpNew = cXp >= xpNeeded ? cXp - xpNeeded : cXp;
-      const p = { ...state.player, craftingXp: cXpNew, craftingLevel: cLvl };
+      const totalOwned = bag.find(b => b.slot === slot && b.typeId === typeId && b.tier === actualTier)?.qty ?? 1;
+      const { player: p, leveled, newLevel } = applyCraftSkillXp(state.player, gearSkill, 5);
       const discoveredMats = [...(state.discoveredMaterials ?? [])];
+      const upgradeNote = gotUpgrade ? ` ✨ Bonus tier — got Tier ${actualTier}!` : '';
       return grantNewTitles(addLog(
         { ...state, player: p, craftedBag: bag, fieldMaterials: fm, discoveredMaterials: discoveredMats },
-        `🔨 Crafted ${def.name} — added to bag (${totalOwned} owned). Equip from Inventorium!`, 'system'));
+        `🔨 Crafted ${actualDef.name}${upgradeNote} — bag (${totalOwned} owned).${leveled ? ` ⬆ ${capSkillLabel(gearSkill)} Lv.${newLevel}!` : ''}`, 'system'));
     }
     case 'EQUIP_CRAFTED_ITEM': {
       const { slot, typeId, tier } = action.payload;
@@ -904,13 +957,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
       }
       fm[key] = (fm[key] ?? 0) + 1;
-      const cXp  = (state.player.craftingXp ?? 0) + 10;
-      const cLvlOld = state.player.craftingLevel ?? 1;
-      const xpNeeded = cLvlOld * 50;
-      const cLvl = cXp >= xpNeeded ? cLvlOld + 1 : cLvlOld;
-      const cXpNew = cXp >= xpNeeded ? cXp - xpNeeded : cXp;
-      const pl = { ...state.player, craftingXp: cXpNew, craftingLevel: cLvl };
-      return addLog({ ...state, player: pl, fieldMaterials: fm }, `🧪 Crafted ${pot.name}!`, 'system');
+      const { player: pl, leveled: lv, newLevel: nl } = applyCraftSkillXp(state.player, 'alchemy', 10);
+      return addLog({ ...state, player: pl, fieldMaterials: fm },
+        `🧪 Crafted ${pot.name}!${lv ? ` ⬆ Alchemy Lv.${nl}!` : ''}`, 'system');
     }
     case 'USE_XP_POTION': {
       const { key } = action.payload;
@@ -936,13 +985,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
       }
       fm[key] = (fm[key] ?? 0) + 1;
-      const cXp  = (state.player.craftingXp ?? 0) + 10;
-      const cLvlOld = state.player.craftingLevel ?? 1;
-      const xpNeeded = cLvlOld * 50;
-      const cLvl = cXp >= xpNeeded ? cLvlOld + 1 : cLvlOld;
-      const cXpNew = cXp >= xpNeeded ? cXp - xpNeeded : cXp;
-      const pl = { ...state.player, craftingXp: cXpNew, craftingLevel: cLvl };
-      return addLog({ ...state, player: pl, fieldMaterials: fm }, `🌿 Crafted ${pot.name}!`, 'system');
+      const { player: pl, leveled: lv, newLevel: nl } = applyCraftSkillXp(state.player, 'alchemy', 10);
+      return addLog({ ...state, player: pl, fieldMaterials: fm },
+        `🌿 Crafted ${pot.name}!${lv ? ` ⬆ Alchemy Lv.${nl}!` : ''}`, 'system');
     }
     case 'USE_GATHER_POTION': {
       const { key } = action.payload;
@@ -1625,29 +1670,18 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       for (const ing of recipe.ingredients) {
         fm[ing.key] = Math.max(0, (fm[ing.key] ?? 0) - ing.qty);
       }
-      // Crafting level-scaled chances
-      const preCLvl = state.player.craftingLevel ?? 1;
-      const failChance    = Math.max(0, 0.25 - (preCLvl - 1) * 0.0001); // -0.01% per level
-      const upgradeChance =                     (preCLvl - 1) * 0.0001; // +0.01% per level
+      // Alchemy skill-scaled chances (same formula as all other crafts)
+      const alchemyLvl    = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
+      const failChance    = craftFailChance(alchemyLvl);
+      const upgradeChance = craftUpgradeChance(alchemyLvl);
       const maxPotionTier = MEADOW_POTION_RECIPES[MEADOW_POTION_RECIPES.length - 1]?.tier ?? 20;
-      const failed = Math.random() < failChance;
-      const xpGain = failed ? 2 : (Math.floor(Math.random() * 8) + 4); // fail=2, success=4-11
-      // Apply crafting XP & level-up
-      let cXp   = (state.player.craftingXp ?? 0) + xpGain;
-      let cLvl  = preCLvl;
-      let leveledUp = false;
-      let xpNeeded = cLvl * 50;
-      while (cXp >= xpNeeded) {
-        cXp -= xpNeeded;
-        cLvl++;
-        xpNeeded = cLvl * 50;
-        leveledUp = true;
-      }
-      const pl = { ...state.player, craftingXp: cXp, craftingLevel: cLvl };
+      const failed  = Math.random() < failChance;
+      const xpGain  = failed ? 2 : (Math.floor(Math.random() * 8) + 4); // fail=2, success=4-11
+      const { player: pl, leveled: leveledUp, newLevel: newAlchLvl } = applyCraftSkillXp(state.player, 'alchemy', xpGain);
       if (failed) {
         return addLog(
           { ...state, player: pl, fieldMaterials: fm },
-          `💥 Craft failed! Ingredients lost. +${xpGain} crafting XP${leveledUp ? ` ⬆ Crafting Level ${cLvl}!` : ''}`,
+          `💥 Craft failed! Ingredients lost. +${xpGain} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}`,
           'system'
         );
       }
@@ -1662,7 +1696,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const upgradeNote = gotUpgrade ? ` ✨ Bonus tier! Got ${actualRecipe.label}!` : '';
       return addLog(
         { ...state, player: pl, fieldMaterials: fm, discoveredMaterials },
-        `🧪 ${recipe.label} crafted! +${xpGain} crafting XP${leveledUp ? ` ⬆ Crafting Level ${cLvl}!` : ''}${upgradeNote} — check Inventorium.`,
+        `🧪 ${recipe.label} crafted! +${xpGain} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}${upgradeNote} — check Inventorium.`,
         'system'
       );
     }

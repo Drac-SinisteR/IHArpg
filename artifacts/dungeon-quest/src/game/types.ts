@@ -8,6 +8,17 @@ export interface Equipment {
   accessoryTier: AccessoryTier;
 }
 
+export type CraftSkill = 'alchemy' | 'weapon' | 'armor' | 'ring' | 'necklace' | 'talisman';
+
+export interface CraftingSkills {
+  alchemy:  number;
+  weapon:   number;
+  armor:    number;
+  ring:     number;
+  necklace: number;
+  talisman: number;
+}
+
 export interface PlayerStats {
   name: string;
   level: number;
@@ -30,6 +41,8 @@ export interface PlayerStats {
   totalKills: number;
   craftingXp?: number;
   craftingLevel?: number;
+  craftingSkills?:   CraftingSkills;
+  craftingSkillXps?: CraftingSkills;
 }
 
 export type EnemyCategory = 'beast' | 'humanoid' | 'undead' | 'demon';

@@ -780,3 +780,17 @@ export function parseGearItemKey(key: string): { slot: CraftedGearSlot; typeId: 
   if (!slot || !typeId || !Number.isFinite(tier)) return null;
   return { slot: slot as CraftedGearSlot, typeId, tier };
 }
+
+// ── CRAFT SKILL FORMULA ──────────────────────────────────────────────────────
+// Same formula for all 6 craft skills — each leveled independently.
+// Level 1: fail 25%, upgrade 0% | Level 251: fail 0% | Level 301: upgrade 15% (cap)
+
+/** Fail chance for any craft action at the given skill level (25% → 0%). */
+export function craftFailChance(level: number): number {
+  return Math.max(0, 0.25 - (level - 1) * 0.001);
+}
+
+/** Bonus-tier upgrade chance for any craft action (0% → 15% max). */
+export function craftUpgradeChance(level: number): number {
+  return Math.min(0.15, (level - 1) * 0.0005);
+}
