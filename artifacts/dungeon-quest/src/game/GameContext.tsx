@@ -303,8 +303,9 @@ function loadSave(): GameState | null {
     if (!saved.player.craftingSkillXps) {
       saved.player.craftingSkillXps = { ...DEFAULT_CRAFT_XPS };
     }
-    saved.rareDropToast = null;   // never persist toasts across sessions
-    saved.gemDropToast  = false;  // never persist gem toast across sessions
+    saved.rareDropToast   = null;  // never persist toasts across sessions
+    saved.gemDropToast    = false; // never persist gem toast across sessions
+    saved.craftFailToast  = null;  // never persist craft fail toast across sessions
     if (saved.gems       == null) saved.gems       = 0;
     if (!saved.gemBonuses)        saved.gemBonuses = {};
     if (!saved.craftedEquipment)             saved.craftedEquipment = {};
@@ -889,10 +890,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const skillLvl   = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS)[gearSkill] ?? 1;
       const failed      = Math.random() < craftFailChance(skillLvl);
       if (failed) {
-        const { player: fp, leveled: fl, newLevel: fn } = applyCraftSkillXp(state.player, gearSkill, 2);
+        const gearSuccessXp = 5;
+        const gearFailXp = Math.max(1, Math.round(gearSuccessXp * 0.25));
+        const { player: fp, leveled: fl, newLevel: fn } = applyCraftSkillXp(state.player, gearSkill, gearFailXp);
+        const craftFailToast = { itemName: def.name, itemEmoji: def.emoji, skillName: capSkillLabel(gearSkill), xpGained: gearFailXp };
         return grantNewTitles(addLog(
-          { ...state, player: fp, fieldMaterials: fm },
-          `💥 Craft failed! Materials lost. +2 ${capSkillLabel(gearSkill)} XP${fl ? ` ⬆ ${capSkillLabel(gearSkill)} Lv.${fn}!` : ''}`, 'system'));
+          { ...state, player: fp, fieldMaterials: fm, craftFailToast },
+          `💥 Craft failed! Materials lost. +${gearFailXp} ${capSkillLabel(gearSkill)} XP${fl ? ` ⬆ ${capSkillLabel(gearSkill)} Lv.${fn}!` : ''}`, 'system'));
       }
       // Check tier upgrade bonus
       const MAX_GEAR_TIER = 20;
@@ -1524,6 +1528,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, gatherLevelUpToast: null };
     case 'DISMISS_RARE_TOAST':
       return { ...state, rareDropToast: null };
+    case 'DISMISS_CRAFT_FAIL_TOAST':
+      return { ...state, craftFailToast: null };
     case 'DISMISS_GEM_TOAST':
       return { ...state, gemDropToast: false };
     case 'DISMISS_LEVEL_UP':
@@ -1678,11 +1684,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const upgradeChance = craftUpgradeChance(alchemyLvl);
       const maxPotionTier = MEADOW_POTION_RECIPES[MEADOW_POTION_RECIPES.length - 1]?.tier ?? 20;
       const failed  = Math.random() < failChance;
-      const xpGain  = failed ? 2 : (Math.floor(Math.random() * 8) + 4); // fail=2, success=4-11
+      const successXp = Math.floor(Math.random() * 8) + 4; // 4–11
+      const xpGain  = failed ? Math.max(1, Math.round(successXp * 0.25)) : successXp;
       const { player: pl, leveled: leveledUp, newLevel: newAlchLvl } = applyCraftSkillXp(state.player, 'alchemy', xpGain);
       if (failed) {
+        const craftFailToast = { itemName: recipe.label, itemEmoji: '🧪', skillName: 'Alchemy', xpGained: xpGain };
         return addLog(
-          { ...state, player: pl, fieldMaterials: fm },
+          { ...state, player: pl, fieldMaterials: fm, craftFailToast },
           `💥 Craft failed! Ingredients lost. +${xpGain} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}`,
           'system'
         );

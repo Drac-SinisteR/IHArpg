@@ -22,6 +22,7 @@ import { useSessionLock } from '@/hooks/useSessionLock';
 import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
 import { GemDropPopup } from '@/components/GemDropPopup';
+import { CraftFailPopup } from '@/components/CraftFailPopup';
 import { LevelUpPopup } from '@/components/LevelUpPopup';
 import { GatherLevelUpPopup } from '@/components/GatherLevelUpPopup';
 import { motion } from 'framer-motion';
@@ -666,6 +667,7 @@ function GameContent() {
         <GatherLevelUpPopup />
         <RareDropPopup />
         <GemDropPopup />
+        <CraftFailPopup />
 
         {/* Body */}
         <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0">

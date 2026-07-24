@@ -233,6 +233,8 @@ export interface GameState {
   craftedBag?: CraftedBagItem[];
   // Timestamp of last local save — used to resolve server vs local conflicts on load
   savedAt?: number;
+  // Craft fail toast — shown as a popup when a craft attempt fails
+  craftFailToast?: { itemName: string; itemEmoji: string; skillName: string; xpGained: number } | null;
   // Combat XP potion (time-limited)
   combatXpPotionExpiry?: number | null;
   combatXpPotionMult?: number;
@@ -327,6 +329,7 @@ export type GameAction =
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }
   | { type: 'DISMISS_GATHER_LEVEL_UP' }
   | { type: 'DISMISS_RARE_TOAST' }
+  | { type: 'DISMISS_CRAFT_FAIL_TOAST' }
   | { type: 'MARKET_LIST_ITEM';         payload: { itemKey: string; qty: number } }
   | { type: 'MARKET_BUY_ITEM';          payload: { itemKey: string; qty: number; costGold: number } }
   | { type: 'MARKET_PLACE_BUY_ORDER';   payload: { costGold: number } }
