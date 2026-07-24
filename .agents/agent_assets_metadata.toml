@@ -179,3 +179,9 @@ id = "3hX-diOrJhhdtQDpu3rY-"
 uri = "file://attached_assets/ihasolo-banner-tall.png"
 type = "image"
 title = "IHAsolo — Tall (9:16) · Instagram Stories, TikTok, mobile ads"
+
+[[outputs]]
+id = "gsZpJ6Sc6_S4mcYcQra-s"
+uri = "file://artifacts/dungeon-quest/crafting-charts.html"
+type = "unspecified"
+title = "Crafting & Drop System Charts"

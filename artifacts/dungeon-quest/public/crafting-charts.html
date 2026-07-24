@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dungeon Quest — Crafting & Drop System Charts</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #06091a;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    padding: 32px 24px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    color: #fb923c;
+    text-shadow: 0 0 30px rgba(251,146,60,0.4);
+    margin-bottom: 6px;
+  }
+  .subtitle { color: #475569; font-size: 0.875rem; margin-bottom: 40px; }
+  .section {
+    margin-bottom: 48px;
+  }
+  .section-title {
+    font-size: 1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #fb923c;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(251,146,60,0.2);
+  }
+  .card {
+    background: rgba(15,23,42,0.8);
+    border: 1px solid rgba(51,65,85,0.5);
+    border-radius: 16px;
+    padding: 20px;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+
+  /* Drop Rate Table */
+  .drop-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  .drop-table th {
+    padding: 8px 10px;
+    text-align: left;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #64748b;
+    border-bottom: 1px solid rgba(51,65,85,0.5);
+  }
+  .drop-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(30,41,59,0.6);
+    vertical-align: middle;
+  }
+  .drop-table tr:last-child td { border-bottom: none; }
+  .drop-table tr:hover td { background: rgba(51,65,85,0.2); }
+  .zone-label {
+    font-weight: 700;
+    font-size: 0.7rem;
+    color: #94a3b8;
+  }
+  .rarity-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .r-common    { background: rgba(148,163,184,0.12); color: #94a3b8; }
+  .r-uncommon  { background: rgba(74,222,128,0.12);  color: #4ade80; }
+  .r-rare      { background: rgba(96,165,250,0.12);  color: #60a5fa; }
+  .r-epic      { background: rgba(167,139,250,0.12); color: #a78bfa; }
+  .r-legendary { background: rgba(245,158,11,0.12);  color: #f59e0b; }
+
+  /* Potion cards */
+  .pot-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .pot-card {
+    background: rgba(13,17,23,0.9);
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid rgba(51,65,85,0.4);
+  }
+  .pot-card.xp  { border-color: rgba(96,165,250,0.25); }
+  .pot-card.gth { border-color: rgba(52,211,153,0.25); }
+  .pot-name { font-size: 0.8rem; font-weight: 800; margin-bottom: 4px; }
+  .pot-name.xp  { color: #93c5fd; }
+  .pot-name.gth { color: #6ee7b7; }
+  .pot-stat { font-size: 0.7rem; color: #64748b; margin-bottom: 2px; }
+  .pot-stat span { color: #e2e8f0; font-weight: 600; }
+  .pot-recipe { margin-top: 8px; font-size: 0.65rem; color: #475569; }
+  .pot-recipe .ing { display: flex; justify-content: space-between; }
+
+  /* Gear overview pills */
+  .slot-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+  .slot-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(251,146,60,0.08);
+    border: 1px solid rgba(251,146,60,0.2);
+    color: #fdba74;
+  }
+  .slot-pill .count {
+    background: rgba(251,146,60,0.2);
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 0.65rem;
+    color: #fb923c;
+  }
+
+  /* Material zone map */
+  .mat-zone-row {
+    display: grid;
+    grid-template-columns: 80px repeat(5, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+    align-items: center;
+  }
+  .mat-zone-header { grid-column: 1; }
+  .mat-cell {
+    padding: 6px 8px;
+    border-radius: 8px;
+    font-size: 0.65rem;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .mat-cell .emoji { font-size: 0.95rem; display: block; }
+  .mat-cell .name  { color: #94a3b8; font-size: 0.6rem; }
+  .hdr-cell {
+    text-align: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px;
+    border-radius: 6px;
+  }
+</style>
+</head>
+<body>
+
+<h1>⚒️ Crafting & Drop System</h1>
+<p class="subtitle">Dungeon Quest — complete reference for all 2,100 items, 60 materials, drop rates, and recipes</p>
+
+<!-- ── 1. SYSTEM OVERVIEW ── -->
+<div class="section">
+  <div class="section-title">📊 System Overview</div>
+  <div class="grid3">
+    <div class="card" style="text-align:center; border-color:rgba(251,146,60,0.3);">
+      <div style="font-size:2.5rem; font-weight:900; color:#fb923c;">2,100</div>
+      <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase; letter-spacing:.08em; margin-top:4px;">Total Craftable Items</div>
+      <div style="font-size:0.7rem; color:#475569; margin-top:6px;">5 slots × 20 types × 20 tiers + potions</div>
+    </div>
+    <div class="card" style="text-align:center; border-color:rgba(74,222,128,0.3);">
+      <div style="font-size:2.5rem; font-weight:900; color:#4ade80;">60</div>
+      <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase; letter-spacing:.08em; margin-top:4px;">Unique Drop Materials</div>
+      <div style="font-size:0.7rem; color:#475569; margin-top:6px;">5 per zone across 12 zones (0–11)</div>
+    </div>
+    <div class="card" style="text-align:center; border-color:rgba(96,165,250,0.3);">
+      <div style="font-size:2.5rem; font-weight:900; color:#60a5fa;">10</div>
+      <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase; letter-spacing:.08em; margin-top:4px;">Craftable Potions</div>
+      <div style="font-size:0.7rem; color:#475569; margin-top:6px;">5 XP Elixirs + 5 Gathering Tonics</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 2. GEAR SLOTS ── -->
+<div class="section">
+  <div class="section-title">⚔️ Gear Slots — 5 Slots × 20 Types × 20 Tiers</div>
+  <div class="card">
+    <div class="grid2" style="gap:24px;">
+      <div>
+        <div class="chart-wrap" style="height:280px;">
+          <canvas id="chartGearBreakdown"></canvas>
+        </div>
+      </div>
+      <div>
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.75rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px;">Slots</div>
+          <div class="slot-wrap">
+            <div class="slot-pill">⚔️ Weapons <span class="count">400</span></div>
+            <div class="slot-pill">🛡️ Armor <span class="count">400</span></div>
+            <div class="slot-pill">💍 Rings <span class="count">400</span></div>
+            <div class="slot-pill">📿 Necklaces <span class="count">400</span></div>
+            <div class="slot-pill">🔮 Talismans <span class="count">400</span></div>
+          </div>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div style="font-size:0.75rem; font-weight:700; color:#94a3b8; text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px;">Primary Stats by Slot</div>
+          <table style="width:100%; font-size:0.7rem; border-collapse:collapse;">
+            <tr style="color:#475569;">
+              <th style="text-align:left; padding:4px 8px;">Slot</th>
+              <th style="text-align:right; padding:4px 8px;">T1 Min</th>
+              <th style="text-align:right; padding:4px 8px;">T20 Max</th>
+              <th style="text-align:left; padding:4px 8px;">Stat</th>
+            </tr>
+            <tr><td style="padding:4px 8px; color:#fdba74;">⚔️ Weapon</td><td style="text-align:right; padding:4px 8px;">205</td><td style="text-align:right; padding:4px 8px;">130,000</td><td style="padding:4px 8px; color:#64748b;">ATK</td></tr>
+            <tr><td style="padding:4px 8px; color:#fdba74;">🛡️ Armor</td><td style="text-align:right; padding:4px 8px;">105</td><td style="text-align:right; padding:4px 8px;">84,000</td><td style="padding:4px 8px; color:#64748b;">DEF</td></tr>
+            <tr><td style="padding:4px 8px; color:#fdba74;">🛡️ Armor</td><td style="text-align:right; padding:4px 8px;">350</td><td style="text-align:right; padding:4px 8px;">280,000</td><td style="padding:4px 8px; color:#64748b;">HP</td></tr>
+            <tr><td style="padding:4px 8px; color:#fdba74;">💍 Ring</td><td style="text-align:right; padding:4px 8px; color:#94a3b8;">varies</td><td style="text-align:right; padding:4px 8px; color:#94a3b8;">varies</td><td style="padding:4px 8px; color:#64748b;">ATK/DEF/HP/Crit/XP/Gold…</td></tr>
+          </table>
+        </div>
+        <div style="font-size:0.7rem; color:#475569; padding:10px; background:rgba(251,146,60,0.05); border-radius:8px; border:1px solid rgba(251,146,60,0.1);">
+          ℹ️ Crafting a gear piece immediately equips it — no separate inventory needed. Crafted weapon ATK replaces the old shop tier; accessories stack on top.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 3. RECIPE COST PROGRESSION ── -->
+<div class="section">
+  <div class="section-title">📐 Recipe Cost Progression (Primary Material Quantity by Tier)</div>
+  <div class="card">
+    <div class="chart-wrap" style="height:300px;">
+      <canvas id="chartRecipeCost"></canvas>
+    </div>
+    <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:12px;">
+      <div style="flex:1; min-width:200px; font-size:0.7rem; background:rgba(13,17,23,0.7); border-radius:10px; padding:12px; border:1px solid rgba(51,65,85,0.4);">
+        <div style="font-weight:700; color:#94a3b8; margin-bottom:8px; text-transform:uppercase; font-size:0.65rem; letter-spacing:.06em;">Tier Band → Material Zone</div>
+        <div style="color:#64748b; line-height:1.9;">
+          Tier 1–4 → Zone 0–2 materials<br>
+          Tier 5–8 → Zone 3–5 materials<br>
+          Tier 9–12 → Zone 6–8 materials<br>
+          Tier 13–16 → Zone 9–10 materials<br>
+          Tier 17–20 → Zone 11 materials
+        </div>
+      </div>
+      <div style="flex:1; min-width:200px; font-size:0.7rem; background:rgba(13,17,23,0.7); border-radius:10px; padding:12px; border:1px solid rgba(51,65,85,0.4);">
+        <div style="font-weight:700; color:#94a3b8; margin-bottom:8px; text-transform:uppercase; font-size:0.65rem; letter-spacing:.06em;">Ingredient Count by Tier</div>
+        <div style="color:#64748b; line-height:1.9;">
+          Tier 1–4 → 1 ingredient (primary only)<br>
+          Tier 5–8 → 2 ingredients (+ secondary)<br>
+          Tier 9–12 → 3 ingredients (+ tertiary)<br>
+          Tier 13–20 → 3 ingredients (all zones)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 4. DROP RATES ── -->
+<div class="section">
+  <div class="section-title">🎲 Drop Rates by Rarity</div>
+  <div class="grid2">
+    <div class="card">
+      <div class="chart-wrap" style="height:260px;">
+        <canvas id="chartDropRates"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <table class="drop-table">
+        <thead>
+          <tr>
+            <th>Rarity</th>
+            <th>Drop Chance</th>
+            <th>Avg kills to drop</th>
+            <th>Boss (×2 rolls)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="rarity-badge r-common">Common</span></td>
+            <td style="color:#4ade80; font-weight:700; font-family:monospace;">5.00%</td>
+            <td style="color:#64748b;">~20 kills</td>
+            <td style="color:#64748b;">~10 kills</td>
+          </tr>
+          <tr>
+            <td><span class="rarity-badge r-uncommon">Uncommon</span></td>
+            <td style="color:#4ade80; font-weight:700; font-family:monospace;">1.00%</td>
+            <td style="color:#64748b;">~100 kills</td>
+            <td style="color:#64748b;">~50 kills</td>
+          </tr>
+          <tr>
+            <td><span class="rarity-badge r-rare">Rare</span></td>
+            <td style="color:#60a5fa; font-weight:700; font-family:monospace;">0.50%</td>
+            <td style="color:#64748b;">~200 kills</td>
+            <td style="color:#64748b;">~100 kills</td>
+          </tr>
+          <tr>
+            <td><span class="rarity-badge r-epic">Epic</span></td>
+            <td style="color:#a78bfa; font-weight:700; font-family:monospace;">0.05%</td>
+            <td style="color:#64748b;">~2,000 kills</td>
+            <td style="color:#64748b;">~1,000 kills</td>
+          </tr>
+          <tr>
+            <td><span class="rarity-badge r-legendary">Legendary</span></td>
+            <td style="color:#f59e0b; font-weight:700; font-family:monospace;">0.001%</td>
+            <td style="color:#64748b;">~100,000 kills</td>
+            <td style="color:#64748b;">~50,000 kills</td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px; font-size:0.68rem; color:#334155; padding:8px 10px; background:rgba(13,17,23,0.5); border-radius:8px;">
+        Zone 0 also has a second common drop (Wolf Fang at 5%), giving it 6 entries total. Drops are rolled independently per enemy death — maxing at 1 item for normals, 2 for bosses.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 5. ZONE MATERIAL MAP ── -->
+<div class="section">
+  <div class="section-title">🗺️ Zone → Material Map (all 12 zones)</div>
+  <div class="card" style="overflow-x:auto;">
+    <div style="min-width:700px;">
+      <div class="mat-zone-row" style="margin-bottom:8px;">
+        <div></div>
+        <div class="hdr-cell" style="background:rgba(148,163,184,0.08); color:#94a3b8;">Common<br><span style="font-size:.6rem;">5%</span></div>
+        <div class="hdr-cell" style="background:rgba(74,222,128,0.08); color:#4ade80;">Uncommon<br><span style="font-size:.6rem;">1%</span></div>
+        <div class="hdr-cell" style="background:rgba(96,165,250,0.08); color:#60a5fa;">Rare<br><span style="font-size:.6rem;">0.5%</span></div>
+        <div class="hdr-cell" style="background:rgba(167,139,250,0.08); color:#a78bfa;">Epic<br><span style="font-size:.6rem;">0.05%</span></div>
+        <div class="hdr-cell" style="background:rgba(245,158,11,0.08); color:#f59e0b;">Legendary<br><span style="font-size:.6rem;">0.001%</span></div>
+      </div>
+      <!-- Zone rows injected by JS -->
+      <div id="matZoneRows"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 6. ATK SCALING ── -->
+<div class="section">
+  <div class="section-title">⚔️ Weapon ATK Scaling Across 20 Tiers (select types)</div>
+  <div class="card">
+    <div class="chart-wrap" style="height:300px;">
+      <canvas id="chartWeaponAtk"></canvas>
+    </div>
+    <div style="margin-top:12px; font-size:0.7rem; color:#475569;">
+      ATK formula: <code style="background:rgba(51,65,85,0.4); padding:2px 6px; border-radius:4px; color:#94a3b8;">round(typeMult × tier² × 250)</code> — 
+      Primordial Edge (typeMult=1.30) peaks at 130,000 ATK at T20. Dagger (0.82) is lowest at 82,000. Secondary stats (crit, XP%, gold%) supplement lower-ATK types.
+    </div>
+  </div>
+</div>
+
+<!-- ── 7. ARMOR SCALING ── -->
+<div class="section">
+  <div class="section-title">🛡️ Armor DEF Scaling Across 20 Tiers (select types)</div>
+  <div class="card">
+    <div class="chart-wrap" style="height:300px;">
+      <canvas id="chartArmorDef"></canvas>
+    </div>
+    <div style="margin-top:12px; font-size:0.7rem; color:#475569;">
+      DEF formula: <code style="background:rgba(51,65,85,0.4); padding:2px 6px; border-radius:4px; color:#94a3b8;">round(defMult × tier² × 150)</code> — 
+      HP formula: <code style="background:rgba(51,65,85,0.4); padding:2px 6px; border-radius:4px; color:#94a3b8;">round(hpMult × tier² × 500)</code>. 
+      Primordial Armor (1.40×) leads both at T20: 84k DEF, 280k HP.
+    </div>
+  </div>
+</div>
+
+<!-- ── 8. WEAPON TYPES SECONDARY STATS ── -->
+<div class="section">
+  <div class="section-title">🎯 Weapon Types — ATK Multiplier & Secondary Stat</div>
+  <div class="card">
+    <div class="chart-wrap" style="height:300px;">
+      <canvas id="chartWeaponTypes"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── 9. POTIONS ── -->
+<div class="section">
+  <div class="section-title">🧪 XP Elixirs & 🌿 Gathering Tonics</div>
+  <div class="grid2">
+    <div class="card" style="border-color:rgba(96,165,250,0.2);">
+      <div style="font-size:0.75rem; font-weight:800; color:#93c5fd; text-transform:uppercase; letter-spacing:.08em; margin-bottom:12px;">⭐ XP Elixirs</div>
+      <div class="pot-grid">
+        <div class="pot-card xp">
+          <div class="pot-name xp">🧪 Minor</div>
+          <div class="pot-stat">Mult: <span>×1.25</span></div>
+          <div class="pot-stat">Duration: <span>30 min</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>💧 Goblin Blood</span><span>×10</span></div>
+            <div class="ing"><span>✨ Arcane Dust</span><span>×5</span></div>
+          </div>
+        </div>
+        <div class="pot-card xp">
+          <div class="pot-name xp">🧪 Lesser</div>
+          <div class="pot-stat">Mult: <span>×1.50</span></div>
+          <div class="pot-stat">Duration: <span>30 min</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>💧 Goblin Blood</span><span>×50</span></div>
+            <div class="ing"><span>✨ Arcane Dust</span><span>×30</span></div>
+            <div class="ing"><span>💎 Cave Crystal</span><span>×20</span></div>
+          </div>
+        </div>
+        <div class="pot-card xp">
+          <div class="pot-name xp">⚗️ Normal</div>
+          <div class="pot-stat">Mult: <span>×2.00</span></div>
+          <div class="pot-stat">Duration: <span>45 min</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>⚗️ Grave Dust</span><span>×200</span></div>
+            <div class="ing"><span>🪨 Rune Stone</span><span>×100</span></div>
+            <div class="ing"><span>🔴 Demon Claw</span><span>×150</span></div>
+          </div>
+        </div>
+        <div class="pot-card xp">
+          <div class="pot-name xp">⚗️ Greater</div>
+          <div class="pot-stat">Mult: <span>×3.00</span></div>
+          <div class="pot-stat">Duration: <span>60 min</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>💜 Lich Crystal</span><span>×500</span></div>
+            <div class="ing"><span>🔷 Mana Crystal</span><span>×300</span></div>
+            <div class="ing"><span>+2 more…</span></div>
+          </div>
+        </div>
+        <div class="pot-card xp" style="border-color:rgba(245,158,11,0.3);">
+          <div class="pot-name" style="color:#f59e0b;">🔮 Supreme</div>
+          <div class="pot-stat">Mult: <span>×5.00</span></div>
+          <div class="pot-stat">Duration: <span>60 min</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>🔵 Soul Gem</span><span>×200</span></div>
+            <div class="ing"><span>❤️ Dragon Heart</span><span>×100</span></div>
+            <div class="ing"><span>+3 more…</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="border-color:rgba(52,211,153,0.2);">
+      <div style="font-size:0.75rem; font-weight:800; color:#6ee7b7; text-transform:uppercase; letter-spacing:.08em; margin-bottom:12px;">🌿 Gathering Tonics</div>
+      <div class="pot-grid">
+        <div class="pot-card gth">
+          <div class="pot-name gth">🌿 Minor</div>
+          <div class="pot-stat">Mult: <span>×1.25</span></div>
+          <div class="pot-stat">Ticks: <span>100 gathers</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>🦷 Goblin Tooth</span><span>×20</span></div>
+            <div class="ing"><span>🦇 Bat Wing</span><span>×20</span></div>
+          </div>
+        </div>
+        <div class="pot-card gth">
+          <div class="pot-name gth">🌿 Lesser</div>
+          <div class="pot-stat">Mult: <span>×1.50</span></div>
+          <div class="pot-stat">Ticks: <span>250 gathers</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>🐺 Wolf Fang</span><span>×80</span></div>
+            <div class="ing"><span>🦴 Bone Shard</span><span>×60</span></div>
+            <div class="ing"><span>+1 more…</span></div>
+          </div>
+        </div>
+        <div class="pot-card gth">
+          <div class="pot-name gth">🧴 Normal</div>
+          <div class="pot-stat">Mult: <span>×2.00</span></div>
+          <div class="pot-stat">Ticks: <span>500 gathers</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>⚗️ Grave Dust</span><span>×300</span></div>
+            <div class="ing"><span>✨ Arcane Dust</span><span>×200</span></div>
+            <div class="ing"><span>+1 more…</span></div>
+          </div>
+        </div>
+        <div class="pot-card gth">
+          <div class="pot-name gth">🧴 Greater</div>
+          <div class="pot-stat">Mult: <span>×3.00</span></div>
+          <div class="pot-stat">Ticks: <span>1,000 gathers</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>🔷 Mana Crystal</span><span>×500</span></div>
+            <div class="ing"><span>+3 more…</span></div>
+          </div>
+        </div>
+        <div class="pot-card gth" style="border-color:rgba(245,158,11,0.3);">
+          <div class="pot-name" style="color:#f59e0b;">💎 Supreme</div>
+          <div class="pot-stat">Mult: <span>×5.00</span></div>
+          <div class="pot-stat">Ticks: <span>2,500 gathers</span></div>
+          <div class="pot-recipe">
+            <div class="ing"><span>❤️ Dragon Heart</span><span>×200</span></div>
+            <div class="ing"><span>+4 more…</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── 10. POTION COMPARISON CHART ── -->
+<div class="section">
+  <div class="section-title">📈 Potion Effect Comparison</div>
+  <div class="card">
+    <div class="chart-wrap" style="height:260px;">
+      <canvas id="chartPotions"></canvas>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const ZONES = [
+  { id:0,  name:'Dark Woods',     emoji:'🌲' },
+  { id:1,  name:'Dark Cave',      emoji:'🦇' },
+  { id:2,  name:'Graveyard',      emoji:'💀' },
+  { id:3,  name:'Haunted Castle', emoji:'🏰' },
+  { id:4,  name:'Demon Realm',    emoji:'🔥' },
+  { id:5,  name:'Frozen Tundra',  emoji:'❄️' },
+  { id:6,  name:'Volcanic Crater',emoji:'🌋' },
+  { id:7,  name:'Sunken Ruins',   emoji:'🌊' },
+  { id:8,  name:'Cursed Swamp',   emoji:'☠️' },
+  { id:9,  name:'Shadow Realm',   emoji:'🌑' },
+  { id:10, name:'Crystal Cavern', emoji:'💎' },
+  { id:11, name:'Sky Fortress',   emoji:'⚡' },
+];
+
+const ZONE_MATERIALS = [
+  [{ e:'🦷',n:'Goblin Tooth'     },{e:'💧',n:'Goblin Blood'      },{e:'🖤',n:'Shadow Fur'         },{e:'🌿',n:'Forest Essence'    },{e:'💠',n:'Goblin Soul Shard' }],
+  [{ e:'🦇',n:'Bat Wing'         },{e:'💎',n:'Cave Crystal'       },{e:'🌑',n:'Vampire Dust'       },{e:'🔮',n:'Echolite Core'     },{e:'💧',n:'Bat Goddess Tear'  }],
+  [{ e:'🦴',n:'Bone Shard'       },{e:'⚗️',n:'Grave Dust'         },{e:'⚔️',n:'Reaper Fragment'    },{e:'💜',n:'Lich Crystal'       },{e:'🔵',n:'Soul Gem'           }],
+  [{ e:'✨',n:'Arcane Dust'       },{e:'🪨',n:'Rune Stone'         },{e:'🐉',n:'Dragon Scale Shard'},{e:'🔷',n:'Mana Crystal'       },{e:'❤️',n:'Dragon Heart'       }],
+  [{ e:'🔴',n:'Demon Claw'       },{e:'🔥',n:'Hellfire Core'      },{e:'🔶',n:'Infernal Gem'       },{e:'🌀',n:'Demon Essence'     },{e:'🌌',n:'Chaos Crystal'      }],
+  [{ e:'❄️',n:'Frost Shard'      },{e:'💠',n:'Glacial Crystal'    },{e:'🧊',n:'Permafrost Core'    },{e:'🌨️',n:'Blizzard Essence'  },{e:'⚪',n:'Ancient Ice'        }],
+  [{ e:'🔶',n:'Magma Shard'      },{e:'🔥',n:'Ember Crystal'      },{e:'🌋',n:'Volcanic Core'      },{e:'💫',n:'Cinder Essence'    },{e:'🔱',n:'Primordial Flame'   }],
+  [{ e:'🐟',n:'Sea Scale'        },{e:'⭕',n:'Abyssal Pearl'       },{e:'🌊',n:'Leviathan Fin'      },{e:'💧',n:'Deep Essence'      },{e:'🔵',n:'Ocean Soul'         }],
+  [{ e:'🐍',n:'Venom Sac'        },{e:'💚',n:'Cursed Gem'         },{e:'🟢',n:'Blight Crystal'     },{e:'☠️',n:'Plague Essence'    },{e:'🟣',n:'Witch Soul'         }],
+  [{ e:'🌑',n:'Shadow Shard'     },{e:'💜',n:'Void Crystal'       },{e:'⚫',n:'Umbra Core'          },{e:'🌌',n:'Darkness Essence' },{e:'💗',n:'Void Heart'         }],
+  [{ e:'💫',n:'Crystal Dust'     },{e:'🌈',n:'Prismatic Shard'    },{e:'💎',n:'Diamond Core'        },{e:'✨',n:'Cosmic Crystal'    },{e:'🟣',n:'Infinity Gem'       }],
+  [{ e:'🪶',n:'Storm Feather'    },{e:'⚡',n:'Lightning Crystal'  },{e:'🌟',n:'Celestial Core'      },{e:'🐉',n:'Sky Dragon Scale' },{e:'🌠',n:'Ethereal Essence'   }],
+];
+
+const PRIMARY_QTY = [5,15,40,100,300,800,2000,5000,12000,30000,75000,200000,500000,1200000,3000000,7500000,18000000,45000000,110000000,280000000];
+const SECONDARY_QTY = [0,0,0,0,50,150,400,1000,2500,6000,15000,40000,100000,250000,600000,1500000,4000000,10000000,25000000,60000000];
+const TERTIARY_QTY  = [0,0,0,0,0,0,0,0,500,1200,3000,8000,20000,50000,120000,300000,800000,2000000,5000000,12000000];
+
+const TIERS = Array.from({length:20},(_,i)=>i+1);
+const TIER_LABELS = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+
+const WEAPON_TYPES = [
+  {id:'iron_sword',      name:'Iron Sword',      atkMult:1.00, secondary:'critChance', emoji:'⚔️'},
+  {id:'battle_axe',      name:'Battle Axe',      atkMult:1.12, secondary:null,         emoji:'🪓'},
+  {id:'dagger',          name:'Dagger',           atkMult:0.82, secondary:'critChance', emoji:'🗡️'},
+  {id:'greatsword',      name:'Greatsword',       atkMult:1.20, secondary:null,         emoji:'🗡️'},
+  {id:'arcane_staff',    name:'Arcane Staff',     atkMult:0.88, secondary:'xpBonus',   emoji:'🪄'},
+  {id:'gold_wand',       name:'Gold Wand',        atkMult:0.88, secondary:'goldBonus', emoji:'✨'},
+  {id:'primordial_edge', name:'Primordial Edge',  atkMult:1.30, secondary:null,        emoji:'🔱'},
+];
+
+const ARMOR_TYPES = [
+  {id:'leather_armor',    name:'Leather Armor',     defMult:1.00, hpMult:1.00},
+  {id:'plate_armor',      name:'Plate Armor',        defMult:1.25, hpMult:0.80},
+  {id:'demon_hide',       name:'Demon Hide',          defMult:1.20, hpMult:1.10},
+  {id:'primordial_armor', name:'Primordial Armor',   defMult:1.40, hpMult:1.40},
+  {id:'mage_robe',        name:'Mage Robe',           defMult:0.70, hpMult:1.00},
+  {id:'shadow_cloak',     name:'Shadow Cloak',        defMult:0.85, hpMult:0.90},
+];
+
+const weaponAtk = (mult, t) => Math.round(mult * t * t * 250);
+const armorDef  = (mult, t) => Math.round(mult * t * t * 150);
+
+// ── COLOURS ───────────────────────────────────────────────────────────────────
+const RARITY_COL = {
+  common:    'rgba(148,163,184,0.7)',
+  uncommon:  'rgba(74,222,128,0.8)',
+  rare:      'rgba(96,165,250,0.85)',
+  epic:      'rgba(167,139,250,0.9)',
+  legendary: 'rgba(245,158,11,0.95)',
+};
+const CHART_COLOURS = [
+  '#60a5fa','#fb923c','#4ade80','#a78bfa','#f472b6','#34d399','#fbbf24','#818cf8',
+];
+
+Chart.defaults.color = '#64748b';
+Chart.defaults.borderColor = 'rgba(51,65,85,0.4)';
+Chart.defaults.font.family = "'Segoe UI', system-ui, sans-serif";
+
+// ── BUILD ZONE MATERIAL MAP ───────────────────────────────────────────────────
+const rarityBg = {
+  common:    'rgba(148,163,184,0.08)', uncommon: 'rgba(74,222,128,0.08)',
+  rare:      'rgba(96,165,250,0.08)', epic:     'rgba(167,139,250,0.08)',
+  legendary: 'rgba(245,158,11,0.08)',
+};
+const rarityBorder = {
+  common:    'rgba(148,163,184,0.18)', uncommon: 'rgba(74,222,128,0.2)',
+  rare:      'rgba(96,165,250,0.2)',  epic:     'rgba(167,139,250,0.22)',
+  legendary: 'rgba(245,158,11,0.28)',
+};
+const RARITIES = ['common','uncommon','rare','epic','legendary'];
+
+const rowsEl = document.getElementById('matZoneRows');
+ZONES.forEach((z, zi) => {
+  const row = document.createElement('div');
+  row.className = 'mat-zone-row';
+  row.innerHTML = `<div class="zone-label">${z.emoji} Zone ${z.id}<br><span style="color:#334155;font-size:.6rem;">${z.name}</span></div>`;
+  ZONE_MATERIALS[zi].forEach((m, ri) => {
+    const rarity = RARITIES[ri];
+    const cell = document.createElement('div');
+    cell.className = 'mat-cell';
+    cell.style.background = rarityBg[rarity];
+    cell.style.border = `1px solid ${rarityBorder[rarity]}`;
+    cell.innerHTML = `<span class="emoji">${m.e}</span><span class="name">${m.n.split(' ').slice(0,2).join(' ')}</span>`;
+    row.appendChild(cell);
+  });
+  rowsEl.appendChild(row);
+});
+
+// ── CHART 1: Gear Breakdown Pie ───────────────────────────────────────────────
+new Chart(document.getElementById('chartGearBreakdown'), {
+  type: 'doughnut',
+  data: {
+    labels: ['⚔️ Weapons','🛡️ Armor','💍 Rings','📿 Necklaces','🔮 Talismans'],
+    datasets: [{
+      data: [400, 400, 400, 400, 400],
+      backgroundColor: ['#fb923c','#60a5fa','#a78bfa','#4ade80','#f472b6'],
+      borderColor: '#06091a',
+      borderWidth: 3,
+      hoverOffset: 8,
+    }],
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, cutout: '60%',
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} items (20 types × 20 tiers)` } },
+    },
+  },
+});
+
+// ── CHART 2: Recipe Cost ──────────────────────────────────────────────────────
+new Chart(document.getElementById('chartRecipeCost'), {
+  type: 'bar',
+  data: {
+    labels: TIER_LABELS,
+    datasets: [
+      {
+        label: 'Primary',
+        data: PRIMARY_QTY,
+        backgroundColor: 'rgba(251,146,60,0.7)',
+        borderColor: '#fb923c',
+        borderWidth: 1,
+        stack: 'cost',
+      },
+      {
+        label: 'Secondary',
+        data: SECONDARY_QTY,
+        backgroundColor: 'rgba(96,165,250,0.7)',
+        borderColor: '#60a5fa',
+        borderWidth: 1,
+        stack: 'cost',
+      },
+      {
+        label: 'Tertiary',
+        data: TERTIARY_QTY,
+        backgroundColor: 'rgba(167,139,250,0.7)',
+        borderColor: '#a78bfa',
+        borderWidth: 1,
+        stack: 'cost',
+      },
+    ],
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { stacked: true, grid: { color: 'rgba(51,65,85,0.3)' }, ticks: { font: { size: 10 } } },
+      y: {
+        stacked: true,
+        type: 'logarithmic',
+        grid: { color: 'rgba(51,65,85,0.3)' },
+        ticks: {
+          font: { size: 10 },
+          callback: v => v >= 1e6 ? (v/1e6).toFixed(0)+'M' : v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v,
+        },
+      },
+    },
+    plugins: {
+      legend: { labels: { font: { size: 11 } } },
+      tooltip: { callbacks: {
+        label: ctx => {
+          const v = ctx.raw;
+          if (!v) return null;
+          const s = v >= 1e6 ? (v/1e6).toFixed(2)+'M' : v >= 1e3 ? (v/1e3).toFixed(1)+'K' : v;
+          return ` ${ctx.dataset.label}: ${s}`;
+        },
+      }},
+    },
+  },
+});
+
+// ── CHART 3: Drop Rates ───────────────────────────────────────────────────────
+new Chart(document.getElementById('chartDropRates'), {
+  type: 'bar',
+  data: {
+    labels: ['Common','Uncommon','Rare','Epic','Legendary'],
+    datasets: [{
+      label: 'Drop Chance (%)',
+      data: [5, 1, 0.5, 0.05, 0.001],
+      backgroundColor: Object.values(RARITY_COL),
+      borderWidth: 0,
+      borderRadius: 6,
+    }],
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: {
+        type: 'logarithmic',
+        min: 0.0005,
+        grid: { color: 'rgba(51,65,85,0.3)' },
+        ticks: { font: { size: 10 }, callback: v => v+'%' },
+      },
+      y: { grid: { display: false }, ticks: { font: { size: 11 } } },
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.parsed.x}% chance per kill` } },
+    },
+  },
+});
+
+// ── CHART 4: Weapon ATK Scaling ───────────────────────────────────────────────
+new Chart(document.getElementById('chartWeaponAtk'), {
+  type: 'line',
+  data: {
+    labels: TIER_LABELS,
+    datasets: WEAPON_TYPES.map((w, i) => ({
+      label: `${w.emoji} ${w.name}`,
+      data: TIERS.map(t => weaponAtk(w.atkMult, t)),
+      borderColor: CHART_COLOURS[i],
+      backgroundColor: 'transparent',
+      tension: 0.3,
+      borderWidth: 2,
+      pointRadius: 2,
+      pointHoverRadius: 5,
+    })),
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { grid: { color: 'rgba(51,65,85,0.3)' }, ticks: { font: { size: 10 } } },
+      y: {
+        grid: { color: 'rgba(51,65,85,0.3)' },
+        ticks: { font: { size: 10 }, callback: v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v },
+      },
+    },
+    plugins: {
+      legend: { labels: { font: { size: 10 }, padding: 10 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()} ATK` } },
+    },
+  },
+});
+
+// ── CHART 5: Armor DEF Scaling ────────────────────────────────────────────────
+new Chart(document.getElementById('chartArmorDef'), {
+  type: 'line',
+  data: {
+    labels: TIER_LABELS,
+    datasets: ARMOR_TYPES.map((a, i) => ({
+      label: `${a.name} (DEF)`,
+      data: TIERS.map(t => armorDef(a.defMult, t)),
+      borderColor: CHART_COLOURS[i],
+      backgroundColor: 'transparent',
+      tension: 0.3,
+      borderWidth: 2,
+      pointRadius: 2,
+      pointHoverRadius: 5,
+    })),
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { grid: { color: 'rgba(51,65,85,0.3)' }, ticks: { font: { size: 10 } } },
+      y: {
+        grid: { color: 'rgba(51,65,85,0.3)' },
+        ticks: { font: { size: 10 }, callback: v => v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v },
+      },
+    },
+    plugins: {
+      legend: { labels: { font: { size: 10 }, padding: 10 } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y.toLocaleString()} DEF` } },
+    },
+  },
+});
+
+// ── CHART 6: Weapon Types ATK multipliers ─────────────────────────────────────
+const allWeaponDefs = [
+  {name:'Iron Sword',      atkMult:1.00, secondary:'Crit Chance'},
+  {name:'Battle Axe',      atkMult:1.12, secondary:'None (ATK)'},
+  {name:'War Hammer',      atkMult:1.08, secondary:'DEF'},
+  {name:'Dagger',          atkMult:0.82, secondary:'Crit Chance'},
+  {name:'Spear',           atkMult:1.00, secondary:'Dodge'},
+  {name:'Arcane Staff',    atkMult:0.88, secondary:'XP Bonus%'},
+  {name:'Gold Wand',       atkMult:0.88, secondary:'Gold Bonus%'},
+  {name:'Soul Scythe',     atkMult:0.95, secondary:'Heal on Kill'},
+  {name:'Greatsword',      atkMult:1.20, secondary:'None (ATK)'},
+  {name:'Halberd',         atkMult:1.02, secondary:'DEF'},
+  {name:'Void Blade',      atkMult:0.95, secondary:'XP Bonus%'},
+  {name:'Frost Lance',     atkMult:1.00, secondary:'Crit Damage'},
+  {name:'Flame Sword',     atkMult:1.05, secondary:'Crit Damage'},
+  {name:'Storm Javelin',   atkMult:1.05, secondary:'Dodge'},
+  {name:'Shadow Reaper',   atkMult:1.10, secondary:'Crit Chance'},
+  {name:'Celestial Saber', atkMult:1.00, secondary:'XP Bonus%'},
+  {name:'Dragon Fang',     atkMult:0.90, secondary:'Crit Chance'},
+  {name:'Abyssal Edge',    atkMult:1.12, secondary:'Gold Bonus%'},
+  {name:'Cosmic Blade',    atkMult:1.08, secondary:'XP Bonus%'},
+  {name:'Primordial Edge', atkMult:1.30, secondary:'None (ATK)'},
+];
+const secColour = s => ({
+  'None (ATK)':'#fb923c', 'Crit Chance':'#f472b6', 'Crit Damage':'#f43f5e',
+  'DEF':'#60a5fa', 'Dodge':'#34d399', 'XP Bonus%':'#a78bfa', 'Gold Bonus%':'#fbbf24',
+  'Heal on Kill':'#4ade80',
+}[s] ?? '#64748b');
+
+new Chart(document.getElementById('chartWeaponTypes'), {
+  type: 'bar',
+  data: {
+    labels: allWeaponDefs.map(w => w.name),
+    datasets: [{
+      label: 'ATK Multiplier (×)',
+      data: allWeaponDefs.map(w => w.atkMult),
+      backgroundColor: allWeaponDefs.map(w => secColour(w.secondary) + 'bb'),
+      borderColor: allWeaponDefs.map(w => secColour(w.secondary)),
+      borderWidth: 1.5,
+      borderRadius: 5,
+    }],
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 45 } },
+      y: {
+        min: 0.7, max: 1.4,
+        grid: { color: 'rgba(51,65,85,0.3)' },
+        ticks: { font: { size: 10 }, callback: v => '×'+v.toFixed(2) },
+      },
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: {
+        label: ctx => ` ATK ×${ctx.parsed.y.toFixed(2)} · Secondary: ${allWeaponDefs[ctx.dataIndex].secondary}`,
+      }},
+    },
+  },
+});
+
+// ── CHART 7: Potion Comparison ────────────────────────────────────────────────
+new Chart(document.getElementById('chartPotions'), {
+  type: 'bar',
+  data: {
+    labels: ['Minor','Lesser','Normal','Greater','Supreme'],
+    datasets: [
+      {
+        label: '⭐ XP Elixir (multiplier)',
+        data: [1.25, 1.50, 2.00, 3.00, 5.00],
+        backgroundColor: 'rgba(96,165,250,0.7)',
+        borderColor: '#60a5fa',
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+      {
+        label: '🌿 Gather Tonic (multiplier)',
+        data: [1.25, 1.50, 2.00, 3.00, 5.00],
+        backgroundColor: 'rgba(52,211,153,0.7)',
+        borderColor: '#34d399',
+        borderWidth: 1.5,
+        borderRadius: 6,
+      },
+    ],
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    scales: {
+      x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+      y: {
+        min: 0, max: 6,
+        grid: { color: 'rgba(51,65,85,0.3)' },
+        ticks: { font: { size: 10 }, callback: v => '×'+v.toFixed(2) },
+      },
+    },
+    plugins: {
+      legend: { labels: { font: { size: 11 }, padding: 14 } },
+      tooltip: { callbacks: {
+        afterLabel: (ctx) => {
+          const i = ctx.dataIndex;
+          const isXp = ctx.datasetIndex === 0;
+          const dur = [30,30,45,60,60][i];
+          const ticks = [100,250,500,1000,2500][i];
+          return isXp ? ` Duration: ${dur} min` : ` Ticks: ${ticks.toLocaleString()} gathers`;
+        },
+      }},
+    },
+  },
+});
+</script>
+</body>
+</html>
