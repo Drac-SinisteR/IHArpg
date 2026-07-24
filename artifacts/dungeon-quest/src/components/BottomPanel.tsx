@@ -2258,8 +2258,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   {/* Grid column headers */}
                   <div style={{
                     display: 'grid',
-                    gridTemplateColumns: '18px 22px 1fr 80px 52px 80px 100px 72px',
-                    gap: '0 6px',
+                    gridTemplateColumns: '16px 26px 1fr 110px 58px 72px 110px 96px',
+                    gap: '0 8px',
                     alignItems: 'center',
                     padding: '4px 10px',
                     background: 'rgba(8,12,20,0.98)',
@@ -2307,8 +2307,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             onClick={() => setHuntExpanded(isExpanded ? null : t.name)}
                             style={{
                               display: 'grid',
-                              gridTemplateColumns: '18px 22px 1fr 80px 52px 80px 100px 72px',
-                              gap: '0 6px',
+                              gridTemplateColumns: '16px 26px 1fr 110px 58px 72px 110px 96px',
+                              gap: '0 8px',
                               alignItems: 'center',
                               padding: '5px 10px',
                               background: rowBg,
