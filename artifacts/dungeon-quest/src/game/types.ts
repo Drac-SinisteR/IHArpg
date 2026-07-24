@@ -129,6 +129,21 @@ export interface DropLogEntry {
   color: string;
 }
 
+export interface CraftLogEntry {
+  id: number;
+  ts: number;
+  result: 'success' | 'fail' | 'upgrade';
+  skill: string;           // 'weapon' | 'armor' | 'ring' | 'necklace' | 'talisman' | 'alchemy'
+  craftType: 'gear' | 'xp_potion' | 'gather_potion' | 'meadow_potion';
+  itemName: string;
+  itemEmoji: string;
+  tier?: number;           // tier attempted
+  actualTier?: number;     // tier received (higher than tier when upgrade)
+  xpGained: number;
+  skillLevelBefore: number;
+  skillLevelAfter: number;
+}
+
 export interface FieldNode {
   id: string;
   type: 'forest' | 'mountain' | 'quarry' | 'fishing';
@@ -154,6 +169,7 @@ export interface GameState {
   rarityKillCounts: Record<string, Record<number, number>>;
   deathLog: DeathLogEntry[];
   dropLog: DropLogEntry[];
+  craftLog: CraftLogEntry[];
   maxZoneReached: number;
   recordKillsInZone: number;
   recordKillsZoneId: number;

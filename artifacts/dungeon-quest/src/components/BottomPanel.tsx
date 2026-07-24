@@ -1543,7 +1543,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
   const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
-  const [logsSubTab, setLogsSubTab] = useState<'kill' | 'combat' | 'drops' | 'whispers'>('kill');
+  const [logsSubTab, setLogsSubTab] = useState<'kill' | 'combat' | 'drops' | 'crafting' | 'whispers'>('kill');
   const [guideResetStep, setGuideResetStep] = useState(0);
 
 
@@ -2196,7 +2196,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {/* ── Logs tab sub-nav ────────────────────────────── */}
         {activeTab === '📋 Logs' && (
           <div className="flex gap-1.5 mb-3 flex-shrink-0">
-            {(['kill', 'combat', 'drops', 'whispers'] as const).map(t => (
+            {(['kill', 'combat', 'drops', 'crafting', 'whispers'] as const).map(t => (
               <button
                 key={t}
                 onClick={() => setLogsSubTab(t)}
@@ -2207,7 +2207,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   color: logsSubTab === t ? '#a5b4fc' : '#94a3b8',
                 }}
               >
-                {t === 'kill' ? '☠ Kill Log' : t === 'combat' ? '📜 Combat Log' : t === 'drops' ? '📦 Item Drops' : '💬 Whispers'}
+                {t === 'kill' ? '☠ Kill Log' : t === 'combat' ? '📜 Combat Log' : t === 'drops' ? '📦 Item Drops' : t === 'crafting' ? '⚒ Crafting' : '💬 Whispers'}
               </button>
             ))}
           </div>
@@ -3995,6 +3995,161 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                 );
               })}
+            </div>
+          );
+        })()}
+
+        {/* ── Crafting Log ─────────────────────────────────── */}
+        {activeTab === '📋 Logs' && logsSubTab === 'crafting' && (() => {
+          const craftLog = [...(state.craftLog ?? [])].reverse();
+
+          // ── Stats header ─────────────────────────────────
+          const total    = craftLog.length;
+          const successes = craftLog.filter(e => e.result === 'success').length;
+          const upgrades  = craftLog.filter(e => e.result === 'upgrade').length;
+          const fails     = craftLog.filter(e => e.result === 'fail').length;
+          const rate      = total > 0 ? Math.round(((successes + upgrades) / total) * 100) : 0;
+          const totalXp   = craftLog.reduce((s, e) => s + e.xpGained, 0);
+
+          // ── Per-skill breakdown ──────────────────────────
+          const skillNames: Record<string, string> = {
+            weapon: '⚔ Weapon', armor: '🛡 Armor', ring: '💍 Ring',
+            necklace: '📿 Necklace', talisman: '🪬 Talisman', alchemy: '🧪 Alchemy',
+          };
+          const skillKeys = Object.keys(skillNames);
+          const skillStats = skillKeys.map(sk => {
+            const entries = craftLog.filter(e => e.skill === sk);
+            const s = entries.filter(e => e.result === 'success').length;
+            const u = entries.filter(e => e.result === 'upgrade').length;
+            const f = entries.filter(e => e.result === 'fail').length;
+            const xp = entries.reduce((a, e) => a + e.xpGained, 0);
+            return { sk, label: skillNames[sk], total: entries.length, s, u, f, xp };
+          }).filter(x => x.total > 0);
+
+          const resultBadge = (r: string) => {
+            if (r === 'upgrade') return { label: '✨ Upgrade', color: '#f59e0b', bg: 'rgba(245,158,11,0.15)' };
+            if (r === 'success') return { label: '✓ Success', color: '#4ade80', bg: 'rgba(74,222,128,0.12)' };
+            return { label: '✗ Failed',  color: '#f87171', bg: 'rgba(248,113,113,0.12)' };
+          };
+
+          const agoStr = (ts: number) => {
+            const s = Math.floor((Date.now() - ts) / 1000);
+            return s < 60 ? `${s}s` : s < 3600 ? `${Math.floor(s / 60)}m` : `${Math.floor(s / 3600)}h`;
+          };
+
+          if (total === 0) return (
+            <p className="text-sm text-slate-400 italic">No crafts recorded yet. Head to the Crafting tab and make something!</p>
+          );
+
+          return (
+            <div className="space-y-3">
+
+              {/* ── Summary stats ───────────────────────────── */}
+              <div style={{
+                display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: '6px',
+              }}>
+                {[
+                  { label: 'Total', value: total, color: '#94a3b8' },
+                  { label: 'Successes', value: successes + upgrades, color: '#4ade80' },
+                  { label: 'Upgrades', value: upgrades, color: '#f59e0b' },
+                  { label: 'Fails', value: fails, color: '#f87171' },
+                  { label: 'Success %', value: `${rate}%`, color: rate >= 80 ? '#4ade80' : rate >= 50 ? '#facc15' : '#f87171' },
+                ].map(stat => (
+                  <div key={stat.label} style={{
+                    background: 'rgba(255,255,255,0.05)', borderRadius: '8px',
+                    padding: '7px 6px', textAlign: 'center',
+                  }}>
+                    <div style={{ fontSize: '15px', fontWeight: 800, color: stat.color }}>{stat.value}</div>
+                    <div style={{ fontSize: '9px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: '2px' }}>{stat.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div style={{
+                background: 'rgba(167,139,250,0.08)', borderRadius: '8px',
+                padding: '6px 10px', fontSize: '11px', color: '#a78bfa', textAlign: 'center',
+              }}>
+                Total Craft XP earned: <span style={{ fontWeight: 700 }}>{totalXp.toLocaleString()}</span>
+              </div>
+
+              {/* ── Per-skill breakdown ──────────────────────── */}
+              {skillStats.length > 0 && (
+                <div>
+                  <div style={{ fontSize: '9px', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '6px' }}>By Skill</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
+                    {skillStats.map(st => (
+                      <div key={st.sk} style={{
+                        background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)',
+                        borderRadius: '8px', padding: '6px 10px', minWidth: '130px', flex: '1 1 130px',
+                      }}>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#c4b5fd', marginBottom: '4px' }}>{st.label}</div>
+                        <div style={{ display: 'flex', gap: '8px', fontSize: '10px' }}>
+                          <span style={{ color: '#4ade80' }}>✓ {st.s + st.u}</span>
+                          {st.u > 0 && <span style={{ color: '#f59e0b' }}>✨ {st.u}</span>}
+                          <span style={{ color: '#f87171' }}>✗ {st.f}</span>
+                          <span style={{ color: '#94a3b8', marginLeft: 'auto' }}>{st.total} crafts</span>
+                        </div>
+                        <div style={{ fontSize: '10px', color: '#a78bfa', marginTop: '2px' }}>+{st.xp} XP</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* ── Individual entries ───────────────────────── */}
+              <div>
+                <div style={{ fontSize: '9px', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.12em', marginBottom: '6px' }}>Recent Crafts (newest first)</div>
+                <div className="space-y-1.5">
+                  {craftLog.slice(0, 100).map(entry => {
+                    const badge = resultBadge(entry.result);
+                    const tierStr = entry.tier != null ? ` T${entry.tier}` : '';
+                    const upgStr  = entry.result === 'upgrade' && entry.actualTier != null && entry.actualTier !== entry.tier
+                      ? ` → T${entry.actualTier}` : '';
+                    const skillLeveled = entry.skillLevelAfter > entry.skillLevelBefore;
+                    return (
+                      <div key={entry.id} style={{
+                        background: badge.bg,
+                        border: `1px solid ${badge.color}33`,
+                        borderLeft: `3px solid ${badge.color}`,
+                        borderRadius: '8px', padding: '7px 10px',
+                        display: 'flex', alignItems: 'center', gap: '8px',
+                      }}>
+                        {/* Emoji */}
+                        <span style={{ fontSize: '20px', flexShrink: 0 }}>{entry.itemEmoji}</span>
+
+                        {/* Item info */}
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#f1f5f9' }}>
+                              {entry.itemName}{tierStr}{upgStr}
+                            </span>
+                            <span style={{
+                              fontSize: '9px', fontWeight: 800, letterSpacing: '0.07em',
+                              color: badge.color, background: `${badge.color}22`,
+                              borderRadius: '4px', padding: '1px 5px',
+                            }}>{badge.label}</span>
+                            {skillLeveled && (
+                              <span style={{
+                                fontSize: '9px', fontWeight: 800, color: '#a78bfa',
+                                background: 'rgba(167,139,250,0.15)', borderRadius: '4px', padding: '1px 5px',
+                              }}>⬆ Lv.{entry.skillLevelAfter}</span>
+                            )}
+                          </div>
+                          <div style={{ display: 'flex', gap: '10px', marginTop: '2px', fontSize: '10px', color: '#64748b' }}>
+                            <span style={{ color: '#94a3b8' }}>{skillNames[entry.skill] ?? entry.skill}</span>
+                            <span style={{ color: '#a78bfa' }}>+{entry.xpGained} XP</span>
+                            {!skillLeveled && (
+                              <span>Lv.{entry.skillLevelAfter}</span>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Timestamp */}
+                        <span style={{ fontSize: '10px', color: '#475569', flexShrink: 0 }}>{agoStr(entry.ts)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           );
         })()}
