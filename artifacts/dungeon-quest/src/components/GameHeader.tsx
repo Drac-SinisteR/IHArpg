@@ -154,8 +154,8 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           <div className="flex flex-col gap-0.5 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span
-                className="text-sm font-black text-white leading-none truncate"
-                style={{ textShadow: '0 0 12px rgba(255,255,255,0.3)' }}
+                className="text-sm font-black leading-none truncate"
+                style={{ color: '#b8c8d8', textShadow: '0 0 12px rgba(184,200,216,0.3)' }}
               >
                 {player.name}
               </span>
@@ -216,7 +216,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
           <div className="header-xp-row mt-0.5">
             <div className="flex justify-between text-[12px] font-semibold mb-0.5">
               <span className="text-indigo-300 font-black">✨ XP</span>
-              <span className="font-mono text-slate-300 tabular-nums">{fmtBig(player.xp)}<span className="text-slate-300 mx-0.5">/</span>{fmtBig(player.xpToNext)}</span>
+              <span className="font-mono tabular-nums" style={{ color: '#8aaac8' }}>{fmtBig(player.xp)}<span className="mx-0.5" style={{ color: '#4a6278' }}>/</span>{fmtBig(player.xpToNext)}</span>
             </div>
             <HpBar current={player.xp} max={player.xpToNext} color="xp" showText={false} size="sm" />
           </div>
@@ -376,8 +376,8 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                   className="px-2.5 py-1 rounded-md text-xs font-semibold border transition-all duration-100 active:scale-95 whitespace-nowrap flex-shrink-0"
                   style={{
                     background: isActive ? 'rgba(14,116,144,0.55)' : 'rgba(15,23,42,0.6)',
-                    borderColor: isActive ? 'rgba(34,211,238,0.65)' : 'rgba(71,85,105,0.5)',
-                    color: isActive ? '#cffafe' : '#94a3b8',
+                    borderColor: isActive ? 'rgba(34,211,238,0.65)' : 'rgba(50,65,85,0.5)',
+                    color: isActive ? '#cffafe' : '#5a7080',
                     boxShadow: isActive ? '0 0 8px rgba(34,211,238,0.25)' : 'none',
                     textShadow: isActive ? '0 0 8px rgba(34,211,238,0.5)' : 'none',
                   }}
@@ -487,10 +487,10 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                     </span>
                   </div>
                   {onlinePlayers.length === 0 ? (
-                    <div className="px-3 py-4 text-center text-xs text-slate-300">No one online right now</div>
+                    <div className="px-3 py-4 text-center text-xs" style={{ color: '#5a7080' }}>No one online right now</div>
                   ) : (
                     <>
-                      <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-[11px] uppercase tracking-widest font-bold text-slate-300 border-b" style={{ borderColor: 'rgba(52,211,153,0.08)' }}>
+                      <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-[11px] uppercase tracking-widest font-bold border-b" style={{ color: '#5a7080', borderColor: 'rgba(52,211,153,0.08)' }}>
                         <span>Player</span>
                         <span className="text-center">Kills</span>
                         <span className="text-right">Furthest Zone</span>
@@ -498,7 +498,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                       <ul className="max-h-64 overflow-y-auto py-1">
                         {onlinePlayers.map((p, i) => (
                           <li key={i} className="grid grid-cols-3 items-center px-3 py-1.5 hover:bg-emerald-950/40 transition-colors gap-1">
-                            <span className="text-xs font-bold text-slate-100 truncate">{p.username}</span>
+                            <span className="text-xs font-bold truncate" style={{ color: '#b8c8d8' }}>{p.username}</span>
                             <span className="text-[12px] font-mono font-semibold text-amber-400 text-center">{fmt(p.total_kills)}</span>
                             <span className="text-[12px] font-semibold text-emerald-500 text-right truncate">{zoneLabel(p.furthest_zone_id)}</span>
                           </li>
@@ -549,13 +549,11 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             {/* Options */}
             <button
               onClick={onOptions}
-              className={`px-2.5 py-1 rounded-md border transition-all text-xs font-semibold ${
-                optionsOpen
-                  ? 'border-indigo-400/60 text-indigo-200'
-                  : 'border-slate-600/50 text-slate-300 hover:text-slate-200 hover:border-slate-500/60'
-              }`}
+              className="px-2.5 py-1 rounded-md border transition-all text-xs font-semibold"
               style={{
                 background: optionsOpen ? 'rgba(99,102,241,0.2)' : 'rgba(15,20,40,0.5)',
+                borderColor: optionsOpen ? 'rgba(129,140,248,0.6)' : 'rgba(50,65,85,0.5)',
+                color: optionsOpen ? '#c7d2fe' : '#5a7080',
                 boxShadow: optionsOpen ? '0 0 8px rgba(99,102,241,0.3)' : 'none',
               }}
               title="Options"

@@ -274,7 +274,7 @@ export function MeadowZone() {
 
       {/* ── Node cards ── */}
       <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 p-2 overflow-y-auto"
-        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent', gridAutoRows: '1fr' }}>
+        style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(50,65,85,0.5) transparent', gridAutoRows: '1fr' }}>
         {NODES.map(node => {
           const level      = nodeLevel[node.key];
           const xp         = nodeXp[node.key];
@@ -302,7 +302,7 @@ export function MeadowZone() {
               style={{
                 position: 'relative',
                 background: (isActive || isPending) ? 'rgba(0,18,8,0.85)' : isOther ? 'rgba(0,10,5,0.35)' : 'rgba(0,14,6,0.55)',
-                border: `1px solid ${(isActive || isPending) ? node.border : isOther ? 'rgba(71,85,105,0.2)' : 'rgba(255,255,255,0.09)'}`,
+                border: `1px solid ${(isActive || isPending) ? node.border : isOther ? 'rgba(50,65,85,0.2)' : 'rgba(50,65,85,0.35)'}`,
                 boxShadow: isActive ? `0 0 24px ${node.glow}` : isAutoThis ? `0 0 14px ${node.glow}55` : 'none',
                 opacity: isOther ? 0.45 : 1,
                 transition: 'border-color 0.3s, box-shadow 0.3s, opacity 0.3s',
@@ -343,10 +343,10 @@ export function MeadowZone() {
               <div className="flex items-center gap-2">
                 <span className="text-2xl leading-none select-none flex-shrink-0">{node.emoji}</span>
                 <div className="flex-1 min-w-0">
-                  <div className="font-black text-sm leading-tight truncate" style={{ color: isOther ? '#64748b' : node.color }}>
+                  <div className="font-black text-sm leading-tight truncate" style={{ color: isOther ? '#5a7080' : node.color }}>
                     {node.label} Node
                   </div>
-                  <div className="text-xs font-medium" style={{ color: isOther ? '#64748b' : 'rgba(203,213,225,0.85)' }}>
+                  <div className="text-xs font-medium" style={{ color: isOther ? '#5a7080' : '#b8c8d8' }}>
                     +{node.resource} · {minYield}–{maxYield}/gather
                   </div>
                 </div>
@@ -357,19 +357,19 @@ export function MeadowZone() {
                   </span>
                 )}
                 <div className="text-xs font-black px-2 py-0.5 rounded-full border flex-shrink-0"
-                  style={{ borderColor: isOther ? 'rgba(71,85,105,0.4)' : node.border, color: isOther ? '#64748b' : node.color, background: 'rgba(0,0,0,0.5)' }}>
+                  style={{ borderColor: isOther ? 'rgba(50,65,85,0.4)' : node.border, color: isOther ? '#5a7080' : node.color, background: 'rgba(0,0,0,0.5)' }}>
                   Lv {level}
                 </div>
               </div>
 
               {/* Resource count */}
-              <div className="text-lg font-black leading-none tabular-nums" style={{ color: isOther ? '#64748b' : node.color }}>
+              <div className="text-lg font-black leading-none tabular-nums" style={{ color: isOther ? '#5a7080' : node.color }}>
                 {fmtRes(res)} <span className="text-xs font-semibold opacity-80">{node.resource}</span>
               </div>
 
               {/* XP bar */}
               <div>
-                <div className="flex justify-between text-xs text-slate-300 mb-1 font-medium">
+                <div className="flex justify-between text-xs mb-1 font-medium" style={{ color: '#5a7080' }}>
                   <span>Node XP</span>
                   <span className="tabular-nums">{xp} / {xpRequired}</span>
                 </div>
@@ -423,7 +423,7 @@ export function MeadowZone() {
                   style={{
                     background: isOther ? 'rgba(0,0,0,0.2)' : 'rgba(0,20,8,0.65)',
                     border: `1px solid ${isOther ? 'rgba(71,85,105,0.2)' : node.border}`,
-                    color: isOther ? '#64748b' : node.color,
+                    color: isOther ? '#5a7080' : node.color,
                     boxShadow: isOther ? 'none' : `0 0 14px ${node.glow}`,
                   }}
                 >

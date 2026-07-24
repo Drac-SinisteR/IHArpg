@@ -116,7 +116,7 @@ export function RareDropPopup() {
                 fontWeight: 900,
                 letterSpacing: '0.2em',
                 textTransform: 'uppercase',
-                color: '#94a3b8',
+                color: '#5a7080',
                 marginBottom: '2px',
               }}>
                 🌍 World Announcement
@@ -133,10 +133,10 @@ export function RareDropPopup() {
             }}>
               {isWorldEvent ? `✦ ${label} Find!` : `✦ Rare Find! — ${label}`}
             </div>
-            <div style={{ fontSize: '15px', fontWeight: 700, color: '#f1f5f9', marginBottom: '4px' }}>
+            <div style={{ fontSize: '15px', fontWeight: 700, color: '#b8c8d8', marginBottom: '4px' }}>
               {toast.label}
             </div>
-            <div style={{ fontSize: '11px', color: '#94a3b8' }}>
+            <div style={{ fontSize: '11px', color: '#5a7080' }}>
               ×{toast.qty} gathered
               <span style={{ color: '#a78bfa', marginLeft: '6px' }}>
                 +{toast.xpBonus} Gather XP bonus
@@ -152,7 +152,7 @@ export function RareDropPopup() {
               right: '10px',
               background: 'none',
               border: 'none',
-              color: '#64748b',
+              color: '#5a7080',
               cursor: 'pointer',
               fontSize: '13px',
               lineHeight: 1,

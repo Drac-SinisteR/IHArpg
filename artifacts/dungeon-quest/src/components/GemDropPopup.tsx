@@ -75,7 +75,7 @@ export function GemDropPopup() {
             }}>
               ✦ Rare Gem Drop! ✦
             </div>
-            <div style={{ fontSize: '17px', fontWeight: 900, color: '#f1f5f9', marginBottom: '4px', letterSpacing: '-0.01em' }}>
+            <div style={{ fontSize: '17px', fontWeight: 900, color: '#b8c8d8', marginBottom: '4px', letterSpacing: '-0.01em' }}>
               💎 You found a Gem!
             </div>
             <div style={{ fontSize: '12px', color: '#c084fc', fontWeight: 600 }}>

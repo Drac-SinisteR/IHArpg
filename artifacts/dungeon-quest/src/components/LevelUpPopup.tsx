@@ -90,7 +90,7 @@ export function LevelUpPopup() {
             onClick={dismiss}
             style={{
               position: 'absolute', top: '8px', right: '10px',
-              color: '#78716c', fontSize: '14px', lineHeight: 1,
+              color: '#5a7080', fontSize: '14px', lineHeight: 1,
               cursor: 'pointer', padding: '2px 4px',
             }}
           >✕</div>
@@ -156,11 +156,12 @@ export function LevelUpPopup() {
             {statRows.map(row => (
               <div key={row.label} style={{
                 display: 'flex', alignItems: 'center', gap: '6px',
-                background: 'rgba(255,255,255,0.04)',
+                background: 'rgba(22,30,40,0.7)',
                 borderRadius: '7px', padding: '4px 8px',
+                border: '1px solid rgba(50,65,85,0.35)',
               }}>
                 <span style={{ fontSize: '13px', flexShrink: 0 }}>{row.icon}</span>
-                <span style={{ fontSize: '11px', color: '#a8a29e', flex: 1 }}>{row.label}</span>
+                <span style={{ fontSize: '11px', color: '#5a7080', flex: 1 }}>{row.label}</span>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: row.color, fontVariantNumeric: 'tabular-nums' }}>
                   {row.value}
                 </span>
@@ -171,7 +172,7 @@ export function LevelUpPopup() {
           {/* Dismiss hint */}
           <div style={{
             textAlign: 'center', marginTop: '10px',
-            fontSize: '10px', color: '#57534e', letterSpacing: '0.06em',
+            fontSize: '10px', color: '#5a7080', letterSpacing: '0.06em',
           }}>
             click × to dismiss
           </div>

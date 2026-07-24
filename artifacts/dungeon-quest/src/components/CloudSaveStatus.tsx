@@ -20,7 +20,7 @@ export function CloudSaveStatus() {
       <div
         title="Sign in to enable automatic cloud backup of your save"
         className="flex items-center gap-1 text-[10px] font-medium select-none cursor-default"
-        style={{ color: '#475569' }}
+        style={{ color: '#5a7080' }}
       >
         <span>💾</span>
         <span>Local only</span>

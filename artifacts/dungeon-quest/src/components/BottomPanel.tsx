@@ -122,7 +122,7 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, ac
         className="w-full px-2 py-1.5 text-xs font-bold text-center transition-colors"
         style={{
           borderTop: `1px solid ${accentHex}20`,
-          color: canAfford ? '#f59e0b' : '#475569',
+          color: canAfford ? '#f59e0b' : G.boneDim,
           background: canAfford ? `${accentHex}08` : 'transparent',
         }}
       >
@@ -358,7 +358,7 @@ const STAT_LABEL: Record<string, string> = {
 const TIER_LABEL_ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
 
 const MAT_RARITY_COL: Record<string, string> = {
-  common: '#cbd5e1', uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
+  common: G.boneDim, uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
 };
 
 /** Unified mat info lookup — handles both combat drops (MATERIAL_BY_ID) and gather drops (FIELD_DROP_BY_KEY). */
@@ -376,7 +376,7 @@ function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: nu
   const mat = resolveMatInfo(materialId);
   const have = fm[materialId] ?? 0;
   const enough = have >= qty;
-  const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
+  const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? G.boneDim) : G.boneDim;
 
   return (
     <div className="flex items-start gap-3 px-3 py-3 rounded-xl"
@@ -387,7 +387,7 @@ function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: nu
       }}>
       <span className="text-2xl flex-shrink-0 leading-none mt-0.5">{mat?.emoji ?? '❓'}</span>
       <div className="flex-1 min-w-0">
-        <div className="text-sm font-bold leading-tight" style={{ color: '#f1f5f9' }}>{mat?.name ?? materialId}</div>
+        <div className="text-sm font-bold leading-tight" style={{ color: G.bone }}>{mat?.name ?? materialId}</div>
         {mat && (
           <>
             <div className="text-xs mt-0.5 font-semibold capitalize" style={{ color: rarityCol }}>
@@ -417,7 +417,7 @@ function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; 
   const mat = resolveMatInfo(materialId);
   const have = fm[materialId] ?? 0;
   const ok = have >= qty;
-  const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? '#cbd5e1') : '#cbd5e1';
+  const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? G.boneDim) : G.boneDim;
 
   return (
     <div className="flex items-start gap-2 px-2.5 py-2 rounded-xl"
@@ -429,7 +429,7 @@ function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; 
       <span style={{ fontSize: '1.25rem', lineHeight: 1, flexShrink: 0, marginTop: 1 }}>{mat?.emoji ?? '❓'}</span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2">
-          <div style={{ color: '#f1f5f9', fontSize: '0.72rem', fontWeight: 700, lineHeight: 1.2 }}>{mat?.name ?? materialId}</div>
+          <div style={{ color: G.bone, fontSize: '0.72rem', fontWeight: 700, lineHeight: 1.2 }}>{mat?.name ?? materialId}</div>
           <div style={{ color: ok ? '#4ade80' : '#f87171', fontSize: '0.68rem', fontWeight: 700, fontFamily: 'monospace', flexShrink: 0 }}>
             {fmtN(have)}/{fmtN(qty)} {ok ? '✓' : '✗'}
           </div>
@@ -1743,7 +1743,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
   const setActiveTab = onTabChange;
   const upgradeLastFiredRef = useRef<Record<number, number>>({});
-  const [huntSort, setHuntSort] = useState<'abc' | 'type' | '123' | '321' | 'zone' | 'kills' | 'fewest'>('kills');
+  const [huntSort, setHuntSort] = useState<'kills' | 'fewest' | 'abc' | 'type' | '123' | '321' | 'zone' | 'mastery' | 'xp' | 'gold'>('kills');
+  const [huntSearch, setHuntSearch] = useState('');
+  const [huntTypeFilter, setHuntTypeFilter] = useState<'all' | 'beast' | 'humanoid' | 'demon' | 'undead'>('all');
+  const [huntZoneFilter, setHuntZoneFilter] = useState<number | 'all'>('all');
+  const [huntExpanded, setHuntExpanded] = useState<string | null>(null);
+  const [huntMasteryOnly, setHuntMasteryOnly] = useState(false);
   const [expandedZone, setExpandedZone] = useState<number | null>(null);
   const [titleFilter, setTitleFilter] = useState<'all'|'earned'|'locked'>('all');
   const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
@@ -1985,254 +1990,594 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
         {/* ── Hunter's Database ─────────────────────────────── */}
         {activeTab === '🏹 Hunter\'s DB' && (() => {
-          const enemyKillCounts = state.enemyKillCounts ?? {};
+          const enemyKillCounts  = state.enemyKillCounts  ?? {};
           const rarityKillCounts = state.rarityKillCounts ?? {};
-          const SORT_OPTS: { key: 'abc' | 'type' | '123' | '321' | 'zone' | 'kills' | 'fewest'; label: string }[] = [
-            { key: 'kills',  label: '💀↓' },
-            { key: 'fewest', label: '💀↑' },
-            { key: 'abc',    label: 'A-Z' },
-            { key: 'type',   label: 'Type' },
-            { key: '123',    label: 'Lv↑' },
-            { key: '321',    label: 'Lv↓' },
-            { key: 'zone',   label: 'Zone' },
+
+          const TYPE_ORDER: Record<string, number>  = { beast: 0, humanoid: 1, demon: 2, undead: 3 };
+          const TYPE_GLYPH: Record<string, string>  = { beast: '🐾', humanoid: '⚔', demon: '😈', undead: '💀' };
+          const TYPE_COL:   Record<string, string>  = { beast: '#7ab8a0', humanoid: '#8aaac8', demon: '#e8836a', undead: '#a888d0' };
+
+          // derived kill stats per enemy
+          function enemyStats(name: string, baseLevel: number, zoneId: number | undefined) {
+            const total     = enemyKillCounts[name] ?? 0;
+            const killBonus = Math.floor(total / 500);
+            const effLevel  = zoneBaseLevel(zoneId ?? 0) + baseLevel + killBonus;
+            const xpMin     = Math.round((10 + effLevel * 5) * 0.5);
+            const xpMax     = Math.round((10 + effLevel * 5 + 5) * 0.5);
+            const gMin      = Math.round((5 + effLevel * 3) * 0.5);
+            const gMax      = Math.round((5 + effLevel * 3 + 8) * 0.5);
+            const marks     = Math.floor(total / 50_000);
+            const masteryPct = (total > 0 && total % 50_000 === 0) ? 100 : Math.min(100, ((total % 50_000) / 50_000) * 100);
+            const killPct   = (total > 0 && total % 500 === 0) ? 100 : Math.min(100, ((total % 500) / 500) * 100);
+            return { total, killBonus, effLevel, xpMin, xpMax, gMin, gMax, marks, masteryPct, killPct };
+          }
+
+          // Unique zones in dataset for the zone filter dropdown
+          const zoneOptions = useMemo(() => {
+            const ids = new Set<number>();
+            defeatedTemplates.forEach(t => { const z = ENEMY_ZONE_MAP[t.name]; if (z != null) ids.add(z); });
+            return Array.from(ids).sort((a, b) => a - b);
+          // eslint-disable-next-line react-hooks/exhaustive-deps
+          }, [defeatedTemplates]);
+
+          // Filter + sort pipeline
+          const filtered = useMemo(() => {
+            let list = [...defeatedTemplates];
+            if (huntTypeFilter !== 'all') list = list.filter(t => t.category === huntTypeFilter);
+            if (huntZoneFilter !== 'all') list = list.filter(t => ENEMY_ZONE_MAP[t.name] === huntZoneFilter);
+            if (huntMasteryOnly) list = list.filter(t => Math.floor((enemyKillCounts[t.name] ?? 0) / 50_000) > 0);
+            if (huntSearch.trim()) {
+              const q = huntSearch.toLowerCase();
+              list = list.filter(t => t.name.toLowerCase().includes(q));
+            }
+            list.sort((a, b) => {
+              const sA = enemyStats(a.name, a.baseLevel, ENEMY_ZONE_MAP[a.name]);
+              const sB = enemyStats(b.name, b.baseLevel, ENEMY_ZONE_MAP[b.name]);
+              if (huntSort === 'kills')   return sB.total - sA.total;
+              if (huntSort === 'fewest')  return sA.total - sB.total;
+              if (huntSort === 'abc')     return a.name.localeCompare(b.name);
+              if (huntSort === 'mastery') return sB.marks - sA.marks || sB.total - sA.total;
+              if (huntSort === 'xp')     return sB.xpMax - sA.xpMax;
+              if (huntSort === 'gold')   return sB.gMax - sA.gMax;
+              if (huntSort === '123')    return sA.effLevel - sB.effLevel || a.name.localeCompare(b.name);
+              if (huntSort === '321')    return sB.effLevel - sA.effLevel || a.name.localeCompare(b.name);
+              if (huntSort === 'type') {
+                const diff = (TYPE_ORDER[a.category] ?? 99) - (TYPE_ORDER[b.category] ?? 99);
+                if (diff !== 0) return diff;
+                return (ENEMY_ZONE_MAP[a.name] ?? 99) - (ENEMY_ZONE_MAP[b.name] ?? 99);
+              }
+              // zone
+              return (ENEMY_ZONE_MAP[a.name] ?? 99) - (ENEMY_ZONE_MAP[b.name] ?? 99) || a.name.localeCompare(b.name);
+            });
+            return list;
+          // eslint-disable-next-line react-hooks/exhaustive-deps
+          }, [defeatedTemplates, huntSort, huntSearch, huntTypeFilter, huntZoneFilter, huntMasteryOnly, enemyKillCounts]);
+
+          const totalMarks = defeatedTemplates.reduce((s, t) => s + Math.floor((enemyKillCounts[t.name] ?? 0) / 50_000), 0);
+
+          // sort button definition
+          type SortKey = typeof huntSort;
+          const SORT_GROUPS: { label: string; opts: { key: SortKey; label: string; title: string }[] }[] = [
+            { label: 'KILLS', opts: [
+              { key: 'kills',  label: '▼ KILLS', title: 'Most kills first' },
+              { key: 'fewest', label: '▲ KILLS', title: 'Fewest kills first' },
+            ]},
+            { label: 'LEVEL', opts: [
+              { key: '321', label: '▼ LVL', title: 'Highest level first' },
+              { key: '123', label: '▲ LVL', title: 'Lowest level first' },
+            ]},
+            { label: 'YIELD', opts: [
+              { key: 'xp',   label: '▼ XP',   title: 'Highest XP yield first' },
+              { key: 'gold', label: '▼ GOLD', title: 'Highest gold yield first' },
+            ]},
+            { label: 'OTHER', opts: [
+              { key: 'abc',     label: 'A–Z',    title: 'Alphabetical' },
+              { key: 'zone',    label: 'ZONE',   title: 'Zone order' },
+              { key: 'type',    label: 'TYPE',   title: 'Group by type' },
+              { key: 'mastery', label: '⚜ MARK', title: 'Most mastery marks first' },
+            ]},
           ];
-          const TYPE_ORDER: Record<string, number> = { beast: 0, humanoid: 1, demon: 2, undead: 3 };
-          const TYPE_LABELS: Record<string, string> = { beast: '🐾 Beast', humanoid: '⚔ Humanoid', demon: '😈 Demon', undead: '💀 Undead' };
-          const sorted = [...defeatedTemplates].sort((a, b) => {
-            if (huntSort === 'kills')  return (enemyKillCounts[b.name] ?? 0) - (enemyKillCounts[a.name] ?? 0);
-            if (huntSort === 'fewest') return (enemyKillCounts[a.name] ?? 0) - (enemyKillCounts[b.name] ?? 0);
-            if (huntSort === 'abc')   return a.name.localeCompare(b.name);
-            if (huntSort === 'type') {
-              const diff = (TYPE_ORDER[a.category] ?? 99) - (TYPE_ORDER[b.category] ?? 99);
-              if (diff !== 0) return diff;
-              // Within same type: enemies in or near current zone first
-              const zA = ENEMY_ZONE_MAP[a.name] ?? 99;
-              const zB = ENEMY_ZONE_MAP[b.name] ?? 99;
-              const cur = zone.zoneId;
-              const distA = Math.abs(zA - cur);
-              const distB = Math.abs(zB - cur);
-              return distA - distB || a.name.localeCompare(b.name);
-            }
-            if (huntSort === '123') {
-              const la = zoneBaseLevel(ENEMY_ZONE_MAP[a.name] ?? 0) + a.baseLevel;
-              const lb = zoneBaseLevel(ENEMY_ZONE_MAP[b.name] ?? 0) + b.baseLevel;
-              return la - lb || a.name.localeCompare(b.name);
-            }
-            if (huntSort === '321') {
-              const la = zoneBaseLevel(ENEMY_ZONE_MAP[a.name] ?? 0) + a.baseLevel;
-              const lb = zoneBaseLevel(ENEMY_ZONE_MAP[b.name] ?? 0) + b.baseLevel;
-              return lb - la || a.name.localeCompare(b.name);
-            }
-            const zA = ENEMY_ZONE_MAP[a.name] ?? 99;
-            const zB = ENEMY_ZONE_MAP[b.name] ?? 99;
-            return zA - zB || a.name.localeCompare(b.name);
-          });
+
+          // gothic grid bg style
+          const gridBg: React.CSSProperties = {
+            backgroundImage: `
+              linear-gradient(rgba(74,98,120,0.04) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(74,98,120,0.04) 1px, transparent 1px)
+            `,
+            backgroundSize: '24px 24px',
+          };
+
           return (
-            <div className="flex flex-col gap-3">
-              {/* Controls bar */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <button
-                  onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-sm font-bold transition-all active:scale-95 ${
-                    !targetEnemyName
-                      ? ''
-                      : ''
-                  }`}
-                >
-                  ⚔ Any
-                </button>
-                <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>
-                  {sorted.length} / {ALL_ENEMY_TEMPLATES.length} discovered
-                </span>
-                <div className="ml-auto flex items-center gap-1">
-                  {SORT_OPTS.map(o => (
-                    <button
-                      key={o.key}
-                      onClick={() => setHuntSort(o.key)}
-                      className={`px-2.5 py-1 rounded text-sm font-bold border transition-all ${
-                        huntSort === o.key
-                          ? 'bg-violet-700/70 border-violet-500/60 text-white'
-                          : ''
-                      }`}
+            <div className="flex flex-col gap-0" style={{ fontFamily: 'monospace' }}>
+
+              {/* ── COMMAND HEADER ── */}
+              <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', ...gridBg }}>
+
+                {/* Top bar: title + stats */}
+                <div className="flex items-center gap-3 px-3 py-1.5" style={{ borderBottom: '1px solid rgba(50,65,85,0.4)' }}>
+                  <div className="flex items-center gap-2">
+                    <span style={{ color: '#4a6278', fontSize: '9px', fontWeight: 900, letterSpacing: '0.3em', textTransform: 'uppercase' }}>
+                      ◈ FIELD DOSSIER
+                    </span>
+                    <span style={{ color: 'rgba(74,98,120,0.5)', fontSize: '9px' }}>//</span>
+                    <span style={{ color: G.boneDim, fontSize: '10px', fontWeight: 700, letterSpacing: '0.12em' }}>
+                      {defeatedTemplates.length}<span style={{ color: G.accent }}>/</span>{ALL_ENEMY_TEMPLATES.filter(t => !t.isBoss).length} LOGGED
+                    </span>
+                    {filtered.length !== defeatedTemplates.length && (
+                      <span style={{ color: G.accent, fontSize: '10px', letterSpacing: '0.1em' }}>
+                        · {filtered.length} SHOWN
+                      </span>
+                    )}
+                  </div>
+                  <div className="ml-auto flex items-center gap-3">
+                    {totalMarks > 0 && (
+                      <span style={{ color: '#d4a54a', fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em' }}>
+                        ⚜ {totalMarks} MARK{totalMarks !== 1 ? 'S' : ''}
+                      </span>
+                    )}
+                    {targetEnemyName && (
+                      <div className="flex items-center gap-1.5 px-2 py-0.5" style={{
+                        background: 'rgba(180,40,40,0.15)', border: '1px solid rgba(220,50,50,0.4)',
+                      }}>
+                        <span style={{ color: '#ff4444', fontSize: '9px', fontWeight: 900, letterSpacing: '0.2em' }}>● ENGAGED</span>
+                        <span style={{ color: '#fca5a5', fontSize: '10px', fontWeight: 700 }}>{targetEnemyName}</span>
+                        <button
+                          onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: null } })}
+                          style={{ color: '#ff4444', fontSize: '11px', fontWeight: 900, lineHeight: 1, background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px' }}
+                        >✕</button>
+                      </div>
+                    )}
+                    {!targetEnemyName && (
+                      <span style={{ color: G.boneDim, fontSize: '9px', letterSpacing: '0.15em' }}>● NO TARGET</span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Search + sort + filters */}
+                <div className="px-3 py-2 flex flex-col gap-2">
+
+                  {/* Search row */}
+                  <div className="flex items-center gap-2">
+                    <div className="relative flex-1" style={{ maxWidth: '220px' }}>
+                      <span style={{ position: 'absolute', left: '8px', top: '50%', transform: 'translateY(-50%)', color: G.accent, fontSize: '10px', fontWeight: 900 }}>▶</span>
+                      <input
+                        type="text"
+                        placeholder="SEARCH DESIGNATION…"
+                        value={huntSearch}
+                        onChange={e => setHuntSearch(e.target.value)}
+                        style={{
+                          width: '100%', paddingLeft: '22px', paddingRight: '8px', paddingTop: '4px', paddingBottom: '4px',
+                          background: G.ashDim, border: '1px solid rgba(50,65,85,0.6)',
+                          color: G.bone, caretColor: G.bright,
+                          fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em', outline: 'none',
+                          fontFamily: 'monospace',
+                        }}
+                      />
+                    </div>
+
+                    {/* Zone filter */}
+                    <select
+                      value={huntZoneFilter === 'all' ? 'all' : String(huntZoneFilter)}
+                      onChange={e => setHuntZoneFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+                      style={{
+                        background: G.ashDim, border: '1px solid rgba(50,65,85,0.6)',
+                        color: huntZoneFilter !== 'all' ? G.bone : G.boneDim,
+                        fontSize: '10px', fontWeight: 700, letterSpacing: '0.08em',
+                        padding: '4px 6px', outline: 'none', cursor: 'pointer', fontFamily: 'monospace',
+                      }}
                     >
-                      {o.label}
-                    </button>
-                  ))}
+                      <option value="all">ALL ZONES</option>
+                      {zoneOptions.map(zid => (
+                        <option key={zid} value={String(zid)}>Z-{String(zid + 1).padStart(2, '0')} {ZONES[zid]?.name ?? ''}</option>
+                      ))}
+                    </select>
+
+                    {/* Mastery-only toggle */}
+                    <button
+                      onClick={() => setHuntMasteryOnly(v => !v)}
+                      style={{
+                        padding: '4px 10px', fontSize: '10px', fontWeight: 900, letterSpacing: '0.12em',
+                        background: huntMasteryOnly ? 'rgba(180,140,40,0.25)' : G.ashDim,
+                        border: huntMasteryOnly ? '1px solid rgba(212,165,74,0.6)' : '1px solid rgba(50,65,85,0.6)',
+                        color: huntMasteryOnly ? '#d4a54a' : G.boneDim,
+                        cursor: 'pointer', fontFamily: 'monospace',
+                      }}
+                    >⚜ MARKED</button>
+
+                    {/* Clear all filters */}
+                    {(huntSearch || huntTypeFilter !== 'all' || huntZoneFilter !== 'all' || huntMasteryOnly) && (
+                      <button
+                        onClick={() => { setHuntSearch(''); setHuntTypeFilter('all'); setHuntZoneFilter('all'); setHuntMasteryOnly(false); }}
+                        style={{
+                          padding: '4px 8px', fontSize: '10px', fontWeight: 900, letterSpacing: '0.1em',
+                          background: 'rgba(140,40,40,0.2)', border: '1px solid rgba(160,60,60,0.4)',
+                          color: G.neg, cursor: 'pointer', fontFamily: 'monospace',
+                        }}
+                      >✕ CLEAR</button>
+                    )}
+                  </div>
+
+                  {/* Type filter chips */}
+                  <div className="flex items-center gap-1">
+                    <span style={{ color: G.accent, fontSize: '9px', fontWeight: 900, letterSpacing: '0.2em', marginRight: '4px' }}>CLASS</span>
+                    {(['all', 'beast', 'humanoid', 'demon', 'undead'] as const).map(cat => {
+                      const active = huntTypeFilter === cat;
+                      const col = cat === 'all' ? G.bone : TYPE_COL[cat];
+                      const counts = cat === 'all' ? defeatedTemplates.length : defeatedTemplates.filter(t => t.category === cat).length;
+                      return (
+                        <button key={cat} onClick={() => setHuntTypeFilter(cat)} style={{
+                          padding: '2px 8px', fontSize: '10px', fontWeight: 900, letterSpacing: '0.1em',
+                          background: active ? `${col}18` : 'transparent',
+                          border: `1px solid ${active ? col + '60' : 'rgba(50,65,85,0.45)'}`,
+                          color: active ? col : G.boneDim,
+                          cursor: 'pointer', fontFamily: 'monospace',
+                          transition: 'all 0.1s',
+                        }}>
+                          {cat === 'all' ? 'ALL' : `${TYPE_GLYPH[cat]} ${cat.toUpperCase()}`}
+                          <span style={{ color: active ? col + 'aa' : 'rgba(74,98,120,0.6)', marginLeft: '4px', fontSize: '9px' }}>
+                            {counts}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Sort strip */}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span style={{ color: G.accent, fontSize: '9px', fontWeight: 900, letterSpacing: '0.2em', marginRight: '2px' }}>SORT</span>
+                    {SORT_GROUPS.map(group => (
+                      <div key={group.label} className="flex items-center gap-0.5">
+                        {group.opts.map(o => {
+                          const active = huntSort === o.key;
+                          return (
+                            <button key={o.key} onClick={() => setHuntSort(o.key)} title={o.title} style={{
+                              padding: '2px 7px', fontSize: '10px', fontWeight: 900, letterSpacing: '0.08em',
+                              background: active ? 'rgba(74,100,128,0.4)' : 'transparent',
+                              border: `1px solid ${active ? 'rgba(100,140,180,0.7)' : 'rgba(50,65,85,0.4)'}`,
+                              color: active ? G.bright : G.boneDim,
+                              cursor: 'pointer', fontFamily: 'monospace',
+                              transition: 'all 0.1s',
+                            }}>{o.label}</button>
+                          );
+                        })}
+                        <span style={{ color: 'rgba(50,65,85,0.6)', fontSize: '10px', margin: '0 2px' }}>│</span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {sorted.length === 0 && (
-                <p className="text-base italic" style={{ color: G.boneDim }}>Defeat enemies to build your Hunter's Database.</p>
-              )}
+              {/* ── GRID ── */}
+              {filtered.length === 0 ? (
+                <div style={{ padding: '32px 16px', textAlign: 'center', ...gridBg }}>
+                  <div style={{ color: G.accent, fontSize: '11px', fontWeight: 900, letterSpacing: '0.3em', textTransform: 'uppercase' }}>
+                    {defeatedTemplates.length === 0 ? '// NO ENTRIES — DEFEAT ENEMIES TO POPULATE REGISTRY' : '// NO MATCH — ADJUST FILTERS'}
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  {/* Grid column headers */}
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: '18px 22px 1fr 80px 52px 80px 100px 72px',
+                    gap: '0 6px',
+                    alignItems: 'center',
+                    padding: '4px 10px',
+                    background: 'rgba(8,12,20,0.98)',
+                    borderBottom: '1px solid rgba(74,98,120,0.4)',
+                    position: 'sticky',
+                    top: 0,
+                    zIndex: 2,
+                  }}>
+                    {['', '', 'DESIGNATION', 'CLASS', 'ZONE', 'LVL', 'KILLS', 'MASTERY'].map((h, i) => (
+                      <span key={i} style={{ color: G.accent, fontSize: '8px', fontWeight: 900, letterSpacing: '0.2em', textTransform: 'uppercase', fontFamily: 'monospace' }}>{h}</span>
+                    ))}
+                  </div>
 
-              {/* Enemy cards */}
-              {(() => {
-                const renderCard = (t: typeof sorted[number]) => {
-                  const total = enemyKillCounts[t.name] ?? 0;
-                  const rarityByTier = rarityKillCounts[t.name] ?? {};
-                  const rarityTotal = Object.values(rarityByTier).reduce((s, n) => s + n, 0);
-                  const normalKills = total - rarityTotal;
-                  const killedTiers = (Object.entries(rarityByTier) as [string, number][])
-                    .sort((a, b) => Number(a[0]) - Number(b[0]));
-                  const killBonus = Math.floor(total / 500);
-                  const nextAt = (killBonus + 1) * 500;
-                  const progressPct = (total > 0 && total % 500 === 0) ? 100 : Math.min(100, ((total % 500) / 500) * 100);
-                  const zoneId = ENEMY_ZONE_MAP[t.name];
-                  const zoneName = zoneId != null ? ZONES[zoneId]?.name : null;
-                  const effLevel = zoneBaseLevel(zoneId ?? 0) + t.baseLevel + killBonus;
-                  const xpMin  = Math.round((10 + effLevel * 5) * 0.5);
-                  const xpMax  = Math.round((10 + effLevel * 5 + 5) * 0.5);
-                  const gMin   = Math.round((5 + effLevel * 3) * 0.5);
-                  const gMax   = Math.round((5 + effLevel * 3 + 8) * 0.5);
-                  const isTargeted = targetEnemyName === t.name;
-                  return (
-                    <button
-                      key={t.name}
-                      onClick={() => {
-                        toggleTarget(t.name);
-                        if (zoneId != null) travelTo(zoneId);
-                      }}
-                      className={`w-full flex items-start gap-3 px-3 py-2.5 rounded-xl border text-left transition-all active:scale-95 ${
-                        isTargeted
-                          ? 'bg-red-900/40 border-red-500/50 shadow-[0_0_10px_rgba(239,68,68,0.15)]'
-                          : ''
-                      }`}
-                    >
-                      <span className="text-2xl flex-shrink-0 leading-none mt-0.5">{t.emoji}</span>
-                      <div className="flex-1 min-w-0 flex flex-col gap-1.5">
-                        <div className="flex items-center gap-2">
-                          <span className="text-base font-bold leading-tight truncate" style={{ color: G.bone }}>{t.name}</span>
-                          {isTargeted && (
-                            <span className="flex-shrink-0 text-sm px-2 py-0.5 rounded-full bg-red-700/70 border border-red-500/60 text-red-200 font-bold">🎯 Hunting</span>
-                          )}
-                          <span className="ml-auto flex-shrink-0 text-base font-bold text-amber-400 tabular-nums">×{fmtN(total)}</span>
-                        </div>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-sm capitalize font-medium" style={{ color: G.boneDim }}>{t.category}</span>
-                          {zoneName && (
-                            <span className="text-sm px-2 py-0.5 rounded-full" style={{ background: G.ash, border: G.rowBdr, color: G.boneDim }}>{zoneName}</span>
-                          )}
-                          <span className="text-sm" style={{ color: G.boneDim }}>Lv {effLevel - killBonus}{killBonus > 0 ? <span className="text-green-400 font-bold"> →{effLevel}</span> : ''}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold tabular-nums" style={{ color: G.bright }}>✨ {fmtN(xpMin)}–{fmtN(xpMax)} XP</span>
-                          <span className="text-sm text-yellow-400 font-semibold tabular-nums">💰 {fmtN(gMin)}–{fmtN(gMax)} g</span>
-                        </div>
-                        <div className="flex flex-col gap-0.5">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm" style={{ color: G.boneDim }}>Mastery</span>
-                            {killBonus > 0 ? (
-                              <span className="text-sm text-green-400 font-bold">+{killBonus} lvl · next {fmtN(nextAt)}</span>
-                            ) : (
-                              <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{fmtN(total % 500)} / 500</span>
-                            )}
-                          </div>
-                          <div className="h-1.5 w-full rounded-full overflow-hidden" style={{ background: 'rgba(30,42,60,0.8)' }}>
-                            <div className={`h-full rounded-full transition-all ${killBonus > 0 ? 'bg-green-500' : 'bg-violet-500'}`} style={{ width: `${progressPct}%` }} />
-                          </div>
-                        </div>
-                        {(normalKills > 0 || killedTiers.length > 0) && (
-                          <div className="flex flex-wrap gap-1 pt-0.5">
-                            {normalKills > 0 && (
-                              <span className="text-sm px-2 py-0.5 rounded-full tabular-nums" style={{ background: G.ash, border: G.rowBdr, color: G.boneDim }}>Normal ×{fmtN(normalKills)}</span>
-                            )}
-                            {killedTiers.map(([tierIdx, count]) => {
-                              const tier = RARITY_TIERS[Number(tierIdx)];
-                              if (!tier) return null;
-                              return (
-                                <span key={tierIdx} className={`text-sm px-2 py-0.5 rounded-full border tabular-nums font-semibold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`} style={{ textShadow: `0 0 6px ${tier.glowColor}` }}>
-                                  {tier.emoji} {tier.name} ×{fmtN(count)}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        )}
-                        {(() => {
-                          const marks = Math.floor(total / 50_000);
-                          const shields = masteryShields?.[t.name] ?? 0;
-                          const toNext = total % 50_000 === 0 && total > 0 ? 50_000 : 50_000 - (total % 50_000);
-                          const pct = (total > 0 && total % 50_000 === 0) ? 100 : Math.min(100, ((total % 50_000) / 50_000) * 100);
-                          const alloc = state.masteryMarkAllocations?.[t.name];
-                          const poolAvail = state.masteryMarkPools?.[t.name] ?? 0;
-                          if (total === 0) return null;
-                          return (
-                            <div className="flex flex-col gap-0.5 pt-0.5">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="text-xs uppercase tracking-wide font-bold" style={{ color: G.boneDim }}>⚜ Mastery</span>
-                                {marks > 0 ? (
-                                  <>
-                                    <span className="text-xs text-amber-400 font-bold">{marks}× mark{marks !== 1 ? 's' : ''}</span>
-                                    {shields > 0 ? (
-                                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-amber-900/60 border border-amber-500/50 text-amber-300 font-bold">🛡 {shields} shield{shields !== 1 ? 's' : ''}</span>
-                                    ) : (
-                                      <span className="text-xs" style={{ color: G.boneDim }}>no shields</span>
-                                    )}
-                                  </>
-                                ) : (
-                                  <span className="text-xs tabular-nums" style={{ color: G.boneDim }}>{fmtN(50_000 - (total % 50_000))} to mark</span>
-                                )}
-                                {marks > 0 && <span className="ml-auto text-xs tabular-nums" style={{ color: G.boneDim }}>next: {fmtN(toNext)}</span>}
+                  {/* Rows */}
+                  {(() => {
+                    // Group by type when type sort is active
+                    const renderRow = (t: typeof filtered[number], idx: number) => {
+                      const zoneId    = ENEMY_ZONE_MAP[t.name];
+                      const zoneName  = zoneId != null ? ZONES[zoneId]?.name : null;
+                      const s         = enemyStats(t.name, t.baseLevel, zoneId);
+                      const isTarget  = targetEnemyName === t.name;
+                      const isExpanded = huntExpanded === t.name;
+                      const typeCol   = TYPE_COL[t.category] ?? G.boneDim;
+                      const hasMarks  = s.marks > 0;
+                      const shields   = masteryShields?.[t.name] ?? 0;
+
+                      // rarity breakdown
+                      const rarityByTier  = rarityKillCounts[t.name] ?? {};
+                      const rarityTotal   = Object.values(rarityByTier).reduce((sum, n) => sum + n, 0);
+                      const normalKills   = s.total - rarityTotal;
+                      const killedTiers   = (Object.entries(rarityByTier) as [string, number][])
+                        .sort((a, b) => Number(a[0]) - Number(b[0]));
+
+                      const alloc     = state.masteryMarkAllocations?.[t.name];
+                      const poolAvail = state.masteryMarkPools?.[t.name] ?? 0;
+
+                      const rowBg = isTarget
+                        ? 'rgba(100,20,20,0.35)'
+                        : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+
+                      return (
+                        <div key={t.name}>
+                          {/* Main row */}
+                          <div
+                            onClick={() => setHuntExpanded(isExpanded ? null : t.name)}
+                            style={{
+                              display: 'grid',
+                              gridTemplateColumns: '18px 22px 1fr 80px 52px 80px 100px 72px',
+                              gap: '0 6px',
+                              alignItems: 'center',
+                              padding: '5px 10px',
+                              background: rowBg,
+                              borderBottom: `1px solid ${isTarget ? 'rgba(180,40,40,0.3)' : 'rgba(40,55,75,0.35)'}`,
+                              borderLeft: isTarget ? '3px solid rgba(220,50,50,0.8)' : '3px solid transparent',
+                              cursor: 'pointer',
+                              transition: 'background 0.08s',
+                              position: 'relative',
+                            }}
+                            onMouseEnter={e => { if (!isTarget) (e.currentTarget as HTMLDivElement).style.background = 'rgba(30,40,58,0.9)'; }}
+                            onMouseLeave={e => { if (!isTarget) (e.currentTarget as HTMLDivElement).style.background = rowBg; }}
+                          >
+                            {/* Status dot */}
+                            <span style={{
+                              display: 'inline-block', width: '6px', height: '6px', borderRadius: '50%',
+                              background: isTarget ? '#ef4444' : hasMarks ? '#d4a54a' : s.total > 0 ? 'rgba(74,98,120,0.6)' : 'rgba(50,65,85,0.3)',
+                              boxShadow: isTarget ? '0 0 6px rgba(239,68,68,0.8)' : hasMarks ? '0 0 5px rgba(212,165,74,0.6)' : 'none',
+                              flexShrink: 0,
+                            }} />
+
+                            {/* Emoji */}
+                            <span style={{ fontSize: '14px', lineHeight: 1, flexShrink: 0 }}>{t.emoji}</span>
+
+                            {/* Name */}
+                            <div style={{ minWidth: 0, overflow: 'hidden' }}>
+                              <div style={{
+                                fontSize: '11px', fontWeight: 900, letterSpacing: '0.05em',
+                                color: isTarget ? '#fca5a5' : G.bone,
+                                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                                textTransform: 'uppercase',
+                              }}>{t.name}</div>
+                              {isTarget && (
+                                <div style={{ fontSize: '8px', fontWeight: 900, letterSpacing: '0.2em', color: '#ef4444' }}>● ENGAGED</div>
+                              )}
+                            </div>
+
+                            {/* Class */}
+                            <div style={{
+                              fontSize: '9px', fontWeight: 900, letterSpacing: '0.1em', color: typeCol,
+                              background: `${typeCol}14`, border: `1px solid ${typeCol}30`,
+                              padding: '1px 5px', textAlign: 'center', whiteSpace: 'nowrap',
+                            }}>
+                              {TYPE_GLYPH[t.category]} {t.category.toUpperCase()}
+                            </div>
+
+                            {/* Zone code */}
+                            <div style={{
+                              fontSize: '9px', fontWeight: 700, letterSpacing: '0.08em', color: G.boneDim,
+                              textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                            }}>
+                              {zoneId != null ? `Z-${String(zoneId + 1).padStart(2, '0')}` : '—'}
+                            </div>
+
+                            {/* Level */}
+                            <div style={{ fontSize: '10px', fontWeight: 700, color: s.killBonus > 0 ? '#7ab8a0' : G.boneDim, letterSpacing: '0.04em', textAlign: 'right' }}>
+                              {s.killBonus > 0 ? (
+                                <><span style={{ color: G.boneDim, fontSize: '9px' }}>{s.effLevel - s.killBonus}→</span>{s.effLevel}</>
+                              ) : s.effLevel}
+                            </div>
+
+                            {/* Kill count */}
+                            <div style={{ fontSize: '11px', fontWeight: 900, color: '#d4a020', textAlign: 'right', letterSpacing: '0.02em', fontVariantNumeric: 'tabular-nums' }}>
+                              {fmtN(s.total)}
+                            </div>
+
+                            {/* Mastery mini-bar + marks */}
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                              <div style={{ height: '3px', background: 'rgba(30,42,60,0.8)', overflow: 'hidden' }}>
+                                <div style={{
+                                  height: '100%',
+                                  width: `${s.killPct}%`,
+                                  background: s.killBonus > 0 ? '#7ab8a0' : 'rgba(100,130,165,0.6)',
+                                  transition: 'width 0.3s',
+                                }} />
                               </div>
-                              <div className="h-1 w-full rounded-full overflow-hidden" style={{ background: 'rgba(30,42,60,0.8)' }}>
-                                <div className="h-full rounded-full bg-amber-500/70 transition-all" style={{ width: `${pct}%` }} />
+                              <div style={{ height: '2px', background: 'rgba(30,42,60,0.8)', overflow: 'hidden' }}>
+                                <div style={{
+                                  height: '100%',
+                                  width: `${s.masteryPct}%`,
+                                  background: hasMarks ? '#d4a54a' : 'rgba(74,98,120,0.35)',
+                                  transition: 'width 0.3s',
+                                }} />
                               </div>
-                              {/* ── Mark allocation bonuses (purple) ── */}
-                              {(alloc || poolAvail > 0) && (
-                                <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
-                                  {poolAvail > 0 && (
-                                    <span className="text-xs font-bold text-violet-400 bg-violet-950/40 border border-violet-700/40 px-1.5 py-0.5 rounded-full">
-                                      {poolAvail} unspent
-                                    </span>
-                                  )}
-                                  {(alloc?.xp ?? 0) > 0 && (
-                                    <span className="text-xs font-bold text-violet-300">⭐ +{alloc!.xp}% XP</span>
-                                  )}
-                                  {(alloc?.gold ?? 0) > 0 && (
-                                    <span className="text-xs font-bold text-violet-300">💰 +{alloc!.gold}% Gold</span>
-                                  )}
-                                  {(alloc?.shield ?? 0) > 0 && (
-                                    <span className="text-xs font-bold text-violet-300">🛡 {alloc!.shield} placed</span>
-                                  )}
-                                  {(alloc?.hp ?? 0) > 0 && (
-                                    <span className="text-xs font-bold text-violet-400">💔 −{alloc!.hp}% enemy HP</span>
-                                  )}
+                              {hasMarks && (
+                                <div style={{ fontSize: '8px', fontWeight: 900, color: '#d4a54a', letterSpacing: '0.1em' }}>
+                                  ⚜×{s.marks}{shields > 0 ? ` 🛡×${shields}` : ''}
                                 </div>
                               )}
                             </div>
-                          );
-                        })()}
-                      </div>
-                    </button>
-                  );
-                };
-
-                if (huntSort === 'type') {
-                  return (
-                    <div className="flex flex-col gap-4">
-                      {(['beast','humanoid','demon','undead'] as const).map(cat => {
-                        const group = sorted.filter(t => t.category === cat);
-                        if (group.length === 0) return null;
-                        return (
-                          <div key={cat}>
-                            <div className="text-sm font-bold uppercase tracking-widest mb-2 border-b pb-1" style={{ color: G.bone, borderColor: 'rgba(50,65,85,0.5)' }}>
-                              {TYPE_LABELS[cat]} <span className="font-normal normal-case tracking-normal" style={{ color: G.boneDim }}>({group.length})</span>
-                            </div>
-                            <div className="grid grid-cols-2 gap-2">
-                              {group.map(renderCard)}
-                            </div>
                           </div>
-                        );
-                      })}
-                    </div>
-                  );
-                }
 
-                return (
-                  <div className="grid grid-cols-2 gap-2">
-                    {sorted.map(renderCard)}
-                  </div>
-                );
-              })()}
+                          {/* Expanded dossier */}
+                          {isExpanded && (
+                            <div style={{
+                              background: 'rgba(4,7,14,0.99)',
+                              borderBottom: '1px solid rgba(74,98,120,0.5)',
+                              borderLeft: '3px solid rgba(74,98,120,0.5)',
+                              padding: '10px 12px',
+                              ...gridBg,
+                            }}>
+                              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px 12px' }}>
+
+                                {/* ── INTEL ── */}
+                                <div>
+                                  <div style={{ color: G.accent, fontSize: '8px', fontWeight: 900, letterSpacing: '0.25em', marginBottom: '5px', borderBottom: '1px solid rgba(50,65,85,0.5)', paddingBottom: '2px' }}>
+                                    // INTEL
+                                  </div>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>ZONE</span>
+                                      <span style={{ color: G.bone, fontWeight: 700 }}>{zoneName ?? '—'}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>BASE LVL</span>
+                                      <span style={{ color: G.bone, fontWeight: 700 }}>{s.effLevel - s.killBonus}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>EFF LVL</span>
+                                      <span style={{ color: s.killBonus > 0 ? '#7ab8a0' : G.bone, fontWeight: 700 }}>{s.effLevel}{s.killBonus > 0 ? ` (+${s.killBonus})` : ''}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>XP YIELD</span>
+                                      <span style={{ color: '#8aaac8', fontWeight: 700 }}>{fmtN(s.xpMin)}–{fmtN(s.xpMax)}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>GOLD YIELD</span>
+                                      <span style={{ color: '#d4a020', fontWeight: 700 }}>{fmtN(s.gMin)}–{fmtN(s.gMax)}</span>
+                                    </div>
+                                  </div>
+
+                                  {/* Engage / release */}
+                                  <button
+                                    onClick={e => { e.stopPropagation(); toggleTarget(t.name); if (!isTarget && zoneId != null) travelTo(zoneId); }}
+                                    style={{
+                                      marginTop: '8px', width: '100%', padding: '4px 0',
+                                      fontSize: '10px', fontWeight: 900, letterSpacing: '0.15em', textTransform: 'uppercase',
+                                      background: isTarget ? 'rgba(100,20,20,0.4)' : 'rgba(74,100,128,0.3)',
+                                      border: isTarget ? '1px solid rgba(220,50,50,0.6)' : '1px solid rgba(100,140,180,0.5)',
+                                      color: isTarget ? '#fca5a5' : G.bright,
+                                      cursor: 'pointer', fontFamily: 'monospace',
+                                    }}
+                                  >
+                                    {isTarget ? '◼ DISENGAGE' : '🎯 ENGAGE TARGET'}
+                                  </button>
+                                </div>
+
+                                {/* ── KILL LOG ── */}
+                                <div>
+                                  <div style={{ color: G.accent, fontSize: '8px', fontWeight: 900, letterSpacing: '0.25em', marginBottom: '5px', borderBottom: '1px solid rgba(50,65,85,0.5)', paddingBottom: '2px' }}>
+                                    // KILL LOG
+                                  </div>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>TOTAL</span>
+                                      <span style={{ color: '#d4a020', fontWeight: 900 }}>×{fmtN(s.total)}</span>
+                                    </div>
+                                    {normalKills > 0 && (
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                        <span style={{ color: G.boneDim }}>NORMAL</span>
+                                        <span style={{ color: G.bone, fontWeight: 700 }}>×{fmtN(normalKills)}</span>
+                                      </div>
+                                    )}
+                                    {killedTiers.map(([tierIdx, count]) => {
+                                      const tier = RARITY_TIERS[Number(tierIdx)];
+                                      if (!tier) return null;
+                                      return (
+                                        <div key={tierIdx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                          <span style={{ color: G.boneDim }}>{tier.emoji} {tier.name.toUpperCase()}</span>
+                                          <span style={{ fontWeight: 700, textShadow: `0 0 6px ${tier.glowColor}` }} className={tier.textColor}>×{fmtN(count)}</span>
+                                        </div>
+                                      );
+                                    })}
+                                    {/* Kill-level progress */}
+                                    <div style={{ marginTop: '4px' }}>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9px', marginBottom: '2px' }}>
+                                        <span style={{ color: G.boneDim }}>KILL LVL PROGRESS</span>
+                                        <span style={{ color: G.boneDim }}>{fmtN(s.total % 500)}<span style={{ color: G.accent }}>/500</span></span>
+                                      </div>
+                                      <div style={{ height: '4px', background: 'rgba(20,30,45,0.9)' }}>
+                                        <div style={{ height: '100%', width: `${s.killPct}%`, background: s.killBonus > 0 ? '#7ab8a0' : 'rgba(100,140,180,0.7)' }} />
+                                      </div>
+                                      {s.killBonus > 0 && (
+                                        <div style={{ fontSize: '9px', color: '#7ab8a0', fontWeight: 700, marginTop: '2px' }}>+{s.killBonus} LVL BONUS · NEXT AT {fmtN((s.killBonus + 1) * 500)}</div>
+                                      )}
+                                    </div>
+                                  </div>
+                                </div>
+
+                                {/* ── MASTERY ── */}
+                                <div>
+                                  <div style={{ color: G.accent, fontSize: '8px', fontWeight: 900, letterSpacing: '0.25em', marginBottom: '5px', borderBottom: '1px solid rgba(50,65,85,0.5)', paddingBottom: '2px' }}>
+                                    // ⚜ MASTERY
+                                  </div>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>MARKS</span>
+                                      <span style={{ color: s.marks > 0 ? '#d4a54a' : G.boneDim, fontWeight: 700 }}>{s.marks > 0 ? `⚜ ×${s.marks}` : '—'}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>SHIELDS</span>
+                                      <span style={{ color: shields > 0 ? '#d4a54a' : G.boneDim, fontWeight: 700 }}>{shields > 0 ? `🛡 ×${shields}` : '—'}</span>
+                                    </div>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '10px' }}>
+                                      <span style={{ color: G.boneDim }}>UNSPENT</span>
+                                      <span style={{ color: poolAvail > 0 ? '#a78bfa' : G.boneDim, fontWeight: 700 }}>{poolAvail > 0 ? `★ ×${poolAvail}` : '—'}</span>
+                                    </div>
+                                    {/* Mark progress */}
+                                    <div style={{ marginTop: '2px' }}>
+                                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '9px', marginBottom: '2px' }}>
+                                        <span style={{ color: G.boneDim }}>MARK PROGRESS</span>
+                                        <span style={{ color: G.boneDim }}>{fmtN(s.total % 50_000)}<span style={{ color: G.accent }}>/50K</span></span>
+                                      </div>
+                                      <div style={{ height: '4px', background: 'rgba(20,30,45,0.9)' }}>
+                                        <div style={{ height: '100%', width: `${s.masteryPct}%`, background: s.marks > 0 ? '#d4a54a' : 'rgba(74,98,120,0.5)' }} />
+                                      </div>
+                                    </div>
+                                    {/* Allocated bonuses */}
+                                    {alloc && (
+                                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', marginTop: '3px', paddingTop: '4px', borderTop: '1px solid rgba(50,65,85,0.4)' }}>
+                                        {(alloc.xp ?? 0) > 0 && <span style={{ fontSize: '9px', color: '#a78bfa', fontWeight: 700 }}>⭐ +{alloc.xp}% XP ALLOCATED</span>}
+                                        {(alloc.gold ?? 0) > 0 && <span style={{ fontSize: '9px', color: '#a78bfa', fontWeight: 700 }}>💰 +{alloc.gold}% GOLD ALLOCATED</span>}
+                                        {(alloc.shield ?? 0) > 0 && <span style={{ fontSize: '9px', color: '#a78bfa', fontWeight: 700 }}>🛡 {alloc.shield} SHIELD PLACED</span>}
+                                        {(alloc.hp ?? 0) > 0 && <span style={{ fontSize: '9px', color: '#a78bfa', fontWeight: 700 }}>💔 −{alloc.hp}% ENEMY HP</span>}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    };
+
+                    if (huntSort === 'type') {
+                      return (
+                        <div>
+                          {(['beast','humanoid','demon','undead'] as const).map(cat => {
+                            const group = filtered.filter(t => t.category === cat);
+                            if (group.length === 0) return null;
+                            const col = TYPE_COL[cat];
+                            return (
+                              <div key={cat}>
+                                <div style={{
+                                  padding: '4px 10px',
+                                  background: `${col}0a`,
+                                  borderBottom: `1px solid ${col}30`,
+                                  borderTop: `1px solid ${col}20`,
+                                  display: 'flex', alignItems: 'center', gap: '8px',
+                                }}>
+                                  <span style={{ color: col, fontSize: '9px', fontWeight: 900, letterSpacing: '0.25em' }}>
+                                    {TYPE_GLYPH[cat]} {cat.toUpperCase()}
+                                  </span>
+                                  <span style={{ color: `${col}80`, fontSize: '9px' }}>{group.length} ENTRIES</span>
+                                </div>
+                                {group.map((t, i) => renderRow(t, i))}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    }
+
+                    return <div>{filtered.map((t, i) => renderRow(t, i))}</div>;
+                  })()}
+                </div>
+              )}
             </div>
           );
         })()}
@@ -2275,7 +2620,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
               {/* ── Consumables ── */}
               <div>
-                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: G.boneDim }}>🧪 Consumables</div>
+                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: G.accent }}>🧪 Consumables</div>
                 <div className="grid grid-cols-6 gap-2">
                   {POTION_TIERS.map((pt, i) => {
                     const count = getPotionCount(player, pt.tier);
@@ -2321,7 +2666,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
               {/* ── Potion Upgrades ── */}
               <div>
-                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: G.boneDim }}>⚗ Potion Upgrades</div>
+                <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: G.accent }}>⚗ Potion Upgrades</div>
                 <div className="flex flex-col gap-1.5">
                   {POTION_TIERS.slice(0, 3).map((fromTierDef, i) => {
                     const nextTierDef = POTION_TIERS[fromTierDef.tier];
@@ -2360,10 +2705,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(71,85,105,0.4)' }}>
                             <div
                               className="h-full rounded-full transition-all duration-300"
-                              style={{ width: `${pct}%`, background: canUpgrade ? accent : '#475569' }}
+                              style={{ width: `${pct}%`, background: canUpgrade ? accent : G.boneDim }}
                             />
                           </div>
-                          <span className="text-[10px] tabular-nums" style={{ color: canUpgrade ? accent : '#64748b' }}>
+                          <span className="text-[10px] tabular-nums" style={{ color: canUpgrade ? accent : G.boneDim }}>
                             {fmtN(have)} / {fmtN(need)}
                           </span>
                         </div>
@@ -2378,8 +2723,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             className="text-[10px] font-black uppercase tracking-wider shrink-0 px-2 py-0.5 rounded-lg transition-all"
                             style={{
                               background: canUpgrade ? `${accent}22` : 'rgba(71,85,105,0.2)',
-                              color: canUpgrade ? accent : '#475569',
-                              border: `1px solid ${canUpgrade ? accent + '44' : '#47556930'}`,
+                              color: canUpgrade ? accent : G.boneDim,
+                              border: `1px solid ${canUpgrade ? accent + '44' : 'rgba(71,85,105,0.19)'}`,
                             }}
                           >
                             {canUpgrade ? 'Upgrade' : `${pct}%`}
@@ -2407,9 +2752,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 onClick={() => setLogsSubTab(t)}
                 className="px-3 py-1 rounded-lg text-xs font-bold border transition-all"
                 style={{
-                  background: logsSubTab === t ? 'rgba(99,102,241,0.25)' : 'rgba(255,255,255,0.04)',
-                  borderColor: logsSubTab === t ? 'rgba(129,140,248,0.6)' : 'rgba(255,255,255,0.1)',
-                  color: logsSubTab === t ? '#a5b4fc' : '#94a3b8',
+                  background: logsSubTab === t ? 'rgba(99,102,241,0.25)' : G.ashDim,
+                  borderColor: logsSubTab === t ? 'rgba(129,140,248,0.6)' : 'rgba(50,65,85,0.4)',
+                  color: logsSubTab === t ? '#a5b4fc' : G.boneDim,
                 }}
               >
                 {t === 'kill' ? '☠ Kill Log' : t === 'combat' ? '📜 Combat Log' : t === 'drops' ? '📦 Item Drops' : t === 'crafting' ? '⚒ Crafting' : '💬 Whispers'}
@@ -2762,7 +3107,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             <div className="flex items-center gap-2 mt-4 mb-2 first:mt-0">
               <span className="text-base">{icon}</span>
               <h3 className={`text-sm font-black uppercase tracking-widest ${color}`}>{children}</h3>
-              <div className="flex-1 h-px bg-white/10" />
+              <div className="flex-1 h-px" style={{ background: 'rgba(74,98,120,0.25)' }} />
             </div>
           );
           const Tip = ({ children }: { children: React.ReactNode }) => (
@@ -2780,7 +3125,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const StatRow = ({ label, value, sub }: { label: string; value: string; sub?: string }) => (
             <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
               <span className="text-sm w-28 flex-shrink-0" style={{ color: G.boneDim }}>{label}</span>
-              <span className="text-sm font-bold text-white">{value}</span>
+              <span className="text-sm font-bold" style={{ color: G.bone }}>{value}</span>
               {sub && <span className="text-xs ml-auto" style={{ color: G.boneDim }}>{sub}</span>}
             </div>
           );
@@ -2795,7 +3140,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             { name: 'Volcanic Crater',        diff: 'Infernal',       quota: '10,000',   color: 'text-orange-400' },
             { name: 'Sunken Ruins',           diff: 'Treacherous',    quota: '15,000',   color: 'text-blue-400' },
             { name: 'Cursed Swamp',           diff: 'Blighted',       quota: '20,000',   color: 'text-lime-400' },
-            { name: 'Shadow Realm',           diff: 'Obscure',        quota: '25,000',   color: 'text-slate-300' },
+            { name: 'Shadow Realm',           diff: 'Obscure',        quota: '25,000',   color: 'text-zinc-400' },
             { name: 'Crystal Cavern',         diff: 'Prismatic',      quota: '30,000',   color: 'text-teal-400' },
             { name: 'Sky Fortress',           diff: 'Aerial',         quota: '35,000',   color: 'text-sky-400' },
             { name: 'Meadow',                 diff: 'Pastoral',       quota: '40,000',   color: 'text-green-400', note: '🌿 Gathering unlocks here' },
@@ -2809,11 +3154,11 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             { name: 'Infernal Core',          diff: 'Catastrophic',   quota: '80,000',   color: 'text-red-300' },
             { name: 'Astral Wastes',          diff: 'Ethereal',       quota: '85,000',   color: 'text-violet-300' },
             { name: 'Blood Ocean',            diff: 'Crimson',        quota: '90,000',   color: 'text-red-500' },
-            { name: 'Forsaken Nexus',         diff: 'Forsaken',       quota: '95,000',   color: 'text-slate-300' },
+            { name: 'Forsaken Nexus',         diff: 'Forsaken',       quota: '95,000',   color: 'text-zinc-400' },
             { name: 'Iron Kingdom',           diff: 'Iron',           quota: '100,000',  color: 'text-stone-400' },
             { name: 'Burning Purgatory',      diff: 'Purgatorial',    quota: '105,000',  color: 'text-orange-300' },
             { name: 'Eternal Frost',          diff: 'Ancient',        quota: '110,000',  color: 'text-cyan-300' },
-            { name: 'Ghost Realm',            diff: 'Spectral',       quota: '115,000',  color: 'text-white' },
+            { name: 'Ghost Realm',            diff: 'Spectral',       quota: '115,000',  color: 'text-zinc-200' },
             { name: 'Necropolis',             diff: 'Deathbound',     quota: '120,000',  color: 'text-purple-300' },
             { name: 'Lava Throne',            diff: 'Volcanic',       quota: '125,000',  color: 'text-amber-400' },
             { name: 'Storm Citadel',          diff: 'Tempestuous',    quota: '130,000',  color: 'text-blue-300' },
@@ -2832,7 +3177,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             { name: "Void Emperor's Domain",  diff: 'Voidbound',      quota: '195,000',  color: 'text-purple-400' },
             { name: 'Dimension Break',        diff: 'Shattering',     quota: '200,000',  color: 'text-pink-400' },
             { name: "Eternity's End",         diff: 'Eternal',        quota: '205,000',  color: 'text-amber-200' },
-            { name: 'Absolute Void',          diff: 'Absolute',       quota: '210,000',  color: 'text-slate-200' },
+            { name: 'Absolute Void',          diff: 'Absolute',       quota: '210,000',  color: 'text-zinc-300' },
             { name: "Creation's Edge",        diff: 'Primordial',     quota: '215,000',  color: 'text-sky-300' },
             { name: 'Final Abyss',            diff: 'Ultimate',       quota: '220,000',  color: 'text-indigo-300' },
             { name: 'The Singularity',        diff: 'Singular',       quota: '225,000',  color: 'text-teal-300' },
@@ -2840,7 +3185,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           ];
 
           const rarities = [
-            { name: 'Uncommon',     mult: '1.5×',   color: 'text-slate-200',   bg: 'bg-slate-600/60',   border: 'border-slate-400' },
+            { name: 'Uncommon',     mult: '1.5×',   color: 'text-zinc-200',    bg: 'bg-zinc-700/60',    border: 'border-zinc-500' },
             { name: 'Rare',         mult: '2×',     color: 'text-blue-300',    bg: 'bg-blue-800/60',    border: 'border-blue-400' },
             { name: 'Elite',        mult: '2.5×',   color: 'text-green-300',   bg: 'bg-green-800/60',   border: 'border-green-400' },
             { name: 'Champion',     mult: '3×',     color: 'text-teal-300',    bg: 'bg-teal-800/60',    border: 'border-teal-400' },
@@ -2915,7 +3260,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   ].map(c => (
                     <div key={c.title} className="flex flex-col gap-1 p-2.5 rounded-xl" style={{ border: G.rowBdr, background: G.rowBg }}>
                       <span className="text-xl">{c.icon}</span>
-                      <span className="text-sm font-bold text-white">{c.title}</span>
+                      <span className="text-sm font-bold" style={{ color: G.bone }}>{c.title}</span>
                       <span className="text-xs leading-relaxed" style={{ color: G.boneDim }}>{c.desc}</span>
                     </div>
                   ))}
@@ -2928,7 +3273,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   ].map(c => (
                     <div key={c.title} className="flex flex-col gap-1 p-2.5 rounded-xl" style={{ border: G.rowBdr, background: G.rowBg }}>
                       <span className="text-xl">{c.icon}</span>
-                      <span className="text-sm font-bold text-white">{c.title}</span>
+                      <span className="text-sm font-bold" style={{ color: G.bone }}>{c.title}</span>
                       <span className="text-xs leading-relaxed" style={{ color: G.boneDim }}>{c.desc}</span>
                     </div>
                   ))}
@@ -2954,7 +3299,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <span className="font-bold" style={{ color: G.bright }}>Dodge</span>: nullifies the enemy hit entirely<br/>
                       <span style={{ color: G.boneDim }}>Minimum damage is always 1.</span>
                     </p>
-                    <div className="h-px bg-white/10 my-1" />
+                    <div className="h-px my-1" style={{ background: 'rgba(74,98,120,0.25)' }} />
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
                       Use <Kbd>AUTO</Kbd> + <Kbd>HUNT</Kbd> target for efficient grinding. Set a HUNT target in the 🏹 Hunter's DB to always respawn on the same enemy.
                     </p>
@@ -2962,7 +3307,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
 
                 {/* ── Zones ── */}
-                <div id="guide-zones"><SectionTitle icon="🗺" color="" style={{ color: G.bright }}>Zone Progression</SectionTitle></div>
+                <div id="guide-zones"><SectionTitle icon="🗺" color="text-sky-300">Zone Progression</SectionTitle></div>
                 <p className="text-xs mb-1 leading-relaxed" style={{ color: G.boneDim }}>
                   Fill the kill quota, then defeat the <span className="text-red-300 font-semibold">Zone Boss</span> to permanently unlock the next zone. Travel freely between all unlocked zones via the <span className="font-semibold" style={{ color: G.bright }}>🗺 Atlas</span> tab — which only shows zones where you have already killed the boss.
                 </p>
@@ -2995,12 +3340,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Zone Lock ── */}
                 <div id="guide-zonelock"><SectionTitle icon="🔒" color="text-amber-300">Zone Lock</SectionTitle></div>
                 <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
-                  Every zone row has a <span className="text-amber-300 font-semibold">🔒 lock button</span> in its header. Locking a zone tells the game to <span className="text-white font-semibold">loop that zone indefinitely</span> — after each kill the next enemy respawns there, and the auto-advance that would move you to the next zone is disabled. A banner at the top of the combat area reminds you which zone is locked.
+                  Every zone row has a <span className="text-amber-300 font-semibold">🔒 lock button</span> in its header. Locking a zone tells the game to <span className="font-semibold" style={{ color: G.bright }}>loop that zone indefinitely</span> — after each kill the next enemy respawns there, and the auto-advance that would move you to the next zone is disabled. A banner at the top of the combat area reminds you which zone is locked.
                 </p>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
                     <p className="text-xs font-black text-amber-300 mb-1">🔒 How to Lock</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Open the <span className="text-white font-semibold">🗺 Atlas</span> tab, find any cleared zone, and click the <span className="text-amber-200 font-semibold">🔒</span> icon on its row. The icon turns amber to confirm the lock is active.</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Open the <span className="font-semibold" style={{ color: G.bright }}>🗺 Atlas</span> tab, find any cleared zone, and click the <span className="text-amber-200 font-semibold">🔒</span> icon on its row. The icon turns amber to confirm the lock is active.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
                     <p className="text-xs font-black text-emerald-300 mb-1">✅ Best Use Cases</p>
@@ -3016,7 +3361,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Rarity ── */}
                 <div id="guide-rarities"><SectionTitle icon="✦" color="text-purple-300">Rarity System</SectionTitle></div>
                 <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
-                  <span className="text-white font-semibold">1%</span> of enemies spawn as a rare variant with boosted HP, ATK, and DEF — and proportionally higher XP &amp; gold. Bosses are never rare.
+                  <span className="font-semibold" style={{ color: G.bright }}>1%</span> of enemies spawn as a rare variant with boosted HP, ATK, and DEF — and proportionally higher XP &amp; gold. Bosses are never rare.
                 </p>
                 <div className="flex flex-wrap gap-1.5 mb-2">
                   {rarities.map(r => (
@@ -3098,7 +3443,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
                     <p className="text-xs font-black text-emerald-300 mb-1">⚔️ Field Nodes</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Defeating enemies has a small chance to spawn a <span className="text-emerald-200 font-semibold">Field Node</span> mid-combat. Tap <span className="text-white font-semibold">Gather</span> on the node to activate it — you immediately receive <span className="text-yellow-200 font-semibold">×2 the normal gather attempts</span> before combat resumes. Up to 8 nodes can be active at once; they expire after 10 minutes if untouched.</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Defeating enemies has a small chance to spawn a <span className="text-emerald-200 font-semibold">Field Node</span> mid-combat. Tap <span className="font-semibold" style={{ color: G.bright }}>Gather</span> on the node to activate it — you immediately receive <span className="text-yellow-200 font-semibold">×2 the normal gather attempts</span> before combat resumes. Up to 8 nodes can be active at once; they expire after 10 minutes if untouched.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
                     <p className="text-xs font-black text-yellow-300 mb-1">✨ Rare Drops</p>
@@ -3109,7 +3454,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="p-2.5 rounded-xl border border-indigo-700/40 bg-indigo-900/10 mb-2">
                   <p className="text-xs font-black text-indigo-300 mb-1">🏰 Zone Tower — Field Node Upgrades</p>
                   <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
-                    Each zone's <span className="text-white font-semibold">Tower tab</span> has two upgrades that boost field-node gathering in that zone:
+                    Each zone's <span className="font-semibold" style={{ color: G.bright }}>Tower tab</span> has two upgrades that boost field-node gathering in that zone:
                   </p>
                   <div className="flex flex-col gap-0.5 mt-1.5">
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🌿 Node Attunement (node_spawn)</span><span className="text-indigo-300 font-bold">+0.01% spawn chance per level</span></div>
@@ -3123,7 +3468,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Crafting ── */}
                 <div id="guide-crafting"><SectionTitle icon="⚗️" color="text-orange-300">Crafting — Elixirs, Tonics &amp; Gear</SectionTitle></div>
                 <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
-                  The <span className="text-orange-300 font-semibold">⚗ Crafting tab</span> is unlocked after clearing <span className="text-white font-semibold">Zone 1</span>. It has two pillars: <span className="text-blue-300 font-semibold">Alchemy</span> (consumable boosts) and <span className="text-orange-300 font-semibold">Gear Crafting</span> (equippable items). Materials for all recipes drop from enemies in combat zones — earlier recipes need Zone 1–3 mats, later ones require drops from deeper zones. Recipes are hidden/locked until you've reached the zone that drops their ingredients.
+                  The <span className="text-orange-300 font-semibold">⚗ Crafting tab</span> is unlocked after clearing <span className="font-semibold" style={{ color: G.bright }}>Zone 1</span>. It has two pillars: <span className="text-blue-300 font-semibold">Alchemy</span> (consumable boosts) and <span className="text-orange-300 font-semibold">Gear Crafting</span> (equippable items). Materials for all recipes drop from enemies in combat zones — earlier recipes need Zone 1–3 mats, later ones require drops from deeper zones. Recipes are hidden/locked until you've reached the zone that drops their ingredients.
                 </p>
 
                 <div className="grid grid-cols-2 gap-2 mb-2">
@@ -3154,7 +3499,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10 mb-2">
                   <p className="text-xs font-black text-orange-300 mb-1.5">⚔ Crafted Gear — 5 Slots × 20 Types × 20 Tiers</p>
                   <p className="text-xs leading-relaxed mb-1.5" style={{ color: G.boneDim }}>
-                    Craft gear for <span className="text-white font-semibold">Weapon, Armor, Ring, Necklace, and Talisman</span> slots. Each slot has up to <span className="text-white font-semibold">20 distinct gear types</span>, each with a unique stat focus, and <span className="text-white font-semibold">20 tiers</span> of power per type. Choose your type, choose your tier, collect the combat-material recipe, and craft it into your bag.
+                    Craft gear for <span className="font-semibold" style={{ color: G.bright }}>Weapon, Armor, Ring, Necklace, and Talisman</span> slots. Each slot has up to <span className="font-semibold" style={{ color: G.bright }}>20 distinct gear types</span>, each with a unique stat focus, and <span className="font-semibold" style={{ color: G.bright }}>20 tiers</span> of power per type. Choose your type, choose your tier, collect the combat-material recipe, and craft it into your bag.
                   </p>
                   <div className="grid grid-cols-5 gap-1.5 mb-1.5">
                     {[
@@ -3170,7 +3515,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       </div>
                     ))}
                   </div>
-                  <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Crafted gear goes into your <span className="text-white font-semibold">🎒 Bag</span> — view and equip it from the <span className="text-white font-semibold">Inventorium tab</span>. Each slot can hold one equipped item; you can store multiple in the bag. Equipping and unequipping is free and instant.</p>
+                  <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Crafted gear goes into your <span className="font-semibold" style={{ color: G.bright }}>🎒 Bag</span> — view and equip it from the <span className="font-semibold" style={{ color: G.bright }}>Inventorium tab</span>. Each slot can hold one equipped item; you can store multiple in the bag. Equipping and unequipping is free and instant.</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 mb-2">
@@ -3188,20 +3533,20 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Player Market ── */}
                 <div id="guide-market"><SectionTitle icon="🏬" color="text-red-300">Player Market</SectionTitle></div>
                 <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
-                  The <span className="text-red-300 font-semibold">Player Market</span> is a live player-to-player exchange — buy and sell gathered materials, potions, and loot directly with other adventurers. Access it from the <span className="text-white font-semibold">🏬 Market</span> tab at the bottom of the screen.
+                  The <span className="text-red-300 font-semibold">Player Market</span> is a live player-to-player exchange — buy and sell gathered materials, potions, and loot directly with other adventurers. Access it from the <span className="font-semibold" style={{ color: G.bright }}>🏬 Market</span> tab at the bottom of the screen.
                 </p>
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   <div className="p-2.5 rounded-xl border border-red-700/40 bg-red-900/10">
                     <p className="text-xs font-black text-red-300 mb-1">📋 Listing Items</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Open the <span className="text-white font-semibold">Sell</span> tab, pick an item from your inventory, set a quantity and a price per unit in gold, then confirm. Your listing goes live instantly. You can have up to <span className="text-white font-semibold">10 active listings</span> at once.</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Open the <span className="font-semibold" style={{ color: G.bright }}>Sell</span> tab, pick an item from your inventory, set a quantity and a price per unit in gold, then confirm. Your listing goes live instantly. You can have up to <span className="font-semibold" style={{ color: G.bright }}>10 active listings</span> at once.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-red-700/40 bg-red-900/10">
                     <p className="text-xs font-black text-red-300 mb-1">🛒 Buying Items</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Browse the <span className="text-white font-semibold">All</span> or <span className="text-white font-semibold">Materials / Potions</span> tabs to see what others are selling. Each row shows the item, rarity, seller, quantity, and price per unit. Hit <span className="text-white font-semibold">BUY</span> to instantly purchase — gold is deducted and the item lands in your inventory.</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Browse the <span className="font-semibold" style={{ color: G.bright }}>All</span> or <span className="font-semibold" style={{ color: G.bright }}>Materials / Potions</span> tabs to see what others are selling. Each row shows the item, rarity, seller, quantity, and price per unit. Hit <span className="font-semibold" style={{ color: G.bright }}>BUY</span> to instantly purchase — gold is deducted and the item lands in your inventory.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
                     <p className="text-xs font-black text-amber-300 mb-1">⏳ Listing Expiry</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Listings stay live for <span className="text-white font-semibold">90 days</span>. If your item doesn't sell, open the <span className="text-white font-semibold">My Listings</span> tab and hit <span className="text-white font-semibold">✗ CANCEL</span> to pull it back to your inventory at any time.</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Listings stay live for <span className="font-semibold" style={{ color: G.bright }}>90 days</span>. If your item doesn't sell, open the <span className="font-semibold" style={{ color: G.bright }}>My Listings</span> tab and hit <span className="font-semibold" style={{ color: G.bright }}>✗ CANCEL</span> to pull it back to your inventory at any time.</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
                     <p className="text-xs font-black text-emerald-300 mb-1">💡 Tips</p>
@@ -3219,7 +3564,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
                     <p className="text-xs font-black text-amber-300 mb-1">📅 Schedule</p>
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
-                      <span className="text-white font-semibold">Every Friday 5:00 pm ET</span> through <span className="text-white font-semibold">Sunday 11:00 pm ET</span>. Repeats every week automatically — no action needed.
+                      <span className="font-semibold" style={{ color: G.bright }}>Every Friday 5:00 pm ET</span> through <span className="font-semibold" style={{ color: G.bright }}>Sunday 11:00 pm ET</span>. Repeats every week automatically — no action needed.
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
@@ -3231,7 +3576,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
                     <p className="text-xs font-black text-orange-300 mb-1">⏳ Live Countdown</p>
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
-                      The <span className="text-white font-semibold">event box</span> in the game header shows whether the event is active and a live countdown to the next start (or time remaining). All times are automatically converted from Eastern Time.
+                      The <span className="font-semibold" style={{ color: G.bright }}>event box</span> in the game header shows whether the event is active and a live countdown to the next start (or time remaining). All times are automatically converted from Eastern Time.
                     </p>
                   </div>
                 </div>
@@ -3301,7 +3646,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         <tbody>
                           {eventList.map(ev => (
                             <tr key={ev.num} className={`border-b ${ev.live ? 'bg-amber-900/20' : ev.num === 1 ? 'bg-yellow-900/10' : ev.num % 2 === 0 ? '' : ''}`} style={{ borderColor: 'rgba(30,42,60,0.8)' }}>
-                              <td className="px-2.5 py-1.5 font-black tabular-nums whitespace-nowrap" style={{ color: ev.live ? '#fde047' : ev.num === 1 ? '#fbbf24' : '#94a3b8' }}>
+                              <td className="px-2.5 py-1.5 font-black tabular-nums whitespace-nowrap" style={{ color: ev.live ? '#fde047' : ev.num === 1 ? '#fbbf24' : G.boneDim }}>
                                 #{ev.num}
                                 {ev.live && <span className="ml-1 text-xs font-black text-amber-400 uppercase tracking-wide">live</span>}
                                 {ev.num === 1 && !ev.live && (
@@ -3310,10 +3655,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                   </span>
                                 )}
                               </td>
-                              <td className="px-2.5 py-1.5 font-semibold" style={{ color: ev.live ? '#fde068' : ev.num === 1 ? '#fde68a' : '#d1d5db' }}>
+                              <td className="px-2.5 py-1.5 font-semibold" style={{ color: ev.live ? '#fde068' : ev.num === 1 ? '#fde68a' : G.bone }}>
                                 {ev.fri} · 5:00 pm ET
                               </td>
-                              <td className="px-2.5 py-1.5" style={{ color: ev.live ? '#fca5a5' : '#9ca3af' }}>
+                              <td className="px-2.5 py-1.5" style={{ color: ev.live ? '#fca5a5' : G.boneDim }}>
                                 {ev.sun} · 11:00 pm ET
                               </td>
                               <td className="px-2.5 py-1.5 text-right font-black" style={{ color: '#fde047' }}>×5 XP &amp; Gold</td>
@@ -3329,17 +3674,17 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Meadow Window ── */}
                 <div id="guide-meadowwindow"><SectionTitle icon="🌿" color="text-green-400">Meadow Window — Peaceful Gathering Hours</SectionTitle></div>
                 <p className="text-xs mb-3 leading-relaxed" style={{ color: G.boneDim }}>
-                  Twice every day, the Meadow opens to <span className="text-green-400 font-semibold">all players</span> — no unlock required. For two hours you're automatically transported to the Meadow zone where there's <span className="text-green-300 font-semibold">no combat</span>, just peaceful gathering of higher-tier materials. When the window closes, you're automatically sent to <span className="text-white font-semibold">Dark Woods</span> with AUTO combat enabled so your grind never stops.
+                  Twice every day, the Meadow opens to <span className="text-green-400 font-semibold">all players</span> — no unlock required. For two hours you're automatically transported to the Meadow zone where there's <span className="text-green-300 font-semibold">no combat</span>, just peaceful gathering of higher-tier materials. When the window closes, you're automatically sent to <span className="font-semibold" style={{ color: G.bright }}>Dark Woods</span> with AUTO combat enabled so your grind never stops.
                 </p>
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   <div className="p-2.5 rounded-xl border border-green-900/50 bg-green-950/20">
                     <p className="text-xs font-black text-green-400 mb-1">🕛 Window Schedule (Daily)</p>
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-white">🌙 12:00am – 2:00am ET</span>
+                        <span className="text-xs font-black" style={{ color: G.bright }}>🌙 12:00am – 2:00am ET</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-white">☀️ 12:00pm – 2:00pm ET</span>
+                        <span className="text-xs font-black" style={{ color: G.bright }}>☀️ 12:00pm – 2:00pm ET</span>
                       </div>
                       <p className="text-xs mt-1 leading-relaxed" style={{ color: G.boneDim }}>2 hours each window · Every single day · No action needed</p>
                     </div>
@@ -3351,15 +3696,15 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
                 <div className="grid grid-cols-3 gap-2 mb-3">
                   <div className="p-2.5 rounded-xl" style={{ border: G.rowBdr, background: G.rowBg }}>
-                    <p className="text-xs font-black mb-1" style={{ color: G.boneDim }}>📊 Header Reminder</p>
+                    <p className="text-xs font-black mb-1" style={{ color: G.bone }}>📊 Header Reminder</p>
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>A <span className="text-green-400 font-semibold">🌿 Meadow Window</span> badge always shows in the top bar — green when the window is open with a live countdown, gray with the time until the next window opens.</p>
                   </div>
                   <div className="p-2.5 rounded-xl" style={{ border: G.rowBdr, background: G.rowBg }}>
-                    <p className="text-xs font-black mb-1" style={{ color: G.boneDim }}>⚔️ After the Window</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>When the 2-hour window ends the game automatically moves you back to <span className="text-white font-semibold">Dark Woods</span> and enables AUTO combat. Your grind resumes instantly — no input needed.</p>
+                    <p className="text-xs font-black mb-1" style={{ color: G.bone }}>⚔️ After the Window</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>When the 2-hour window ends the game automatically moves you back to <span className="font-semibold" style={{ color: G.bright }}>Dark Woods</span> and enables AUTO combat. Your grind resumes instantly — no input needed.</p>
                   </div>
                   <div className="p-2.5 rounded-xl" style={{ border: G.rowBdr, background: G.rowBg }}>
-                    <p className="text-xs font-black mb-1" style={{ color: G.boneDim }}>🌙 Best Use</p>
+                    <p className="text-xs font-black mb-1" style={{ color: G.bone }}>🌙 Best Use</p>
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>The midnight window is perfect for passive overnight gathering. Enable <span className="text-red-400 font-semibold">Shadow Mode</span>, set your monitor aside, and wake up to a stockpile of Meadow materials.</p>
                   </div>
                 </div>
@@ -3431,11 +3776,11 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="grid grid-cols-1 gap-2">
                     <div className="p-2.5 rounded-xl border border-green-700/40 bg-green-900/10">
                       <p className="text-xs font-black text-green-300 mb-1">⏱ Bond Time</p>
-                      <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Weaker titles bond in ~10 hours; powerful diamond titles take up to ~400 hours. Beyond Arena: <span className="text-white font-semibold">32h</span>. Void: <span className="text-white font-semibold">48h</span>.</p>
+                      <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Weaker titles bond in ~10 hours; powerful diamond titles take up to ~400 hours. Beyond Arena: <span className="font-semibold" style={{ color: G.bright }}>32h</span>. Void: <span className="font-semibold" style={{ color: G.bright }}>48h</span>.</p>
                     </div>
                     <div className="p-2.5 rounded-xl border border-violet-700/40 bg-violet-900/10">
                       <p className="text-xs font-black text-violet-300 mb-1">📌 Display Title</p>
-                      <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Any earned title can be <span className="text-white font-semibold">pinned as your Display Title</span> — it appears under your name in the sidebar and header for all to see. Independent from bonding; pin any title you're proud of.</p>
+                      <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Any earned title can be <span className="font-semibold" style={{ color: G.bright }}>pinned as your Display Title</span> — it appears under your name in the sidebar and header for all to see. Independent from bonding; pin any title you're proud of.</p>
                     </div>
                   </div>
                 </div>
@@ -3486,7 +3831,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Casts a near-black overlay across the whole game — brightness drops to almost nothing, colors are desaturated to dark gray. Your screen becomes dramatically easier on your eyes. Great for late-night sessions or just vibing while the AUTO grind runs itself.</p>
                   </div>
                   <div className="p-2.5 rounded-xl" style={{ border: G.rowBdr, background: G.rowBg }}>
-                    <p className="text-xs font-black mb-1" style={{ color: G.boneDim }}>☀️ How to Use It</p>
+                    <p className="text-xs font-black mb-1" style={{ color: G.bone }}>☀️ How to Use It</p>
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Tap <span className="text-red-400 font-semibold">Shadow</span> to cast the darkness — the button switches to <span className="font-semibold" style={{ color: G.bone }}>Resume</span>. Tap again to lift the shadow and restore full brightness. The game keeps running underneath; AUTO attack, gathering, and all timers continue uninterrupted.</p>
                   </div>
                 </div>
@@ -3550,7 +3895,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <p className="text-xs text-violet-400 font-bold">2026</p>
                     </div>
                     <div>
-                      <p className="text-sm font-black text-white">⚒ Gear &amp; Potion Crafting</p>
+                      <p className="text-sm font-black" style={{ color: G.bone }}>⚒ Gear &amp; Potion Crafting</p>
                       <p className="text-xs leading-relaxed mt-0.5" style={{ color: G.boneDim }}>Craft your own weapons, armor, and potions using gathered materials. New crafting station coming to the game — stay tuned!</p>
                     </div>
                   </div>
@@ -3565,7 +3910,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
 
                 {/* ── Footer ── */}
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center gap-2">
+                <div className="mt-4 pt-3 border-t flex items-center gap-2" style={{ borderColor: 'rgba(74,98,120,0.25)' }}>
                   <img src={`${import.meta.env.BASE_URL}logo.svg`} alt="" className="w-4 h-4 opacity-40" />
                   <span className="text-xs" style={{ color: G.boneDim }}>IHAsolo Wiki · All content subject to change with game updates.</span>
                 </div>
@@ -3574,7 +3919,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="mt-6 rounded-2xl border border-red-800/40 bg-red-950/20 px-4 py-4">
                   <p className="text-xs font-black uppercase tracking-widest text-red-400 mb-1">⚠ Danger Zone</p>
                   <p className="text-xs leading-relaxed mb-3" style={{ color: G.boneDim }}>
-                    Permanently wipe <span className="text-white font-bold">all</span> character progress — levels, gear, kills, titles, souls, gold, and zone progress. This cannot be undone.
+                    Permanently wipe <span className="font-bold" style={{ color: G.bone }}>all</span> character progress — levels, gear, kills, titles, souls, gold, and zone progress. This cannot be undone.
                   </p>
 
                   {guideResetStep === 0 && (
@@ -3776,17 +4121,17 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         <div className="flex items-center justify-between text-xs">
                           <span style={{ color: G.bone }}>
                             → Lv {sfLevel + 1}&nbsp;
-                            <span style={{ color: '#ffffff', textShadow: '0 0 6px rgba(255,255,255,0.4)' }}>
+                            <span style={{ color: G.bright, textShadow: '0 0 6px rgba(200,215,235,0.4)' }}>
                               {sfLevelName(sfLevel + 1)}
                             </span>
                           </span>
                           <span className="font-mono font-bold tabular-nums"
-                            style={{ color: canUpgrade ? '#34d399' : '#cbd5e1', textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none' }}>
+                            style={{ color: canUpgrade ? '#34d399' : G.bone, textShadow: canUpgrade ? '0 0 10px rgba(52,211,153,0.8)' : 'none' }}>
                             {stones.toLocaleString()} / {sfStoneReq.toLocaleString()} 🧱
                           </span>
                         </div>
                         <div className="h-1.5 rounded-full overflow-hidden"
-                          style={{ background: 'rgba(255,255,255,0.07)', boxShadow: '0 0 0 1px rgba(56,189,248,0.18)' }}>
+                          style={{ background: 'rgba(56,80,110,0.25)', boxShadow: '0 0 0 1px rgba(56,189,248,0.18)' }}>
                           <div className="h-full rounded-full transition-all duration-500"
                             style={{
                               width: `${progressPct}%`,
@@ -3802,7 +4147,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             background: 'rgba(5,46,22,0.35)', borderColor: 'rgba(52,211,153,0.65)', color: '#6ee7b7',
                             boxShadow: '0 0 18px rgba(52,211,153,0.35)', textShadow: '0 0 10px rgba(110,231,183,0.9)', backdropFilter: 'blur(8px)',
                           } : {
-                            background: 'rgba(255,255,255,0.04)', borderColor: 'rgba(71,85,105,0.25)', color: 'rgba(71,85,105,0.7)', backdropFilter: 'blur(8px)',
+                            background: G.ashDim, borderColor: 'rgba(50,65,85,0.4)', color: G.boneDim, backdropFilter: 'blur(8px)',
                           }}
                         >
                           ⚒ Upgrade to Lv {sfLevel + 1} — {sfStoneReq.toLocaleString()} stones
@@ -3870,10 +4215,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                 border: `1px solid ${enough ? 'rgba(52,211,153,0.5)' : isNext ? 'rgba(251,191,36,0.5)' : 'rgba(255,255,255,0.12)'}`,
                               }}>
                               <span className="text-base">{resIcons[k]}</span>
-                              <span className="text-xs font-bold" style={{ color: enough ? '#6ee7b7' : isNext ? '#fbbf24' : '#94a3b8' }}>
+                              <span className="text-xs font-bold" style={{ color: enough ? '#6ee7b7' : isNext ? '#fbbf24' : G.boneDim }}>
                                 {fmtG(amt)}
                               </span>
-                              <span className="text-xs" style={{ color: isNext ? '#cbd5e1' : '#64748b' }}>{resLabels[k]}</span>
+                              <span className="text-xs" style={{ color: isNext ? G.bone : G.boneDim }}>{resLabels[k]}</span>
                             </div>
                           );
                         })}
@@ -3890,7 +4235,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               background: 'rgba(92,58,0,0.35)', borderColor: 'rgba(251,191,36,0.55)', color: '#fbbf24',
                               boxShadow: '0 0 14px rgba(251,191,36,0.25)', textShadow: '0 0 8px rgba(251,191,36,0.8)',
                             } : {
-                              background: 'rgba(255,255,255,0.03)', borderColor: 'rgba(71,85,105,0.2)', color: 'rgba(71,85,105,0.6)',
+                              background: G.ashDim, borderColor: 'rgba(50,65,85,0.35)', color: G.boneDim,
                             }}>
                             ×{qty}
                           </button>
@@ -4038,7 +4383,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                   <div className="flex items-center gap-1.5 flex-wrap">
                                     <span className="text-xs font-black truncate"
                                       style={{
-                                        color: built ? '#c4b5fd' : rev ? '#e2e8f0' : sealed ? '#4b5e80' : '#94a3b8',
+                                        color: built ? '#c4b5fd' : rev ? G.bone : sealed ? '#4b5e80' : G.boneDim,
                                         textShadow: built ? `0 0 10px ${accent}88` : 'none',
                                       }}>
                                       {rev ? (zone?.name ?? `Zone ${zId + 1}`) : sealed ? '??? — Sealed Realm' : '??? — Shrouded Zone'}
@@ -4076,7 +4421,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                     )}
                                     {/* Level range */}
                                     <span className="text-xs font-mono"
-                                      style={{ color: rev ? '#94a3b8' : sealed ? '#4b5e80' : '#64748b' }}>
+                                      style={{ color: rev ? G.boneDim : sealed ? '#4b5e80' : G.boneDim }}>
                                       {rev
                                         ? `⚔️ Lv ${lvBase.toLocaleString()}–${lvMax.toLocaleString()}`
                                         : glimp
@@ -4106,8 +4451,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                       boxShadow: `0 0 14px ${accent}55`,
                                       textShadow: `0 0 8px ${accent}`,
                                     } : {
-                                      background: 'rgba(255,255,255,0.06)',
-                                      border: '1px solid rgba(80,100,140,0.4)',
+                                      background: G.ashDim,
+                                      border: '1px solid rgba(50,65,85,0.4)',
                                       color: G.boneDim,
                                     }}>
                                     Forge
@@ -4118,17 +4463,17 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               {/* Costs row — shown for all non-built, non-sealed zones */}
                               {!built && !sealed && (
                                 <div className="px-3 pb-2.5 flex flex-wrap gap-x-2.5 gap-y-1 border-t"
-                                  style={{ borderColor: 'rgba(255,255,255,0.10)' }}>
+                                  style={{ borderColor: 'rgba(74,98,120,0.3)' }}>
                                   <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: sfOk ? '#34d399' : '#8a9ab8' }}>
+                                    style={{ color: sfOk ? '#34d399' : G.boneDim }}>
                                     🏰 SF Lv {p.sfLvReq}
                                   </span>
                                   <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: sfMtOk ? '#34d399' : '#8a9ab8' }}>
+                                    style={{ color: sfMtOk ? '#34d399' : G.boneDim }}>
                                     🪨 {fmtN(p.sfMats)} frags
                                   </span>
                                   <span className="mt-1.5 text-xs font-semibold"
-                                    style={{ color: goldOk ? '#34d399' : '#8a9ab8' }}>
+                                    style={{ color: goldOk ? '#34d399' : G.boneDim }}>
                                     💰 {fmtN(p.gold)}
                                   </span>
                                   <span className="mt-1.5 text-xs font-semibold"
@@ -4191,7 +4536,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 const ago = Math.floor((Date.now() - entry.ts) / 1000);
                 const agoStr = ago < 60 ? `${ago}s ago` : ago < 3600 ? `${Math.floor(ago / 60)}m ago` : `${Math.floor(ago / 3600)}h ago`;
                 return (
-                  <div key={entry.id} className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm" style={{ background: 'rgba(255,255,255,0.04)', borderLeft: `3px solid ${entry.color}` }}>
+                  <div key={entry.id} className="flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm" style={{ background: G.ashDim, borderLeft: `3px solid ${entry.color}` }}>
                     <span className="text-base leading-none">{entry.emoji}</span>
                     <span className="font-semibold" style={{ color: entry.color }}>{entry.label}</span>
                     {entry.qty > 1 && <span className="text-xs" style={{ color: G.boneDim }}>×{entry.qty}</span>}
@@ -4261,7 +4606,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   { label: 'Success %', value: `${rate}%`, color: rate >= 80 ? '#4ade80' : rate >= 50 ? '#facc15' : '#f87171' },
                 ].map(stat => (
                   <div key={stat.label} style={{
-                    background: 'rgba(255,255,255,0.05)', borderRadius: '8px',
+                    background: G.rowBg, borderRadius: '8px',
                     padding: '7px 6px', textAlign: 'center',
                   }}>
                     <div style={{ fontSize: '15px', fontWeight: 800, color: stat.color }}>{stat.value}</div>
@@ -4283,7 +4628,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
                     {skillStats.map(st => (
                       <div key={st.sk} style={{
-                        background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)',
+                        background: G.rowBg, border: G.rowBdr,
                         borderRadius: '8px', padding: '6px 10px', minWidth: '130px', flex: '1 1 130px',
                       }}>
                         <div style={{ fontSize: '11px', fontWeight: 700, color: '#c4b5fd', marginBottom: '4px' }}>{st.label}</div>
@@ -4324,7 +4669,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         {/* Item info */}
                         <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-                            <span style={{ fontSize: '12px', fontWeight: 700, color: '#f1f5f9' }}>
+                            <span style={{ fontSize: '12px', fontWeight: 700, color: G.bone }}>
                               {entry.itemName}{tierStr}{upgStr}
                             </span>
                             <span style={{
@@ -4396,7 +4741,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           return (
             <div className="flex flex-col gap-0 min-h-full" style={{ background: G.sectionBg }}>
               {/* Header */}
-              <div className="flex-shrink-0 px-5 pt-5 pb-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.10)' }}>
+              <div className="flex-shrink-0 px-5 pt-5 pb-3 border-b" style={{ borderColor: 'rgba(74,98,120,0.3)' }}>
                 <div className="flex items-center gap-2 mb-1.5">
                   <span className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded"
                     style={{ background: 'rgba(99,102,241,0.18)', color: G.bright, border: '1px solid rgba(99,102,241,0.35)' }}>
@@ -4461,10 +4806,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         </div>
                         {/* Level counter + progress bar */}
                         <div className="flex flex-col items-end gap-1.5 flex-shrink-0 mt-0.5">
-                          <span className="text-sm font-black tabular-nums" style={{ color: maxed ? upg.accentColor : '#e2e8f0' }}>
+                          <span className="text-sm font-black tabular-nums" style={{ color: maxed ? upg.accentColor : G.bone }}>
                             {maxed ? 'MAX' : `${curLevel} / ${upg.maxLevel}`}
                           </span>
-                          <div className="rounded-full overflow-hidden" style={{ width: '88px', height: '6px', background: 'rgba(255,255,255,0.10)' }}>
+                          <div className="rounded-full overflow-hidden" style={{ width: '88px', height: '6px', background: 'rgba(74,98,120,0.3)' }}>
                             <div className="h-full rounded-full transition-all duration-300"
                               style={{
                                 width: `${(curLevel / upg.maxLevel) * 100}%`,
@@ -4506,7 +4851,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                       {/* Cost + buy (if not maxed) */}
                       {!maxed && cost && (
-                        <div className="border-t pt-3 flex flex-col gap-2" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+                        <div className="border-t pt-3 flex flex-col gap-2" style={{ borderColor: 'rgba(74,98,120,0.25)' }}>
                           <div className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: G.boneDim }}>
                             Level {curLevel + 1} cost
                           </div>
@@ -4524,7 +4869,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           {meadowResAffordability.map(r => (
                             <div key={r.key} className="flex items-center gap-2">
                               <span className="text-sm">{r.emoji}</span>
-                              <span className="text-sm font-bold tabular-nums" style={{ color: r.canAfford ? '#e2e8f0' : '#ef4444' }}>
+                              <span className="text-sm font-bold tabular-nums" style={{ color: r.canAfford ? G.bone : '#ef4444' }}>
                                 {fmtN(r.qty)} {r.label}
                               </span>
                               <span className="text-xs ml-1" style={{ color: G.boneDim }}>
@@ -4548,7 +4893,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           {matAffordability.map(m => (
                             <div key={m.key} className="flex items-center gap-2">
                               <span className="text-sm">{m.emoji}</span>
-                              <span className="text-sm font-bold tabular-nums" style={{ color: m.canAfford ? '#e2e8f0' : '#ef4444' }}>
+                              <span className="text-sm font-bold tabular-nums" style={{ color: m.canAfford ? G.bone : '#ef4444' }}>
                                 {fmtN(m.qty)} {m.label}
                               </span>
                               <span className="text-xs ml-1" style={{ color: G.boneDim }}>
@@ -4563,8 +4908,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             className="mt-1 w-full py-2.5 rounded-lg text-sm font-black uppercase tracking-wider transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
                             style={{
                               background: canAfford ? `${upg.accentColor}28` : 'rgba(255,255,255,0.04)',
-                              color: canAfford ? upg.accentColor : '#64748b',
-                              border: `1px solid ${canAfford ? upg.accentColor + '66' : 'rgba(255,255,255,0.10)'}`,
+                              color: canAfford ? upg.accentColor : G.boneDim,
+                              border: `1px solid ${canAfford ? upg.accentColor + '66' : 'rgba(74,98,120,0.3)'}`,
                             }}
                           >
                             {canAfford ? `⬆ Upgrade to Level ${curLevel + 1}` : '✕ Cannot Afford'}
@@ -4579,7 +4924,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
               {/* Zone upgrade summary footer */}
               {ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat') && (zoneUpgMap[u.key] ?? 0) > 0).length > 0 && (
-                <div className="flex-shrink-0 px-5 py-3 border-t" style={{ borderColor: 'rgba(255,255,255,0.08)' }}>
+                <div className="flex-shrink-0 px-5 py-3 border-t" style={{ borderColor: 'rgba(74,98,120,0.25)' }}>
                   <div className="text-[10px] font-black uppercase tracking-widest mb-2" style={{ color: G.boneDim }}>Active in {zoneName}</div>
                   <div className="flex flex-wrap gap-2">
                     {ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat') && (zoneUpgMap[u.key] ?? 0) > 0).map(u => {
@@ -4814,9 +5159,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     mythic:'Mythic', ancient:'Ancient', legendary:'Legendary',
                   };
                   const RARITY_CLR: Record<string, string> = {
-                    common:'#94a3b8', uncommon:'#4ade80', rare:'#60a5fa', epic:'#a78bfa',
+                    common: G.boneDim, uncommon:'#4ade80', rare:'#60a5fa', epic:'#a78bfa',
                     very_rare:'#e879f9', scarce:'#f59e0b', ultra_rare:'#fb923c',
-                    mythic:'#f87171', ancient:'#fde047', legendary:'#f1f5f9',
+                    mythic:'#f87171', ancient:'#fde047', legendary: G.bone,
                   };
                   const dropTotals = RARITY_ORDER.map(r => ({
                     rarity: r, label: RARITY_LABEL[r], color: RARITY_CLR[r],
@@ -5174,9 +5519,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         if (!def || !eq) {
                           return (
                             <div key={slot} className="flex items-center gap-2 px-3 py-1.5 rounded-lg"
-                              style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                              style={{ background: G.ashDim, border: G.rowBdr }}>
                               <span className="text-base leading-none opacity-25">{meta.emoji}</span>
-                              <span className="text-xs italic" style={{ color: 'rgba(148,163,184,0.3)' }}>
+                              <span className="text-xs italic" style={{ color: G.boneDim, opacity: 0.5 }}>
                                 {meta.label} — empty
                               </span>
                             </div>
@@ -5229,8 +5574,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     {/* Total bonuses summary */}
                     {equippedCount > 0 && Object.keys(totals).length > 0 && (
                       <div className="mt-2 px-3 py-2 rounded-lg"
-                        style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.07)' }}>
-                        <div className="text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: G.boneDim }}>
+                        style={{ background: G.rowBg, border: G.rowBdr }}>
+                        <div className="text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: G.bone }}>
                           Total from all gear
                         </div>
                         <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
@@ -5636,7 +5981,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div className="rounded-xl p-3 flex flex-col gap-2 mt-1" style={{ background: G.rowBg, border: `1px solid ${overflowActive ? 'rgba(250,204,21,0.5)' : exhaustionActive ? 'rgba(100,116,139,0.35)' : 'rgba(255,255,255,0.06)'}` }}>
                       <div className="flex items-center gap-1.5">
                         <span className="text-base leading-none">{overflowActive ? '💥' : exhaustionActive ? '😴' : '🌀'}</span>
-                        <span className="text-xs font-black uppercase tracking-widest" style={{ color: overflowActive ? '#fbbf24' : exhaustionActive ? '#94a3b8' : '#475569' }}>
+                        <span className="text-xs font-black uppercase tracking-widest" style={{ color: overflowActive ? '#fbbf24' : exhaustionActive ? G.boneDim : G.boneDim }}>
                           {overflowActive ? 'OVERFLOW ACTIVE' : exhaustionActive ? 'SKILLS EXHAUSTED' : 'Overflow (Passive)'}
                         </span>
                         {overflowActive && (
