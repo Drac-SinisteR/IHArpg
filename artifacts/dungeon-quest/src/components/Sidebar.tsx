@@ -1,10 +1,50 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useGame } from '@/game/useGame';
 import { useClerk } from '@clerk/react';
 import { type Tab } from '@/game/tabs';
 import { fmtN } from '@/lib/utils';
 import { useGlobalStats } from '@/hooks/useGlobalStats';
 import { TITLES, TIER_COLORS, TITLE_FONTS, TITLE_FONT_SIZES } from '@/game/titles';
+
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function lsKey(username: string) { return `dq_whisper_seen_${username}`; }
+
+function useUnreadWhispers(username: string, logsOpen: boolean): boolean {
+  const [unread, setUnread] = useState(false);
+
+  useEffect(() => {
+    if (!username || username === 'Hero') return;
+
+    async function check() {
+      try {
+        const r = await fetch(`${BASE}/api/chat/whispers?username=${encodeURIComponent(username)}`);
+        if (!r.ok) return;
+        const { whispers } = await r.json() as { whispers: { id: number; username: string; created_at: string }[] };
+        // Only care about incoming whispers (not ones the player sent)
+        const incoming = whispers.filter(w => w.username !== username);
+        if (incoming.length === 0) { setUnread(false); return; }
+        const newestTs = Math.max(...incoming.map(w => new Date(w.created_at).getTime()));
+        const seenTs   = parseInt(localStorage.getItem(lsKey(username)) ?? '0', 10);
+        setUnread(newestTs > seenTs);
+      } catch { /* silent */ }
+    }
+
+    check();
+    const id = setInterval(check, 10_000);
+    return () => clearInterval(id);
+  }, [username]);
+
+  // Clear the alert the moment the Logs tab becomes active
+  useEffect(() => {
+    if (logsOpen && username && username !== 'Hero') {
+      localStorage.setItem(lsKey(username), String(Date.now()));
+      setUnread(false);
+    }
+  }, [logsOpen, username]);
+
+  return unread;
+}
 
 function GemIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polygon points="12 2 2 9 12 22 22 9"/><line x1="2" y1="9" x2="22" y2="9"/><line x1="12" y1="2" x2="6" y2="9"/><line x1="12" y1="2" x2="18" y2="9"/></svg>; }
 
@@ -24,6 +64,9 @@ export const Sidebar = React.memo(function Sidebar({
   const { signOut } = useClerk();
   const { onlinePlayers } = useGlobalStats();
   const { player } = state;
+
+  const logsOpen = activeTab === '📋 Logs';
+  const hasUnreadWhisper = useUnreadWhispers(player.name, logsOpen);
 
   function nav(tab: Tab | null) {
     onTabChange(activeTab === tab ? null : tab);
@@ -100,7 +143,7 @@ export const Sidebar = React.memo(function Sidebar({
         {maxZoneReached >= 2 && (
           <NavBtn icon={<SkullIcon />} label="Souls"        active={activeTab === '💀 Souls'}           onClick={() => nav('💀 Souls')} />
         )}
-        <NavBtn icon={<LogIcon />}     label="Logs"         active={activeTab === '📋 Logs'}            onClick={() => nav('📋 Logs')} />
+        <NavBtn icon={<LogIcon />}     label="Logs"         active={activeTab === '📋 Logs'}            onClick={() => nav('📋 Logs')} pulse={hasUnreadWhisper} />
 
         {/* World */}
         <Divider label="World" />
@@ -197,20 +240,38 @@ function Divider({ label }: { label: string }) {
   );
 }
 
-function NavBtn({ icon, label, active, onClick }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void }) {
+function NavBtn({ icon, label, active, onClick, pulse }: { icon: React.ReactNode; label: string; active: boolean; onClick: () => void; pulse?: boolean }) {
+  const btnRef = useRef<HTMLButtonElement>(null);
+
+  // Blink animation via direct DOM — no re-render overhead
+  useEffect(() => {
+    const el = btnRef.current;
+    if (!el) return;
+    if (pulse && !active) {
+      el.style.animation = 'whisper-blink 1.1s ease-in-out infinite';
+    } else {
+      el.style.animation = '';
+      el.style.boxShadow = '';
+    }
+  }, [pulse, active]);
+
   return (
-    <button onClick={onClick}
-      className="w-full flex items-center gap-2 px-3 py-[7px] text-[14px] font-medium transition-all text-left"
+    <button ref={btnRef} onClick={onClick}
+      className="w-full flex items-center gap-2 px-3 py-[7px] text-[14px] font-medium transition-colors text-left relative"
       style={{
         background: active ? 'rgba(255,255,255,0.06)' : 'transparent',
-        color: active ? '#e2e8f0' : '#94a3b8',
-        borderLeft: active ? '2px solid #6366f1' : '2px solid transparent',
+        color: pulse && !active ? '#fca5a5' : active ? '#e2e8f0' : '#94a3b8',
+        borderLeft: active ? '2px solid #6366f1' : pulse ? '2px solid #ef4444' : '2px solid transparent',
       }}
-      onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.color = '#e2e8f0'; }}
-      onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.color = '#94a3b8'; }}
+      onMouseEnter={e => { if (!active) (e.currentTarget as HTMLElement).style.color = pulse ? '#fecaca' : '#e2e8f0'; }}
+      onMouseLeave={e => { if (!active) (e.currentTarget as HTMLElement).style.color = pulse ? '#fca5a5' : '#94a3b8'; }}
     >
       <span className="w-4 flex-shrink-0 flex items-center justify-center">{icon}</span>
       <span className="truncate">{label}</span>
+      {pulse && !active && (
+        <span className="ml-auto w-2 h-2 rounded-full bg-red-500 flex-shrink-0 animate-pulse"
+          style={{ boxShadow: '0 0 6px #ef4444' }} />
+      )}
     </button>
   );
 }

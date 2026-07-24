@@ -849,3 +849,8 @@
   50%       { opacity: 0.85; }
 }
 .event-text-shimmer { animation: event-text-shimmer 1.8s ease-in-out infinite; }
+
+@keyframes whisper-blink {
+  0%, 100% { background: transparent;                    box-shadow: none; }
+  50%       { background: rgba(239, 68, 68, 0.12);       box-shadow: inset 2px 0 8px rgba(239,68,68,0.25), 0 0 12px rgba(239,68,68,0.15); }
+}
