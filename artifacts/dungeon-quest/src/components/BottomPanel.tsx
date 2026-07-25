@@ -1356,7 +1356,6 @@ const CRAFTING_SECTIONS = [
   { id: 'rings',     emoji: '💍', label: 'Rings'     },
   { id: 'necklaces', emoji: '📿', label: 'Necklaces' },
   { id: 'talismans', emoji: '🔮', label: 'Talismans' },
-  { id: 'enchant',   emoji: '✨', label: 'Enchant'   },
 ] as const;
 type CraftingSection = typeof CRAFTING_SECTIONS[number]['id'];
 
@@ -1395,12 +1394,11 @@ function CraftingTab() {
   const canCraft = ingredientStatus.every(i => i.enough);
 
   // Per-section crafting skill info (used in header)
-  const SECTION_SKILL_KEY: Partial<Record<CraftingSection, CraftSkill>> = {
+  const SECTION_SKILL_KEY: Record<CraftingSection, CraftSkill> = {
     alchemy: 'alchemy', weapons: 'weapon', armor: 'armor',
     rings: 'ring', necklaces: 'necklace', talismans: 'talisman',
-    // enchant uses enchanterLevel directly — no craft skill
   };
-  const _skillKey  = SECTION_SKILL_KEY[section] ?? 'alchemy';
+  const _skillKey  = SECTION_SKILL_KEY[section];
   const _skills    = state.player.craftingSkills   ?? { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
   const _skillXps  = state.player.craftingSkillXps ?? { alchemy:0, weapon:0, armor:0, ring:0, necklace:0, talisman:0 };
   const cLvl     = _skills[_skillKey]   ?? 1;
@@ -1418,17 +1416,10 @@ function CraftingTab() {
         <div className="flex items-center gap-3 px-3 py-1.5 flex-wrap">
           <span className="text-sm font-black" style={{ color: G.accent }}>⚒ Crafting</span>
           <span className="text-sm" style={{ color: G.boneDim }}>{CRAFTING_SECTIONS.find(s => s.id === section)?.emoji ?? '⚗'} {CRAFTING_SECTIONS.find(s => s.id === section)?.label ?? ''}{' '}
-            {section === 'enchant'
-              ? <span className="font-bold" style={{ color: '#c084fc' }}>Enchanter Lv.{state.player.enchanterLevel ?? 1}</span>
-              : <span className="font-bold" style={{ color: G.accent }}>Lv.{cLvl}</span>
-            }
+            <span className="font-bold" style={{ color: G.accent }}>Lv.{cLvl}</span>
           </span>
-          {section !== 'enchant' && (
-            <span className="text-sm" style={{ color: G.boneDim }}>{failPct.toFixed(1)}% fail · {upgradePct.toFixed(2)}% bonus</span>
-          )}
-          {section !== 'enchant' && (
-            <span className="ml-auto text-sm tabular-nums" style={{ color: G.boneDim }}>{cXp}/{xpNeeded} XP</span>
-          )}
+          <span className="text-sm" style={{ color: G.boneDim }}>{failPct.toFixed(1)}% fail · {upgradePct.toFixed(2)}% bonus</span>
+          <span className="ml-auto text-sm tabular-nums" style={{ color: G.boneDim }}>{cXp}/{xpNeeded} XP</span>
         </div>
         <div className="h-0.5" style={{ background: 'rgba(255,255,255,0.04)' }}>
           <div className="h-full transition-all duration-500" style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
@@ -1579,16 +1570,13 @@ function CraftingTab() {
         )}
 
         {/* ── GEAR SECTIONS ── */}
-        {section !== 'alchemy' && section !== 'enchant' && (() => {
+        {section !== 'alchemy' && (() => {
           const gearDef = GEAR_SECTION_MAP[section];
           if (!gearDef) return null;
           return (
             <GearCraftingPane key={gearDef.id} slot={gearDef.slot} typeDefs={gearDef.typeDefs} />
           );
         })()}
-
-        {/* ── ENCHANT ── */}
-        {section === 'enchant' && <EnchantPane />}
 
       </div>
     </div>
@@ -4690,6 +4678,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             ⚒ CRAFTING TAB
         ════════════════════════════════════════════════════════ */}
         {activeTab === '⚒ Crafting' && <CraftingTab />}
+        {activeTab === '✨ Enchant' && <EnchantPane />}
 
         {/* ══════════════════════════════════════════════════════
             🏬 MARKET TAB

@@ -504,6 +504,45 @@ export function PlayerStatsPanel() {
             </div>
           );
         })}
+
+        {/* ── Enchanter ── */}
+        {(() => {
+          const encLvl = player.enchanterLevel ?? 1;
+          const encXp  = player.enchanterXp    ?? 0;
+          const encXpNeeded = encLvl * 50;
+          const encXpPct = Math.min(100, (encXp / encXpNeeded) * 100);
+          const bonusPct = ((encLvl - 1) * 0.25).toFixed(2);
+          return (
+            <div
+              className="rounded px-2 py-1.5"
+              style={{
+                background: G.rowBg,
+                border: G.rowBdr,
+                borderLeft: '3px solid rgba(192,132,252,0.5)',
+              }}>
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="text-sm leading-none flex-shrink-0">✨</span>
+                <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>Enchanter</span>
+                <span
+                  className="text-[13px] font-black px-1.5 py-px rounded"
+                  style={{ background: G.ash, color: '#c084fc', letterSpacing: '0.05em' }}
+                >
+                  Lv.{encLvl}
+                </span>
+              </div>
+              <div className="flex justify-between mb-0.5">
+                <span className="text-[12px] uppercase tracking-widest" style={{ color: G.boneDim }}>Bonus chance</span>
+                <span className="text-[12px] font-bold tabular-nums" style={{ color: '#c084fc' }}>+{bonusPct}%</span>
+              </div>
+              <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(192,132,252,0.12)' }}>
+                <div style={{ width: `${encXpPct}%`, height: '100%', background: '#c084fc', borderRadius: '9999px', transition: 'width 0.5s' }} />
+              </div>
+              <div className="text-right mt-0.5">
+                <span className="text-[11px] tabular-nums" style={{ color: G.boneDim }}>{encXp}/{encXpNeeded} XP</span>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
     </div>

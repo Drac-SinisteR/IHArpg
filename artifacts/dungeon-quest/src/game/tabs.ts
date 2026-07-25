@@ -13,6 +13,7 @@ export const TABS = [
   '🏰 Sky Fortress',
   '🎒 Inventorium',
   '⚒ Crafting',
+  '✨ Enchant',
   '🏬 Market',
   '🤝 Trading',
   '🏰 Zone Tower',
