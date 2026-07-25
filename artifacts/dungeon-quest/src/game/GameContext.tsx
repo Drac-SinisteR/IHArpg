@@ -616,22 +616,35 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const existingNodes = (state.fieldNodes ?? []).filter(n => Date.now() < n.expiresAt);
       let fieldNodes = [...existingNodes];
       const nodeLureLv  = (_zoneUpg['node_lure']  ?? 0);
-      const nodeSpawnLv = (_zoneUpg['node_spawn'] ?? 0);
-      const nodeSizeLv  = (_zoneUpg['node_size']  ?? 0);
-      // Node Attunement: +0.1%/level base, rate ×1.25 every 100 levels, max 1000 levels
+      const nodeSpawnLv  = (_zoneUpg['node_spawn']  ?? 0);
+      const nodeSizeLv   = (_zoneUpg['node_size']   ?? 0);
+      const nodeRarityLv = (_zoneUpg['node_rarity'] ?? 0);
+      // Node Attunement: +0.1%/level base, rate ×1.25 every 100 levels
       const _nsFullTiers = Math.floor(nodeSpawnLv / 100);
       const _nsRemainder = nodeSpawnLv % 100;
       const nodeSpawnBonus = (_nsFullTiers > 0 ? 0.4 * (Math.pow(1.25, _nsFullTiers) - 1) : 0)
                            + 0.001 * Math.pow(1.25, _nsFullTiers) * _nsRemainder;
+      // Node Rarity: +0.15%/level base, rate ×1.20 every 100 levels
+      const _nrFullTiers = Math.floor(nodeRarityLv / 100);
+      const _nrRemainder = nodeRarityLv % 100;
+      const nodeRarityBonus = (_nrFullTiers > 0 ? 0.75 * (Math.pow(1.2, _nrFullTiers) - 1) : 0)
+                            + 0.0015 * Math.pow(1.2, _nrFullTiers) * _nrRemainder;
+      // Node Fortification: +1 attempt/level base, rate ×1.20 every 100 levels
+      const _nfFullTiers = Math.floor(nodeSizeLv / 100);
+      const _nfRemainder = nodeSizeLv % 100;
+      const nodeFortBonus = Math.round(
+        (_nfFullTiers > 0 ? 500 * (Math.pow(1.2, _nfFullTiers) - 1) : 0)
+        + Math.pow(1.2, _nfFullTiers) * _nfRemainder
+      );
       if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.0025 + 0.001 * nodeLureLv + nodeSpawnBonus)) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
-        const tier = rollFieldNodeTier(gatherLevel);
+        const tier = rollFieldNodeTier(gatherLevel, nodeRarityBonus);
         const tierDef = FIELD_NODE_TIERS[tier - 1];
         const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
         const levelBonus = Math.floor(gatherLevel / 10);
-        const attempts = Math.min(100, Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2)) + nodeSizeLv;
+        const attempts = Math.min(100, Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2)) + nodeFortBonus;
         const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
         fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
         const nInfo = GATHER_NODE_INFO[type];

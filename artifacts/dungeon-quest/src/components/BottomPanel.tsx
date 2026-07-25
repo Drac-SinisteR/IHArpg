@@ -59,13 +59,33 @@ function Chip({ active, onClick, children, title }: { active: boolean; onClick: 
 }
 
 /* ── tower total bonus helper ─────────────────────────────────────── */
-/** Node Attunement scaling: +0.1%/level, ×1.25 every 100 levels, max 1000 */
+/** Node Attunement scaling: +0.1%/level base, ×1.25 every 100 levels */
 function nodeAttunementBonus(lv: number): number {
   if (lv <= 0) return 0;
   const fullTiers = Math.floor(lv / 100);
   const remainder = lv % 100;
   return (fullTiers > 0 ? 0.4 * (Math.pow(1.25, fullTiers) - 1) : 0)
        + 0.001 * Math.pow(1.25, fullTiers) * remainder;
+}
+
+/** Node Rarity scaling: +0.15%/level base, ×1.20 every 100 levels */
+function nodeRarityBonusFn(lv: number): number {
+  if (lv <= 0) return 0;
+  const fullTiers = Math.floor(lv / 100);
+  const remainder = lv % 100;
+  return (fullTiers > 0 ? 0.75 * (Math.pow(1.2, fullTiers) - 1) : 0)
+       + 0.0015 * Math.pow(1.2, fullTiers) * remainder;
+}
+
+/** Node Fortification scaling: +1 attempt/level base, ×1.20 every 100 levels */
+function nodeFortBonusFn(lv: number): number {
+  if (lv <= 0) return 0;
+  const fullTiers = Math.floor(lv / 100);
+  const remainder = lv % 100;
+  return Math.round(
+    (fullTiers > 0 ? 500 * (Math.pow(1.2, fullTiers) - 1) : 0)
+    + Math.pow(1.2, fullTiers) * remainder
+  );
 }
 
 function towerTotalBonus(effectPerLevel: string, curLevel: number): string {
@@ -3450,7 +3470,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </p>
                   <div className="flex flex-col gap-0.5 mt-1.5">
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🌿 Node Attunement (node_spawn)</span><span className="text-indigo-300 font-bold">+0.1%/lvl base · ×1.25 per 100 lvls</span></div>
-                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🪨 Node Fortification (node_size)</span><span className="text-indigo-300 font-bold">+1 gather attempt per level</span></div>
+                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🪨 Node Fortification (node_size)</span><span className="text-indigo-300 font-bold">+1 attempt/lvl base · ×1.20 per 100 lvls</span></div>
+                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>✨ Node Rarity (node_rarity)</span><span className="text-indigo-300 font-bold">+0.15%/lvl base · ×1.20 per 100 lvls</span></div>
                   </div>
                   <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.boneDim }}>Early levels (0–9) cost Meadow resources (Wood, Ore, Stone, Fish) instead of field materials — so you can start upgrading right after unlocking Zone 12.</p>
                 </div>
@@ -4587,6 +4608,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               const tier = Math.floor(curLevel / 100);
                               const rate = (0.001 * Math.pow(1.25, tier) * 100).toFixed(3).replace(/\.?0+$/, '');
                               return <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>+{rate}%/level (Tier {tier + 1})</span></span>;
+                            })() : upg.key === 'node_rarity' ? (() => {
+                              const tier = Math.floor(curLevel / 100);
+                              const rate = (0.0015 * Math.pow(1.2, tier) * 100).toFixed(3).replace(/\.?0+$/, '');
+                              return <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>+{rate}%/level (Tier {tier + 1})</span></span>;
+                            })() : upg.key === 'node_size' ? (() => {
+                              const tier = Math.floor(curLevel / 100);
+                              const rate = Math.pow(1.2, tier).toFixed(2).replace(/\.?0+$/, '');
+                              return <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>+{rate} attempts/level (Tier {tier + 1})</span></span>;
                             })() : (
                               <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>{upg.effectPerLevel.replace('per level', `×${curLevel}`)}</span></span>
                             )
@@ -4598,6 +4627,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           {curLevel > 0 && (() => {
                             const total = upg.key === 'node_spawn'
                               ? `+${(nodeAttunementBonus(curLevel) * 100).toFixed(2).replace(/\.?0+$/, '')}%`
+                              : upg.key === 'node_rarity'
+                              ? `+${(nodeRarityBonusFn(curLevel) * 100).toFixed(2).replace(/\.?0+$/, '')}%`
+                              : upg.key === 'node_size'
+                              ? `+${nodeFortBonusFn(curLevel)} attempts`
                               : towerTotalBonus(upg.effectPerLevel, curLevel);
                             return total ? (
                               <span className="text-base font-black tabular-nums leading-none"
