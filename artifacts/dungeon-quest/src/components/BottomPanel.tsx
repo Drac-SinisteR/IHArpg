@@ -3426,7 +3426,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: 'Shop',      anchor: 'shop'      },
                       { label: 'Gathering', anchor: 'gathering' },
                       { label: '⚗️ Crafting', anchor: 'crafting' },
-                      { label: '🏬 Market', anchor: 'market'    },
+                      { label: '🔐 Tier Gates', anchor: 'tiergates' },
+                      { label: '✨ Enchanting', anchor: 'enchanting' },
+                      { label: '🤝 Trading', anchor: 'trading'    },
+                      { label: '🏬 Market', anchor: 'market'      },
                       { label: '⚡ Event',  anchor: 'event'     },
                       { label: '🌿 Meadow Window', anchor: 'meadowwindow' },
                       { label: '🏰 Sky Fortress', anchor: 'skyfortress' },
@@ -3727,6 +3730,65 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                 </div>
                 <Tip>Elixir + Event weekend stack multiplicatively — pop a ×5 Supreme XP Elixir during the Friday–Sunday ×5 event for a combined ×25 XP multiplier on every kill.</Tip>
+
+                {/* ── Tier Gates ── */}
+                <div id="guide-tiergates"><SectionTitle icon="🔐" color="text-amber-400">Crafting Tier Gates</SectionTitle></div>
+                <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
+                  Every gear type has a <span className="text-amber-300 font-semibold">tier gate</span> system — before you can craft Tier N of any gear, you must first craft <span className="font-semibold" style={{ color: G.bright }}>10 copies of Tier N−1</span> for the same slot and type. This ensures you earn crafting experience and materials before advancing.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
+                    <p className="text-xs font-black text-amber-300 mb-1">🔐 How Gates Work</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Each gear slot × type combination tracks how many crafts you've completed at each tier. Hit 10 crafts at Tier N and the 🔓 lock disappears on Tier N+1. Progress is shown in the crafting UI as a bar below each locked tier.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
+                    <p className="text-xs font-black text-amber-300 mb-1">📈 Progression Strategy</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Craft 10 of your chosen base tier to unlock the next — the crafts count even if you dismantle or sell the gear afterward. Tier gates encourage breadth first: unlock the tier, then decide how many to keep vs. sell on the market.</p>
+                  </div>
+                </div>
+                <Tip>Tier gates track per slot × type — unlocking Tier 2 on one weapon type doesn't affect other weapon types. Choose a focus type and run 10 crafts to advance it quickly.</Tip>
+
+                {/* ── Enchanting ── */}
+                <div id="guide-enchanting"><SectionTitle icon="✨" color="text-purple-300">Enchanting</SectionTitle></div>
+                <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
+                  The <span className="text-purple-300 font-semibold">✨ Enchant tab</span> (left sidebar) lets you fuse 5 identical copies of the same gear into a single <span className="font-semibold" style={{ color: '#c084fc' }}>enchanted item</span> with a chance of gaining +1 plus level. Each +1 adds <span className="font-semibold" style={{ color: '#c084fc' }}>+5% to all stats</span> on that item.
+                </p>
+                <div className="grid grid-cols-3 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/10">
+                    <p className="text-xs font-black text-purple-300 mb-1">💜 Enchant Cost</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>5 copies of the <span className="font-semibold" style={{ color: G.bright }}>exact same gear</span> (same slot, type, tier, and current plus level) are consumed. On success you receive 1 copy at +1. On failure all 5 are lost.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/10">
+                    <p className="text-xs font-black text-purple-300 mb-1">🎲 Success Chance</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}><span className="font-semibold text-purple-200">+0 → +1:</span> 25% base<br/><span className="font-semibold text-purple-200">+5 → +6:</span> 20% base<br/><span className="font-semibold text-purple-200">+10 → +11:</span> 15% base<br/><span className="font-semibold text-purple-200">+30 → +31:</span> 10% base<br/>Enchanter Lv adds +0.25% per level.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/10">
+                    <p className="text-xs font-black text-purple-300 mb-1">📊 Stat Bonus</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Each plus level multiplies <span className="font-semibold" style={{ color: G.bright }}>all stats</span> on the item by <span className="font-semibold text-purple-200">1 + (plusLevel × 5%)</span>. A +10 weapon deals <span className="font-semibold text-purple-200">+50%</span> ATK compared to +0.</p>
+                  </div>
+                </div>
+                <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/10 mb-2">
+                  <p className="text-xs font-black text-purple-300 mb-1">✨ Enchanter Skill</p>
+                  <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Every successful enchant raises your <span className="font-semibold text-purple-200">Enchanter Level</span>, which permanently adds +0.25% success chance per level. Your Enchanter level and XP bar are visible in the right-side stats panel under Crafting Skills. Enchanted items show a purple <span className="font-semibold text-purple-200">+N</span> badge everywhere they appear — in the Inventorium, stats panel, and market.</p>
+                </div>
+                <Tip>Enchant your main combat slot first — Weapon +5 gives +25% ATK with only 5^5 = 3,125 base crafts theoretically needed. In practice, target a T10+ weapon type you've already unlocked and batch-craft duplicates to feed the enchant machine.</Tip>
+
+                {/* ── Player-to-Player Trading ── */}
+                <div id="guide-trading"><SectionTitle icon="🤝" color="text-orange-300">Player-to-Player Trading</SectionTitle></div>
+                <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
+                  The <span className="text-orange-300 font-semibold">🤝 Trading tab</span> lets you trade items directly with another player in real time — both sides propose offers, then both confirm before anything is exchanged. Unlike the Market, trades are free, instant, and private.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
+                    <p className="text-xs font-black text-orange-300 mb-1">📤 Sending a Trade</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Open the Trading tab and search for the player by name. Add items (materials, potions, gold, gear) to your offer and hit <span className="font-semibold" style={{ color: G.bright }}>Send Trade</span>. The other player sees the offer and can counter or accept.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
+                    <p className="text-xs font-black text-orange-300 mb-1">📥 Receiving &amp; Confirming</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Incoming trade offers appear in your Trading tab. Review the offer — both sides must confirm before items leave inventories. Either side can cancel at any time before both confirm.</p>
+                  </div>
+                </div>
+                <Tip>Use Trading to send gear to alts, gift rare materials to guildmates, or arrange fair swaps for items you can't find on the Market. Locked items cannot be traded — unlock them in the Inventorium first.</Tip>
 
                 {/* ── Player Market ── */}
                 <div id="guide-market"><SectionTitle icon="🏬" color="text-red-300">Player Market</SectionTitle></div>
@@ -4691,6 +4753,135 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             🤝 TRADING TAB
         ════════════════════════════════════════════════════════ */}
         {activeTab === '🤝 Trading' && <TradeTab />}
+
+        {/* ══════════════════════════════════════════════════════
+            📰 UPDATES TAB
+        ════════════════════════════════════════════════════════ */}
+        {activeTab === '📰 Updates' && (() => {
+          const Entry = ({ date, title, tag, tagColor, children }: { date: string; title: string; tag: string; tagColor: string; children: React.ReactNode }) => (
+            <div className="rounded-xl border overflow-hidden mb-3" style={{ background: G.rowBg, borderColor: 'rgba(55,70,90,0.5)' }}>
+              <div className="flex items-center gap-2 px-3 py-2 border-b" style={{ borderColor: 'rgba(55,70,90,0.4)', background: 'rgba(9,12,18,0.7)' }}>
+                <span className="text-[11px] font-bold tabular-nums px-1.5 py-px rounded" style={{ background: G.ash, color: G.boneDim }}>{date}</span>
+                <span className="text-[13px] font-black flex-1" style={{ color: G.bone }}>{title}</span>
+                <span className="text-[11px] font-bold px-2 py-px rounded-full" style={{ background: tagColor + '22', color: tagColor, border: `1px solid ${tagColor}44` }}>{tag}</span>
+              </div>
+              <ul className="px-3 py-2 flex flex-col gap-1" style={{ listStyle: 'none' }}>
+                {children}
+              </ul>
+            </div>
+          );
+          const Li = ({ children }: { children: React.ReactNode }) => (
+            <li className="flex items-start gap-2 text-xs leading-relaxed" style={{ color: G.boneDim }}>
+              <span style={{ color: G.accent, flexShrink: 0, marginTop: '0.15rem' }}>▸</span>
+              <span>{children}</span>
+            </li>
+          );
+          const Hi = ({ children }: { children: React.ReactNode }) => (
+            <span className="font-semibold" style={{ color: G.bright }}>{children}</span>
+          );
+          const Pu = ({ children }: { children: React.ReactNode }) => (
+            <span className="font-semibold" style={{ color: '#c084fc' }}>{children}</span>
+          );
+
+          return (
+            <div className="pb-6">
+              <div className="sticky top-0 z-10 pb-2 pt-0.5" style={{ background: 'var(--color-card, #1e2030)' }}>
+                <div className="flex items-center gap-3 px-1 py-2 border-b-2" style={{ borderColor: 'rgba(74,98,120,0.5)' }}>
+                  <span className="text-lg">📰</span>
+                  <div>
+                    <h2 className="text-base font-black tracking-wide" style={{ color: G.bone }}>Game Updates</h2>
+                    <p className="text-xs" style={{ color: G.boneDim }}>Patch notes · What's changed · New features</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="px-1 pt-2">
+
+                <Entry date="Jul 25 2026" title="Enchanting System" tag="New Feature" tagColor="#c084fc">
+                  <Li>Added <Pu>✨ Enchant tab</Pu> to the left sidebar — a dedicated space to fuse gear copies into enchanted items with higher stats.</Li>
+                  <Li>Combine <Hi>5 identical copies</Hi> of any crafted gear (same slot, type, tier, and plus level) for a chance to produce a <Pu>+1 enchanted item</Pu>.</Li>
+                  <Li>Each <Pu>+1 plus level</Pu> permanently adds <Hi>+5% to all stats</Hi> on that item — a +10 weapon deals 50% more ATK than the base version.</Li>
+                  <Li>Success chance ranges from <Hi>25%</Hi> at +0→+1 down to <Hi>2.5%</Hi> at very high plus levels. Your <Pu>Enchanter Level</Pu> adds +0.25% bonus chance per level.</Li>
+                  <Li>Enchanted items show a <Pu>+N badge</Pu> in the Inventorium, Stats panel, and Market. Stats scale live in combat — no re-equip needed.</Li>
+                  <Li>Enchanted gear can be <Hi>traded and listed on the Market</Hi> as distinct items — a +3 sword and a +0 sword are separate listings.</Li>
+                </Entry>
+
+                <Entry date="Jul 25 2026" title="Crafting Tier Gates" tag="New Feature" tagColor="#fb923c">
+                  <Li>Gear crafting now has <Hi>tier gates</Hi> — you must craft <Hi>10 copies of Tier N</Hi> before Tier N+1 unlocks for that slot and type.</Li>
+                  <Li>Progress is shown directly in the Crafting UI: a <Hi>🔐 lock icon</Hi> with a progress bar (e.g. 7/10) appears on locked tiers.</Li>
+                  <Li>Gates are tracked per <Hi>slot × type combination</Hi> — advancing one weapon type doesn't affect others.</Li>
+                  <Li>All existing crafted gear counts toward gate progress — your history migrated automatically on load.</Li>
+                </Entry>
+
+                <Entry date="Jul 25 2026" title="Enchant Sidebar Tab & Skill Panel" tag="UI" tagColor="#60a5fa">
+                  <Li>Enchanting moved out of the Crafting tab sub-nav into its own <Pu>✨ Enchant</Pu> entry in the left sidebar under Gathering.</Li>
+                  <Li>Added <Pu>Enchanter Level</Pu> card to the right-side Stats panel under Crafting Skills — shows level badge, bonus chance %, and XP bar.</Li>
+                  <Li>Enchanted gear stats display in <Pu>purple</Pu> in the Inventorium with the scaled values (×(1 + plusLevel×0.05)).</Li>
+                </Entry>
+
+                <Entry date="Jul 24 2026" title="Enchant Crash Protection" tag="Fix" tagColor="#4ade80">
+                  <Li>Enchanting operations are now <Hi>atomic</Hi> — if the browser crashes or the tab closes mid-enchant, <Hi>no items are lost</Hi>.</Li>
+                  <Li>The enchant reducer now deducts the 5 source copies and adds the result in a single transaction before any save occurs.</Li>
+                  <Li>Added migration to repair any saves that were caught mid-enchant from before this fix.</Li>
+                </Entry>
+
+                <Entry date="Jul 2026" title="Crafting Skills & Gear Overhaul" tag="Feature" tagColor="#fb923c">
+                  <Li>Each crafting category (Weaponsmith, Armorsmith, Jeweler, Alchemy) now has an <Hi>independent skill level</Hi> that levels up as you craft.</Li>
+                  <Li>Higher skill level reduces <Hi>fail chance</Hi> (starts at 25%, reaches 0% at level 251) and increases <Hi>upgrade chance</Hi> (up to 15% at level 301).</Li>
+                  <Li>Gear crafting expanded to <Hi>5 slots × 20 types × 20 tiers</Hi> — 2,000 distinct craftable items across Weapon, Armor, Ring, Necklace, and Talisman slots.</Li>
+                  <Li>All crafted gear drops into the <Hi>🎒 Inventorium bag</Hi> — equip, lock, dismantle, or sell from there. Equipped gear shows live stat scaling in the Stats panel.</Li>
+                  <Li>Added XP Elixirs (5 tiers), Gathering Tonics (5 tiers), Combat Rage Potions, Combat Blitz Potions, Gather Rage Tonics, and Gather Blitz Tonics to the Alchemy section.</Li>
+                </Entry>
+
+                <Entry date="Jul 2026" title="Player-to-Player Trading" tag="Feature" tagColor="#fb923c">
+                  <Li>Added the <Hi>🤝 Trading tab</Hi> — send real-time trade offers to any online player. Both sides must confirm before items move.</Li>
+                  <Li>Tradeable items include materials, potions, gold, meadow resources, and crafted gear (including enchanted items).</Li>
+                  <Li>Locked gear cannot be included in a trade offer — unlock it in the Inventorium first.</Li>
+                  <Li>Trade history is recorded in the <Hi>📋 Logs → Crafting</Hi> sub-tab.</Li>
+                </Entry>
+
+                <Entry date="Jul 2026" title="Player Market" tag="Feature" tagColor="#f87171">
+                  <Li>Launched the <Hi>🏬 Player Market</Hi> — list items for other players to buy at a price you set, with no fees or cooldowns.</Li>
+                  <Li>Browse by category (All, Materials, Potions, Crafted Gear), see live listings with seller names and prices.</Li>
+                  <Li>Place <Hi>buy orders</Hi> for items you need — sellers can fill your order directly from their inventory.</Li>
+                  <Li>Listings expire after <Hi>90 days</Hi>; cancel anytime to retrieve your items instantly.</Li>
+                </Entry>
+
+                <Entry date="Jul 2026" title="Zone Tower" tag="Feature" tagColor="#38bdf8">
+                  <Li>Added the <Hi>🏰 Zone Tower</Hi> — spend field materials in each zone to permanently upgrade XP gain, gold drops, rare enemy spawn rate, and more.</Li>
+                  <Li>Upgrades are per-zone and stack indefinitely — the deeper the zone, the rarer the materials required.</Li>
+                </Entry>
+
+                <Entry date="Jul 2026" title="Combat & Background Timers" tag="Fix" tagColor="#4ade80">
+                  <Li>All combat and event timers moved to a <Hi>Web Worker</Hi> — combat now runs at full speed even when the tab is minimized or the browser is in the background.</Li>
+                  <Li>Fixed combat phase getting stuck on reload — transient combat states reset cleanly on game load.</Li>
+                </Entry>
+
+                <Entry date="Jun 2026" title="Sky Fortress" tag="Feature" tagColor="#38bdf8">
+                  <Li>Unlocked after Zone 11 — build and upgrade the <Hi>🏰 Sky Fortress</Hi> using Wood, Ore, Stone, and Fish gathered from the Meadow.</Li>
+                  <Li>Each Fortress level permanently increases ATK and DEF by a flat amount. The Fortress never resets.</Li>
+                </Entry>
+
+                <Entry date="Jun 2026" title="The Beyond" tag="Feature" tagColor="#a78bfa">
+                  <Li>Added <Hi>🌌 The Beyond</Hi> — an infinite arena where enemies scale with your stats. Build portals to unlock multiple arena variants.</Li>
+                  <Li>Beyond enemies drop the same materials as their zone counterparts but scale up faster — ideal for late-game farming.</Li>
+                </Entry>
+
+                <Entry date="May 2026" title="The Pit & Souls" tag="Feature" tagColor="#a78bfa">
+                  <Li>Added <Hi>💀 The Pit</Hi> — a survival mode pulling enemies from your Hunter's DB. Survive as many waves as possible.</Li>
+                  <Li>Soul drops feed the <Hi>Souls tab</Hi> which unlocks passive upgrades. Pit unlocks at Zone 4.</Li>
+                </Entry>
+
+                <Entry date="May 2026" title="Titles & Bonding" tag="Feature" tagColor="#fbbf24">
+                  <Li>Earn <Hi>🏆 Titles</Hi> by hitting kill milestones, clearing zones, and surviving The Pit.</Li>
+                  <Li><Hi>Bonding</Hi> a title for 24 hours activates its bonus permanently — ATK, gold, XP, or crit multipliers depending on the title tier.</Li>
+                  <Li>Diamond titles offer up to <Hi>×3 multipliers</Hi> — the most impactful permanent bonuses in the game.</Li>
+                </Entry>
+
+              </div>
+            </div>
+          );
+        })()}
 
         {/* ══════════════════════════════════════════════════════
             🏰 ZONE TOWER TAB

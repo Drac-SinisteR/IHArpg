@@ -10,6 +10,7 @@ export const TABS = [
   '🗺 Atlas',
   '🌌 The Beyond',
   '📘 Guide',
+  '📰 Updates',
   '🏰 Sky Fortress',
   '🎒 Inventorium',
   '⚒ Crafting',
