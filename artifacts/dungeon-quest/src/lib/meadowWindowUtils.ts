@@ -23,11 +23,39 @@ function fmtCountdown(totalSec: number): string {
   return `${sec}s`;
 }
 
-// EVENT OVERRIDE — set true to open Meadow all day for all players
+// ── 150-hour Meadow Testing Event ─────────────────────────────────────────────
+// All players get Meadow access from Jul 25 2026 00:00 UTC for 150 hours.
+// End time: Jul 31 2026 06:00 UTC. Change MEADOW_TEST_EVENT_END to extend/end.
+const MEADOW_TEST_EVENT_START = new Date('2026-07-25T00:00:00Z').getTime();
+const MEADOW_TEST_EVENT_END   = MEADOW_TEST_EVENT_START + 150 * 60 * 60 * 1000; // +150 h → 2026-07-31T06:00:00Z
+
+function isMeadowTestEventActive(): boolean {
+  const now = Date.now();
+  return now >= MEADOW_TEST_EVENT_START && now < MEADOW_TEST_EVENT_END;
+}
+
+export function getMeadowTestEventInfo(): {
+  active: boolean;
+  endsIn: string;
+  endsAtMs: number;
+} {
+  const active = isMeadowTestEventActive();
+  const remainingMs = Math.max(0, MEADOW_TEST_EVENT_END - Date.now());
+  return {
+    active,
+    endsIn: active ? fmtCountdown(remainingMs / 1000) : '',
+    endsAtMs: MEADOW_TEST_EVENT_END,
+  };
+}
+// ──────────────────────────────────────────────────────────────────────────────
+
+// EVENT OVERRIDE — set true to open Meadow all day for all players (manual toggle)
 const MEADOW_EVENT_OVERRIDE = false;
 
 export function isMeadowWindowActive(): boolean {
   if (MEADOW_EVENT_OVERRIDE) return true;
+  // 150-hour testing event takes precedence — Meadow open for everyone
+  if (isMeadowTestEventActive()) return true;
   const { hour, minute, second } = getETHour();
   const totalSec = hour * 3600 + minute * 60 + second;
   const midnightStart = 0;
@@ -50,6 +78,18 @@ export function getMeadowWindowInfo(): {
       active: true,
       windowLabel: '🎉 All-Day Event',
       endsIn: '',
+      startsIn: '',
+      nextWindowLabel: '',
+    };
+  }
+
+  // During the 150h test event the Meadow is always open
+  if (isMeadowTestEventActive()) {
+    const remainingSec = Math.max(0, (MEADOW_TEST_EVENT_END - Date.now()) / 1000);
+    return {
+      active: true,
+      windowLabel: '🧪 Testing Event',
+      endsIn: fmtCountdown(remainingSec),
       startsIn: '',
       nextWindowLabel: '',
     };

@@ -3,7 +3,7 @@ import { useGame } from '@/game/useGame';
 import { fmtN } from '@/lib/utils';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { getEventCountdown } from '@/lib/eventUtils';
-import { getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
+import { getMeadowWindowInfo, getMeadowTestEventInfo } from '@/lib/meadowWindowUtils';
 import { ZONES } from '@/game/data';
 import { CloudSaveStatus } from './CloudSaveStatus';
 
@@ -46,6 +46,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
 
   const ev = getEventCountdown();
   const mw = getMeadowWindowInfo();
+  const meadowTest = getMeadowTestEventInfo();
 
   return (
     <div
@@ -73,6 +74,30 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
 
         {/* Weekend event + Boost — stacked 2 lines */}
         <div className="flex flex-col justify-center gap-1">
+
+          {/* ── 150-hour Meadow Testing Event banner ── */}
+          {meadowTest.active && (
+            <div
+              className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
+              style={{
+                background: 'rgba(109,40,217,0.12)',
+                borderColor: 'rgba(167,139,250,0.45)',
+                boxShadow: '0 0 10px rgba(167,139,250,0.12)',
+              }}
+            >
+              <span className="text-[12px]">🧪</span>
+              <span className="text-[12px] font-black uppercase tracking-wider" style={{ color: '#c4b5fd' }}>
+                Meadow Testing Event
+              </span>
+              <span className="text-[11px] font-semibold" style={{ color: '#fde047' }}>
+                · All Players Invited ·
+              </span>
+              <span className="text-[12px] tabular-nums font-bold" style={{ color: '#a78bfa' }}>
+                {meadowTest.endsIn} left
+              </span>
+            </div>
+          )}
+
           {announcementsEnabled && ev.active ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
