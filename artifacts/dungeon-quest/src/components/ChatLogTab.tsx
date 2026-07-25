@@ -91,7 +91,7 @@ export function ChatLogTab({ username }: { username: string }) {
             className="flex items-start gap-2 px-2 py-1.5 rounded"
             style={{
               background: isMine ? 'rgba(74,100,128,0.15)' : G.rowBg,
-              border: isMine ? G.rowBdrHot : G.rowBdr,
+              border: isMine ? '1px solid rgba(74,98,120,0.7)' : G.rowBdr,
             } as React.CSSProperties}>
             <span className="text-base flex-shrink-0 mt-0.5">📩</span>
             <div className="flex-1 min-w-0">

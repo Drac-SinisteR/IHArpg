@@ -137,7 +137,7 @@ export interface CraftLogEntry {
   ts: number;
   result: 'success' | 'fail' | 'upgrade';
   skill: string;           // 'weapon' | 'armor' | 'ring' | 'necklace' | 'talisman' | 'alchemy'
-  craftType: 'gear' | 'xp_potion' | 'gather_potion' | 'meadow_potion';
+  craftType: 'gear' | 'xp_potion' | 'gather_potion' | 'meadow_potion' | 'combat_rage' | 'combat_blitz' | 'gather_rage' | 'gather_blitz';
   itemName: string;
   itemEmoji: string;
   tier?: number;           // tier attempted

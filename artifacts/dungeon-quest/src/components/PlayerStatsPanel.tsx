@@ -535,7 +535,7 @@ export function PlayerStatsPanel() {
       <SectionHeader label="⚒ Crafting Skills" />
       <div className="px-2 py-1.5 flex flex-col gap-1">
         {SKILL_META.map(({ key, label, emoji, color }) => {
-          const lvl = (craftSkills as Record<string, number>)[key] ?? 1;
+          const lvl = (craftSkills as unknown as Record<string, number>)[key] ?? 1;
           const fail = craftFailChance(lvl) * 100;
           const upg  = craftUpgradeChance(lvl) * 100;
           return (

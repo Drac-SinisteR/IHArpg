@@ -266,7 +266,7 @@ export function TradeTab() {
   /* ── Compute owned tradeable items ── */
   const sellable = useMemo((): TItem[] => {
     const out: TItem[] = [];
-    const eq = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
+    const eq = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
     const meadow = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
 
     // Gold
