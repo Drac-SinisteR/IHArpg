@@ -51,6 +51,12 @@ interface FieldPopup { id: number; amount: number; outcome: 'normal' | 'crit' | 
 interface SessionDrop { emoji: string; label: string; rarity: string; color: string; qty: number }
 interface GatherSession { type: string; tier: number; startedAt: number; omegas: number; crits: number; fails: number; drops: Record<string, SessionDrop>; totalGathered: number }
 type GatherSummary = GatherSession & { gathered: number; endedAt: number }
+interface DropFeedEntry { id: number; emoji: string; label: string; rarity: string; color: string; qty: number; outcome: 'normal' | 'crit' | 'omega' | 'fail' }
+
+const RARITY_RANK: Record<string, number> = {
+  common: 0, uncommon: 1, rare: 2, very_rare: 3, scarce: 4,
+  epic: 5, ultra_rare: 6, mythic: 7, ancient: 8, legendary: 9,
+};
 
 interface CombatCenterProps {
   autoAttack: boolean;
@@ -159,9 +165,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
   const [_nodeTick, setNodeTick] = useState(0);
   const [fieldAutoGather, setFieldAutoGather] = useState(false);
   const [fieldPopups, setFieldPopups] = useState<FieldPopup[]>([]);
+  const [dropFeed, setDropFeed] = useState<DropFeedEntry[]>([]);
   const [fieldGatherStartTime, setFieldGatherStartTime] = useState<number | null>(null);
   const fieldGatherStartRef = useRef<number | null>(null);
   const fieldPopupCounter = useRef(0);
+  const dropFeedCounter = useRef(0);
   const activeNode = (state.fieldNodes ?? []).find(n => n.active) ?? null;
   const fieldNodeRef = useRef(activeNode);
   fieldNodeRef.current = activeNode;
@@ -199,6 +207,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
       }
       setFieldAutoGather(false);
       setFieldPopups([]);
+      setDropFeed([]);
     }
   }, [activeNode?.active, activeNode?.id]);
 
@@ -237,6 +246,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     setFieldPopups(prev => [...prev, { id: popId, amount, outcome, materialEmoji: material.emoji, materialLabel: material.label, materialColor: material.color }]);
     const dur = outcome === 'omega' ? 2500 : outcome === 'crit' ? 2000 : 1200;
     setTimeout(() => setFieldPopups(prev => prev.filter(p => p.id !== popId)), dur);
+    // feed
+    if (amount > 0) {
+      const fid = ++dropFeedCounter.current;
+      setDropFeed(prev => [{ id: fid, emoji: material.emoji, label: material.label, rarity: material.rarity, color: material.color, qty: amount, outcome }, ...prev].slice(0, 12));
+    }
   }, [dispatch]);
 
   useEffect(() => {
@@ -324,7 +338,6 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
         const xpPct       = Math.min(100, (gatherXp / xpRequired) * 100);
         const border      = `${nInfo.color}88`;
 
-        // gather progress bar (fills over FIELD_GATHER_MS)
         const gatherElapsed = fieldAutoGather && fieldGatherStartTime != null
           ? Math.min(FIELD_GATHER_MS, Date.now() - fieldGatherStartTime)
           : 0;
@@ -333,17 +346,16 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
           ? Math.max(0, Math.ceil((FIELD_GATHER_MS - gatherElapsed) / 1000))
           : null;
 
-        // last popup for OMEGA/CRIT overlay determination
         const lastPop = fieldPopups[fieldPopups.length - 1] ?? null;
         const showOmega = lastPop?.outcome === 'omega';
         const showCrit  = lastPop?.outcome === 'crit';
 
         return (
           <div
-            className="absolute top-0 right-0 bottom-0 z-30 flex flex-col items-center justify-center p-4"
+            className="absolute top-0 right-0 bottom-0 z-30 flex flex-col"
             style={{
               left: playerDead ? 0 : (pitMode ? 108 : 90),
-              background: 'rgba(0,10,5,0.93)',
+              background: 'rgba(0,10,5,0.94)',
               backdropFilter: 'blur(3px)',
             }}
           >
@@ -352,174 +364,295 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               {showOmega && (
                 <motion.div
                   key={`omega-${lastPop!.id}`}
-                  className="absolute inset-0 pointer-events-none z-10 flex flex-col items-center justify-center gap-2"
+                  className="absolute inset-0 pointer-events-none z-10"
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={{ duration: 0.18 }}
-                  style={{ background: 'radial-gradient(ellipse at center, rgba(253,224,71,0.22) 0%, rgba(0,0,0,0) 70%)' }}
-                >
-                  <motion.div
-                    initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 1.3, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-                    className="text-[42px] leading-none select-none" style={{ filter: 'drop-shadow(0 0 24px #fde047)' }}
-                  >⚡</motion.div>
-                  <motion.div
-                    initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }}
-                    transition={{ delay: 0.08 }}
-                    className="text-[13px] font-black uppercase tracking-[0.22em]" style={{ color: '#fde047', textShadow: '0 0 18px #fde047' }}
-                  >OMEGA</motion.div>
-                </motion.div>
+                  style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(253,224,71,0.22) 0%, rgba(0,0,0,0) 70%)' }}
+                />
               )}
             </AnimatePresence>
 
-            {/* ── CRIT banner (top) ── */}
-            <AnimatePresence>
-              {showCrit && !showOmega && (
-                <motion.div
-                  key={`crit-${lastPop!.id}`}
-                  className="absolute top-3 left-1/2 -translate-x-1/2 z-20 pointer-events-none px-5 py-1.5 rounded-full"
-                  style={{ background: 'rgba(134,239,172,0.15)', border: '1px solid rgba(134,239,172,0.5)', color: '#86efac', textShadow: '0 0 12px #86efac' }}
-                  initial={{ y: -12, opacity: 0, scale: 0.85 }}
-                  animate={{ y: 0, opacity: 1, scale: 1 }}
-                  exit={{ y: -8, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                >
-                  <span className="text-[13px] font-black uppercase tracking-widest">✦ Critical Gather!</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* ── TOP ZONE: floating numbers + CRIT/OMEGA banners ── */}
+            {/* Numbers anchor here and float upward — NEVER overlapping the cards below */}
+            <div className="relative flex-shrink-0 overflow-visible pointer-events-none" style={{ height: '88px' }}>
 
-            {/* ── Framer-motion float numbers ── */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden z-20">
+              {/* OMEGA label */}
               <AnimatePresence>
-                {fieldPopups.map((p, i) => {
-                  const isOmega = p.outcome === 'omega';
-                  const isCrit  = p.outcome === 'crit';
-                  const isFail  = p.outcome === 'fail';
-                  const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : p.materialColor;
-                  const popSize  = isOmega ? 20 : isCrit ? 17 : isFail ? 13 : 14;
-                  const popLabel = isFail ? '✕ Miss!' : `+${p.amount} ${p.materialEmoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
-                  const offsetX  = ((i % 5) - 2) * 28;
-                  return (
-                    <motion.div
-                      key={p.id}
-                      className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap select-none"
-                      style={{ color: popColor, fontSize: `${popSize}px`, fontWeight: 900, textShadow: `0 0 12px ${popColor}`, x: offsetX }}
-                      initial={{ opacity: 0, y: 0, scale: 0.7 }}
-                      animate={{ opacity: 1, y: isOmega ? -80 : isCrit ? -60 : -40, scale: isOmega ? 1.25 : isCrit ? 1.1 : 1 }}
-                      exit={{ opacity: 0, y: isOmega ? -120 : -70 }}
-                      transition={{ duration: isOmega ? 0.5 : isCrit ? 0.4 : 0.3, ease: 'easeOut' }}
-                    >
-                      {popLabel}
-                    </motion.div>
-                  );
-                })}
+                {showOmega && (
+                  <motion.div
+                    key={`omega-lbl-${lastPop!.id}`}
+                    className="absolute inset-0 flex flex-col items-center justify-center gap-1 z-20"
+                    initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.2 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                  >
+                    <span style={{ fontSize: '36px', lineHeight: 1, filter: 'drop-shadow(0 0 20px #fde047)' }}>⚡</span>
+                    <span className="text-[14px] font-black uppercase tracking-[0.22em]"
+                      style={{ color: '#fde047', textShadow: '0 0 16px #fde047' }}>
+                      OMEGA
+                    </span>
+                  </motion.div>
+                )}
               </AnimatePresence>
+
+              {/* CRIT banner */}
+              <AnimatePresence>
+                {showCrit && !showOmega && (
+                  <motion.div
+                    key={`crit-${lastPop!.id}`}
+                    className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-5 py-1.5 rounded-full whitespace-nowrap"
+                    style={{ background: 'rgba(134,239,172,0.15)', border: '1px solid rgba(134,239,172,0.5)', color: '#86efac', textShadow: '0 0 12px #86efac' }}
+                    initial={{ y: 10, opacity: 0, scale: 0.85 }}
+                    animate={{ y: 0, opacity: 1, scale: 1 }}
+                    exit={{ y: -6, opacity: 0 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                  >
+                    <span className="text-[14px] font-black uppercase tracking-widest">✦ Critical Gather!</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Floating numbers — anchored at the BOTTOM of this zone, floats upward */}
+              <div className="absolute inset-0 overflow-visible z-30">
+                <AnimatePresence>
+                  {fieldPopups.map((p, i) => {
+                    const isOmega = p.outcome === 'omega';
+                    const isCrit  = p.outcome === 'crit';
+                    const isFail  = p.outcome === 'fail';
+                    const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : p.materialColor;
+                    const popSize  = isOmega ? 22 : isCrit ? 19 : isFail ? 15 : 16;
+                    const popLabel = isFail ? '✕ Miss!' : `+${p.amount} ${p.materialEmoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
+                    const offsetX  = ((i % 7) - 3) * 34;
+                    return (
+                      <motion.div
+                        key={p.id}
+                        className="absolute whitespace-nowrap select-none"
+                        style={{
+                          color: popColor,
+                          fontSize: `${popSize}px`,
+                          fontWeight: 900,
+                          textShadow: `0 0 14px ${popColor}`,
+                          bottom: '4px',
+                          left: `calc(50% + ${offsetX}px)`,
+                          transform: 'translateX(-50%)',
+                        }}
+                        initial={{ opacity: 0, y: 0, scale: 0.65 }}
+                        animate={{ opacity: 1, y: isOmega ? -72 : isCrit ? -58 : -44, scale: isOmega ? 1.3 : isCrit ? 1.15 : 1 }}
+                        exit={{ opacity: 0, y: isOmega ? -100 : isCrit ? -80 : -60 }}
+                        transition={{ duration: isOmega ? 0.55 : isCrit ? 0.45 : 0.35, ease: 'easeOut' }}
+                      >
+                        {popLabel}
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
             </div>
 
-            {/* ── Node card ── */}
-            <div
-              className="relative rounded-2xl flex flex-col gap-2.5 p-4 w-full max-w-[300px]"
-              style={{
-                background: 'rgba(0,18,8,0.90)',
-                border: `1px solid ${border}`,
-                boxShadow: `0 0 36px ${nInfo.glow}, inset 0 0 24px rgba(0,0,0,0.6)`,
-                zIndex: 2,
-              }}
-            >
-              {/* Header row */}
-              <div className="flex items-center gap-2">
-                <span className="text-[28px] leading-none select-none flex-shrink-0"
-                  style={{ filter: `drop-shadow(0 0 10px ${nInfo.color})` }}>
-                  {nInfo.emoji}
-                </span>
-                <div className="flex-1 min-w-0">
-                  <div className="font-black text-sm leading-tight uppercase tracking-wide truncate" style={{ color: nInfo.color }}>
-                    {nInfo.label} Node
-                  </div>
-                  <div className="text-xs font-medium" style={{ color: 'rgba(203,213,225,0.7)' }}>
-                    +{nInfo.resource} · Lv {gatherLevel}
+            {/* Divider under float zone */}
+            <div style={{ height: '1px', background: `linear-gradient(to right, transparent, ${nInfo.color}33, transparent)`, flexShrink: 0 }} />
+
+            {/* ── MIDDLE: node card + drop feed ── */}
+            <div className="flex-1 min-h-0 flex items-center gap-3 px-4 py-3">
+
+              {/* ── Node card ── */}
+              <div
+                className="relative rounded-2xl flex flex-col gap-2.5 p-4 flex-shrink-0"
+                style={{
+                  width: '220px',
+                  background: 'rgba(0,18,8,0.92)',
+                  border: `1px solid ${border}`,
+                  boxShadow: `0 0 32px ${nInfo.glow}, inset 0 0 20px rgba(0,0,0,0.5)`,
+                }}
+              >
+                {/* Header */}
+                <div className="flex items-center gap-2.5">
+                  {/* Animated node emoji — pulses during auto-gather */}
+                  <motion.span
+                    className="text-[40px] leading-none select-none flex-shrink-0"
+                    style={{ filter: `drop-shadow(0 0 14px ${nInfo.color})` }}
+                    animate={fieldAutoGather
+                      ? { scale: [1, 1.15, 1], rotate: [0, 4, -4, 0] }
+                      : { scale: 1, rotate: 0 }}
+                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                  >
+                    {nInfo.emoji}
+                  </motion.span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-black text-[15px] leading-tight uppercase tracking-wide" style={{ color: nInfo.color }}>
+                      {nInfo.label} Node
+                    </div>
+                    <div className="text-[12px] font-semibold mt-0.5" style={{ color: 'rgba(203,213,225,0.65)' }}>
+                      Gather Lv {gatherLevel} · {tierDef.label} T{fn.tier}
+                    </div>
                   </div>
                 </div>
-                <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                  {fieldAutoGather && (
-                    <span className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full"
-                      style={{ background: 'rgba(74,222,128,0.18)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.45)' }}>
-                      AUTO
+
+                {/* Divider */}
+                <div style={{ height: '1px', background: `${nInfo.color}22` }} />
+
+                {/* Gathered + attempts */}
+                <div className="flex items-center justify-between">
+                  <div className="leading-none">
+                    <div className="text-[26px] font-black tabular-nums" style={{ color: nInfo.color }}>
+                      +{fn.gathered}
+                    </div>
+                    <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
+                      {nInfo.resource} gathered
+                    </div>
+                  </div>
+                  <div className="flex flex-col items-center px-3 py-1.5 rounded-xl"
+                    style={{ background: fn.attemptsLeft <= 2 ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.05)', border: `1px solid ${fn.attemptsLeft <= 2 ? 'rgba(239,68,68,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
+                    <span className="text-[24px] font-black tabular-nums leading-none"
+                      style={{ color: fn.attemptsLeft <= 2 ? '#f87171' : '#e2e8f0' }}>
+                      {fn.attemptsLeft}
                     </span>
+                    <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: '#8aa8c0' }}>left</span>
+                  </div>
+                </div>
+
+                {/* Gather progress bar */}
+                <div>
+                  <div className="flex justify-between text-[11px] mb-1.5 font-bold" style={{ color: 'rgba(203,213,225,0.55)' }}>
+                    <span>{fieldAutoGather ? (gatherSecsLeft != null ? `Next in ${gatherSecsLeft}s` : 'Gathering…') : 'Manual mode'}</span>
+                  </div>
+                  <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
+                    <motion.div
+                      className="h-full rounded-full"
+                      style={{ background: `linear-gradient(90deg, ${nInfo.color}44, ${nInfo.color}cc, ${nInfo.color})` }}
+                      animate={{ width: `${fieldAutoGather ? gatherPct : 0}%` }}
+                      transition={{ duration: 0.1, ease: 'linear' }}
+                    />
+                  </div>
+                </div>
+
+                {/* XP bar */}
+                <div>
+                  <div className="flex justify-between text-[11px] mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.5)' }}>
+                    <span>Gather XP — Lv {gatherLevel}</span>
+                    <span className="tabular-nums">{gatherXp}/{xpRequired}</span>
+                  </div>
+                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
+                    <div className="h-full rounded-full"
+                      style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nInfo.color}55, ${nInfo.color})`, transition: 'width 0.3s ease' }} />
+                  </div>
+                </div>
+
+                {/* Divider */}
+                <div style={{ height: '1px', background: `${nInfo.color}22` }} />
+
+                {/* Auto toggle + Leave */}
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => setFieldAutoGather(a => !a)}
+                    className="flex-1 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest transition-all active:scale-95"
+                    style={{
+                      background: fieldAutoGather ? `${nInfo.color}1a` : 'rgba(0,20,8,0.6)',
+                      border: `1px solid ${fieldAutoGather ? nInfo.color + '55' : border}`,
+                      color: fieldAutoGather ? nInfo.color : nInfo.color + 'aa',
+                      boxShadow: fieldAutoGather ? `0 0 14px ${nInfo.glow}` : 'none',
+                    }}
+                  >
+                    ⚡ {fieldAutoGather ? 'Auto On' : 'Auto Off'}
+                  </button>
+                  <button
+                    onClick={() => { setFieldAutoGather(false); dispatch({ type: 'FIELD_NODE_LEAVE' }); }}
+                    className="py-2.5 px-3 rounded-xl text-[12px] font-black uppercase tracking-widest transition-all active:scale-95"
+                    style={{ background: 'rgba(100,0,0,0.3)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5' }}
+                  >
+                    ◼ Leave
+                  </button>
+                </div>
+              </div>
+
+              {/* ── Drop feed panel ── */}
+              <div
+                className="flex-1 min-w-0 self-stretch flex flex-col rounded-2xl overflow-hidden"
+                style={{
+                  background: 'rgba(2,12,6,0.75)',
+                  border: `1px solid ${nInfo.color}22`,
+                }}
+              >
+                {/* Feed header */}
+                <div className="flex items-center justify-between px-3 py-2 flex-shrink-0"
+                  style={{ borderBottom: `1px solid ${nInfo.color}18`, background: 'rgba(0,0,0,0.3)' }}>
+                  <span className="text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: nInfo.color + 'bb' }}>
+                    Recent Drops
+                  </span>
+                  {dropFeed.length === 0 && (
+                    <span className="text-[10px]" style={{ color: '#4a6070' }}>gathering…</span>
                   )}
-                  <span className="text-[12px] font-black px-2 py-0.5 rounded-md"
-                    style={{ background: `${tierDef.color}22`, color: tierDef.color, border: `1px solid ${tierDef.color}44` }}>
-                    {tierDef.label} T{fn.tier}
-                  </span>
                 </div>
-              </div>
 
-              <div className="h-px w-full" style={{ background: `${nInfo.color}22` }} />
-
-              {/* Gathered + attempts */}
-              <div className="flex items-center justify-between">
-                <div className="text-[22px] font-black leading-none tabular-nums" style={{ color: nInfo.color }}>
-                  +{fn.gathered} <span className="text-sm font-semibold opacity-70">{nInfo.resource}</span>
+                {/* Drop list */}
+                <div className="flex-1 min-h-0 overflow-y-auto px-2 py-1.5 flex flex-col gap-1">
+                  {dropFeed.length === 0 ? (
+                    <div className="flex flex-col items-center justify-center h-full gap-1.5 opacity-40">
+                      <span style={{ fontSize: '28px' }}>{nInfo.emoji}</span>
+                      <span className="text-[11px]" style={{ color: '#4a7060' }}>
+                        {fieldAutoGather ? 'First drop soon…' : 'Enable Auto to start'}
+                      </span>
+                    </div>
+                  ) : (
+                    <AnimatePresence initial={false}>
+                      {dropFeed.map(d => {
+                        const rank = RARITY_RANK[d.rarity] ?? 0;
+                        const isRare = rank >= 2;
+                        const isEpic = rank >= 5;
+                        const isLegendary = rank >= 7;
+                        return (
+                          <motion.div
+                            key={d.id}
+                            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg flex-shrink-0"
+                            style={{
+                              background: isLegendary
+                                ? `${d.color}18`
+                                : isEpic
+                                  ? `${d.color}10`
+                                  : isRare
+                                    ? 'rgba(255,255,255,0.04)'
+                                    : 'rgba(255,255,255,0.02)',
+                              border: isEpic
+                                ? `1px solid ${d.color}40`
+                                : isRare
+                                  ? `1px solid ${d.color}22`
+                                  : '1px solid rgba(255,255,255,0.04)',
+                              boxShadow: isLegendary ? `0 0 10px ${d.color}30` : 'none',
+                            }}
+                            initial={{ opacity: 0, x: 24, scale: 0.9 }}
+                            animate={{ opacity: 1, x: 0, scale: 1 }}
+                            exit={{ opacity: 0, x: -12 }}
+                            transition={{ duration: 0.22, ease: 'easeOut' }}
+                          >
+                            <span style={{
+                              fontSize: isEpic ? '20px' : '17px',
+                              lineHeight: 1,
+                              flexShrink: 0,
+                              filter: isRare ? `drop-shadow(0 0 6px ${d.color})` : 'none',
+                            }}>
+                              {d.emoji}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="font-bold leading-tight truncate"
+                                style={{ fontSize: isEpic ? '13px' : '12px', color: isRare ? d.color : '#94afc8' }}>
+                                {d.label}
+                              </div>
+                              {isRare && (
+                                <div className="text-[10px] uppercase tracking-wider font-semibold" style={{ color: d.color + '99' }}>
+                                  {d.rarity.replace('_', ' ')}
+                                </div>
+                              )}
+                            </div>
+                            <span className="text-[13px] font-black tabular-nums flex-shrink-0"
+                              style={{ color: isRare ? d.color : '#6a8a9a' }}>
+                              ×{d.qty}
+                              {d.outcome === 'omega' ? ' ⚡' : d.outcome === 'crit' ? ' ✦' : ''}
+                            </span>
+                          </motion.div>
+                        );
+                      })}
+                    </AnimatePresence>
+                  )}
                 </div>
-                <div className="flex flex-col items-end">
-                  <span className="text-[18px] font-black tabular-nums leading-none" style={{ color: fn.attemptsLeft <= 2 ? '#f87171' : '#e2e8f0' }}>
-                    {fn.attemptsLeft}
-                  </span>
-                  <span className="text-[12px] uppercase tracking-widest font-bold" style={{ color: '#8aa8c0' }}>left</span>
-                </div>
-              </div>
-
-              {/* Gather progress bar */}
-              <div>
-                <div className="flex justify-between text-[12px] mb-1 font-bold" style={{ color: 'rgba(203,213,225,0.6)' }}>
-                  <span>{fieldAutoGather ? (gatherSecsLeft != null ? `Gathering… ${gatherSecsLeft}s` : 'Auto On') : 'Auto Off'}</span>
-                  <span className="tabular-nums">{fn.attemptsLeft} attempt{fn.attemptsLeft !== 1 ? 's' : ''} left</span>
-                </div>
-                <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
-                  <motion.div
-                    className="h-full rounded-full"
-                    style={{ background: `linear-gradient(90deg, ${nInfo.color}55, ${nInfo.color})` }}
-                    animate={{ width: `${fieldAutoGather ? gatherPct : 0}%` }}
-                    transition={{ duration: 0.1, ease: 'linear' }}
-                  />
-                </div>
-              </div>
-
-              {/* XP bar */}
-              <div>
-                <div className="flex justify-between text-[12px] mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.6)' }}>
-                  <span>Gather XP</span>
-                  <span className="tabular-nums">{gatherXp} / {xpRequired}</span>
-                </div>
-                <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
-                  <div className="h-full rounded-full"
-                    style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nInfo.color}66, ${nInfo.color})`, transition: 'width 0.3s ease' }} />
-                </div>
-              </div>
-
-              <div className="h-px w-full" style={{ background: `${nInfo.color}22` }} />
-
-              {/* Auto toggle + Leave */}
-              <div className="flex gap-2">
-                <button
-                  onClick={() => setFieldAutoGather(a => !a)}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95"
-                  style={{
-                    background: fieldAutoGather ? 'rgba(74,222,128,0.15)' : 'rgba(0,20,8,0.65)',
-                    border: `1px solid ${fieldAutoGather ? 'rgba(74,222,128,0.45)' : border}`,
-                    color: fieldAutoGather ? '#4ade80' : nInfo.color,
-                    boxShadow: fieldAutoGather ? '0 0 14px rgba(74,222,128,0.3)' : `0 0 10px ${nInfo.glow}`,
-                  }}
-                >
-                  ⚡ {fieldAutoGather ? 'Gathering…' : 'Auto Gather'}
-                </button>
-                <button
-                  onClick={() => { setFieldAutoGather(false); dispatch({ type: 'FIELD_NODE_LEAVE' }); }}
-                  className="py-2.5 px-4 rounded-xl text-xs font-black uppercase tracking-widest transition-all active:scale-95"
-                  style={{ background: 'rgba(100,0,0,0.35)', border: '1px solid rgba(239,68,68,0.35)', color: '#fca5a5' }}
-                >
-                  ◼ Leave
-                </button>
               </div>
             </div>
           </div>
@@ -1159,29 +1292,40 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   <button
                     key={n.id}
                     onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
-                    className={`relative flex-shrink-0 flex flex-row items-center w-full select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
+                    className={`relative flex-shrink-0 flex flex-col w-full select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
                     style={{
-                      height: '54px', gap: '10px', paddingLeft: '10px', paddingRight: '10px',
-                      background: '#0a0f1e', border: `1px solid ${accentColor}55`,
-                      borderRadius: '8px', boxShadow: `0 0 12px ${glowColor}`,
+                      padding: '9px 10px 6px',
+                      background: '#070c1a',
+                      border: `1px solid ${accentColor}55`,
+                      borderRadius: '10px',
+                      boxShadow: `0 0 14px ${glowColor}`,
+                      gap: '4px',
                     }}
-                    title={`${tierDef.label} ${nInfo.label} Node — ${timeStr} left. Click to gather!`}
                   >
-                    <span style={{ fontSize: '26px', lineHeight: 1, flexShrink: 0, filter: `drop-shadow(0 0 7px ${accentColor})` }}>
-                      {nInfo.emoji}
-                    </span>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', flex: 1, minWidth: 0, gap: '1px' }}>
-                      <span style={{ fontSize: '11px', fontWeight: 800, color: isUrgent ? '#fca5a5' : accentColor, lineHeight: 1, whiteSpace: 'nowrap', letterSpacing: '0.02em' }}>
-                        {nInfo.label}
+                    {/* Top row: emoji + name + tier */}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span style={{ fontSize: '22px', lineHeight: 1, flexShrink: 0, filter: `drop-shadow(0 0 8px ${accentColor})` }}>
+                        {nInfo.emoji}
                       </span>
-                      <span style={{ fontSize: '10px', fontWeight: 600, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1, whiteSpace: 'nowrap' }}>
-                        {tierDef.label}
-                      </span>
-                      <span style={{ fontSize: '12px', fontWeight: 800, color: isUrgent ? '#ef4444' : '#e2e8f0', lineHeight: 1, fontVariantNumeric: 'tabular-nums', letterSpacing: '0.03em' }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: '12px', fontWeight: 800, color: isUrgent ? '#fca5a5' : accentColor, lineHeight: 1, letterSpacing: '0.02em' }}>
+                          {nInfo.label}
+                        </div>
+                        <div style={{ fontSize: '10px', fontWeight: 600, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1, marginTop: '1px' }}>
+                          {tierDef.label} · T{n.tier}
+                        </div>
+                      </div>
+                      {/* Countdown */}
+                      <span style={{ fontSize: '13px', fontWeight: 900, color: isUrgent ? '#ef4444' : '#e2e8f0', lineHeight: 1, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
                         {timeStr}
                       </span>
                     </div>
-                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', background: 'rgba(255,255,255,0.05)', borderRadius: '0 0 8px 8px', overflow: 'hidden' }}>
+                    {/* Tap-to-gather label */}
+                    <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textAlign: 'center', color: accentColor + '99', textTransform: 'uppercase' }}>
+                      tap to gather
+                    </div>
+                    {/* Expiry bar */}
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', background: 'rgba(255,255,255,0.05)', borderRadius: '0 0 10px 10px', overflow: 'hidden' }}>
                       <div style={{ width: `${pct}%`, height: '100%', background: accentColor, transition: 'width 1s linear' }} />
                     </div>
                   </button>
