@@ -327,6 +327,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
 // ── Tier Gate Progress Section ────────────────────────────────────────────────
 function TierGateProgressSection({ tierCounts }: { tierCounts: Record<string, number> }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [slotFilter, setSlotFilter] = useState<'all' | CraftedGearSlot>('all');
 
   // Build active-gate entries from craftedTierCounts
   // Key format: "${slot}:${typeId}:${tier}"
@@ -393,6 +394,8 @@ function TierGateProgressSection({ tierCounts }: { tierCounts: Record<string, nu
     return b.count - a.count;
   });
 
+  const filteredEntries = slotFilter === 'all' ? entries : entries.filter(e => e.slot === slotFilter);
+
   return (
     <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
       {/* Header */}
@@ -404,16 +407,37 @@ function TierGateProgressSection({ tierCounts }: { tierCounts: Record<string, nu
         <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>Tier Gate Progress</span>
         <span className="ml-1 text-xs font-bold px-1.5 py-0.5 rounded"
           style={{ background: G.ashRedDim, color: G.redBright, border: `1px solid ${G.ashRed}` }}>
-          {entries.length}
+          {filteredEntries.length}{slotFilter !== 'all' ? `/${entries.length}` : ''}
         </span>
         <span className="ml-auto text-xs font-bold" style={{ color: G.boneDim }}>
           {collapsed ? '▶' : '▼'}
         </span>
       </button>
 
+      {/* Slot filter buttons — always visible (independent of collapse) */}
+      <div className="flex gap-0.5 flex-wrap mt-1.5">
+        {(['all', ...SLOT_ORDER] as const).map(s => {
+          const active = slotFilter === s;
+          const meta = s === 'all' ? { emoji: '⚡', label: 'All' } : SLOT_META[s];
+          return (
+            <button key={s} onClick={() => setSlotFilter(s)}
+              className="px-1.5 py-0.5 rounded text-[12px] font-bold transition-all active:scale-95"
+              style={active
+                ? { background: G.ashRed, color: G.bone, border: `1px solid ${G.red}`, cursor: 'pointer' }
+                : { background: G.ashRedDim, color: G.boneDim, border: `1px solid ${G.ashRed}`, cursor: 'pointer' }}>
+              {meta.emoji} {meta.label}
+            </button>
+          );
+        })}
+      </div>
+
       {!collapsed && (
         <div className="flex flex-col gap-0.5 mt-1.5">
-          {entries.map(({ slotTypeId, slot, gateAtTier, count, meta }) => {
+          {filteredEntries.length === 0 ? (
+            <div className="text-xs italic py-1" style={{ color: G.ashRed }}>
+              No active gates for this slot
+            </div>
+          ) : filteredEntries.map(({ slotTypeId, slot, gateAtTier, count, meta }) => {
             const pct = (count / TIER_GATE_THRESHOLD) * 100;
             const sm = SLOT_META[slot];
             const remaining = TIER_GATE_THRESHOLD - count;
