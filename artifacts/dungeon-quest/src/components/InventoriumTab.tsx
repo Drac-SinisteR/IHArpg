@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_NODE_DROPS, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
-import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, type CraftedGearSlot } from '@/game/craftingData';
+import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, type CraftedGearSlot } from '@/game/craftingData';
 import type { CraftedBagItem } from '@/game/types';
 import { fmtN } from '@/lib/utils';
 
@@ -36,6 +36,21 @@ const STAT_LABEL: Record<string, string> = {
   dodge: 'Dodge', healOnKill: 'LS',
 };
 const TIER_ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+
+// ── Type-def lookup: slot → typeId → { name, emoji } ─────────────────────────
+const TYPE_DEFS_BY_SLOT: Record<CraftedGearSlot, ReadonlyArray<{ id: string; name: string; emoji: string }>> = {
+  weapon:   WEAPON_TYPES,
+  armor:    ARMOR_TYPES,
+  ring:     RING_TYPES,
+  necklace: NECKLACE_TYPES,
+  talisman: TALISMAN_TYPES,
+};
+const TYPE_META: Record<string, { name: string; emoji: string }> = {};
+for (const slot of ['weapon','armor','ring','necklace','talisman'] as CraftedGearSlot[]) {
+  for (const t of TYPE_DEFS_BY_SLOT[slot]) TYPE_META[`${slot}:${t.id}`] = { name: t.name, emoji: t.emoji };
+}
+
+const TIER_GATE_THRESHOLD = 10;
 
 function fmtStat(key: string, val: number): string {
   if (['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(key)) {
@@ -309,6 +324,148 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
   );
 }
 
+// ── Tier Gate Progress Section ────────────────────────────────────────────────
+function TierGateProgressSection({ tierCounts }: { tierCounts: Record<string, number> }) {
+  const [collapsed, setCollapsed] = useState(false);
+
+  // Build active-gate entries from craftedTierCounts
+  // Key format: "${slot}:${typeId}:${tier}"
+  // Active gate for a slot×type = lowest tier T where count[T] < TIER_GATE_THRESHOLD
+  // (that tier's count is progress toward unlocking tier T+1)
+  const pairMap: Record<string, { maxCounted: number; tiers: Record<number, number> }> = {};
+  for (const [key, count] of Object.entries(tierCounts)) {
+    const parts = key.split(':');
+    if (parts.length < 3) continue;
+    const tier = parseInt(parts[parts.length - 1], 10);
+    const slotTypeId = parts.slice(0, -1).join(':');
+    if (!pairMap[slotTypeId]) pairMap[slotTypeId] = { maxCounted: 0, tiers: {} };
+    pairMap[slotTypeId].tiers[tier] = count;
+    if (tier > pairMap[slotTypeId].maxCounted) pairMap[slotTypeId].maxCounted = tier;
+  }
+
+  type GateEntry = {
+    slotTypeId: string;
+    slot: CraftedGearSlot;
+    typeId: string;
+    gateAtTier: number;   // tier whose count gates the next tier
+    count: number;
+    meta: { name: string; emoji: string };
+  };
+
+  const entries: GateEntry[] = [];
+  for (const [slotTypeId, { tiers }] of Object.entries(pairMap)) {
+    const meta = TYPE_META[slotTypeId];
+    if (!meta) continue;
+    const colonIdx = slotTypeId.indexOf(':');
+    const slot = slotTypeId.slice(0, colonIdx) as CraftedGearSlot;
+    const typeId = slotTypeId.slice(colonIdx + 1);
+
+    // Find lowest tier with count < threshold — that's the active gate
+    const allTiers = Object.keys(tiers).map(Number).sort((a, b) => a - b);
+    let activeGateTier: number | null = null;
+    for (const t of allTiers) {
+      if ((tiers[t] ?? 0) < TIER_GATE_THRESHOLD) { activeGateTier = t; break; }
+    }
+    // Also check if they've never reached count ≥ threshold even at tier 1
+    if (activeGateTier === null) {
+      // All known tiers are fully gated — check if maxTier < 20 (still gates above)
+      const maxT = Math.max(...allTiers);
+      if (maxT < 20) activeGateTier = maxT; // gate toward maxT+1 if not at 20 yet
+    }
+    if (activeGateTier === null || activeGateTier >= 20) continue;
+
+    entries.push({
+      slotTypeId,
+      slot,
+      typeId,
+      gateAtTier: activeGateTier,
+      count: Math.min(tiers[activeGateTier] ?? 0, TIER_GATE_THRESHOLD),
+      meta,
+    });
+  }
+
+  if (entries.length === 0) return null;
+
+  // Sort: slot order first, then by progress descending (closest to unlock first)
+  entries.sort((a, b) => {
+    const sd = SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot);
+    if (sd !== 0) return sd;
+    return b.count - a.count;
+  });
+
+  return (
+    <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
+      {/* Header */}
+      <button
+        onClick={() => setCollapsed(c => !c)}
+        className="w-full flex items-center gap-1.5 mb-0 text-left"
+        style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+        <span className="text-sm leading-none">🔐</span>
+        <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>Tier Gate Progress</span>
+        <span className="ml-1 text-xs font-bold px-1.5 py-0.5 rounded"
+          style={{ background: G.ashRedDim, color: G.redBright, border: `1px solid ${G.ashRed}` }}>
+          {entries.length}
+        </span>
+        <span className="ml-auto text-xs font-bold" style={{ color: G.boneDim }}>
+          {collapsed ? '▶' : '▼'}
+        </span>
+      </button>
+
+      {!collapsed && (
+        <div className="flex flex-col gap-0.5 mt-1.5">
+          {entries.map(({ slotTypeId, slot, gateAtTier, count, meta }) => {
+            const pct = (count / TIER_GATE_THRESHOLD) * 100;
+            const sm = SLOT_META[slot];
+            const remaining = TIER_GATE_THRESHOLD - count;
+            return (
+              <div key={slotTypeId} className="rounded px-2 py-1.5"
+                style={{ background: G.rowBg, border: G.rowBdr }}>
+                {/* Row: emoji · name · slot · gate info */}
+                <div className="flex items-center gap-1.5">
+                  <span className="text-base leading-none flex-shrink-0">{meta.emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1 flex-wrap">
+                      <span className="text-xs font-black truncate" style={{ color: G.bone }}>{meta.name}</span>
+                      <span className="text-xs font-bold" style={{ color: G.boneDim }}>{sm.emoji}</span>
+                      <span className="text-xs font-bold px-1 rounded"
+                        style={{ background: G.ashRedDim, color: G.redBright }}>
+                        T{gateAtTier}→T{gateAtTier + 1}
+                      </span>
+                    </div>
+                    {/* Progress bar */}
+                    <div className="flex items-center gap-1.5 mt-0.5">
+                      <div className="flex-1 h-1.5 rounded-full overflow-hidden"
+                        style={{ background: 'rgba(60,40,10,0.5)' }}>
+                        <div className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${pct}%`,
+                            background: pct >= 80
+                              ? 'linear-gradient(90deg,#c8a060,#f0c870)'
+                              : 'linear-gradient(90deg,#5a6a7a,#8aaac8)',
+                          }} />
+                      </div>
+                      <span className="text-xs font-black tabular-nums flex-shrink-0"
+                        style={{ color: pct >= 80 ? '#e0a040' : G.redBright }}>
+                        {count}/{TIER_GATE_THRESHOLD}
+                      </span>
+                      {remaining > 0 && (
+                        <span className="text-xs font-semibold flex-shrink-0"
+                          style={{ color: G.boneDim }}>
+                          ({remaining} left)
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main tab ──────────────────────────────────────────────────────────────────
 export function InventoriumTab() {
   const { state, dispatch } = useGame();
@@ -351,6 +508,9 @@ export function InventoriumTab() {
 
       {/* ── Crafted Gear ─────────────────────────────────────── */}
       <CraftedGearSection bag={bag} equipped={eq} dispatch={dispatch} />
+
+      {/* ── Tier Gate Progress ───────────────────────────────── */}
+      <TierGateProgressSection tierCounts={state.craftedTierCounts ?? {}} />
 
       {/* ── Combat Potions ────────────────────────────────────── */}
       {combatPotions.length > 0 && (
