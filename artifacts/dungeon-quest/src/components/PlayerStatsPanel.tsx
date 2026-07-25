@@ -128,7 +128,7 @@ export function PlayerStatsPanel() {
   const fish  = state.meadowResources?.fishing  ?? 0;
 
   /* ── Mirror the exact combat-loop gear aggregation ─────────────────── */
-  const ce = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
+  const ce = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
   const equippedCount = SLOT_ORDER.filter(s => ce[s] != null).length;
 
   // Base weapon/armor from tier system (overridden by crafted piece if equipped)
@@ -139,17 +139,25 @@ export function PlayerStatsPanel() {
   let craftedWeaponAtk = 0;
   if (ce.weapon) {
     const wd = getGearDef('weapon', ce.weapon.typeId, ce.weapon.tier);
-    if (wd) { weaponBonus = wd.stats.atk ?? 0; craftedWeaponAtk = wd.stats.atk ?? 0; }
+    if (wd) {
+      const pm = 1 + (ce.weapon.plusLevel ?? 0) * 0.05;
+      craftedWeaponAtk = Math.round((wd.stats.atk ?? 0) * pm);
+      weaponBonus = craftedWeaponAtk;
+    }
   }
 
   let armorBonus = baseArmor?.defenseBonus ?? 0;
   let craftedArmorDef = 0;
   if (ce.armor) {
     const ad = getGearDef('armor', ce.armor.typeId, ce.armor.tier);
-    if (ad) { armorBonus = ad.stats.def ?? 0; craftedArmorDef = ad.stats.def ?? 0; }
+    if (ad) {
+      const pm = 1 + (ce.armor.plusLevel ?? 0) * 0.05;
+      craftedArmorDef = Math.round((ad.stats.def ?? 0) * pm);
+      armorBonus = craftedArmorDef;
+    }
   }
 
-  // Accumulate accessory-slot bonuses
+  // Accumulate accessory-slot bonuses — scaled by plusLevel
   let gearAtk = 0, gearDef = 0, gearCrit = 0, gearCritDmg = 0;
   let gearXp = 0, gearGold = 0;
   for (const sl of ['ring', 'necklace', 'talisman'] as const) {
@@ -157,12 +165,13 @@ export function PlayerStatsPanel() {
     if (eq) {
       const d = getGearDef(sl, eq.typeId, eq.tier);
       if (d) {
-        gearAtk     += d.stats.atk        ?? 0;
-        gearDef     += d.stats.def        ?? 0;
-        gearCrit    += d.stats.critChance  ?? 0;
-        gearCritDmg += d.stats.critDamage  ?? 0;
-        gearXp      += d.stats.xpBonus     ?? 0;
-        gearGold    += d.stats.goldBonus   ?? 0;
+        const pm = 1 + (eq.plusLevel ?? 0) * 0.05;
+        gearAtk     += (d.stats.atk        ?? 0) * pm;
+        gearDef     += (d.stats.def        ?? 0) * pm;
+        gearCrit    += (d.stats.critChance  ?? 0) * pm;
+        gearCritDmg += (d.stats.critDamage  ?? 0) * pm;
+        gearXp      += (d.stats.xpBonus     ?? 0) * pm;
+        gearGold    += (d.stats.goldBonus   ?? 0) * pm;
       }
     }
   }
@@ -371,7 +380,15 @@ export function PlayerStatsPanel() {
           }
 
           const tierLabel = TIER_ROM[eq.tier - 1] ?? `T${eq.tier}`;
-          const stats = Object.entries(def.stats).filter(([, v]) => typeof v === 'number' && (v as number) !== 0);
+          const plusMult = 1 + (eq.plusLevel ?? 0) * 0.05;
+          const PCT_STATS = new Set(['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill']);
+          const stats = Object.entries(def.stats)
+            .filter(([, v]) => typeof v === 'number' && (v as number) !== 0)
+            .map(([k, v]) => {
+              const raw = v as number;
+              const scaled = PCT_STATS.has(k) ? raw * plusMult : Math.round(raw * plusMult);
+              return [k, scaled] as [string, number];
+            });
 
           return (
             <div key={slot}
@@ -385,7 +402,9 @@ export function PlayerStatsPanel() {
                 <span className="text-sm leading-none flex-shrink-0">{meta.emoji}</span>
                 <span className="text-[12px] font-bold flex-1 leading-tight truncate"
                   style={{ color: G.bone }}>
-                  {def.name}
+                  {def.name}{(eq.plusLevel ?? 0) > 0 && (
+                    <span style={{ color: '#a78bfa', fontWeight: 900 }}> +{eq.plusLevel}</span>
+                  )}
                 </span>
                 <span className="text-[12px] font-black flex-shrink-0 px-1 py-px rounded"
                   style={{ background: G.ash, color: G.bright, letterSpacing: '0.05em' }}>
@@ -403,7 +422,7 @@ export function PlayerStatsPanel() {
                         {sm.label}
                       </span>
                       <span className="text-[13px] font-black tabular-nums" style={{ color: G.bright }}>
-                        {fmtGearStat(k, v as number)}
+                        {fmtGearStat(k, v)}
                       </span>
                     </div>
                   );
@@ -422,9 +441,13 @@ export function PlayerStatsPanel() {
           if (!eq) continue;
           const def = getGearDef(slot, eq.typeId, eq.tier);
           if (!def) continue;
+          const pm = 1 + (eq.plusLevel ?? 0) * 0.05;
           for (const [k, v] of Object.entries(def.stats)) {
             if (typeof v === 'number' && v !== 0) {
-              totals[k] = (totals[k] ?? 0) + (v as number);
+              const scaled = ['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(k)
+                ? (v as number) * pm
+                : Math.round((v as number) * pm);
+              totals[k] = (totals[k] ?? 0) + scaled;
             }
           }
         }

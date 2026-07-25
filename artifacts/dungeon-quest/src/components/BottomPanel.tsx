@@ -532,6 +532,9 @@ function GearCraftingPane({ slot, typeDefs, }: {
             <div className="text-sm font-black" style={{ color: '#4ade80' }}>✓ Equipped in this slot</div>
             <div className="text-sm font-semibold truncate" style={{ color: G.bone }}>
               {equippedTypeDef?.name ?? ''} {TIER_LABEL_ROM[equipped.tier - 1]}
+              {(equipped?.plusLevel ?? 0) > 0 && (
+                <span style={{ color: '#a78bfa', fontWeight: 900 }}> +{equipped.plusLevel}</span>
+              )}
             </div>
           </div>
           <div className="text-xs font-semibold flex-shrink-0" style={{ color: G.boneDim }}>
