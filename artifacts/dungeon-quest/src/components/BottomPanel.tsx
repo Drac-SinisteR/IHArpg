@@ -4,6 +4,7 @@ import { WEAPONS, ARMORS, ACCESSORIES, ZONES, spawnEnemy, spawnEnemyByName, spaw
 import type { WeaponTier, ArmorTier, AccessoryTier, CraftedGearSlot, CraftSkill, CraftingSkills } from '@/game/types';
 import { WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, getGearDef, MATERIAL_BY_ID, XP_POTION_DEFS, GATHER_POTION_DEFS, COMBAT_RAGE_POTION_DEFS, COMBAT_RAGE_POTION_BY_KEY, COMBAT_BLITZ_POTION_DEFS, COMBAT_BLITZ_POTION_BY_KEY, GATHER_RAGE_POTION_DEFS, GATHER_RAGE_POTION_BY_KEY, GATHER_BLITZ_POTION_DEFS, GATHER_BLITZ_POTION_BY_KEY, tierZone, craftFailChance, craftUpgradeChance } from '@/game/craftingData';
 import { isMeadowWindowActive, getMeadowWindowInfo } from '@/lib/meadowWindowUtils';
+import { setCraftingNavTarget, popCraftingNavTarget, type CraftingNavTarget } from '@/lib/craftingNavStore';
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
 import { ChatLogTab } from './ChatLogTab';
@@ -489,16 +490,19 @@ function recipeZone(materialIds: string[]): number {
 
 // ── GearCraftingPane ─────────────────────────────────────────────────────────
 
-function GearCraftingPane({ slot, typeDefs, }: {
+function GearCraftingPane({ slot, typeDefs, initialTypeId }: {
   slot: CraftedGearSlot;
   typeDefs: Array<{ id: string; name: string; emoji: string; description: string }>;
+  initialTypeId?: string;
 }) {
   const { state, dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
     if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
   }, [_dispatch, saveGame]);
-  const [typeId, setTypeId] = useState(typeDefs[0].id);
+  const [typeId, setTypeId] = useState(
+    initialTypeId && typeDefs.some(t => t.id === initialTypeId) ? initialTypeId : typeDefs[0].id
+  );
   const [tier, setTier] = useState(1);
 
   const fm = state.fieldMaterials ?? {};
@@ -1371,6 +1375,11 @@ const GEAR_SECTION_MAP: Record<string, (typeof GEAR_TABS)[number]> = Object.from
   GEAR_TABS.map(t => [t.id, t])
 );
 
+// Maps a gear slot to the CraftingSection id used in CraftingTab
+const SLOT_TO_CRAFTING_SECTION: Record<string, CraftingSection> = {
+  weapon: 'weapons', armor: 'armor', ring: 'rings', necklace: 'necklaces', talisman: 'talismans',
+};
+
 function CraftingTab() {
   const { state, dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
@@ -1378,7 +1387,12 @@ function CraftingTab() {
     if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
   }, [_dispatch, saveGame]);
 
-  const [section, setSection] = useState<CraftingSection>('alchemy');
+  // Pop any pending nav target set by clicking a Tier Gate Progress row
+  const [navTarget] = useState<CraftingNavTarget | null>(() => popCraftingNavTarget());
+
+  const [section, setSection] = useState<CraftingSection>(
+    navTarget ? (SLOT_TO_CRAFTING_SECTION[navTarget.slot] ?? 'alchemy') : 'alchemy'
+  );
   const [selectedTier, setSelectedTier] = useState(5);
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -1580,8 +1594,9 @@ function CraftingTab() {
         {section !== 'alchemy' && (() => {
           const gearDef = GEAR_SECTION_MAP[section];
           if (!gearDef) return null;
+          const initialTypeId = navTarget?.slot === gearDef.slot ? navTarget.typeId : undefined;
           return (
-            <GearCraftingPane key={gearDef.id} slot={gearDef.slot} typeDefs={gearDef.typeDefs} />
+            <GearCraftingPane key={gearDef.id} slot={gearDef.slot} typeDefs={gearDef.typeDefs} initialTypeId={initialTypeId} />
           );
         })()}
 
@@ -4741,7 +4756,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {/* ════════════════════════════════════════════════════════
             🎒 INVENTORIUM TAB
         ════════════════════════════════════════════════════════ */}
-        {activeTab === '🎒 Inventorium' && <InventoriumTab />}
+        {activeTab === '🎒 Inventorium' && (
+          <InventoriumTab
+            onNavigateToCrafting={(target: CraftingNavTarget) => {
+              setCraftingNavTarget(target);
+              setActiveTab('⚒ Crafting');
+            }}
+          />
+        )}
 
         {/* ══════════════════════════════════════════════════════
             ⚒ CRAFTING TAB

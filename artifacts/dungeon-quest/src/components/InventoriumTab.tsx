@@ -4,6 +4,7 @@ import { FIELD_NODE_DROPS, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY
 import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, type CraftedGearSlot } from '@/game/craftingData';
 import type { CraftedBagItem } from '@/game/types';
 import { fmtN } from '@/lib/utils';
+import type { CraftingNavTarget } from '@/lib/craftingNavStore';
 
 // ── Gothic iron palette (NO gray — cold steel tones) ─────────────────────────
 const G = {
@@ -325,7 +326,13 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
 }
 
 // ── Tier Gate Progress Section ────────────────────────────────────────────────
-function TierGateProgressSection({ tierCounts }: { tierCounts: Record<string, number> }) {
+function TierGateProgressSection({
+  tierCounts,
+  onNavigate,
+}: {
+  tierCounts: Record<string, number>;
+  onNavigate?: (slot: CraftedGearSlot, typeId: string) => void;
+}) {
   const [collapsed, setCollapsed] = useState(false);
   const [slotFilter, setSlotFilter] = useState<'all' | CraftedGearSlot>('all');
 
@@ -437,14 +444,29 @@ function TierGateProgressSection({ tierCounts }: { tierCounts: Record<string, nu
             <div className="text-xs italic py-1" style={{ color: G.ashRed }}>
               No active gates for this slot
             </div>
-          ) : filteredEntries.map(({ slotTypeId, slot, gateAtTier, count, meta }) => {
+          ) : filteredEntries.map(({ slotTypeId, slot, typeId, gateAtTier, count, meta }) => {
             const pct = (count / TIER_GATE_THRESHOLD) * 100;
             const sm = SLOT_META[slot];
             const remaining = TIER_GATE_THRESHOLD - count;
+            const canNav = !!onNavigate;
             return (
-              <div key={slotTypeId} className="rounded px-2 py-1.5"
-                style={{ background: G.rowBg, border: G.rowBdr }}>
-                {/* Row: emoji · name · slot · gate info */}
+              <div
+                key={slotTypeId}
+                role={canNav ? 'button' : undefined}
+                tabIndex={canNav ? 0 : undefined}
+                onClick={canNav ? () => onNavigate(slot, typeId) : undefined}
+                onKeyDown={canNav ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onNavigate(slot, typeId); } } : undefined}
+                className="rounded px-2 py-1.5"
+                style={{
+                  background: G.rowBg,
+                  border: G.rowBdr,
+                  cursor: canNav ? 'pointer' : 'default',
+                  transition: 'border-color 0.15s',
+                }}
+                onMouseEnter={canNav ? (e) => { (e.currentTarget as HTMLElement).style.borderColor = 'rgba(100,130,165,0.55)'; } : undefined}
+                onMouseLeave={canNav ? (e) => { (e.currentTarget as HTMLElement).style.borderColor = ''; } : undefined}
+              >
+                {/* Row: emoji · name · slot · gate info · craft link */}
                 <div className="flex items-center gap-1.5">
                   <span className="text-base leading-none flex-shrink-0">{meta.emoji}</span>
                   <div className="flex-1 min-w-0">
@@ -480,6 +502,12 @@ function TierGateProgressSection({ tierCounts }: { tierCounts: Record<string, nu
                       )}
                     </div>
                   </div>
+                  {canNav && (
+                    <span className="flex-shrink-0 text-xs font-bold pl-1"
+                      style={{ color: G.redBright, opacity: 0.7 }}>
+                      ⚒→
+                    </span>
+                  )}
                 </div>
               </div>
             );
@@ -495,7 +523,11 @@ const INVENTORIUM_SAVE_ACTIONS = new Set([
   'DISMANTLE_GEAR', 'NPC_SELL_GEAR', 'EQUIP_CRAFTED_ITEM', 'UNEQUIP_CRAFTED_ITEM', 'TOGGLE_GEAR_LOCK',
 ]);
 
-export function InventoriumTab() {
+export function InventoriumTab({
+  onNavigateToCrafting,
+}: {
+  onNavigateToCrafting?: (target: CraftingNavTarget) => void;
+}) {
   const { state, dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
@@ -542,7 +574,12 @@ export function InventoriumTab() {
       <CraftedGearSection bag={bag} equipped={eq} dispatch={dispatch} />
 
       {/* ── Tier Gate Progress ───────────────────────────────── */}
-      <TierGateProgressSection tierCounts={state.craftedTierCounts ?? {}} />
+      <TierGateProgressSection
+        tierCounts={state.craftedTierCounts ?? {}}
+        onNavigate={onNavigateToCrafting
+          ? (slot, typeId) => onNavigateToCrafting({ slot, typeId })
+          : undefined}
+      />
 
       {/* ── Combat Potions ────────────────────────────────────── */}
       {combatPotions.length > 0 && (
