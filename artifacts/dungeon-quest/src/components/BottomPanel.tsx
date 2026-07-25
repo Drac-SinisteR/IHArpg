@@ -366,6 +366,7 @@ const PURCHASE_ACTIONS = new Set([
   'BUILD_PORTAL','ZONE_TOWER_UPGRADE','UNLOCK_ZONE','CRAFT_MEADOW_POTION',
   'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START','UPGRADE_RAGE','UPGRADE_IRONSKIN','UPGRADE_BURST',
   'CRAFT_COMBAT_GEAR','CRAFT_XP_POTION','USE_XP_POTION','CRAFT_GATHER_POTION','USE_GATHER_POTION',
+  'ENCHANT_GEAR',
 ]);
 
 // ── Gear crafting helpers ────────────────────────────────────────────────────
@@ -503,11 +504,17 @@ function GearCraftingPane({ slot, typeDefs, }: {
   const equipped = (state.craftedEquipment ?? {})[slot];
   const def = getGearDef(slot, typeId, tier);
   const tierLocked = tierZone(tier) > maxZone;
-  const isEquipped = equipped?.typeId === typeId && equipped?.tier === tier;
-  const canCraft = !tierLocked && (def ? def.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty) : false);
+  // Tier gate: tier N (>1) requires 10 crafts of tier N-1 of this exact typeId
+  const tierCounts = state.craftedTierCounts ?? {};
+  const prevTierCount = tier > 1 ? (tierCounts[`${slot}:${typeId}:${tier - 1}`] ?? 0) : 10;
+  const tierGateLocked = tier > 1 && prevTierCount < 10;
+  const isEquipped = equipped?.typeId === typeId && equipped?.tier === tier && (equipped?.plusLevel ?? 0) === 0;
+  const canCraft = !tierLocked && !tierGateLocked && (def ? def.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty) : false);
   const equippedTypeDef = typeDefs.find(t => t.id === (equipped?.typeId ?? ''));
   const craftedBag = state.craftedBag ?? [];
-  const bagQty = craftedBag.find(b => b.slot === slot && b.typeId === typeId && b.tier === tier)?.qty ?? 0;
+  // Count only +0 copies (freshly crafted) in the craft pane
+  const bagQty = craftedBag.find(b => b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === 0)?.qty ?? 0;
+  const prevTypeDef = typeDefs.find(t => t.id === typeId);
   // Skill info for this slot
   const _gearSkillLvl   = ((state.player.craftingSkills ?? {}) as Record<string, number>)[slot] ?? 1;
   const _gearFailPct    = craftFailChance(_gearSkillLvl) * 100;
@@ -569,20 +576,31 @@ function GearCraftingPane({ slot, typeDefs, }: {
             const t = i + 1;
             const isSel = tier === t;
             const isEq = equipped?.typeId === typeId && equipped?.tier === t;
-            const locked = tierZone(t) > maxZone;
+            const zoneLocked = tierZone(t) > maxZone;
+            const gateLocked = t > 1 && (tierCounts[`${slot}:${typeId}:${t - 1}`] ?? 0) < 10;
+            const isLocked = zoneLocked || gateLocked;
+            const gateProgress = t > 1 ? (tierCounts[`${slot}:${typeId}:${t - 1}`] ?? 0) : 10;
+            const lockTitle = zoneLocked
+              ? `Reach ${getZoneName(tierZone(t))} to unlock`
+              : gateLocked
+              ? `Craft ${10 - gateProgress} more Tier ${t-1} to unlock`
+              : undefined;
             return (
               <button key={t}
-                onClick={() => setTier(t)}
+                onClick={() => !isLocked && setTier(t)}
                 className="py-2 rounded-xl text-center transition-all active:scale-95"
-                title={locked ? `Reach ${getZoneName(tierZone(t))} to unlock` : undefined}
+                title={lockTitle}
                 style={{
-                  background: locked ? G.ashDim : isEq ? 'rgba(122,184,160,0.18)' : isSel ? 'rgba(74,100,128,0.35)' : G.ash,
-                  border: locked ? `1px solid rgba(22,30,40,0.25)` : isEq ? `1px solid rgba(122,184,160,0.5)` : isSel ? G.rowBdrHot : G.rowBdr,
-                  cursor: locked ? 'default' : 'pointer',
-                  opacity: locked ? 0.45 : 1,
+                  background: isLocked ? G.ashDim : isEq ? 'rgba(122,184,160,0.18)' : isSel ? 'rgba(74,100,128,0.35)' : G.ash,
+                  border: isLocked ? `1px solid rgba(22,30,40,0.25)` : isEq ? `1px solid rgba(122,184,160,0.5)` : isSel ? G.rowBdrHot : G.rowBdr,
+                  cursor: isLocked ? 'default' : 'pointer',
+                  opacity: isLocked ? (gateLocked ? 0.55 : 0.45) : 1,
                 }}>
-                {locked
-                  ? <div className="text-xs" style={{ color: G.ash }}>🔒</div>
+                {isLocked
+                  ? <div className="text-xs leading-none flex flex-col items-center gap-0.5">
+                      <span>{zoneLocked ? '🔒' : '🔐'}</span>
+                      {gateLocked && !zoneLocked && <span style={{ color: G.boneDim, fontSize: 9 }}>{gateProgress}/10</span>}
+                    </div>
                   : <div className="text-sm font-black" style={{ color: isEq ? G.pos : isSel ? G.bright : G.bone }}>{lbl}</div>
                 }
               </button>
@@ -591,7 +609,7 @@ function GearCraftingPane({ slot, typeDefs, }: {
         </div>
       </div>
 
-      {/* Recipe card — locked state */}
+      {/* Recipe card — zone locked */}
       {tierLocked && (
         <div className="rounded-2xl border p-5 flex flex-col items-center gap-2 text-center"
           style={{ background: 'rgba(10,14,26,0.8)', borderColor: 'rgba(50,65,85,0.45)' }}>
@@ -604,9 +622,28 @@ function GearCraftingPane({ slot, typeDefs, }: {
           </div>
         </div>
       )}
+      {/* Recipe card — tier gate locked (zone is fine but haven't crafted enough of prev tier) */}
+      {!tierLocked && tierGateLocked && def && (
+        <div className="rounded-2xl border p-5 flex flex-col items-center gap-2 text-center"
+          style={{ background: 'rgba(10,14,26,0.8)', borderColor: 'rgba(80,55,20,0.5)' }}>
+          <span className="text-3xl">🔐</span>
+          <div className="text-sm font-black" style={{ color: '#c8a060' }}>Tier Gate</div>
+          <div className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
+            Craft{' '}
+            <span style={{ color: '#c8a060', fontWeight: 700 }}>{10 - prevTierCount} more</span>{' '}
+            {prevTypeDef?.name ?? typeId} Tier {tier - 1} to unlock Tier {tier}.
+          </div>
+          <div className="flex items-center gap-1.5 mt-1">
+            <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(60,40,10,0.5)', width: 120 }}>
+              <div className="h-full rounded-full transition-all" style={{ width: `${(prevTierCount / 10) * 100}%`, background: 'linear-gradient(90deg,#a07030,#e0a040)' }} />
+            </div>
+            <span className="text-xs font-bold" style={{ color: '#c8a060' }}>{prevTierCount}/10</span>
+          </div>
+        </div>
+      )}
 
       {/* Recipe card — unlocked */}
-      {!tierLocked && def && (
+      {!tierLocked && !tierGateLocked && def && (
         <div className="rounded-2xl border p-4" style={{ background: 'rgba(13,17,23,0.95)', borderColor: 'rgba(251,146,60,0.2)' }}>
           <div className="flex items-start justify-between gap-3 mb-3">
             <div>
@@ -1166,6 +1203,150 @@ function GearSubSection() {
   );
 }
 
+// ── EnchantPane ──────────────────────────────────────────────────────────────
+
+function enchantBaseChance(pl: number): number {
+  if (pl <= 4)       return 0.25;
+  if (pl <= 9)       return 0.20;
+  if (pl <= 19)      return 0.15;
+  if (pl <= 29)      return 0.10;
+  if (pl <= 49)      return 0.05;
+  return 0.025;
+}
+
+function EnchantPane() {
+  const { state, dispatch: _dispatch, saveGame } = useGame();
+  const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
+    _dispatch(a);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+  }, [_dispatch, saveGame]);
+
+  const enchanterLvl = state.player.enchanterLevel ?? 1;
+  const bag = state.craftedBag ?? [];
+  const toast = state.enchantResultToast;
+
+  // Dismiss stale toast after 4 seconds
+  const toastTs = toast?.ts ?? 0;
+  const now = Date.now();
+  const toastVisible = toast != null && now - toastTs < 4000;
+
+  // Build list of eligible groups (≥5 identical copies)
+  const eligibleGroups: Array<{
+    slot: CraftedGearSlot; typeId: string; tier: number; pl: number;
+    qty: number; def: ReturnType<typeof getGearDef>; chance: number;
+  }> = [];
+  for (const b of bag) {
+    if (b.qty < 5) continue;
+    const def = getGearDef(b.slot, b.typeId, b.tier);
+    if (!def) continue;
+    const pl = b.plusLevel ?? 0;
+    const bonus = (enchanterLvl - 1) * 0.0025;
+    const chance = Math.min(1, enchantBaseChance(pl) + bonus);
+    eligibleGroups.push({ slot: b.slot, typeId: b.typeId, tier: b.tier, pl, qty: b.qty, def, chance });
+  }
+
+  // Sort by slot then tier then plusLevel
+  eligibleGroups.sort((a, b) => {
+    const slotOrder = ['weapon','armor','ring','necklace','talisman'];
+    const sd = slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot);
+    if (sd) return sd;
+    if (a.tier !== b.tier) return a.tier - b.tier;
+    return a.pl - b.pl;
+  });
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Header: enchanter level + how it works */}
+      <div className="rounded-2xl border p-4 flex flex-col gap-2"
+        style={{ background: 'rgba(40,10,80,0.35)', borderColor: 'rgba(120,60,200,0.4)' }}>
+        <div className="flex items-center gap-3">
+          <span className="text-3xl">✨</span>
+          <div>
+            <div className="text-sm font-black" style={{ color: '#c084fc' }}>Enchanting</div>
+            <div className="text-xs" style={{ color: G.boneDim }}>
+              Enchanter <span className="font-black" style={{ color: '#c084fc' }}>Lv.{enchanterLvl}</span>
+              <span className="ml-2" style={{ color: G.boneDim }}>+{((enchanterLvl - 1) * 0.25).toFixed(2)}% bonus chance</span>
+            </div>
+          </div>
+        </div>
+        <div className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
+          Combine <span style={{ color: '#c084fc', fontWeight: 700 }}>5 identical copies</span> of the same gear for a chance at +1.
+          Each <span style={{ color: '#c084fc', fontWeight: 700 }}>+1</span> adds <span style={{ color: '#c084fc', fontWeight: 700 }}>+5%</span> to all stats.
+          Levels up on success.
+        </div>
+      </div>
+
+      {/* Toast flash */}
+      {toastVisible && toast && (
+        <div className="rounded-xl border px-4 py-3 flex items-center gap-3 animate-pulse"
+          style={{
+            background: toast.success ? 'rgba(20,80,20,0.4)' : 'rgba(80,20,20,0.4)',
+            borderColor: toast.success ? 'rgba(74,222,128,0.4)' : 'rgba(239,68,68,0.4)',
+          }}>
+          <span className="text-xl">{toast.success ? '✨' : '💔'}</span>
+          <div className="flex-1 text-sm font-black" style={{ color: toast.success ? '#4ade80' : '#f87171' }}>
+            {toast.success
+              ? `Success! ${toast.itemName} → +${toast.newPlusLevel}!`
+              : `Failed — 5 ${toast.itemName} consumed`
+            }
+          </div>
+          <button onClick={() => dispatch({ type: 'DISMISS_ENCHANT_TOAST' })}
+            className="text-xs" style={{ color: G.boneDim, cursor: 'pointer' }}>✕</button>
+        </div>
+      )}
+
+      {/* Eligible items */}
+      {eligibleGroups.length === 0 ? (
+        <div className="rounded-2xl border p-6 flex flex-col items-center gap-2 text-center"
+          style={{ background: 'rgba(10,14,26,0.8)', borderColor: 'rgba(50,65,85,0.45)' }}>
+          <span className="text-3xl">🎒</span>
+          <div className="text-sm font-black" style={{ color: G.boneDim }}>No Eligible Items</div>
+          <div className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
+            You need <span style={{ color: '#c084fc', fontWeight: 700 }}>5 or more copies</span> of the same gear to enchant.
+            Craft duplicates to unlock enchanting.
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {eligibleGroups.map(g => {
+            const plusStr = g.pl > 0 ? ` +${g.pl}` : '';
+            const resultStr = `+${g.pl + 1}`;
+            const chancePct = (g.chance * 100).toFixed(1);
+            return (
+              <div key={`${g.slot}:${g.typeId}:${g.tier}:${g.pl}`}
+                className="rounded-xl border p-3 flex items-center gap-3"
+                style={{ background: 'rgba(40,10,80,0.18)', borderColor: 'rgba(120,60,200,0.25)' }}>
+                <span className="text-2xl flex-shrink-0">{g.def!.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-sm font-black" style={{ color: '#d4b896' }}>{g.def!.name}</span>
+                    {g.pl > 0 && (
+                      <span className="text-xs font-black px-1 rounded" style={{ background: 'rgba(60,20,120,0.45)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>
+                        +{g.pl}
+                      </span>
+                    )}
+                    <span className="text-xs font-bold px-1 rounded" style={{ background: G.ashDim, color: G.bright }}>T{g.tier}</span>
+                  </div>
+                  <div className="text-xs mt-0.5" style={{ color: G.boneDim }}>
+                    <span style={{ color: '#c084fc', fontWeight: 700 }}>×{g.qty}</span> owned ·
+                    <span style={{ color: '#fbbf24', fontWeight: 700 }}> {chancePct}%</span> → {resultStr}
+                  </div>
+                </div>
+                <button
+                  onClick={() => dispatch({ type: 'ENCHANT_GEAR', payload: { slot: g.slot, typeId: g.typeId, tier: g.tier, plusLevel: g.pl } })}
+                  className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
+                  style={{ background: 'rgba(80,20,160,0.5)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.6)', cursor: 'pointer' }}>
+                  ✨ Enchant
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main CraftingTab ─────────────────────────────────────────────────────────
 
 const CRAFTING_SECTIONS = [
@@ -1175,6 +1356,7 @@ const CRAFTING_SECTIONS = [
   { id: 'rings',     emoji: '💍', label: 'Rings'     },
   { id: 'necklaces', emoji: '📿', label: 'Necklaces' },
   { id: 'talismans', emoji: '🔮', label: 'Talismans' },
+  { id: 'enchant',   emoji: '✨', label: 'Enchant'   },
 ] as const;
 type CraftingSection = typeof CRAFTING_SECTIONS[number]['id'];
 
@@ -1213,11 +1395,12 @@ function CraftingTab() {
   const canCraft = ingredientStatus.every(i => i.enough);
 
   // Per-section crafting skill info (used in header)
-  const SECTION_SKILL_KEY: Record<CraftingSection, CraftSkill> = {
+  const SECTION_SKILL_KEY: Partial<Record<CraftingSection, CraftSkill>> = {
     alchemy: 'alchemy', weapons: 'weapon', armor: 'armor',
     rings: 'ring', necklaces: 'necklace', talismans: 'talisman',
+    // enchant uses enchanterLevel directly — no craft skill
   };
-  const _skillKey  = SECTION_SKILL_KEY[section];
+  const _skillKey  = SECTION_SKILL_KEY[section] ?? 'alchemy';
   const _skills    = state.player.craftingSkills   ?? { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
   const _skillXps  = state.player.craftingSkillXps ?? { alchemy:0, weapon:0, armor:0, ring:0, necklace:0, talisman:0 };
   const cLvl     = _skills[_skillKey]   ?? 1;
@@ -1234,9 +1417,18 @@ function CraftingTab() {
       <div className="flex-shrink-0" style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
         <div className="flex items-center gap-3 px-3 py-1.5 flex-wrap">
           <span className="text-sm font-black" style={{ color: G.accent }}>⚒ Crafting</span>
-          <span className="text-sm" style={{ color: G.boneDim }}>{CRAFTING_SECTIONS.find(s => s.id === section)?.emoji ?? '⚗'} {CRAFTING_SECTIONS.find(s => s.id === section)?.label ?? ''} <span className="font-bold" style={{ color: G.accent }}>Lv.{cLvl}</span></span>
-          <span className="text-sm" style={{ color: G.boneDim }}>{failPct.toFixed(1)}% fail · {upgradePct.toFixed(2)}% bonus</span>
-          <span className="ml-auto text-sm tabular-nums" style={{ color: G.boneDim }}>{cXp}/{xpNeeded} XP</span>
+          <span className="text-sm" style={{ color: G.boneDim }}>{CRAFTING_SECTIONS.find(s => s.id === section)?.emoji ?? '⚗'} {CRAFTING_SECTIONS.find(s => s.id === section)?.label ?? ''}{' '}
+            {section === 'enchant'
+              ? <span className="font-bold" style={{ color: '#c084fc' }}>Enchanter Lv.{state.player.enchanterLevel ?? 1}</span>
+              : <span className="font-bold" style={{ color: G.accent }}>Lv.{cLvl}</span>
+            }
+          </span>
+          {section !== 'enchant' && (
+            <span className="text-sm" style={{ color: G.boneDim }}>{failPct.toFixed(1)}% fail · {upgradePct.toFixed(2)}% bonus</span>
+          )}
+          {section !== 'enchant' && (
+            <span className="ml-auto text-sm tabular-nums" style={{ color: G.boneDim }}>{cXp}/{xpNeeded} XP</span>
+          )}
         </div>
         <div className="h-0.5" style={{ background: 'rgba(255,255,255,0.04)' }}>
           <div className="h-full transition-all duration-500" style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
@@ -1387,13 +1579,16 @@ function CraftingTab() {
         )}
 
         {/* ── GEAR SECTIONS ── */}
-        {section !== 'alchemy' && (() => {
+        {section !== 'alchemy' && section !== 'enchant' && (() => {
           const gearDef = GEAR_SECTION_MAP[section];
           if (!gearDef) return null;
           return (
             <GearCraftingPane key={gearDef.id} slot={gearDef.slot} typeDefs={gearDef.typeDefs} />
           );
         })()}
+
+        {/* ── ENCHANT ── */}
+        {section === 'enchant' && <EnchantPane />}
 
       </div>
     </div>

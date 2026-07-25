@@ -1087,18 +1087,28 @@ export function craftMinLevel(materialIds: string[]): number {
   return Math.max(1, zoneBaseLevel(maxZone));
 }
 
-/** Encodes a crafted-gear bag item as a stable market item_key. */
-export function gearItemKey(slot: CraftedGearSlot, typeId: string, tier: number): string {
-  return `crafted_gear:${slot}:${typeId}:${tier}`;
+/** Encodes a crafted-gear bag item as a stable market/trade item_key. plusLevel defaults to 0. */
+export function gearItemKey(slot: CraftedGearSlot, typeId: string, tier: number, plusLevel?: number): string {
+  const pl = plusLevel ?? 0;
+  return pl > 0
+    ? `crafted_gear:${slot}:${typeId}:${tier}:${pl}`
+    : `crafted_gear:${slot}:${typeId}:${tier}`;
 }
 
-/** Parses a market item_key back into bag coordinates, or returns null. */
-export function parseGearItemKey(key: string): { slot: CraftedGearSlot; typeId: string; tier: number } | null {
+/** Parses a market item_key back into bag coordinates (including plusLevel), or returns null.
+ *  Supports both old format (no plusLevel = 0) and new format (with plusLevel appended). */
+export function parseGearItemKey(key: string): { slot: CraftedGearSlot; typeId: string; tier: number; plusLevel: number } | null {
   if (!key.startsWith('crafted_gear:')) return null;
-  const [, slot, typeId, tierStr] = key.split(':');
-  const tier = parseInt(tierStr ?? '', 10);
+  const parts = key.split(':');
+  // format: crafted_gear : slot : typeId : tier [ : plusLevel ]
+  const slot    = parts[1];
+  const typeId  = parts[2];
+  const tierStr = parts[3];
+  const plStr   = parts[4]; // undefined for old format
+  const tier    = parseInt(tierStr ?? '', 10);
+  const plusLevel = plStr != null ? parseInt(plStr, 10) : 0;
   if (!slot || !typeId || !Number.isFinite(tier)) return null;
-  return { slot: slot as CraftedGearSlot, typeId, tier };
+  return { slot: slot as CraftedGearSlot, typeId, tier, plusLevel };
 }
 
 /**

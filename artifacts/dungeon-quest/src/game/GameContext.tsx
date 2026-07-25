@@ -76,6 +76,8 @@ function createInitialPlayer(): PlayerStats {
     craftingLevel: 1,
     craftingSkills:   { ...DEFAULT_CRAFT_SKILLS },
     craftingSkillXps: { ...DEFAULT_CRAFT_XPS },
+    enchanterLevel: 1,
+    enchanterXp: 0,
   };
 }
 
@@ -172,6 +174,8 @@ function createInitialState(): GameState {
     craftedEquipment: {},
     craftedBag: [],
     craftLog: [],
+    craftedTierCounts: {},
+    enchantResultToast: null,
     savedAt: 0,
     combatXpPotionExpiry: null,
     combatXpPotionMult: 1,
@@ -320,6 +324,17 @@ function loadSave(): GameState | null {
     if (!saved.craftedEquipment)             saved.craftedEquipment = {};
     if (!saved.craftedBag)                   saved.craftedBag = [];
     if (!saved.craftLog)                     saved.craftLog = [];
+    if (!saved.craftedTierCounts)            saved.craftedTierCounts = {};
+    saved.enchantResultToast = null; // never persist toast across sessions
+    if (saved.player.enchanterLevel == null) saved.player.enchanterLevel = 1;
+    if (saved.player.enchanterXp    == null) saved.player.enchanterXp    = 0;
+    // Migrate: add plusLevel: 0 to existing bag items that lack it
+    saved.craftedBag = saved.craftedBag.map((b: any) => b.plusLevel != null ? b : { ...b, plusLevel: 0 });
+    // Migrate: add plusLevel: 0 to equipped items that lack it
+    for (const slot of Object.keys(saved.craftedEquipment)) {
+      const eq = (saved.craftedEquipment as any)[slot];
+      if (eq && eq.plusLevel == null) (saved.craftedEquipment as any)[slot] = { ...eq, plusLevel: 0 };
+    }
     if (saved.savedAt == null)               saved.savedAt = 0;
     if (saved.combatXpPotionExpiry === undefined) saved.combatXpPotionExpiry = null;
     if (saved.combatXpPotionMult   == null)  saved.combatXpPotionMult  = 1;
@@ -931,6 +946,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CRAFT_COMBAT_GEAR': {
       const { slot, typeId, tier } = action.payload;
+      // Tier gate: must have crafted 10 of tier N-1 before unlocking tier N
+      if (tier > 1) {
+        const prevKey = `${slot}:${typeId}:${tier - 1}`;
+        if (((state.craftedTierCounts ?? {})[prevKey] ?? 0) < 10) return state;
+      }
       const def = getGearDef(slot as any, typeId, tier);
       if (!def) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
@@ -944,12 +964,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const skillLvl   = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS)[gearSkill] ?? 1;
       const skillLvlBefore = skillLvl;
       const failed      = Math.random() < craftFailChance(skillLvl);
+      // Track craft count for tier gate (count the crafted tier, not any bonus upgrade)
+      const tierCountKey = `${slot}:${typeId}:${tier}`;
+      const craftedTierCounts = { ...(state.craftedTierCounts ?? {}), [tierCountKey]: ((state.craftedTierCounts ?? {})[tierCountKey] ?? 0) + 1 };
       if (failed) {
         const gearSuccessXp = 5;
         const gearFailXp = Math.max(1, Math.round(gearSuccessXp * 0.25));
         const { player: fp, leveled: fl, newLevel: fn } = applyCraftSkillXp(state.player, gearSkill, gearFailXp);
         const craftFailToast = { itemName: def.name, itemEmoji: def.emoji, skillName: capSkillLabel(gearSkill), xpGained: gearFailXp, ts: Date.now() };
-        const s0 = addCraftLog({ ...state, player: fp, fieldMaterials: fm, craftFailToast }, {
+        const s0 = addCraftLog({ ...state, player: fp, fieldMaterials: fm, craftFailToast, craftedTierCounts }, {
           result: 'fail', skill: gearSkill, craftType: 'gear',
           itemName: def.name, itemEmoji: def.emoji, tier, actualTier: tier,
           xpGained: gearFailXp, skillLevelBefore: skillLvlBefore, skillLevelAfter: fn,
@@ -962,19 +985,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gotUpgrade = tier < MAX_GEAR_TIER && Math.random() < craftUpgradeChance(skillLvl);
       const actualTier = gotUpgrade ? tier + 1 : tier;
       const actualDef  = gotUpgrade ? (getGearDef(slot as any, typeId, actualTier) ?? def) : def;
-      // Add to bag
+      // Add to bag (new items always start at plusLevel: 0)
       const bag: CraftedBagItem[] = [...(state.craftedBag ?? [])];
-      const existingIdx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === actualTier);
+      const existingIdx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === actualTier && (b.plusLevel ?? 0) === 0);
       if (existingIdx >= 0) {
         bag[existingIdx] = { ...bag[existingIdx], qty: bag[existingIdx].qty + 1 };
       } else {
-        bag.push({ slot, typeId, tier: actualTier, qty: 1 });
+        bag.push({ slot, typeId, tier: actualTier, qty: 1, plusLevel: 0 });
       }
-      const totalOwned = bag.find(b => b.slot === slot && b.typeId === typeId && b.tier === actualTier)?.qty ?? 1;
+      const totalOwned = bag.find(b => b.slot === slot && b.typeId === typeId && b.tier === actualTier && (b.plusLevel ?? 0) === 0)?.qty ?? 1;
       const { player: p, leveled, newLevel } = applyCraftSkillXp(state.player, gearSkill, 5);
       const discoveredMats = [...(state.discoveredMaterials ?? [])];
       const upgradeNote = gotUpgrade ? ` ✨ Bonus tier — got Tier ${actualTier}!` : '';
-      const s1 = addCraftLog({ ...state, player: p, craftedBag: bag, fieldMaterials: fm, discoveredMaterials: discoveredMats }, {
+      const s1 = addCraftLog({ ...state, player: p, craftedBag: bag, fieldMaterials: fm, discoveredMaterials: discoveredMats, craftedTierCounts }, {
         result: gotUpgrade ? 'upgrade' : 'success', skill: gearSkill, craftType: 'gear',
         itemName: actualDef.name, itemEmoji: actualDef.emoji, tier, actualTier,
         xpGained: 5, skillLevelBefore: skillLvlBefore, skillLevelAfter: newLevel,
@@ -983,38 +1006,43 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         `🔨 Crafted ${actualDef.name}${upgradeNote} — bag (${totalOwned} owned).${leveled ? ` ⬆ ${capSkillLabel(gearSkill)} Lv.${newLevel}!` : ''}`, 'system'));
     }
     case 'EQUIP_CRAFTED_ITEM': {
-      const { slot, typeId, tier } = action.payload;
+      const { slot, typeId, tier, plusLevel: pl = 0 } = action.payload;
       const def = getGearDef(slot as any, typeId, tier);
       if (!def) return state;
+      const plusMult = 1 + pl * 0.05;
       let p = { ...state.player };
-      const oldEquipSlot = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
+      const oldEquipSlot = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
+      const oldPlusMult = 1 + (oldEquipSlot?.plusLevel ?? 0) * 0.05;
       const oldHpBonus = oldEquipSlot
-        ? (getGearDef(slot as any, oldEquipSlot.typeId, oldEquipSlot.tier)?.stats.hp ?? 0)
+        ? Math.round((getGearDef(slot as any, oldEquipSlot.typeId, oldEquipSlot.tier)?.stats.hp ?? 0) * oldPlusMult)
         : 0;
-      const newHpBonus = def.stats.hp ?? 0;
+      const newHpBonus = Math.round((def.stats.hp ?? 0) * plusMult);
       const hpDelta = newHpBonus - oldHpBonus;
       if (hpDelta !== 0) {
         p.maxHp = Math.max(p.hp, p.maxHp + hpDelta);
         if (hpDelta > 0) p.hp = Math.min(p.maxHp, p.hp + Math.floor(hpDelta * 0.5));
         else p.hp = Math.min(p.hp, p.maxHp);
       }
-      const craftedEquipment = { ...(state.craftedEquipment ?? {}), [slot]: { typeId, tier } };
-      return grantNewTitles(addLog({ ...state, player: p, craftedEquipment }, `✅ Equipped ${def.name}!`, 'system'));
+      const craftedEquipment = { ...(state.craftedEquipment ?? {}), [slot]: { typeId, tier, plusLevel: pl } };
+      const plusStr = pl > 0 ? ` +${pl}` : '';
+      return grantNewTitles(addLog({ ...state, player: p, craftedEquipment }, `✅ Equipped ${def.name}${plusStr}!`, 'system'));
     }
     case 'UNEQUIP_CRAFTED_ITEM': {
       const { slot } = action.payload;
-      const currentEquip = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
+      const currentEquip = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
       if (!currentEquip) return state;
       const def = getGearDef(slot as any, currentEquip.typeId, currentEquip.tier);
+      const oldPlusMult = 1 + (currentEquip.plusLevel ?? 0) * 0.05;
       let p = { ...state.player };
-      const oldHpBonus = def?.stats.hp ?? 0;
+      const oldHpBonus = Math.round((def?.stats.hp ?? 0) * oldPlusMult);
       if (oldHpBonus > 0) {
         p.maxHp = Math.max(p.maxHp - oldHpBonus, 1);
         p.hp = Math.min(p.hp, p.maxHp);
       }
-      const craftedEquipment = { ...(state.craftedEquipment ?? {}) } as Record<string, { typeId: string; tier: number } | undefined>;
+      const craftedEquipment = { ...(state.craftedEquipment ?? {}) } as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
       delete craftedEquipment[slot];
-      return addLog({ ...state, player: p, craftedEquipment }, `🎒 Unequipped ${def?.name ?? slot} — back in your bag`, 'system');
+      const eqPlusStr = (currentEquip.plusLevel ?? 0) > 0 ? ` +${currentEquip.plusLevel}` : '';
+      return addLog({ ...state, player: p, craftedEquipment }, `🎒 Unequipped ${def?.name ?? slot}${eqPlusStr} — back in your bag`, 'system');
     }
     case 'CRAFT_XP_POTION': {
       const { key } = action.payload;
@@ -1735,9 +1763,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, justLeveledUp: false, levelUpPopupOpen: false };
 
     case 'TOGGLE_GEAR_LOCK': {
-      const { slot, typeId, tier } = action.payload;
+      const { slot, typeId, tier, plusLevel: pl = 0 } = action.payload;
       const bag = (state.craftedBag ?? []).map(b =>
-        b.slot === slot && b.typeId === typeId && b.tier === tier
+        b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === pl
           ? { ...b, locked: !b.locked }
           : b
       );
@@ -1745,19 +1773,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'DISMANTLE_GEAR': {
-      const { slot, typeId, tier } = action.payload;
+      const { slot, typeId, tier, plusLevel: pl = 0 } = action.payload;
       const bag = [...(state.craftedBag ?? [])];
-      const idx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier);
+      const idx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === pl);
       if (idx < 0) return state;
       const bagItem = bag[idx];
       // Guard: cannot dismantle equipped or locked gear
-      const eqSlot = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
-      if (eqSlot?.typeId === typeId && eqSlot?.tier === tier) return state;
+      const eqSlot = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
+      if (eqSlot?.typeId === typeId && eqSlot?.tier === tier && (eqSlot?.plusLevel ?? 0) === pl) return state;
       if (bagItem.locked) return state;
       // Remove one from bag
       if (bagItem.qty <= 1) bag.splice(idx, 1);
       else bag[idx] = { ...bagItem, qty: bagItem.qty - 1 };
-      // Return 38% of recipe materials (floored, min 0)
+      // Return 38% of recipe materials (floored, min 0) — plus level does not affect material return
       const def = getGearDef(slot as any, typeId, tier);
       const fm = { ...(state.fieldMaterials ?? {}) };
       if (def) {
@@ -1766,29 +1794,74 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           if (returned > 0) fm[ing.materialId] = (fm[ing.materialId] ?? 0) + returned;
         }
       }
+      const dPlusStr = pl > 0 ? ` +${pl}` : '';
       return addLog({ ...state, craftedBag: bag, fieldMaterials: fm },
-        `🔨 Dismantled ${def?.name ?? 'item'} — recovered 38% materials.`, 'system');
+        `🔨 Dismantled ${def?.name ?? 'item'}${dPlusStr} — recovered 38% materials.`, 'system');
     }
 
     case 'NPC_SELL_GEAR': {
-      const { slot, typeId, tier } = action.payload;
+      const { slot, typeId, tier, plusLevel: pl = 0 } = action.payload;
       const bag = [...(state.craftedBag ?? [])];
-      const idx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier);
+      const idx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === pl);
       if (idx < 0) return state;
       const bagItem = bag[idx];
       // Guard: cannot sell equipped or locked gear
-      const eqSlot2 = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
-      if (eqSlot2?.typeId === typeId && eqSlot2?.tier === tier) return state;
+      const eqSlot2 = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
+      if (eqSlot2?.typeId === typeId && eqSlot2?.tier === tier && (eqSlot2?.plusLevel ?? 0) === pl) return state;
       if (bagItem.locked) return state;
-      // Remove one from bag and award gold
+      // Remove one from bag and award gold (plus level gives a sell bonus)
       if (bagItem.qty <= 1) bag.splice(idx, 1);
       else bag[idx] = { ...bagItem, qty: bagItem.qty - 1 };
-      const goldEarned = Math.round(gearGoldValue(tier) * 0.30);
+      const plusMult = 1 + pl * 0.05;
+      const goldEarned = Math.round(gearGoldValue(tier) * 0.30 * plusMult);
       const def2 = getGearDef(slot as any, typeId, tier);
+      const sPlusStr = pl > 0 ? ` +${pl}` : '';
       const player = { ...state.player, gold: state.player.gold + goldEarned };
       return addLog({ ...state, craftedBag: bag, player },
-        `💰 Sold ${def2?.name ?? 'item'} to NPC for ${goldEarned.toLocaleString()} ◈.`, 'system');
+        `💰 Sold ${def2?.name ?? 'item'}${sPlusStr} to NPC for ${goldEarned.toLocaleString()} ◈.`, 'system');
     }
+
+    case 'ENCHANT_GEAR': {
+      const { slot, typeId, tier, plusLevel } = action.payload;
+      const bag = [...(state.craftedBag ?? [])];
+      const idx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === plusLevel);
+      if (idx < 0 || bag[idx].qty < 5) return state;
+      // Compute success chance based on current plus level
+      const enchanterLvl = state.player.enchanterLevel ?? 1;
+      let baseChance: number;
+      if (plusLevel <= 4)       baseChance = 0.25;
+      else if (plusLevel <= 9)  baseChance = 0.20;
+      else if (plusLevel <= 19) baseChance = 0.15;
+      else if (plusLevel <= 29) baseChance = 0.10;
+      else if (plusLevel <= 49) baseChance = 0.05;
+      else                      baseChance = 0.025;
+      const totalChance = Math.min(1, baseChance + (enchanterLvl - 1) * 0.0025);
+      // Consume 5 copies
+      if (bag[idx].qty <= 5) bag.splice(idx, 1);
+      else bag[idx] = { ...bag[idx], qty: bag[idx].qty - 5 };
+      const def = getGearDef(slot as any, typeId, tier);
+      const plStr = plusLevel > 0 ? ` +${plusLevel}` : '';
+      const itemName = `${def?.name ?? 'item'}${plStr}`;
+      const success = Math.random() < totalChance;
+      if (success) {
+        const newPlusLevel = plusLevel + 1;
+        const existIdx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === newPlusLevel);
+        if (existIdx >= 0) bag[existIdx] = { ...bag[existIdx], qty: bag[existIdx].qty + 1 };
+        else bag.push({ slot, typeId, tier, qty: 1, plusLevel: newPlusLevel });
+        const newEncLvl = (state.player.enchanterLevel ?? 1) + 1;
+        const player = { ...state.player, enchanterLevel: newEncLvl };
+        const enchantResultToast = { success: true, itemName, newPlusLevel, ts: Date.now() };
+        return addLog({ ...state, player, craftedBag: bag, enchantResultToast },
+          `✨ Enchant SUCCESS! ${def?.emoji ?? ''} ${itemName} → +${newPlusLevel}! Enchanter Lv.${newEncLvl}!`, 'level-up');
+      } else {
+        const enchantResultToast = { success: false, itemName, ts: Date.now() };
+        return addLog({ ...state, craftedBag: bag, enchantResultToast },
+          `💔 Enchant FAILED. ${def?.emoji ?? ''} ${itemName} — 5 copies consumed.`, 'system');
+      }
+    }
+
+    case 'DISMISS_ENCHANT_TOAST':
+      return { ...state, enchantResultToast: null };
 
     case 'TRADE_DEDUCT_ITEMS': {
       let s = { ...state };
@@ -1815,7 +1888,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           const gp = parseGearItemKey(key);
           if (gp) {
             const bag = [...(s.craftedBag ?? [])];
-            const idx = bag.findIndex(b => b.slot === gp.slot && b.typeId === gp.typeId && b.tier === gp.tier);
+            const idx = bag.findIndex(b => b.slot === gp.slot && b.typeId === gp.typeId && b.tier === gp.tier && (b.plusLevel ?? 0) === gp.plusLevel);
             if (idx >= 0) {
               const newQty = bag[idx].qty - qty;
               if (newQty <= 0) bag.splice(idx, 1);
@@ -1855,11 +1928,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           const gp = parseGearItemKey(key);
           if (gp) {
             const bag = [...(s.craftedBag ?? [])];
-            const existIdx = bag.findIndex(b => b.slot === gp.slot && b.typeId === gp.typeId && b.tier === gp.tier);
+            const existIdx = bag.findIndex(b => b.slot === gp.slot && b.typeId === gp.typeId && b.tier === gp.tier && (b.plusLevel ?? 0) === gp.plusLevel);
             if (existIdx >= 0) {
               bag[existIdx] = { ...bag[existIdx], qty: bag[existIdx].qty + qty };
             } else {
-              bag.push({ slot: gp.slot, typeId: gp.typeId, tier: gp.tier, qty });
+              bag.push({ slot: gp.slot, typeId: gp.typeId, tier: gp.tier, qty, plusLevel: gp.plusLevel });
             }
             s = { ...s, craftedBag: bag };
           } else {
@@ -1876,10 +1949,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Guard: cannot sell equipped gear
       const gearGuardParsed = parseGearItemKey(itemKey);
       if (gearGuardParsed) {
-        const { slot, typeId, tier } = gearGuardParsed;
-        const eq = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>)[slot];
-        if (eq?.typeId === typeId && eq?.tier === tier) return state; // equipped — refuse
-        const bagItem = (state.craftedBag ?? []).find(b => b.slot === slot && b.typeId === typeId && b.tier === tier);
+        const { slot, typeId, tier, plusLevel: gpl } = gearGuardParsed;
+        const eq = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
+        if (eq?.typeId === typeId && eq?.tier === tier && (eq?.plusLevel ?? 0) === gpl) return state; // exact variant equipped — refuse
+        const bagItem = (state.craftedBag ?? []).find(b => b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === gpl);
         if (bagItem?.locked) return state; // locked — refuse
       }
       if (itemKey === 'skystone_fragment') {
@@ -1903,7 +1976,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gearListParsed = parseGearItemKey(itemKey);
       if (gearListParsed) {
         const bag = [...(state.craftedBag ?? [])];
-        const idx = bag.findIndex(b => b.slot === gearListParsed.slot && b.typeId === gearListParsed.typeId && b.tier === gearListParsed.tier);
+        const idx = bag.findIndex(b => b.slot === gearListParsed.slot && b.typeId === gearListParsed.typeId && b.tier === gearListParsed.tier && (b.plusLevel ?? 0) === gearListParsed.plusLevel);
         if (idx >= 0) {
           const newQty = bag[idx].qty - qty;
           if (newQty <= 0) bag.splice(idx, 1);
@@ -1953,7 +2026,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gearFillParsed = parseGearItemKey(itemKey);
       if (gearFillParsed) {
         const bag = [...(state.craftedBag ?? [])];
-        const idx = bag.findIndex(b => b.slot === gearFillParsed.slot && b.typeId === gearFillParsed.typeId && b.tier === gearFillParsed.tier);
+        const idx = bag.findIndex(b => b.slot === gearFillParsed.slot && b.typeId === gearFillParsed.typeId && b.tier === gearFillParsed.tier && (b.plusLevel ?? 0) === gearFillParsed.plusLevel);
         if (idx >= 0) {
           const newQty = bag[idx].qty - qty;
           if (newQty <= 0) bag.splice(idx, 1);
@@ -1994,9 +2067,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gearBuyParsed = parseGearItemKey(itemKey);
       if (gearBuyParsed) {
         const bag = [...(state.craftedBag ?? [])];
-        const idx = bag.findIndex(b => b.slot === gearBuyParsed.slot && b.typeId === gearBuyParsed.typeId && b.tier === gearBuyParsed.tier);
+        const idx = bag.findIndex(b => b.slot === gearBuyParsed.slot && b.typeId === gearBuyParsed.typeId && b.tier === gearBuyParsed.tier && (b.plusLevel ?? 0) === gearBuyParsed.plusLevel);
         if (idx >= 0) bag[idx] = { ...bag[idx], qty: bag[idx].qty + qty };
-        else bag.push({ slot: gearBuyParsed.slot, typeId: gearBuyParsed.typeId, tier: gearBuyParsed.tier, qty });
+        else bag.push({ slot: gearBuyParsed.slot, typeId: gearBuyParsed.typeId, tier: gearBuyParsed.tier, qty, plusLevel: gearBuyParsed.plusLevel });
         return { ...state, player: pl, craftedBag: bag };
       }
       const discovered = state.discoveredMaterials ?? [];
@@ -2485,26 +2558,27 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     let weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
     if (_ce.weapon) {
       const _wd = getGearDef('weapon', _ce.weapon.typeId, _ce.weapon.tier);
-      if (_wd) weaponBonus = _wd.stats.atk ?? 0;
+      if (_wd) weaponBonus = Math.round((_wd.stats.atk ?? 0) * (1 + (_ce.weapon.plusLevel ?? 0) * 0.05));
     }
     let armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
     if (_ce.armor) {
       const _ad = getGearDef('armor', _ce.armor.typeId, _ce.armor.tier);
-      if (_ad) armorBonus = _ad.stats.def ?? 0;
+      if (_ad) armorBonus = Math.round((_ad.stats.def ?? 0) * (1 + (_ce.armor.plusLevel ?? 0) * 0.05));
     }
-    // Ring / necklace / talisman bonuses
+    // Ring / necklace / talisman bonuses — scaled by plusLevel
     let _cAtk = 0, _cDef = 0, _cCrit = 0, _cCritDmg = 0, _cXp = 0, _cGold = 0;
     for (const _sl of ['ring', 'necklace', 'talisman'] as const) {
       const _eq = _ce[_sl];
       if (_eq) {
         const _d = getGearDef(_sl, _eq.typeId, _eq.tier);
         if (_d) {
-          _cAtk     += _d.stats.atk        ?? 0;
-          _cDef     += _d.stats.def        ?? 0;
-          _cCrit    += _d.stats.critChance ?? 0;
-          _cCritDmg += _d.stats.critDamage ?? 0;
-          _cXp      += _d.stats.xpBonus    ?? 0;
-          _cGold    += _d.stats.goldBonus  ?? 0;
+          const _pm = 1 + (_eq.plusLevel ?? 0) * 0.05;
+          _cAtk     += (_d.stats.atk        ?? 0) * _pm;
+          _cDef     += (_d.stats.def        ?? 0) * _pm;
+          _cCrit    += (_d.stats.critChance ?? 0) * _pm;
+          _cCritDmg += (_d.stats.critDamage ?? 0) * _pm;
+          _cXp      += (_d.stats.xpBonus    ?? 0) * _pm;
+          _cGold    += (_d.stats.goldBonus  ?? 0) * _pm;
         }
       }
     }

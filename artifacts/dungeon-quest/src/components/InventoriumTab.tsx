@@ -95,7 +95,7 @@ type PendingAction = 'dismantle' | 'npc_sell';
 
 function CraftedGearSection({ bag, equipped, dispatch }: {
   bag: CraftedBagItem[];
-  equipped: Record<string, { typeId: string; tier: number } | undefined>;
+  equipped: Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
   dispatch: (a: any) => void;
 }) {
   const [sort, setSort]           = useState('slot');
@@ -117,8 +117,10 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
   const filtered = (slotFilter === 'all' ? bag : bag.filter(b => b.slot === slotFilter))
     .map(b => {
       const def = getGearDef(b.slot, b.typeId, b.tier);
-      const isEquipped = equipped[b.slot]?.typeId === b.typeId && equipped[b.slot]?.tier === b.tier;
-      return { ...b, def, isEquipped, locked: b.locked ?? false };
+      const pl = b.plusLevel ?? 0;
+      const eqSlot = equipped[b.slot];
+      const isEquipped = eqSlot?.typeId === b.typeId && eqSlot?.tier === b.tier && (eqSlot?.plusLevel ?? 0) === pl;
+      return { ...b, def, isEquipped, locked: b.locked ?? false, plusLevel: pl };
     }).filter(e => e.def != null);
 
   const sorted = [...filtered].sort((a, b) => {
@@ -180,28 +182,35 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
         </div>
       ) : (
         <div className="flex flex-col gap-0.5">
-          {sorted.map(({ slot, typeId, tier, qty, def, isEquipped, locked }) => {
+          {sorted.map(({ slot, typeId, tier, qty, def, isEquipped, locked, plusLevel: pl }) => {
             if (!def) return null;
             const sm = SLOT_META[slot];
+            const plMult = 1 + pl * 0.05;
             const stats = Object.entries(def.stats).filter(([,v]) => v && (v as number) !== 0);
-            const key: PendingKey = `${slot}:${typeId}:${tier}`;
+            // Unique key includes plusLevel so +1 and +2 of the same item are separate rows
+            const key: PendingKey = `${slot}:${typeId}:${tier}:${pl}`;
             const pa = pending[key];
-            const npcGold = Math.round(gearGoldValue(tier) * 0.30);
+            const npcGold = Math.round(gearGoldValue(tier) * 0.30 * plMult);
             const canAct = !isEquipped && !locked;
 
             return (
-              <div key={`${slot}-${typeId}-${tier}`} className="rounded px-2 py-1"
+              <div key={`${slot}-${typeId}-${tier}-${pl}`} className="rounded px-2 py-1"
                 style={{
                   background: isEquipped ? 'rgba(80,16,16,0.35)' : locked ? 'rgba(50,30,0,0.35)' : G.rowBg,
                   border: isEquipped ? G.rowBdrHot : locked ? '1px solid rgba(110,70,0,0.45)' : G.rowBdr,
                 }}>
-                {/* Row 1: emoji · name · tier · slot · eq/lock badge → equip btn + lock */}
+                {/* Row 1: emoji · name · plusLevel · tier · slot · eq/lock badge → equip btn + lock */}
                 <div className="flex items-center gap-1.5">
                   <span className="text-base leading-none flex-shrink-0">{def.emoji}</span>
                   <div className="flex-1 min-w-0 flex items-center gap-1 flex-wrap">
                     <span className="text-sm font-black" style={{ color: isEquipped ? G.bone : '#d4b896' }}>
                       {def.name}
                     </span>
+                    {pl > 0 && (
+                      <span className="text-xs font-black px-1 rounded" style={{ background: 'rgba(60,20,120,0.35)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.4)' }}>
+                        +{pl}
+                      </span>
+                    )}
                     <span className="text-xs font-bold px-1 rounded" style={{ background: G.ashRedDim, color: G.redBright }}>
                       T{tier} {TIER_ROM[tier-1]}
                     </span>
@@ -221,13 +230,13 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                         Unequip
                       </button>
                     ) : (
-                      <button onClick={() => dispatch({ type: 'EQUIP_CRAFTED_ITEM', payload: { slot, typeId, tier } })}
+                      <button onClick={() => dispatch({ type: 'EQUIP_CRAFTED_ITEM', payload: { slot, typeId, tier, plusLevel: pl } })}
                         className="text-xs font-black px-2 py-0.5 rounded transition-all active:scale-95"
                         style={{ background: 'rgba(140,20,20,0.55)', color: '#f0d0b0', border: `1px solid ${G.red}`, cursor: 'pointer' }}>
                         Equip
                       </button>
                     )}
-                    <button onClick={() => { disarm(key); dispatch({ type: 'TOGGLE_GEAR_LOCK', payload: { slot, typeId, tier } }); }}
+                    <button onClick={() => { disarm(key); dispatch({ type: 'TOGGLE_GEAR_LOCK', payload: { slot, typeId, tier, plusLevel: pl } }); }}
                       className="text-[12px] px-1 py-0.5 rounded transition-all active:scale-95"
                       style={locked
                         ? { background: 'rgba(60,40,0,0.4)', color: '#a07030', border: '1px solid rgba(110,70,0,0.5)', cursor: 'pointer' }
@@ -237,14 +246,17 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                   </div>
                 </div>
 
-                {/* Row 2: stats inline */}
+                {/* Row 2: stats inline (scaled by plusLevel if > 0) */}
                 {stats.length > 0 && (
                   <div className="flex flex-wrap gap-1 mt-0.5 ml-7">
-                    {stats.slice(0, 6).map(([k, v]) => (
-                      <span key={k} className="text-xs font-semibold" style={{ color: G.boneDim }}>
-                        {STAT_LABEL[k]??k} <span style={{ color: G.bone }}>{fmtStat(k, v as number)}</span>
-                      </span>
-                    ))}
+                    {stats.slice(0, 6).map(([k, v]) => {
+                      const scaled = pl > 0 ? Math.round((v as number) * plMult) : (v as number);
+                      return (
+                        <span key={k} className="text-xs font-semibold" style={{ color: G.boneDim }}>
+                          {STAT_LABEL[k]??k} <span style={{ color: pl > 0 ? '#c084fc' : G.bone }}>{fmtStat(k, scaled)}</span>
+                        </span>
+                      );
+                    })}
                     {stats.length > 6 && <span className="text-xs" style={{ color: G.ashRed }}>+{stats.length-6}</span>}
                   </div>
                 )}
@@ -254,7 +266,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                   <div className="flex gap-1 mt-1 pt-0.5 border-t" style={{ borderColor: G.ashRedDim }}>
                     {pa === 'dismantle' ? (
                       <>
-                        <button onClick={() => { disarm(key); dispatch({ type:'DISMANTLE_GEAR', payload:{ slot, typeId, tier } }); }}
+                        <button onClick={() => { disarm(key); dispatch({ type:'DISMANTLE_GEAR', payload:{ slot, typeId, tier, plusLevel: pl } }); }}
                           className="flex-1 text-xs font-black px-2 py-0.5 rounded active:scale-95"
                           style={{ background:'rgba(120,14,14,0.4)', color:'#f87171', border:'1px solid rgba(180,30,30,0.6)', cursor:'pointer' }}>
                           ✓ Confirm Dismantle
@@ -271,7 +283,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                     )}
                     {pa === 'npc_sell' ? (
                       <>
-                        <button onClick={() => { disarm(key); dispatch({ type:'NPC_SELL_GEAR', payload:{ slot, typeId, tier } }); }}
+                        <button onClick={() => { disarm(key); dispatch({ type:'NPC_SELL_GEAR', payload:{ slot, typeId, tier, plusLevel: pl } }); }}
                           className="flex-1 text-xs font-black px-2 py-0.5 rounded active:scale-95"
                           style={{ background:'rgba(80,50,0,0.4)', color:'#d4a020', border:'1px solid rgba(120,80,0,0.5)', cursor:'pointer' }}>
                           ✓ Confirm Sell

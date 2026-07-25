@@ -210,18 +210,21 @@ export function MarketTab() {
         rarity: 'potion', color: def.color, category: 'potion', ownedQty: qty });
     }
     // Crafted gear from bag — skip equipped and locked items
-    const eq = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
+    const eq = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
     for (const bagItem of (state.craftedBag ?? [])) {
       if (bagItem.qty <= 0) continue;
       if (bagItem.locked) continue;
+      const bagPl = bagItem.plusLevel ?? 0;
       const equippedSlot = eq[bagItem.slot];
-      if (equippedSlot?.typeId === bagItem.typeId && equippedSlot?.tier === bagItem.tier) continue;
+      // Only skip if the exact same plus-level copy is equipped
+      if (equippedSlot?.typeId === bagItem.typeId && equippedSlot?.tier === bagItem.tier && (equippedSlot?.plusLevel ?? 0) === bagPl) continue;
       const def = getGearDef(bagItem.slot, bagItem.typeId, bagItem.tier);
       if (!def) continue;
       const minLevel = craftMinLevel(def.recipe.map(r => r.materialId));
+      const plusSuffix = bagPl > 0 ? ` +${bagPl}` : '';
       out.push({
-        key: gearItemKey(bagItem.slot, bagItem.typeId, bagItem.tier),
-        label: def.name, emoji: def.emoji,
+        key: gearItemKey(bagItem.slot, bagItem.typeId, bagItem.tier, bagPl),
+        label: `${def.name}${plusSuffix}`, emoji: def.emoji,
         rarity: gearRarity(bagItem.tier), color: SLOT_COLORS[bagItem.slot] ?? '#94a3b8',
         category: 'crafted', ownedQty: bagItem.qty, minLevel,
       });

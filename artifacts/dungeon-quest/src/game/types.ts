@@ -43,6 +43,9 @@ export interface PlayerStats {
   craftingLevel?: number;
   craftingSkills?:   CraftingSkills;
   craftingSkillXps?: CraftingSkills;
+  /** Enchanting skill level — increments by 1 on each successful enchant */
+  enchanterLevel?: number;
+  enchanterXp?: number;
 }
 
 export type EnemyCategory = 'beast' | 'humanoid' | 'undead' | 'demon';
@@ -247,6 +250,10 @@ export interface GameState {
   // Crafted gear system
   craftedEquipment?: CraftedEquipment;
   craftedBag?: CraftedBagItem[];
+  /** Counts of successful crafts per "slot:typeId:tier" key — used for tier gates */
+  craftedTierCounts?: Record<string, number>;
+  /** Toast for most recent enchant result */
+  enchantResultToast?: { success: boolean; itemName: string; newPlusLevel?: number; ts: number } | null;
   // Timestamp of last local save — used to resolve server vs local conflicts on load
   savedAt?: number;
   // Craft fail toast — shown as a popup when a craft attempt fails
@@ -278,6 +285,7 @@ export type CraftedGearSlot = 'weapon' | 'armor' | 'ring' | 'necklace' | 'talism
 export interface CraftedEquippedItem {
   typeId: string;
   tier: number;
+  plusLevel?: number;
 }
 
 export interface CraftedEquipment {
@@ -294,6 +302,8 @@ export interface CraftedBagItem {
   tier: number;
   qty: number;
   locked?: boolean;
+  /** Enchant plus level — 0 = base, +1, +2, … Each +1 adds +5% to all stats */
+  plusLevel?: number;
 }
 
 export type GameAction =
@@ -301,9 +311,9 @@ export type GameAction =
   | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean; isDodge?: boolean } }
   | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number; goblinBloodKey?: string; demonBloodKey?: string; oculusKey?: string } }
   | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean; lockedLoop?: boolean; overflowOverkill?: number } }
-  | { type: 'TOGGLE_GEAR_LOCK'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
-  | { type: 'DISMANTLE_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
-  | { type: 'NPC_SELL_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
+  | { type: 'TOGGLE_GEAR_LOCK'; payload: { slot: CraftedGearSlot; typeId: string; tier: number; plusLevel?: number } }
+  | { type: 'DISMANTLE_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number; plusLevel?: number } }
+  | { type: 'NPC_SELL_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number; plusLevel?: number } }
   | { type: 'TRADE_DEDUCT_ITEMS'; payload: { items: Array<{ key: string; qty: number }> } }
   | { type: 'TRADE_RECEIVE_ITEMS'; payload: { items: Array<{ key: string; qty: number }>; source?: string } }
   | { type: 'PLAYER_DIED'; payload: { damage: number } }
@@ -374,8 +384,10 @@ export type GameAction =
   | { type: 'CRAFT_MEADOW_POTION'; payload: { tier: number } }
   | { type: 'USE_MEADOW_POTION'; payload: { key: string } }
   | { type: 'CRAFT_COMBAT_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
-  | { type: 'EQUIP_CRAFTED_ITEM'; payload: { slot: CraftedGearSlot; typeId: string; tier: number } }
+  | { type: 'EQUIP_CRAFTED_ITEM'; payload: { slot: CraftedGearSlot; typeId: string; tier: number; plusLevel?: number } }
   | { type: 'UNEQUIP_CRAFTED_ITEM'; payload: { slot: CraftedGearSlot } }
+  | { type: 'ENCHANT_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number; plusLevel: number } }
+  | { type: 'DISMISS_ENCHANT_TOAST' }
   | { type: 'CRAFT_XP_POTION'; payload: { key: string } }
   | { type: 'USE_XP_POTION'; payload: { key: string } }
   | { type: 'CRAFT_GATHER_POTION'; payload: { key: string } }

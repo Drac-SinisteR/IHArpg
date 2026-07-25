@@ -315,13 +315,15 @@ export function TradeTab() {
     // Crafted gear (not equipped, not locked)
     for (const bagItem of (state.craftedBag ?? [])) {
       if (bagItem.qty <= 0 || bagItem.locked) continue;
+      const bagPl = bagItem.plusLevel ?? 0;
       const equippedSlot = eq[bagItem.slot];
-      if (equippedSlot?.typeId === bagItem.typeId && equippedSlot?.tier === bagItem.tier) continue;
+      if (equippedSlot?.typeId === bagItem.typeId && equippedSlot?.tier === bagItem.tier && (equippedSlot?.plusLevel ?? 0) === bagPl) continue;
       const def = getGearDef(bagItem.slot, bagItem.typeId, bagItem.tier);
       if (!def) continue;
+      const plusSuffix = bagPl > 0 ? ` +${bagPl}` : '';
       out.push({
-        key: gearItemKey(bagItem.slot, bagItem.typeId, bagItem.tier),
-        label: `${def.name} T${bagItem.tier}`,
+        key: gearItemKey(bagItem.slot, bagItem.typeId, bagItem.tier, bagPl),
+        label: `${def.name}${plusSuffix} T${bagItem.tier}`,
         emoji: def.emoji ?? '🗡️',
         qty: bagItem.qty,
         rarity: `T${bagItem.tier}`,
