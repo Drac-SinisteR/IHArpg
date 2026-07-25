@@ -6243,6 +6243,40 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
               </div>
 
+              {/* ── ENCHANTING SKILL ── */}
+              <div style={{ background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)', borderTop: '1px solid rgba(74,98,120,0.4)', padding: '3px 10px', marginTop: 2 }}>
+                <span style={{ color: '#c084fc', fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>✨ Enchanting Skill</span>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 120px 1fr', gap: '0 8px', alignItems: 'center', padding: '4px 10px', background: 'rgba(8,12,20,0.98)', borderBottom: '1px solid rgba(74,98,120,0.4)' }}>
+                {['', 'SKILL', 'LVL', 'BONUS CHANCE', 'XP PROGRESS'].map((h, i) => (
+                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+              {(() => {
+                const encLvl     = player.enchanterLevel ?? 1;
+                const encXp      = player.enchanterXp    ?? 0;
+                const encXpNeeded = encLvl * 50;
+                const encXpPct   = Math.min(100, (encXp / encXpNeeded) * 100);
+                const bonusPct   = ((encLvl - 1) * 0.25).toFixed(2);
+                return (
+                  <div style={{ display: 'grid', gridTemplateColumns: '24px 1fr 72px 120px 1fr', gap: '0 8px', alignItems: 'center', padding: '6px 10px', background: 'rgba(9,11,16,0.97)', borderBottom: '1px solid rgba(40,55,75,0.35)' }}>
+                    <span style={{ fontSize: '16px', filter: 'drop-shadow(0 0 4px #c084fc)' }}>✨</span>
+                    <span className="text-sm font-bold" style={{ color: '#c084fc' }}>Enchanting</span>
+                    <span className="text-sm font-bold tabular-nums" style={{ color: '#c084fc' }}>Lv.{fmtN(encLvl)}</span>
+                    <span className="text-sm tabular-nums" style={{ color: '#e9d5ff' }}>+{bonusPct}% / level</span>
+                    <div className="flex flex-col gap-0.5 min-w-0">
+                      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                        <div className="h-full rounded-full transition-all duration-500" style={{ width: `${encXpPct}%`, background: 'linear-gradient(90deg,rgba(192,132,252,0.6),#c084fc)' }} />
+                      </div>
+                      <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{encXp}/{encXpNeeded} XP · +1 per success</span>
+                    </div>
+                  </div>
+                );
+              })()}
+              <div className="px-3 py-1.5" style={{ background: 'rgba(6,8,14,0.99)', borderTop: '1px solid rgba(40,55,75,0.35)' }}>
+                <p className="text-sm" style={{ color: G.boneDim }}>Level up by successfully enchanting gear · Each level adds +0.25% success chance · Base chance 25% → ~2.5% at high +levels</p>
+              </div>
+
             </div>
           );
         })()}

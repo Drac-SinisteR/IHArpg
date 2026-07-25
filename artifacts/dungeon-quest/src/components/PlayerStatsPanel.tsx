@@ -112,7 +112,7 @@ const SKILL_META: { key: string; label: string; emoji: string; color: string }[]
   { key: 'armor',    label: 'Armorsmith',  emoji: '🛡️',  color: '#60a5fa' },
   { key: 'ring',     label: 'Jeweler',     emoji: '💍',  color: '#a78bfa' },
   { key: 'necklace', label: 'Jeweler',     emoji: '📿',  color: '#f472b6' },
-  { key: 'talisman', label: 'Enchanter',   emoji: '🔮',  color: '#34d399' },
+  { key: 'talisman', label: 'Talisman',    emoji: '🔮',  color: '#34d399' },
   { key: 'alchemy',  label: 'Alchemy',     emoji: '⚗️',  color: '#818cf8' },
 ];
 
@@ -479,8 +479,60 @@ export function PlayerStatsPanel() {
         );
       })()}
 
+      {/* ── Combat Skills ────────────────────────────────────────────── */}
+      <SectionHeader label="⚔ Combat Skills" />
+      <div className="px-2 pb-1.5 flex flex-col gap-1">
+        {[
+          { emoji: '👊', label: 'Rage',     lvl: state.rageLevel     ?? 1, color: '#f87171', active: !!(state.rageExpiry     && state.rageExpiry     > Date.now()) },
+          { emoji: '🛡', label: 'Ironskin', lvl: state.ironskinLevel  ?? 1, color: '#93c5fd', active: !!(state.ironskinExpiry && state.ironskinExpiry > Date.now()) },
+          { emoji: '⚡', label: 'Burst',    lvl: state.burstLevel     ?? 1, color: '#86efac', active: !!(state.burstExpiry    && state.burstExpiry    > Date.now()) },
+          { emoji: '🌀', label: 'Overflow', lvl: state.overflowLevel  ?? 1, color: '#fbbf24', active: !!(state.overflowExpiry && Date.now() < state.overflowExpiry) },
+        ].map(({ emoji, label, lvl, color, active }) => (
+          <div key={label} className="flex items-center gap-2 px-2 py-1 rounded"
+            style={{ background: active ? `${color}18` : G.rowBg, border: G.rowBdr, borderLeft: `3px solid ${color}${active ? 'cc' : '55'}` }}>
+            <span className="text-sm leading-none" style={{ filter: active ? `drop-shadow(0 0 4px ${color})` : 'none' }}>{emoji}</span>
+            <span className="text-[12px] font-bold flex-1" style={{ color: active ? color : G.bone }}>{label}</span>
+            {active && <span className="text-[11px] font-bold animate-pulse" style={{ color }}>● Active</span>}
+            <span className="text-[13px] font-black px-1.5 py-px rounded" style={{ background: G.ash, color: active ? color : G.bright }}>Lv.{lvl}</span>
+          </div>
+        ))}
+        <p className="text-[11px] px-1" style={{ color: G.boneDim }}>Activate in combat · upgrade in ⚔ Skills tab</p>
+      </div>
+
+      {/* ── Gathering Skills ─────────────────────────────────────────── */}
+      <SectionHeader label="🌿 Gathering Skills" />
+      <div className="px-2 pb-1.5 flex flex-col gap-1">
+        {([
+          { nodeType: 'forest',   emoji: '🌲', label: 'Forest',   color: '#4ade80' },
+          { nodeType: 'mountain', emoji: '⛰',  label: 'Mountain', color: '#94a3b8' },
+          { nodeType: 'quarry',   emoji: '🪨', label: 'Quarry',   color: '#fb923c' },
+          { nodeType: 'fishing',  emoji: '🎣', label: 'Fishing',  color: '#60a5fa' },
+        ] as const).map(({ nodeType, emoji, label, color }) => {
+          const lvl    = (state.meadowNodeLevel ?? {})[nodeType] ?? 1;
+          const xp     = (state.meadowNodeXp   ?? {})[nodeType] ?? 0;
+          const xpReq  = Math.floor(41 * Math.pow(2, lvl - 1));
+          const xpPct  = Math.min(100, (xp / xpReq) * 100);
+          return (
+            <div key={nodeType} className="rounded px-2 py-1.5" style={{ background: G.rowBg, border: G.rowBdr, borderLeft: `3px solid ${color}55` }}>
+              <div className="flex items-center gap-1.5 mb-1">
+                <span className="text-sm leading-none">{emoji}</span>
+                <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>{label}</span>
+                <span className="text-[13px] font-black px-1.5 py-px rounded" style={{ background: G.ash, color: G.bright }}>Lv.{lvl}</span>
+              </div>
+              <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(255,255,255,0.06)' }}>
+                <div style={{ width: `${xpPct}%`, height: '100%', background: `linear-gradient(90deg,${color}70,${color})`, borderRadius: '9999px', transition: 'width 0.5s' }} />
+              </div>
+              <div className="text-right mt-0.5">
+                <span className="text-[11px] tabular-nums" style={{ color: G.boneDim }}>{xp}/{xpReq} XP</span>
+              </div>
+            </div>
+          );
+        })}
+        <p className="text-[11px] px-1" style={{ color: G.boneDim }}>Level up by gathering at the Meadow (Zone 12)</p>
+      </div>
+
       {/* ── Crafting Skills ──────────────────────────────────────────── */}
-      <SectionHeader label="Crafting Skills" />
+      <SectionHeader label="⚒ Crafting Skills" />
       <div className="px-2 py-1.5 flex flex-col gap-1">
         {SKILL_META.map(({ key, label, emoji, color }) => {
           const lvl = (craftSkills as Record<string, number>)[key] ?? 1;
@@ -528,7 +580,11 @@ export function PlayerStatsPanel() {
           );
         })}
 
-        {/* ── Enchanter ── */}
+      </div>
+
+      {/* ── Enchanting Skill ─────────────────────────────────────────── */}
+      <SectionHeader label="✨ Enchanting" />
+      <div className="px-2 pb-2 flex flex-col gap-1">
         {(() => {
           const encLvl = player.enchanterLevel ?? 1;
           const encXp  = player.enchanterXp    ?? 0;
@@ -541,11 +597,11 @@ export function PlayerStatsPanel() {
               style={{
                 background: G.rowBg,
                 border: G.rowBdr,
-                borderLeft: '3px solid rgba(192,132,252,0.5)',
+                borderLeft: '3px solid rgba(192,132,252,0.55)',
               }}>
               <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-sm leading-none flex-shrink-0">✨</span>
-                <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>Enchanter</span>
+                <span className="text-sm leading-none flex-shrink-0" style={{ filter: 'drop-shadow(0 0 4px #c084fc)' }}>✨</span>
+                <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>Enchanting</span>
                 <span
                   className="text-[13px] font-black px-1.5 py-px rounded"
                   style={{ background: G.ash, color: '#c084fc', letterSpacing: '0.05em' }}
@@ -566,6 +622,7 @@ export function PlayerStatsPanel() {
             </div>
           );
         })()}
+        <p className="text-[11px] px-1" style={{ color: G.boneDim }}>Level up by succeeding at enchants in ✨ Enchant tab</p>
       </div>
 
     </div>
