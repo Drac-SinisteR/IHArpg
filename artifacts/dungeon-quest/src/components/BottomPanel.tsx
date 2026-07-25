@@ -59,6 +59,15 @@ function Chip({ active, onClick, children, title }: { active: boolean; onClick: 
 }
 
 /* ── tower total bonus helper ─────────────────────────────────────── */
+/** Node Attunement scaling: +0.1%/level, ×1.25 every 100 levels, max 1000 */
+function nodeAttunementBonus(lv: number): number {
+  if (lv <= 0) return 0;
+  const fullTiers = Math.floor(lv / 100);
+  const remainder = lv % 100;
+  return (fullTiers > 0 ? 0.4 * (Math.pow(1.25, fullTiers) - 1) : 0)
+       + 0.001 * Math.pow(1.25, fullTiers) * remainder;
+}
+
 function towerTotalBonus(effectPerLevel: string, curLevel: number): string {
   const match = effectPerLevel.match(/([+\u2212-])([\d.]+)(%?)/u);
   if (!match || curLevel <= 0) return '';
@@ -3440,7 +3449,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     Each zone's <span className="font-semibold" style={{ color: G.bright }}>Tower tab</span> has two upgrades that boost field-node gathering in that zone:
                   </p>
                   <div className="flex flex-col gap-0.5 mt-1.5">
-                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🌿 Node Attunement (node_spawn)</span><span className="text-indigo-300 font-bold">+0.01% spawn chance per level</span></div>
+                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🌿 Node Attunement (node_spawn)</span><span className="text-indigo-300 font-bold">+0.1%/lvl base · ×1.25 per 100 lvls</span></div>
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🪨 Node Fortification (node_size)</span><span className="text-indigo-300 font-bold">+1 gather attempt per level</span></div>
                   </div>
                   <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.boneDim }}>Early levels (0–9) cost Meadow resources (Wood, Ore, Stone, Fish) instead of field materials — so you can start upgrading right after unlocking Zone 12.</p>
@@ -4574,14 +4583,22 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div className="flex items-center justify-between gap-2">
                         <div className="text-xs font-semibold min-w-0" style={{ color: G.bone }}>
                           {curLevel > 0 ? (
-                            <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>{upg.effectPerLevel.replace('per level', `×${curLevel}`)}</span></span>
+                            upg.key === 'node_spawn' ? (() => {
+                              const tier = Math.floor(curLevel / 100);
+                              const rate = (0.001 * Math.pow(1.25, tier) * 100).toFixed(3).replace(/\.?0+$/, '');
+                              return <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>+{rate}%/level (Tier {tier + 1})</span></span>;
+                            })() : (
+                              <span>Current effect: <span style={{ color: upg.accentColor, fontWeight: 800 }}>{upg.effectPerLevel.replace('per level', `×${curLevel}`)}</span></span>
+                            )
                           ) : (
                             <span style={{ color: G.boneDim }}>Not yet purchased for this zone</span>
                           )}
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
                           {curLevel > 0 && (() => {
-                            const total = towerTotalBonus(upg.effectPerLevel, curLevel);
+                            const total = upg.key === 'node_spawn'
+                              ? `+${(nodeAttunementBonus(curLevel) * 100).toFixed(2).replace(/\.?0+$/, '')}%`
+                              : towerTotalBonus(upg.effectPerLevel, curLevel);
                             return total ? (
                               <span className="text-base font-black tabular-nums leading-none"
                                 style={{ color: upg.accentColor, textShadow: `0 0 10px ${upg.accentColor}88` }}>

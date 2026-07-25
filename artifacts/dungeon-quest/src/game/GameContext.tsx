@@ -618,7 +618,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const nodeLureLv  = (_zoneUpg['node_lure']  ?? 0);
       const nodeSpawnLv = (_zoneUpg['node_spawn'] ?? 0);
       const nodeSizeLv  = (_zoneUpg['node_size']  ?? 0);
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.0025 + 0.001 * nodeLureLv + 0.0001 * nodeSpawnLv)) {
+      // Node Attunement: +0.1%/level base, rate ×1.25 every 100 levels, max 1000 levels
+      const _nsFullTiers = Math.floor(nodeSpawnLv / 100);
+      const _nsRemainder = nodeSpawnLv % 100;
+      const nodeSpawnBonus = (_nsFullTiers > 0 ? 0.4 * (Math.pow(1.25, _nsFullTiers) - 1) : 0)
+                           + 0.001 * Math.pow(1.25, _nsFullTiers) * _nsRemainder;
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.0025 + 0.001 * nodeLureLv + nodeSpawnBonus)) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;

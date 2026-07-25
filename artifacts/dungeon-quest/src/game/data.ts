@@ -2688,8 +2688,8 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
   {
     key: 'node_spawn', type: 'combat',
     emoji: '🌿', label: 'Node Attunement',
-    desc: 'Attune this zone\'s tower to attract more field gathering nodes.',
-    maxLevel: 1000, effectPerLevel: 'Node spawn chance +0.01% per level', accentColor: '#34d399',
+    desc: 'Attune this zone\'s tower to attract more field gathering nodes. Starts at +0.1%/level — every 100 levels the per-level rate increases by 25%.',
+    maxLevel: 1000, effectPerLevel: 'Node spawn chance +0.1%/level (×1.25 per 100 lvls)', accentColor: '#34d399',
     getCost: (level) => _upgCost(level, 1.2, _forestT),
   },
   {
