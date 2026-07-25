@@ -109,10 +109,11 @@ const SORT_OPTIONS = [
 type PendingKey = string;
 type PendingAction = 'dismantle' | 'npc_sell';
 
-function CraftedGearSection({ bag, equipped, dispatch }: {
+function CraftedGearSection({ bag, equipped, dispatch, saveGame }: {
   bag: CraftedBagItem[];
   equipped: Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
   dispatch: (a: any) => void;
+  saveGame: () => void;
 }) {
   const [sort, setSort]           = useState('slot');
   const [slotFilter, setSlotFilter] = useState('all');
@@ -240,13 +241,13 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                   {/* Equip + Lock */}
                   <div className="flex-shrink-0 flex items-center gap-1">
                     {isEquipped ? (
-                      <button onClick={() => dispatch({ type: 'UNEQUIP_CRAFTED_ITEM', payload: { slot } })}
+                      <button onClick={() => { dispatch({ type: 'UNEQUIP_CRAFTED_ITEM', payload: { slot } }); setTimeout(saveGame, 0); }}
                         className="text-xs font-black px-2 py-0.5 rounded transition-all active:scale-95"
                         style={{ background: G.ashRed, color: G.bone, border: `1px solid ${G.red}`, cursor: 'pointer' }}>
                         Unequip
                       </button>
                     ) : (
-                      <button onClick={() => dispatch({ type: 'EQUIP_CRAFTED_ITEM', payload: { slot, typeId, tier, plusLevel: pl } })}
+                      <button onClick={() => { dispatch({ type: 'EQUIP_CRAFTED_ITEM', payload: { slot, typeId, tier, plusLevel: pl } }); setTimeout(saveGame, 0); }}
                         className="text-xs font-black px-2 py-0.5 rounded transition-all active:scale-95"
                         style={{ background: 'rgba(140,20,20,0.55)', color: '#f0d0b0', border: `1px solid ${G.red}`, cursor: 'pointer' }}>
                         Equip
@@ -282,7 +283,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                   <div className="flex gap-1 mt-1 pt-0.5 border-t" style={{ borderColor: G.ashRedDim }}>
                     {pa === 'dismantle' ? (
                       <>
-                        <button onClick={() => { disarm(key); dispatch({ type:'DISMANTLE_GEAR', payload:{ slot, typeId, tier, plusLevel: pl } }); }}
+                        <button onClick={() => { disarm(key); dispatch({ type:'DISMANTLE_GEAR', payload:{ slot, typeId, tier, plusLevel: pl } }); setTimeout(saveGame, 0); }}
                           className="flex-1 text-xs font-black px-2 py-0.5 rounded active:scale-95"
                           style={{ background:'rgba(120,14,14,0.4)', color:'#f87171', border:'1px solid rgba(180,30,30,0.6)', cursor:'pointer' }}>
                           ✓ Confirm Dismantle
@@ -299,7 +300,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                     )}
                     {pa === 'npc_sell' ? (
                       <>
-                        <button onClick={() => { disarm(key); dispatch({ type:'NPC_SELL_GEAR', payload:{ slot, typeId, tier, plusLevel: pl } }); }}
+                        <button onClick={() => { disarm(key); dispatch({ type:'NPC_SELL_GEAR', payload:{ slot, typeId, tier, plusLevel: pl } }); setTimeout(saveGame, 0); }}
                           className="flex-1 text-xs font-black px-2 py-0.5 rounded active:scale-95"
                           style={{ background:'rgba(80,50,0,0.4)', color:'#d4a020', border:'1px solid rgba(120,80,0,0.5)', cursor:'pointer' }}>
                           ✓ Confirm Sell
@@ -571,7 +572,7 @@ export function InventoriumTab({
       </div>
 
       {/* ── Crafted Gear ─────────────────────────────────────── */}
-      <CraftedGearSection bag={bag} equipped={eq} dispatch={dispatch} />
+      <CraftedGearSection bag={bag} equipped={eq} dispatch={dispatch} saveGame={saveGame} />
 
       {/* ── Tier Gate Progress ───────────────────────────────── */}
       <TierGateProgressSection
