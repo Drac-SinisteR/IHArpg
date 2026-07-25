@@ -1218,7 +1218,9 @@ function EnchantPane() {
   const { state, dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
-    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+    // ENCHANT_GEAR saves immediately (0ms) to minimize the window where
+    // 5 consumed copies could be lost if the tab is closed before the save fires.
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, a.type === 'ENCHANT_GEAR' ? 0 : 300);
   }, [_dispatch, saveGame]);
 
   const enchanterLvl = state.player.enchanterLevel ?? 1;
