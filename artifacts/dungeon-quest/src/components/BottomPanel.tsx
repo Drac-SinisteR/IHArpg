@@ -366,6 +366,8 @@ const PURCHASE_ACTIONS = new Set([
   'BUILD_PORTAL','ZONE_TOWER_UPGRADE','UNLOCK_ZONE','CRAFT_MEADOW_POTION',
   'ALLOCATE_MASTERY_MARK','EQUIP_TITLE','UNEQUIP_TITLE','PIT_START','UPGRADE_RAGE','UPGRADE_IRONSKIN','UPGRADE_BURST',
   'CRAFT_COMBAT_GEAR','CRAFT_XP_POTION','USE_XP_POTION','CRAFT_GATHER_POTION','USE_GATHER_POTION',
+  'CRAFT_COMBAT_RAGE','CRAFT_COMBAT_BLITZ','CRAFT_GATHER_RAGE','CRAFT_GATHER_BLITZ',
+  'DISMANTLE_GEAR','NPC_SELL_GEAR',
   'ENCHANT_GEAR',
 ]);
 
@@ -494,7 +496,7 @@ function GearCraftingPane({ slot, typeDefs, }: {
   const { state, dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
-    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
   }, [_dispatch, saveGame]);
   const [typeId, setTypeId] = useState(typeDefs[0].id);
   const [tier, setTier] = useState(1);
@@ -1223,7 +1225,7 @@ function EnchantPane() {
     _dispatch(a);
     // ENCHANT_GEAR saves immediately (0ms) to minimize the window where
     // 5 consumed copies could be lost if the tab is closed before the save fires.
-    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, a.type === 'ENCHANT_GEAR' ? 0 : 300);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
   }, [_dispatch, saveGame]);
 
   const enchanterLvl = state.player.enchanterLevel ?? 1;
@@ -1373,7 +1375,7 @@ function CraftingTab() {
   const { state, dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
-    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
   }, [_dispatch, saveGame]);
 
   const [section, setSection] = useState<CraftingSection>('alchemy');
@@ -1935,7 +1937,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const { state, dispatch: _dispatch, saveGame, resetGame, sessionSeconds, liveTotalTimePlayed } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
-    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
   }, [_dispatch, saveGame]);
   const { player, zone, maxZoneReached, targetEnemyName, masteryShields } = state;
 

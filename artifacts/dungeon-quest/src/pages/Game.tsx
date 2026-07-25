@@ -231,7 +231,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
   const { state, dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
-    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
   }, [_dispatch, saveGame]);
   const { zone } = state;
 
@@ -593,7 +593,7 @@ function GameContent() {
   const { dispatch: _dispatch, saveGame } = useGame();
   const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
     _dispatch(a);
-    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 300);
+    if (PURCHASE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
   }, [_dispatch, saveGame]);
 
   const DEV_ACCOUNTS = ['testIHAsolo', '1ManMonsteR', 'DracSinisteR', 'SilverDragoN'];

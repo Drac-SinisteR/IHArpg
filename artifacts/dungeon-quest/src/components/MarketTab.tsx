@@ -349,7 +349,7 @@ export function MarketTab() {
     setBusy(false);
     if (r.ok) {
       dispatch({ type: 'MARKET_LIST_ITEM', payload: { itemKey: selected.key, qty: sellQtyN } });
-      setTimeout(saveGame, 300);
+      setTimeout(saveGame, 0);
       flash(`ORDER PLACED — ${fmtN(sellQtyN)}× ${selected.label} @ ${fmtN(sellPriceN)} ◈ each`, true);
       closeView();
       setCat('mine');
@@ -371,7 +371,7 @@ export function MarketTab() {
         itemKey: l.item_key, qty: r.actualQty,
         costGold: r.actualQty * Number(l.price_gold),
       }});
-      setTimeout(saveGame, 300);
+      setTimeout(saveGame, 0);
       flash(`ACQUIRED — ${fmtN(r.actualQty)}× ${l.item_label}`, true);
       setBuyingId(null);
     } else {
@@ -386,7 +386,7 @@ export function MarketTab() {
     if (r.ok) {
       const qty = r.listing ? Number(r.listing.qty) : Number(l.qty);
       dispatch({ type: 'MARKET_BUY_ITEM', payload: { itemKey: l.item_key, qty, costGold: 0 } });
-      setTimeout(saveGame, 300);
+      setTimeout(saveGame, 0);
       flash(`ORDER CANCELLED — ${l.item_label} returned`, true);
     } else {
       flash(r.error ?? 'CANCEL FAILED', false);
@@ -406,7 +406,7 @@ export function MarketTab() {
     setBusy(false);
     if (r.ok) {
       dispatch({ type: 'MARKET_PLACE_BUY_ORDER', payload: { costGold: orderTotalCost } });
-      setTimeout(saveGame, 300);
+      setTimeout(saveGame, 0);
       flash(`BUY ORDER POSTED — ${fmtN(orderTotalCost)} ◈ held in escrow`, true);
       closeView();
       setCat('orders');
@@ -426,7 +426,7 @@ export function MarketTab() {
       const refund = r.refundGold ?? 0;
       if (refund > 0) {
         dispatch({ type: 'MARKET_CANCEL_BUY_ORDER', payload: { refundGold: refund } });
-        setTimeout(saveGame, 300);
+        setTimeout(saveGame, 0);
       }
       setBuyOrders(prev => prev.filter(o => o.id !== id));
       flash(refund > 0 ? `ORDER CANCELLED — ${fmtN(refund)} ◈ refunded` : 'BUY ORDER CANCELLED', true);
@@ -444,7 +444,7 @@ export function MarketTab() {
     setBusy(false);
     if (r.ok && r.paidGold != null) {
       dispatch({ type: 'MARKET_FILL_BUY_ORDER', payload: { itemKey: order.item_key, qty, earnedGold: r.paidGold } });
-      setTimeout(saveGame, 300);
+      setTimeout(saveGame, 0);
       flash(`SOLD — ${fmtN(qty)}× ${order.item_label} · +${fmtN(r.paidGold)} ◈`, true);
       setFillingOrderId(null);
       setFillQtyStr('');

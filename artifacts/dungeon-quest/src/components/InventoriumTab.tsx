@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_NODE_DROPS, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
 import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, type CraftedGearSlot } from '@/game/craftingData';
@@ -467,8 +467,16 @@ function TierGateProgressSection({ tierCounts }: { tierCounts: Record<string, nu
 }
 
 // ── Main tab ──────────────────────────────────────────────────────────────────
+const INVENTORIUM_SAVE_ACTIONS = new Set([
+  'DISMANTLE_GEAR', 'NPC_SELL_GEAR', 'EQUIP_CRAFTED_ITEM', 'UNEQUIP_CRAFTED_ITEM', 'TOGGLE_GEAR_LOCK',
+]);
+
 export function InventoriumTab() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch: _dispatch, saveGame } = useGame();
+  const dispatch = useCallback((a: Parameters<typeof _dispatch>[0]) => {
+    _dispatch(a);
+    if (INVENTORIUM_SAVE_ACTIONS.has(a.type)) setTimeout(saveGame, 0);
+  }, [_dispatch, saveGame]);
   const fm   = state.fieldMaterials ?? {};
   const bag  = state.craftedBag ?? [];
   const eq   = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
