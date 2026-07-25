@@ -110,8 +110,8 @@ const TIER_ROM = ['I','II','III','IV','V','VI','VII','VIII','IX','X',
 const SKILL_META: { key: string; label: string; emoji: string; color: string }[] = [
   { key: 'weapon',   label: 'Weaponsmith', emoji: '⚔️',  color: '#fb923c' },
   { key: 'armor',    label: 'Armorsmith',  emoji: '🛡️',  color: '#60a5fa' },
-  { key: 'ring',     label: 'Jeweler',     emoji: '💍',  color: '#a78bfa' },
-  { key: 'necklace', label: 'Jeweler',     emoji: '📿',  color: '#f472b6' },
+  { key: 'ring',     label: 'Ring',        emoji: '💍',  color: '#a78bfa' },
+  { key: 'necklace', label: 'Necklace',    emoji: '📿',  color: '#f472b6' },
   { key: 'talisman', label: 'Talisman',    emoji: '🔮',  color: '#34d399' },
   { key: 'alchemy',  label: 'Alchemy',     emoji: '⚗️',  color: '#818cf8' },
 ];
