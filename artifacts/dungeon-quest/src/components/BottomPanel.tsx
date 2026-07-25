@@ -25,7 +25,7 @@ const G = {
   accent:     '#4a6278',
   bright:     '#8aaac8',
   bone:       '#b8c8d8',
-  boneDim:    '#5a7080',
+  boneDim:    '#a8c0d0',
   ash:        '#2a3a4a',
   ashDim:     '#161e28',
   pos:        '#7ab8a0',
@@ -90,9 +90,9 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, ac
       <div className="flex items-center justify-center p-3">{icon}</div>
       <div className="flex flex-col items-center gap-0.5 px-2 pb-2.5 flex-1">
         <span className="text-xs font-semibold text-center leading-tight" style={{ color: G.boneDim }}>{name}</span>
-        <span className="text-[10px]" style={{ color: G.boneDim }}>{sub}</span>
+        <span className="text-[12px]" style={{ color: G.boneDim }}>{sub}</span>
       </div>
-      <div className="w-full px-2 py-1.5 text-[10px] font-bold text-center uppercase tracking-wide" style={{ color: G.boneDim, borderTop: G.rowBdr }}>✓ Maxed</div>
+      <div className="w-full px-2 py-1.5 text-[12px] font-bold text-center uppercase tracking-wide" style={{ color: G.boneDim, borderTop: G.rowBdr }}>✓ Maxed</div>
     </div>
   );
 
@@ -116,7 +116,7 @@ function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, ac
       <div className="flex flex-col items-center gap-0.5 px-2 pb-2.5 flex-1">
         <span className="text-xs font-bold text-center leading-tight" style={{ color: G.bone }}>{name}</span>
         <span className="text-xs font-black tabular-nums" style={{ color: accentHex }}>{sub}</span>
-        {currentName && <span className="text-[10px] mt-0.5 text-center leading-tight" style={{ color: G.boneDim }}>↑ {currentName}</span>}
+        {currentName && <span className="text-[12px] mt-0.5 text-center leading-tight" style={{ color: G.boneDim }}>↑ {currentName}</span>}
       </div>
       <div
         className="w-full px-2 py-1.5 text-xs font-bold text-center transition-colors"
@@ -299,7 +299,7 @@ function BoardsTab() {
                           <span className="col-span-3 flex items-center gap-1.5 min-w-0">
                             <span className="inline-block w-1.5 h-1.5 rounded-full flex-shrink-0" style={isOnline ? { background: '#34d399', boxShadow: '0 0 6px rgba(52,211,153,0.9)' } : { background: '#2a3a4a' }} />
                             <span className="font-semibold truncate" style={{ color: G.boneDim }}>{p.username}</span>
-                            {isOnline && <span className="text-[10px] font-bold flex-shrink-0" style={{ color: '#34d399' }}>ONLINE</span>}
+                            {isOnline && <span className="text-[12px] font-bold flex-shrink-0" style={{ color: '#34d399' }}>ONLINE</span>}
                           </span>
                           <span className="col-span-1 text-center font-bold tabular-nums" style={{ color: G.bright, opacity: 0.7 }}>{p.player_level}</span>
                           <span className="col-span-2" />
@@ -522,10 +522,10 @@ function GearCraftingPane({ slot, typeDefs, }: {
                   cursor: 'pointer',
                 }}>
                 <div className="text-lg leading-none">{t.emoji}</div>
-                <div className="text-[10px] font-bold mt-1 leading-tight" style={{ color: isSel ? G.bright : isEq ? G.pos : G.bone }}>
+                <div className="text-[12px] font-bold mt-1 leading-tight" style={{ color: isSel ? G.bright : isEq ? G.pos : G.bone }}>
                   {t.name.split(' ').slice(0, 2).join(' ').substring(0, 9)}
                 </div>
-                {isEq && <div className="text-[10px] font-black mt-0.5" style={{ color: G.pos }}>{TIER_LABEL_ROM[(equipped?.tier ?? 1) - 1]}</div>}
+                {isEq && <div className="text-[12px] font-black mt-0.5" style={{ color: G.pos }}>{TIER_LABEL_ROM[(equipped?.tier ?? 1) - 1]}</div>}
               </button>
             );
           })}
@@ -660,7 +660,7 @@ function GearCraftingPane({ slot, typeDefs, }: {
             </div>
           )}
 
-          <div className="flex items-center justify-between mt-2 text-[10px] gap-2">
+          <div className="flex items-center justify-between mt-2 text-[12px] gap-2">
             <span style={{ color: G.boneDim }}>
               {_slotLabel} Lv.{_gearSkillLvl} · {_gearFailPct.toFixed(1)}% fail · {_gearUpgradePct.toFixed(2)}% bonus tier
             </span>
@@ -1279,10 +1279,10 @@ function CraftingTab() {
 
             {/* Meadow Potions */}
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest mb-2" style={{ color: G.accent }}>🌿 Meadow Potions</div>
+              <div className="text-[12px] font-bold uppercase tracking-widest mb-2" style={{ color: G.accent }}>🌿 Meadow Potions</div>
 
               <div className="mb-3">
-                <label className="block text-[10px] font-bold uppercase tracking-widest mb-1.5" style={{ color: G.boneDim }}>
+                <label className="block text-[12px] font-bold uppercase tracking-widest mb-1.5" style={{ color: G.boneDim }}>
                   Select Potion
                 </label>
                 <select
@@ -1305,7 +1305,7 @@ function CraftingTab() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-sm font-black" style={{ color: G.bright }}>{recipe.label}</div>
-                    <div className="text-[11px] mt-0.5 leading-snug" style={{ color: G.boneDim }}>
+                    <div className="text-[13px] mt-0.5 leading-snug" style={{ color: G.boneDim }}>
                       Grants <span style={{ color: G.pos, fontWeight: 700 }}>{recipe.durationLabel}</span> of Meadow access.
                       {' '}x2 tier-1 drops during 2-hour events while active.
                     </div>
@@ -1314,7 +1314,7 @@ function CraftingTab() {
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <div className="text-[10px] font-bold uppercase tracking-widest" style={{ color: G.boneDim }}>Ingredients</div>
+                  <div className="text-[12px] font-bold uppercase tracking-widest" style={{ color: G.boneDim }}>Ingredients</div>
                   {ingredientStatus.map(ing => (
                     <div key={ing.key}
                       className="flex items-center gap-3 rounded-lg px-3 py-2.5"
@@ -1325,11 +1325,11 @@ function CraftingTab() {
                       <span className="text-xl flex-shrink-0">{ing.emoji}</span>
                       <div className="flex-1 min-w-0">
                         <div className="text-xs font-bold leading-tight" style={{ color: G.bone }}>{ing.label}</div>
-                        <div className="text-[10px] mt-0.5 tabular-nums" style={{ color: ing.enough ? G.pos : G.neg }}>
+                        <div className="text-[12px] mt-0.5 tabular-nums" style={{ color: ing.enough ? G.pos : G.neg }}>
                           {ing.enough ? '✓' : '✗'} {fmtN(ing.have)} / {ing.qty} needed
                         </div>
                       </div>
-                      <span className="text-[10px] font-bold flex-shrink-0" style={{ color: ing.enough ? G.pos : G.neg }}>×{ing.qty}</span>
+                      <span className="text-[12px] font-bold flex-shrink-0" style={{ color: ing.enough ? G.pos : G.neg }}>×{ing.qty}</span>
                     </div>
                   ))}
                 </div>
@@ -1347,7 +1347,7 @@ function CraftingTab() {
                   {canCraft ? '⚗ Craft → Inventory' : '⚗ Missing Ingredients'}
                 </button>
 
-                <p className="text-[10px] text-center leading-relaxed" style={{ color: G.boneDim }}>
+                <p className="text-[12px] text-center leading-relaxed" style={{ color: G.boneDim }}>
                   {canCraft
                     ? 'Crafted potions are stored in your Inventorium — use or sell from there'
                     : `T${recipe.tier} ingredients drop from T${recipe.tier} enemies — Goblin Blood from Goblins · Demon Blood from Demon Realm · Oculus from Eclipse Golem (Zone 10, 1%)`}
@@ -1434,7 +1434,7 @@ function DevLogTab({ playerName }: { playerName: string }) {
             </button>
           </div>
           {lastFetch && (
-            <div className="text-[10px] mb-2" style={{ color: G.boneDim }}>Last updated: {lastFetch.toLocaleTimeString()} · auto-refreshes every 30s</div>
+            <div className="text-[12px] mb-2" style={{ color: G.boneDim }}>Last updated: {lastFetch.toLocaleTimeString()} · auto-refreshes every 30s</div>
           )}
           {purchases.length === 0 && !loading && (
             <div className="text-xs text-center py-6" style={{ color: G.boneDim }}>No purchases yet.</div>
@@ -1447,9 +1447,9 @@ function DevLogTab({ playerName }: { playerName: string }) {
                 <span className="text-xl">💎</span>
                 <div className="flex-1 min-w-0">
                   <div className="text-xs font-semibold truncate" style={{ color: G.bone }}>{p.player_name ?? '(unknown)'}</div>
-                  <div className="text-[10px]" style={{ color: G.accent }}>{planLabel}</div>
+                  <div className="text-[12px]" style={{ color: G.accent }}>{planLabel}</div>
                 </div>
-                <div className="text-[10px] text-right flex-shrink-0" style={{ color: G.boneDim }}>
+                <div className="text-[12px] text-right flex-shrink-0" style={{ color: G.boneDim }}>
                   {dt.toLocaleDateString()}<br/>{dt.toLocaleTimeString()}
                 </div>
               </div>
@@ -1642,7 +1642,7 @@ function PremiumTab() {
             className="relative flex flex-col items-center gap-1 rounded-xl py-3 px-2 transition-all active:scale-95 disabled:opacity-50"
             style={{ background: 'rgba(74,100,128,0.25)', border: G.rowBdrHot }}
           >
-            <div className="absolute -top-2 text-[10px] font-bold px-2 py-0.5 rounded-full" style={{ background: G.accent, color: G.bright }}>BEST VALUE</div>
+            <div className="absolute -top-2 text-[12px] font-bold px-2 py-0.5 rounded-full" style={{ background: G.accent, color: G.bright }}>BEST VALUE</div>
             <span className="text-2xl">💎💎</span>
             <span className="font-bold text-sm" style={{ color: G.bright }}>120 Gems</span>
             <span className="text-xs" style={{ color: G.boneDim }}>$10.00</span>
@@ -1670,7 +1670,7 @@ function PremiumTab() {
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold" style={{ color: G.bone }}>{b.label}</span>
                       <span className="text-xs font-bold" style={{ color: maxed ? G.bright : G.accent }}>
-                        +{pct.toFixed(0)}% {maxed && <span className="text-[10px]" style={{ color: G.boneDim }}>MAX</span>}
+                        +{pct.toFixed(0)}% {maxed && <span className="text-[12px]" style={{ color: G.boneDim }}>MAX</span>}
                       </span>
                     </div>
                     <div className="w-full rounded-full h-1 mt-0.5" style={{ background: 'rgba(255,255,255,0.06)' }}>
@@ -1693,7 +1693,7 @@ function PremiumTab() {
                       className="w-16 text-xs rounded px-1.5 py-0.5 focus:outline-none"
                       style={{ background: G.ashDim, border: G.rowBdr, color: G.bone }}
                     />
-                    <span className="text-[10px]" style={{ color: G.boneDim }}>gems</span>
+                    <span className="text-[12px]" style={{ color: G.boneDim }}>gems</span>
                     <button
                       onClick={() => handleSpend(b.key)}
                       disabled={spending === b.key || gems < inputAmt}
@@ -3310,7 +3310,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           <td className="px-2.5 py-1 tabular-nums" style={{ color: G.boneDim }}>{i + 1}</td>
                           <td className={`px-2.5 py-1 font-semibold ${z.color}`}>
                             {z.name}
-                            {(z as any).note && <span className="ml-1.5 text-[10px] font-bold text-green-400 opacity-80">{(z as any).note}</span>}
+                            {(z as any).note && <span className="ml-1.5 text-[12px] font-bold text-green-400 opacity-80">{(z as any).note}</span>}
                           </td>
                           <td className="px-2.5 py-1" style={{ color: G.boneDim }}>{z.diff}</td>
                           <td className="px-2.5 py-1 text-right text-amber-400 font-bold tabular-nums">{z.quota}</td>
@@ -3493,8 +3493,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { slot: '🔮 Talisman', desc: 'Crit / Dodge / Atk'  },
                     ].map(s => (
                       <div key={s.slot} className="p-1.5 rounded-lg border border-orange-800/40 bg-orange-950/20 flex flex-col gap-0.5">
-                        <span className="text-[11px] font-black text-orange-200">{s.slot}</span>
-                        <span className="text-[10px] leading-tight" style={{ color: G.boneDim }}>{s.desc}</span>
+                        <span className="text-[13px] font-black text-orange-200">{s.slot}</span>
+                        <span className="text-[12px] leading-tight" style={{ color: G.boneDim }}>{s.desc}</span>
                       </div>
                     ))}
                   </div>
@@ -3861,8 +3861,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div key={b.label} className="flex items-start gap-1.5 p-2 rounded-lg border border-purple-800/30 bg-purple-950/20">
                       <span className="text-sm flex-shrink-0">{b.icon}</span>
                       <div>
-                        <p className="text-[11px] font-bold text-purple-200">{b.label}</p>
-                        <p className="text-[10px] leading-tight" style={{ color: G.boneDim }}>{b.desc}</p>
+                        <p className="text-[13px] font-bold text-purple-200">{b.label}</p>
+                        <p className="text-[12px] leading-tight" style={{ color: G.boneDim }}>{b.desc}</p>
                       </div>
                     </div>
                   ))}
@@ -4492,7 +4492,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               {/* Header */}
               <div className="flex-shrink-0 px-5 pt-5 pb-3 border-b" style={{ borderColor: 'rgba(74,98,120,0.3)' }}>
                 <div className="flex items-center gap-2 mb-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded"
+                  <span className="text-[12px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded"
                     style={{ background: 'rgba(99,102,241,0.18)', color: G.bright, border: '1px solid rgba(99,102,241,0.35)' }}>
                     {zoneLabel}
                   </span>
@@ -4601,7 +4601,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       {/* Cost + buy (if not maxed) */}
                       {!maxed && cost && (
                         <div className="border-t pt-3 flex flex-col gap-2" style={{ borderColor: 'rgba(74,98,120,0.25)' }}>
-                          <div className="text-[10px] font-black uppercase tracking-widest mb-1" style={{ color: G.boneDim }}>
+                          <div className="text-[12px] font-black uppercase tracking-widest mb-1" style={{ color: G.boneDim }}>
                             Level {curLevel + 1} cost
                           </div>
                           {/* Gold cost */}
@@ -4674,7 +4674,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               {/* Zone upgrade summary footer */}
               {ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat') && (zoneUpgMap[u.key] ?? 0) > 0).length > 0 && (
                 <div className="flex-shrink-0 px-5 py-3 border-t" style={{ borderColor: 'rgba(74,98,120,0.25)' }}>
-                  <div className="text-[10px] font-black uppercase tracking-widest mb-2" style={{ color: G.boneDim }}>Active in {zoneName}</div>
+                  <div className="text-[12px] font-black uppercase tracking-widest mb-2" style={{ color: G.boneDim }}>Active in {zoneName}</div>
                   <div className="flex flex-wrap gap-2">
                     {ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat') && (zoneUpgMap[u.key] ?? 0) > 0).map(u => {
                       const lv = zoneUpgMap[u.key]!;
@@ -5276,7 +5276,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               <span className="text-sm font-bold flex-1 leading-tight truncate" style={{ color: meta.color }}>
                                 {def.name}
                               </span>
-                              <span className="text-[10px] font-black flex-shrink-0 px-1.5 py-px rounded"
+                              <span className="text-[12px] font-black flex-shrink-0 px-1.5 py-px rounded"
                                 style={{ background: `${meta.color}1a`, color: meta.color }}>
                                 {tierLabel}
                               </span>
@@ -5288,10 +5288,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                 if (!sm) return null;
                                 return (
                                   <div key={k} className="flex items-center justify-between">
-                                    <span className="text-[10px] uppercase tracking-wider" style={{ color: G.boneDim }}>
+                                    <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>
                                       {sm.label}
                                     </span>
-                                    <span className="text-[11px] font-black tabular-nums" style={{ color: sm.color }}>
+                                    <span className="text-[13px] font-black tabular-nums" style={{ color: sm.color }}>
                                       {fmtStat(k, v as number)}
                                     </span>
                                   </div>
@@ -5307,7 +5307,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     {equippedCount > 0 && Object.keys(totals).length > 0 && (
                       <div className="mt-2 px-3 py-2 rounded-lg"
                         style={{ background: G.rowBg, border: G.rowBdr }}>
-                        <div className="text-[10px] font-black uppercase tracking-widest mb-1.5" style={{ color: G.bone }}>
+                        <div className="text-[12px] font-black uppercase tracking-widest mb-1.5" style={{ color: G.bone }}>
                           Total from all gear
                         </div>
                         <div className="grid grid-cols-2 gap-x-4 gap-y-0.5">
@@ -5316,10 +5316,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             if (!sm) return null;
                             return (
                               <div key={k} className="flex items-center justify-between">
-                                <span className="text-[10px] uppercase tracking-wider" style={{ color: G.boneDim }}>
+                                <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>
                                   {sm.label}
                                 </span>
-                                <span className="text-[11px] font-black tabular-nums" style={{ color: sm.color }}>
+                                <span className="text-[13px] font-black tabular-nums" style={{ color: sm.color }}>
                                   {fmtStat(k, v)}
                                 </span>
                               </div>

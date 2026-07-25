@@ -20,7 +20,7 @@ const G = {
   accent:     '#4a6278',
   bright:     '#8aaac8',
   bone:       '#b8c8d8',
-  boneDim:    '#5a7080',
+  boneDim:    '#a8c0d0',
   ash:        '#2a3a4a',
   ashDim:     '#161e28',
   pos:        '#7ab8a0',
@@ -28,11 +28,11 @@ const G = {
 };
 
 const ROW = "flex items-center gap-2 px-3 py-1.5 rounded text-[12px]";
-const BTN = "px-3 py-1.5 rounded text-[11px] font-bold uppercase tracking-wide transition-all disabled:opacity-40";
+const BTN = "px-3 py-1.5 rounded text-[13px] font-bold uppercase tracking-wide transition-all disabled:opacity-40";
 
 function ItemPill({ item, onRemove }: { item: TItem; onRemove?: () => void }) {
   return (
-    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium"
+    <div className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[13px] font-medium"
       style={{ background: G.rowBg, border: G.rowBdr, color: item.color }}>
       <span>{item.emoji}</span>
       <span style={{ color: G.bone }}>{item.label}</span>
@@ -58,7 +58,7 @@ function ItemsList({ items }: { items: TItem[] }) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="text-[10px] font-black uppercase tracking-widest mt-3 mb-1" style={{ color: G.boneDim }}>{children}</div>
+    <div className="text-[12px] font-black uppercase tracking-widest mt-3 mb-1" style={{ color: G.boneDim }}>{children}</div>
   );
 }
 
@@ -113,21 +113,21 @@ function InboxCard({
   return (
     <div className="rounded-lg p-3 mb-2" style={{ background: G.rowBg, border: G.rowBdr }}>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-black" style={{ color: G.bright }}>From {offer.sender_name}</span>
-        <span className="text-[10px]" style={{ color: G.boneDim }}>{expiresIn}d left</span>
+        <span className="text-[13px] font-black" style={{ color: G.bright }}>From {offer.sender_name}</span>
+        <span className="text-[12px]" style={{ color: G.boneDim }}>{expiresIn}d left</span>
       </div>
-      <div className="text-[11px] mb-0.5" style={{ color: G.boneDim }}>They offer:</div>
+      <div className="text-[13px] mb-0.5" style={{ color: G.boneDim }}>They offer:</div>
       <ItemsList items={offer.offer_items} />
       {offer.request_items.length > 0 && (
         <>
-          <div className="text-[11px] mt-2 mb-0.5" style={{ color: G.boneDim }}>They want:</div>
+          <div className="text-[13px] mt-2 mb-0.5" style={{ color: G.boneDim }}>They want:</div>
           <ItemsList items={offer.request_items} />
         </>
       )}
       {missingItems.length > 0 && (
-        <div className="mt-2 text-[11px]" style={{ color: G.neg }}>Missing: {missingItems.join(', ')}</div>
+        <div className="mt-2 text-[13px]" style={{ color: G.neg }}>Missing: {missingItems.join(', ')}</div>
       )}
-      {msg && <div className="mt-1 text-[11px]" style={{ color: G.pos }}>{msg}</div>}
+      {msg && <div className="mt-1 text-[13px]" style={{ color: G.pos }}>{msg}</div>}
       <div className="flex gap-2 mt-3">
         <button
           disabled={busy || !canAccept}
@@ -179,14 +179,14 @@ function SentCard({ offer, onCancel }: { offer: TradeOffer; onCancel: (o: TradeO
   return (
     <div className="rounded-lg p-3 mb-2" style={{ background: G.rowBg, border: G.rowBdr }}>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-[11px] font-black" style={{ color: G.bone }}>To {offer.recipient_name}</span>
-        <span className="text-[10px]" style={{ color: G.boneDim }}>{expiresIn}d left</span>
+        <span className="text-[13px] font-black" style={{ color: G.bone }}>To {offer.recipient_name}</span>
+        <span className="text-[12px]" style={{ color: G.boneDim }}>{expiresIn}d left</span>
       </div>
-      <div className="text-[11px] mb-0.5" style={{ color: G.boneDim }}>You offer:</div>
+      <div className="text-[13px] mb-0.5" style={{ color: G.boneDim }}>You offer:</div>
       <ItemsList items={offer.offer_items} />
       {offer.request_items.length > 0 && (
         <>
-          <div className="text-[11px] mt-2 mb-0.5" style={{ color: G.boneDim }}>You want:</div>
+          <div className="text-[13px] mt-2 mb-0.5" style={{ color: G.boneDim }}>You want:</div>
           <ItemsList items={offer.request_items} />
         </>
       )}
@@ -218,7 +218,7 @@ function ReceiptCard({ receipt, onClaim }: { receipt: TradeReceipt; onClaim: (r:
 
   return (
     <div className="rounded-lg p-3 mb-2" style={{ background: G.rowBg, border: G.rowBdr }}>
-      <div className="text-[11px] font-bold mb-2" style={{ color: isCancelled ? G.boneDim : G.bone }}>{from}</div>
+      <div className="text-[13px] font-bold mb-2" style={{ color: isCancelled ? G.boneDim : G.bone }}>{from}</div>
       <ItemsList items={receipt.items} />
       <button
         disabled={busy}
@@ -445,7 +445,7 @@ export function TradeTab() {
         <h2 className="text-2xl font-black tracking-tight" style={{ color: G.bone }}>
           🤝 Trading
         </h2>
-        <p className="text-[11px] mt-0.5" style={{ color: G.boneDim }}>Send items to other players · Offers expire in 7 days</p>
+        <p className="text-[13px] mt-0.5" style={{ color: G.boneDim }}>Send items to other players · Offers expire in 7 days</p>
       </div>
 
       {/* Sub-tab bar */}
@@ -463,7 +463,7 @@ export function TradeTab() {
           >
             {t.label}
             {t.badge ? (
-              <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[9px] font-black" style={{ background: G.ash, color: G.bright }}>{t.badge}</span>
+              <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[12px] font-black" style={{ background: G.ash, color: G.bright }}>{t.badge}</span>
             ) : null}
           </button>
         ))}
@@ -500,7 +500,7 @@ export function TradeTab() {
                 style={{ background: 'rgba(74,98,120,0.18)', border: G.rowBdrHot }}>
                 <span className="text-[13px] font-bold" style={{ color: G.bright }}>⚔️ {recipient}</span>
                 <button onClick={() => { setRecipient(''); setPlayerSearch(''); }}
-                  className="text-[11px] transition-colors"
+                  className="text-[13px] transition-colors"
                   style={{ color: G.boneDim }}
                   onMouseEnter={e => (e.currentTarget.style.color = G.bone)}
                   onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>✕ Change</button>
@@ -515,7 +515,7 @@ export function TradeTab() {
                   className="w-full px-3 py-2 rounded-lg text-[12px] mb-2 outline-none"
                   style={{ background: G.ashDim, border: G.rowBdr, color: G.bone }}
                 />
-                {loading && <div className="text-[11px] mb-2" style={{ color: G.boneDim }}>Loading players…</div>}
+                {loading && <div className="text-[13px] mb-2" style={{ color: G.boneDim }}>Loading players…</div>}
                 <div className="max-h-40 overflow-y-auto rounded-lg mb-2" style={{ scrollbarWidth: 'none' }}>
                   {filteredPlayers.slice(0, 50).map(p => (
                     <button key={p.username} onClick={() => setRecipient(p.username)}
@@ -528,7 +528,7 @@ export function TradeTab() {
                     </button>
                   ))}
                   {filteredPlayers.length === 0 && !loading && (
-                    <div className="px-3 py-2 text-[11px]" style={{ color: G.boneDim }}>No players found</div>
+                    <div className="px-3 py-2 text-[13px]" style={{ color: G.boneDim }}>No players found</div>
                   )}
                 </div>
               </>
@@ -538,7 +538,7 @@ export function TradeTab() {
             <SectionLabel>Items You're Offering</SectionLabel>
             <div className="flex flex-wrap gap-1 mb-2">
               {offerBag.map(it => <ItemPill key={it.key} item={it} onRemove={() => removeFromBasket('offer', it.key)} />)}
-              {offerBag.length === 0 && <span className="text-[11px] italic" style={{ color: G.boneDim }}>None added yet</span>}
+              {offerBag.length === 0 && <span className="text-[13px] italic" style={{ color: G.boneDim }}>None added yet</span>}
             </div>
             <button
               onClick={() => { setPickerFor('offer'); setPickerQ(''); setPicked(null); setPickedQty(1); }}
@@ -551,7 +551,7 @@ export function TradeTab() {
             <SectionLabel>Items You're Requesting (Optional)</SectionLabel>
             <div className="flex flex-wrap gap-1 mb-2">
               {reqBag.map(it => <ItemPill key={it.key} item={it} onRemove={() => removeFromBasket('request', it.key)} />)}
-              {reqBag.length === 0 && <span className="text-[11px] italic" style={{ color: G.boneDim }}>None — send as a gift</span>}
+              {reqBag.length === 0 && <span className="text-[13px] italic" style={{ color: G.boneDim }}>None — send as a gift</span>}
             </div>
             <button
               onClick={() => { setPickerFor('request'); setPickerQ(''); setPicked(null); setPickedQty(1); }}
@@ -607,7 +607,7 @@ export function TradeTab() {
                             <span style={{ color: G.boneDim }}>×{fmtN(item.qty)}</span>
                           </button>
                         ))}
-                        {filteredPicker.length === 0 && <div className="text-[11px] px-3 py-2" style={{ color: G.boneDim }}>No items found</div>}
+                        {filteredPicker.length === 0 && <div className="text-[13px] px-3 py-2" style={{ color: G.boneDim }}>No items found</div>}
                       </div>
                     </>
                   ) : (
@@ -616,7 +616,7 @@ export function TradeTab() {
                         <span className="text-xl">{picked.emoji}</span>
                         <div className="flex-1">
                           <div className="text-[13px] font-bold" style={{ color: picked.color }}>{picked.label}</div>
-                          <div className="text-[10px]" style={{ color: G.boneDim }}>You own: {fmtN(picked.qty)}</div>
+                          <div className="text-[12px]" style={{ color: G.boneDim }}>You own: {fmtN(picked.qty)}</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -641,7 +641,7 @@ export function TradeTab() {
                           onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>＋</button>
                       </div>
                       <button onClick={() => setPickedQty(picked.qty)}
-                        className="text-[11px] text-center transition-colors"
+                        className="text-[13px] text-center transition-colors"
                         style={{ color: G.boneDim }}
                         onMouseEnter={e => (e.currentTarget.style.color = G.bone)}
                         onMouseLeave={e => (e.currentTarget.style.color = G.boneDim)}>Max ({fmtN(picked.qty)})</button>
@@ -666,7 +666,7 @@ export function TradeTab() {
         {/* ═══════ INBOX TAB ═══════ */}
         {sub === 'inbox' && (
           <div>
-            {loading && <div className="text-[11px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
+            {loading && <div className="text-[13px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
             {offers.inbox.length === 0 && !loading && (
               <div className="text-center py-10 text-[12px]" style={{ color: G.boneDim }}>No incoming trade offers</div>
             )}
@@ -686,7 +686,7 @@ export function TradeTab() {
         {/* ═══════ SENT TAB ═══════ */}
         {sub === 'sent' && (
           <div>
-            {loading && <div className="text-[11px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
+            {loading && <div className="text-[13px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
             {offers.outbox.length === 0 && !loading && (
               <div className="text-center py-10 text-[12px]" style={{ color: G.boneDim }}>No pending outgoing offers</div>
             )}
@@ -699,7 +699,7 @@ export function TradeTab() {
         {/* ═══════ CLAIM TAB ═══════ */}
         {sub === 'claim' && (
           <div>
-            {loading && <div className="text-[11px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
+            {loading && <div className="text-[13px] mb-3" style={{ color: G.boneDim }}>Refreshing…</div>}
             {receipts.length === 0 && !loading && (
               <div className="text-center py-10 text-[12px]" style={{ color: G.boneDim }}>No items waiting to be claimed</div>
             )}

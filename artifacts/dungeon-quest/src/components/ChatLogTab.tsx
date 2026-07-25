@@ -9,7 +9,7 @@ const G = {
   rowBg:      'rgba(9,11,16,0.97)',
   rowBdr:     '1px solid rgba(50,65,85,0.45)',
   bone:       '#b8c8d8',
-  boneDim:    '#5a7080',
+  boneDim:    '#a8c0d0',
   bright:     '#8aaac8',
   accent:     '#4a6278',
   ash:        '#2a3a4a',

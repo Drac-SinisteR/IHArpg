@@ -133,9 +133,9 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>Zone {zoneId + 1}</span>
               <span className="text-[12px] font-semibold" style={{ color: '#f59e0b' }}>{zoneData.name}</span>
-              <span className="text-[12px] font-medium" style={{ color: '#5a7080' }}>{zoneData.difficulty}</span>
-              <span className="text-[12px]" style={{ color: 'rgba(74,98,120,0.5)' }}>·</span>
-              <span className="text-[12px] italic" style={{ color: '#4a6278' }}>{zoneData.desc}</span>
+              <span className="text-[12px] font-medium" style={{ color: '#a8c0d0' }}>{zoneData.difficulty}</span>
+              <span className="text-[12px]" style={{ color: 'rgba(168,192,208,0.7)' }}>·</span>
+              <span className="text-[12px] italic" style={{ color: '#94b4c8' }}>{zoneData.desc}</span>
             </div>
           )}
         </div>

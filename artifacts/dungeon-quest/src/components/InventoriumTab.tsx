@@ -15,7 +15,7 @@ const G = {
   red:        '#4a6278',       // iron-blue — used for headers/accents
   redBright:  '#8aaac8',       // polished steel — quantities & highlights
   bone:       '#b8c8d8',       // cool silver-white — primary text
-  boneDim:    '#5a7080',       // dark iron — secondary labels
+  boneDim:    '#a8c0d0',       // secondary labels
   ashRed:     '#2a3a4a',       // dark iron shadow — button bg
   ashRedDim:  '#161e28',       // near-black iron — deep bg
 };
@@ -147,7 +147,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
         <div className="ml-auto flex gap-0.5">
           {SORT_OPTIONS.map(({ id, label }) => (
             <button key={id} onClick={() => setSort(id)}
-              className="px-1.5 py-0.5 rounded text-[10px] font-bold transition-all active:scale-95"
+              className="px-1.5 py-0.5 rounded text-[12px] font-bold transition-all active:scale-95"
               style={sort===id
                 ? { background: G.ashRed, color: G.bone, border: `1px solid ${G.red}`, cursor: 'pointer' }
                 : { background: G.ashRedDim, color: G.boneDim, border: `1px solid ${G.ashRed}`, cursor: 'pointer' }}>
@@ -164,7 +164,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
           const meta = s==='all' ? { emoji:'⚡', label:'All' } : SLOT_META[s];
           return (
             <button key={s} onClick={() => setSlotFilter(s)}
-              className="px-1.5 py-0.5 rounded text-[10px] font-bold transition-all active:scale-95"
+              className="px-1.5 py-0.5 rounded text-[12px] font-bold transition-all active:scale-95"
               style={active
                 ? { background: G.ashRed, color: G.bone, border: `1px solid ${G.red}`, cursor: 'pointer' }
                 : { background: G.ashRedDim, color: G.boneDim, border: `1px solid ${G.ashRed}`, cursor: 'pointer' }}>
@@ -228,7 +228,7 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                       </button>
                     )}
                     <button onClick={() => { disarm(key); dispatch({ type: 'TOGGLE_GEAR_LOCK', payload: { slot, typeId, tier } }); }}
-                      className="text-[10px] px-1 py-0.5 rounded transition-all active:scale-95"
+                      className="text-[12px] px-1 py-0.5 rounded transition-all active:scale-95"
                       style={locked
                         ? { background: 'rgba(60,40,0,0.4)', color: '#a07030', border: '1px solid rgba(110,70,0,0.5)', cursor: 'pointer' }
                         : { background: G.ashRedDim, color: G.ashRed, border: `1px solid ${G.ashRed}`, cursor: 'pointer' }}>
@@ -259,12 +259,12 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                           style={{ background:'rgba(120,14,14,0.4)', color:'#f87171', border:'1px solid rgba(180,30,30,0.6)', cursor:'pointer' }}>
                           ✓ Confirm Dismantle
                         </button>
-                        <button onClick={() => disarm(key)} className="text-[10px] px-2 py-0.5 rounded"
+                        <button onClick={() => disarm(key)} className="text-[12px] px-2 py-0.5 rounded"
                           style={{ background:G.ashRedDim, color:G.boneDim, border:`1px solid ${G.ashRed}`, cursor:'pointer' }}>✕</button>
                       </>
                     ) : (
                       <button onClick={() => arm(key,'dismantle')}
-                        className="flex-1 text-[10px] font-bold px-2 py-0.5 rounded active:scale-95"
+                        className="flex-1 text-[12px] font-bold px-2 py-0.5 rounded active:scale-95"
                         style={{ background:G.ashRedDim, color:G.boneDim, border:`1px solid ${G.ashRed}`, cursor:'pointer' }}>
                         🔨 Dismantle <span style={{ color:G.ashRed }}>(38% mats)</span>
                       </button>
@@ -276,12 +276,12 @@ function CraftedGearSection({ bag, equipped, dispatch }: {
                           style={{ background:'rgba(80,50,0,0.4)', color:'#d4a020', border:'1px solid rgba(120,80,0,0.5)', cursor:'pointer' }}>
                           ✓ Confirm Sell
                         </button>
-                        <button onClick={() => disarm(key)} className="text-[10px] px-2 py-0.5 rounded"
+                        <button onClick={() => disarm(key)} className="text-[12px] px-2 py-0.5 rounded"
                           style={{ background:G.ashRedDim, color:G.boneDim, border:`1px solid ${G.ashRed}`, cursor:'pointer' }}>✕</button>
                       </>
                     ) : (
                       <button onClick={() => arm(key,'npc_sell')}
-                        className="flex-1 text-[10px] font-bold px-2 py-0.5 rounded active:scale-95"
+                        className="flex-1 text-[12px] font-bold px-2 py-0.5 rounded active:scale-95"
                         style={{ background:G.ashRedDim, color:G.boneDim, border:`1px solid ${G.ashRed}`, cursor:'pointer' }}>
                         💰 NPC Sell <span style={{ color:G.ashRed }}>{npcGold.toLocaleString()} ◈</span>
                       </button>

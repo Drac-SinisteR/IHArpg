@@ -294,7 +294,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
         {/* Zone name row + lock + Tower button */}
         <div className="flex items-center justify-between mb-1">
           <div className="flex items-center gap-2">
-            <span className="text-[9px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded"
+            <span className="text-[12px] font-black uppercase tracking-widest px-1.5 py-0.5 rounded"
               style={{ background: 'rgba(99,102,241,0.15)', color: '#818cf8', border: '1px solid rgba(99,102,241,0.25)' }}>
               {zoneLabel}
             </span>
@@ -308,7 +308,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
                   lockIsGreen ? 'Advance to next zone' :
                   'Unlock zone'
                 }
-                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[11px] font-black transition-all active:scale-95"
+                className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[13px] font-black transition-all active:scale-95"
                 style={{
                   background: lockIsGreen
                     ? 'rgba(74,222,128,0.15)'
@@ -325,13 +325,13 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
                 }}
               >
                 <span style={{ fontSize: '12px' }}>{isLocked ? '🔒' : '🔓'}</span>
-                {lockIsGreen && <span className="text-[9px] font-black tracking-wide" style={{ color: '#4ade80' }}>ADVANCE</span>}
+                {lockIsGreen && <span className="text-[12px] font-black tracking-wide" style={{ color: '#4ade80' }}>ADVANCE</span>}
               </button>
             )}
           </div>
           <button
             onClick={onTower}
-            className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wide transition-all active:scale-95"
+            className="flex items-center gap-1.5 px-2 py-0.5 rounded text-[12px] font-black uppercase tracking-wide transition-all active:scale-95"
             style={{ background: 'rgba(250,204,21,0.08)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.2)' }}
           >
             🏰 Tower
@@ -364,7 +364,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
                 const s = totalSec % 60;
                 const label = h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : m > 0 ? `${m}m ${String(s).padStart(2,'0')}s` : `${s}s`;
                 return (
-                  <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
+                  <span className="text-[13px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
                     style={{ background: 'rgba(129,140,248,0.18)', color: '#a78bfa', border: '1px solid rgba(129,140,248,0.35)' }}>
                     🧪 {label}
                   </span>
