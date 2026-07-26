@@ -1348,32 +1348,53 @@ function EnchantPane() {
               <div className="text-[11px] font-black uppercase tracking-widest px-1" style={{ color: '#5a7080' }}>⚔️ Combat Gear</div>
               {eligibleGroups.map(g => {
                 const chancePct = (g.chance * 100).toFixed(1);
+                const plMult   = 1 + g.pl * 0.05;
+                const nextMult = 1 + (g.pl + 1) * 0.05;
+                const stats    = Object.entries(g.def!.stats).filter(([, v]) => v && (v as number) !== 0);
                 return (
                   <div key={`${g.slot}:${g.typeId}:${g.tier}:${g.pl}`}
-                    className="rounded-xl border p-3 flex items-center gap-3"
+                    className="rounded-xl border p-3 flex flex-col gap-2"
                     style={{ background: 'rgba(40,10,80,0.18)', borderColor: 'rgba(120,60,200,0.25)' }}>
-                    <span className="text-2xl flex-shrink-0">{g.def!.emoji}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-sm font-black" style={{ color: '#d4b896' }}>{g.def!.name}</span>
-                        {g.pl > 0 && (
+                    {/* top row: icon · name · badges · enchant btn */}
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl flex-shrink-0">{g.def!.emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-black" style={{ color: '#d4b896' }}>{g.def!.name}</span>
                           <span className="text-xs font-black px-1 rounded" style={{ background: 'rgba(60,20,120,0.45)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>
                             +{g.pl}
                           </span>
-                        )}
-                        <span className="text-xs font-bold px-1 rounded" style={{ background: G.ashDim, color: G.bright }}>T{g.tier}</span>
+                          <span className="text-xs font-bold px-1 rounded" style={{ background: G.ashDim, color: G.bright }}>T{g.tier}</span>
+                        </div>
+                        <div className="text-xs mt-0.5" style={{ color: G.boneDim }}>
+                          <span style={{ color: '#c084fc', fontWeight: 700 }}>×{g.qty}</span> owned ·
+                          <span style={{ color: '#fbbf24', fontWeight: 700 }}> {chancePct}%</span> chance → <span style={{ color: '#c084fc', fontWeight: 700 }}>+{g.pl + 1}</span>
+                        </div>
                       </div>
-                      <div className="text-xs mt-0.5" style={{ color: G.boneDim }}>
-                        <span style={{ color: '#c084fc', fontWeight: 700 }}>×{g.qty}</span> owned ·
-                        <span style={{ color: '#fbbf24', fontWeight: 700 }}> {chancePct}%</span> → +{g.pl + 1}
-                      </div>
+                      <button
+                        onClick={() => dispatch({ type: 'ENCHANT_GEAR', payload: { slot: g.slot, typeId: g.typeId, tier: g.tier, plusLevel: g.pl } })}
+                        className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
+                        style={{ background: 'rgba(80,20,160,0.5)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.6)', cursor: 'pointer' }}>
+                        ✨ Enchant
+                      </button>
                     </div>
-                    <button
-                      onClick={() => dispatch({ type: 'ENCHANT_GEAR', payload: { slot: g.slot, typeId: g.typeId, tier: g.tier, plusLevel: g.pl } })}
-                      className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
-                      style={{ background: 'rgba(80,20,160,0.5)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.6)', cursor: 'pointer' }}>
-                      ✨ Enchant
-                    </button>
+                    {/* stat preview: current → next */}
+                    {stats.length > 0 && (
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 pt-1.5 border-t" style={{ borderColor: 'rgba(120,60,200,0.18)' }}>
+                        {stats.map(([k, v]) => {
+                          const cur  = fmtStatValue(k, (v as number) * plMult);
+                          const next = fmtStatValue(k, (v as number) * nextMult);
+                          return (
+                            <span key={k} className="text-xs" style={{ color: G.boneDim }}>
+                              {STAT_LABEL[k] ?? k}{' '}
+                              <span style={{ color: '#94a3b8' }}>{cur}</span>
+                              <span style={{ color: 'rgba(140,160,185,0.4)', margin: '0 3px' }}>→</span>
+                              <span style={{ color: '#c084fc', fontWeight: 700 }}>{next}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -1386,31 +1407,51 @@ function EnchantPane() {
               {eligibleGatherGroups.map(g => {
                 const rc = GATHER_GEAR_RARITY_COLOR[g.def.rarity] ?? '#94a3b8';
                 const chancePct = (g.chance * 100).toFixed(1);
+                const plMult   = 1 + g.pl * 0.05;
+                const nextMult = 1 + (g.pl + 1) * 0.05;
+                const gStats: { key: string; cur: string; next: string }[] = [];
+                if (g.def.yieldPct > 0)    gStats.push({ key: '🌿 Yield',     cur: `+${(g.def.yieldPct    * plMult).toFixed(1)}%`, next: `+${(g.def.yieldPct    * nextMult).toFixed(1)}%` });
+                if (g.def.nodeFindPct > 0) gStats.push({ key: '🔍 Node Find', cur: `+${(g.def.nodeFindPct * plMult).toFixed(1)}%`, next: `+${(g.def.nodeFindPct * nextMult).toFixed(1)}%` });
+                if (g.def.tierPct > 0)     gStats.push({ key: '💎 Tier Luck', cur: `+${(g.def.tierPct     * plMult).toFixed(1)}%`, next: `+${(g.def.tierPct     * nextMult).toFixed(1)}%` });
                 return (
                   <div key={`${g.id}:${g.pl}`}
-                    className="rounded-xl border p-3 flex items-center gap-3"
+                    className="rounded-xl border p-3 flex flex-col gap-2"
                     style={{ background: 'rgba(20,40,20,0.18)', borderColor: `${rc}30` }}>
-                    <span className="text-2xl flex-shrink-0">{g.def.emoji}</span>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-sm font-black" style={{ color: rc }}>{g.def.name}</span>
-                        {g.pl > 0 && (
+                    {/* top row: icon · name · badges · enchant btn */}
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl flex-shrink-0">{g.def.emoji}</span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-sm font-black" style={{ color: rc }}>{g.def.name}</span>
                           <span className="text-xs font-black px-1 rounded" style={{ background: 'rgba(60,20,120,0.45)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>
                             +{g.pl}
                           </span>
-                        )}
+                        </div>
+                        <div className="text-xs mt-0.5" style={{ color: G.boneDim }}>
+                          <span style={{ color: '#c084fc', fontWeight: 700 }}>×{g.qty}</span> owned ·
+                          <span style={{ color: '#fbbf24', fontWeight: 700 }}> {chancePct}%</span> chance → <span style={{ color: '#c084fc', fontWeight: 700 }}>+{g.pl + 1}</span>
+                        </div>
                       </div>
-                      <div className="text-xs mt-0.5" style={{ color: G.boneDim }}>
-                        <span style={{ color: '#c084fc', fontWeight: 700 }}>×{g.qty}</span> owned ·
-                        <span style={{ color: '#fbbf24', fontWeight: 700 }}> {chancePct}%</span> → +{g.pl + 1}
-                      </div>
+                      <button
+                        onClick={() => dispatch({ type: 'ENCHANT_GATHER_GEAR', payload: { id: g.id, plusLevel: g.pl } })}
+                        className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
+                        style={{ background: 'rgba(20,80,40,0.5)', color: '#4ade80', border: `1px solid ${rc}60`, cursor: 'pointer' }}>
+                        ✨ Enchant
+                      </button>
                     </div>
-                    <button
-                      onClick={() => dispatch({ type: 'ENCHANT_GATHER_GEAR', payload: { id: g.id, plusLevel: g.pl } })}
-                      className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
-                      style={{ background: 'rgba(20,80,40,0.5)', color: '#4ade80', border: `1px solid ${rc}60`, cursor: 'pointer' }}>
-                      ✨ Enchant
-                    </button>
+                    {/* stat preview: current → next */}
+                    {gStats.length > 0 && (
+                      <div className="flex flex-wrap gap-x-3 gap-y-0.5 pt-1.5 border-t" style={{ borderColor: `${rc}20` }}>
+                        {gStats.map(({ key, cur, next }) => (
+                          <span key={key} className="text-xs" style={{ color: G.boneDim }}>
+                            {key}{' '}
+                            <span style={{ color: '#94a3b8' }}>{cur}</span>
+                            <span style={{ color: 'rgba(140,160,185,0.4)', margin: '0 3px' }}>→</span>
+                            <span style={{ color: '#c084fc', fontWeight: 700 }}>{next}</span>
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 );
               })}
