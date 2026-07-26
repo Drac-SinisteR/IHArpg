@@ -89,6 +89,8 @@ export function MeadowZone() {
   const [autoNode, setAutoNode] = useState<NodeKey | null>(null);
   const [popups, setPopups]     = useState<GatherPopup[]>([]);
 
+  const [feedSize, setFeedSize] = useState<'sm' | 'md' | 'lg'>('sm');
+
   const autoNodeRef   = useRef<NodeKey | null>(null);
   autoNodeRef.current = autoNode;
 
@@ -287,7 +289,7 @@ export function MeadowZone() {
       </div>
 
       {/* ── NODE ROWS ── */}
-      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', scrollbarWidth: 'thin', scrollbarColor: 'rgba(50,65,85,0.5) transparent' }}>
+      <div style={{ flex: feedSize === 'lg' ? '0 0 auto' : 1, minHeight: 0, overflowY: 'auto', scrollbarWidth: 'thin', scrollbarColor: 'rgba(50,65,85,0.5) transparent' }}>
         {NODES.map((node, idx) => {
           const level       = nodeLevel[node.key];
           const xp          = nodeXp[node.key];
@@ -459,12 +461,16 @@ export function MeadowZone() {
 
       {/* ── GATHERING DROP FEED (always visible, outside scroll) ── */}
       <div style={{
-        flexShrink: 0,
+        flex: feedSize === 'lg' ? 1 : '0 0 auto',
+        minHeight: 0,
+        display: 'flex',
+        flexDirection: 'column',
         borderTop: '1px solid rgba(74,98,120,0.4)',
         background: 'rgba(5,7,12,0.99)',
       }}>
         {/* header */}
         <div style={{
+          flexShrink: 0,
           display: 'flex', alignItems: 'center', gap: '6px',
           padding: '4px 10px',
           borderBottom: '1px solid rgba(40,55,75,0.35)',
@@ -473,15 +479,32 @@ export function MeadowZone() {
             ⛏ Drop Feed
           </span>
           {gatherDrops.length > 0 && (
-            <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.35)', marginLeft: 'auto' }}>
+            <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.35)' }}>
               last {Math.min(gatherDrops.length, 20)}
             </span>
           )}
+          <button
+            onClick={() => setFeedSize(s => s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm')}
+            title={feedSize === 'sm' ? 'Expand' : feedSize === 'md' ? 'Maximise' : 'Collapse'}
+            style={{
+              marginLeft: 'auto',
+              fontSize: '11px', fontWeight: 900,
+              padding: '1px 8px', borderRadius: '3px',
+              background: 'rgba(74,98,120,0.2)',
+              border: '1px solid rgba(74,98,120,0.4)',
+              color: '#7ab8a0', cursor: 'pointer',
+              letterSpacing: '0.04em',
+            }}
+          >
+            {feedSize === 'sm' ? '▲ More' : feedSize === 'md' ? '▲▲ Max' : '▼ Less'}
+          </button>
         </div>
 
-        {/* rows — newest first, max 7 visible */}
+        {/* rows — newest first */}
         <div style={{
-          height: '126px',
+          flex: 1,
+          height: feedSize === 'sm' ? '126px' : feedSize === 'md' ? '260px' : undefined,
+          minHeight: feedSize === 'sm' ? '126px' : feedSize === 'md' ? '260px' : 0,
           overflowY: 'auto',
           scrollbarWidth: 'thin',
           scrollbarColor: 'rgba(50,65,85,0.5) transparent',
