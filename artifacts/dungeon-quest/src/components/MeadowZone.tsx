@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '@/game/useGame';
+import type { DropLogEntry } from '@/game/types';
 
 const GATHER_MS_NORMAL = 10_000;
 const GATHER_MS_RUSH   = 3_000;
@@ -163,6 +164,14 @@ export function MeadowZone() {
   const rushSecs     = rushSecsLeft % 60;
 
   const totalLevels = NODES.reduce((s, n) => s + nodeLevel[n.key], 0);
+
+  // Filter drop log to gathering-only entries (meadow nodes + field nodes)
+  const gatherDrops = useMemo<DropLogEntry[]>(() => {
+    const entries = (state.dropLog ?? []).filter(
+      e => e.source.includes('meadow') || e.source.includes(' node')
+    );
+    return entries.slice(-20).reverse();
+  }, [state.dropLog]);
 
   return (
     <div className="flex flex-col h-full zone-meadow" style={{ position: 'relative', overflow: 'hidden', background: 'rgba(6,8,14,0.99)' }}>
@@ -445,6 +454,71 @@ export function MeadowZone() {
               <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.5)' }}>{node.resource}</span>
             </div>
           ))}
+        </div>
+
+        {/* ── GATHERING DROP FEED ── */}
+        <div style={{
+          borderTop: '1px solid rgba(74,98,120,0.4)',
+          background: 'rgba(5,7,12,0.98)',
+          flexShrink: 0,
+        }}>
+          <div style={{
+            display: 'flex', alignItems: 'center', gap: '6px',
+            padding: '4px 10px',
+            borderBottom: '1px solid rgba(40,55,75,0.35)',
+          }}>
+            <span style={{ fontSize: '10px', fontWeight: 900, color: '#7ab8a0', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+              ⛏ Drop Feed
+            </span>
+            {gatherDrops.length > 0 && (
+              <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.4)', marginLeft: 'auto' }}>
+                last {Math.min(gatherDrops.length, 20)}
+              </span>
+            )}
+          </div>
+          <div style={{
+            maxHeight: '140px',
+            overflowY: 'auto',
+            scrollbarWidth: 'thin',
+            scrollbarColor: 'rgba(50,65,85,0.5) transparent',
+          }}>
+            {gatherDrops.length === 0 ? (
+              <div style={{ padding: '10px', textAlign: 'center', fontSize: '11px', color: 'rgba(140,160,185,0.3)', fontStyle: 'italic' }}>
+                No drops yet — start gathering to see loot here
+              </div>
+            ) : (
+              <AnimatePresence initial={false}>
+                {gatherDrops.map(entry => (
+                  <motion.div
+                    key={entry.id}
+                    initial={{ opacity: 0, x: -8 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.2 }}
+                    style={{
+                      display: 'flex', alignItems: 'center', gap: '7px',
+                      padding: '3px 10px',
+                      borderBottom: '1px solid rgba(30,42,58,0.4)',
+                    }}
+                  >
+                    <span style={{ fontSize: '14px', lineHeight: 1, flexShrink: 0 }}>{entry.emoji}</span>
+                    <span style={{
+                      fontSize: '11px', fontWeight: 800, color: entry.color,
+                      textShadow: `0 0 6px ${entry.color}55`,
+                      flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                    }}>
+                      {entry.qty > 1 ? `×${entry.qty} ` : ''}{entry.label}
+                    </span>
+                    <span style={{
+                      fontSize: '10px', color: 'rgba(140,160,185,0.4)',
+                      flexShrink: 0, whiteSpace: 'nowrap',
+                    }}>
+                      {entry.source}
+                    </span>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            )}
+          </div>
         </div>
       </div>
 

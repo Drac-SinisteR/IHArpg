@@ -1847,13 +1847,28 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (zerkLv > 0 && meadowRushUntil < Date.now() && Math.random() < 0.003 * zerkLv) {
         meadowRushUntil = Date.now() + 120_000;
       }
+      // Gathering gear drop: 5% per meadow gather tick (all node types)
+      const gatheringBag = [...(state.gatheringBag ?? [])];
+      if (Math.random() < 0.05) {
+        const dropped = GATHERING_GEAR[Math.floor(Math.random() * GATHERING_GEAR.length)];
+        const existingIdx = gatheringBag.findIndex(b => b.id === dropped.id && (b.plusLevel ?? 0) === 0);
+        if (existingIdx >= 0) gatheringBag[existingIdx] = { ...gatheringBag[existingIdx], qty: gatheringBag[existingIdx].qty + 1 };
+        else gatheringBag.push({ id: dropped.id, qty: 1, plusLevel: 0 });
+        _drops.push({ emoji: dropped.emoji, label: dropped.name, qty: 1, source: node + ' meadow', rarity: dropped.rarity, color: dropped.color });
+      }
+      // Gem drop chance on meadow gather: 0.0001%
+      let meadowGems = state.gems ?? 0;
+      if (Math.random() < 0.000001) {
+        meadowGems += 1;
+        _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: node + ' meadow', rarity: 'legendary', color: '#a78bfa' });
+      }
       const logMsg = `🌿 +${finalAmount} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''}${lvlMsg}`;
       const gatherLevelUpToast: GameState['gatherLevelUpToast'] = newLevel > level
         ? { nodeType: node, newLevel }
         : (state.gatherLevelUpToast ?? null);
-      let _base: GameState = { ...state, meadowActiveNode: null, meadowGatherStart: null,
+      let _base: GameState = { ...state, gems: meadowGems, meadowActiveNode: null, meadowGatherStart: null,
         meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
-        fieldMaterials, discoveredMaterials, rareDropToast, gatherLevelUpToast, meadowRushUntil };
+        fieldMaterials, discoveredMaterials, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatheringBag };
       for (const d of _drops) _base = addDrop(_base, d.emoji, d.label, d.qty, d.source, d.rarity, d.color);
       if (hitLimit) {
         return addLog({ ..._base, meadowGatherCount: 0, zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
