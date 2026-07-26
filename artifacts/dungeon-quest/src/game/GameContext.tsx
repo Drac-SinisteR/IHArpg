@@ -265,13 +265,16 @@ function loadSave(): GameState | null {
     if (saved.pitCrystals == null)   saved.pitCrystals    = 0;
     if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
     if (saved.rageLevel  == null)       saved.rageLevel   = 1;
-    saved.rageExpiry = null; // never persist rage across sessions
+    // Preserve active skill expiries across refreshes; only null out ones that have already elapsed.
+    { const _now = Date.now();
+      saved.rageExpiry       = (saved.rageExpiry       && saved.rageExpiry       > _now) ? saved.rageExpiry       : null;
+      saved.ironskinExpiry   = (saved.ironskinExpiry   && saved.ironskinExpiry   > _now) ? saved.ironskinExpiry   : null;
+      saved.burstExpiry      = (saved.burstExpiry      && saved.burstExpiry      > _now) ? saved.burstExpiry      : null;
+      saved.overflowExpiry   = (saved.overflowExpiry   && saved.overflowExpiry   > _now) ? saved.overflowExpiry   : null;
+      saved.exhaustionExpiry = (saved.exhaustionExpiry && saved.exhaustionExpiry > _now) ? saved.exhaustionExpiry : null;
+    }
     if (saved.ironskinLevel == null)    saved.ironskinLevel = 1;
-    saved.ironskinExpiry = null; // never persist ironskin across sessions
     if (saved.burstLevel == null)       saved.burstLevel = 1;
-    saved.burstExpiry = null; // never persist burst across sessions
-    saved.overflowExpiry = null; // never persist overflow across sessions
-    saved.exhaustionExpiry = null; // never persist exhaustion across sessions
     if (saved.overflowLevel == null)            saved.overflowLevel = 1;
     if (saved.overflowXp == null)               saved.overflowXp = 0;
     if (saved.overflowTotalActivations == null) saved.overflowTotalActivations = 0;
@@ -2380,8 +2383,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const serverSave: GameState = {
         ...serverRaw,
         phase: TRANSIENT_PHASES.has(serverRaw.phase) ? 'idle' : serverRaw.phase,
-        rageExpiry: null, ironskinExpiry: null, burstExpiry: null,
-        overflowExpiry: null, exhaustionExpiry: null,
+        // Preserve skill expiries that haven't elapsed yet; null out stale ones.
+        rageExpiry:       (serverRaw.rageExpiry       && serverRaw.rageExpiry       > Date.now()) ? serverRaw.rageExpiry       : null,
+        ironskinExpiry:   (serverRaw.ironskinExpiry   && serverRaw.ironskinExpiry   > Date.now()) ? serverRaw.ironskinExpiry   : null,
+        burstExpiry:      (serverRaw.burstExpiry      && serverRaw.burstExpiry      > Date.now()) ? serverRaw.burstExpiry      : null,
+        overflowExpiry:   (serverRaw.overflowExpiry   && serverRaw.overflowExpiry   > Date.now()) ? serverRaw.overflowExpiry   : null,
+        exhaustionExpiry: (serverRaw.exhaustionExpiry && serverRaw.exhaustionExpiry > Date.now()) ? serverRaw.exhaustionExpiry : null,
         rareDropToast: null,
         enemy: serverRaw.enemy && serverRaw.enemy.hp <= 0
           ? { ...serverRaw.enemy, hp: serverRaw.enemy.maxHp }
