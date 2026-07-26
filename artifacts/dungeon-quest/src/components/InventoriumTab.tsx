@@ -659,6 +659,42 @@ const INVENTORIUM_SAVE_ACTIONS = new Set([
 
 // ── Gear Sets Section ─────────────────────────────────────────────────────────
 const CRAFT_SLOT_EMOJI: Record<string, string> = { weapon: '⚔️', armor: '🛡️', ring: '💍', necklace: '📿', talisman: '🔮' };
+const CRAFT_SLOT_LABEL: Record<string, string> = { weapon: 'Weapon', armor: 'Armour', ring: 'Ring', necklace: 'Necklace', talisman: 'Talisman' };
+const GATHER_SLOT_LABEL: Record<string, string> = { tool: 'Tool', armor: 'Armour', ring: 'Ring', necklace: 'Necklace', talisman: 'Talisman' };
+
+/** Single slot row used in the gear-set detail panel */
+function GearSetSlotRow({
+  emoji, label, name, plusLevel, rarityColor, isGathering,
+}: {
+  emoji: string; label: string; name: string | null;
+  plusLevel?: number; rarityColor?: string; isGathering?: boolean;
+}) {
+  const filled = name !== null;
+  return (
+    <div className="flex items-center gap-1.5 rounded px-1.5 py-[3px]"
+      style={{
+        background: filled ? (isGathering && rarityColor ? `${rarityColor}12` : 'rgba(60,80,110,0.22)') : G.ashRedDim,
+        border: filled ? (isGathering && rarityColor ? `1px solid ${rarityColor}28` : '1px solid rgba(90,120,160,0.25)') : G.sectionBdr,
+      }}>
+      <span className="text-sm leading-none w-5 text-center flex-shrink-0">{emoji}</span>
+      <span className="text-[10px] w-14 flex-shrink-0" style={{ color: G.boneDim }}>{label}</span>
+      {filled ? (
+        <span className="text-[11px] font-semibold truncate flex-1 leading-tight"
+          style={{ color: isGathering && rarityColor ? rarityColor : G.bone }}>
+          {name}
+        </span>
+      ) : (
+        <span className="text-[11px] flex-1 italic" style={{ color: G.boneDim, opacity: 0.4 }}>—</span>
+      )}
+      {filled && (plusLevel ?? 0) > 0 && (
+        <span className="text-[10px] font-black flex-shrink-0"
+          style={{ color: isGathering ? '#4ade80' : '#a78bfa' }}>
+          +{plusLevel}
+        </span>
+      )}
+    </div>
+  );
+}
 
 function GearSetsSection({
   sets, dispatch, saveGame,
@@ -736,57 +772,55 @@ function GearSetsSection({
             </button>
           )}
 
-          {/* Combat gear preview */}
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>Combat</div>
-            <div className="grid grid-cols-5 gap-0.5">
-              {SLOT_ORDER.map(slot => {
-                const item = (gearSet.craftedEquipment as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
-                const def = item ? getGearDef(slot, item.typeId, item.tier) : null;
-                const pl = item?.plusLevel ?? 0;
-                return (
-                  <div key={slot} className="flex flex-col items-center justify-center rounded py-1.5 gap-0.5"
-                    style={{ background: def ? 'rgba(60,80,110,0.3)' : G.ashRedDim, border: G.rowBdr }}>
-                    <span className="text-base leading-none">{def ? def.emoji : CRAFT_SLOT_EMOJI[slot]}</span>
-                    {def && pl > 0 && <span className="text-[9px] font-black leading-none" style={{ color: '#a78bfa' }}>+{pl}</span>}
-                    {!def && <span className="text-[9px] leading-none" style={{ color: G.boneDim, opacity: 0.4 }}>—</span>}
-                  </div>
-                );
-              })}
-            </div>
+          {/* ── Combat slots ── */}
+          <div className="flex flex-col gap-0.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>⚔️ Combat gear</div>
+            {SLOT_ORDER.map(slot => {
+              const item = (gearSet.craftedEquipment as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
+              const def = item ? getGearDef(slot, item.typeId, item.tier) : null;
+              return (
+                <GearSetSlotRow
+                  key={slot}
+                  emoji={def ? def.emoji : CRAFT_SLOT_EMOJI[slot]}
+                  label={CRAFT_SLOT_LABEL[slot]}
+                  name={def ? def.name : null}
+                  plusLevel={item?.plusLevel ?? 0}
+                />
+              );
+            })}
           </div>
 
-          {/* Gathering gear preview */}
-          <div>
-            <div className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>Gathering</div>
-            <div className="grid grid-cols-5 gap-0.5">
-              {GATHER_SLOT_ORDER.map(slot => {
-                const item = (gearSet.gatheringEquipment as Record<string, { id: string; plusLevel: number } | undefined>)[slot];
-                const def = item ? GATHERING_GEAR_BY_ID[item.id] : null;
-                const pl = item?.plusLevel ?? 0;
-                const rc = def ? (GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8') : 'transparent';
-                return (
-                  <div key={slot} className="flex flex-col items-center justify-center rounded py-1.5 gap-0.5"
-                    style={{ background: def ? `${rc}15` : G.ashRedDim, border: def ? `1px solid ${rc}30` : G.rowBdr }}>
-                    <span className="text-base leading-none">{def ? def.emoji : GATHER_SLOT_EMOJI[slot]}</span>
-                    {def && pl > 0 && <span className="text-[9px] font-black leading-none" style={{ color: '#4ade80' }}>+{pl}</span>}
-                    {!def && <span className="text-[9px] leading-none" style={{ color: G.boneDim, opacity: 0.4 }}>—</span>}
-                  </div>
-                );
-              })}
-            </div>
+          {/* ── Gathering slots ── */}
+          <div className="flex flex-col gap-0.5">
+            <div className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>🌿 Gathering gear</div>
+            {GATHER_SLOT_ORDER.map(slot => {
+              const item = (gearSet.gatheringEquipment as Record<string, { id: string; plusLevel: number } | undefined>)[slot];
+              const def = item ? GATHERING_GEAR_BY_ID[item.id] : null;
+              const rc = def ? (GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8') : undefined;
+              return (
+                <GearSetSlotRow
+                  key={slot}
+                  emoji={def ? def.emoji : GATHER_SLOT_EMOJI[slot]}
+                  label={GATHER_SLOT_LABEL[slot]}
+                  name={def ? def.name : null}
+                  plusLevel={item?.plusLevel ?? 0}
+                  rarityColor={rc}
+                  isGathering
+                />
+              );
+            })}
           </div>
 
           {/* Actions */}
-          <div className="flex gap-1.5">
+          <div className="flex gap-1.5 pt-0.5">
             <button onClick={doLoad}
               className="flex-1 py-1 rounded text-xs font-bold transition-colors"
               style={{ background: 'rgba(20,80,40,0.5)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.35)', cursor: 'pointer' }}>
-              ▶ Load
+              ▶ Load set
             </button>
             <button onClick={() => doSave(gearSet.name)}
               className="flex-1 py-1 rounded text-xs font-bold transition-colors"
-              style={{ background: 'rgba(40,60,90,0.45)', color: G.redBright, border: '1px solid rgba(100,160,210,0.35)', cursor: 'pointer' }}>
+              style={{ background: 'rgba(40,60,90,0.45)', color: '#93c5fd', border: '1px solid rgba(100,160,210,0.35)', cursor: 'pointer' }}>
               💾 Overwrite
             </button>
             <button onClick={doDelete}
@@ -802,7 +836,7 @@ function GearSetsSection({
           <button
             onClick={() => { dispatch({ type: 'SAVE_GEAR_SET', payload: { index: activeTab, name: `Set ${activeTab + 1}` } }); setTimeout(saveGame, 0); }}
             className="flex-shrink-0 px-2.5 py-1 rounded text-xs font-bold"
-            style={{ background: 'rgba(40,60,90,0.45)', color: G.redBright, border: '1px solid rgba(100,160,210,0.35)', cursor: 'pointer' }}>
+            style={{ background: 'rgba(40,60,90,0.45)', color: '#93c5fd', border: '1px solid rgba(100,160,210,0.35)', cursor: 'pointer' }}>
             💾 Save current
           </button>
         </div>

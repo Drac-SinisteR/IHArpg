@@ -1050,9 +1050,26 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (hpDelta > 0) p.hp = Math.min(p.maxHp, p.hp + Math.floor(hpDelta * 0.5));
         else p.hp = Math.min(p.hp, p.maxHp);
       }
+      // Slots are shared — kick out any gathering piece occupying this slot.
+      // crafted "weapon" shares with gathering "tool"; all others share by name.
+      const _ecGatherSlot = slot === 'weapon' ? 'tool' : slot;
+      const _ecGE = (state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>;
+      const _ecGCur = _ecGE[_ecGatherSlot];
+      let gatheringBag = state.gatheringBag ?? [];
+      let gatheringEquipment: typeof state.gatheringEquipment = state.gatheringEquipment ?? {};
+      if (_ecGCur) {
+        const _ecBag = [...gatheringBag];
+        const _ecBI = _ecBag.findIndex(b => b.id === _ecGCur.id && b.plusLevel === _ecGCur.plusLevel);
+        if (_ecBI >= 0) _ecBag[_ecBI] = { ..._ecBag[_ecBI], qty: _ecBag[_ecBI].qty + 1 };
+        else _ecBag.push({ id: _ecGCur.id, qty: 1, plusLevel: _ecGCur.plusLevel });
+        const _ecNewGE = { ..._ecGE } as Record<string, { id: string; plusLevel: number } | undefined>;
+        delete _ecNewGE[_ecGatherSlot];
+        gatheringBag = _ecBag;
+        gatheringEquipment = _ecNewGE;
+      }
       const craftedEquipment = { ...(state.craftedEquipment ?? {}), [slot]: { typeId, tier, plusLevel: pl } };
       const plusStr = pl > 0 ? ` +${pl}` : '';
-      return grantNewTitles(addLog({ ...state, player: p, craftedEquipment }, `✅ Equipped ${def.name}${plusStr}!`, 'system'));
+      return grantNewTitles(addLog({ ...state, player: p, craftedEquipment, gatheringBag, gatheringEquipment }, `✅ Equipped ${def.name}${plusStr}!`, 'system'));
     }
     case 'UNEQUIP_CRAFTED_ITEM': {
       const { slot } = action.payload;
@@ -1656,7 +1673,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const _ggBag = [...(state.gatheringBag ?? [])];
       const _ggIdx = _ggBag.findIndex(b => b.id === _ggId && (b.plusLevel ?? 0) === _ggPl);
       if (_ggIdx < 0) return state; // not in bag
-      // Return currently equipped item (same slot) to bag
+      // Return currently equipped gathering item (same slot) to bag
       const _ggCur = ((state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>)[_ggDef.slot];
       if (_ggCur && (_ggCur.id !== _ggId || _ggCur.plusLevel !== _ggPl)) {
         const _ggBackIdx = _ggBag.findIndex(b => b.id === _ggCur.id && (b.plusLevel ?? 0) === _ggCur.plusLevel);
@@ -1667,8 +1684,34 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (_ggBag[_ggIdx].qty <= 1) _ggBag.splice(_ggIdx, 1);
       else _ggBag[_ggIdx] = { ..._ggBag[_ggIdx], qty: _ggBag[_ggIdx].qty - 1 };
       const _ggEquip = { ...(state.gatheringEquipment ?? {}), [_ggDef.slot]: { id: _ggId, plusLevel: _ggPl } };
+      // Slots are shared — kick out any crafted piece occupying this slot.
+      // gathering "tool" shares with crafted "weapon"; all others share by name.
+      const _ggCraftSlot = (_ggDef.slot === 'tool' ? 'weapon' : _ggDef.slot) as import('./types').CraftedGearSlot;
+      const _ggCE = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
+      const _ggCraftCur = _ggCE[_ggCraftSlot];
+      let craftedEquipment: typeof state.craftedEquipment = state.craftedEquipment ?? {};
+      let craftedBag = state.craftedBag ?? [];
+      let p = { ...state.player };
+      if (_ggCraftCur) {
+        // Return crafted piece to crafted bag
+        const _ggCB = [...craftedBag];
+        const _ggCBi = _ggCB.findIndex(b => b.slot === _ggCraftSlot && b.typeId === _ggCraftCur.typeId && b.tier === _ggCraftCur.tier && (b.plusLevel ?? 0) === (_ggCraftCur.plusLevel ?? 0));
+        if (_ggCBi >= 0) _ggCB[_ggCBi] = { ..._ggCB[_ggCBi], qty: _ggCB[_ggCBi].qty + 1 };
+        else _ggCB.push({ slot: _ggCraftSlot, typeId: _ggCraftCur.typeId, tier: _ggCraftCur.tier, qty: 1, plusLevel: _ggCraftCur.plusLevel ?? 0 });
+        craftedBag = _ggCB;
+        // Adjust HP from removed crafted piece
+        const _ggCDef = getGearDef(_ggCraftSlot, _ggCraftCur.typeId, _ggCraftCur.tier);
+        const _ggCHp = Math.round((_ggCDef?.stats.hp ?? 0) * (1 + (_ggCraftCur.plusLevel ?? 0) * 0.05));
+        if (_ggCHp > 0) {
+          p.maxHp = Math.max(p.maxHp - _ggCHp, 1);
+          p.hp = Math.min(p.hp, p.maxHp);
+        }
+        const _ggNewCE = { ..._ggCE } as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
+        delete _ggNewCE[_ggCraftSlot];
+        craftedEquipment = _ggNewCE;
+      }
       const _ggPlStr = _ggPl > 0 ? ` +${_ggPl}` : '';
-      return addLog({ ...state, gatheringBag: _ggBag, gatheringEquipment: _ggEquip }, `✅ Equipped ${_ggDef.name}${_ggPlStr}!`, 'system');
+      return addLog({ ...state, player: p, gatheringBag: _ggBag, gatheringEquipment: _ggEquip, craftedEquipment, craftedBag }, `✅ Equipped ${_ggDef.name}${_ggPlStr}!`, 'system');
     }
 
     case 'UNEQUIP_GATHER_GEAR': {

@@ -345,204 +345,154 @@ export function PlayerStatsPanel() {
       <StatRow icon="🪨"  label="Stone"  value={fmtC(stone)}       valueColor="#fdba74" />
       <StatRow icon="🐟"  label="Fish"   value={fmtC(fish)}        valueColor="#67e8f9" />
 
-      {/* ── Crafted Gear ─────────────────────────────────────────── */}
-      <div
-        className="px-3 pt-2 pb-0.5 text-[13px] font-black uppercase tracking-wider border-b flex items-center gap-2"
-        style={{ color: G.accent, borderBottom: G.sectionBdr }}
-      >
-        <span>Crafted Gear</span>
-        {equippedCount > 0 && (
-          <span
-            className="ml-auto text-[12px] font-black px-1.5 py-px rounded-full"
-            style={{ background: G.ash, color: G.bright }}
-          >
-            {equippedCount}/5
-          </span>
-        )}
-      </div>
+      {/* ── Equipped Gear (5 shared slots) ───────────────────────────── */}
+      {(() => {
+        const ge = (state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>;
+        const PCT_STATS = new Set(['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill']);
 
-      <div className="px-2 py-1.5 flex flex-col gap-1.5">
-        {SLOT_ORDER.map(slot => {
-          const meta = SLOT_META[slot];
-          const eq   = ce[slot];
-          const def  = eq ? getGearDef(slot, eq.typeId, eq.tier) : null;
+        // 5 unified slots. Each slot can hold a crafted OR gathering piece, never both.
+        // "weapon" (crafted) and "tool" (gathering) share the same physical slot.
+        const UNIFIED: { craftSlot: CraftedGearSlot; gatherSlot: string; label: string }[] = [
+          { craftSlot: 'weapon',   gatherSlot: 'tool',     label: 'Weapon / Tool' },
+          { craftSlot: 'armor',    gatherSlot: 'armor',    label: 'Armour'        },
+          { craftSlot: 'ring',     gatherSlot: 'ring',     label: 'Ring'          },
+          { craftSlot: 'necklace', gatherSlot: 'necklace', label: 'Necklace'      },
+          { craftSlot: 'talisman', gatherSlot: 'talisman', label: 'Talisman'      },
+        ];
 
-          if (!def || !eq) {
-            return (
-              <div key={slot}
-                className="flex items-center gap-1.5 px-2 py-1 rounded"
-                style={{ background: G.ashDim, border: G.rowBdr }}>
-                <span className="text-sm leading-none opacity-30">{meta.emoji}</span>
-                <span className="text-[13px] italic" style={{ color: G.boneDim }}>
-                  {meta.label} — empty
-                </span>
-              </div>
-            );
-          }
+        const filled = UNIFIED.filter(u => ce[u.craftSlot] || ge[u.gatherSlot]).length;
 
-          const tierLabel = TIER_ROM[eq.tier - 1] ?? `T${eq.tier}`;
-          const plusMult = 1 + (eq.plusLevel ?? 0) * 0.05;
-          const PCT_STATS = new Set(['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill']);
-          const stats = Object.entries(def.stats)
-            .filter(([, v]) => typeof v === 'number' && (v as number) !== 0)
-            .map(([k, v]) => {
-              const raw = v as number;
-              const scaled = PCT_STATS.has(k) ? raw * plusMult : Math.round(raw * plusMult);
-              return [k, scaled] as [string, number];
-            });
-
-          return (
-            <div key={slot}
-              className="rounded px-2 pt-1.5 pb-1"
-              style={{
-                background: G.rowBg,
-                border: G.rowBdr,
-                borderLeft: `3px solid ${meta.color}99`,
-              }}>
-              <div className="flex items-center gap-1 mb-1">
-                <span className="text-sm leading-none flex-shrink-0">{meta.emoji}</span>
-                <span className="text-[12px] font-bold flex-1 leading-tight truncate"
-                  style={{ color: G.bone }}>
-                  {def.name}{(eq.plusLevel ?? 0) > 0 && (
-                    <span style={{ color: '#a78bfa', fontWeight: 900 }}> +{eq.plusLevel}</span>
-                  )}
-                </span>
-                <span className="text-[12px] font-black flex-shrink-0 px-1 py-px rounded"
-                  style={{ background: G.ash, color: G.bright, letterSpacing: '0.05em' }}>
-                  {tierLabel}
-                </span>
-              </div>
-
-              <div className="flex flex-col gap-px">
-                {stats.map(([k, v]) => {
-                  const sm = STAT_META[k];
-                  if (!sm) return null;
-                  return (
-                    <div key={k} className="flex items-center justify-between">
-                      <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>
-                        {sm.label}
-                      </span>
-                      <span className="text-[13px] font-black tabular-nums" style={{ color: G.bright }}>
-                        {fmtGearStat(k, v)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Total crafted bonus summary */}
-      {equippedCount > 0 && (() => {
+        // Combat stat totals (crafted pieces only — gathering bonuses are per-item)
         const totals: Record<string, number> = {};
-        for (const slot of SLOT_ORDER) {
-          const eq = ce[slot];
+        for (const { craftSlot } of UNIFIED) {
+          const eq = ce[craftSlot];
           if (!eq) continue;
-          const def = getGearDef(slot, eq.typeId, eq.tier);
+          const def = getGearDef(craftSlot, eq.typeId, eq.tier);
           if (!def) continue;
           const pm = 1 + (eq.plusLevel ?? 0) * 0.05;
           for (const [k, v] of Object.entries(def.stats)) {
             if (typeof v === 'number' && v !== 0) {
-              const scaled = ['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(k)
-                ? (v as number) * pm
-                : Math.round((v as number) * pm);
+              const scaled = PCT_STATS.has(k) ? (v as number) * pm : Math.round((v as number) * pm);
               totals[k] = (totals[k] ?? 0) + scaled;
             }
           }
         }
-        const parts = Object.entries(totals).filter(([, v]) => v !== 0);
-        if (parts.length === 0) return null;
-        return (
-          <div className="mx-2 mb-2 px-2 py-1.5 rounded"
-            style={{ background: G.rowBg, border: G.rowBdr }}>
-            <div className="text-[12px] font-black uppercase tracking-widest mb-1" style={{ color: G.boneDim }}>
-              Total from gear
-            </div>
-            <div className="flex flex-col gap-px">
-              {parts.map(([k, v]) => {
-                const sm = STAT_META[k];
-                if (!sm) return null;
-                return (
-                  <div key={k} className="flex items-center justify-between">
-                    <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>
-                      {sm.label}
-                    </span>
-                    <span className="text-[13px] font-black tabular-nums" style={{ color: G.bright }}>
-                      {fmtGearStat(k, v)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })()}
+        const totalParts = Object.entries(totals).filter(([, v]) => v !== 0);
 
-      {/* ── Gathering Gear ───────────────────────────────────────────── */}
-      {(() => {
-        const ge = (state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>;
-        const gSlots = [
-          { slot: 'tool',     emoji: '🪓', label: 'Tool'     },
-          { slot: 'armor',    emoji: '🥋', label: 'Armor'    },
-          { slot: 'ring',     emoji: '💍', label: 'Ring'     },
-          { slot: 'necklace', emoji: '📿', label: 'Necklace' },
-          { slot: 'talisman', emoji: '🔮', label: 'Talisman' },
-        ];
-        const gCount = gSlots.filter(s => !!ge[s.slot]).length;
         return (
           <>
             <div className="px-3 pt-2 pb-0.5 text-[13px] font-black uppercase tracking-wider border-b flex items-center gap-2"
               style={{ color: G.accent, borderBottom: G.sectionBdr }}>
-              <span>Gathering Gear</span>
-              {gCount > 0 && (
+              <span>Equipped Gear</span>
+              {filled > 0 && (
                 <span className="ml-auto text-[12px] font-black px-1.5 py-px rounded-full"
-                  style={{ background: G.ash, color: G.bright }}>{gCount}/5</span>
+                  style={{ background: G.ash, color: G.bright }}>{filled}/5</span>
               )}
             </div>
+
             <div className="px-2 py-1.5 flex flex-col gap-1.5">
-              {gSlots.map(({ slot, emoji, label }) => {
-                const eq = ge[slot];
-                const def = eq ? GATHERING_GEAR_BY_ID[eq.id] : null;
-                if (!def || !eq) {
+              {filled === 0 && (
+                <p className="text-[12px] italic px-1" style={{ color: G.boneDim }}>No gear equipped</p>
+              )}
+              {UNIFIED.map(({ craftSlot, gatherSlot, label }) => {
+                const ceq = ce[craftSlot];
+                const geq = ge[gatherSlot];
+
+                // Crafted piece in this slot
+                if (ceq) {
+                  const meta = SLOT_META[craftSlot];
+                  const def = getGearDef(craftSlot, ceq.typeId, ceq.tier)!;
+                  const tierLabel = TIER_ROM[ceq.tier - 1] ?? `T${ceq.tier}`;
+                  const plusMult = 1 + (ceq.plusLevel ?? 0) * 0.05;
+                  const stats = Object.entries(def.stats)
+                    .filter(([, v]) => typeof v === 'number' && (v as number) !== 0)
+                    .map(([k, v]) => {
+                      const raw = v as number;
+                      return [k, PCT_STATS.has(k) ? raw * plusMult : Math.round(raw * plusMult)] as [string, number];
+                    });
                   return (
-                    <div key={slot} className="flex items-center gap-1.5 px-2 py-1 rounded"
-                      style={{ background: G.ashDim, border: G.rowBdr }}>
-                      <span className="text-sm leading-none opacity-30">{emoji}</span>
-                      <span className="text-[13px] italic" style={{ color: G.boneDim }}>{label} — empty</span>
+                    <div key={craftSlot} className="rounded px-2 pt-1.5 pb-1"
+                      style={{ background: G.rowBg, border: G.rowBdr, borderLeft: `3px solid ${meta.color}99` }}>
+                      <div className="flex items-center gap-1 mb-1">
+                        <span className="text-sm leading-none flex-shrink-0">{meta.emoji}</span>
+                        <span className="text-[12px] font-bold flex-1 leading-tight truncate" style={{ color: G.bone }}>
+                          {def.name}{(ceq.plusLevel ?? 0) > 0 && <span style={{ color: '#a78bfa', fontWeight: 900 }}> +{ceq.plusLevel}</span>}
+                        </span>
+                        <span className="text-[12px] font-black flex-shrink-0 px-1 py-px rounded"
+                          style={{ background: G.ash, color: G.bright, letterSpacing: '0.05em' }}>{tierLabel}</span>
+                      </div>
+                      <div className="flex flex-col gap-px">
+                        {stats.map(([k, v]) => {
+                          const sm = STAT_META[k];
+                          if (!sm) return null;
+                          return (
+                            <div key={k} className="flex items-center justify-between">
+                              <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>{sm.label}</span>
+                              <span className="text-[13px] font-black tabular-nums" style={{ color: G.bright }}>{fmtGearStat(k, v)}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                   );
                 }
-                const rc = GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8';
-                const plMult = 1 + eq.plusLevel * 0.05;
-                const bonuses: [string, string][] = [];
-                if (def.yieldPct    > 0) bonuses.push(['Yield',     `+${(def.yieldPct    * plMult).toFixed(1)}%`]);
-                if (def.nodeFindPct > 0) bonuses.push(['Node Find', `+${(def.nodeFindPct * plMult).toFixed(1)}%`]);
-                if (def.tierPct     > 0) bonuses.push(['Tier Luck', `+${(def.tierPct     * plMult).toFixed(1)}%`]);
-                return (
-                  <div key={slot} className="rounded px-2 pt-1.5 pb-1"
-                    style={{ background: G.rowBg, border: G.rowBdr, borderLeft: `3px solid ${rc}88` }}>
-                    <div className="flex items-center gap-1 mb-0.5">
-                      <span className="text-sm leading-none flex-shrink-0">{def.emoji}</span>
-                      <span className="text-[12px] font-bold flex-1 leading-tight truncate" style={{ color: rc }}>
-                        {def.name}
-                        {eq.plusLevel > 0 && <span style={{ color: '#a78bfa', fontWeight: 900 }}> +{eq.plusLevel}</span>}
-                      </span>
-                      <span className="text-[11px] font-bold capitalize" style={{ color: rc, opacity: 0.7 }}>{def.rarity}</span>
+
+                // Gathering piece in this slot
+                if (geq) {
+                  const def = GATHERING_GEAR_BY_ID[geq.id]!;
+                  const rc = GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8';
+                  const plMult = 1 + geq.plusLevel * 0.05;
+                  const bonuses: [string, string][] = [];
+                  if (def.yieldPct    > 0) bonuses.push(['Yield',     `+${(def.yieldPct    * plMult).toFixed(1)}%`]);
+                  if (def.nodeFindPct > 0) bonuses.push(['Node Find', `+${(def.nodeFindPct * plMult).toFixed(1)}%`]);
+                  if (def.tierPct     > 0) bonuses.push(['Tier Luck', `+${(def.tierPct     * plMult).toFixed(1)}%`]);
+                  return (
+                    <div key={gatherSlot} className="rounded px-2 pt-1.5 pb-1"
+                      style={{ background: G.rowBg, border: G.rowBdr, borderLeft: `3px solid ${rc}88` }}>
+                      <div className="flex items-center gap-1 mb-0.5">
+                        <span className="text-sm leading-none flex-shrink-0">{def.emoji}</span>
+                        <span className="text-[12px] font-bold flex-1 leading-tight truncate" style={{ color: rc }}>
+                          {def.name}{geq.plusLevel > 0 && <span style={{ color: '#a78bfa', fontWeight: 900 }}> +{geq.plusLevel}</span>}
+                        </span>
+                        <span className="text-[11px] font-bold capitalize" style={{ color: rc, opacity: 0.7 }}>{def.rarity}</span>
+                      </div>
+                      <div className="flex flex-col gap-px">
+                        {bonuses.map(([k, v]) => (
+                          <div key={k} className="flex items-center justify-between">
+                            <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>{k}</span>
+                            <span className="text-[13px] font-black tabular-nums" style={{ color: '#4ade80' }}>{v}</span>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                    <div className="flex flex-col gap-px">
-                      {bonuses.map(([k, v]) => (
-                        <div key={k} className="flex items-center justify-between">
-                          <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>{k}</span>
-                          <span className="text-[13px] font-black tabular-nums" style={{ color: '#4ade80' }}>{v}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
+                  );
+                }
+
+                // Empty slot — skip (don't show clutter)
+                return null;
               })}
             </div>
+
+            {/* Total combat bonus summary */}
+            {totalParts.length > 0 && (
+              <div className="mx-2 mb-2 px-2 py-1.5 rounded" style={{ background: G.rowBg, border: G.rowBdr }}>
+                <div className="text-[12px] font-black uppercase tracking-widest mb-1" style={{ color: G.boneDim }}>
+                  Total combat bonus
+                </div>
+                <div className="flex flex-col gap-px">
+                  {totalParts.map(([k, v]) => {
+                    const sm = STAT_META[k];
+                    if (!sm) return null;
+                    return (
+                      <div key={k} className="flex items-center justify-between">
+                        <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>{sm.label}</span>
+                        <span className="text-[13px] font-black tabular-nums" style={{ color: G.bright }}>{fmtGearStat(k, v)}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </>
         );
       })()}
