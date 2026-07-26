@@ -1351,6 +1351,8 @@ function EnchantPane() {
                 const plMult   = 1 + g.pl * 0.05;
                 const nextMult = 1 + (g.pl + 1) * 0.05;
                 const stats    = Object.entries(g.def!.stats).filter(([, v]) => v && (v as number) !== 0);
+                const goldCost = (g.pl + 1) * 100_000;
+                const canAfford = state.player.gold >= goldCost;
                 return (
                   <div key={`${g.slot}:${g.typeId}:${g.tier}:${g.pl}`}
                     className="rounded-xl border p-3 flex flex-col gap-2"
@@ -1369,12 +1371,15 @@ function EnchantPane() {
                         <div className="text-xs mt-0.5" style={{ color: G.boneDim }}>
                           <span style={{ color: '#c084fc', fontWeight: 700 }}>×{g.qty}</span> owned ·
                           <span style={{ color: '#fbbf24', fontWeight: 700 }}> {chancePct}%</span> chance → <span style={{ color: '#c084fc', fontWeight: 700 }}>+{g.pl + 1}</span>
+                          {' · '}
+                          <span style={{ color: canAfford ? '#fbbf24' : '#f87171', fontWeight: 700 }}>💰 {goldCost.toLocaleString()}g</span>
                         </div>
                       </div>
                       <button
                         onClick={() => dispatch({ type: 'ENCHANT_GEAR', payload: { slot: g.slot, typeId: g.typeId, tier: g.tier, plusLevel: g.pl } })}
+                        disabled={!canAfford}
                         className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
-                        style={{ background: 'rgba(80,20,160,0.5)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.6)', cursor: 'pointer' }}>
+                        style={{ background: canAfford ? 'rgba(80,20,160,0.5)' : 'rgba(40,40,40,0.4)', color: canAfford ? '#c084fc' : '#6b7280', border: `1px solid ${canAfford ? 'rgba(120,60,200,0.6)' : 'rgba(80,80,80,0.4)'}`, cursor: canAfford ? 'pointer' : 'not-allowed', opacity: canAfford ? 1 : 0.6 }}>
                         ✨ Enchant
                       </button>
                     </div>
@@ -1413,6 +1418,8 @@ function EnchantPane() {
                 if (g.def.yieldPct > 0)    gStats.push({ key: '🌿 Yield',     cur: `+${(g.def.yieldPct    * plMult).toFixed(1)}%`, next: `+${(g.def.yieldPct    * nextMult).toFixed(1)}%` });
                 if (g.def.nodeFindPct > 0) gStats.push({ key: '🔍 Node Find', cur: `+${(g.def.nodeFindPct * plMult).toFixed(1)}%`, next: `+${(g.def.nodeFindPct * nextMult).toFixed(1)}%` });
                 if (g.def.tierPct > 0)     gStats.push({ key: '💎 Tier Luck', cur: `+${(g.def.tierPct     * plMult).toFixed(1)}%`, next: `+${(g.def.tierPct     * nextMult).toFixed(1)}%` });
+                const gGoldCost = (g.pl + 1) * 100_000;
+                const gCanAfford = state.player.gold >= gGoldCost;
                 return (
                   <div key={`${g.id}:${g.pl}`}
                     className="rounded-xl border p-3 flex flex-col gap-2"
@@ -1430,12 +1437,15 @@ function EnchantPane() {
                         <div className="text-xs mt-0.5" style={{ color: G.boneDim }}>
                           <span style={{ color: '#c084fc', fontWeight: 700 }}>×{g.qty}</span> owned ·
                           <span style={{ color: '#fbbf24', fontWeight: 700 }}> {chancePct}%</span> chance → <span style={{ color: '#c084fc', fontWeight: 700 }}>+{g.pl + 1}</span>
+                          {' · '}
+                          <span style={{ color: gCanAfford ? '#fbbf24' : '#f87171', fontWeight: 700 }}>💰 {gGoldCost.toLocaleString()}g</span>
                         </div>
                       </div>
                       <button
                         onClick={() => dispatch({ type: 'ENCHANT_GATHER_GEAR', payload: { id: g.id, plusLevel: g.pl } })}
+                        disabled={!gCanAfford}
                         className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
-                        style={{ background: 'rgba(20,80,40,0.5)', color: '#4ade80', border: `1px solid ${rc}60`, cursor: 'pointer' }}>
+                        style={{ background: gCanAfford ? 'rgba(20,80,40,0.5)' : 'rgba(40,40,40,0.4)', color: gCanAfford ? '#4ade80' : '#6b7280', border: `1px solid ${gCanAfford ? `${rc}60` : 'rgba(80,80,80,0.4)'}`, cursor: gCanAfford ? 'pointer' : 'not-allowed', opacity: gCanAfford ? 1 : 0.6 }}>
                         ✨ Enchant
                       </button>
                     </div>

@@ -1737,6 +1737,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const _egBag = [...(state.gatheringBag ?? [])];
       const _egIdx = _egBag.findIndex(b => b.id === _egId && (b.plusLevel ?? 0) === _egPl);
       if (_egIdx < 0 || _egBag[_egIdx].qty < 5) return state;
+      // Gold cost: 100,000 × target plus level
+      const _egGoldCost = (_egPl + 1) * 100_000;
+      if (state.player.gold < _egGoldCost) return state;
       // Same success curve as ENCHANT_GEAR
       const _egEncLvl = state.player.enchanterLevel ?? 1;
       let _egBase: number;
@@ -1747,7 +1750,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       else if (_egPl <= 49) _egBase = 0.05;
       else                   _egBase = 0.025;
       const _egChance = Math.min(1, _egBase + (_egEncLvl - 1) * 0.0025);
-      // Consume 5 copies
+      // Consume 5 copies + deduct gold
       if (_egBag[_egIdx].qty <= 5) _egBag.splice(_egIdx, 1);
       else _egBag[_egIdx] = { ..._egBag[_egIdx], qty: _egBag[_egIdx].qty - 5 };
       const _egPlStr = _egPl > 0 ? ` +${_egPl}` : '';
@@ -1759,13 +1762,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (_egExist >= 0) _egBag[_egExist] = { ..._egBag[_egExist], qty: _egBag[_egExist].qty + 1 };
         else _egBag.push({ id: _egId, qty: 1, plusLevel: _egNewPl });
         const _egNewEncLvl = _egEncLvl + 1;
-        const player = { ...state.player, enchanterLevel: _egNewEncLvl };
+        const player = { ...state.player, enchanterLevel: _egNewEncLvl, gold: state.player.gold - _egGoldCost };
         const enchantResultToast = { success: true, itemName: _egName, newPlusLevel: _egNewPl, ts: Date.now() };
         return addLog({ ...state, player, gatheringBag: _egBag, enchantResultToast },
           `✨ Enchant SUCCESS! ${_egDef.emoji} ${_egName} → +${_egNewPl}! Enchanter Lv.${_egNewEncLvl}!`, 'level-up');
       } else {
+        const player = { ...state.player, gold: state.player.gold - _egGoldCost };
         const enchantResultToast = { success: false, itemName: _egName, ts: Date.now() };
-        return addLog({ ...state, gatheringBag: _egBag, enchantResultToast },
+        return addLog({ ...state, player, gatheringBag: _egBag, enchantResultToast },
           `💔 Enchant FAILED. ${_egDef.emoji} ${_egName} — 5 copies consumed.`, 'system');
       }
     }
@@ -2108,6 +2112,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const bag = [...(state.craftedBag ?? [])];
       const idx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === plusLevel);
       if (idx < 0 || bag[idx].qty < 5) return state;
+      // Gold cost: 100,000 × target plus level
+      const enchantGoldCost = (plusLevel + 1) * 100_000;
+      if (state.player.gold < enchantGoldCost) return state;
       // Compute success chance based on current plus level
       const enchanterLvl = state.player.enchanterLevel ?? 1;
       let baseChance: number;
@@ -2118,7 +2125,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       else if (plusLevel <= 49) baseChance = 0.05;
       else                      baseChance = 0.025;
       const totalChance = Math.min(1, baseChance + (enchanterLvl - 1) * 0.0025);
-      // Consume 5 copies
+      // Consume 5 copies + deduct gold
       if (bag[idx].qty <= 5) bag.splice(idx, 1);
       else bag[idx] = { ...bag[idx], qty: bag[idx].qty - 5 };
       const def = getGearDef(slot as any, typeId, tier);
@@ -2131,13 +2138,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (existIdx >= 0) bag[existIdx] = { ...bag[existIdx], qty: bag[existIdx].qty + 1 };
         else bag.push({ slot, typeId, tier, qty: 1, plusLevel: newPlusLevel });
         const newEncLvl = (state.player.enchanterLevel ?? 1) + 1;
-        const player = { ...state.player, enchanterLevel: newEncLvl };
+        const player = { ...state.player, enchanterLevel: newEncLvl, gold: state.player.gold - enchantGoldCost };
         const enchantResultToast = { success: true, itemName, newPlusLevel, ts: Date.now() };
         return addLog({ ...state, player, craftedBag: bag, enchantResultToast },
           `✨ Enchant SUCCESS! ${def?.emoji ?? ''} ${itemName} → +${newPlusLevel}! Enchanter Lv.${newEncLvl}!`, 'level-up');
       } else {
+        const player = { ...state.player, gold: state.player.gold - enchantGoldCost };
         const enchantResultToast = { success: false, itemName, ts: Date.now() };
-        return addLog({ ...state, craftedBag: bag, enchantResultToast },
+        return addLog({ ...state, player, craftedBag: bag, enchantResultToast },
           `💔 Enchant FAILED. ${def?.emoji ?? ''} ${itemName} — 5 copies consumed.`, 'system');
       }
     }
