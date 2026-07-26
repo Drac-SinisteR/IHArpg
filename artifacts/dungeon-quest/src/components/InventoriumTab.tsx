@@ -2,7 +2,8 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_NODE_DROPS, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
 import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, type CraftedGearSlot } from '@/game/craftingData';
-import type { CraftedBagItem } from '@/game/types';
+import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, GATHER_GEAR_RARITY_COLOR, gatherGearBonusLabel, type GatheringGearDef, type GatheringGearSlot } from '@/game/gatheringGearData';
+import type { CraftedBagItem, GatheringBagItem, GatheringEquipment } from '@/game/types';
 import { fmtN } from '@/lib/utils';
 import type { CraftingNavTarget } from '@/lib/craftingNavStore';
 
@@ -519,9 +520,138 @@ function TierGateProgressSection({
   );
 }
 
+// ── Gathering Gear Section ────────────────────────────────────────────────────
+const GATHER_SLOTS: GatheringGearSlot[] = ['tool', 'armor', 'ring', 'necklace', 'talisman'];
+const GATHER_SLOT_META: Record<GatheringGearSlot, { label: string; emoji: string }> = {
+  tool:     { label: 'Tool',     emoji: '⛏️' },
+  armor:    { label: 'Armor',    emoji: '🛡️' },
+  ring:     { label: 'Ring',     emoji: '💍' },
+  necklace: { label: 'Necklace', emoji: '📿' },
+  talisman: { label: 'Talisman', emoji: '🔮' },
+};
+const GATHER_RARITY_ORDER = ['uncommon', 'rare', 'epic', 'legendary'];
+
+function GatheringGearSection({ gatherBag, gearEquipped, dispatch, saveGame }: {
+  gatherBag: GatheringBagItem[];
+  gearEquipped: GatheringEquipment;
+  dispatch: (a: any) => void;
+  saveGame: () => void;
+}) {
+  const totalInBag = gatherBag.reduce((s, b) => s + b.qty, 0);
+  const eq = gearEquipped as Record<string, { id: string; plusLevel: number } | undefined>;
+  const totalEquipped = GATHER_SLOTS.filter(sl => !!eq[sl]).length;
+  const totalOwned = totalInBag + totalEquipped;
+
+  const sortedBag = [...gatherBag].sort((a, b) => {
+    const da = GATHERING_GEAR_BY_ID[a.id];
+    const db = GATHERING_GEAR_BY_ID[b.id];
+    const ra = GATHER_RARITY_ORDER.indexOf(da?.rarity ?? '');
+    const rb = GATHER_RARITY_ORDER.indexOf(db?.rarity ?? '');
+    if (rb !== ra) return rb - ra;
+    return (b.plusLevel ?? 0) - (a.plusLevel ?? 0);
+  });
+
+  return (
+    <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
+      <Hdr icon="⛏️" label="Gathering Gear" badge={totalOwned > 0 ? `${totalOwned}` : undefined} />
+
+      {/* ── Equipped slots ── */}
+      <div className="flex flex-col gap-0.5 mb-2">
+        {GATHER_SLOTS.map(slot => {
+          const meta = GATHER_SLOT_META[slot];
+          const eqItem = eq[slot];
+          const def = eqItem ? GATHERING_GEAR_BY_ID[eqItem.id] : null;
+          const rc = def ? (GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8') : undefined;
+          const pl = eqItem?.plusLevel ?? 0;
+          return (
+            <div key={slot} className="flex items-center gap-1.5 px-2 py-1 rounded"
+              style={{ background: G.rowBg, border: def ? `1px solid ${rc}40` : G.rowBdr }}>
+              <span className="text-sm leading-none w-5 text-center flex-shrink-0">{meta.emoji}</span>
+              {def ? (
+                <>
+                  <span className="text-base leading-none flex-shrink-0">{def.emoji}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1 flex-wrap">
+                      <span className="text-sm font-bold truncate" style={{ color: rc }}>{def.name}</span>
+                      {pl > 0 && (
+                        <span className="text-xs font-black px-1 rounded" style={{ background: 'rgba(60,20,120,0.45)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>
+                          +{pl}
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[10px]" style={{ color: G.boneDim }}>{gatherGearBonusLabel(def, pl)}</div>
+                  </div>
+                  <button
+                    onClick={() => { dispatch({ type: 'UNEQUIP_GATHER_GEAR', payload: { slot } }); saveGame(); }}
+                    className="text-xs font-black px-1.5 py-0.5 rounded uppercase tracking-wide active:scale-95 flex-shrink-0"
+                    style={{ background: 'rgba(80,20,20,0.5)', color: '#f87171', cursor: 'pointer', border: '1px solid #7f1d1d' }}>
+                    Off
+                  </button>
+                </>
+              ) : (
+                <span className="flex-1 text-xs italic" style={{ color: G.ashRed }}>{meta.label} — empty</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* ── Bag ── */}
+      {sortedBag.length === 0 ? (
+        <div className="text-xs italic px-1" style={{ color: G.ashRed }}>
+          No gathering gear yet — 5% drop per tick from any field node!
+        </div>
+      ) : (
+        <div className="flex flex-col gap-0.5">
+          {sortedBag.map(bagItem => {
+            const def = GATHERING_GEAR_BY_ID[bagItem.id];
+            if (!def) return null;
+            const rc = GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8';
+            const pl = bagItem.plusLevel ?? 0;
+            const eqItem = eq[def.slot];
+            const isEquipped = eqItem?.id === def.id && (eqItem?.plusLevel ?? 0) === pl;
+            return (
+              <div key={`${bagItem.id}:${pl}`} className="flex items-center gap-1.5 px-2 py-1 rounded"
+                style={{ background: G.rowBg, border: `1px solid ${rc}28` }}>
+                <span className="text-base leading-none flex-shrink-0">{def.emoji}</span>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-1 flex-wrap">
+                    <span className="text-sm font-bold truncate" style={{ color: rc }}>{def.name}</span>
+                    {pl > 0 && (
+                      <span className="text-xs font-black px-1 rounded" style={{ background: 'rgba(60,20,120,0.45)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>
+                        +{pl}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[10px]" style={{ color: G.boneDim }}>{gatherGearBonusLabel(def, pl)}</div>
+                </div>
+                <span className="text-xs font-black tabular-nums mr-1" style={{ color: G.redBright }}>×{bagItem.qty}</span>
+                {!isEquipped ? (
+                  <button
+                    onClick={() => { dispatch({ type: 'EQUIP_GATHER_GEAR', payload: { id: def.id, plusLevel: pl } }); saveGame(); }}
+                    className="text-xs font-black px-1.5 py-0.5 rounded uppercase tracking-wide active:scale-95 flex-shrink-0"
+                    style={{ background: 'rgba(20,60,20,0.5)', color: '#4ade80', cursor: 'pointer', border: '1px solid #166534' }}>
+                    Equip
+                  </button>
+                ) : (
+                  <span className="text-xs font-bold px-1.5 py-0.5 rounded flex-shrink-0"
+                    style={{ color: G.ashRed, background: G.ashRedDim, border: `1px solid ${G.ashRed}` }}>
+                    On
+                  </span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main tab ──────────────────────────────────────────────────────────────────
 const INVENTORIUM_SAVE_ACTIONS = new Set([
   'DISMANTLE_GEAR', 'NPC_SELL_GEAR', 'EQUIP_CRAFTED_ITEM', 'UNEQUIP_CRAFTED_ITEM', 'TOGGLE_GEAR_LOCK',
+  'EQUIP_GATHER_GEAR', 'UNEQUIP_GATHER_GEAR', 'ENCHANT_GATHER_GEAR',
 ]);
 
 export function InventoriumTab({
@@ -573,6 +703,14 @@ export function InventoriumTab({
 
       {/* ── Crafted Gear ─────────────────────────────────────── */}
       <CraftedGearSection bag={bag} equipped={eq} dispatch={dispatch} saveGame={saveGame} />
+
+      {/* ── Gathering Gear ───────────────────────────────────── */}
+      <GatheringGearSection
+        gatherBag={state.gatheringBag ?? []}
+        gearEquipped={(state.gatheringEquipment ?? {}) as GatheringEquipment}
+        dispatch={dispatch}
+        saveGame={saveGame}
+      />
 
       {/* ── Tier Gate Progress ───────────────────────────────── */}
       <TierGateProgressSection

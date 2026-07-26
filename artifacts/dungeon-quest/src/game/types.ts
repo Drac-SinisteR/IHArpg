@@ -278,6 +278,32 @@ export interface GameState {
   // Gather Blitz tonic — extra rare-drop rolls per tick (tick-limited)
   gatherBlitzPotionRolls?: number;
   gatherBlitzPotionTicksLeft?: number;
+  // Gathering gear system (dropped from field nodes)
+  gatheringBag?: GatheringBagItem[];
+  gatheringEquipment?: GatheringEquipment;
+}
+
+// ── Gathering Gear ──────────────────────────────────────────────────────────
+export type GatheringGearSlot = 'tool' | 'armor' | 'ring' | 'necklace' | 'talisman';
+
+export interface GatheringBagItem {
+  id: string;
+  qty: number;
+  /** Enchant plus level — 0 = base, +1, +2… Each +1 adds +5% to all gathering bonuses */
+  plusLevel: number;
+}
+
+export interface GatheringEquippedItem {
+  id: string;
+  plusLevel: number;
+}
+
+export interface GatheringEquipment {
+  tool?:     GatheringEquippedItem;
+  armor?:    GatheringEquippedItem;
+  ring?:     GatheringEquippedItem;
+  necklace?: GatheringEquippedItem;
+  talisman?: GatheringEquippedItem;
 }
 
 export type CraftedGearSlot = 'weapon' | 'armor' | 'ring' | 'necklace' | 'talisman';
@@ -406,4 +432,7 @@ export type GameAction =
   | { type: 'ADD_GEMS'; payload: { amount: number } }
   | { type: 'DISMISS_GEM_TOAST' }
   | { type: 'DISMISS_LEVEL_UP' }
-  | { type: 'RESET_TO_FRESH' };
+  | { type: 'RESET_TO_FRESH' }
+  | { type: 'EQUIP_GATHER_GEAR';   payload: { id: string; plusLevel: number } }
+  | { type: 'UNEQUIP_GATHER_GEAR'; payload: { slot: GatheringGearSlot } }
+  | { type: 'ENCHANT_GATHER_GEAR'; payload: { id: string; plusLevel: number } };

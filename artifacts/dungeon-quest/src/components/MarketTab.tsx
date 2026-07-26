@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_DROP_BY_KEY, POTION_TIERS, GATHER_NODE_INFO, MEADOW_POTION_ITEM_BY_KEY, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY } from '@/game/data';
 import { XP_POTION_DEFS, GATHER_POTION_DEFS, ALL_WEAPON_DEFS, ALL_ARMOR_DEFS, ALL_RING_DEFS, ALL_NECKLACE_DEFS, ALL_TALISMAN_DEFS, craftMinLevel, gearItemKey, getGearDef } from '@/game/craftingData';
+import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, GATHER_GEAR_RARITY_COLOR, gatherGearItemKey } from '@/game/gatheringGearData';
 import { fmtN } from '@/lib/utils';
 import { useMarket } from '@/hooks/useMarket';
 import type { MarketListing, MarketTransaction, MarketBuyOrder } from '@/hooks/useMarket';
@@ -229,6 +230,24 @@ export function MarketTab() {
         category: 'crafted', ownedQty: bagItem.qty, minLevel,
       });
     }
+    // Gathering gear from bag — skip equipped items
+    const ggEq = (state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>;
+    for (const bagItem of (state.gatheringBag ?? [])) {
+      if (bagItem.qty <= 0) continue;
+      const ggPl = bagItem.plusLevel ?? 0;
+      const def = GATHERING_GEAR_BY_ID[bagItem.id];
+      if (!def) continue;
+      // Skip if this exact (id, plusLevel) variant is equipped
+      const ggEqSlot = ggEq[def.slot];
+      if (ggEqSlot?.id === bagItem.id && (ggEqSlot?.plusLevel ?? 0) === ggPl) continue;
+      const plusSuffix = ggPl > 0 ? ` +${ggPl}` : '';
+      out.push({
+        key: gatherGearItemKey(bagItem.id, ggPl),
+        label: `${def.name}${plusSuffix}`, emoji: def.emoji,
+        rarity: def.rarity, color: GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8',
+        category: 'crafted', ownedQty: bagItem.qty,
+      });
+    }
     // XP Elixirs
     for (const pot of XP_POTION_DEFS) {
       const qty = (state.fieldMaterials ?? {})[pot.key] ?? 0;
@@ -246,7 +265,7 @@ export function MarketTab() {
         rarity: 'uncommon', color: '#34d399', category: 'crafted', ownedQty: qty, minLevel });
     }
     return out.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
-  }, [state.fieldMaterials, state.meadowResources, state.player, state.skyFortressMaterials, state.craftedBag]);
+  }, [state.fieldMaterials, state.meadowResources, state.player, state.skyFortressMaterials, state.craftedBag, state.gatheringBag, state.gatheringEquipment]);
 
   /* ── full catalog for buy-order item picker ─────────────────────────────── */
   const fullCatalog = useMemo((): SellableItem[] => {
@@ -304,6 +323,15 @@ export function MarketTab() {
       items.push({ key: pot.key, label: pot.name, emoji: pot.emoji,
         rarity: 'uncommon', color: '#34d399', category: 'crafted', ownedQty: 0,
         minLevel: craftMinLevel(pot.recipe.map(r => r.materialId)) });
+    }
+    // All Gathering Gear (base tier only — +N variants appear in sellable when owned)
+    for (const def of GATHERING_GEAR) {
+      items.push({
+        key: gatherGearItemKey(def.id, 0),
+        label: def.name, emoji: def.emoji,
+        rarity: def.rarity, color: GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8',
+        category: 'crafted', ownedQty: 0,
+      });
     }
     return items.sort((a, b) => (RARITY_ORDER[a.rarity] ?? 0) - (RARITY_ORDER[b.rarity] ?? 0));
   }, []);

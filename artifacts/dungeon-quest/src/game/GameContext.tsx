@@ -3,6 +3,7 @@ import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem, CraftLogEntry, CraftSkill, CraftingSkills } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
 import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, COMBAT_RAGE_POTION_BY_KEY, COMBAT_BLITZ_POTION_BY_KEY, GATHER_RAGE_POTION_BY_KEY, GATHER_BLITZ_POTION_BY_KEY, parseGearItemKey, craftFailChance, craftUpgradeChance, gearGoldValue } from './craftingData';
+import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, computeGatheringBonuses, gatherGearItemKey, parseGatherGearKey } from './gatheringGearData';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
@@ -189,6 +190,8 @@ function createInitialState(): GameState {
     gatherRagePotionTicksLeft: 0,
     gatherBlitzPotionRolls: 0,
     gatherBlitzPotionTicksLeft: 0,
+    gatheringBag: [],
+    gatheringEquipment: {},
   };
 }
 
@@ -346,6 +349,21 @@ function loadSave(): GameState | null {
     if (saved.gatherRagePotionTicksLeft == null) saved.gatherRagePotionTicksLeft = 0;
     if (saved.gatherBlitzPotionRolls == null) saved.gatherBlitzPotionRolls = 0;
     if (saved.gatherBlitzPotionTicksLeft == null) saved.gatherBlitzPotionTicksLeft = 0;
+    if (!saved.gatheringBag) saved.gatheringBag = [];
+    // Migrate: add plusLevel:0 to old GatheringBagItem entries that lack it
+    saved.gatheringBag = (saved.gatheringBag as any[]).map((b: any) =>
+      b.plusLevel != null ? b : { ...b, plusLevel: 0 }
+    );
+    if (!saved.gatheringEquipment) saved.gatheringEquipment = {};
+    // Migrate: old format stored plain id strings; new format stores { id, plusLevel }
+    {
+      const oldEq = saved.gatheringEquipment as Record<string, any>;
+      for (const slot of Object.keys(oldEq)) {
+        if (typeof oldEq[slot] === 'string') {
+          oldEq[slot] = { id: oldEq[slot], plusLevel: 0 };
+        }
+      }
+    }
     // Never persist XP potion or combat potions across sessions
     saved.combatXpPotionExpiry = null;
     saved.combatRagePotionExpiry = null;
@@ -651,11 +669,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         (_nfFullTiers > 0 ? 500 * (Math.pow(1.2, _nfFullTiers) - 1) : 0)
         + Math.pow(1.2, _nfFullTiers) * _nfRemainder
       );
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.0025 + 0.001 * nodeLureLv + nodeSpawnBonus)) {
+      const { nodeFindMult: _gearNodeFindMult, tierBonus: _gearTierBonus } = computeGatheringBonuses(state.gatheringEquipment ?? {});
+      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.0025 + 0.001 * nodeLureLv + nodeSpawnBonus) * _gearNodeFindMult) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
         const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
         const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
-        const tier = rollFieldNodeTier(gatherLevel, nodeRarityBonus);
+        const tier = rollFieldNodeTier(gatherLevel, nodeRarityBonus + _gearTierBonus);
         const tierDef = FIELD_NODE_TIERS[tier - 1];
         const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
         const levelBonus = Math.floor(gatherLevel / 10);
@@ -1505,6 +1524,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gatherRageActive = gatherRageTicksLeft > 0;
       if (gatherRageActive && finalAmount > 0) finalAmount = Math.ceil(finalAmount * (state.gatherRagePotionMult ?? 1));
       const nextRageTicks = gatherRageActive ? Math.max(0, gatherRageTicksLeft - 1) : 0;
+      // Gathering gear yield bonus
+      const { yieldMult: _gearYieldMult } = computeGatheringBonuses(state.gatheringEquipment ?? {});
+      if (_gearYieldMult > 1 && finalAmount > 0) finalAmount = Math.ceil(finalAmount * _gearYieldMult);
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const baseKey = FIELD_NODE_DROPS[gType][0].key;
       if (action.payload.materialKey === baseKey) meadowResources[gType] += finalAmount;
@@ -1584,6 +1606,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       }
       const newLeft = fn.attemptsLeft - 1;
       const newGathered = fn.gathered + (action.payload.materialKey === baseKey ? finalAmount : 0);
+      // Gathering gear drop: 5% per tick from any field node (combat or Meadow)
+      const gatheringBag = [...(state.gatheringBag ?? [])];
+      if (Math.random() < 0.05) {
+        const dropped = GATHERING_GEAR[Math.floor(Math.random() * GATHERING_GEAR.length)];
+        const existingIdx = gatheringBag.findIndex(b => b.id === dropped.id && (b.plusLevel ?? 0) === 0);
+        if (existingIdx >= 0) gatheringBag[existingIdx] = { ...gatheringBag[existingIdx], qty: gatheringBag[existingIdx].qty + 1 };
+        else gatheringBag.push({ id: dropped.id, qty: 1, plusLevel: 0 });
+        _drops.push({ emoji: dropped.emoji, label: dropped.name, qty: 1, source: fn.type + ' node', rarity: dropped.rarity, color: dropped.color });
+      }
       let s = state;
       // Gem drop chance on gather: 0.0001%
       let gatherGems = state.gems ?? 0;
@@ -1599,14 +1630,93 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls };
+        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag };
       }
-      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls };
+      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
     case 'FIELD_NODE_EXPIRE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== action.payload.id) };
+
+    case 'EQUIP_GATHER_GEAR': {
+      const { id: _ggId, plusLevel: _ggPl } = action.payload;
+      const _ggDef = GATHERING_GEAR_BY_ID[_ggId];
+      if (!_ggDef) return state;
+      const _ggBag = [...(state.gatheringBag ?? [])];
+      const _ggIdx = _ggBag.findIndex(b => b.id === _ggId && (b.plusLevel ?? 0) === _ggPl);
+      if (_ggIdx < 0) return state; // not in bag
+      // Return currently equipped item (same slot) to bag
+      const _ggCur = ((state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>)[_ggDef.slot];
+      if (_ggCur && (_ggCur.id !== _ggId || _ggCur.plusLevel !== _ggPl)) {
+        const _ggBackIdx = _ggBag.findIndex(b => b.id === _ggCur.id && (b.plusLevel ?? 0) === _ggCur.plusLevel);
+        if (_ggBackIdx >= 0) _ggBag[_ggBackIdx] = { ..._ggBag[_ggBackIdx], qty: _ggBag[_ggBackIdx].qty + 1 };
+        else _ggBag.push({ id: _ggCur.id, qty: 1, plusLevel: _ggCur.plusLevel });
+      }
+      // Remove 1 from bag
+      if (_ggBag[_ggIdx].qty <= 1) _ggBag.splice(_ggIdx, 1);
+      else _ggBag[_ggIdx] = { ..._ggBag[_ggIdx], qty: _ggBag[_ggIdx].qty - 1 };
+      const _ggEquip = { ...(state.gatheringEquipment ?? {}), [_ggDef.slot]: { id: _ggId, plusLevel: _ggPl } };
+      const _ggPlStr = _ggPl > 0 ? ` +${_ggPl}` : '';
+      return addLog({ ...state, gatheringBag: _ggBag, gatheringEquipment: _ggEquip }, `✅ Equipped ${_ggDef.name}${_ggPlStr}!`, 'system');
+    }
+
+    case 'UNEQUIP_GATHER_GEAR': {
+      const { slot: _ugSlot } = action.payload;
+      const _ugEquip = (state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>;
+      const _ugCur = _ugEquip[_ugSlot];
+      if (!_ugCur) return state;
+      const _ugDef = GATHERING_GEAR_BY_ID[_ugCur.id];
+      const _ugBag = [...(state.gatheringBag ?? [])];
+      const _ugBagIdx = _ugBag.findIndex(b => b.id === _ugCur.id && (b.plusLevel ?? 0) === _ugCur.plusLevel);
+      if (_ugBagIdx >= 0) _ugBag[_ugBagIdx] = { ..._ugBag[_ugBagIdx], qty: _ugBag[_ugBagIdx].qty + 1 };
+      else _ugBag.push({ id: _ugCur.id, qty: 1, plusLevel: _ugCur.plusLevel });
+      const _ugNewEquip = { ...(state.gatheringEquipment ?? {}) } as Record<string, { id: string; plusLevel: number } | undefined>;
+      delete _ugNewEquip[_ugSlot];
+      const _ugPlStr = _ugCur.plusLevel > 0 ? ` +${_ugCur.plusLevel}` : '';
+      return addLog({ ...state, gatheringBag: _ugBag, gatheringEquipment: _ugNewEquip }, `🎒 Unequipped ${_ugDef?.name ?? _ugSlot}${_ugPlStr}`, 'system');
+    }
+
+    case 'ENCHANT_GATHER_GEAR': {
+      const { id: _egId, plusLevel: _egPl } = action.payload;
+      const _egDef = GATHERING_GEAR_BY_ID[_egId];
+      if (!_egDef) return state;
+      const _egBag = [...(state.gatheringBag ?? [])];
+      const _egIdx = _egBag.findIndex(b => b.id === _egId && (b.plusLevel ?? 0) === _egPl);
+      if (_egIdx < 0 || _egBag[_egIdx].qty < 5) return state;
+      // Same success curve as ENCHANT_GEAR
+      const _egEncLvl = state.player.enchanterLevel ?? 1;
+      let _egBase: number;
+      if (_egPl <= 4)       _egBase = 0.25;
+      else if (_egPl <= 9)  _egBase = 0.20;
+      else if (_egPl <= 19) _egBase = 0.15;
+      else if (_egPl <= 29) _egBase = 0.10;
+      else if (_egPl <= 49) _egBase = 0.05;
+      else                   _egBase = 0.025;
+      const _egChance = Math.min(1, _egBase + (_egEncLvl - 1) * 0.0025);
+      // Consume 5 copies
+      if (_egBag[_egIdx].qty <= 5) _egBag.splice(_egIdx, 1);
+      else _egBag[_egIdx] = { ..._egBag[_egIdx], qty: _egBag[_egIdx].qty - 5 };
+      const _egPlStr = _egPl > 0 ? ` +${_egPl}` : '';
+      const _egName = `${_egDef.name}${_egPlStr}`;
+      const _egSuccess = Math.random() < _egChance;
+      if (_egSuccess) {
+        const _egNewPl = _egPl + 1;
+        const _egExist = _egBag.findIndex(b => b.id === _egId && (b.plusLevel ?? 0) === _egNewPl);
+        if (_egExist >= 0) _egBag[_egExist] = { ..._egBag[_egExist], qty: _egBag[_egExist].qty + 1 };
+        else _egBag.push({ id: _egId, qty: 1, plusLevel: _egNewPl });
+        const _egNewEncLvl = _egEncLvl + 1;
+        const player = { ...state.player, enchanterLevel: _egNewEncLvl };
+        const enchantResultToast = { success: true, itemName: _egName, newPlusLevel: _egNewPl, ts: Date.now() };
+        return addLog({ ...state, player, gatheringBag: _egBag, enchantResultToast },
+          `✨ Enchant SUCCESS! ${_egDef.emoji} ${_egName} → +${_egNewPl}! Enchanter Lv.${_egNewEncLvl}!`, 'level-up');
+      } else {
+        const enchantResultToast = { success: false, itemName: _egName, ts: Date.now() };
+        return addLog({ ...state, gatheringBag: _egBag, enchantResultToast },
+          `💔 Enchant FAILED. ${_egDef.emoji} ${_egName} — 5 copies consumed.`, 'system');
+      }
+    }
+
     case 'ZONE_TOWER_UPGRADE': {
       const { zoneId, upgradeKey } = action.payload;
       const upg = ZONE_TOWER_UPGRADES.find(u => u.key === upgradeKey);
@@ -1896,7 +2006,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
               s = { ...s, craftedBag: bag };
             }
           } else {
-            s = { ...s, fieldMaterials: { ...(s.fieldMaterials ?? {}), [key]: Math.max(0, ((s.fieldMaterials ?? {})[key] ?? 0) - qty) } };
+            const ggp = parseGatherGearKey(key);
+            if (ggp) {
+              const gbag = [...(s.gatheringBag ?? [])];
+              const gidx = gbag.findIndex(b => b.id === ggp.id && (b.plusLevel ?? 0) === ggp.plusLevel);
+              if (gidx >= 0) {
+                const nq = gbag[gidx].qty - qty;
+                if (nq <= 0) gbag.splice(gidx, 1);
+                else gbag[gidx] = { ...gbag[gidx], qty: nq };
+                s = { ...s, gatheringBag: gbag };
+              }
+            } else {
+              s = { ...s, fieldMaterials: { ...(s.fieldMaterials ?? {}), [key]: Math.max(0, ((s.fieldMaterials ?? {})[key] ?? 0) - qty) } };
+            }
           }
         }
       }
@@ -1936,7 +2058,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             }
             s = { ...s, craftedBag: bag };
           } else {
-            s = { ...s, fieldMaterials: { ...(s.fieldMaterials ?? {}), [key]: ((s.fieldMaterials ?? {})[key] ?? 0) + qty } };
+            const ggp2 = parseGatherGearKey(key);
+            if (ggp2) {
+              const gbag2 = [...(s.gatheringBag ?? [])];
+              const geidx2 = gbag2.findIndex(b => b.id === ggp2.id && (b.plusLevel ?? 0) === ggp2.plusLevel);
+              if (geidx2 >= 0) gbag2[geidx2] = { ...gbag2[geidx2], qty: gbag2[geidx2].qty + qty };
+              else gbag2.push({ id: ggp2.id, qty, plusLevel: ggp2.plusLevel });
+              s = { ...s, gatheringBag: gbag2 };
+            } else {
+              s = { ...s, fieldMaterials: { ...(s.fieldMaterials ?? {}), [key]: ((s.fieldMaterials ?? {})[key] ?? 0) + qty } };
+            }
           }
         }
       }
@@ -1983,6 +2114,23 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           else bag[idx] = { ...bag[idx], qty: newQty };
         }
         return { ...state, craftedBag: bag };
+      }
+      const ggListParsed = parseGatherGearKey(itemKey);
+      if (ggListParsed) {
+        const gbag = [...(state.gatheringBag ?? [])];
+        // Guard: cannot sell equipped gathering gear
+        const eqSlot = Object.entries(state.gatheringEquipment ?? {}).find(([, v]) => {
+          const v2 = v as { id: string; plusLevel: number } | undefined;
+          return v2?.id === ggListParsed.id && (v2?.plusLevel ?? 0) === ggListParsed.plusLevel;
+        });
+        if (eqSlot) return state;
+        const gidx = gbag.findIndex(b => b.id === ggListParsed.id && (b.plusLevel ?? 0) === ggListParsed.plusLevel);
+        if (gidx >= 0) {
+          const nq = gbag[gidx].qty - qty;
+          if (nq <= 0) gbag.splice(gidx, 1);
+          else gbag[gidx] = { ...gbag[gidx], qty: nq };
+        }
+        return { ...state, gatheringBag: gbag };
       }
       return {
         ...state,
@@ -2034,6 +2182,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         }
         return { ...state, player: pl, craftedBag: bag };
       }
+      const ggFillParsed = parseGatherGearKey(itemKey);
+      if (ggFillParsed) {
+        const gbag = [...(state.gatheringBag ?? [])];
+        const gidx = gbag.findIndex(b => b.id === ggFillParsed.id && (b.plusLevel ?? 0) === ggFillParsed.plusLevel);
+        if (gidx >= 0) {
+          const nq = gbag[gidx].qty - qty;
+          if (nq <= 0) gbag.splice(gidx, 1);
+          else gbag[gidx] = { ...gbag[gidx], qty: nq };
+        }
+        return { ...state, player: pl, gatheringBag: gbag };
+      }
       return {
         ...state,
         player: pl,
@@ -2071,6 +2230,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (idx >= 0) bag[idx] = { ...bag[idx], qty: bag[idx].qty + qty };
         else bag.push({ slot: gearBuyParsed.slot, typeId: gearBuyParsed.typeId, tier: gearBuyParsed.tier, qty, plusLevel: gearBuyParsed.plusLevel });
         return { ...state, player: pl, craftedBag: bag };
+      }
+      const ggBuyParsed = parseGatherGearKey(itemKey);
+      if (ggBuyParsed) {
+        const gbag = [...(state.gatheringBag ?? [])];
+        const gidx = gbag.findIndex(b => b.id === ggBuyParsed.id && (b.plusLevel ?? 0) === ggBuyParsed.plusLevel);
+        if (gidx >= 0) gbag[gidx] = { ...gbag[gidx], qty: gbag[gidx].qty + qty };
+        else gbag.push({ id: ggBuyParsed.id, qty, plusLevel: ggBuyParsed.plusLevel });
+        return { ...state, player: pl, gatheringBag: gbag };
       }
       const discovered = state.discoveredMaterials ?? [];
       const discoveredMaterials = discovered.includes(itemKey) ? discovered : [...discovered, itemKey];
