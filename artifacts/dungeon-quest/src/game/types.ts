@@ -252,8 +252,21 @@ export interface GameState {
   craftedBag?: CraftedBagItem[];
   /** Counts of successful crafts per "slot:typeId:tier" key — used for tier gates */
   craftedTierCounts?: Record<string, number>;
-  /** Toast for most recent enchant result */
+  /** Toast for most recent enchant result (legacy — kept for migration compat) */
   enchantResultToast?: { success: boolean; itemName: string; newPlusLevel?: number; ts: number } | null;
+  /** Modal shown after each enchant attempt — richer than the old toast */
+  enchantModal?: {
+    success: boolean;
+    itemName: string;
+    itemEmoji: string;
+    fromPl: number;
+    newPlusLevel?: number;
+    goldSpent: number;
+    kind: 'crafted' | 'gathering';
+    ts: number;
+  } | null;
+  /** Persistent history of all enchant attempts, newest first, capped at 100 entries */
+  enchantLog?: EnchantLogEntry[];
   // Timestamp of last local save — used to resolve server vs local conflicts on load
   savedAt?: number;
   // Craft fail toast — shown as a popup when a craft attempt fails
@@ -332,6 +345,18 @@ export interface CraftedBagItem {
   locked?: boolean;
   /** Enchant plus level — 0 = base, +1, +2, … Each +1 adds +5% to all stats */
   plusLevel?: number;
+}
+
+// ── Enchant Log ──────────────────────────────────────────────────────────────
+export interface EnchantLogEntry {
+  ts: number;
+  success: boolean;
+  itemName: string;
+  itemEmoji: string;
+  fromPl: number;
+  newPlusLevel?: number;
+  goldSpent: number;
+  kind: 'crafted' | 'gathering';
 }
 
 // ── Gear Sets ────────────────────────────────────────────────────────────────
@@ -424,6 +449,7 @@ export type GameAction =
   | { type: 'UNEQUIP_CRAFTED_ITEM'; payload: { slot: CraftedGearSlot } }
   | { type: 'ENCHANT_GEAR'; payload: { slot: CraftedGearSlot; typeId: string; tier: number; plusLevel: number } }
   | { type: 'DISMISS_ENCHANT_TOAST' }
+  | { type: 'DISMISS_ENCHANT_MODAL' }
   | { type: 'CRAFT_XP_POTION'; payload: { key: string } }
   | { type: 'USE_XP_POTION'; payload: { key: string } }
   | { type: 'CRAFT_GATHER_POTION'; payload: { key: string } }

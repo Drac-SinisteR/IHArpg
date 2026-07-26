@@ -177,6 +177,8 @@ function createInitialState(): GameState {
     craftLog: [],
     craftedTierCounts: {},
     enchantResultToast: null,
+    enchantModal: null,
+    enchantLog: [],
     savedAt: 0,
     combatXpPotionExpiry: null,
     combatXpPotionMult: 1,
@@ -332,6 +334,8 @@ function loadSave(): GameState | null {
     if (!saved.craftLog)                     saved.craftLog = [];
     if (!saved.craftedTierCounts)            saved.craftedTierCounts = {};
     saved.enchantResultToast = null; // never persist toast across sessions
+    saved.enchantModal = null;       // never persist modal across sessions
+    if (!saved.enchantLog) saved.enchantLog = [];
     if (saved.player.enchanterLevel == null) saved.player.enchanterLevel = 1;
     if (saved.player.enchanterXp    == null) saved.player.enchanterXp    = 0;
     // Migrate: add plusLevel: 0 to existing bag items that lack it
@@ -1756,6 +1760,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const _egPlStr = _egPl > 0 ? ` +${_egPl}` : '';
       const _egName = `${_egDef.name}${_egPlStr}`;
       const _egSuccess = Math.random() < _egChance;
+      const _egLogBase = { ts: Date.now(), itemName: _egName, itemEmoji: _egDef.emoji, fromPl: _egPl, goldSpent: _egGoldCost, kind: 'gathering' as const };
+      const _egNewLog = [{ ..._egLogBase, success: _egSuccess }, ...(state.enchantLog ?? [])].slice(0, 100);
       if (_egSuccess) {
         const _egNewPl = _egPl + 1;
         const _egExist = _egBag.findIndex(b => b.id === _egId && (b.plusLevel ?? 0) === _egNewPl);
@@ -1763,13 +1769,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         else _egBag.push({ id: _egId, qty: 1, plusLevel: _egNewPl });
         const _egNewEncLvl = _egEncLvl + 1;
         const player = { ...state.player, enchanterLevel: _egNewEncLvl, gold: state.player.gold - _egGoldCost };
-        const enchantResultToast = { success: true, itemName: _egName, newPlusLevel: _egNewPl, ts: Date.now() };
-        return addLog({ ...state, player, gatheringBag: _egBag, enchantResultToast },
+        const enchantModal = { success: true, itemName: _egName, itemEmoji: _egDef.emoji, fromPl: _egPl, newPlusLevel: _egNewPl, goldSpent: _egGoldCost, kind: 'gathering' as const, ts: Date.now() };
+        return addLog({ ...state, player, gatheringBag: _egBag, enchantModal, enchantLog: _egNewLog, enchantResultToast: null },
           `✨ Enchant SUCCESS! ${_egDef.emoji} ${_egName} → +${_egNewPl}! Enchanter Lv.${_egNewEncLvl}!`, 'level-up');
       } else {
         const player = { ...state.player, gold: state.player.gold - _egGoldCost };
-        const enchantResultToast = { success: false, itemName: _egName, ts: Date.now() };
-        return addLog({ ...state, player, gatheringBag: _egBag, enchantResultToast },
+        const enchantModal = { success: false, itemName: _egName, itemEmoji: _egDef.emoji, fromPl: _egPl, goldSpent: _egGoldCost, kind: 'gathering' as const, ts: Date.now() };
+        return addLog({ ...state, player, gatheringBag: _egBag, enchantModal, enchantLog: _egNewLog, enchantResultToast: null },
           `💔 Enchant FAILED. ${_egDef.emoji} ${_egName} — 5 copies consumed.`, 'system');
       }
     }
@@ -2132,6 +2138,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const plStr = plusLevel > 0 ? ` +${plusLevel}` : '';
       const itemName = `${def?.name ?? 'item'}${plStr}`;
       const success = Math.random() < totalChance;
+      const _logBase = { ts: Date.now(), itemName, itemEmoji: def?.emoji ?? '⚔️', fromPl: plusLevel, goldSpent: enchantGoldCost, kind: 'crafted' as const };
+      const _newLog = [{ ..._logBase, success }, ...(state.enchantLog ?? [])].slice(0, 100);
       if (success) {
         const newPlusLevel = plusLevel + 1;
         const existIdx = bag.findIndex(b => b.slot === slot && b.typeId === typeId && b.tier === tier && (b.plusLevel ?? 0) === newPlusLevel);
@@ -2139,19 +2147,21 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         else bag.push({ slot, typeId, tier, qty: 1, plusLevel: newPlusLevel });
         const newEncLvl = (state.player.enchanterLevel ?? 1) + 1;
         const player = { ...state.player, enchanterLevel: newEncLvl, gold: state.player.gold - enchantGoldCost };
-        const enchantResultToast = { success: true, itemName, newPlusLevel, ts: Date.now() };
-        return addLog({ ...state, player, craftedBag: bag, enchantResultToast },
+        const enchantModal = { success: true, itemName, itemEmoji: def?.emoji ?? '⚔️', fromPl: plusLevel, newPlusLevel, goldSpent: enchantGoldCost, kind: 'crafted' as const, ts: Date.now() };
+        return addLog({ ...state, player, craftedBag: bag, enchantModal, enchantLog: _newLog, enchantResultToast: null },
           `✨ Enchant SUCCESS! ${def?.emoji ?? ''} ${itemName} → +${newPlusLevel}! Enchanter Lv.${newEncLvl}!`, 'level-up');
       } else {
         const player = { ...state.player, gold: state.player.gold - enchantGoldCost };
-        const enchantResultToast = { success: false, itemName, ts: Date.now() };
-        return addLog({ ...state, player, craftedBag: bag, enchantResultToast },
+        const enchantModal = { success: false, itemName, itemEmoji: def?.emoji ?? '⚔️', fromPl: plusLevel, goldSpent: enchantGoldCost, kind: 'crafted' as const, ts: Date.now() };
+        return addLog({ ...state, player, craftedBag: bag, enchantModal, enchantLog: _newLog, enchantResultToast: null },
           `💔 Enchant FAILED. ${def?.emoji ?? ''} ${itemName} — 5 copies consumed.`, 'system');
       }
     }
 
     case 'DISMISS_ENCHANT_TOAST':
       return { ...state, enchantResultToast: null };
+    case 'DISMISS_ENCHANT_MODAL':
+      return { ...state, enchantModal: null };
 
     case 'TRADE_DEDUCT_ITEMS': {
       let s = { ...state };
@@ -2544,6 +2554,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         overflowExpiry:   (serverRaw.overflowExpiry   && serverRaw.overflowExpiry   > Date.now()) ? serverRaw.overflowExpiry   : null,
         exhaustionExpiry: (serverRaw.exhaustionExpiry && serverRaw.exhaustionExpiry > Date.now()) ? serverRaw.exhaustionExpiry : null,
         rareDropToast: null,
+        enchantModal: null,
         enemy: serverRaw.enemy && serverRaw.enemy.hp <= 0
           ? { ...serverRaw.enemy, hp: serverRaw.enemy.maxHp }
           : serverRaw.enemy,

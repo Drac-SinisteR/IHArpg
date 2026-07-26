@@ -1235,12 +1235,8 @@ function EnchantPane() {
 
   const enchanterLvl = state.player.enchanterLevel ?? 1;
   const bag = state.craftedBag ?? [];
-  const toast = state.enchantResultToast;
-
-  // Dismiss stale toast after 4 seconds
-  const toastTs = toast?.ts ?? 0;
-  const now = Date.now();
-  const toastVisible = toast != null && now - toastTs < 4000;
+  const modal = state.enchantModal ?? null;
+  const enchantLog = state.enchantLog ?? [];
 
   // Build list of eligible combat gear groups (≥5 identical copies)
   const eligibleGroups: Array<{
@@ -1310,22 +1306,62 @@ function EnchantPane() {
         </div>
       </div>
 
-      {/* Toast flash */}
-      {toastVisible && toast && (
-        <div className="rounded-xl border px-4 py-3 flex items-center gap-3 animate-pulse"
-          style={{
-            background: toast.success ? 'rgba(20,80,20,0.4)' : 'rgba(80,20,20,0.4)',
-            borderColor: toast.success ? 'rgba(74,222,128,0.4)' : 'rgba(239,68,68,0.4)',
-          }}>
-          <span className="text-xl">{toast.success ? '✨' : '💔'}</span>
-          <div className="flex-1 text-sm font-black" style={{ color: toast.success ? '#4ade80' : '#f87171' }}>
-            {toast.success
-              ? `Success! ${toast.itemName} → +${toast.newPlusLevel}!`
-              : `Failed — 5 ${toast.itemName} consumed`
-            }
+      {/* ── Enchant result modal ── */}
+      {modal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center"
+          style={{ background: 'rgba(0,0,0,0.72)' }}
+          onClick={() => dispatch({ type: 'DISMISS_ENCHANT_MODAL' })}>
+          <div className="rounded-2xl border p-6 flex flex-col items-center gap-4 mx-4 max-w-sm w-full"
+            style={{
+              background: modal.success ? 'rgba(10,35,18,0.98)' : 'rgba(35,10,10,0.98)',
+              borderColor: modal.success ? 'rgba(74,222,128,0.55)' : 'rgba(239,68,68,0.55)',
+              boxShadow: modal.success ? '0 0 40px rgba(74,222,128,0.18)' : '0 0 40px rgba(239,68,68,0.18)',
+            }}
+            onClick={e => e.stopPropagation()}>
+            {/* Result icon */}
+            <div className="text-5xl">{modal.success ? '✨' : '💔'}</div>
+            {/* Headline */}
+            <div className="text-lg font-black text-center" style={{ color: modal.success ? '#4ade80' : '#f87171' }}>
+              {modal.success ? 'Enchant Success!' : 'Enchant Failed'}
+            </div>
+            {/* Item details */}
+            <div className="rounded-xl border px-4 py-3 w-full flex flex-col gap-2"
+              style={{ background: 'rgba(0,0,0,0.35)', borderColor: 'rgba(100,100,140,0.3)' }}>
+              <div className="flex items-center gap-2">
+                <span className="text-2xl">{modal.itemEmoji}</span>
+                <span className="font-black" style={{ color: '#d4b896' }}>{modal.itemName}</span>
+                <span className="text-xs font-black px-1 rounded ml-auto" style={{ background: 'rgba(60,20,120,0.55)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>+{modal.fromPl}</span>
+              </div>
+              {modal.success && modal.newPlusLevel != null && (
+                <div className="flex items-center gap-2 text-sm font-black" style={{ color: '#4ade80' }}>
+                  <span style={{ color: G.boneDim }}>→</span>
+                  <span className="text-xs font-black px-1.5 py-0.5 rounded" style={{ background: 'rgba(60,20,120,0.55)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.6)' }}>+{modal.newPlusLevel}</span>
+                  obtained!
+                </div>
+              )}
+              {!modal.success && (
+                <div className="text-sm" style={{ color: '#f87171' }}>
+                  5 copies consumed — no new item produced
+                </div>
+              )}
+              <div className="text-xs" style={{ color: '#fbbf24' }}>
+                💰 {modal.goldSpent.toLocaleString()} gold spent
+              </div>
+            </div>
+            {/* "Added to Inventorium" note on success */}
+            {modal.success && (
+              <div className="text-sm font-black flex items-center gap-2" style={{ color: '#4ade80' }}>
+                <span>✅</span>
+                <span>{modal.newPlusLevel != null ? `${modal.itemEmoji} ${modal.itemName} +${modal.newPlusLevel}` : modal.itemName} added to Inventorium</span>
+              </div>
+            )}
+            <button
+              onClick={() => dispatch({ type: 'DISMISS_ENCHANT_MODAL' })}
+              className="px-6 py-2 rounded-xl font-black text-sm transition-all active:scale-95"
+              style={{ background: modal.success ? 'rgba(20,80,40,0.6)' : 'rgba(80,20,20,0.6)', color: modal.success ? '#4ade80' : '#f87171', border: `1px solid ${modal.success ? 'rgba(74,222,128,0.5)' : 'rgba(239,68,68,0.5)'}`, cursor: 'pointer' }}>
+              Close
+            </button>
           </div>
-          <button onClick={() => dispatch({ type: 'DISMISS_ENCHANT_TOAST' })}
-            className="text-xs" style={{ color: G.boneDim, cursor: 'pointer' }}>✕</button>
         </div>
       )}
 
@@ -1467,6 +1503,49 @@ function EnchantPane() {
               })}
             </>
           )}
+        </div>
+      )}
+
+      {/* ── Enchant Log ── */}
+      {enchantLog.length > 0 && (
+        <div className="flex flex-col gap-2">
+          <div className="text-[11px] font-black uppercase tracking-widest px-1 mt-1" style={{ color: '#5a7080' }}>📜 Enchant Log</div>
+          <div className="rounded-xl border overflow-hidden" style={{ background: 'rgba(10,14,26,0.7)', borderColor: 'rgba(50,65,85,0.45)' }}>
+            <div className="flex flex-col divide-y divide-slate-700/30" style={{ maxHeight: '280px', overflowY: 'auto' }}>
+              {enchantLog.slice(0, 40).map((entry, i) => {
+                const d = new Date(entry.ts);
+                const timeStr = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
+                return (
+                  <div key={i} className="flex items-center gap-2 px-3 py-1.5"
+                    style={{ borderColor: 'rgba(50,65,85,0.3)', background: entry.success ? 'rgba(20,50,20,0.18)' : 'rgba(50,10,10,0.18)' }}>
+                    <span className="text-base flex-shrink-0">{entry.itemEmoji}</span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-black truncate" style={{ color: entry.success ? '#4ade80' : '#f87171' }}>
+                          {entry.success ? '✨' : '💔'}
+                        </span>
+                        <span className="text-xs font-bold truncate" style={{ color: '#d4b896' }}>{entry.itemName}</span>
+                        {entry.success && entry.newPlusLevel != null && (
+                          <>
+                            <span style={{ color: G.boneDim, fontSize: '10px' }}>→</span>
+                            <span className="text-xs font-black px-1 rounded" style={{ background: 'rgba(60,20,120,0.55)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>
+                              +{entry.newPlusLevel}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                      <div className="text-[10px]" style={{ color: G.boneDim }}>
+                        💰 {entry.goldSpent.toLocaleString()}g · {timeStr}
+                      </div>
+                    </div>
+                    <span className="text-[10px] flex-shrink-0 font-black" style={{ color: entry.kind === 'crafted' ? '#94a3b8' : '#86efac' }}>
+                      {entry.kind === 'crafted' ? '⚔️' : '⛏️'}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
       )}
     </div>
