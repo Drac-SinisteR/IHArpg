@@ -455,70 +455,91 @@ export function MeadowZone() {
             </div>
           ))}
         </div>
+      </div>
 
-        {/* ── GATHERING DROP FEED ── */}
+      {/* ── GATHERING DROP FEED (always visible, outside scroll) ── */}
+      <div style={{
+        flexShrink: 0,
+        borderTop: '1px solid rgba(74,98,120,0.4)',
+        background: 'rgba(5,7,12,0.99)',
+      }}>
+        {/* header */}
         <div style={{
-          borderTop: '1px solid rgba(74,98,120,0.4)',
-          background: 'rgba(5,7,12,0.98)',
-          flexShrink: 0,
+          display: 'flex', alignItems: 'center', gap: '6px',
+          padding: '4px 10px',
+          borderBottom: '1px solid rgba(40,55,75,0.35)',
         }}>
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: '6px',
-            padding: '4px 10px',
-            borderBottom: '1px solid rgba(40,55,75,0.35)',
-          }}>
-            <span style={{ fontSize: '10px', fontWeight: 900, color: '#7ab8a0', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
-              ⛏ Drop Feed
+          <span style={{ fontSize: '10px', fontWeight: 900, color: '#7ab8a0', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+            ⛏ Drop Feed
+          </span>
+          {gatherDrops.length > 0 && (
+            <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.35)', marginLeft: 'auto' }}>
+              last {Math.min(gatherDrops.length, 20)}
             </span>
-            {gatherDrops.length > 0 && (
-              <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.4)', marginLeft: 'auto' }}>
-                last {Math.min(gatherDrops.length, 20)}
-              </span>
-            )}
-          </div>
-          <div style={{
-            maxHeight: '140px',
-            overflowY: 'auto',
-            scrollbarWidth: 'thin',
-            scrollbarColor: 'rgba(50,65,85,0.5) transparent',
-          }}>
-            {gatherDrops.length === 0 ? (
-              <div style={{ padding: '10px', textAlign: 'center', fontSize: '11px', color: 'rgba(140,160,185,0.3)', fontStyle: 'italic' }}>
-                No drops yet — start gathering to see loot here
-              </div>
-            ) : (
-              <AnimatePresence initial={false}>
-                {gatherDrops.map(entry => (
+          )}
+        </div>
+
+        {/* rows — newest first, max 7 visible */}
+        <div style={{
+          height: '126px',
+          overflowY: 'auto',
+          scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(50,65,85,0.5) transparent',
+        }}>
+          {gatherDrops.length === 0 ? (
+            <div style={{
+              height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: '11px', color: 'rgba(140,160,185,0.25)', fontStyle: 'italic',
+            }}>
+              Start gathering to see drops here
+            </div>
+          ) : (
+            <AnimatePresence initial={false}>
+              {gatherDrops.map((entry, i) => {
+                const isCommon = entry.rarity === 'common';
+                return (
                   <motion.div
                     key={entry.id}
-                    initial={{ opacity: 0, x: -8 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.2 }}
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18 }}
                     style={{
                       display: 'flex', alignItems: 'center', gap: '7px',
                       padding: '3px 10px',
-                      borderBottom: '1px solid rgba(30,42,58,0.4)',
+                      borderBottom: '1px solid rgba(25,35,50,0.5)',
+                      background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)',
+                      opacity: isCommon ? 0.72 : 1,
                     }}
                   >
-                    <span style={{ fontSize: '14px', lineHeight: 1, flexShrink: 0 }}>{entry.emoji}</span>
+                    <span style={{ fontSize: '13px', lineHeight: 1, flexShrink: 0 }}>{entry.emoji}</span>
                     <span style={{
-                      fontSize: '11px', fontWeight: 800, color: entry.color,
-                      textShadow: `0 0 6px ${entry.color}55`,
+                      fontSize: '11px', fontWeight: isCommon ? 700 : 800,
+                      color: entry.color,
+                      textShadow: isCommon ? 'none' : `0 0 8px ${entry.color}66`,
                       flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}>
-                      {entry.qty > 1 ? `×${entry.qty} ` : ''}{entry.label}
+                      {entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}
                     </span>
+                    {!isCommon && (
+                      <span style={{
+                        fontSize: '9px', fontWeight: 900, textTransform: 'uppercase',
+                        letterSpacing: '0.06em', color: entry.color, opacity: 0.75,
+                        flexShrink: 0,
+                      }}>
+                        {entry.rarity}
+                      </span>
+                    )}
                     <span style={{
-                      fontSize: '10px', color: 'rgba(140,160,185,0.4)',
+                      fontSize: '10px', color: 'rgba(140,160,185,0.3)',
                       flexShrink: 0, whiteSpace: 'nowrap',
                     }}>
                       {entry.source}
                     </span>
                   </motion.div>
-                ))}
-              </AnimatePresence>
-            )}
-          </div>
+                );
+              })}
+            </AnimatePresence>
+          )}
         </div>
       </div>
 

@@ -1554,13 +1554,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Rare drop detection: T2-T10 items show popup + award bonus gather XP
       const droppedItem = FIELD_DROP_BY_KEY[action.payload.materialKey];
       let rareDropToast: GameState['rareDropToast'] = state.rareDropToast ?? null;
-      if (droppedItem && droppedItem.rarity !== 'common' && finalAmount > 0) {
-        const xpBonus = RARE_DROP_XP_BONUS[droppedItem.rarity] ?? 5;
-        const bonusXpNew = nodeXp[gType] + xpBonus;
-        const bonusXpReq = Math.floor(41 * Math.pow(2, nodeLevel[gType] - 1));
-        if (bonusXpNew >= bonusXpReq) { nodeLevel[gType] += 1; nodeXp[gType] = bonusXpNew - bonusXpReq; }
-        else { nodeXp[gType] = bonusXpNew; }
-        rareDropToast = { key: droppedItem.key, emoji: droppedItem.emoji, label: droppedItem.label, rarity: droppedItem.rarity, color: droppedItem.color, qty: finalAmount, xpBonus };
+      if (droppedItem && finalAmount > 0) {
+        if (droppedItem.rarity !== 'common') {
+          const xpBonus = RARE_DROP_XP_BONUS[droppedItem.rarity] ?? 5;
+          const bonusXpNew = nodeXp[gType] + xpBonus;
+          const bonusXpReq = Math.floor(41 * Math.pow(2, nodeLevel[gType] - 1));
+          if (bonusXpNew >= bonusXpReq) { nodeLevel[gType] += 1; nodeXp[gType] = bonusXpNew - bonusXpReq; }
+          else { nodeXp[gType] = bonusXpNew; }
+          rareDropToast = { key: droppedItem.key, emoji: droppedItem.emoji, label: droppedItem.label, rarity: droppedItem.rarity, color: droppedItem.color, qty: finalAmount, xpBonus };
+        }
         _drops.push({ emoji: droppedItem.emoji, label: droppedItem.label, qty: finalAmount, source: fn.type + ' node', rarity: droppedItem.rarity, color: droppedItem.color });
       }
       // Rich Vein: extra rare drop roll from Meadow Tower upgrade
@@ -1807,7 +1809,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Potion x2 bonus: active Meadow Potion + event window active
       if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive()) finalAmount *= 2;
       resources[node]  += finalAmount;
-      const rNames = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
+      const rNames      = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
+      const rNodeEmoji  = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' };
+      const rNodeColor  = { forest: '#4ade80', mountain: '#94a3b8', quarry: '#fb923c', fishing: '#38bdf8' };
       const lvlMsg  = newLevel > level ? ` 🎉 ${node.charAt(0).toUpperCase() + node.slice(1)} node Lv ${newLevel}!` : '';
       const twinMsg = twinFired ? ' ⚡ Twin!' : '';
       // Roll rare drop bonus (1% chance per meadow gather — T2-T10 only)
@@ -1816,6 +1820,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const discoveredMaterials = [...(state.discoveredMaterials ?? [])];
       let rareDropToast: GameState['rareDropToast'] = null;
       const _drops: { emoji: string; label: string; qty: number; source: string; rarity: string; color: string }[] = [];
+      // Always log the base resource yield
+      if (finalAmount > 0) {
+        _drops.push({ emoji: rNodeEmoji[node], label: rNames[node], qty: finalAmount, source: node + ' meadow', rarity: 'common', color: rNodeColor[node] });
+      }
       if (meadowRareDrop.rarity !== 'common') {
         fieldMaterials[meadowRareDrop.key] = (fieldMaterials[meadowRareDrop.key] ?? 0) + 1;
         if (!discoveredMaterials.includes(meadowRareDrop.key)) discoveredMaterials.push(meadowRareDrop.key);
