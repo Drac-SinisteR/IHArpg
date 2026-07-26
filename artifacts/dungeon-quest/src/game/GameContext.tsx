@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useReducer, useCallback, useRef, useEffect, useState } from 'react';
 import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
-import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem, CraftLogEntry, CraftSkill, CraftingSkills } from './types';
+import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem, GatheringBagItem, CraftLogEntry, CraftSkill, CraftingSkills, GatheringGearSlot } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
 import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, COMBAT_RAGE_POTION_BY_KEY, COMBAT_BLITZ_POTION_BY_KEY, GATHER_RAGE_POTION_BY_KEY, GATHER_BLITZ_POTION_BY_KEY, parseGearItemKey, craftFailChance, craftUpgradeChance, gearGoldValue } from './craftingData';
 import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, computeGatheringBonuses, gatherGearItemKey, parseGatherGearKey } from './gatheringGearData';
@@ -358,6 +358,11 @@ function loadSave(): GameState | null {
       b.plusLevel != null ? b : { ...b, plusLevel: 0 }
     );
     if (!saved.gatheringEquipment) saved.gatheringEquipment = {};
+    if (!saved.gearSets || saved.gearSets.length < 4)
+      saved.gearSets = [
+        ...(saved.gearSets ?? []),
+        ...Array(4 - Math.min(4, (saved.gearSets ?? []).length)).fill(null),
+      ];
     // Migrate: old format stored plain id strings; new format stores { id, plusLevel }
     {
       const oldEq = saved.gatheringEquipment as Record<string, any>;
@@ -1720,6 +1725,104 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         return addLog({ ...state, gatheringBag: _egBag, enchantResultToast },
           `💔 Enchant FAILED. ${_egDef.emoji} ${_egName} — 5 copies consumed.`, 'system');
       }
+    }
+
+    // ── Gear Sets ───────────────────────────────────────────────────────────
+    case 'SAVE_GEAR_SET': {
+      const { index: _gsIdx, name: _gsName } = action.payload;
+      const _gsSets: (import('./types').GearSet | null)[] = [...(state.gearSets ?? [null, null, null, null])];
+      while (_gsSets.length < 4) _gsSets.push(null);
+      _gsSets[_gsIdx] = {
+        name: _gsName,
+        craftedEquipment:  { ...(state.craftedEquipment ?? {}) },
+        gatheringEquipment: { ...(state.gatheringEquipment ?? {}) },
+      };
+      return { ...state, gearSets: _gsSets };
+    }
+
+    case 'LOAD_GEAR_SET': {
+      const { index: _lgIdx } = action.payload;
+      const _lgSet = (state.gearSets ?? [])[_lgIdx];
+      if (!_lgSet) return state;
+
+      const _lgCS: ('weapon' | 'armor' | 'ring' | 'necklace' | 'talisman')[] = ['weapon', 'armor', 'ring', 'necklace', 'talisman'];
+      const _lgGS: GatheringGearSlot[] = ['tool', 'armor', 'ring', 'necklace', 'talisman'];
+      const _lgCurCE = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
+      const _lgCurGE = (state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>;
+
+      // Build combined pool: bag + all currently equipped returned to bag
+      const _lgCraftPool: CraftedBagItem[] = (state.craftedBag ?? []).map(b => ({ ...b }));
+      for (const _lgSlot of _lgCS) {
+        const _lgCur = _lgCurCE[_lgSlot];
+        if (!_lgCur) continue;
+        const _lgPl = _lgCur.plusLevel ?? 0;
+        const _lgI = _lgCraftPool.findIndex(b => b.slot === _lgSlot && b.typeId === _lgCur.typeId && b.tier === _lgCur.tier && (b.plusLevel ?? 0) === _lgPl);
+        if (_lgI >= 0) _lgCraftPool[_lgI] = { ..._lgCraftPool[_lgI], qty: _lgCraftPool[_lgI].qty + 1 };
+        else _lgCraftPool.push({ slot: _lgSlot, typeId: _lgCur.typeId, tier: _lgCur.tier, qty: 1, plusLevel: _lgPl });
+      }
+      const _lgGatherPool: GatheringBagItem[] = (state.gatheringBag ?? []).map(b => ({ ...b }));
+      for (const _lgSlot of _lgGS) {
+        const _lgCur = _lgCurGE[_lgSlot];
+        if (!_lgCur) continue;
+        const _lgI = _lgGatherPool.findIndex(b => b.id === _lgCur.id && b.plusLevel === _lgCur.plusLevel);
+        if (_lgI >= 0) _lgGatherPool[_lgI] = { ..._lgGatherPool[_lgI], qty: _lgGatherPool[_lgI].qty + 1 };
+        else _lgGatherPool.push({ id: _lgCur.id, qty: 1, plusLevel: _lgCur.plusLevel });
+      }
+
+      // Equip from saved set — take from pool
+      const _lgSavedCE = _lgSet.craftedEquipment as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;
+      const _lgSavedGE = _lgSet.gatheringEquipment as Record<string, { id: string; plusLevel: number } | undefined>;
+      const _lgNewCE: Record<string, { typeId: string; tier: number; plusLevel: number }> = {};
+      const _lgNewGE: Record<string, { id: string; plusLevel: number }> = {};
+
+      for (const _lgSlot of _lgCS) {
+        const _lgSv = _lgSavedCE[_lgSlot];
+        if (!_lgSv) continue;
+        const _lgPl = _lgSv.plusLevel ?? 0;
+        const _lgI = _lgCraftPool.findIndex(b => b.slot === _lgSlot && b.typeId === _lgSv.typeId && b.tier === _lgSv.tier && (b.plusLevel ?? 0) === _lgPl);
+        if (_lgI < 0) continue;
+        if (_lgCraftPool[_lgI].qty <= 1) _lgCraftPool.splice(_lgI, 1);
+        else _lgCraftPool[_lgI] = { ..._lgCraftPool[_lgI], qty: _lgCraftPool[_lgI].qty - 1 };
+        _lgNewCE[_lgSlot] = { typeId: _lgSv.typeId, tier: _lgSv.tier, plusLevel: _lgPl };
+      }
+      for (const _lgSlot of _lgGS) {
+        const _lgSv = _lgSavedGE[_lgSlot];
+        if (!_lgSv) continue;
+        const _lgI = _lgGatherPool.findIndex(b => b.id === _lgSv.id && b.plusLevel === _lgSv.plusLevel);
+        if (_lgI < 0) continue;
+        if (_lgGatherPool[_lgI].qty <= 1) _lgGatherPool.splice(_lgI, 1);
+        else _lgGatherPool[_lgI] = { ..._lgGatherPool[_lgI], qty: _lgGatherPool[_lgI].qty - 1 };
+        _lgNewGE[_lgSlot] = { id: _lgSv.id, plusLevel: _lgSv.plusLevel };
+      }
+
+      // HP delta from crafted gear change
+      let _lgP = { ...state.player };
+      let _lgOldHp = 0, _lgNewHp = 0;
+      for (const _lgSlot of _lgCS) {
+        const _lgOld = _lgCurCE[_lgSlot];
+        if (_lgOld) { const _lgDef = getGearDef(_lgSlot as any, _lgOld.typeId, _lgOld.tier); _lgOldHp += Math.round((_lgDef?.stats.hp ?? 0) * (1 + (_lgOld.plusLevel ?? 0) * 0.05)); }
+        const _lgNw = _lgNewCE[_lgSlot];
+        if (_lgNw) { const _lgDef = getGearDef(_lgSlot as any, _lgNw.typeId, _lgNw.tier); _lgNewHp += Math.round((_lgDef?.stats.hp ?? 0) * (1 + _lgNw.plusLevel * 0.05)); }
+      }
+      const _lgHpDelta = _lgNewHp - _lgOldHp;
+      if (_lgHpDelta !== 0) {
+        _lgP.maxHp = Math.max(_lgP.hp, _lgP.maxHp + _lgHpDelta);
+        if (_lgHpDelta > 0) _lgP.hp = Math.min(_lgP.maxHp, _lgP.hp + Math.floor(_lgHpDelta * 0.5));
+        else _lgP.hp = Math.min(_lgP.hp, _lgP.maxHp);
+      }
+
+      return addLog(
+        { ...state, player: _lgP, craftedEquipment: _lgNewCE, craftedBag: _lgCraftPool, gatheringEquipment: _lgNewGE, gatheringBag: _lgGatherPool },
+        `🎽 Loaded gear set "${_lgSet.name}"`, 'system'
+      );
+    }
+
+    case 'DELETE_GEAR_SET': {
+      const { index: _dgIdx } = action.payload;
+      const _dgSets = [...(state.gearSets ?? [null, null, null, null])];
+      while (_dgSets.length < 4) _dgSets.push(null);
+      _dgSets[_dgIdx] = null;
+      return { ...state, gearSets: _dgSets };
     }
 
     case 'ZONE_TOWER_UPGRADE': {

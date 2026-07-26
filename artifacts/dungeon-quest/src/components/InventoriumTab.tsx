@@ -3,7 +3,7 @@ import { useGame } from '@/game/useGame';
 import { FIELD_NODE_DROPS, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
 import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, type CraftedGearSlot } from '@/game/craftingData';
 import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, GATHER_GEAR_RARITY_COLOR, gatherGearBonusLabel, type GatheringGearDef, type GatheringGearSlot } from '@/game/gatheringGearData';
-import type { CraftedBagItem, GatheringBagItem, GatheringEquipment } from '@/game/types';
+import type { CraftedBagItem, GatheringBagItem, GatheringEquipment, GearSet } from '@/game/types';
 import { fmtN } from '@/lib/utils';
 import type { CraftingNavTarget } from '@/lib/craftingNavStore';
 
@@ -24,6 +24,8 @@ const G = {
 
 const NODE_KEYS: GatherNodeKey[] = ['forest', 'mountain', 'quarry', 'fishing'];
 const SLOT_ORDER: CraftedGearSlot[] = ['weapon', 'armor', 'ring', 'necklace', 'talisman'];
+const GATHER_SLOT_ORDER = ['tool', 'armor', 'ring', 'necklace', 'talisman'] as const;
+const GATHER_SLOT_EMOJI: Record<string, string> = { tool: '🪓', armor: '🥋', ring: '💍', necklace: '📿', talisman: '🔮' };
 const SLOT_META: Record<CraftedGearSlot, { label: string; emoji: string }> = {
   weapon:   { label: 'Weapon',   emoji: '⚔️' },
   armor:    { label: 'Armor',    emoji: '🛡️' },
@@ -652,7 +654,162 @@ function GatheringGearSection({ gatherBag, gearEquipped, dispatch, saveGame }: {
 const INVENTORIUM_SAVE_ACTIONS = new Set([
   'DISMANTLE_GEAR', 'NPC_SELL_GEAR', 'EQUIP_CRAFTED_ITEM', 'UNEQUIP_CRAFTED_ITEM', 'TOGGLE_GEAR_LOCK',
   'EQUIP_GATHER_GEAR', 'UNEQUIP_GATHER_GEAR', 'ENCHANT_GATHER_GEAR',
+  'SAVE_GEAR_SET', 'LOAD_GEAR_SET', 'DELETE_GEAR_SET',
 ]);
+
+// ── Gear Sets Section ─────────────────────────────────────────────────────────
+const CRAFT_SLOT_EMOJI: Record<string, string> = { weapon: '⚔️', armor: '🛡️', ring: '💍', necklace: '📿', talisman: '🔮' };
+
+function GearSetsSection({
+  sets, dispatch, saveGame,
+}: {
+  sets: (GearSet | null)[];
+  dispatch: (a: { type: string; payload?: unknown }) => void;
+  saveGame: () => void;
+}) {
+  const [activeTab, setActiveTab] = useState(0);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editName, setEditName] = useState('');
+
+  const gearSet = sets[activeTab];
+
+  function doSave(name: string) {
+    dispatch({ type: 'SAVE_GEAR_SET', payload: { index: activeTab, name: name.trim() || `Set ${activeTab + 1}` } });
+    setTimeout(saveGame, 0);
+    setIsEditing(false);
+  }
+  function doLoad() {
+    dispatch({ type: 'LOAD_GEAR_SET', payload: { index: activeTab } });
+    setTimeout(saveGame, 0);
+  }
+  function doDelete() {
+    dispatch({ type: 'DELETE_GEAR_SET', payload: { index: activeTab } });
+    setTimeout(saveGame, 0);
+  }
+
+  return (
+    <div className="rounded p-2 flex flex-col gap-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
+      <Hdr icon="🎽" label="Gear Sets" />
+
+      {/* ── Tab row ── */}
+      <div className="grid grid-cols-4 gap-0.5">
+        {[0, 1, 2, 3].map(i => {
+          const s = sets[i];
+          const isActive = i === activeTab;
+          return (
+            <button key={i}
+              onClick={() => { setActiveTab(i); setIsEditing(false); }}
+              className="py-1 px-1 rounded text-[11px] font-bold truncate transition-colors"
+              style={{
+                background: isActive ? 'rgba(100,130,165,0.25)' : G.ashRedDim,
+                color: isActive ? G.bone : G.boneDim,
+                border: isActive ? '1px solid rgba(100,130,165,0.5)' : G.sectionBdr,
+                cursor: 'pointer',
+              }}>
+              {s ? s.name : `Set ${i + 1}`}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Active set panel ── */}
+      {gearSet ? (
+        <div className="rounded p-2 flex flex-col gap-2" style={{ background: G.rowBg, border: G.rowBdr }}>
+          {/* Name (click to rename) */}
+          {isEditing ? (
+            <input
+              autoFocus
+              className="w-full text-xs rounded px-1.5 py-1"
+              style={{ background: G.ashRedDim, border: G.sectionBdr, color: G.bone, outline: 'none' }}
+              value={editName}
+              onChange={e => setEditName(e.target.value)}
+              onBlur={() => doSave(editName)}
+              onKeyDown={e => { if (e.key === 'Enter') doSave(editName); if (e.key === 'Escape') setIsEditing(false); }}
+              maxLength={20}
+            />
+          ) : (
+            <button
+              onClick={() => { setEditName(gearSet.name); setIsEditing(true); }}
+              className="text-left text-xs font-bold truncate"
+              style={{ color: G.bone, background: 'transparent', border: 'none', cursor: 'pointer', padding: 0 }}>
+              ✏️ {gearSet.name}
+            </button>
+          )}
+
+          {/* Combat gear preview */}
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>Combat</div>
+            <div className="grid grid-cols-5 gap-0.5">
+              {SLOT_ORDER.map(slot => {
+                const item = (gearSet.craftedEquipment as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
+                const def = item ? getGearDef(slot, item.typeId, item.tier) : null;
+                const pl = item?.plusLevel ?? 0;
+                return (
+                  <div key={slot} className="flex flex-col items-center justify-center rounded py-1.5 gap-0.5"
+                    style={{ background: def ? 'rgba(60,80,110,0.3)' : G.ashRedDim, border: G.rowBdr }}>
+                    <span className="text-base leading-none">{def ? def.emoji : CRAFT_SLOT_EMOJI[slot]}</span>
+                    {def && pl > 0 && <span className="text-[9px] font-black leading-none" style={{ color: '#a78bfa' }}>+{pl}</span>}
+                    {!def && <span className="text-[9px] leading-none" style={{ color: G.boneDim, opacity: 0.4 }}>—</span>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Gathering gear preview */}
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>Gathering</div>
+            <div className="grid grid-cols-5 gap-0.5">
+              {GATHER_SLOT_ORDER.map(slot => {
+                const item = (gearSet.gatheringEquipment as Record<string, { id: string; plusLevel: number } | undefined>)[slot];
+                const def = item ? GATHERING_GEAR_BY_ID[item.id] : null;
+                const pl = item?.plusLevel ?? 0;
+                const rc = def ? (GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8') : 'transparent';
+                return (
+                  <div key={slot} className="flex flex-col items-center justify-center rounded py-1.5 gap-0.5"
+                    style={{ background: def ? `${rc}15` : G.ashRedDim, border: def ? `1px solid ${rc}30` : G.rowBdr }}>
+                    <span className="text-base leading-none">{def ? def.emoji : GATHER_SLOT_EMOJI[slot]}</span>
+                    {def && pl > 0 && <span className="text-[9px] font-black leading-none" style={{ color: '#4ade80' }}>+{pl}</span>}
+                    {!def && <span className="text-[9px] leading-none" style={{ color: G.boneDim, opacity: 0.4 }}>—</span>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="flex gap-1.5">
+            <button onClick={doLoad}
+              className="flex-1 py-1 rounded text-xs font-bold transition-colors"
+              style={{ background: 'rgba(20,80,40,0.5)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.35)', cursor: 'pointer' }}>
+              ▶ Load
+            </button>
+            <button onClick={() => doSave(gearSet.name)}
+              className="flex-1 py-1 rounded text-xs font-bold transition-colors"
+              style={{ background: 'rgba(40,60,90,0.45)', color: G.redBright, border: '1px solid rgba(100,160,210,0.35)', cursor: 'pointer' }}>
+              💾 Overwrite
+            </button>
+            <button onClick={doDelete}
+              className="py-1 px-2.5 rounded text-xs font-bold transition-colors"
+              style={{ background: 'rgba(80,20,20,0.4)', color: '#f87171', border: '1px solid rgba(248,113,113,0.3)', cursor: 'pointer' }}>
+              ✕
+            </button>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded p-2 flex items-center justify-between gap-2" style={{ background: G.rowBg, border: G.rowBdr }}>
+          <span className="text-xs italic" style={{ color: G.boneDim }}>Empty — equip gear then save</span>
+          <button
+            onClick={() => { dispatch({ type: 'SAVE_GEAR_SET', payload: { index: activeTab, name: `Set ${activeTab + 1}` } }); setTimeout(saveGame, 0); }}
+            className="flex-shrink-0 px-2.5 py-1 rounded text-xs font-bold"
+            style={{ background: 'rgba(40,60,90,0.45)', color: G.redBright, border: '1px solid rgba(100,160,210,0.35)', cursor: 'pointer' }}>
+            💾 Save current
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function InventoriumTab({
   onNavigateToCrafting,
@@ -700,6 +857,13 @@ export function InventoriumTab({
         <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.bone }}>🎒 Inventorium</span>
         <span className="text-xs font-bold" style={{ color: G.boneDim }}>{totalDiscovered}/40 found</span>
       </div>
+
+      {/* ── Gear Sets ────────────────────────────────────────── */}
+      <GearSetsSection
+        sets={state.gearSets ?? [null, null, null, null]}
+        dispatch={dispatch}
+        saveGame={saveGame}
+      />
 
       {/* ── Crafted Gear ─────────────────────────────────────── */}
       <CraftedGearSection bag={bag} equipped={eq} dispatch={dispatch} saveGame={saveGame} />

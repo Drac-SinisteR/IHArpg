@@ -281,6 +281,8 @@ export interface GameState {
   // Gathering gear system (dropped from field nodes)
   gatheringBag?: GatheringBagItem[];
   gatheringEquipment?: GatheringEquipment;
+  // Saved gear sets (up to 4) — each stores a snapshot of crafted + gathering equipment
+  gearSets?: (GearSet | null)[];
 }
 
 // ── Gathering Gear ──────────────────────────────────────────────────────────
@@ -331,6 +333,14 @@ export interface CraftedBagItem {
   /** Enchant plus level — 0 = base, +1, +2, … Each +1 adds +5% to all stats */
   plusLevel?: number;
 }
+
+// ── Gear Sets ────────────────────────────────────────────────────────────────
+export interface GearSet {
+  name: string;
+  craftedEquipment:  CraftedEquipment;
+  gatheringEquipment: GatheringEquipment;
+}
+// GameState field: gearSets?: (GearSet | null)[]
 
 export type GameAction =
   | { type: 'PLAYER_ATTACK'; payload: { damage: number; newEnemyHp: number; isCrit: boolean } }
@@ -435,4 +445,7 @@ export type GameAction =
   | { type: 'RESET_TO_FRESH' }
   | { type: 'EQUIP_GATHER_GEAR';   payload: { id: string; plusLevel: number } }
   | { type: 'UNEQUIP_GATHER_GEAR'; payload: { slot: GatheringGearSlot } }
-  | { type: 'ENCHANT_GATHER_GEAR'; payload: { id: string; plusLevel: number } };
+  | { type: 'ENCHANT_GATHER_GEAR'; payload: { id: string; plusLevel: number } }
+  | { type: 'SAVE_GEAR_SET';       payload: { index: number; name: string } }
+  | { type: 'LOAD_GEAR_SET';       payload: { index: number } }
+  | { type: 'DELETE_GEAR_SET';     payload: { index: number } };

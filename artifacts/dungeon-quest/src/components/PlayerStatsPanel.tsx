@@ -5,6 +5,7 @@ import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
 import { getGearDef, craftFailChance, craftUpgradeChance } from '@/game/craftingData';
 import type { CraftedGearSlot } from '@/game/craftingData';
+import { GATHERING_GEAR_BY_ID, GATHER_GEAR_RARITY_COLOR } from '@/game/gatheringGearData';
 
 const G = {
   sectionBg:  'rgba(4,5,8,0.98)',
@@ -476,6 +477,73 @@ export function PlayerStatsPanel() {
               })}
             </div>
           </div>
+        );
+      })()}
+
+      {/* ── Gathering Gear ───────────────────────────────────────────── */}
+      {(() => {
+        const ge = (state.gatheringEquipment ?? {}) as Record<string, { id: string; plusLevel: number } | undefined>;
+        const gSlots = [
+          { slot: 'tool',     emoji: '🪓', label: 'Tool'     },
+          { slot: 'armor',    emoji: '🥋', label: 'Armor'    },
+          { slot: 'ring',     emoji: '💍', label: 'Ring'     },
+          { slot: 'necklace', emoji: '📿', label: 'Necklace' },
+          { slot: 'talisman', emoji: '🔮', label: 'Talisman' },
+        ];
+        const gCount = gSlots.filter(s => !!ge[s.slot]).length;
+        return (
+          <>
+            <div className="px-3 pt-2 pb-0.5 text-[13px] font-black uppercase tracking-wider border-b flex items-center gap-2"
+              style={{ color: G.accent, borderBottom: G.sectionBdr }}>
+              <span>Gathering Gear</span>
+              {gCount > 0 && (
+                <span className="ml-auto text-[12px] font-black px-1.5 py-px rounded-full"
+                  style={{ background: G.ash, color: G.bright }}>{gCount}/5</span>
+              )}
+            </div>
+            <div className="px-2 py-1.5 flex flex-col gap-1.5">
+              {gSlots.map(({ slot, emoji, label }) => {
+                const eq = ge[slot];
+                const def = eq ? GATHERING_GEAR_BY_ID[eq.id] : null;
+                if (!def || !eq) {
+                  return (
+                    <div key={slot} className="flex items-center gap-1.5 px-2 py-1 rounded"
+                      style={{ background: G.ashDim, border: G.rowBdr }}>
+                      <span className="text-sm leading-none opacity-30">{emoji}</span>
+                      <span className="text-[13px] italic" style={{ color: G.boneDim }}>{label} — empty</span>
+                    </div>
+                  );
+                }
+                const rc = GATHER_GEAR_RARITY_COLOR[def.rarity] ?? '#94a3b8';
+                const plMult = 1 + eq.plusLevel * 0.05;
+                const bonuses: [string, string][] = [];
+                if (def.yieldPct    > 0) bonuses.push(['Yield',     `+${(def.yieldPct    * plMult).toFixed(1)}%`]);
+                if (def.nodeFindPct > 0) bonuses.push(['Node Find', `+${(def.nodeFindPct * plMult).toFixed(1)}%`]);
+                if (def.tierPct     > 0) bonuses.push(['Tier Luck', `+${(def.tierPct     * plMult).toFixed(1)}%`]);
+                return (
+                  <div key={slot} className="rounded px-2 pt-1.5 pb-1"
+                    style={{ background: G.rowBg, border: G.rowBdr, borderLeft: `3px solid ${rc}88` }}>
+                    <div className="flex items-center gap-1 mb-0.5">
+                      <span className="text-sm leading-none flex-shrink-0">{def.emoji}</span>
+                      <span className="text-[12px] font-bold flex-1 leading-tight truncate" style={{ color: rc }}>
+                        {def.name}
+                        {eq.plusLevel > 0 && <span style={{ color: '#a78bfa', fontWeight: 900 }}> +{eq.plusLevel}</span>}
+                      </span>
+                      <span className="text-[11px] font-bold capitalize" style={{ color: rc, opacity: 0.7 }}>{def.rarity}</span>
+                    </div>
+                    <div className="flex flex-col gap-px">
+                      {bonuses.map(([k, v]) => (
+                        <div key={k} className="flex items-center justify-between">
+                          <span className="text-[12px] uppercase tracking-wider" style={{ color: G.boneDim }}>{k}</span>
+                          <span className="text-[13px] font-black tabular-nums" style={{ color: '#4ade80' }}>{v}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         );
       })()}
 
