@@ -498,11 +498,11 @@ function fmtTitleBonus(b: TitleBonus): string {
   if (b.attack)     parts.push(`+${b.attack * 3} ATK`);
   if (b.defense)    parts.push(`+${b.defense * 3} DEF`);
   if (b.maxHp)      parts.push(`+${b.maxHp * 3} HP`);
-  if (b.critChance) parts.push(`+${(b.critChance * 3 * 100).toFixed(1)}% Crit`);
-  if (b.critDamage) parts.push(`+${(b.critDamage * 3 * 100).toFixed(0)}% Crit DMG`);
-  if (b.dodge)      parts.push(`+${(b.dodge * 3 * 100).toFixed(1)}% Dodge`);
-  if (b.goldMult)   parts.push(`+${(b.goldMult * 3 * 100).toFixed(0)}% Gold`);
-  if (b.xpMult)     parts.push(`+${(b.xpMult * 3 * 100).toFixed(0)}% XP`);
+  if (b.critChance) parts.push(`+${(b.critChance * 3 * 100).toFixed(3)}% Crit`);
+  if (b.critDamage) parts.push(`+${(b.critDamage * 3 * 100).toFixed(3)}% Crit DMG`);
+  if (b.dodge)      parts.push(`+${(b.dodge * 3 * 100).toFixed(3)}% Dodge`);
+  if (b.goldMult)   parts.push(`+${(b.goldMult * 3 * 100).toFixed(3)}% Gold`);
+  if (b.xpMult)     parts.push(`+${(b.xpMult * 3 * 100).toFixed(3)}% XP`);
   if (b.agility)       parts.push(`+${b.agility * 3} Agility`);
   if (b.gatherXpBonus) parts.push(`+${b.gatherXpBonus * 3} Gather XP/tick`);
   return parts.join(', ');
@@ -1354,7 +1354,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const lvl = state.rageLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
       const rageExpiry = Date.now() + durationMs;
-      const ragePct = (5 + (lvl - 1) * 0.1).toFixed(1);
+      const ragePct = (5 + (lvl - 1) * 0.1).toFixed(3);
       return addLog({ ...state, rageExpiry }, `🔥 RAGE activated! +${ragePct}% ATK for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
     }
     case 'UPGRADE_RAGE': {
@@ -1367,7 +1367,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
       const newLvl = lvl + 1;
-      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(1);
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3);
       const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
       return addLog({ ...state, player: p, rageLevel: newLvl }, `🔥 Rage upgraded to Lv.${newLvl}! (+${newPct}% ATK, ${newDur}m duration)`, 'system');
     }
@@ -1380,7 +1380,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const lvl = state.ironskinLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
       const ironskinExpiry = Date.now() + durationMs;
-      const pct = (5 + (lvl - 1) * 0.1).toFixed(1);
+      const pct = (5 + (lvl - 1) * 0.1).toFixed(3);
       return addLog({ ...state, ironskinExpiry }, `🛡 IRONSKIN activated! +${pct}% DEF for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
     }
     case 'UPGRADE_IRONSKIN': {
@@ -1393,7 +1393,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
       const newLvl = lvl + 1;
-      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(1);
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3);
       const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
       return addLog({ ...state, player: p, ironskinLevel: newLvl }, `🛡 Ironskin upgraded to Lv.${newLvl}! (+${newPct}% DEF, ${newDur}m duration)`, 'system');
     }
@@ -1406,7 +1406,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const lvl = state.burstLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
       const burstExpiry = Date.now() + durationMs;
-      const pct = (5 + (lvl - 1) * 0.1).toFixed(1);
+      const pct = (5 + (lvl - 1) * 0.1).toFixed(3);
       return addLog({ ...state, burstExpiry }, `⚡ BURST activated! +${pct}% Dodge for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
     }
     case 'UPGRADE_BURST': {
@@ -1419,7 +1419,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
       const newLvl = lvl + 1;
-      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(1);
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3);
       const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
       return addLog({ ...state, player: p, burstLevel: newLvl }, `⚡ Burst upgraded to Lv.${newLvl}! (+${newPct}% Dodge, ${newDur}m duration)`, 'system');
     }
@@ -1446,7 +1446,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       );
       s = addLog(s, '⚠ Warning: After Overflow ends, skills are EXHAUSTED for 30 min!', 'system');
       if (didLevel) {
-        s = addLog(s, `🌀 Overflow Skill reached Lv.${newLvl}! (+${newLvl}% overkill dmg, +${(newLvl * 0.01).toFixed(2)}% trigger chance)`, 'system');
+        s = addLog(s, `🌀 Overflow Skill reached Lv.${newLvl}! (+${newLvl}% overkill dmg, +${(newLvl * 0.01).toFixed(3)}% trigger chance)`, 'system');
       }
       return s;
     }

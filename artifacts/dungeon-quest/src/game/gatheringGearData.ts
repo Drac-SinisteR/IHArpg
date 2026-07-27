@@ -177,9 +177,9 @@ export const GATHER_GEAR_RARITY_COLOR: Record<string, string> = {
 export function gatherGearBonusLabel(def: GatheringGearDef, plusLevel = 0): string {
   const mult = 1 + plusLevel * 0.05;
   const parts: string[] = [];
-  if (def.yieldPct)    parts.push(`+${(def.yieldPct * mult).toFixed(1)}% yield`);
-  if (def.nodeFindPct) parts.push(`+${(def.nodeFindPct * mult).toFixed(1)}% node find`);
-  if (def.tierPct)     parts.push(`+${(def.tierPct * mult).toFixed(1)}% tier luck`);
+  if (def.yieldPct)    parts.push(`+${(def.yieldPct * mult).toFixed(3)}% yield`);
+  if (def.nodeFindPct) parts.push(`+${(def.nodeFindPct * mult).toFixed(3)}% node find`);
+  if (def.tierPct)     parts.push(`+${(def.tierPct * mult).toFixed(3)}% tier luck`);
   return parts.join(' · ') || '—';
 }
 

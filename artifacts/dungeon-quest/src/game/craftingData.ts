@@ -542,10 +542,10 @@ function armorStats(type: ArmorTypeDef, tier: number): CraftedGearDef['stats'] {
   const s = type.secondaryStat;
   if (!s) return base;
   switch (s) {
-    case 'xpBonus':    return { ...base, xpBonus:   parseFloat((tier * 0.004).toFixed(4)) };
-    case 'goldBonus':  return { ...base, goldBonus:  parseFloat((tier * 0.004).toFixed(4)) };
-    case 'dodge':      return { ...base, dodge:      parseFloat((tier * 0.001).toFixed(4)) };
-    case 'healOnKill': return { ...base, healOnKill: parseFloat((tier * 0.0003).toFixed(5)) };
+    case 'xpBonus':    return { ...base, xpBonus:   parseFloat((tier * 0.004).toFixed(3)) };
+    case 'goldBonus':  return { ...base, goldBonus:  parseFloat((tier * 0.004).toFixed(3)) };
+    case 'dodge':      return { ...base, dodge:      parseFloat((tier * 0.001).toFixed(3)) };
+    case 'healOnKill': return { ...base, healOnKill: parseFloat((tier * 0.0003).toFixed(3)) };
     default:           return base;
   }
 }
