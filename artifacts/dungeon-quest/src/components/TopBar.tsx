@@ -63,7 +63,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         <img
           src={`${import.meta.env.BASE_URL}game-logo.webp`}
           alt="Incremental Hero Adventure"
-          style={{ height: '80px', width: 'auto', objectFit: 'contain', flexShrink: 0 }}
+          style={{ height: '124px', width: 'auto', objectFit: 'contain', flexShrink: 0 }}
           className="select-none hidden md:block"
         />
 
