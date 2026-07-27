@@ -2486,7 +2486,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           xpGained: xpGain, skillLevelBefore: alchemyLvlBefore, skillLevelAfter: newAlchLvl,
         });
         return addLog(saf,
-          `💥 Craft failed! Ingredients lost. +${xpGain} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}`,
+          `💥 Craft failed! Ingredients lost. +${xpGain.toFixed(3)} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}`,
           'system'
         );
       }
@@ -2505,7 +2505,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         xpGained: xpGain, skillLevelBefore: alchemyLvlBefore, skillLevelAfter: newAlchLvl,
       });
       return addLog(sas,
-        `🧪 ${recipe.label} crafted! +${xpGain} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}${upgradeNote} — check Inventorium.`,
+        `🧪 ${recipe.label} crafted! +${xpGain.toFixed(3)} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}${upgradeNote} — check Inventorium.`,
         'system'
       );
     }
