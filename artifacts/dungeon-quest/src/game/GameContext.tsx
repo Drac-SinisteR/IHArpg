@@ -578,8 +578,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const _zoneUpg   = (state.zoneUpgrades ?? {})[state.zone.zoneId] ?? {};
       const insightLv  = _zoneUpg['insight']  ?? 0;
       const plunderLv  = _zoneUpg['plunder']  ?? 0;
-      const xpGain     = Math.floor(action.payload.xpGain   * xpMult * (1 + 0.01 * insightLv));
-      const goldGain   = Math.floor(action.payload.goldGain * goldMult * (1 + 0.01 * plunderLv));
+      const xpGain     = action.payload.xpGain   * xpMult * (1 + 0.01 * insightLv);
+      const goldGain   = action.payload.goldGain * goldMult * (1 + 0.01 * plunderLv);
       let p = { ...state.player };
       p.xp += xpGain;
       p.gold += goldGain;
@@ -587,7 +587,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
 
       // Post-battle heal: 1–30% of max HP
       const healPct = 0.01 + Math.random() * 0.29;
-      const healAmt = Math.max(1, Math.round(p.maxHp * healPct));
+      const healAmt = Math.max(1, p.maxHp * healPct);
       const actualHeal = Math.min(healAmt, p.maxHp - p.hp);
       if (actualHeal > 0) p.hp = Math.min(p.maxHp, p.hp + healAmt);
 
@@ -1000,7 +1000,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const craftedTierCounts = { ...(state.craftedTierCounts ?? {}), [tierCountKey]: ((state.craftedTierCounts ?? {})[tierCountKey] ?? 0) + 1 };
       if (failed) {
         const gearSuccessXp = 5;
-        const gearFailXp = Math.max(1, Math.round(gearSuccessXp * 0.25));
+        const gearFailXp = Math.max(1, gearSuccessXp * 0.25);
         const { player: fp, leveled: fl, newLevel: fn } = applyCraftSkillXp(state.player, gearSkill, gearFailXp);
         const craftFailToast = { itemName: def.name, itemEmoji: def.emoji, skillName: capSkillLabel(gearSkill), xpGained: gearFailXp, ts: Date.now() };
         const s0 = addCraftLog({ ...state, player: fp, fieldMaterials: fm, craftFailToast, craftedTierCounts }, {
@@ -1045,13 +1045,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const oldEquipSlot = ((state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
       const oldPlusMult = 1 + (oldEquipSlot?.plusLevel ?? 0) * 0.05;
       const oldHpBonus = oldEquipSlot
-        ? Math.round((getGearDef(slot as any, oldEquipSlot.typeId, oldEquipSlot.tier)?.stats.hp ?? 0) * oldPlusMult)
+        ? (getGearDef(slot as any, oldEquipSlot.typeId, oldEquipSlot.tier)?.stats.hp ?? 0) * oldPlusMult
         : 0;
-      const newHpBonus = Math.round((def.stats.hp ?? 0) * plusMult);
+      const newHpBonus = (def.stats.hp ?? 0) * plusMult;
       const hpDelta = newHpBonus - oldHpBonus;
       if (hpDelta !== 0) {
         p.maxHp = Math.max(p.hp, p.maxHp + hpDelta);
-        if (hpDelta > 0) p.hp = Math.min(p.maxHp, p.hp + Math.floor(hpDelta * 0.5));
+        if (hpDelta > 0) p.hp = Math.min(p.maxHp, p.hp + hpDelta * 0.5);
         else p.hp = Math.min(p.hp, p.maxHp);
       }
       // Slots are shared — kick out any gathering piece occupying this slot.
@@ -1082,7 +1082,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const def = getGearDef(slot as any, currentEquip.typeId, currentEquip.tier);
       const oldPlusMult = 1 + (currentEquip.plusLevel ?? 0) * 0.05;
       let p = { ...state.player };
-      const oldHpBonus = Math.round((def?.stats.hp ?? 0) * oldPlusMult);
+      const oldHpBonus = (def?.stats.hp ?? 0) * oldPlusMult;
       if (oldHpBonus > 0) {
         p.maxHp = Math.max(p.maxHp - oldHpBonus, 1);
         p.hp = Math.min(p.hp, p.maxHp);
@@ -1546,16 +1546,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const fZerkLv = (meadowUpg[`${gType}_zerk`] ?? 0) as number;
       const fVeinLv = (meadowUpg[`${gType}_vein`] ?? 0) as number;
       let finalAmount = action.payload.amount;
-      if (fBaseLv > 0 && finalAmount > 0) finalAmount = Math.ceil(finalAmount * (1 + 0.05 * fBaseLv));
+      if (fBaseLv > 0 && finalAmount > 0) finalAmount = finalAmount * (1 + 0.05 * fBaseLv);
       if (fTwinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fTwinLv) finalAmount *= 2;
       // Gather Rage tonic — multiply item yield
       const gatherRageTicksLeft = state.gatherRagePotionTicksLeft ?? 0;
       const gatherRageActive = gatherRageTicksLeft > 0;
-      if (gatherRageActive && finalAmount > 0) finalAmount = Math.ceil(finalAmount * (state.gatherRagePotionMult ?? 1));
+      if (gatherRageActive && finalAmount > 0) finalAmount = finalAmount * (state.gatherRagePotionMult ?? 1);
       const nextRageTicks = gatherRageActive ? Math.max(0, gatherRageTicksLeft - 1) : 0;
       // Gathering gear yield bonus
       const { yieldMult: _gearYieldMult } = computeGatheringBonuses(state.gatheringEquipment ?? {});
-      if (_gearYieldMult > 1 && finalAmount > 0) finalAmount = Math.ceil(finalAmount * _gearYieldMult);
+      if (_gearYieldMult > 1 && finalAmount > 0) finalAmount = finalAmount * _gearYieldMult;
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const baseKey = FIELD_NODE_DROPS[gType][0].key;
       if (action.payload.materialKey === baseKey) meadowResources[gType] += finalAmount;
@@ -1706,7 +1706,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         craftedBag = _ggCB;
         // Adjust HP from removed crafted piece
         const _ggCDef = getGearDef(_ggCraftSlot, _ggCraftCur.typeId, _ggCraftCur.tier);
-        const _ggCHp = Math.round((_ggCDef?.stats.hp ?? 0) * (1 + (_ggCraftCur.plusLevel ?? 0) * 0.05));
+        const _ggCHp = (_ggCDef?.stats.hp ?? 0) * (1 + (_ggCraftCur.plusLevel ?? 0) * 0.05);
         if (_ggCHp > 0) {
           p.maxHp = Math.max(p.maxHp - _ggCHp, 1);
           p.hp = Math.min(p.hp, p.maxHp);
@@ -1861,7 +1861,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const _lgHpDelta = _lgNewHp - _lgOldHp;
       if (_lgHpDelta !== 0) {
         _lgP.maxHp = Math.max(_lgP.hp, _lgP.maxHp + _lgHpDelta);
-        if (_lgHpDelta > 0) _lgP.hp = Math.min(_lgP.maxHp, _lgP.hp + Math.floor(_lgHpDelta * 0.5));
+        if (_lgHpDelta > 0) _lgP.hp = Math.min(_lgP.maxHp, _lgP.hp + _lgHpDelta * 0.5);
         else _lgP.hp = Math.min(_lgP.hp, _lgP.maxHp);
       }
 
@@ -1964,7 +1964,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const zerkLv = (meadowUpg[`${node}_zerk`] ?? 0) as number;
       const veinLv = (meadowUpg[`${node}_vein`] ?? 0) as number;
       let finalAmount = amount;
-      if (baseLv > 0) finalAmount = Math.ceil(finalAmount * (1 + 0.05 * baseLv));
+      if (baseLv > 0) finalAmount = finalAmount * (1 + 0.05 * baseLv);
       let twinFired = false;
       if (twinLv > 0 && Math.random() < 0.005 * twinLv) { finalAmount *= 2; twinFired = true; }
       // Potion x2 bonus: active Meadow Potion + event window active
@@ -2463,7 +2463,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const maxPotionTier = MEADOW_POTION_RECIPES[MEADOW_POTION_RECIPES.length - 1]?.tier ?? 20;
       const failed  = Math.random() < failChance;
       const successXp = Math.floor(Math.random() * 8) + 4; // 4–11
-      const xpGain  = failed ? Math.max(1, Math.round(successXp * 0.25)) : successXp;
+      const xpGain  = failed ? Math.max(1, successXp * 0.25) : successXp;
       const { player: pl, leveled: leveledUp, newLevel: newAlchLvl } = applyCraftSkillXp(state.player, 'alchemy', xpGain);
       if (failed) {
         const craftFailToast = { itemName: recipe.label, itemEmoji: '🧪', skillName: 'Alchemy', xpGained: xpGain, ts: Date.now() };
@@ -2634,7 +2634,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'PIT_ESCAPE': {
       const soulsEarned = state.pitSoulsThisRun;
-      const soulsLost   = Math.floor(soulsEarned * 0.25);
+      const soulsLost   = soulsEarned * 0.25;
       const soulsKept   = soulsEarned - soulsLost;
       const souls       = state.souls + soulsKept;
       const pitBestWave = Math.max(state.pitBestWave, state.pitWave);
@@ -2922,12 +2922,12 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     let weaponBonus = WEAPONS[state.player.equipment.weaponTier]?.attackBonus ?? 0;
     if (_ce.weapon) {
       const _wd = getGearDef('weapon', _ce.weapon.typeId, _ce.weapon.tier);
-      if (_wd) weaponBonus = Math.round((_wd.stats.atk ?? 0) * (1 + (_ce.weapon.plusLevel ?? 0) * 0.05));
+      if (_wd) weaponBonus = (_wd.stats.atk ?? 0) * (1 + (_ce.weapon.plusLevel ?? 0) * 0.05);
     }
     let armorBonus = ARMORS[state.player.equipment.armorTier]?.defenseBonus ?? 0;
     if (_ce.armor) {
       const _ad = getGearDef('armor', _ce.armor.typeId, _ce.armor.tier);
-      if (_ad) armorBonus = Math.round((_ad.stats.def ?? 0) * (1 + (_ce.armor.plusLevel ?? 0) * 0.05));
+      if (_ad) armorBonus = (_ad.stats.def ?? 0) * (1 + (_ce.armor.plusLevel ?? 0) * 0.05);
     }
     // Ring / necklace / talisman bonuses — scaled by plusLevel
     let _cAtk = 0, _cDef = 0, _cCrit = 0, _cCritDmg = 0, _cXp = 0, _cGold = 0;
@@ -2951,17 +2951,17 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     const atkBonus = state.atkBonusExpiry && Date.now() < state.atkBonusExpiry ? 50 : 0;
     const gemAtkMult = 1 + 0.01 * Math.floor((state.gemBonuses?.atk ?? 0) / 10);
     const gemDefMult = 1 + 0.01 * Math.floor((state.gemBonuses?.def ?? 0) / 10);
-    const baseAtk = Math.floor((getTotalAttack(state.player, weaponBonus) + atkBonus) * gemAtkMult);
+    const baseAtk = (getTotalAttack(state.player, weaponBonus) + atkBonus) * gemAtkMult;
     const rageActive = state.rageExpiry && Date.now() < state.rageExpiry;
     const rageLvl = state.rageLevel ?? 1;
     const rageMult = rageActive ? (1 + (5 + (rageLvl - 1) * 0.1) / 100) : 1;
     const craftRageActive = state.combatRagePotionExpiry && Date.now() < state.combatRagePotionExpiry;
     const craftRageMult = craftRageActive ? (state.combatRagePotionMult ?? 1) : 1;
-    const totalAttack = Math.floor(baseAtk * rageMult * craftRageMult);
+    const totalAttack = baseAtk * rageMult * craftRageMult;
     const ironskinActive = state.ironskinExpiry && Date.now() < state.ironskinExpiry;
     const ironskinLvl = state.ironskinLevel ?? 1;
     const ironskinMult = ironskinActive ? (1 + (5 + (ironskinLvl - 1) * 0.1) / 100) : 1;
-    const totalDefense = Math.floor(getTotalDefense(state.player, armorBonus) * ironskinMult * gemDefMult);
+    const totalDefense = getTotalDefense(state.player, armorBonus) * ironskinMult * gemDefMult;
 
     const gemCritDmgMult  = 1 + 0.01 * Math.floor((state.gemBonuses?.crit_dmg  ?? 0) / 10);
     const effectiveCritDmg = state.player.critDamage * gemCritDmgMult;
@@ -2997,8 +2997,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
 
     // Instant XP + gold bonus on crit
     if (playerHit.isCrit) {
-      const critXp   = Math.max(1, Math.round(calculateXpGain(state.enemy.level)  * 0.3));
-      const critGold = Math.max(1, Math.round(calculateGoldGain(state.enemy.level) * 0.3));
+      const critXp   = Math.max(1, calculateXpGain(state.enemy.level)  * 0.3);
+      const critGold = Math.max(1, calculateGoldGain(state.enemy.level) * 0.3);
       wSetTimeout(() => dispatch({ type: 'CRIT_BONUS', payload: { xp: critXp, gold: critGold } }), d(200));
     }
 
@@ -3015,8 +3015,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       const pbXp   = (pb.active && pb.remainingMs > 0) ? pb.xpMultiplier   : 1;
       const pbGold = (pb.active && pb.remainingMs > 0) ? pb.goldMultiplier : 1;
       const combatXpPotMult = (state.combatXpPotionExpiry && Date.now() < state.combatXpPotionExpiry) ? (state.combatXpPotionMult ?? 1) : 1;
-      const xpGain = Math.round(calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * pbXp * combatXpPotMult * (1 + _cXp));
-      const goldGain = Math.round(calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * pbGold * (1 + _cGold));
+      const xpGain = calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * pbXp * combatXpPotMult * (1 + _cXp);
+      const goldGain = calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * pbGold * (1 + _cGold);
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;
