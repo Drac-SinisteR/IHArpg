@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useGame } from '@/game/useGame';
 import type { FloatingNumber } from '@/game/types';
 
@@ -8,12 +9,18 @@ function FloatingNumberItem({ num, onDone }: { num: FloatingNumber; onDone: (id:
     return () => clearTimeout(t);
   }, [num.id, onDone]);
 
+  // Map x (30-70%) to left/right side of viewport
+  // isPlayer → left strip (5-25%), enemy → right strip (65-85%)
+  const viewportX = num.isPlayer
+    ? 5 + (num.x - 30) * 0.5    // 30→5%, 70→25%
+    : 65 + (num.x - 30) * 0.5;  // 30→65%, 70→85%
+
   if (num.isCrit) {
     const color = num.isPlayer ? 'text-red-200' : 'text-yellow-200';
     return (
       <div
         className={`float-number-crit absolute pointer-events-none select-none ${color}`}
-        style={{ left: `${num.x}%`, bottom: '55%', zIndex: 60 }}
+        style={{ left: `${viewportX}%`, bottom: '55%' }}
       >
         <div className="flex flex-col items-center gap-0.5">
           <span
@@ -45,7 +52,7 @@ function FloatingNumberItem({ num, onDone }: { num: FloatingNumber; onDone: (id:
   return (
     <div
       className={`float-number absolute ${color} text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] pointer-events-none select-none`}
-      style={{ left: `${num.x}%`, bottom: '60%', zIndex: 50 }}
+      style={{ left: `${viewportX}%`, bottom: '60%' }}
     >
       -{num.value}
     </div>
@@ -56,8 +63,13 @@ export function FloatingNumbers({ isPlayer }: { isPlayer: boolean }) {
   const { state, dispatch } = useGame();
   const nums = state.floatingNumbers.filter(n => n.isPlayer === isPlayer);
 
-  return (
-    <div className="absolute inset-0 overflow-visible pointer-events-none">
+  if (nums.length === 0) return null;
+
+  return createPortal(
+    <div
+      className="fixed inset-0 pointer-events-none overflow-visible"
+      style={{ zIndex: 9999 }}
+    >
       {nums.map(n => (
         <FloatingNumberItem
           key={n.id}
@@ -65,6 +77,7 @@ export function FloatingNumbers({ isPlayer }: { isPlayer: boolean }) {
           onDone={(id) => dispatch({ type: 'DISMISS_FLOAT', payload: { id } })}
         />
       ))}
-    </div>
+    </div>,
+    document.body
   );
 }
