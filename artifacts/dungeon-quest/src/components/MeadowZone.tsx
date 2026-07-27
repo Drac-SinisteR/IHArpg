@@ -373,6 +373,13 @@ export function MeadowZone() {
                   <div style={{ fontSize: '10px', color: 'rgba(140,160,185,0.55)', fontVariantNumeric: 'tabular-nums' }}>
                     {xp}/{xpRequired}
                   </div>
+                  <div style={{
+                    fontSize: '10px', fontWeight: 700,
+                    color: isOther ? 'rgba(163,230,53,0.25)' : 'rgba(163,230,53,0.75)',
+                    letterSpacing: '0.03em',
+                  }}>
+                    +{(level * 0.1).toFixed(1)}% XP/tick
+                  </div>
                 </div>
 
                 {/* Gather control */}

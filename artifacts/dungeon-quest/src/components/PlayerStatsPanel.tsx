@@ -536,7 +536,6 @@ export function PlayerStatsPanel() {
               <div className="flex items-center gap-1.5 mb-1">
                 <span className="text-sm leading-none">{emoji}</span>
                 <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>{label}</span>
-                <span className="text-[11px] font-semibold px-1 py-px rounded" style={{ background: 'rgba(163,230,53,0.12)', color: '#a3e635' }} title="+0.1% XP per level">+{(lvl * 0.1).toFixed(1)}% XP</span>
                 <span className="text-[13px] font-black px-1.5 py-px rounded" style={{ background: G.ash, color: G.bright }}>Lv.{lvl}</span>
               </div>
               <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(255,255,255,0.06)' }}>
