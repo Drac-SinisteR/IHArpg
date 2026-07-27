@@ -45,39 +45,44 @@ function fmtRes(n: number): string {
 
 let popupId = 0;
 
-/* ── Floating +amount popup anchored to a row ── */
+/* ── Floating +amount popup — rises from centre of the node row ── */
 function FloatNumber({ popup }: { popup: GatherPopup }) {
   const isFail  = popup.type === 'fail';
   const isCrit  = popup.type === 'crit';
   const isOmega = popup.type === 'omega';
   const color   = isFail ? '#fca5a5' : isOmega ? '#fde047' : popup.color;
-  const size    = isOmega ? 20 : isCrit ? 17 : isFail ? 13 : 14;
+  const size    = isOmega ? 52 : isCrit ? 40 : isFail ? 28 : 32;
   const label   = isFail ? '✕ Failed' : `+${popup.amount}${isCrit ? ' ✦' : isOmega ? ' ⚡' : ''}`;
   const sub     = isFail ? '' : popup.resource;
+  const riseY   = isOmega ? -90 : isCrit ? -75 : -60;
   return (
     <motion.div
-      initial={{ opacity: 0, y: 0, scale: 0.7 }}
-      animate={{ opacity: 1, y: -50, scale: 1 }}
-      exit={{ opacity: 0, y: -76, scale: 0.85 }}
-      transition={{ duration: isOmega ? 1.8 : isCrit ? 1.4 : 1.1, ease: 'easeOut' }}
+      initial={{ opacity: 0, y: 0, scale: 0.55, x: '-50%' }}
+      animate={{ opacity: 1, y: riseY, scale: 1, x: '-50%' }}
+      exit={{ opacity: 0, y: riseY - 18, scale: 0.8, x: '-50%' }}
+      transition={{ duration: isOmega ? 1.8 : isCrit ? 1.5 : 1.2, ease: 'easeOut' }}
       style={{
-        position: 'absolute', right: '12px', top: '50%',
-        transform: 'translateY(-50%)', zIndex: 20, pointerEvents: 'none',
-        display: 'flex', flexDirection: 'column', alignItems: 'flex-end',
-        gap: '1px', whiteSpace: 'nowrap',
+        position: 'absolute', left: '50%', top: '50%',
+        zIndex: 20, pointerEvents: 'none',
+        display: 'flex', flexDirection: 'column', alignItems: 'center',
+        gap: '2px', whiteSpace: 'nowrap',
       }}
     >
       <span style={{
         fontSize: `${size}px`, fontWeight: 900, color,
-        textShadow: isFail ? '0 0 8px rgba(239,68,68,0.7)'
-          : isOmega ? '0 0 16px rgba(253,224,71,0.9), 0 0 32px rgba(253,224,71,0.5)'
-          : isCrit ? `0 0 12px ${popup.color}cc`
-          : `0 0 8px ${popup.color}88`,
-        letterSpacing: isOmega ? '0.05em' : 'normal',
+        textShadow: isFail
+          ? '0 0 14px rgba(239,68,68,0.8), 0 2px 0 rgba(0,0,0,0.8)'
+          : isOmega
+          ? '0 0 24px rgba(253,224,71,0.95), 0 0 48px rgba(253,224,71,0.55), 0 2px 0 rgba(0,0,0,0.9)'
+          : isCrit
+          ? `0 0 18px ${popup.color}dd, 0 0 36px ${popup.color}66, 0 2px 0 rgba(0,0,0,0.8)`
+          : `0 0 12px ${popup.color}99, 0 2px 0 rgba(0,0,0,0.7)`,
+        letterSpacing: isOmega ? '0.04em' : '0.01em',
         fontVariantNumeric: 'tabular-nums',
+        lineHeight: 1,
       }}>{label}</span>
       {sub && (
-        <span style={{ fontSize: '10px', fontWeight: 700, color, opacity: 0.8, letterSpacing: '0.08em' }}>{sub}</span>
+        <span style={{ fontSize: '13px', fontWeight: 800, color, opacity: 0.85, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{sub}</span>
       )}
     </motion.div>
   );
