@@ -256,7 +256,7 @@ export function PlayerStatsPanel() {
 
   return (
     <div
-      className="flex flex-col h-full overflow-y-auto"
+      className="flex flex-col overflow-y-auto"
       style={{
         background: G.sectionBg,
         scrollbarWidth: 'thin',

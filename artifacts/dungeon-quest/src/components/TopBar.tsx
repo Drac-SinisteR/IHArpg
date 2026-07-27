@@ -56,24 +56,19 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
         borderColor: 'rgba(50,65,85,0.5)',
       }}
     >
-      {/* Branding — matches sidebar width */}
-      <div
-        className="topbar-logo flex items-center justify-center px-1 flex-shrink-0 h-full border-r md:w-[260px] w-auto overflow-visible"
-        style={{ borderColor: 'rgba(50,65,85,0.5)' }}
-      >
+      {/* Center — logo + events + boosts */}
+      <div className="topbar-center flex-1 flex items-center gap-3 px-4 min-w-0 overflow-hidden">
+
+        {/* Game logo — moved from left column into center header */}
         <img
           src={`${import.meta.env.BASE_URL}game-logo.webp`}
           alt="Incremental Hero Adventure"
-          style={{ height: '160px', width: '100%', objectFit: 'contain' }}
-          className="select-none"
+          style={{ height: '80px', width: 'auto', objectFit: 'contain', flexShrink: 0 }}
+          className="select-none hidden md:block"
         />
-      </div>
 
-      {/* Center — events + boosts */}
-      <div className="topbar-center flex-1 flex items-center gap-2 px-4 min-w-0 overflow-hidden">
-
-        {/* Weekend event + Boost — stacked 2 lines */}
-        <div className="flex flex-col justify-center gap-1">
+        {/* Weekend event + Boost — stacked lines, pushed right */}
+        <div className="flex flex-col justify-center gap-1 ml-auto">
 
           {/* ── 150-hour Meadow Testing Event banner ── */}
           {meadowTest.active && (

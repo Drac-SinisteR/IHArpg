@@ -1256,7 +1256,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               <EnemySprite emoji={enemy.emoji} category={enemy.category} phase={phase} isDead={enemyDead} />
             </div>
           )}
-          <FloatingNumbers isPlayer={false} />
+          <FloatingNumbers isPlayer={false} usePortal={false} />
 
         </div>
 

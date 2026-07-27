@@ -653,7 +653,17 @@ function GameContent() {
     >
       <UsernameModal />
 
-      {/* ── Left+Center column (top bar + body) ── */}
+      {/* ── Left sidebar — full height, flush to top ── */}
+      <Sidebar
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onOptions={() => setOptionsOpen(o => !o)}
+        heroImage={heroImage}
+        skyFortressUnlocked={skyFortressUnlocked}
+        maxZoneReached={state.maxZoneReached}
+      />
+
+      {/* ── Center column (top bar + combat area) ── */}
       <div className="flex flex-col md:flex-1 md:min-w-0 md:min-h-0 mobile-safe-bottom">
 
         {/* Top bar — sticky on mobile so it stays visible while scrolling */}
@@ -691,115 +701,98 @@ function GameContent() {
         <GemDropPopup />
         <CraftFailPopup />
 
-        {/* Body */}
-        <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0">
+        {/* Zone + Event row */}
+        <ZoneEventRow onTower={() => setActiveTab('🏰 Zone Tower')} />
 
-          {/* Sidebar */}
-          <Sidebar
-            activeTab={activeTab}
-            onTabChange={setActiveTab}
-            onOptions={() => setOptionsOpen(o => !o)}
-            heroImage={heroImage}
-            skyFortressUnlocked={skyFortressUnlocked}
-            maxZoneReached={state.maxZoneReached}
-          />
-
-          {/* Center column */}
-          <div className="flex flex-col md:flex-1 md:min-w-0 md:min-h-0">
-
-            {/* Zone + Event row */}
-            <ZoneEventRow onTower={() => setActiveTab('🏰 Zone Tower')} />
-
-            {/* Content area */}
-            <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0">
-              {/* Always mounted so auto-attack/gather keeps running — hidden when a tab is open */}
-              <div className={activeTab !== null ? 'hidden' : 'flex flex-col mobile-combat-area md:flex-1 md:min-w-0 overflow-hidden'}>
-                {isMeadowZone ? <MeadowZone /> : (
-                  <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} />
-                )}
-              </div>
-              {activeTab !== null && (
-                <div className="tab-panel-wrapper md:flex-1 md:min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
-                  <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
-                </div>
-              )}
-            </div>
-
-            {/* World Chat — resizable */}
-            <div
-              className="flex-shrink-0 border-t flex flex-col"
-              style={{
-                borderColor: 'rgba(255,255,255,0.08)',
-                height: chatCollapsed ? '32px' : `${chatHeight}px`,
-                transition: dragRef.current ? 'none' : 'height 0.15s ease',
-                overflow: 'hidden',
-              }}
-            >
-              {/* Drag handle + collapse toggle */}
-              <div
-                className="flex items-center flex-shrink-0 select-none"
-                style={{ height: '32px', background: 'rgba(13,17,23,0.9)', borderBottom: '1px solid rgba(255,255,255,0.06)', cursor: chatCollapsed ? 'default' : 'ns-resize' }}
-                onMouseDown={chatCollapsed ? undefined : onDragStart}
-              >
-                <div className="flex items-center gap-1.5 px-2 flex-1 min-w-0 pointer-events-none">
-                  <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>💬 World Chat</span>
-                  {!chatCollapsed && <span style={{ fontSize: '9px', color: '#475569' }}>drag to resize</span>}
-                </div>
-                <button
-                  onMouseDown={e => e.stopPropagation()}
-                  onClick={toggleChatCollapse}
-                  style={{
-                    flexShrink: 0,
-                    height: '100%',
-                    padding: '0 10px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    color: '#64748b',
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    letterSpacing: '0.05em',
-                  }}
-                  title={chatCollapsed ? 'Expand chat' : 'Collapse chat'}
-                >
-                  {chatCollapsed ? '▲ Show' : '▼ Hide'}
-                </button>
-              </div>
-              {!chatCollapsed && (
-                <div className="flex-1 min-h-0 overflow-hidden">
-                  <ChatPanel username={state.player.name} />
-                </div>
-              )}
-            </div>
-
+        {/* Content area */}
+        <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0">
+          {/* Always mounted so auto-attack/gather keeps running — hidden when a tab is open */}
+          <div className={activeTab !== null ? 'hidden' : 'flex flex-col mobile-combat-area md:flex-1 md:min-w-0 overflow-hidden'}>
+            {isMeadowZone ? <MeadowZone /> : (
+              <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} />
+            )}
           </div>
-        </div>
-      </div>
-
-      {/* ── Right sidebar — full height, flush to top ── */}
-      <div className="hidden md:flex flex-col flex-shrink-0 border-l overflow-hidden"
-        style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
-        {/* Event box */}
-        <div className="flex flex-col items-center justify-center px-4 py-3 flex-shrink-0 border-b"
-          style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
-          {ev.active ? (
-            <>
-              <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT #2</div>
-              <div className="text-[30px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
-              <div className="text-[14px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
-              <div className="text-[14px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
-            </>
-          ) : (
-            <>
-              <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
-              <div className="text-[24px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
-              <div className="text-[14px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
-              <div className="text-[14px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
-            </>
+          {activeTab !== null && (
+            <div className="tab-panel-wrapper md:flex-1 md:min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
+              <BottomPanel activeTab={activeTab} onTabChange={setActiveTab} />
+            </div>
           )}
         </div>
-        {/* Player stats */}
-        <div className="flex-1 min-h-0 overflow-hidden">
+
+        {/* World Chat — resizable */}
+        <div
+          className="flex-shrink-0 border-t flex flex-col"
+          style={{
+            borderColor: 'rgba(255,255,255,0.08)',
+            height: chatCollapsed ? '32px' : `${chatHeight}px`,
+            transition: dragRef.current ? 'none' : 'height 0.15s ease',
+            overflow: 'hidden',
+          }}
+        >
+          {/* Drag handle + collapse toggle */}
+          <div
+            className="flex items-center flex-shrink-0 select-none"
+            style={{ height: '32px', background: 'rgba(13,17,23,0.9)', borderBottom: '1px solid rgba(255,255,255,0.06)', cursor: chatCollapsed ? 'default' : 'ns-resize' }}
+            onMouseDown={chatCollapsed ? undefined : onDragStart}
+          >
+            <div className="flex items-center gap-1.5 px-2 flex-1 min-w-0 pointer-events-none">
+              <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>💬 World Chat</span>
+              {!chatCollapsed && <span style={{ fontSize: '9px', color: '#475569' }}>drag to resize</span>}
+            </div>
+            <button
+              onMouseDown={e => e.stopPropagation()}
+              onClick={toggleChatCollapse}
+              style={{
+                flexShrink: 0,
+                height: '100%',
+                padding: '0 10px',
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#64748b',
+                background: 'none',
+                border: 'none',
+                cursor: 'pointer',
+                letterSpacing: '0.05em',
+              }}
+              title={chatCollapsed ? 'Expand chat' : 'Collapse chat'}
+            >
+              {chatCollapsed ? '▲ Show' : '▼ Hide'}
+            </button>
+          </div>
+          {!chatCollapsed && (
+            <div className="flex-1 min-h-0 overflow-hidden">
+              <ChatPanel username={state.player.name} />
+            </div>
+          )}
+        </div>
+
+      </div>
+
+      {/* ── Right sidebar — full height, single scrollable column ── */}
+      <div className="hidden md:flex flex-col flex-shrink-0 border-l overflow-hidden"
+        style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
+        {/* One unified scroll: event box + player stats */}
+        <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
+          {/* Event box — part of the scroll */}
+          <div className="flex flex-col items-center justify-center px-4 py-3 border-b"
+            style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
+            {ev.active ? (
+              <>
+                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT</div>
+                <div className="text-[30px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
+                <div className="text-[14px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
+                <div className="text-[14px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+              </>
+            ) : (
+              <>
+                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
+                <div className="text-[24px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
+                <div className="text-[14px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
+                <div className="text-[14px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+              </>
+            )}
+          </div>
+          {/* Player stats — flows directly after event box */}
           <PlayerStatsPanel />
         </div>
       </div>
