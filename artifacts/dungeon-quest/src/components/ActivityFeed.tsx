@@ -93,12 +93,12 @@ export function ActivityFeed() {
           activities.map((entry, i) => (
             <div key={entry.id} className="flex items-start gap-1.5 px-2 py-1 border-b"
               style={{ borderColor: 'rgba(30,42,60,0.5)', opacity: i === 0 ? 1 : i < 4 ? 0.88 : 0.7 }}>
-              <span className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: G.boneDim }}>{ICON_MAP[entry.type]}</span>
+              <span className="text-xs flex-shrink-0 mt-0.5" style={{ color: G.boneDim }}>{ICON_MAP[entry.type]}</span>
               <span className="text-xs flex-1 min-w-0 break-words leading-snug" style={{ color: COLOR_MAP[entry.type] }}>
                 {entry.text}
               </span>
               {entry.timestamp && (
-                <span className="text-[11px] flex-shrink-0 mt-0.5 tabular-nums whitespace-nowrap" style={{ color: G.boneDim }}>
+                <span className="text-xs flex-shrink-0 mt-0.5 tabular-nums whitespace-nowrap" style={{ color: G.boneDim }}>
                   {timeAgo(entry.timestamp)}
                 </span>
               )}
@@ -137,7 +137,7 @@ export function RecentLoot() {
                 <span className="text-base flex-shrink-0 mt-0.5">{icon}</span>
                 <div className="flex-1 min-w-0">
                   <div className="text-xs break-words font-semibold leading-snug" style={{ color: G.bone }}>{short}</div>
-                  <div className="text-[11px] flex items-center gap-2 mt-0.5" style={{ color: G.boneDim }}>
+                  <div className="text-xs flex items-center gap-2 mt-0.5" style={{ color: G.boneDim }}>
                     <span>{rarity}</span>
                     {entry.timestamp && (
                       <span className="tabular-nums">{timeAgo(entry.timestamp)}</span>

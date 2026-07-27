@@ -121,7 +121,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
           💬 World Chat
         </span>
         <span className="text-[14px] font-semibold" style={{ color: '#5a7080' }}>last 50 · 200 char</span>
-        <span className="ml-auto text-[11px]" style={{ color: '#5a7080' }}>tip: <span className="text-purple-300 font-bold">/w Name msg</span> to whisper</span>
+        <span className="ml-auto text-xs" style={{ color: '#5a7080' }}>tip: <span className="text-purple-300 font-bold">/w Name msg</span> to whisper</span>
       </div>
 
       {/* Messages */}
@@ -145,12 +145,12 @@ export function ChatPanel({ username }: ChatPanelProps) {
                         {isMine ? `You → ${msg.recipient}` : `${msg.username} → You`}
                       </span>
                       {!isMine && !isToMe && (
-                        <span className="text-[10px] text-slate-300">(cc)</span>
+                        <span className="text-xs text-slate-300">(cc)</span>
                       )}
                     </div>
                     <span className="text-purple-100 break-words">{msg.message}</span>
                   </div>
-                  <span className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: '#5a7080' }}>{timeAgo(msg.created_at)}</span>
+                  <span className="text-xs flex-shrink-0 mt-0.5" style={{ color: '#5a7080' }}>{timeAgo(msg.created_at)}</span>
                 </div>
               );
             }
@@ -197,7 +197,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
               onBlur={e => (e.target.style.borderColor = error ? 'rgba(239,68,68,0.5)' : parseWhisper(input) ? 'rgba(139,92,246,0.5)' : 'rgba(99,102,241,0.35)')}
             />
             {parseWhisper(input) && (
-              <span className="text-[11px] text-purple-400 flex-shrink-0 font-bold">📩 whisper</span>
+              <span className="text-xs text-purple-400 flex-shrink-0 font-bold">📩 whisper</span>
             )}
             <button
               type="submit"

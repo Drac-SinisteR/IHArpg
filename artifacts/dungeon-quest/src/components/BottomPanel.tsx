@@ -1527,18 +1527,18 @@ function EnchantPane() {
                         <span className="text-xs font-bold truncate" style={{ color: '#d4b896' }}>{entry.itemName}</span>
                         {entry.success && entry.newPlusLevel != null && (
                           <>
-                            <span style={{ color: G.boneDim, fontSize: '10px' }}>→</span>
+                            <span style={{ color: G.boneDim, fontSize: '12px' }}>→</span>
                             <span className="text-xs font-black px-1 rounded" style={{ background: 'rgba(60,20,120,0.55)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>
                               +{entry.newPlusLevel}
                             </span>
                           </>
                         )}
                       </div>
-                      <div className="text-[10px]" style={{ color: G.boneDim }}>
+                      <div className="text-xs" style={{ color: G.boneDim }}>
                         💰 {entry.goldSpent.toLocaleString()}g · {timeStr}
                       </div>
                     </div>
-                    <span className="text-[10px] flex-shrink-0 font-black" style={{ color: entry.kind === 'crafted' ? '#94a3b8' : '#86efac' }}>
+                    <span className="text-xs flex-shrink-0 font-black" style={{ color: entry.kind === 'crafted' ? '#94a3b8' : '#86efac' }}>
                       {entry.kind === 'crafted' ? '⚔️' : '⛏️'}
                     </span>
                   </div>
@@ -4362,16 +4362,21 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                 {/* ── Next Update ── */}
                 <div className="mt-4 rounded-2xl border border-violet-500/30 bg-violet-500/8 px-4 py-3">
-                  <p className="text-xs font-black uppercase tracking-widest text-violet-300 mb-1.5">🚀 Next Update</p>
-                  <div className="flex items-center gap-3">
-                    <div className="flex-shrink-0 text-center px-2.5 py-1.5 rounded-lg border border-violet-500/40 bg-violet-900/30">
-                      <p className="text-xs font-black text-violet-200 tabular-nums">Aug 24</p>
-                      <p className="text-xs text-violet-400 font-bold">2026</p>
-                    </div>
-                    <div>
-                      <p className="text-sm font-black" style={{ color: G.bone }}>⚒ Gear &amp; Potion Crafting</p>
-                      <p className="text-xs leading-relaxed mt-0.5" style={{ color: G.boneDim }}>Craft your own weapons, armor, and potions using gathered materials. New crafting station coming to the game — stay tuned!</p>
-                    </div>
+                  <p className="text-xs font-black uppercase tracking-widest text-violet-300 mb-2">🚀 What's Coming Next</p>
+                  <div className="flex flex-col gap-2">
+                    {[
+                      { icon: '🏆', label: 'Leaderboard Seasons', desc: 'Competitive seasons with exclusive title rewards for top-ranked players.' },
+                      { icon: '🌍', label: 'Guild System', desc: 'Form guilds, tackle group challenges, and share resources with your crew.' },
+                      { icon: '🗡️', label: 'Raid Bosses', desc: 'Massive multi-player boss encounters that require coordination to defeat.' },
+                    ].map(f => (
+                      <div key={f.label} className="flex items-start gap-2.5">
+                        <span className="text-base flex-shrink-0 mt-0.5">{f.icon}</span>
+                        <div>
+                          <p className="text-sm font-black" style={{ color: G.bone }}>{f.label}</p>
+                          <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>{f.desc}</p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -4688,7 +4693,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           {/* Zone badge */}
                           <div className="flex flex-col items-center justify-center rounded" style={{ width: 36, height: 32, background: sealed ? 'rgba(25,32,65,0.9)' : `${accent}22`, border: `1px solid ${sealed ? 'rgba(55,70,115,0.6)' : `${accent}66`}` }}>
                             <span className="text-sm font-black leading-none" style={{ color: sealed ? '#4b5e80' : accent }}>{sealed ? '?' : zId + 1}</span>
-                            {!sealed && <span style={{ color: `${accent}aa`, fontSize: '10px', lineHeight: 1.2 }}>ZONE</span>}
+                            {!sealed && <span style={{ color: `${accent}aa`, fontSize: '12px', lineHeight: 1.2 }}>ZONE</span>}
                           </div>
 
                           {/* Name */}
@@ -4982,9 +4987,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const Entry = ({ date, title, tag, tagColor, children }: { date: string; title: string; tag: string; tagColor: string; children: React.ReactNode }) => (
             <div className="rounded-xl border overflow-hidden mb-3" style={{ background: G.rowBg, borderColor: 'rgba(55,70,90,0.5)' }}>
               <div className="flex items-center gap-2 px-3 py-2 border-b" style={{ borderColor: 'rgba(55,70,90,0.4)', background: 'rgba(9,12,18,0.7)' }}>
-                <span className="text-[11px] font-bold tabular-nums px-1.5 py-px rounded" style={{ background: G.ash, color: G.boneDim }}>{date}</span>
-                <span className="text-[13px] font-black flex-1" style={{ color: G.bone }}>{title}</span>
-                <span className="text-[11px] font-bold px-2 py-px rounded-full" style={{ background: tagColor + '22', color: tagColor, border: `1px solid ${tagColor}44` }}>{tag}</span>
+                <span className="text-xs font-bold tabular-nums px-1.5 py-px rounded" style={{ background: G.ash, color: G.boneDim }}>{date}</span>
+                <span className="text-sm font-black flex-1" style={{ color: G.bone }}>{title}</span>
+                <span className="text-xs font-bold px-2 py-px rounded-full" style={{ background: tagColor + '22', color: tagColor, border: `1px solid ${tagColor}44` }}>{tag}</span>
               </div>
               <ul className="px-3 py-2 flex flex-col gap-1" style={{ listStyle: 'none' }}>
                 {children}
@@ -4992,7 +4997,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
             </div>
           );
           const Li = ({ children }: { children: React.ReactNode }) => (
-            <li className="flex items-start gap-2 text-xs leading-relaxed" style={{ color: G.boneDim }}>
+            <li className="flex items-start gap-2 text-sm leading-relaxed" style={{ color: G.boneDim }}>
               <span style={{ color: G.accent, flexShrink: 0, marginTop: '0.15rem' }}>▸</span>
               <span>{children}</span>
             </li>
@@ -5017,6 +5022,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
               <div className="px-1 pt-2">
+
+                <Entry date="Jul 27 2026" title="UI Polish & Number Formatting" tag="Fix" tagColor="#4ade80">
+                  <Li><Hi>Floating damage and XP numbers</Hi> now render above every UI panel using a DOM portal — they can never be clipped or hidden behind menus.</Li>
+                  <Li>Player-side numbers float on the left of the screen; enemy-side numbers float on the right, with no overlap.</Li>
+                  <Li>All numbers across the entire game now display to exactly <Hi>3 decimal places</Hi> for consistency — popups, stat panels, logs, crafting, gathering, and enchanting.</Li>
+                  <Li>Popup labels (Level Up, Gather Level Up, Rare Drop, Gem Drop, Craft Fail) bumped from 8–9 px to <Hi>12–13 px</Hi> so they're readable at a glance.</Li>
+                  <Li>Dozens of sub-10 px labels in combat cards, chat, save status, and the Zone Tower upgraded to minimum 12 px throughout.</Li>
+                </Entry>
 
                 <Entry date="Jul 25 2026" title="Enchanting System" tag="New Feature" tagColor="#c084fc">
                   <Li>Added <Pu>✨ Enchant tab</Pu> to the left sidebar — a dedicated space to fuse gear copies into enchanted items with higher stats.</Li>

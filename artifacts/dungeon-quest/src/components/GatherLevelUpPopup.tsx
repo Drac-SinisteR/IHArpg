@@ -81,8 +81,8 @@ export function GatherLevelUpPopup() {
             <div style={{ flex: 1, minWidth: 0 }}>
               {isMilestone && (
                 <div style={{
-                  fontSize: '9px', fontWeight: 900,
-                  letterSpacing: '0.18em', textTransform: 'uppercase',
+                  fontSize: '12px', fontWeight: 900,
+                  letterSpacing: '0.12em', textTransform: 'uppercase',
                   color: info.color, marginBottom: '2px',
                   textShadow: `0 0 8px ${info.color}`,
                 }}>
@@ -90,8 +90,8 @@ export function GatherLevelUpPopup() {
                 </div>
               )}
               <div style={{
-                fontSize: '9px', fontWeight: 900,
-                letterSpacing: '0.2em', textTransform: 'uppercase',
+                fontSize: '12px', fontWeight: 900,
+                letterSpacing: '0.12em', textTransform: 'uppercase',
                 color: info.color, marginBottom: '3px',
               }}>
                 ✦ Gathering Level Up!
@@ -111,7 +111,7 @@ export function GatherLevelUpPopup() {
 
           {/* Bonus line */}
           <div style={{
-            fontSize: '11px', color: '#5a7080', textAlign: 'center',
+            fontSize: '13px', color: '#5a7080', textAlign: 'center',
           }}>
             Higher level nodes unlock better {info.resource.toLowerCase()} yield
           </div>
@@ -119,7 +119,7 @@ export function GatherLevelUpPopup() {
           {/* Dismiss hint */}
           <div style={{
             textAlign: 'center', marginTop: '8px',
-            fontSize: '10px', color: '#5a7080', letterSpacing: '0.06em',
+            fontSize: '12px', color: '#5a7080', letterSpacing: '0.04em',
           }}>
             click × to dismiss
           </div>

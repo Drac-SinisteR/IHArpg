@@ -1311,7 +1311,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                         <div style={{ fontSize: '12px', fontWeight: 800, color: isUrgent ? '#fca5a5' : accentColor, lineHeight: 1, letterSpacing: '0.02em' }}>
                           {nInfo.label}
                         </div>
-                        <div style={{ fontSize: '10px', fontWeight: 600, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1, marginTop: '1px' }}>
+                        <div style={{ fontSize: '12px', fontWeight: 600, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1, marginTop: '1px' }}>
                           {tierDef.label} · T{n.tier}
                         </div>
                       </div>
@@ -1321,7 +1321,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                       </span>
                     </div>
                     {/* Tap-to-gather label */}
-                    <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.1em', textAlign: 'center', color: accentColor + '99', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textAlign: 'center', color: accentColor + '99', textTransform: 'uppercase' }}>
                       tap to gather
                     </div>
                     {/* Expiry bar */}
@@ -1344,7 +1344,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   flexDirection: 'column',
                   gap: '4px',
                 }}>
-                  <div style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#8aa8c0' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8aa8c0' }}>
                     Last Drop
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
@@ -1362,7 +1362,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                       }}>
                         {dropMat.name}
                       </div>
-                      <div style={{ fontSize: '9px', fontWeight: 600, color: '#94afc8', textTransform: 'capitalize', marginTop: '1px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#94afc8', textTransform: 'capitalize', marginTop: '1px' }}>
                         {dropMat.rarity}
                       </div>
                     </div>
@@ -1371,7 +1371,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                     background: 'rgba(255,255,255,0.04)', borderRadius: '4px', padding: '3px 6px',
                   }}>
-                    <span style={{ fontSize: '9px', color: '#8aa8c0', textTransform: 'uppercase', letterSpacing: '0.1em' }}>On hand</span>
+                    <span style={{ fontSize: '12px', color: '#8aa8c0', textTransform: 'uppercase', letterSpacing: '0.06em' }}>On hand</span>
                     <span style={{ fontSize: '13px', fontWeight: 900, color: '#e2e8f0', fontVariantNumeric: 'tabular-nums' }}>
                       {dropQty.toLocaleString()}
                     </span>

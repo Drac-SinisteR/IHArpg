@@ -19,7 +19,7 @@ export function CloudSaveStatus() {
     return (
       <div
         title="Sign in to enable automatic cloud backup of your save"
-        className="flex items-center gap-1 text-[10px] font-medium select-none cursor-default"
+        className="flex items-center gap-1 text-xs font-medium select-none cursor-default"
         style={{ color: '#5a7080' }}
       >
         <span>💾</span>
@@ -39,7 +39,7 @@ export function CloudSaveStatus() {
   return (
     <div
       title="Your save is automatically backed up to the cloud every 10 seconds"
-      className="flex items-center gap-1 text-[10px] font-medium select-none cursor-default"
+      className="flex items-center gap-1 text-xs font-medium select-none cursor-default"
       style={{ color: '#22c55e' }}
     >
       <span>☁</span>

@@ -245,7 +245,7 @@ export function MeadowZone() {
             >
               <span style={{ fontSize: '18px' }}>✨</span>
               <div>
-                <div style={{ fontSize: '10px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.2em', color: p.color }}>Critical Gather!</div>
+                <div style={{ fontSize: '13px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.12em', color: p.color }}>Critical Gather!</div>
                 <div style={{ fontSize: '22px', fontWeight: 900, color: p.color, textShadow: `0 0 10px ${p.color}`, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
                   +{typeof p.amount === 'number' ? p.amount.toFixed(3) : p.amount} <span style={{ fontSize: '13px', fontWeight: 600 }}>{p.resource}</span>
                 </div>

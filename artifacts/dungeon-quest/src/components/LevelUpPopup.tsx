@@ -118,8 +118,8 @@ export function LevelUpPopup() {
             <div style={{ flex: 1, minWidth: 0 }}>
               {milestone && (
                 <div style={{
-                  fontSize: '9px', fontWeight: 900,
-                  letterSpacing: '0.18em', textTransform: 'uppercase',
+                  fontSize: '12px', fontWeight: 900,
+                  letterSpacing: '0.12em', textTransform: 'uppercase',
                   color: '#fde047', marginBottom: '2px',
                   textShadow: '0 0 10px #fde047',
                 }}>
@@ -127,8 +127,8 @@ export function LevelUpPopup() {
                 </div>
               )}
               <div style={{
-                fontSize: '9px', fontWeight: 900,
-                letterSpacing: '0.2em', textTransform: 'uppercase',
+                fontSize: '12px', fontWeight: 900,
+                letterSpacing: '0.12em', textTransform: 'uppercase',
                 color: isMilestone ? '#fde047' : '#f59e0b',
                 marginBottom: '3px',
               }}>
@@ -161,7 +161,7 @@ export function LevelUpPopup() {
                 border: '1px solid rgba(50,65,85,0.35)',
               }}>
                 <span style={{ fontSize: '13px', flexShrink: 0 }}>{row.icon}</span>
-                <span style={{ fontSize: '11px', color: '#5a7080', flex: 1 }}>{row.label}</span>
+                <span style={{ fontSize: '13px', color: '#5a7080', flex: 1 }}>{row.label}</span>
                 <span style={{ fontSize: '12px', fontWeight: 700, color: row.color, fontVariantNumeric: 'tabular-nums' }}>
                   {row.value}
                 </span>
@@ -172,7 +172,7 @@ export function LevelUpPopup() {
           {/* Dismiss hint */}
           <div style={{
             textAlign: 'center', marginTop: '10px',
-            fontSize: '10px', color: '#5a7080', letterSpacing: '0.06em',
+            fontSize: '12px', color: '#5a7080', letterSpacing: '0.04em',
           }}>
             click × to dismiss
           </div>

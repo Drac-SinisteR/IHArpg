@@ -65,9 +65,9 @@ export function GemDropPopup() {
 
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{
-              fontSize: '8px',
+              fontSize: '12px',
               fontWeight: 900,
-              letterSpacing: '0.22em',
+              letterSpacing: '0.18em',
               textTransform: 'uppercase',
               color: '#c084fc',
               marginBottom: '3px',
