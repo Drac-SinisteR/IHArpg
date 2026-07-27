@@ -1572,7 +1572,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gatherPotMult = gatherPotActive ? (state.gatherPotionMult ?? 1) : 1;
       const gatherXpMult = (action.payload.xpMult ?? 1) * gatherPotMult;
       const nextPotTicks = gatherPotActive ? Math.max(0, gatherPotTicks - 1) : 0;
-      const newXp  = nodeXp[gType] + Math.round(fn.tier * gatherXpMult);
+      const levelXpBonus = 1 + curLv * 0.001; // +0.1% XP per gathering level
+      const newXp  = nodeXp[gType] + Math.round(fn.tier * gatherXpMult * levelXpBonus);
       if (newXp >= xpReq) { nodeLevel[gType] = curLv + 1; nodeXp[gType] = newXp - xpReq; }
       else { nodeXp[gType] = newXp; }
       // Discovery: record first time a material is found
@@ -1949,7 +1950,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const level      = nodeLevel[node];
       const xpRequired = Math.floor(41 * Math.pow(2, level - 1));
       const gatherXpMult = action.payload.xpMult ?? 1;
-      const newXp      = nodeXp[node] + Math.round(gatherXpMult);
+      const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
+      const newXp      = nodeXp[node] + Math.round(gatherXpMult * levelXpBonus2);
       let newLevel     = level;
       let finalXp      = newXp;
       if (newXp >= xpRequired) { newLevel = level + 1; finalXp = 0; }
