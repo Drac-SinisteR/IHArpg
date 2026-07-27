@@ -164,61 +164,61 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
 
       {/* Right — shadow + BETA notice + dev controls */}
       <div className="topbar-right flex flex-col items-end justify-center gap-1.5 px-3 h-full">
-        {/* Shadow button */}
-        <button
-          onClick={onShadowToggle}
-          title={shadowMode ? 'Lift the Shadow' : 'Cast Shadow'}
-          className="relative flex items-center gap-1.5 px-2.5 py-1 rounded border transition-all active:scale-95"
-          style={{
-            background: shadowMode
-              ? 'radial-gradient(circle at 40% 35%, #2a0000 0%, #060000 100%)'
-              : 'rgba(30,0,0,0.55)',
-            borderColor: shadowMode ? 'rgba(255,30,30,0.75)' : 'rgba(150,20,20,0.5)',
-            boxShadow: shadowMode
-              ? '0 0 10px 3px rgba(220,0,0,0.45), inset 0 0 8px rgba(255,40,40,0.12)'
-              : '0 0 6px 1px rgba(160,0,0,0.25)',
-            animation: shadowMode ? 'shadowPulse 1.6s ease-in-out infinite' : 'shadowIdlePulse 3s ease-in-out infinite',
-            transition: 'box-shadow 0.4s ease, background 0.4s ease, border-color 0.4s ease',
-          }}
-        >
-          {/* Active indicator dot */}
-          {shadowMode && (
+        {/* Shadow + BETA — side by side, same size */}
+        <div className="flex items-stretch gap-1.5">
+          <button
+            onClick={onShadowToggle}
+            title={shadowMode ? 'Lift the Shadow' : 'Cast Shadow'}
+            className="relative flex items-center gap-1.5 px-2.5 py-1 rounded border transition-all active:scale-95"
+            style={{
+              background: shadowMode
+                ? 'radial-gradient(circle at 40% 35%, #2a0000 0%, #060000 100%)'
+                : 'rgba(30,0,0,0.55)',
+              borderColor: shadowMode ? 'rgba(255,30,30,0.75)' : 'rgba(150,20,20,0.5)',
+              boxShadow: shadowMode
+                ? '0 0 10px 3px rgba(220,0,0,0.45), inset 0 0 8px rgba(255,40,40,0.12)'
+                : '0 0 6px 1px rgba(160,0,0,0.25)',
+              animation: shadowMode ? 'shadowPulse 1.6s ease-in-out infinite' : 'shadowIdlePulse 3s ease-in-out infinite',
+              transition: 'box-shadow 0.4s ease, background 0.4s ease, border-color 0.4s ease',
+            }}
+          >
+            {shadowMode && (
+              <span style={{
+                position: 'absolute',
+                top: -4,
+                right: -4,
+                width: 8,
+                height: 8,
+                borderRadius: '50%',
+                background: '#ff3333',
+                boxShadow: '0 0 6px 2px rgba(255,50,50,0.8)',
+                animation: 'shadowDotPulse 1.2s ease-in-out infinite',
+                border: '1px solid rgba(255,100,100,0.6)',
+              }} />
+            )}
             <span style={{
-              position: 'absolute',
-              top: -4,
-              right: -4,
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              background: '#ff3333',
-              boxShadow: '0 0 6px 2px rgba(255,50,50,0.8)',
-              animation: 'shadowDotPulse 1.2s ease-in-out infinite',
-              border: '1px solid rgba(255,100,100,0.6)',
-            }} />
-          )}
-          <span style={{
-            fontSize: '13px',
-            lineHeight: 1,
-            filter: shadowMode
-              ? 'drop-shadow(0 0 4px rgba(255,60,60,0.9))'
-              : 'drop-shadow(0 0 3px rgba(200,20,20,0.6))',
-          }}>🌑</span>
-          <span style={{
-            fontSize: '11px',
-            fontWeight: 900,
-            letterSpacing: '0.08em',
-            textTransform: 'uppercase',
-            color: shadowMode ? '#ff5555' : '#cc2222',
-            textShadow: shadowMode ? '0 0 6px rgba(255,60,60,0.8)' : '0 0 4px rgba(180,20,20,0.5)',
-          }}>{shadowMode ? 'Resume' : 'Shadow'}</span>
-        </button>
-        {/* BETA refresh reminder */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded border"
-          style={{ background: 'rgba(239,68,68,0.10)', borderColor: 'rgba(239,68,68,0.40)' }}>
-          <span className="text-[13px]">🔄</span>
-          <div className="flex flex-col leading-tight">
-            <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: '#fca5a5' }}>BETA</span>
-            <span className="text-[11px] font-semibold" style={{ color: '#f87171' }}>Refresh often!</span>
+              fontSize: '13px',
+              lineHeight: 1,
+              filter: shadowMode
+                ? 'drop-shadow(0 0 4px rgba(255,60,60,0.9))'
+                : 'drop-shadow(0 0 3px rgba(200,20,20,0.6))',
+            }}>🌑</span>
+            <span style={{
+              fontSize: '11px',
+              fontWeight: 900,
+              letterSpacing: '0.08em',
+              textTransform: 'uppercase',
+              color: shadowMode ? '#ff5555' : '#cc2222',
+              textShadow: shadowMode ? '0 0 6px rgba(255,60,60,0.8)' : '0 0 4px rgba(180,20,20,0.5)',
+            }}>{shadowMode ? 'Resume' : 'Shadow'}</span>
+          </button>
+
+          {/* BETA refresh reminder */}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded border"
+            style={{ background: 'rgba(239,68,68,0.10)', borderColor: 'rgba(239,68,68,0.40)' }}>
+            <span style={{ fontSize: '13px', lineHeight: 1 }}>🔄</span>
+            <span style={{ fontSize: '11px', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#fca5a5' }}>BETA</span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: '#f87171' }}>Refresh often!</span>
           </div>
         </div>
         <CloudSaveStatus />
