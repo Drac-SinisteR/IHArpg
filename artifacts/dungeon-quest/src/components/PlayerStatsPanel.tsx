@@ -591,57 +591,6 @@ export function PlayerStatsPanel() {
         <p className="text-[11px] px-1" style={{ color: G.boneDim }}>Level up by gathering at the Meadow (Zone 12)</p>
       </div>
 
-      {/* ── Crafting Skills ──────────────────────────────────────────── */}
-      <SectionHeader label="⚒ Crafting Skills" />
-      <div className="px-2 py-1.5 flex flex-col gap-1">
-        {SKILL_META.map(({ key, label, emoji, color }) => {
-          const lvl = (craftSkills as unknown as Record<string, number>)[key] ?? 1;
-          const fail = craftFailChance(lvl) * 100;
-          const upg  = craftUpgradeChance(lvl) * 100;
-          return (
-            <div key={key}
-              className="rounded px-2 py-1.5"
-              style={{
-                background: G.rowBg,
-                border: G.rowBdr,
-                borderLeft: `3px solid ${color}80`,
-              }}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-sm leading-none flex-shrink-0">{emoji}</span>
-                <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>{label}</span>
-                <span
-                  className="text-[13px] font-black px-1.5 py-px rounded"
-                  style={{ background: G.ash, color: G.bright, letterSpacing: '0.05em' }}
-                >
-                  Lv.{lvl}
-                </span>
-              </div>
-              <div className="flex gap-2">
-                <div className="flex-1">
-                  <div className="flex justify-between mb-0.5">
-                    <span className="text-[12px] uppercase tracking-widest" style={{ color: G.boneDim }}>Fail</span>
-                    <span className="text-[12px] font-bold tabular-nums" style={{ color: G.neg }}>{fail.toFixed(1)}%</span>
-                  </div>
-                  <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(184,122,122,0.15)' }}>
-                    <div style={{ width: `${Math.min(100, (fail / 25) * 100)}%`, height: '100%', background: G.neg, borderRadius: '9999px' }} />
-                  </div>
-                </div>
-                <div className="flex-1">
-                  <div className="flex justify-between mb-0.5">
-                    <span className="text-[12px] uppercase tracking-widest" style={{ color: G.boneDim }}>Upgrade</span>
-                    <span className="text-[12px] font-bold tabular-nums" style={{ color: G.bright }}>{upg.toFixed(1)}%</span>
-                  </div>
-                  <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(138,170,200,0.15)' }}>
-                    <div style={{ width: `${Math.min(100, (upg / 15) * 100)}%`, height: '100%', background: G.bright, borderRadius: '9999px' }} />
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-
-      </div>
-
       {/* ── Enchanting Skill ─────────────────────────────────────────── */}
       <SectionHeader label="✨ Enchanting" />
       <div className="px-2 pb-2 flex flex-col gap-1">
