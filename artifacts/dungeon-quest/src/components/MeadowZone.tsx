@@ -276,7 +276,7 @@ export function MeadowZone() {
       <div style={{
         flexShrink: 0,
         display: 'grid',
-        gridTemplateColumns: '28px 90px 36px 1fr 90px 120px',
+        gridTemplateColumns: '28px 80px 32px 55px 1fr 1fr',
         gap: '0 8px',
         alignItems: 'center',
         padding: '3px 10px',
@@ -318,7 +318,7 @@ export function MeadowZone() {
               {/* Main row */}
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: '28px 90px 36px 1fr 90px 120px',
+                gridTemplateColumns: '28px 80px 32px 55px 1fr 1fr',
                 gap: '0 8px',
                 alignItems: 'center',
                 padding: '7px 10px',
