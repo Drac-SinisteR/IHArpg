@@ -376,7 +376,7 @@ export function MeadowZone() {
                     }} />
                   </div>
                   <div style={{ fontSize: '10px', color: 'rgba(140,160,185,0.55)', fontVariantNumeric: 'tabular-nums' }}>
-                    {xp}/{xpRequired}
+                    {xp.toLocaleString('en-US')}/{xpRequired.toLocaleString('en-US')}
                   </div>
                   <div style={{
                     fontSize: '10px', fontWeight: 700,
