@@ -271,7 +271,7 @@ export function MeadowZone() {
               🔥 Zerk Rush · {rushMins}:{String(rushSecs).padStart(2, '0')}
             </span>
           )}
-          <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'rgba(140,160,185,0.7)' }}>
+          <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'rgba(195,215,235,0.95)' }}>
             12am–2am &amp; 12pm–2pm ET
           </span>
         </div>
@@ -289,7 +289,7 @@ export function MeadowZone() {
         borderBottom: '1px solid rgba(74,98,120,0.4)',
       }}>
         {['', 'NODE', 'LV', 'STOCK', 'NODE XP', 'GATHER'].map((h, i) => (
-          <span key={i} style={{ color: '#7ab8a0', fontSize: '11px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{h}</span>
+          <span key={i} style={{ color: '#b0d8c8', fontSize: '11px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{h}</span>
         ))}
       </div>
 
@@ -347,7 +347,7 @@ export function MeadowZone() {
                   <div style={{ fontSize: '12px', fontWeight: 900, color: isOther ? 'rgba(140,160,185,0.4)' : node.color, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {node.label}
                   </div>
-                  <div style={{ fontSize: '10px', color: 'rgba(140,160,185,0.55)', lineHeight: 1.2 }}>
+                  <div style={{ fontSize: '10px', color: 'rgba(195,215,235,0.85)', lineHeight: 1.2 }}>
                     {node.resource}
                   </div>
                 </div>
@@ -362,7 +362,7 @@ export function MeadowZone() {
                 </div>
 
                 {/* Stock */}
-                <div style={{ fontSize: '13px', fontWeight: 700, color: isOther ? 'rgba(140,160,185,0.4)' : '#d4dfe8', fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: isOther ? 'rgba(180,200,220,0.55)' : '#edf3f8', fontVariantNumeric: 'tabular-nums' }}>
                   {fmtRes(res)}
                 </div>
 
@@ -375,12 +375,12 @@ export function MeadowZone() {
                       transition: 'width 0.4s ease',
                     }} />
                   </div>
-                  <div style={{ fontSize: '10px', color: 'rgba(140,160,185,0.55)', fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ fontSize: '10px', color: 'rgba(195,215,235,0.88)', fontVariantNumeric: 'tabular-nums' }}>
                     {xp.toFixed(3)}/{xpRequired.toLocaleString('en-US')}
                   </div>
                   <div style={{
                     fontSize: '10px', fontWeight: 700,
-                    color: isOther ? 'rgba(163,230,53,0.25)' : 'rgba(163,230,53,0.75)',
+                    color: isOther ? 'rgba(163,230,53,0.4)' : '#a3e635',
                     letterSpacing: '0.03em',
                   }}>
                     +{(level * 0.1).toFixed(1)}% XP/tick
@@ -470,7 +470,7 @@ export function MeadowZone() {
               <span style={{ fontSize: '13px', fontWeight: 900, color: node.color, fontVariantNumeric: 'tabular-nums' }}>
                 {fmtRes(resources[node.key])}
               </span>
-              <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.5)' }}>{node.resource}</span>
+              <span style={{ fontSize: '10px', color: 'rgba(195,215,235,0.82)' }}>{node.resource}</span>
             </div>
           ))}
         </div>
@@ -492,11 +492,11 @@ export function MeadowZone() {
           padding: '4px 10px',
           borderBottom: '1px solid rgba(40,55,75,0.35)',
         }}>
-          <span style={{ fontSize: '10px', fontWeight: 900, color: '#7ab8a0', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+          <span style={{ fontSize: '10px', fontWeight: 900, color: '#b0d8c8', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
             ⛏ Drop Feed
           </span>
           {gatherDrops.length > 0 && (
-            <span style={{ fontSize: '10px', color: 'rgba(140,160,185,0.35)' }}>
+            <span style={{ fontSize: '10px', color: 'rgba(195,215,235,0.7)' }}>
               last {Math.min(gatherDrops.length, 20)}
             </span>
           )}
@@ -509,7 +509,7 @@ export function MeadowZone() {
               padding: '1px 8px', borderRadius: '3px',
               background: 'rgba(74,98,120,0.2)',
               border: '1px solid rgba(74,98,120,0.4)',
-              color: '#7ab8a0', cursor: 'pointer',
+              color: '#b0d8c8', cursor: 'pointer',
               letterSpacing: '0.04em',
             }}
           >
@@ -529,7 +529,7 @@ export function MeadowZone() {
           {gatherDrops.length === 0 ? (
             <div style={{
               height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '11px', color: 'rgba(140,160,185,0.25)', fontStyle: 'italic',
+              fontSize: '11px', color: 'rgba(195,215,235,0.6)', fontStyle: 'italic',
             }}>
               Start gathering to see drops here
             </div>
@@ -548,7 +548,7 @@ export function MeadowZone() {
                       padding: '3px 10px',
                       borderBottom: '1px solid rgba(25,35,50,0.5)',
                       background: i % 2 === 0 ? 'transparent' : 'rgba(255,255,255,0.015)',
-                      opacity: isCommon ? 0.72 : 1,
+                      opacity: isCommon ? 0.90 : 1,
                     }}
                   >
                     <span style={{ fontSize: '13px', lineHeight: 1, flexShrink: 0 }}>{entry.emoji}</span>
@@ -570,7 +570,7 @@ export function MeadowZone() {
                       </span>
                     )}
                     <span style={{
-                      fontSize: '10px', color: 'rgba(140,160,185,0.3)',
+                      fontSize: '10px', color: 'rgba(195,215,235,0.65)',
                       flexShrink: 0, whiteSpace: 'nowrap',
                     }}>
                       {entry.source}

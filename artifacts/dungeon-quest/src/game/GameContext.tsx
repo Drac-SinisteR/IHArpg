@@ -606,8 +606,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const potionDrop = Math.random() < Math.min(1, (1 / 120) * gemDropMult) && Math.random() < 0.5;
       if (potionDrop) p.potions += 1;
 
-      let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain} XP, +${goldGain} gold.`, 'enemy-death');
-      if (actualHeal > 0) s = addLog(s, `💚 You recover ${actualHeal} HP after battle!`, 'heal');
+      let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain.toFixed(3)} XP, +${goldGain.toFixed(3)} gold.`, 'enemy-death');
+      if (actualHeal > 0) s = addLog(s, `💚 You recover ${actualHeal.toFixed(3)} HP after battle!`, 'heal');
       if (potionDrop) { s = addLog(s, `🧪 A potion dropped!`, 'heal'); s = addDrop(s, '🧪', 'Potion', 1, state.enemy.name, 'common', '#6ee7b7'); }
 
       // Mastery marks: grant 1 per-enemy mark per 50,000 kills — spend on that enemy only
@@ -1581,7 +1581,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const levelXpBonus = 1 + curLv * 0.001; // +0.1% XP per gathering level
       const titleGatherXp = state.titleGatherXpBonus ?? 0;
       // 25% of final gathered amount + flat title bonus becomes XP — crits and omega scale naturally
-      const newXp  = nodeXp[gType] + finalAmount * 0.25 * gatherXpMult * levelXpBonus + titleGatherXp;
+      const xpThisTick = finalAmount * 0.25 * gatherXpMult * levelXpBonus + titleGatherXp;
+      const newXp  = nodeXp[gType] + xpThisTick;
       if (newXp >= xpReq) { nodeLevel[gType] = curLv + 1; nodeXp[gType] = newXp - xpReq; }
       else { nodeXp[gType] = newXp; }
       // Discovery: record first time a material is found
@@ -1664,6 +1665,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: fn.type + ' node', rarity: 'legendary', color: '#a78bfa' });
       }
       for (const d of _drops) s = addDrop(s, d.emoji, d.label, d.qty, d.source, d.rarity, d.color);
+      s = addDrop(s, '⭐', `+${xpThisTick.toFixed(3)} ${gType.charAt(0).toUpperCase() + gType.slice(1)} Gather XP`, 1, fn.type + ' node', 'common', '#a3e635');
       const gatherLevelUpToast: GameState['gatherLevelUpToast'] = nodeLevel[gType] > curLv
         ? { nodeType: gType, newLevel: nodeLevel[gType] }
         : (state.gatherLevelUpToast ?? null);
@@ -1973,7 +1975,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gatherXpMult = action.payload.xpMult ?? 1;
       const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
       const titleGatherXp2 = state.titleGatherXpBonus ?? 0;
-      const newXp      = nodeXp[node] + finalAmount * 0.25 * gatherXpMult * levelXpBonus2 + titleGatherXp2;
+      const xpThisTick2   = finalAmount * 0.25 * gatherXpMult * levelXpBonus2 + titleGatherXp2;
+      const newXp      = nodeXp[node] + xpThisTick2;
       let newLevel     = level;
       let finalXp      = newXp;
       if (newXp >= xpRequired) { newLevel = level + 1; finalXp = 0; }
@@ -2041,7 +2044,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         meadowGems += 1;
         _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: node + ' meadow', rarity: 'legendary', color: '#a78bfa' });
       }
-      const logMsg = `🌿 +${finalAmount} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''}${lvlMsg}`;
+      const logMsg = `🌿 +${finalAmount} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''} ⭐ +${xpThisTick2.toFixed(3)} XP${lvlMsg}`;
       const gatherLevelUpToast: GameState['gatherLevelUpToast'] = newLevel > level
         ? { nodeType: node, newLevel }
         : (state.gatherLevelUpToast ?? null);
@@ -2592,7 +2595,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'CRIT_BONUS': {
       const { xp, gold } = action.payload;
       let p = { ...state.player, xp: state.player.xp + xp, gold: state.player.gold + gold };
-      let s: GameState = addLog(state, `⚡ CRITICAL! +${xp} XP, +${gold} gold!`, 'player-hit');
+      let s: GameState = addLog(state, `⚡ CRITICAL! +${xp.toFixed(3)} XP, +${gold.toFixed(3)} gold!`, 'player-hit');
       const levelResult = applyLevelUp(p);
       p = levelResult.player;
       if (levelResult.leveled) {
