@@ -1573,7 +1573,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gatherXpMult = (action.payload.xpMult ?? 1) * gatherPotMult;
       const nextPotTicks = gatherPotActive ? Math.max(0, gatherPotTicks - 1) : 0;
       const levelXpBonus = 1 + curLv * 0.001; // +0.1% XP per gathering level
-      const newXp  = nodeXp[gType] + fn.tier * gatherXpMult * levelXpBonus;
+      // 25% of final gathered amount becomes XP — crits and omega scale naturally
+      const newXp  = nodeXp[gType] + finalAmount * 0.25 * gatherXpMult * levelXpBonus;
       if (newXp >= xpReq) { nodeLevel[gType] = curLv + 1; nodeXp[gType] = newXp - xpReq; }
       else { nodeXp[gType] = newXp; }
       // Discovery: record first time a material is found
@@ -1949,14 +1950,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const resources  = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const level      = nodeLevel[node];
       const xpRequired = Math.floor(41 * Math.pow(2, level - 1));
-      const gatherXpMult = action.payload.xpMult ?? 1;
-      const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
-      const newXp      = nodeXp[node] + gatherXpMult * levelXpBonus2;
-      let newLevel     = level;
-      let finalXp      = newXp;
-      if (newXp >= xpRequired) { newLevel = level + 1; finalXp = 0; }
-      nodeLevel[node]  = newLevel;
-      nodeXp[node]     = finalXp;
       // Apply Meadow Tower gathering bonuses for this specific node
       const meadowUpg = (state.zoneUpgrades ?? {})[12] ?? {};
       const baseLv = (meadowUpg[`${node}_base`] ?? 0) as number;
@@ -1969,6 +1962,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (twinLv > 0 && Math.random() < 0.005 * twinLv) { finalAmount *= 2; twinFired = true; }
       // Potion x2 bonus: active Meadow Potion + event window active
       if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive()) finalAmount *= 2;
+      // XP = 25% of final gathered amount — crits (×2) and omega (×15) scale naturally
+      const gatherXpMult = action.payload.xpMult ?? 1;
+      const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
+      const newXp      = nodeXp[node] + finalAmount * 0.25 * gatherXpMult * levelXpBonus2;
+      let newLevel     = level;
+      let finalXp      = newXp;
+      if (newXp >= xpRequired) { newLevel = level + 1; finalXp = 0; }
+      nodeLevel[node]  = newLevel;
+      nodeXp[node]     = finalXp;
       resources[node]  += finalAmount;
       const rNames      = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' };
       const rNodeEmoji  = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' };
