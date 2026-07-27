@@ -67,8 +67,8 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           className="select-none hidden md:block"
         />
 
-        {/* Weekend event + Boost — stacked lines, pushed right */}
-        <div className="flex flex-col justify-center gap-1 ml-auto">
+        {/* Weekend event + Boost — stacked lines, next to logo */}
+        <div className="flex flex-col justify-center gap-1">
 
           {/* ── 150-hour Meadow Testing Event banner ── */}
           {meadowTest.active && (
