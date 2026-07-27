@@ -205,6 +205,7 @@ export interface GameState {
   bondedTitles: string[];
   titleGoldMult: number;
   titleXpMult: number;
+  titleGatherXpBonus: number;
   titleBonusTripled?: boolean;
   zoneBossKilled: Record<number, boolean>;
   zerkExpiry: number | null;

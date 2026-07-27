@@ -155,6 +155,7 @@ function createInitialState(): GameState {
     bondedTitles: [],
     titleGoldMult: 0,
     titleXpMult: 0,
+    titleGatherXpBonus: 0,
     zoneBossKilled: {},
     skyFortressLevel: 0,
     skyFortressMaterials: 0,
@@ -287,8 +288,9 @@ function loadSave(): GameState | null {
     if (saved.displayTitleId  === undefined) saved.displayTitleId  = null;
     if (!saved.titleBondingSeconds)       saved.titleBondingSeconds = {};
     if (!saved.bondedTitles)              saved.bondedTitles = [];
-    if (saved.titleGoldMult == null)      saved.titleGoldMult = 0;
-    if (saved.titleXpMult   == null)      saved.titleXpMult   = 0;
+    if (saved.titleGoldMult      == null) saved.titleGoldMult      = 0;
+    if (saved.titleXpMult        == null) saved.titleXpMult        = 0;
+    if (saved.titleGatherXpBonus == null) saved.titleGatherXpBonus = 0;
     if (!saved.zoneBossKilled)            saved.zoneBossKilled = {};
     if (saved.pitCrystalBuysToday == null) saved.pitCrystalBuysToday = 0;
     if (!saved.pitCrystalResetDate)        saved.pitCrystalResetDate = '';
@@ -405,8 +407,9 @@ function loadSave(): GameState | null {
         if (b.critDamage) saved.player.critDamage  = (saved.player.critDamage ?? 1.5) + b.critDamage * 2;
         if (b.dodge)      saved.player.dodge       = Math.min(0.80, (saved.player.dodge ?? 0.03) + b.dodge * 2);
         if (b.agility)    saved.player.agility     = (saved.player.agility ?? 3) + b.agility * 2;
-        if (b.goldMult)   saved.titleGoldMult = (saved.titleGoldMult ?? 0) + b.goldMult * 2;
-        if (b.xpMult)     saved.titleXpMult   = (saved.titleXpMult   ?? 0) + b.xpMult * 2;
+        if (b.goldMult)      saved.titleGoldMult      = (saved.titleGoldMult      ?? 0) + b.goldMult      * 2;
+        if (b.xpMult)        saved.titleXpMult        = (saved.titleXpMult        ?? 0) + b.xpMult        * 2;
+        if (b.gatherXpBonus) saved.titleGatherXpBonus = (saved.titleGatherXpBonus ?? 0) + b.gatherXpBonus * 2;
       }
       saved.titleBonusTripled = true;
     }
@@ -500,7 +503,8 @@ function fmtTitleBonus(b: TitleBonus): string {
   if (b.dodge)      parts.push(`+${(b.dodge * 3 * 100).toFixed(1)}% Dodge`);
   if (b.goldMult)   parts.push(`+${(b.goldMult * 3 * 100).toFixed(0)}% Gold`);
   if (b.xpMult)     parts.push(`+${(b.xpMult * 3 * 100).toFixed(0)}% XP`);
-  if (b.agility)    parts.push(`+${b.agility * 3} Agility`);
+  if (b.agility)       parts.push(`+${b.agility * 3} Agility`);
+  if (b.gatherXpBonus) parts.push(`+${b.gatherXpBonus * 3} Gather XP/tick`);
   return parts.join(', ');
 }
 
@@ -529,25 +533,27 @@ function bondTitle(state: GameState, titleId: string): GameState {
 
   const b = title.bonus;
   let p = { ...state.player };
-  let titleGoldMult = state.titleGoldMult ?? 0;
-  let titleXpMult   = state.titleXpMult   ?? 0;
+  let titleGoldMult      = state.titleGoldMult      ?? 0;
+  let titleXpMult        = state.titleXpMult        ?? 0;
+  let titleGatherXpBonus = state.titleGatherXpBonus ?? 0;
 
-  if (b.attack)     p.baseAttack  = (p.baseAttack  ?? 0) + b.attack * 3;
-  if (b.defense)    p.baseDefense = (p.baseDefense ?? 0) + b.defense * 3;
-  if (b.maxHp)      { p.maxHp += b.maxHp * 3; p.hp = Math.min(p.maxHp, p.hp + b.maxHp * 3); }
-  if (b.critChance) p.critChance  = Math.min(0.95, (p.critChance ?? 0.05) + b.critChance * 3);
-  if (b.critDamage) p.critDamage  = (p.critDamage ?? 1.5) + b.critDamage * 3;
-  if (b.dodge)      p.dodge       = Math.min(0.80, (p.dodge ?? 0.03) + b.dodge * 3);
-  if (b.agility)    p.agility     = (p.agility ?? 3) + b.agility * 3;
-  if (b.goldMult)   titleGoldMult += b.goldMult * 3;
-  if (b.xpMult)     titleXpMult   += b.xpMult * 3;
+  if (b.attack)        p.baseAttack  = (p.baseAttack  ?? 0) + b.attack * 3;
+  if (b.defense)       p.baseDefense = (p.baseDefense ?? 0) + b.defense * 3;
+  if (b.maxHp)         { p.maxHp += b.maxHp * 3; p.hp = Math.min(p.maxHp, p.hp + b.maxHp * 3); }
+  if (b.critChance)    p.critChance  = Math.min(0.95, (p.critChance ?? 0.05) + b.critChance * 3);
+  if (b.critDamage)    p.critDamage  = (p.critDamage ?? 1.5) + b.critDamage * 3;
+  if (b.dodge)         p.dodge       = Math.min(0.80, (p.dodge ?? 0.03) + b.dodge * 3);
+  if (b.agility)       p.agility     = (p.agility ?? 3) + b.agility * 3;
+  if (b.goldMult)      titleGoldMult      += b.goldMult      * 3;
+  if (b.xpMult)        titleXpMult        += b.xpMult        * 3;
+  if (b.gatherXpBonus) titleGatherXpBonus += b.gatherXpBonus * 3;
 
   const earnedTitles = (state.earnedTitles ?? []).filter(id => id !== titleId);
   const bondedTitles = [...(state.bondedTitles ?? []), titleId];
   const equippedTitleId = state.equippedTitleId === titleId ? null : state.equippedTitleId;
 
   let s = addLog(state, `⚡ Title BONDED: "${title.name}"! ${fmtTitleBonus(b)} permanently applied!`, 'level-up');
-  return { ...s, player: p, titleGoldMult, titleXpMult, earnedTitles, bondedTitles, equippedTitleId };
+  return { ...s, player: p, titleGoldMult, titleXpMult, titleGatherXpBonus, earnedTitles, bondedTitles, equippedTitleId };
 }
 
 function gameReducer(state: GameState, action: GameAction): GameState {
@@ -1573,8 +1579,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gatherXpMult = (action.payload.xpMult ?? 1) * gatherPotMult;
       const nextPotTicks = gatherPotActive ? Math.max(0, gatherPotTicks - 1) : 0;
       const levelXpBonus = 1 + curLv * 0.001; // +0.1% XP per gathering level
-      // 25% of final gathered amount becomes XP — crits and omega scale naturally
-      const newXp  = nodeXp[gType] + finalAmount * 0.25 * gatherXpMult * levelXpBonus;
+      const titleGatherXp = state.titleGatherXpBonus ?? 0;
+      // 25% of final gathered amount + flat title bonus becomes XP — crits and omega scale naturally
+      const newXp  = nodeXp[gType] + finalAmount * 0.25 * gatherXpMult * levelXpBonus + titleGatherXp;
       if (newXp >= xpReq) { nodeLevel[gType] = curLv + 1; nodeXp[gType] = newXp - xpReq; }
       else { nodeXp[gType] = newXp; }
       // Discovery: record first time a material is found
@@ -1962,10 +1969,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (twinLv > 0 && Math.random() < 0.005 * twinLv) { finalAmount *= 2; twinFired = true; }
       // Potion x2 bonus: active Meadow Potion + event window active
       if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive()) finalAmount *= 2;
-      // XP = 25% of final gathered amount — crits (×2) and omega (×15) scale naturally
+      // XP = 25% of final gathered amount + flat title bonus — crits (×2) and omega (×15) scale naturally
       const gatherXpMult = action.payload.xpMult ?? 1;
       const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
-      const newXp      = nodeXp[node] + finalAmount * 0.25 * gatherXpMult * levelXpBonus2;
+      const titleGatherXp2 = state.titleGatherXpBonus ?? 0;
+      const newXp      = nodeXp[node] + finalAmount * 0.25 * gatherXpMult * levelXpBonus2 + titleGatherXp2;
       let newLevel     = level;
       let finalXp      = newXp;
       if (newXp >= xpRequired) { newLevel = level + 1; finalXp = 0; }

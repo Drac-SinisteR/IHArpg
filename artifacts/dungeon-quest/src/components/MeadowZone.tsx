@@ -384,6 +384,11 @@ export function MeadowZone() {
                     letterSpacing: '0.03em',
                   }}>
                     +{(level * 0.1).toFixed(1)}% XP/tick
+                    {(state.titleGatherXpBonus ?? 0) > 0 && (
+                      <span style={{ marginLeft: '4px', color: isOther ? 'rgba(251,191,36,0.25)' : '#fbbf24' }}>
+                        +{state.titleGatherXpBonus} 🏆
+                      </span>
+                    )}
                   </div>
                 </div>
 

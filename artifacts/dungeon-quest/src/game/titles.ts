@@ -12,6 +12,8 @@ export interface TitleBonus {
   goldMult?: number;
   xpMult?: number;
   agility?: number;
+  /** Flat gathering XP added to every gather tick (both meadow and field nodes) */
+  gatherXpBonus?: number;
 }
 
 export type TitleReqType =
@@ -339,6 +341,13 @@ export const TITLES: Title[] = [
   { id:'MD007', name:'Eternal Harvester',    flavor:'Raise all four gathering nodes to level 50', tier:'platinum', requirement:{type:'meadowNodeLevel',value:50}, bonus:{agility:12, maxHp:1500, defense:80, xpMult:0.07} },
   { id:'MD008', name:'Meadow Sovereign',     flavor:'Raise all four gathering nodes to level 75', tier:'diamond',  requirement:{type:'meadowNodeLevel',value:75}, bonus:{agility:18, maxHp:2500, defense:150, xpMult:0.12} },
 
+  // ── GATHERING BOND (GB001–GB005) — flat XP added every gather tick ───
+  { id:'GB001', name:'Rooted',             flavor:'Raise all four gathering nodes to level 10', tier:'silver',   requirement:{type:'meadowNodeLevel',value:10}, bonus:{gatherXpBonus:1}, bondHours:72  },
+  { id:'GB002', name:'Grove Tender',       flavor:'Raise all four gathering nodes to level 20', tier:'gold',     requirement:{type:'meadowNodeLevel',value:20}, bonus:{gatherXpBonus:2}, bondHours:120 },
+  { id:'GB003', name:'Earthbound',         flavor:'Raise all four gathering nodes to level 35', tier:'gold',     requirement:{type:'meadowNodeLevel',value:35}, bonus:{gatherXpBonus:3}, bondHours:168 },
+  { id:'GB004', name:'Ancient Grove',      flavor:'Raise all four gathering nodes to level 50', tier:'platinum', requirement:{type:'meadowNodeLevel',value:50}, bonus:{gatherXpBonus:4}, bondHours:240 },
+  { id:'GB005', name:'One With the Earth', flavor:'Raise all four gathering nodes to level 75', tier:'diamond',  requirement:{type:'meadowNodeLevel',value:75}, bonus:{gatherXpBonus:5}, bondHours:336 },
+
   // ── GOLD ON HAND — EXTENDED (GD007–GD010) ────────────────────────
   { id:'GD007', name:'Merchant Prince',     flavor:'Hold 5,000,000 gold at once',               tier:'platinum', requirement:{type:'gold',value:5_000_000},   bonus:{goldMult:0.22, attack:120} },
   { id:'GD008', name:'Gold Deity',          flavor:'Hold 10,000,000 gold at once',              tier:'diamond',  requirement:{type:'gold',value:10_000_000},  bonus:{goldMult:0.28, attack:200} },
@@ -453,7 +462,8 @@ export function getTotalTitleBonuses(earnedIds: string[]): TitleBonus {
     if (b.dodge)      result.dodge      = (result.dodge      ?? 0) + b.dodge      * 3;
     if (b.goldMult)   result.goldMult   = (result.goldMult   ?? 0) + b.goldMult   * 3;
     if (b.xpMult)     result.xpMult     = (result.xpMult     ?? 0) + b.xpMult     * 3;
-    if (b.agility)    result.agility    = (result.agility    ?? 0) + b.agility    * 3;
+    if (b.agility)       result.agility       = (result.agility       ?? 0) + b.agility       * 3;
+    if (b.gatherXpBonus) result.gatherXpBonus = (result.gatherXpBonus ?? 0) + b.gatherXpBonus * 3;
   }
   return result;
 }
@@ -469,7 +479,8 @@ export function getBondHours(bonus: TitleBonus): number {
   score += (bonus.dodge      ?? 0) * 800;
   score += (bonus.goldMult   ?? 0) * 300;
   score += (bonus.xpMult     ?? 0) * 300;
-  score += (bonus.agility    ?? 0) * 2;
+  score += (bonus.agility       ?? 0) * 2;
+  score += (bonus.gatherXpBonus ?? 0) * 50;
   const pct = Math.min(1, score / 80);
   return Math.round((24 + pct * 976) * 0.16);
 }
