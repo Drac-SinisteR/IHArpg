@@ -67,10 +67,10 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           className="select-none hidden md:block"
         />
 
-        {/* Weekend event + Boost — stacked lines, next to logo */}
-        <div className="flex flex-col justify-center gap-1">
+        {/* ── Desktop: full event pills ── */}
+        <div className="hidden md:flex flex-col justify-center gap-1">
 
-          {/* ── 150-hour Meadow Testing Event banner ── */}
+          {/* Meadow Testing Event */}
           {meadowTest.active && (
             <div
               className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
@@ -81,15 +81,9 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               }}
             >
               <span className="text-[12px]">🧪</span>
-              <span className="text-[12px] font-black uppercase tracking-wider" style={{ color: '#c4b5fd' }}>
-                Meadow Testing Event
-              </span>
-              <span className="text-[11px] font-semibold" style={{ color: '#fde047' }}>
-                · All Players Invited ·
-              </span>
-              <span className="text-[12px] tabular-nums font-bold" style={{ color: '#a78bfa' }}>
-                {meadowTest.endsIn} left
-              </span>
+              <span className="text-[12px] font-black uppercase tracking-wider" style={{ color: '#c4b5fd' }}>Meadow Testing Event</span>
+              <span className="text-[11px] font-semibold" style={{ color: '#fde047' }}>· All Players Invited ·</span>
+              <span className="text-[12px] tabular-nums font-bold" style={{ color: '#a78bfa' }}>{meadowTest.endsIn} left</span>
             </div>
           )}
 
@@ -107,6 +101,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               <span className="text-[12px] tabular-nums font-bold" style={{ color: '#8aaac8' }}>{ev.startsIn}</span>
             </div>
           ) : null}
+
           {announcementsEnabled && boostActive && (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.3)' }}>
@@ -115,6 +110,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               <span className="text-[12px] tabular-nums" style={{ color: '#5a7080' }}>{fmtRemaining(boostRemainingMs)}</span>
             </div>
           )}
+
           {playerBoost?.active && (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(234,179,8,0.10)', borderColor: 'rgba(234,179,8,0.35)' }}>
@@ -129,15 +125,13 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               <span className="text-[12px] tabular-nums" style={{ color: '#5a7080' }}>{fmtRemaining(playerBoost.remainingMs)}</span>
             </div>
           )}
-          {/* Meadow Window reminder */}
+
           {announcementsEnabled && mw.active ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(74,222,128,0.07)', borderColor: 'rgba(74,222,128,0.30)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#4ade80' }}>🌿 {mw.windowLabel}</span>
               <span className="text-[12px] font-semibold" style={{ color: '#86efac' }}>Gather · No Combat</span>
-              {mw.endsIn ? (
-                <span className="text-[12px] tabular-nums" style={{ color: '#b8c8d8' }}>ends in {mw.endsIn}</span>
-              ) : null}
+              {mw.endsIn && <span className="text-[12px] tabular-nums" style={{ color: '#b8c8d8' }}>ends in {mw.endsIn}</span>}
             </div>
           ) : announcementsEnabled ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
@@ -147,16 +141,30 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               <span className="text-[12px] font-medium" style={{ color: '#5a7080' }}>({mw.nextWindowLabel})</span>
             </div>
           ) : null}
-          {/* Zone info — styled same as event line */}
-          {zoneData && (
-            <div className="flex items-center gap-2 px-3 py-1 rounded border flex-shrink-0"
-              style={{ background: 'rgba(245,158,11,0.07)', borderColor: 'rgba(245,158,11,0.25)' }}>
-              <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#fbbf24' }}>Zone {zoneId + 1}</span>
-              <span className="text-[12px] font-semibold" style={{ color: '#f59e0b' }}>{zoneData.name}</span>
-              <span className="text-[12px] font-medium" style={{ color: '#a8c0d0' }}>{zoneData.difficulty}</span>
-              <span className="text-[12px]" style={{ color: 'rgba(168,192,208,0.7)' }}>·</span>
-              <span className="text-[12px] italic" style={{ color: '#94b4c8' }}>{zoneData.desc}</span>
-            </div>
+        </div>
+
+        {/* ── Mobile / tight: colored status dots ── */}
+        <div className="flex md:hidden items-center gap-1.5 flex-wrap">
+          {meadowTest.active && (
+            <span title="Meadow Testing Event" style={{ width: 10, height: 10, borderRadius: '50%', background: '#a78bfa', display: 'inline-block', boxShadow: '0 0 5px #a78bfa88' }} />
+          )}
+          {announcementsEnabled && (
+            <span
+              title={ev.active ? 'Weekend Event active' : `Next event in ${ev.startsIn}`}
+              style={{ width: 10, height: 10, borderRadius: '50%', background: ev.active ? '#fbbf24' : '#334155', display: 'inline-block', boxShadow: ev.active ? '0 0 5px #fbbf2488' : 'none' }}
+            />
+          )}
+          {announcementsEnabled && boostActive && (
+            <span title="IHA Boost active" style={{ width: 10, height: 10, borderRadius: '50%', background: '#818cf8', display: 'inline-block', boxShadow: '0 0 5px #818cf888' }} />
+          )}
+          {playerBoost?.active && (
+            <span title="Personal Boost active" style={{ width: 10, height: 10, borderRadius: '50%', background: '#fde047', display: 'inline-block', boxShadow: '0 0 5px #fde04788' }} />
+          )}
+          {announcementsEnabled && (
+            <span
+              title={mw.active ? `${mw.windowLabel} open` : `Meadow opens in ${mw.startsIn}`}
+              style={{ width: 10, height: 10, borderRadius: '50%', background: mw.active ? '#4ade80' : '#1e3a2a', display: 'inline-block', boxShadow: mw.active ? '0 0 5px #4ade8088' : 'none' }}
+            />
           )}
         </div>
 
