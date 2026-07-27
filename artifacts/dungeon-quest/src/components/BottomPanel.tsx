@@ -2183,6 +2183,62 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
     [defeatedEnemyNames],
   );
 
+  // ── Hunter's DB derived data — hoisted to top level to obey Rules of Hooks ──
+  const enemyKillCounts = state.enemyKillCounts ?? {};
+
+  function enemyStats(name: string, baseLevel: number, zoneId: number | undefined) {
+    const total      = enemyKillCounts[name] ?? 0;
+    const killBonus  = Math.floor(total / 500);
+    const effLevel   = zoneBaseLevel(zoneId ?? 0) + baseLevel + killBonus;
+    const xpMin      = Math.round((10 + effLevel * 5) * 0.5);
+    const xpMax      = Math.round((10 + effLevel * 5 + 5) * 0.5);
+    const gMin       = Math.round((5 + effLevel * 3) * 0.5);
+    const gMax       = Math.round((5 + effLevel * 3 + 8) * 0.5);
+    const marks      = Math.floor(total / 50_000);
+    const masteryPct = (total > 0 && total % 50_000 === 0) ? 100 : Math.min(100, ((total % 50_000) / 50_000) * 100);
+    const killPct    = (total > 0 && total % 500 === 0) ? 100 : Math.min(100, ((total % 500) / 500) * 100);
+    return { total, killBonus, effLevel, xpMin, xpMax, gMin, gMax, marks, masteryPct, killPct };
+  }
+
+  const hunterZoneOptions = useMemo(() => {
+    const ids = new Set<number>();
+    defeatedTemplates.forEach(t => { const z = ENEMY_ZONE_MAP[t.name]; if (z != null) ids.add(z); });
+    return Array.from(ids).sort((a, b) => a - b);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defeatedTemplates]);
+
+  const hunterFiltered = useMemo(() => {
+    const _typeOrder: Record<string, number> = { beast: 0, humanoid: 1, demon: 2, undead: 3 };
+    let list = [...defeatedTemplates];
+    if (huntTypeFilter !== 'all') list = list.filter(t => t.category === huntTypeFilter);
+    if (huntZoneFilter !== 'all') list = list.filter(t => ENEMY_ZONE_MAP[t.name] === huntZoneFilter);
+    if (huntMasteryOnly) list = list.filter(t => Math.floor((enemyKillCounts[t.name] ?? 0) / 50_000) > 0);
+    if (huntSearch.trim()) {
+      const q = huntSearch.toLowerCase();
+      list = list.filter(t => t.name.toLowerCase().includes(q));
+    }
+    list.sort((a, b) => {
+      const sA = enemyStats(a.name, a.baseLevel, ENEMY_ZONE_MAP[a.name]);
+      const sB = enemyStats(b.name, b.baseLevel, ENEMY_ZONE_MAP[b.name]);
+      if (huntSort === 'kills')   return sB.total - sA.total;
+      if (huntSort === 'fewest')  return sA.total - sB.total;
+      if (huntSort === 'abc')     return a.name.localeCompare(b.name);
+      if (huntSort === 'mastery') return sB.marks - sA.marks || sB.total - sA.total;
+      if (huntSort === 'xp')     return sB.xpMax - sA.xpMax;
+      if (huntSort === 'gold')   return sB.gMax - sA.gMax;
+      if (huntSort === '123')    return sA.effLevel - sB.effLevel || a.name.localeCompare(b.name);
+      if (huntSort === '321')    return sB.effLevel - sA.effLevel || a.name.localeCompare(b.name);
+      if (huntSort === 'type') {
+        const diff = (_typeOrder[a.category] ?? 99) - (_typeOrder[b.category] ?? 99);
+        if (diff !== 0) return diff;
+        return (ENEMY_ZONE_MAP[a.name] ?? 99) - (ENEMY_ZONE_MAP[b.name] ?? 99);
+      }
+      return (ENEMY_ZONE_MAP[a.name] ?? 99) - (ENEMY_ZONE_MAP[b.name] ?? 99) || a.name.localeCompare(b.name);
+    });
+    return list;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defeatedTemplates, huntSort, huntSearch, huntTypeFilter, huntZoneFilter, huntMasteryOnly, enemyKillCounts]);
+
   function travelTo(zoneId: number, closeTab = false) {
     const enemy = targetEnemyName ? spawnEnemyByName(targetEnemyName, state.enemyKillCounts, zoneId) : spawnEnemy(zoneId, 0, state.enemyKillCounts);
     dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId, enemy } });
@@ -2448,68 +2504,14 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
         {/* ── Hunter's Database ─────────────────────────────── */}
         {activeTab === '🏹 Hunter\'s DB' && (() => {
-          const enemyKillCounts  = state.enemyKillCounts  ?? {};
           const rarityKillCounts = state.rarityKillCounts ?? {};
 
-          const TYPE_ORDER: Record<string, number>  = { beast: 0, humanoid: 1, demon: 2, undead: 3 };
           const TYPE_GLYPH: Record<string, string>  = { beast: '🐾', humanoid: '⚔', demon: '😈', undead: '💀' };
           const TYPE_COL:   Record<string, string>  = { beast: '#7ab8a0', humanoid: '#8aaac8', demon: '#e8836a', undead: '#a888d0' };
 
-          // derived kill stats per enemy
-          function enemyStats(name: string, baseLevel: number, zoneId: number | undefined) {
-            const total     = enemyKillCounts[name] ?? 0;
-            const killBonus = Math.floor(total / 500);
-            const effLevel  = zoneBaseLevel(zoneId ?? 0) + baseLevel + killBonus;
-            const xpMin     = Math.round((10 + effLevel * 5) * 0.5);
-            const xpMax     = Math.round((10 + effLevel * 5 + 5) * 0.5);
-            const gMin      = Math.round((5 + effLevel * 3) * 0.5);
-            const gMax      = Math.round((5 + effLevel * 3 + 8) * 0.5);
-            const marks     = Math.floor(total / 50_000);
-            const masteryPct = (total > 0 && total % 50_000 === 0) ? 100 : Math.min(100, ((total % 50_000) / 50_000) * 100);
-            const killPct   = (total > 0 && total % 500 === 0) ? 100 : Math.min(100, ((total % 500) / 500) * 100);
-            return { total, killBonus, effLevel, xpMin, xpMax, gMin, gMax, marks, masteryPct, killPct };
-          }
-
-          // Unique zones in dataset for the zone filter dropdown
-          const zoneOptions = useMemo(() => {
-            const ids = new Set<number>();
-            defeatedTemplates.forEach(t => { const z = ENEMY_ZONE_MAP[t.name]; if (z != null) ids.add(z); });
-            return Array.from(ids).sort((a, b) => a - b);
-          // eslint-disable-next-line react-hooks/exhaustive-deps
-          }, [defeatedTemplates]);
-
-          // Filter + sort pipeline
-          const filtered = useMemo(() => {
-            let list = [...defeatedTemplates];
-            if (huntTypeFilter !== 'all') list = list.filter(t => t.category === huntTypeFilter);
-            if (huntZoneFilter !== 'all') list = list.filter(t => ENEMY_ZONE_MAP[t.name] === huntZoneFilter);
-            if (huntMasteryOnly) list = list.filter(t => Math.floor((enemyKillCounts[t.name] ?? 0) / 50_000) > 0);
-            if (huntSearch.trim()) {
-              const q = huntSearch.toLowerCase();
-              list = list.filter(t => t.name.toLowerCase().includes(q));
-            }
-            list.sort((a, b) => {
-              const sA = enemyStats(a.name, a.baseLevel, ENEMY_ZONE_MAP[a.name]);
-              const sB = enemyStats(b.name, b.baseLevel, ENEMY_ZONE_MAP[b.name]);
-              if (huntSort === 'kills')   return sB.total - sA.total;
-              if (huntSort === 'fewest')  return sA.total - sB.total;
-              if (huntSort === 'abc')     return a.name.localeCompare(b.name);
-              if (huntSort === 'mastery') return sB.marks - sA.marks || sB.total - sA.total;
-              if (huntSort === 'xp')     return sB.xpMax - sA.xpMax;
-              if (huntSort === 'gold')   return sB.gMax - sA.gMax;
-              if (huntSort === '123')    return sA.effLevel - sB.effLevel || a.name.localeCompare(b.name);
-              if (huntSort === '321')    return sB.effLevel - sA.effLevel || a.name.localeCompare(b.name);
-              if (huntSort === 'type') {
-                const diff = (TYPE_ORDER[a.category] ?? 99) - (TYPE_ORDER[b.category] ?? 99);
-                if (diff !== 0) return diff;
-                return (ENEMY_ZONE_MAP[a.name] ?? 99) - (ENEMY_ZONE_MAP[b.name] ?? 99);
-              }
-              // zone
-              return (ENEMY_ZONE_MAP[a.name] ?? 99) - (ENEMY_ZONE_MAP[b.name] ?? 99) || a.name.localeCompare(b.name);
-            });
-            return list;
-          // eslint-disable-next-line react-hooks/exhaustive-deps
-          }, [defeatedTemplates, huntSort, huntSearch, huntTypeFilter, huntZoneFilter, huntMasteryOnly, enemyKillCounts]);
+          // zoneOptions / filtered / enemyStats hoisted to top level (Rules of Hooks)
+          const zoneOptions = hunterZoneOptions;
+          const filtered    = hunterFiltered;
 
           const totalMarks = defeatedTemplates.reduce((s, t) => s + Math.floor((enemyKillCounts[t.name] ?? 0) / 50_000), 0);
 
@@ -6790,7 +6792,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                           {/* Bonus */}
                           <div className={`text-sm font-semibold truncate ${isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : ''}`}
-                            style={{ color: !isBonded && !isPending && !isEquipped ? G.boneDim : undefined }}>
+                            style={{ color: !isBonded && !isPending && !isEquipped ? G.boneDim : undefined, minWidth: 0, overflow: 'hidden' }}>
                             {bonusStr}
                           </div>
 
