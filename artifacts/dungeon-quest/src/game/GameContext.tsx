@@ -2044,7 +2044,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         meadowGems += 1;
         _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: node + ' meadow', rarity: 'legendary', color: '#a78bfa' });
       }
-      const logMsg = `🌿 +${finalAmount} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''} ⭐ +${xpThisTick2.toFixed(3)} XP${lvlMsg}`;
+      const logMsg = `🌿 +${finalAmount.toFixed(3)} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''} ⭐ +${xpThisTick2.toFixed(3)} XP${lvlMsg}`;
       const gatherLevelUpToast: GameState['gatherLevelUpToast'] = newLevel > level
         ? { nodeType: node, newLevel }
         : (state.gatherLevelUpToast ?? null);

@@ -558,7 +558,7 @@ export function MeadowZone() {
                       textShadow: isCommon ? 'none' : `0 0 8px ${entry.color}66`,
                       flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}>
-                      {entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}
+                      {entry.rarity === 'common' ? `+${Number(entry.qty).toFixed(3)} ` : entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}
                     </span>
                     {!isCommon && (
                       <span style={{

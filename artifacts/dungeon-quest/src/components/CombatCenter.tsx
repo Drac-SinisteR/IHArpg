@@ -529,7 +529,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                 <div>
                   <div className="flex justify-between text-[11px] mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.5)' }}>
                     <span>Gather XP — Lv {gatherLevel}</span>
-                    <span className="tabular-nums">{gatherXp}/{xpRequired}</span>
+                    <span className="tabular-nums">{gatherXp.toFixed(3)}/{xpRequired}</span>
                   </div>
                   <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
                     <div className="h-full rounded-full"

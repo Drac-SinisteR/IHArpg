@@ -6648,9 +6648,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               <div style={{ background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)' }}>
 
                 {/* Top bar: summary stats */}
-                <div className="flex items-center gap-3 px-3 py-1.5" style={{ borderBottom: '1px solid rgba(50,65,85,0.4)' }}>
-                  <span className="text-sm font-black text-yellow-300">🏆 Titles</span>
-                  <span className="text-sm" style={{ color: G.boneDim }}>
+                <div className="flex items-center gap-2 px-2 py-1" style={{ borderBottom: '1px solid rgba(50,65,85,0.4)' }}>
+                  <span className="text-xs font-black text-yellow-300">🏆 Titles</span>
+                  <span className="text-xs" style={{ color: G.boneDim }}>
                     <span className="text-emerald-400 font-bold">{bondedCount}</span> bonded ·{' '}
                     <span className="text-yellow-300 font-bold">{pendingCount}</span> pending ·{' '}
                     <span style={{ color: G.boneDim }}>{TITLES.length - unlockedCount}</span> locked
@@ -6663,38 +6663,38 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     const rem = Math.max(0, req - done);
                     const pct = Math.min(100, (done / req) * 100);
                     return (
-                      <div className="ml-auto flex items-center gap-2">
-                        <span className="text-sm font-semibold" style={{ color: G.bright }}>🔗 {t.name}</span>
-                        <div style={{ width: 80, height: 6, background: 'rgba(255,255,255,0.06)', borderRadius: 3, overflow: 'hidden' }}>
-                          <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(to right,#0891b2,#22d3ee)', borderRadius: 3 }} />
+                      <div className="ml-auto flex items-center gap-1.5">
+                        <span className="text-xs font-semibold" style={{ color: G.bright }}>🔗 {t.name}</span>
+                        <div style={{ width: 60, height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden' }}>
+                          <div style={{ height: '100%', width: `${pct}%`, background: 'linear-gradient(to right,#0891b2,#22d3ee)', borderRadius: 2 }} />
                         </div>
-                        <span className="text-sm" style={{ color: G.boneDim }}>{fmtTimeRemaining(rem)}</span>
+                        <span className="text-xs" style={{ color: G.boneDim }}>{fmtTimeRemaining(rem)}</span>
                       </div>
                     );
                   })()}
                   {bonusParts.length > 0 && !equippedId && (
-                    <span className="ml-auto text-sm text-emerald-400/80">{bonusParts.join(' · ')}</span>
+                    <span className="ml-auto text-xs text-emerald-400/80">{bonusParts.join(' · ')}</span>
                   )}
                 </div>
 
                 {/* Filters row */}
-                <div className="flex items-center gap-1.5 px-3 py-2 flex-wrap">
+                <div className="flex items-center gap-1 px-2 py-1 flex-wrap">
                   {(['all','earned','locked'] as const).map(f => (
                     <button key={f} onClick={() => setTitleFilter(f)}
-                      className="px-2.5 py-0.5 rounded text-sm font-semibold border transition-all"
+                      className="px-1.5 py-px rounded text-xs font-semibold border transition-all"
                       style={titleFilter === f
                         ? { background: 'rgba(74,100,128,0.35)', color: G.bright, borderColor: 'rgba(100,140,180,0.7)', cursor: 'pointer' }
                         : { background: 'rgba(9,11,16,0.9)', color: G.boneDim, borderColor: 'rgba(50,65,85,0.45)', cursor: 'pointer' }}>
                       {f === 'all' ? `All (${TITLES.length})` : f === 'earned' ? `⭐ Unlocked (${unlockedCount})` : `🔒 Locked (${TITLES.length-unlockedCount})`}
                     </button>
                   ))}
-                  <div className="flex gap-1 ml-auto">
+                  <div className="flex gap-0.5 ml-auto">
                     {(['all', ...TIER_ORDER] as const).map(tier => {
                       const colors = tier === 'all' ? null : TIER_COLORS[tier];
                       const active = titleTierFilter === tier;
                       return (
                         <button key={tier} onClick={() => setTitleTierFilter(tier as TitleTier | 'all')}
-                          className={`px-2 py-0.5 rounded text-sm font-bold border transition-all ${active && colors ? `${colors.bg} ${colors.text} ${colors.border}` : ''}`}
+                          className={`px-1.5 py-px rounded text-xs font-bold border transition-all ${active && colors ? `${colors.bg} ${colors.text} ${colors.border}` : ''}`}
                           style={active ? (colors ? { cursor: 'pointer' } : { background: 'rgba(74,100,128,0.35)', color: G.bright, borderColor: 'rgba(100,140,180,0.7)', cursor: 'pointer' })
                             : { background: 'rgba(9,11,16,0.9)', color: G.boneDim, borderColor: 'rgba(50,65,85,0.45)', cursor: 'pointer' }}>
                           {tier === 'all' ? 'All' : TIER_LABEL[tier]}
@@ -6708,10 +6708,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               {/* ── Column headers ── */}
               <div style={{
                 display: 'grid',
-                gridTemplateColumns: '20px 1fr 100px 1fr 130px',
-                gap: '0 8px',
+                gridTemplateColumns: '16px 1fr 68px 1fr 100px',
+                gap: '0 4px',
                 alignItems: 'center',
-                padding: '4px 10px',
+                padding: '3px 8px',
                 background: 'rgba(8,12,20,0.98)',
                 borderBottom: '1px solid rgba(74,98,120,0.4)',
                 position: 'sticky',
@@ -6719,7 +6719,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 zIndex: 2,
               }}>
                 {['', 'TITLE', 'TIER', 'BONUS', 'PROGRESS / ACTION'].map((h, i) => (
-                  <span key={i} style={{ color: G.accent, fontSize: '14px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                  <span key={i} style={{ color: G.accent, fontSize: '10px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
                 ))}
               </div>
 
@@ -6759,10 +6759,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           onClick={() => setHuntExpanded(isExpanded ? null : title.id)}
                           style={{
                             display: 'grid',
-                            gridTemplateColumns: '20px 1fr 100px 1fr 130px',
-                            gap: '0 8px',
+                            gridTemplateColumns: '16px 1fr 68px 1fr 100px',
+                            gap: '0 4px',
                             alignItems: 'center',
-                            padding: '5px 10px',
+                            padding: '4px 8px',
                             background: rowBg,
                             borderBottom: '1px solid rgba(40,55,75,0.35)',
                             cursor: 'pointer',
@@ -6772,26 +6772,26 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.background = rowBg; }}
                         >
                           {/* Status icon */}
-                          <span style={{ fontSize: '14px', lineHeight: 1 }}>{statusIcon}</span>
+                          <span style={{ fontSize: '12px', lineHeight: 1 }}>{statusIcon}</span>
 
                           {/* Name */}
                           <div style={{ minWidth: 0 }}>
-                            <div className={`text-sm font-bold truncate ${nameColor}`}
+                            <div className={`text-xs font-bold truncate ${nameColor}`}
                               style={{ fontFamily: TITLE_FONTS[title.id] ? `'${TITLE_FONTS[title.id]}', serif` : undefined }}>
                               {title.name}
                             </div>
                             {displayId === title.id && (
-                              <span className="text-xs font-bold" style={{ color: '#fb923c' }}>📌 on profile</span>
+                              <span style={{ fontSize: '9px', fontWeight: 700, color: '#fb923c' }}>📌 on profile</span>
                             )}
                           </div>
 
                           {/* Tier badge */}
-                          <div className={`text-sm font-bold px-1.5 py-0.5 rounded text-center truncate ${c.bg} ${c.text} ${c.border}`} style={{ border: undefined }}>
+                          <div className={`text-xs font-bold px-1 py-px rounded text-center truncate ${c.bg} ${c.text} ${c.border}`} style={{ border: undefined }}>
                             {TIER_LABEL[title.tier]}
                           </div>
 
                           {/* Bonus */}
-                          <div className={`text-sm font-semibold truncate ${isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : ''}`}
+                          <div className={`text-xs font-semibold truncate ${isBonded ? 'text-emerald-400' : isPending || isEquipped ? 'text-yellow-500/80' : ''}`}
                             style={{ color: !isBonded && !isPending && !isEquipped ? G.boneDim : undefined, minWidth: 0, overflow: 'hidden' }}>
                             {bonusStr}
                           </div>
@@ -6799,25 +6799,25 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           {/* Progress / action */}
                           <div style={{ minWidth: 0 }}>
                             {isBonded ? (
-                              <span className="text-sm text-emerald-500 font-semibold">⚡ Bonded</span>
+                              <span className="text-xs text-emerald-500 font-semibold">⚡ Bonded</span>
                             ) : isEquipped ? (
                               <div>
-                                <div style={{ height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 }}>
+                                <div style={{ height: 3, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 }}>
                                   <div style={{ height: '100%', width: `${bondPct}%`, background: 'linear-gradient(to right,#0891b2,#22d3ee)' }} />
                                 </div>
-                                <span className="text-sm" style={{ color: G.boneDim }}>{fmtTimeRemaining(remSec)} left</span>
+                                <span className="text-xs" style={{ color: G.boneDim }}>{fmtTimeRemaining(remSec)} left</span>
                               </div>
                             ) : isPending ? (
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-1">
                                 {doneSec > 0 && (
-                                  <div style={{ flex: 1, height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden' }}>
+                                  <div style={{ flex: 1, height: 3, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden' }}>
                                     <div style={{ height: '100%', width: `${bondPct}%`, background: 'rgba(234,179,8,0.5)' }} />
                                   </div>
                                 )}
                                 <button
                                   onClick={e => { e.stopPropagation(); dispatch({ type: 'EQUIP_TITLE', payload: { titleId: title.id } }); }}
                                   disabled={!!equippedId}
-                                  className="text-sm font-bold px-2 py-0.5 rounded border transition-all"
+                                  className="text-xs font-bold px-1.5 py-px rounded border transition-all"
                                   style={equippedId
                                     ? { background: 'rgba(9,11,16,0.9)', color: G.boneDim, borderColor: 'rgba(50,65,85,0.4)', cursor: 'not-allowed' }
                                     : { background: 'rgba(74,100,128,0.3)', color: G.bright, borderColor: 'rgba(100,140,180,0.6)', cursor: 'pointer' }}>
@@ -6826,10 +6826,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               </div>
                             ) : (
                               <div>
-                                <div style={{ height: 4, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 }}>
+                                <div style={{ height: 3, background: 'rgba(255,255,255,0.06)', borderRadius: 2, overflow: 'hidden', marginBottom: 2 }}>
                                   <div style={{ height: '100%', width: `${reqPct}%`, background: 'rgba(74,98,120,0.6)' }} />
                                 </div>
-                                <span className="text-sm truncate" style={{ color: G.boneDim }}>{reqTxt}</span>
+                                <span className="text-xs truncate" style={{ color: G.boneDim }}>{reqTxt}</span>
                               </div>
                             )}
                           </div>
