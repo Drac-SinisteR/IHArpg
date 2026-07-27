@@ -5,7 +5,8 @@ import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
 import { getGearDef, craftFailChance, craftUpgradeChance } from '@/game/craftingData';
 import type { CraftedGearSlot } from '@/game/craftingData';
-import { GATHERING_GEAR_BY_ID, GATHER_GEAR_RARITY_COLOR } from '@/game/gatheringGearData';
+import { GATHERING_GEAR_BY_ID, GATHER_GEAR_RARITY_COLOR, computeGatheringBonuses } from '@/game/gatheringGearData';
+import type { GatheringEquipment } from '@/game/types';
 
 const G = {
   sectionBg:  'rgba(4,5,8,0.98)',
@@ -546,6 +547,47 @@ export function PlayerStatsPanel() {
             </div>
           );
         })}
+
+        {/* ── Gathering Gear Bonuses ── */}
+        {(() => {
+          const ge = (state.gatheringEquipment ?? {}) as GatheringEquipment;
+          const { yieldMult, nodeFindMult, tierBonus } = computeGatheringBonuses(ge);
+          const yieldPct    = Math.round((yieldMult - 1) * 100);
+          const findPct     = Math.round((nodeFindMult - 1) * 100);
+          const tierPct     = Math.round(tierBonus * 1000);   // stored as 0.001 per 1%
+          const hasAnyBonus = yieldPct > 0 || findPct > 0 || tierPct > 0;
+          const bonusColor  = '#a3e635'; // lime-400
+          return (
+            <div className="rounded px-2 py-1.5 mt-0.5" style={{ background: 'rgba(16,30,10,0.85)', border: '1px solid rgba(163,230,53,0.22)', borderLeft: '3px solid rgba(163,230,53,0.55)' }}>
+              <div className="flex items-center gap-1.5 mb-1.5">
+                <span className="text-sm leading-none">⛏️</span>
+                <span className="text-[11px] font-bold tracking-wide uppercase flex-1" style={{ color: bonusColor }}>Gathering Gear Bonuses</span>
+                {!hasAnyBonus && <span className="text-[10px]" style={{ color: G.boneDim }}>no gear equipped</span>}
+              </div>
+              <div className="grid grid-cols-3 gap-1">
+                {([
+                  { label: 'Yield',     value: yieldPct, suffix: '%', icon: '🌾', tip: 'More resources per gather tick' },
+                  { label: 'Node Find', value: findPct,  suffix: '%', icon: '🔍', tip: 'Higher chance to spawn nodes'    },
+                  { label: 'Tier Luck', value: tierPct,  suffix: '%', icon: '✨', tip: 'Better node rarity rolls'        },
+                ] as const).map(({ label, value, suffix, icon }) => (
+                  <div key={label} className="flex flex-col items-center rounded py-1" style={{ background: 'rgba(0,0,0,0.35)' }}>
+                    <span className="text-[12px] leading-none mb-0.5">{icon}</span>
+                    <span className="text-[10px] leading-none mb-0.5" style={{ color: G.boneDim }}>{label}</span>
+                    <span className="text-[13px] font-black tabular-nums" style={{ color: value > 0 ? bonusColor : G.ash }}>
+                      {value > 0 ? `+${value}${suffix}` : '—'}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {hasAnyBonus && (
+                <p className="text-[10px] mt-1.5 leading-tight" style={{ color: 'rgba(163,230,53,0.5)' }}>
+                  Applied to all gather types · enchanting gear increases these bonuses
+                </p>
+              )}
+            </div>
+          );
+        })()}
+
         <p className="text-[11px] px-1" style={{ color: G.boneDim }}>Level up by gathering at the Meadow (Zone 12)</p>
       </div>
 
