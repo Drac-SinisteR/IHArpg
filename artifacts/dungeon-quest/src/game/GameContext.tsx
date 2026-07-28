@@ -492,8 +492,8 @@ function addCraftLog(state: GameState, entry: Omit<CraftLogEntry, 'id' | 'ts'>):
   return { ...state, craftLog: [...(state.craftLog ?? []), newEntry].slice(-300) };
 }
 
-function addDrop(state: GameState, emoji: string, label: string, qty: number, source: string, rarity: string, color: string): GameState {
-  const entry: DropLogEntry = { id: Date.now() + Math.random(), ts: Date.now(), emoji, label, qty, source, rarity, color };
+function addDrop(state: GameState, emoji: string, label: string, qty: number, source: string, rarity: string, color: string, outcome?: 'normal' | 'crit' | 'omega'): GameState {
+  const entry: DropLogEntry = { id: Date.now() + Math.random(), ts: Date.now(), emoji, label, qty, source, rarity, color, ...(outcome && outcome !== 'normal' ? { outcome } : {}) };
   return { ...state, dropLog: [...(state.dropLog ?? []), entry].slice(-300) };
 }
 
@@ -1548,7 +1548,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (!fn) return state;
       const nInfo = GATHER_NODE_INFO[fn.type];
       const gType = fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing';
-      const _drops: { emoji: string; label: string; qty: number; source: string; rarity: string; color: string }[] = [];
+      const _drops: { emoji: string; label: string; qty: number; source: string; rarity: string; color: string; outcome?: 'normal' | 'crit' | 'omega' }[] = [];
       // Apply Meadow Tower gathering bonuses — global effect on all gathering of this resource type
       const meadowUpg = (state.zoneUpgrades ?? {})[12] ?? {};
       const fBaseLv = (meadowUpg[`${gType}_base`] ?? 0) as number;
@@ -1608,7 +1608,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           else { nodeXp[gType] = bonusXpNew; }
           rareDropToast = { key: droppedItem.key, emoji: droppedItem.emoji, label: droppedItem.label, rarity: droppedItem.rarity, color: droppedItem.color, qty: finalAmount, xpBonus };
         }
-        _drops.push({ emoji: droppedItem.emoji, label: droppedItem.label, qty: finalAmount, source: fn.type + ' node', rarity: droppedItem.rarity, color: droppedItem.color });
+        _drops.push({ emoji: droppedItem.emoji, label: droppedItem.label, qty: finalAmount, source: fn.type + ' node', rarity: droppedItem.rarity, color: droppedItem.color, outcome: action.payload.outcome });
       }
       // Rich Vein: extra rare drop roll from Meadow Tower upgrade
       if (fVeinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fVeinLv) {
@@ -1670,7 +1670,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         s = addLog(s, `💎 A Gem appeared while gathering! Rare premium currency found!`, 'system');
         _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: fn.type + ' node', rarity: 'legendary', color: '#a78bfa' });
       }
-      for (const d of _drops) s = addDrop(s, d.emoji, d.label, d.qty, d.source, d.rarity, d.color);
+      for (const d of _drops) s = addDrop(s, d.emoji, d.label, d.qty, d.source, d.rarity, d.color, d.outcome);
       s = addDrop(s, '⭐', `+${xpThisTick.toFixed(3).replace(/\.?0+$/, '')} ${gType.charAt(0).toUpperCase() + gType.slice(1)} Gather XP`, 1, fn.type + ' node', 'common', '#a3e635');
       const gatherLevelUpToast: GameState['gatherLevelUpToast'] = nodeLevel[gType] > curLv
         ? { nodeType: gType, newLevel: nodeLevel[gType] }
@@ -1947,7 +1947,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'COMPLETE_GATHER': {
       const node = state.meadowActiveNode as 'forest' | 'mountain' | 'quarry' | 'fishing' | null;
       if (!node) return state;
-      const { amount, success } = action.payload;
+      const { amount, success, outcome: gatherOutcome } = action.payload;
       const MEADOW_GATHER_LIMIT = 100_000;
       const newGatherCount = (state.meadowGatherCount ?? 0) + 1;
       const hitLimit = newGatherCount >= MEADOW_GATHER_LIMIT;
@@ -2009,10 +2009,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const fieldMaterials = { ...(state.fieldMaterials ?? {}) };
       const discoveredMaterials = [...(state.discoveredMaterials ?? [])];
       let rareDropToast: GameState['rareDropToast'] = null;
-      const _drops: { emoji: string; label: string; qty: number; source: string; rarity: string; color: string }[] = [];
+      const _drops: { emoji: string; label: string; qty: number; source: string; rarity: string; color: string; outcome?: 'normal' | 'crit' | 'omega' }[] = [];
       // Always log the base resource yield
       if (finalAmount > 0) {
-        _drops.push({ emoji: rNodeEmoji[node], label: rNames[node], qty: finalAmount, source: node + ' meadow', rarity: 'common', color: rNodeColor[node] });
+        _drops.push({ emoji: rNodeEmoji[node], label: rNames[node], qty: finalAmount, source: node + ' meadow', rarity: 'common', color: rNodeColor[node], outcome: gatherOutcome });
       }
       if (meadowRareDrop.rarity !== 'common') {
         fieldMaterials[meadowRareDrop.key] = (fieldMaterials[meadowRareDrop.key] ?? 0) + 1;
@@ -2088,7 +2088,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         fieldMaterials, discoveredMaterials, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatheringBag,
         gatherRagePotionTicksLeft: cgNextRageTicks, gatherRagePotionMult: cgNextRageTicks <= 0 ? 1 : state.gatherRagePotionMult,
         gatherBlitzPotionTicksLeft: cgNextBlitzTicks, gatherBlitzPotionRolls: cgNextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls };
-      for (const d of _drops) _base = addDrop(_base, d.emoji, d.label, d.qty, d.source, d.rarity, d.color);
+      for (const d of _drops) _base = addDrop(_base, d.emoji, d.label, d.qty, d.source, d.rarity, d.color, d.outcome);
       if (hitLimit) {
         return addLog({ ..._base, meadowGatherCount: 0, zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
           '🌿 100,000 gathers complete! Returning to Dark Woods…', 'zone');

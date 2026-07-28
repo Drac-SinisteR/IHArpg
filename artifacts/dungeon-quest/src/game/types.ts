@@ -130,6 +130,7 @@ export interface DropLogEntry {
   source: string;
   rarity: string;
   color: string;
+  outcome?: 'normal' | 'crit' | 'omega';
 }
 
 export interface CraftLogEntry {
@@ -428,11 +429,11 @@ export type GameAction =
   | { type: 'UPGRADE_SKY_FORTRESS' }
   | { type: 'START_GATHER'; payload: { node: 'forest' | 'mountain' | 'quarry' | 'fishing' } }
   | { type: 'CANCEL_MEADOW_GATHER' }
-  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean; xpMult?: number } }
+  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean; xpMult?: number; outcome?: 'normal' | 'crit' | 'omega' } }
   | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } }
   | { type: 'BUILD_PORTAL'; payload: { zoneId: number } }
   | { type: 'FIELD_NODE_ACTIVATE'; payload: { id: string } }
-  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string; xpMult?: number } }
+  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string; xpMult?: number; outcome?: 'normal' | 'crit' | 'omega' } }
   | { type: 'FIELD_NODE_LEAVE' }
   | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } }
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }

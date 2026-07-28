@@ -100,7 +100,7 @@ export function MeadowZone() {
         const dur = outcome === 'omega' ? 2400 : outcome === 'crit' ? 2000 : outcome === 'fail' ? 1600 : 1400;
         setTimeout(() => setPopups(prev => prev.filter(p => p.id !== popup.id)), dur);
         const _gXpMult = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
-        dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult } });
+        dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome } });
       }
     }, 100);
     return () => clearInterval(id);
@@ -429,8 +429,8 @@ export function MeadowZone() {
                           )}
                         </div>
                         <span className="text-[13px] font-black tabular-nums flex-shrink-0"
-                          style={{ color: isRare ? d.color : '#6a8a9a' }}>
-                          ×{typeof d.qty === 'number' ? Number(d.qty).toFixed(3).replace(/\.?0+$/, '') : d.qty}
+                          style={{ color: d.outcome === 'omega' ? '#fde047' : d.outcome === 'crit' ? '#86efac' : isRare ? d.color : '#6a8a9a' }}>
+                          ×{typeof d.qty === 'number' ? Number(d.qty).toFixed(3).replace(/\.?0+$/, '') : d.qty}{d.outcome === 'omega' ? ' ⚡' : d.outcome === 'crit' ? ' ✦' : ''}
                         </span>
                       </motion.div>
                     );
@@ -669,7 +669,7 @@ export function MeadowZone() {
                       textShadow: isCommon ? 'none' : `0 0 8px ${entry.color}66`,
                       flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}>
-                      {entry.rarity === 'common' ? `+${Number(entry.qty).toFixed(3).replace(/\.?0+$/, '')} ` : entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}
+                      {entry.rarity === 'common' ? `+${Number(entry.qty).toFixed(3).replace(/\.?0+$/, '')} ` : entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}{entry.outcome === 'omega' ? <span style={{ color: '#fde047', marginLeft: '3px' }}>⚡</span> : entry.outcome === 'crit' ? <span style={{ color: '#86efac', marginLeft: '3px' }}>✦</span> : null}
                     </span>
                     {!isCommon && (
                       <span style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.06em', color: entry.color, opacity: 0.75, flexShrink: 0 }}>
