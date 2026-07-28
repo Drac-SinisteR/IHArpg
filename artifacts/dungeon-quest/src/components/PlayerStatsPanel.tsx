@@ -498,117 +498,26 @@ export function PlayerStatsPanel() {
         );
       })()}
 
-      {/* ── Combat Skills ────────────────────────────────────────────── */}
-      <SectionHeader label="⚔ Combat Skills" />
-      <div className="px-2 pb-1.5 flex flex-col gap-1">
-        {[
-          { emoji: '👊', label: 'Rage',     lvl: state.rageLevel     ?? 1, color: '#f87171', active: !!(state.rageExpiry     && state.rageExpiry     > Date.now()) },
-          { emoji: '🛡', label: 'Ironskin', lvl: state.ironskinLevel  ?? 1, color: '#93c5fd', active: !!(state.ironskinExpiry && state.ironskinExpiry > Date.now()) },
-          { emoji: '⚡', label: 'Burst',    lvl: state.burstLevel     ?? 1, color: '#86efac', active: !!(state.burstExpiry    && state.burstExpiry    > Date.now()) },
-          { emoji: '🌀', label: 'Overflow', lvl: state.overflowLevel  ?? 1, color: '#fbbf24', active: !!(state.overflowExpiry && Date.now() < state.overflowExpiry) },
-        ].map(({ emoji, label, lvl, color, active }) => (
-          <div key={label} className="flex items-center gap-2 px-2 py-1 rounded"
-            style={{ background: active ? `${color}18` : G.rowBg, border: G.rowBdr, borderLeft: `3px solid ${color}${active ? 'cc' : '55'}` }}>
-            <span className="text-sm leading-none" style={{ filter: active ? `drop-shadow(0 0 4px ${color})` : 'none' }}>{emoji}</span>
-            <span className="text-[12px] font-bold flex-1" style={{ color: active ? color : G.bone }}>{label}</span>
-            {active && <span className="text-[11px] font-bold animate-pulse" style={{ color }}>● Active</span>}
-            <span className="text-[13px] font-black px-1.5 py-px rounded" style={{ background: G.ash, color: active ? color : G.bright }}>Lv.{lvl}</span>
-          </div>
-        ))}
-        <p className="text-[11px] px-1" style={{ color: G.boneDim }}>Activate in combat · upgrade in ⚔ Skills tab</p>
-      </div>
-
-      {/* ── Gathering Skills ─────────────────────────────────────────── */}
-      <SectionHeader label="🌿 Gathering Skills" />
-      <div className="px-2 pb-1.5 flex flex-col gap-1">
-        {([
-          { nodeType: 'forest',   emoji: '🌲', label: 'Forest',   color: '#4ade80' },
-          { nodeType: 'mountain', emoji: '⛰',  label: 'Mountain', color: '#94a3b8' },
-          { nodeType: 'quarry',   emoji: '🪨', label: 'Quarry',   color: '#fb923c' },
-          { nodeType: 'fishing',  emoji: '🎣', label: 'Fishing',  color: '#60a5fa' },
-        ] as const).map(({ nodeType, emoji, label, color }) => {
-          const lvl    = (state.meadowNodeLevel ?? {})[nodeType] ?? 1;
-          const xp     = (state.meadowNodeXp   ?? {})[nodeType] ?? 0;
-          const xpReq  = Math.floor(41 * Math.pow(2, lvl - 1));
-          const xpPct  = Math.min(100, (xp / xpReq) * 100);
-          return (
-            <div key={nodeType} className="rounded px-2 py-1.5" style={{ background: G.rowBg, border: G.rowBdr, borderLeft: `3px solid ${color}55` }}>
-              <div className="flex items-center gap-1.5 mb-1">
-                <span className="text-sm leading-none">{emoji}</span>
-                <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>{label}</span>
-                <span className="text-[13px] font-black px-1.5 py-px rounded" style={{ background: G.ash, color: G.bright }}>Lv.{lvl}</span>
-              </div>
-              <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(255,255,255,0.06)' }}>
-                <div style={{ width: `${xpPct}%`, height: '100%', background: `linear-gradient(90deg,${color}70,${color})`, borderRadius: '9999px', transition: 'width 0.5s' }} />
-              </div>
-              <div className="text-right mt-0.5">
-                <span className="text-[11px] tabular-nums" style={{ color: G.boneDim }}>{xp}/{xpReq} XP</span>
-              </div>
-            </div>
-          );
-        })}
-
-        {/* ── Gathering Gear Bonuses ── */}
-        {(() => {
-          const ge = (state.gatheringEquipment ?? {}) as GatheringEquipment;
-          const { yieldMult, nodeFindMult, tierBonus } = computeGatheringBonuses(ge);
-          const yieldPct    = Math.round((yieldMult - 1) * 100);
-          const findPct     = Math.round((nodeFindMult - 1) * 100);
-          const tierPct     = Math.round(tierBonus * 1000);   // stored as 0.001 per 1%
-          const hasAnyBonus = yieldPct > 0 || findPct > 0 || tierPct > 0;
-          const bonusColor  = '#a3e635'; // lime-400
-          return (
-            <div className="rounded px-2 py-1.5 mt-0.5" style={{ background: 'rgba(16,30,10,0.85)', border: '1px solid rgba(163,230,53,0.22)', borderLeft: '3px solid rgba(163,230,53,0.55)' }}>
-              <div className="flex items-center gap-1.5 mb-1.5">
-                <span className="text-sm leading-none">⛏️</span>
-                <span className="text-[11px] font-bold tracking-wide uppercase flex-1" style={{ color: bonusColor }}>Gathering Gear Bonuses</span>
-                {!hasAnyBonus && <span className="text-[10px]" style={{ color: G.boneDim }}>no gear equipped</span>}
-              </div>
-              <div className="grid grid-cols-3 gap-1">
-                {([
-                  { label: 'Yield',     value: yieldPct, suffix: '%', icon: '🌾', tip: 'More resources per gather tick' },
-                  { label: 'Node Find', value: findPct,  suffix: '%', icon: '🔍', tip: 'Higher chance to spawn nodes'    },
-                  { label: 'Tier Luck', value: tierPct,  suffix: '%', icon: '✨', tip: 'Better node rarity rolls'        },
-                ] as const).map(({ label, value, suffix, icon }) => (
-                  <div key={label} className="flex flex-col items-center rounded py-1" style={{ background: 'rgba(0,0,0,0.35)' }}>
-                    <span className="text-[12px] leading-none mb-0.5">{icon}</span>
-                    <span className="text-[10px] leading-none mb-0.5" style={{ color: G.boneDim }}>{label}</span>
-                    <span className="text-[13px] font-black tabular-nums" style={{ color: value > 0 ? bonusColor : G.ash }}>
-                      {value > 0 ? `+${value}${suffix}` : '—'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-              {hasAnyBonus && (
-                <p className="text-[10px] mt-1.5 leading-tight" style={{ color: 'rgba(163,230,53,0.5)' }}>
-                  Applied to all gather types · enchanting gear increases these bonuses
-                </p>
-              )}
-            </div>
-          );
-        })()}
-
-        <p className="text-[11px] px-1" style={{ color: G.boneDim }}>Level up by gathering at the Meadow (Zone 12)</p>
-      </div>
-
       {/* ── Enchanting Skill ─────────────────────────────────────────── */}
       <SectionHeader label="✨ Enchanting" />
       <div className="px-2 pb-2 flex flex-col gap-1">
         {(() => {
-          const encLvl = player.enchanterLevel ?? 1;
-          const encXp  = player.enchanterXp    ?? 0;
-          const encXpNeeded = encLvl * 50;
-          const encXpPct = Math.min(100, (encXp / encXpNeeded) * 100);
-          const bonusPct = ((encLvl - 1) * 0.25).toFixed(2);
+          const encLvl     = player.enchanterLevel ?? 1;
+          const successes  = encLvl - 1; // each successful enchant = +1 level
+          const bonusPct   = ((encLvl - 1) * 0.25).toFixed(2);
+          const enchantLog = (state.enchantLog ?? []);
+          const recentSuccesses = enchantLog.filter(e => e.success).length;
+          const recentFails     = enchantLog.filter(e => !e.success).length;
           return (
             <div
-              className="rounded px-2 py-1.5"
+              className="rounded px-2 py-2"
               style={{
                 background: G.rowBg,
                 border: G.rowBdr,
                 borderLeft: '3px solid rgba(192,132,252,0.55)',
               }}>
-              <div className="flex items-center gap-1.5 mb-1">
+              {/* Level row */}
+              <div className="flex items-center gap-1.5 mb-2">
                 <span className="text-sm leading-none flex-shrink-0" style={{ filter: 'drop-shadow(0 0 4px #c084fc)' }}>✨</span>
                 <span className="text-[12px] font-bold flex-1" style={{ color: G.bone }}>Enchanting</span>
                 <span
@@ -618,15 +527,26 @@ export function PlayerStatsPanel() {
                   Lv.{encLvl}
                 </span>
               </div>
-              <div className="flex justify-between mb-0.5">
-                <span className="text-[12px] uppercase tracking-widest" style={{ color: G.boneDim }}>Bonus chance</span>
-                <span className="text-[12px] font-bold tabular-nums" style={{ color: '#c084fc' }}>+{bonusPct}%</span>
-              </div>
-              <div className="rounded-full overflow-hidden" style={{ height: '3px', background: 'rgba(192,132,252,0.12)' }}>
-                <div style={{ width: `${encXpPct}%`, height: '100%', background: '#c084fc', borderRadius: '9999px', transition: 'width 0.5s' }} />
-              </div>
-              <div className="text-right mt-0.5">
-                <span className="text-[11px] tabular-nums" style={{ color: G.boneDim }}>{encXp}/{encXpNeeded} XP</span>
+              {/* Stats grid */}
+              <div className="grid grid-cols-3 gap-1">
+                <div className="flex flex-col items-center rounded py-1" style={{ background: 'rgba(0,0,0,0.35)' }}>
+                  <span className="text-[10px] leading-none mb-0.5" style={{ color: G.boneDim }}>Successes</span>
+                  <span className="text-[13px] font-black tabular-nums" style={{ color: '#c084fc' }}>{successes}</span>
+                </div>
+                <div className="flex flex-col items-center rounded py-1" style={{ background: 'rgba(0,0,0,0.35)' }}>
+                  <span className="text-[10px] leading-none mb-0.5" style={{ color: G.boneDim }}>Bonus %</span>
+                  <span className="text-[13px] font-black tabular-nums" style={{ color: encLvl > 1 ? '#c084fc' : G.ash }}>
+                    {encLvl > 1 ? `+${bonusPct}%` : '—'}
+                  </span>
+                </div>
+                <div className="flex flex-col items-center rounded py-1" style={{ background: 'rgba(0,0,0,0.35)' }}>
+                  <span className="text-[10px] leading-none mb-0.5" style={{ color: G.boneDim }}>Recent</span>
+                  <span className="text-[11px] font-black tabular-nums" style={{ color: G.bone }}>
+                    {recentSuccesses > 0 || recentFails > 0
+                      ? <><span style={{ color: '#86efac' }}>{recentSuccesses}✓</span> <span style={{ color: '#f87171' }}>{recentFails}✗</span></>
+                      : <span style={{ color: G.ash }}>—</span>}
+                  </span>
+                </div>
               </div>
             </div>
           );
