@@ -1336,8 +1336,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               className="flex-shrink-0 flex flex-col gap-2 py-3 px-2"
               style={{ width: '155px', background: 'rgba(6,9,18,0.92)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}
             >
-              {/* Gather nodes — up to 3 */}
-              {showNodes && pendingNodes.slice(0, 3).map(n => {
+              {/* Gather nodes — up to 4 */}
+              {showNodes && pendingNodes.slice(0, 4).map(n => {
                 const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
                 const tierDef = FIELD_NODE_TIERS[n.tier - 1];
                 const secsLeft = Math.max(0, Math.ceil((n.expiresAt - Date.now()) / 1000));
