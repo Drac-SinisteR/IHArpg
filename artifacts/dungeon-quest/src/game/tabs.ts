@@ -15,10 +15,10 @@ export const TABS = [
   '🎒 Inventorium',
   '⚒ Crafting',
   '✨ Enchant',
+  '🌿 Gathering Tower',
   '🏬 Market',
   '🤝 Trading',
   '🏰 Zone Tower',
-  '🌿 Gathering Tower',
   '💎 Premium',
 ] as const;
 
