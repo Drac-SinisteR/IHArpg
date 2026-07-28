@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useGame } from '@/game/useGame';
 import { FIELD_NODE_DROPS, GATHER_NODE_INFO, GOBLIN_BLOOD_BY_KEY, DEMON_BLOOD_BY_KEY, OCULUS_BY_KEY, MEADOW_POTION_ITEM_BY_KEY, POTION_TIERS, type GatherNodeKey, type FieldDropItem } from '@/game/data';
-import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, type CraftedGearSlot } from '@/game/craftingData';
+import { CRAFTING_MATERIALS, getGearDef, gearGoldValue, WEAPON_TYPES, ARMOR_TYPES, RING_TYPES, NECKLACE_TYPES, TALISMAN_TYPES, type CraftedGearSlot, XP_POTION_DEFS, GATHER_POTION_DEFS, COMBAT_RAGE_POTION_DEFS, COMBAT_BLITZ_POTION_DEFS, GATHER_RAGE_POTION_DEFS, GATHER_BLITZ_POTION_DEFS } from '@/game/craftingData';
 import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, GATHER_GEAR_RARITY_COLOR, gatherGearBonusLabel, type GatheringGearDef, type GatheringGearSlot } from '@/game/gatheringGearData';
 import type { CraftedBagItem, GatheringBagItem, GatheringEquipment, GearSet } from '@/game/types';
 import { fmtN } from '@/lib/utils';
@@ -98,6 +98,32 @@ function ItemRow({ emoji, label, qty, sub }: { emoji: string; label: string; qty
   );
 }
 
+// ── Collapsible section wrapper ───────────────────────────────────────────────
+function CollapsibleSection({ icon, label, badge, children, defaultOpen = true }: {
+  icon: string; label: string; badge?: string; children: React.ReactNode; defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center gap-1.5 text-left"
+        style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', marginBottom: open ? '6px' : 0 }}>
+        <span className="text-sm leading-none">{icon}</span>
+        <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>{label}</span>
+        {badge != null && (
+          <span className="ml-1 text-xs font-bold px-1.5 py-0.5 rounded"
+            style={{ background: G.ashRedDim, color: G.redBright, border: `1px solid ${G.ashRed}` }}>
+            {badge}
+          </span>
+        )}
+        <span className="ml-auto text-xs font-bold" style={{ color: G.boneDim }}>{open ? '▼' : '▶'}</span>
+      </button>
+      {open && children}
+    </div>
+  );
+}
+
 // ── Rarity order ──────────────────────────────────────────────────────────────
 const RARITY_ORDER: Record<string, number> = {
   common: 0, uncommon: 1, rare: 2, epic: 3, very_rare: 4,
@@ -118,6 +144,7 @@ function CraftedGearSection({ bag, equipped, dispatch, saveGame }: {
   dispatch: (a: any) => void;
   saveGame: () => void;
 }) {
+  const [open, setOpen]           = useState(true);
   const [sort, setSort]           = useState('slot');
   const [slotFilter, setSlotFilter] = useState('all');
   const [pending, setPending]     = useState<Record<PendingKey, PendingAction | undefined>>({});
@@ -161,24 +188,31 @@ function CraftedGearSection({ bag, equipped, dispatch, saveGame }: {
     <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
       {/* Header + sort */}
       <div className="flex items-center gap-1 mb-1 flex-wrap">
-        <span className="text-sm">⚒️</span>
-        <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>Crafted Gear</span>
+        <button onClick={() => setOpen(o => !o)} className="flex items-center gap-1"
+          style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+          <span className="text-sm">⚒️</span>
+          <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>Crafted Gear</span>
+        </button>
         <span className="text-xs font-bold px-1 rounded" style={{ background: G.ashRedDim, color: G.redBright }}>
           {totalItems}{equippedCount > 0 ? ` · ${equippedCount}eq` : ''}
         </span>
-        <div className="ml-auto flex gap-0.5">
-          {SORT_OPTIONS.map(({ id, label }) => (
-            <button key={id} onClick={() => setSort(id)}
-              className="px-1.5 py-0.5 rounded text-[12px] font-bold transition-all active:scale-95"
-              style={sort===id
-                ? { background: G.ashRed, color: G.bone, border: `1px solid ${G.red}`, cursor: 'pointer' }
-                : { background: G.ashRedDim, color: G.boneDim, border: `1px solid ${G.ashRed}`, cursor: 'pointer' }}>
-              {label}
-            </button>
-          ))}
-        </div>
+        {open && (
+          <div className="ml-auto flex gap-0.5">
+            {SORT_OPTIONS.map(({ id, label }) => (
+              <button key={id} onClick={() => setSort(id)}
+                className="px-1.5 py-0.5 rounded text-[12px] font-bold transition-all active:scale-95"
+                style={sort===id
+                  ? { background: G.ashRed, color: G.bone, border: `1px solid ${G.red}`, cursor: 'pointer' }
+                  : { background: G.ashRedDim, color: G.boneDim, border: `1px solid ${G.ashRed}`, cursor: 'pointer' }}>
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+        <span className="text-xs font-bold" style={{ color: G.boneDim, marginLeft: open ? undefined : 'auto' }}>{open ? '▼' : '▶'}</span>
       </div>
 
+      {open && <>
       {/* Slot filter */}
       <div className="flex gap-0.5 flex-wrap mb-1.5">
         {(['all', ...SLOT_ORDER] as const).map(s => {
@@ -325,6 +359,7 @@ function CraftedGearSection({ bag, equipped, dispatch, saveGame }: {
           })}
         </div>
       )}
+      </>}
     </div>
   );
 }
@@ -539,6 +574,7 @@ function GatheringGearSection({ gatherBag, gearEquipped, dispatch, saveGame }: {
   dispatch: (a: any) => void;
   saveGame: () => void;
 }) {
+  const [ggOpen, setGgOpen] = useState(true);
   const totalInBag = gatherBag.reduce((s, b) => s + b.qty, 0);
   const eq = gearEquipped as Record<string, { id: string; plusLevel: number } | undefined>;
   const totalEquipped = GATHER_SLOTS.filter(sl => !!eq[sl]).length;
@@ -555,8 +591,20 @@ function GatheringGearSection({ gatherBag, gearEquipped, dispatch, saveGame }: {
 
   return (
     <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-      <Hdr icon="⛏️" label="Gathering Gear" badge={totalOwned > 0 ? `${totalOwned}` : undefined} />
+      <button onClick={() => setGgOpen(o => !o)} className="w-full flex items-center gap-1.5 text-left mb-1"
+        style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+        <span className="text-sm leading-none">⛏️</span>
+        <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>Gathering Gear</span>
+        {totalOwned > 0 && (
+          <span className="ml-1 text-xs font-bold px-1.5 py-0.5 rounded"
+            style={{ background: G.ashRedDim, color: G.redBright, border: `1px solid ${G.ashRed}` }}>
+            {totalOwned}
+          </span>
+        )}
+        <span className="ml-auto text-xs font-bold" style={{ color: G.boneDim }}>{ggOpen ? '▼' : '▶'}</span>
+      </button>
 
+      {ggOpen && <>
       {/* ── Equipped slots ── */}
       <div className="flex flex-col gap-0.5 mb-2">
         {GATHER_SLOTS.map(slot => {
@@ -646,6 +694,7 @@ function GatheringGearSection({ gatherBag, gearEquipped, dispatch, saveGame }: {
           })}
         </div>
       )}
+      </>}
     </div>
   );
 }
@@ -703,6 +752,7 @@ function GearSetsSection({
   dispatch: (a: { type: string; payload?: unknown }) => void;
   saveGame: () => void;
 }) {
+  const [gsOpen, setGsOpen] = useState(true);
   const [activeTab, setActiveTab] = useState(0);
   const [isEditing, setIsEditing] = useState(false);
   const [editName, setEditName] = useState('');
@@ -724,9 +774,15 @@ function GearSetsSection({
   }
 
   return (
-    <div className="rounded p-2 flex flex-col gap-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-      <Hdr icon="🎽" label="Gear Sets" />
+    <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
+      <button onClick={() => setGsOpen(o => !o)} className="w-full flex items-center gap-1.5 text-left"
+        style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', marginBottom: gsOpen ? '8px' : 0 }}>
+        <span className="text-sm leading-none">🎽</span>
+        <span className="text-sm font-black uppercase tracking-wider" style={{ color: G.red }}>Gear Sets</span>
+        <span className="ml-auto text-xs font-bold" style={{ color: G.boneDim }}>{gsOpen ? '▼' : '▶'}</span>
+      </button>
 
+      {gsOpen && <div className="flex flex-col gap-2">
       {/* ── Tab row ── */}
       <div className="grid grid-cols-4 gap-0.5">
         {[0, 1, 2, 3].map(i => {
@@ -841,6 +897,7 @@ function GearSetsSection({
           </button>
         </div>
       )}
+      </div>}
     </div>
   );
 }
@@ -918,10 +975,9 @@ export function InventoriumTab({
           : undefined}
       />
 
-      {/* ── Combat Potions ────────────────────────────────────── */}
+      {/* ── HP Potions ───────────────────────────────────────── */}
       {combatPotions.length > 0 && (
-        <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-          <Hdr icon="🧪" label="Combat Potions" badge={`${combatPotions.length}`} />
+        <CollapsibleSection icon="❤️" label="Health Potions" badge={`${combatPotions.length}`}>
           <div className="grid grid-cols-2 gap-0.5">
             {combatPotions.map(({ key, def, qty }) => (
               <div key={key} className="flex items-center gap-1.5 px-2 py-1 rounded"
@@ -933,12 +989,11 @@ export function InventoriumTab({
               </div>
             ))}
           </div>
-        </div>
+        </CollapsibleSection>
       )}
 
       {/* ── Base Resources ───────────────────────────────────── */}
-      <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-        <Hdr icon="🌾" label="Base Resources" />
+      <CollapsibleSection icon="🌾" label="Base Resources">
         <div className="grid grid-cols-2 gap-0.5">
           {NODE_KEYS.map(nk => {
             const n = GATHER_NODE_INFO[nk];
@@ -952,7 +1007,7 @@ export function InventoriumTab({
             );
           })}
         </div>
-      </div>
+      </CollapsibleSection>
 
       {/* ── Field Materials by node ───────────────────────────── */}
       {NODE_KEYS.map(nk => {
@@ -960,8 +1015,7 @@ export function InventoriumTab({
         const items = grouped[nk];
         const total = FIELD_NODE_DROPS[nk].length;
         return (
-          <div key={nk} className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-            <Hdr icon={n.emoji} label={`${n.label} Materials`} badge={`${items.length}/${total}`} />
+          <CollapsibleSection key={nk} icon={n.emoji} label={`${n.label} Materials`} badge={`${items.length}/${total}`}>
             {items.length === 0 ? (
               <div className="text-xs italic" style={{ color: G.ashRed }}>Nothing found — gather at {n.label} nodes</div>
             ) : (
@@ -971,16 +1025,15 @@ export function InventoriumTab({
                 ))}
               </div>
             )}
-          </div>
+          </CollapsibleSection>
         );
       })}
 
       {/* ── Sky Fortress Materials ───────────────────────────── */}
       {(state.skyFortressMaterials ?? 0) > 0 && (
-        <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-          <Hdr icon="🏰" label="Sky Fortress" badge="Zone 13+" />
+        <CollapsibleSection icon="🏰" label="Sky Fortress" badge="Zone 13+">
           <ItemRow emoji="🪨" label="Skystone Fragment" qty={state.skyFortressMaterials ?? 0} sub="uncommon" />
-        </div>
+        </CollapsibleSection>
       )}
 
       {/* ── Zone Drops ───────────────────────────────────────── */}
@@ -991,46 +1044,209 @@ export function InventoriumTab({
           .map(([k, qty]) => ({ item: LOOKUP[k], qty }));
         if (!items.length) return null;
         return (
-          <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-            <Hdr icon="🩸" label="Zone Drops" badge={`${items.length}`} />
+          <CollapsibleSection icon="🩸" label="Zone Drops" badge={`${items.length}`}>
             <div className="grid grid-cols-2 gap-0.5">
               {items.map(({ item, qty }) => (
                 <ItemRow key={item.key} emoji={item.emoji} label={item.label} qty={qty} sub={item.rarity.replace(/_/g,' ')} />
               ))}
             </div>
-          </div>
+          </CollapsibleSection>
         );
       })()}
 
-      {/* ── Crafted Potions ──────────────────────────────────── */}
+      {/* ── All Crafted Potions ──────────────────────────────── */}
       {(() => {
-        const potions = Object.entries(MEADOW_POTION_ITEM_BY_KEY)
+        const now = Date.now();
+
+        // Build per-category potion lists (only owned quantities)
+        const meadowPotions = Object.entries(MEADOW_POTION_ITEM_BY_KEY)
           .map(([key, def]) => ({ key, def, qty: fm[key] ?? 0 }))
           .filter(p => p.qty > 0);
-        if (!potions.length) return null;
-        const now = Date.now();
-        const active = (state.meadowPotionExpiry ?? 0) > now;
-        return (
-          <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-            <Hdr icon="🧪" label="Crafted Potions" badge={`${potions.length}`} />
-            <div className="grid grid-cols-2 gap-0.5">
-              {potions.map(({ key, def, qty }) => (
-                <div key={key} className="flex items-center gap-1.5 px-2 py-1 rounded"
-                  style={{ background: G.rowBg, border: G.rowBdr }}>
-                  <span className="text-base leading-none">{def.emoji}</span>
-                  <span className="flex-1 text-sm font-bold truncate" style={{ color: G.bone }}>{def.label}</span>
-                  <span className="text-base font-black tabular-nums mr-1" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
-                  <button onClick={() => dispatch({ type:'USE_MEADOW_POTION', payload:{ key } })} disabled={active}
-                    className="text-xs font-black px-1.5 py-0.5 rounded uppercase tracking-wide active:scale-95"
-                    style={active
-                      ? { background:G.ashRedDim, color:G.ashRed, cursor:'not-allowed', border:`1px solid ${G.ashRed}` }
-                      : { background:'rgba(130,20,20,0.5)', color:G.bone, cursor:'pointer', border:`1px solid ${G.red}` }}>
-                    {active ? '—' : 'Use'}
-                  </button>
-                </div>
-              ))}
+        const meadowActive   = (state.meadowPotionExpiry ?? 0) > now;
+
+        const gatherXpPotions = GATHER_POTION_DEFS
+          .map(p => ({ key: p.key, def: p, qty: fm[p.key] ?? 0 }))
+          .filter(p => p.qty > 0);
+        const gatherXpActive  = (state.gatherPotionTicksLeft ?? 0) > 0;
+
+        const gatherRagePotions = GATHER_RAGE_POTION_DEFS
+          .map(p => ({ key: p.key, def: p, qty: fm[p.key] ?? 0 }))
+          .filter(p => p.qty > 0);
+        const gatherRageActive  = (state.gatherRagePotionTicksLeft ?? 0) > 0;
+
+        const gatherBlitzPotions = GATHER_BLITZ_POTION_DEFS
+          .map(p => ({ key: p.key, def: p, qty: fm[p.key] ?? 0 }))
+          .filter(p => p.qty > 0);
+        const gatherBlitzActive  = (state.gatherBlitzPotionTicksLeft ?? 0) > 0;
+
+        const combatXpPotions = XP_POTION_DEFS
+          .map(p => ({ key: p.key, def: p, qty: fm[p.key] ?? 0 }))
+          .filter(p => p.qty > 0);
+        const combatXpActive  = (state.combatXpPotionExpiry ?? 0) > now;
+
+        const combatRagePotions = COMBAT_RAGE_POTION_DEFS
+          .map(p => ({ key: p.key, def: p, qty: fm[p.key] ?? 0 }))
+          .filter(p => p.qty > 0);
+        const combatRageActive  = (state.combatRagePotionExpiry ?? 0) > now;
+
+        const combatBlitzPotions = COMBAT_BLITZ_POTION_DEFS
+          .map(p => ({ key: p.key, def: p, qty: fm[p.key] ?? 0 }))
+          .filter(p => p.qty > 0);
+        const combatBlitzActive  = (state.combatBlitzPotionExpiry ?? 0) > now;
+
+        const totalPotionStacks = meadowPotions.length + gatherXpPotions.length + gatherRagePotions.length +
+          gatherBlitzPotions.length + combatXpPotions.length + combatRagePotions.length + combatBlitzPotions.length;
+
+        if (totalPotionStacks === 0) return null;
+
+        // Shared row renderer for potion rows
+        function PotRow({ emoji, name, qty, subLabel, onUse, active, activeLabel }: {
+          emoji: string; name: string; qty: number; subLabel?: string;
+          onUse: () => void; active: boolean; activeLabel?: string;
+        }) {
+          return (
+            <div className="flex items-center gap-1.5 px-2 py-1 rounded" style={{ background: G.rowBg, border: G.rowBdr }}>
+              <span className="text-base leading-none flex-shrink-0">{emoji}</span>
+              <div className="flex-1 min-w-0">
+                <div className="text-sm font-bold truncate" style={{ color: G.bone }}>{name}</div>
+                {subLabel && <div className="text-[10px]" style={{ color: G.boneDim }}>{subLabel}</div>}
+              </div>
+              <span className="text-sm font-black tabular-nums mr-1 flex-shrink-0" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
+              <button onClick={onUse} disabled={active}
+                className="text-xs font-black px-1.5 py-0.5 rounded uppercase tracking-wide active:scale-95 flex-shrink-0"
+                style={active
+                  ? { background: G.ashRedDim, color: G.ashRed, cursor: 'not-allowed', border: `1px solid ${G.ashRed}` }
+                  : { background: 'rgba(130,20,20,0.5)', color: G.bone, cursor: 'pointer', border: `1px solid ${G.red}` }}>
+                {active ? (activeLabel ?? '●') : 'Use'}
+              </button>
             </div>
-          </div>
+          );
+        }
+
+        function ActiveBadge({ label }: { label: string }) {
+          return (
+            <span className="text-[10px] font-black px-1.5 py-0.5 rounded"
+              style={{ background: 'rgba(30,90,30,0.4)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.3)' }}>
+              ● {label}
+            </span>
+          );
+        }
+
+        function SubHdr({ label, badge }: { label: string; badge?: React.ReactNode }) {
+          return (
+            <div className="flex items-center gap-1.5 mb-0.5 mt-1.5 first:mt-0">
+              <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: G.boneDim }}>{label}</span>
+              {badge}
+            </div>
+          );
+        }
+
+        return (
+          <CollapsibleSection icon="🧪" label="Crafted Potions" badge={`${totalPotionStacks}`}>
+            {/* Meadow event potions */}
+            {meadowPotions.length > 0 && (
+              <>
+                <SubHdr label="⚔️ Combat Tonics" badge={meadowActive ? <ActiveBadge label={`${Math.ceil(((state.meadowPotionExpiry??0) - now)/1000)}s left`} /> : undefined} />
+                <div className="flex flex-col gap-0.5">
+                  {meadowPotions.map(({ key, def, qty }) => (
+                    <PotRow key={key} emoji={def.emoji} name={def.label} qty={qty}
+                      onUse={() => dispatch({ type: 'USE_MEADOW_POTION', payload: { key } })}
+                      active={meadowActive} activeLabel="Active" />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Combat XP Elixirs */}
+            {combatXpPotions.length > 0 && (
+              <>
+                <SubHdr label="⭐ Combat XP Elixirs" badge={combatXpActive ? <ActiveBadge label={`${Math.ceil(((state.combatXpPotionExpiry??0) - now)/1000)}s left`} /> : undefined} />
+                <div className="flex flex-col gap-0.5">
+                  {combatXpPotions.map(({ key, def, qty }) => (
+                    <PotRow key={key} emoji={def.emoji} name={def.name} qty={qty}
+                      subLabel={`×${def.xpMult} XP · ${Math.round(def.durationMs/1000)}s`}
+                      onUse={() => dispatch({ type: 'USE_XP_POTION', payload: { key } })}
+                      active={combatXpActive} activeLabel="Active" />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Combat Rage Potions */}
+            {combatRagePotions.length > 0 && (
+              <>
+                <SubHdr label="🔥 Combat Rage" badge={combatRageActive ? <ActiveBadge label={`${Math.ceil(((state.combatRagePotionExpiry??0) - now)/1000)}s left`} /> : undefined} />
+                <div className="flex flex-col gap-0.5">
+                  {combatRagePotions.map(({ key, def, qty }) => (
+                    <PotRow key={key} emoji={def.emoji} name={def.name} qty={qty}
+                      subLabel={`×${def.atkMult} ATK · ${Math.round(def.durationMs/1000)}s`}
+                      onUse={() => dispatch({ type: 'USE_COMBAT_RAGE', payload: { key } })}
+                      active={combatRageActive} activeLabel="Active" />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Combat Blitz Potions */}
+            {combatBlitzPotions.length > 0 && (
+              <>
+                <SubHdr label="⚡ Combat Blitz" badge={combatBlitzActive ? <ActiveBadge label={`${Math.ceil(((state.combatBlitzPotionExpiry??0) - now)/1000)}s left`} /> : undefined} />
+                <div className="flex flex-col gap-0.5">
+                  {combatBlitzPotions.map(({ key, def, qty }) => (
+                    <PotRow key={key} emoji={def.emoji} name={def.name} qty={qty}
+                      subLabel={`+${def.extraHits} hits · ${Math.round(def.durationMs/1000)}s`}
+                      onUse={() => dispatch({ type: 'USE_COMBAT_BLITZ', payload: { key } })}
+                      active={combatBlitzActive} activeLabel="Active" />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Gather XP Tonics */}
+            {gatherXpPotions.length > 0 && (
+              <>
+                <SubHdr label="🌿 Gather XP Tonics" badge={gatherXpActive ? <ActiveBadge label={`${state.gatherPotionTicksLeft} ticks`} /> : undefined} />
+                <div className="flex flex-col gap-0.5">
+                  {gatherXpPotions.map(({ key, def, qty }) => (
+                    <PotRow key={key} emoji={def.emoji} name={def.name} qty={qty}
+                      subLabel={`×${def.xpMult} XP · ${def.ticks} ticks`}
+                      onUse={() => dispatch({ type: 'USE_GATHER_POTION', payload: { key } })}
+                      active={gatherXpActive} activeLabel="Active" />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Gather Yield Tonics */}
+            {gatherRagePotions.length > 0 && (
+              <>
+                <SubHdr label="🌾 Gather Yield Tonics" badge={gatherRageActive ? <ActiveBadge label={`${state.gatherRagePotionTicksLeft} ticks`} /> : undefined} />
+                <div className="flex flex-col gap-0.5">
+                  {gatherRagePotions.map(({ key, def, qty }) => (
+                    <PotRow key={key} emoji={def.emoji} name={def.name} qty={qty}
+                      subLabel={`×${def.yieldMult} yield · ${def.ticks} ticks`}
+                      onUse={() => dispatch({ type: 'USE_GATHER_RAGE', payload: { key } })}
+                      active={gatherRageActive} activeLabel="Active" />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {/* Gather Blitz Tonics */}
+            {gatherBlitzPotions.length > 0 && (
+              <>
+                <SubHdr label="✨ Gather Blitz Tonics" badge={gatherBlitzActive ? <ActiveBadge label={`${state.gatherBlitzPotionTicksLeft} ticks`} /> : undefined} />
+                <div className="flex flex-col gap-0.5">
+                  {gatherBlitzPotions.map(({ key, def, qty }) => (
+                    <PotRow key={key} emoji={def.emoji} name={def.name} qty={qty}
+                      subLabel={`+${def.extraRolls} rolls · ${def.ticks} ticks`}
+                      onUse={() => dispatch({ type: 'USE_GATHER_BLITZ', payload: { key } })}
+                      active={gatherBlitzActive} activeLabel="Active" />
+                  ))}
+                </div>
+              </>
+            )}
+          </CollapsibleSection>
         );
       })()}
 
@@ -1047,8 +1263,7 @@ export function InventoriumTab({
         for (const e of mats) { if (!byZone[e.mat.zone]) byZone[e.mat.zone]=[]; byZone[e.mat.zone].push(e); }
 
         return (
-          <div className="rounded p-2" style={{ background: G.sectionBg, border: G.sectionBdr }}>
-            <Hdr icon="⚔️" label="Combat Materials" badge={`${mats.length}`} />
+          <CollapsibleSection icon="⚔️" label="Combat Materials" badge={`${mats.length}`}>
             <div className="flex flex-col gap-1">
               {Object.entries(byZone).sort(([a],[b])=>Number(a)-Number(b)).map(([zone, entries]) => (
                 <div key={zone}>
@@ -1063,7 +1278,7 @@ export function InventoriumTab({
                 </div>
               ))}
             </div>
-          </div>
+          </CollapsibleSection>
         );
       })()}
 

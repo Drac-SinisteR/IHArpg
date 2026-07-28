@@ -1991,7 +1991,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gatherXpMult = action.payload.xpMult ?? 1;
       const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
       const titleGatherXp2 = state.titleGatherXpBonus ?? 0;
-      const xpThisTick2   = finalAmount * 0.25 * gatherXpMult * levelXpBonus2 + titleGatherXp2;
+      // Gather XP Tonic — also applies to meadow gathers
+      const cgPotTicksLeft = state.gatherPotionTicksLeft ?? 0;
+      const cgPotActive    = cgPotTicksLeft > 0;
+      const cgPotMult      = cgPotActive ? (state.gatherPotionMult ?? 1) : 1;
+      const cgNextPotTicks = cgPotActive ? Math.max(0, cgPotTicksLeft - 1) : 0;
+      const xpThisTick2   = finalAmount * 0.25 * gatherXpMult * levelXpBonus2 * cgPotMult + titleGatherXp2;
       const newXp      = nodeXp[node] + xpThisTick2;
       let newLevel     = level;
       let finalXp      = newXp;
@@ -2087,7 +2092,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
         fieldMaterials, discoveredMaterials, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatheringBag,
         gatherRagePotionTicksLeft: cgNextRageTicks, gatherRagePotionMult: cgNextRageTicks <= 0 ? 1 : state.gatherRagePotionMult,
-        gatherBlitzPotionTicksLeft: cgNextBlitzTicks, gatherBlitzPotionRolls: cgNextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls };
+        gatherBlitzPotionTicksLeft: cgNextBlitzTicks, gatherBlitzPotionRolls: cgNextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls,
+        gatherPotionTicksLeft: cgNextPotTicks, gatherPotionMult: cgNextPotTicks <= 0 ? 1 : state.gatherPotionMult };
       for (const d of _drops) _base = addDrop(_base, d.emoji, d.label, d.qty, d.source, d.rarity, d.color, d.outcome);
       if (hitLimit) {
         return addLog({ ..._base, meadowGatherCount: 0, zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
