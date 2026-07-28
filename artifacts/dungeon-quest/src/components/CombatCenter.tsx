@@ -451,6 +451,64 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             {/* Divider under float zone */}
             <div style={{ height: '1px', background: `linear-gradient(to right, transparent, ${nInfo.color}33, transparent)`, flexShrink: 0 }} />
 
+            {/* ── Tower bonus strip ── */}
+            {(() => {
+              const isMeadow = zone.zoneId === 12;
+              const zUpg = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
+              type Chip = { emoji: string; label: string; color: string };
+              const chips: Chip[] = [];
+
+              if (isMeadow) {
+                const nt = fn.type;
+                const baseLv = (zUpg[`${nt}_base`] ?? 0) as number;
+                const twinLv = (zUpg[`${nt}_twin`] ?? 0) as number;
+                const zerkLv = (zUpg[`${nt}_zerk`] ?? 0) as number;
+                const veinLv = (zUpg[`${nt}_vein`] ?? 0) as number;
+                if (baseLv > 0) chips.push({ emoji: '🌾', label: `+${baseLv * 5}% yield`,                             color: '#4ade80' });
+                if (twinLv > 0) chips.push({ emoji: '⚡', label: `${(twinLv * 0.5).toFixed(1).replace(/\.0$/, '')}% twin`,  color: '#fbbf24' });
+                if (zerkLv > 0) chips.push({ emoji: '🔥', label: `${(zerkLv * 0.3).toFixed(1).replace(/\.0$/, '')}% rush`,  color: '#f97316' });
+                if (veinLv > 0) chips.push({ emoji: '💎', label: `+${(veinLv * 0.5).toFixed(1).replace(/\.0$/, '')}% rare`, color: '#a78bfa' });
+              } else {
+                const spawnLv  = (zUpg['node_spawn']  ?? 0) as number;
+                const sizeLv   = (zUpg['node_size']   ?? 0) as number;
+                const rarityLv = (zUpg['node_rarity'] ?? 0) as number;
+                if (spawnLv > 0) {
+                  const ft = Math.floor(spawnLv / 100), rem = spawnLv % 100;
+                  const pct = ((ft > 0 ? 0.4 * (Math.pow(1.25, ft) - 1) : 0) + 0.001 * Math.pow(1.25, ft) * rem) * 100;
+                  chips.push({ emoji: '🌿', label: `+${pct.toFixed(2).replace(/\.?0+$/, '')}% spawn`, color: '#34d399' });
+                }
+                if (sizeLv > 0) {
+                  const ft = Math.floor(sizeLv / 100), rem = sizeLv % 100;
+                  const attempts = Math.round((ft > 0 ? 500 * (Math.pow(1.2, ft) - 1) : 0) + Math.pow(1.2, ft) * rem);
+                  chips.push({ emoji: '🪨', label: `+${attempts} attempts`, color: '#fb923c' });
+                }
+                if (rarityLv > 0) {
+                  const ft = Math.floor(rarityLv / 100), rem = rarityLv % 100;
+                  const pct = ((ft > 0 ? 0.75 * (Math.pow(1.2, ft) - 1) : 0) + 0.0015 * Math.pow(1.2, ft) * rem) * 100;
+                  chips.push({ emoji: '✨', label: `+${pct.toFixed(2).replace(/\.?0+$/, '')}% tier`, color: '#c084fc' });
+                }
+              }
+
+              if (chips.length === 0) return null;
+              return (
+                <div
+                  className="flex items-center gap-2 px-4 flex-shrink-0"
+                  style={{ height: '32px', background: 'rgba(0,0,0,0.35)', borderBottom: `1px solid ${nInfo.color}18` }}
+                >
+                  <span className="text-[9px] font-black uppercase tracking-[0.2em] flex-shrink-0" style={{ color: nInfo.color + '66' }}>
+                    🏰 Tower
+                  </span>
+                  <div className="flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
+                    {chips.map((c, i) => (
+                      <span key={i} className="text-[11px] font-bold tabular-nums whitespace-nowrap" style={{ color: c.color }}>
+                        {c.emoji} {c.label}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
+
             {/* ── MIDDLE: node card + drop feed ── */}
             <div className="flex-1 min-h-0 flex items-center gap-3 px-4 py-3">
 
