@@ -289,7 +289,7 @@ export function PlayerStatsPanel() {
       <StatRow
         icon={ironskinActive ? '🔵' : '🛡'}
         label="DEF"
-        value={ironskinActive ? `${fmtC(totalDef)} (+${(5 + (ironskinLvl - 1) * 0.1).toFixed(3)}%)` : fmtC(totalDef)}
+        value={ironskinActive ? `${fmtC(totalDef)} (+${(5 + (ironskinLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '')}%)` : fmtC(totalDef)}
         sub={defSub}
         valueColor={ironskinActive ? '#60a5fa' : gearDefContrib > 0 ? '#93c5fd' : G.bone}
       />
@@ -298,7 +298,7 @@ export function PlayerStatsPanel() {
       <StatRow
         icon={burstActive ? '🟢' : '⚡'}
         label="Agil"
-        value={burstActive ? `${player.agility} (+${(5 + (burstLvl - 1) * 0.1).toFixed(3)}% Dodge)` : String(player.agility)}
+        value={burstActive ? `${player.agility} (+${(5 + (burstLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '')}% Dodge)` : String(player.agility)}
         valueColor={burstActive ? '#86efac' : G.bone}
       />
 
@@ -308,7 +308,7 @@ export function PlayerStatsPanel() {
       <StatRow
         icon="💨"
         label="Dodge"
-        value={burstActive ? `${(effectiveDodge * 100).toFixed(3)}%` : `${(player.dodge * 100).toFixed(3)}%`}
+        value={burstActive ? `${(effectiveDodge * 100).toFixed(3).replace(/\.?0+$/, '')}%` : `${(player.dodge * 100).toFixed(3).replace(/\.?0+$/, '')}%`}
         valueColor={burstActive ? '#86efac' : G.bone}
       />
 
@@ -316,7 +316,7 @@ export function PlayerStatsPanel() {
       <StatRow
         icon="🎯"
         label="Crit%"
-        value={`${(totalCrit * 100).toFixed(3)}%`}
+        value={`${(totalCrit * 100).toFixed(3).replace(/\.?0+$/, '')}%`}
         sub={critSub}
         valueColor={gearCrit > 0 ? '#f87171' : G.bone}
       />
@@ -325,7 +325,7 @@ export function PlayerStatsPanel() {
       <StatRow
         icon="💥"
         label="Crit×"
-        value={`×${totalCritDmg.toFixed(3)}`}
+        value={`×${totalCritDmg.toFixed(3).replace(/\.?0+$/, '')}`}
         sub={critDmgSub}
         valueColor={gearCritDmg > 0 || gemCritDmgMult > 1 ? '#fbbf24' : G.bone}
       />

@@ -58,7 +58,7 @@ const TIER_GATE_THRESHOLD = 10;
 
 function fmtStat(key: string, val: number): string {
   if (['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(key)) {
-    const p = val * 100; return `+${Math.round(p) || p.toFixed(3)}%`;
+    const p = val * 100; return `+${Math.round(p) || p.toFixed(3).replace(/\.?0+$/, '')}%`;
   }
   return `+${fmtN(Math.round(val))}`;
 }

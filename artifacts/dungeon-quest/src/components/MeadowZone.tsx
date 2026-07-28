@@ -52,7 +52,7 @@ function FloatNumber({ popup }: { popup: GatherPopup }) {
   const isOmega = popup.type === 'omega';
   const color   = isFail ? '#fca5a5' : isOmega ? '#fde047' : popup.color;
   const size    = isOmega ? 52 : isCrit ? 40 : isFail ? 28 : 32;
-  const label   = isFail ? '✕ Failed' : `+${typeof popup.amount === 'number' ? popup.amount.toFixed(3) : popup.amount}${isCrit ? ' ✦' : isOmega ? ' ⚡' : ''}`;
+  const label   = isFail ? '✕ Failed' : `+${typeof popup.amount === 'number' ? popup.amount.toFixed(3).replace(/\.?0+$/, '') : popup.amount}${isCrit ? ' ✦' : isOmega ? ' ⚡' : ''}`;
   const sub     = isFail ? '' : popup.resource;
   const riseY   = isOmega ? -90 : isCrit ? -75 : -60;
   return (
@@ -216,7 +216,7 @@ export function MeadowZone() {
                 filter: 'drop-shadow(0 0 10px rgba(251,191,36,0.7))',
               }}>⚡ OMEGA LOAD ⚡</div>
               <div style={{ fontSize: '56px', fontWeight: 900, lineHeight: 1, color: '#fcd34d', textShadow: '0 0 36px rgba(251,191,36,0.9)', fontVariantNumeric: 'tabular-nums' }}>
-                +{typeof omegaPopup.amount === 'number' ? omegaPopup.amount.toFixed(3) : omegaPopup.amount}
+                +{typeof omegaPopup.amount === 'number' ? omegaPopup.amount.toFixed(3).replace(/\.?0+$/, '') : omegaPopup.amount}
               </div>
               <div style={{ fontSize: '18px', fontWeight: 800, color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.2em' }}>
                 {omegaPopup.resource}
@@ -247,7 +247,7 @@ export function MeadowZone() {
               <div>
                 <div style={{ fontSize: '13px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.12em', color: p.color }}>Critical Gather!</div>
                 <div style={{ fontSize: '22px', fontWeight: 900, color: p.color, textShadow: `0 0 10px ${p.color}`, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
-                  +{typeof p.amount === 'number' ? p.amount.toFixed(3) : p.amount} <span style={{ fontSize: '13px', fontWeight: 600 }}>{p.resource}</span>
+                  +{typeof p.amount === 'number' ? p.amount.toFixed(3).replace(/\.?0+$/, '') : p.amount} <span style={{ fontSize: '13px', fontWeight: 600 }}>{p.resource}</span>
                 </div>
               </div>
               <div style={{ fontSize: '16px', fontWeight: 900, color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.7)', marginLeft: '4px' }}>×2</div>
@@ -376,7 +376,7 @@ export function MeadowZone() {
                     }} />
                   </div>
                   <div style={{ fontSize: '10px', color: 'rgba(195,215,235,0.88)', fontVariantNumeric: 'tabular-nums' }}>
-                    {xp.toFixed(3)}/{xpRequired.toLocaleString('en-US')}
+                    {xp.toFixed(3).replace(/\.?0+$/, '')}/{xpRequired.toLocaleString('en-US')}
                   </div>
                   <div style={{
                     fontSize: '10px', fontWeight: 700,
@@ -558,7 +558,7 @@ export function MeadowZone() {
                       textShadow: isCommon ? 'none' : `0 0 8px ${entry.color}66`,
                       flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}>
-                      {entry.rarity === 'common' ? `+${Number(entry.qty).toFixed(3)} ` : entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}
+                      {entry.rarity === 'common' ? `+${Number(entry.qty).toFixed(3).replace(/\.?0+$/, '')} ` : entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}
                     </span>
                     {!isCommon && (
                       <span style={{

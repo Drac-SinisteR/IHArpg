@@ -158,7 +158,7 @@ export function CombatZone({ autoAttack, setAutoAttack, speedMultiplier = 1 }: C
               </span>
               {/* Crit dmg */}
               <span className="text-sm font-bold" style={{ color: '#fb923c' }}>
-                💥 ×{(player.critDamage ?? 1.5).toFixed(3)}
+                💥 ×{(player.critDamage ?? 1.5).toFixed(3).replace(/\.?0+$/, '')}
               </span>
               {/* Agility */}
               <span className="text-sm font-bold" style={{ color: '#86efac' }}>

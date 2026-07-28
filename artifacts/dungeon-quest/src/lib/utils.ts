@@ -6,3 +6,6 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const fmtN = (n: number) => n.toLocaleString('en-US');
+
+/** Format a number to at most 3 decimal places, stripping trailing zeros. */
+export const trim3 = (n: number): string => n.toFixed(3).replace(/\.?0+$/, '');

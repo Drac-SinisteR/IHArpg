@@ -377,7 +377,7 @@ const PURCHASE_ACTIONS = new Set([
 
 function fmtStatValue(key: string, val: number): string {
   if (['critChance','critDamage','xpBonus','goldBonus','dodge','healOnKill'].includes(key)) {
-    return `+${(val * 100).toFixed(3)}%`;
+    return `+${(val * 100).toFixed(3).replace(/\.?0+$/, '')}%`;
   }
   return `+${fmtN(Math.round(val))}`;
 }
@@ -738,7 +738,7 @@ function GearCraftingPane({ slot, typeDefs, initialTypeId }: {
 
           <div className="flex items-center justify-between mt-2 text-[12px] gap-2">
             <span style={{ color: G.boneDim }}>
-              {_slotLabel} Lv.{_gearSkillLvl} · {_gearFailPct.toFixed(3)}% fail · {_gearUpgradePct.toFixed(3)}% bonus tier
+              {_slotLabel} Lv.{_gearSkillLvl} · {_gearFailPct.toFixed(3).replace(/\.?0+$/, '')}% fail · {_gearUpgradePct.toFixed(3).replace(/\.?0+$/, '')}% bonus tier
             </span>
             <span style={{ color: G.boneDim }}>Manage all gear in Inventorium</span>
           </div>
@@ -768,7 +768,7 @@ function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Recor
           style={{ background: G.rowBg, border: G.rowBdrHot }}>
           <span className="text-2xl">⭐</span>
           <div className="text-sm font-semibold" style={{ color: G.bone }}>
-            <span className="font-black" style={{ color: '#93c5fd' }}>×{state.combatXpPotionMult?.toFixed(3)} XP</span>
+            <span className="font-black" style={{ color: '#93c5fd' }}>×{state.combatXpPotionMult?.toFixed(3).replace(/\.?0+$/, '')} XP</span>
             {' '}active — {fmtPotionCountdown(remaining)} remaining
           </div>
         </div>
@@ -848,7 +848,7 @@ function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: R
           style={{ background: G.rowBg, border: G.rowBdrHot }}>
           <span className="text-2xl">🌿</span>
           <div className="text-sm font-semibold" style={{ color: G.bone }}>
-            <span className="font-black" style={{ color: G.bright }}>×{state.gatherPotionMult?.toFixed(3)} Gather XP</span>
+            <span className="font-black" style={{ color: G.bright }}>×{state.gatherPotionMult?.toFixed(3).replace(/\.?0+$/, '')} Gather XP</span>
             {' '}— <span style={{ color: G.pos }}>{state.gatherPotionTicksLeft?.toLocaleString()}</span> gathers left
           </div>
         </div>
@@ -929,7 +929,7 @@ function CombatRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; f
           style={{ background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.35)' }}>
           <span className="text-2xl">🔥</span>
           <div className="text-sm font-semibold" style={{ color: G.bone }}>
-            <span className="font-black" style={{ color: '#fca5a5' }}>×{state.combatRagePotionMult?.toFixed(3)} ATK</span>
+            <span className="font-black" style={{ color: '#fca5a5' }}>×{state.combatRagePotionMult?.toFixed(3).replace(/\.?0+$/, '')} ATK</span>
             {' '}active — {fmtPotionCountdown(remaining)} remaining
           </div>
         </div>
@@ -1059,7 +1059,7 @@ function GatherRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; f
           style={{ background: 'rgba(74,222,128,0.1)', border: '1px solid rgba(74,222,128,0.35)' }}>
           <span className="text-2xl">🌱</span>
           <div className="text-sm font-semibold" style={{ color: G.bone }}>
-            <span className="font-black" style={{ color: '#86efac' }}>×{state.gatherRagePotionMult?.toFixed(3)} item yield</span>
+            <span className="font-black" style={{ color: '#86efac' }}>×{state.gatherRagePotionMult?.toFixed(3).replace(/\.?0+$/, '')} item yield</span>
             {' '}— <span style={{ color: '#4ade80' }}>{state.gatherRagePotionTicksLeft?.toLocaleString()}</span> gathers left
           </div>
         </div>
@@ -1305,7 +1305,7 @@ function EnchantPane() {
             <div className="text-sm font-black" style={{ color: '#c084fc' }}>Enchanting</div>
             <div className="text-xs" style={{ color: G.boneDim }}>
               Enchanter <span className="font-black" style={{ color: '#c084fc' }}>Lv.{enchanterLvl}</span>
-              <span className="ml-2" style={{ color: G.boneDim }}>+{((enchanterLvl - 1) * 0.25).toFixed(3)}% bonus chance</span>
+              <span className="ml-2" style={{ color: G.boneDim }}>+{((enchanterLvl - 1) * 0.25).toFixed(3).replace(/\.?0+$/, '')}% bonus chance</span>
             </div>
           </div>
         </div>
@@ -1336,7 +1336,7 @@ function EnchantPane() {
               <div className="text-[11px] font-black uppercase tracking-widest px-1" style={{ color: '#5a7080' }}>⚔️ Combat Gear</div>
               {eligibleGroups.map(g => {
                 const cardKey   = `${g.slot}:${g.typeId}:${g.tier}:${g.pl}`;
-                const chancePct = (g.chance * 100).toFixed(3);
+                const chancePct = (g.chance * 100).toFixed(3).replace(/\.?0+$/, '');
                 const plMult   = 1 + g.pl * 0.05;
                 const nextMult = 1 + (g.pl + 1) * 0.05;
                 const stats    = Object.entries(g.def!.stats).filter(([, v]) => v && (v as number) !== 0);
@@ -1434,13 +1434,13 @@ function EnchantPane() {
               {eligibleGatherGroups.map(g => {
                 const cardKey   = `gg:${g.id}:${g.pl}`;
                 const rc = GATHER_GEAR_RARITY_COLOR[g.def.rarity] ?? '#94a3b8';
-                const chancePct = (g.chance * 100).toFixed(3);
+                const chancePct = (g.chance * 100).toFixed(3).replace(/\.?0+$/, '');
                 const plMult   = 1 + g.pl * 0.05;
                 const nextMult = 1 + (g.pl + 1) * 0.05;
                 const gStats: { key: string; cur: string; next: string }[] = [];
-                if (g.def.yieldPct > 0)    gStats.push({ key: '🌿 Yield',     cur: `+${(g.def.yieldPct    * plMult).toFixed(3)}%`, next: `+${(g.def.yieldPct    * nextMult).toFixed(3)}%` });
-                if (g.def.nodeFindPct > 0) gStats.push({ key: '🔍 Node Find', cur: `+${(g.def.nodeFindPct * plMult).toFixed(3)}%`, next: `+${(g.def.nodeFindPct * nextMult).toFixed(3)}%` });
-                if (g.def.tierPct > 0)     gStats.push({ key: '💎 Tier Luck', cur: `+${(g.def.tierPct     * plMult).toFixed(3)}%`, next: `+${(g.def.tierPct     * nextMult).toFixed(3)}%` });
+                if (g.def.yieldPct > 0)    gStats.push({ key: '🌿 Yield',     cur: `+${(g.def.yieldPct    * plMult).toFixed(3).replace(/\.?0+$/, '')}%`, next: `+${(g.def.yieldPct    * nextMult).toFixed(3).replace(/\.?0+$/, '')}%` });
+                if (g.def.nodeFindPct > 0) gStats.push({ key: '🔍 Node Find', cur: `+${(g.def.nodeFindPct * plMult).toFixed(3).replace(/\.?0+$/, '')}%`, next: `+${(g.def.nodeFindPct * nextMult).toFixed(3).replace(/\.?0+$/, '')}%` });
+                if (g.def.tierPct > 0)     gStats.push({ key: '💎 Tier Luck', cur: `+${(g.def.tierPct     * plMult).toFixed(3).replace(/\.?0+$/, '')}%`, next: `+${(g.def.tierPct     * nextMult).toFixed(3).replace(/\.?0+$/, '')}%` });
                 const gGoldCost = (g.pl + 1) * 100_000;
                 const gCanAfford = state.player.gold >= gGoldCost;
                 const showResult = modal && lastEnchantedKey === cardKey;

@@ -209,9 +209,9 @@ export function rollRandomGatheringGear(): GatheringGearDef {
 export function gatherGearBonusLabel(def: GatheringGearDef, plusLevel = 0): string {
   const mult = 1 + plusLevel * 0.05;
   const parts: string[] = [];
-  if (def.yieldPct)    parts.push(`+${(def.yieldPct * mult).toFixed(3)}% yield`);
-  if (def.nodeFindPct) parts.push(`+${(def.nodeFindPct * mult).toFixed(3)}% node find`);
-  if (def.tierPct)     parts.push(`+${(def.tierPct * mult).toFixed(3)}% tier luck`);
+  if (def.yieldPct)    parts.push(`+${(def.yieldPct * mult).toFixed(3).replace(/\.?0+$/, '')}% yield`);
+  if (def.nodeFindPct) parts.push(`+${(def.nodeFindPct * mult).toFixed(3).replace(/\.?0+$/, '')}% node find`);
+  if (def.tierPct)     parts.push(`+${(def.tierPct * mult).toFixed(3).replace(/\.?0+$/, '')}% tier luck`);
   return parts.join(' · ') || '—';
 }
 

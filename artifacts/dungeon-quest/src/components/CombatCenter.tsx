@@ -529,7 +529,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                 <div>
                   <div className="flex justify-between text-[11px] mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.5)' }}>
                     <span>Gather XP — Lv {gatherLevel}</span>
-                    <span className="tabular-nums">{gatherXp.toFixed(3)}/{xpRequired}</span>
+                    <span className="tabular-nums">{gatherXp.toFixed(3).replace(/\.?0+$/, '')}/{xpRequired}</span>
                   </div>
                   <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
                     <div className="h-full rounded-full"
@@ -884,7 +884,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               <div className="flex items-center gap-1 px-2 py-0.5 rounded-full flex-shrink-0"
                 style={{ background: 'rgba(248,113,113,0.12)', border: '1px solid rgba(248,113,113,0.38)' }}>
                 <span className="text-[13px]">🔥</span>
-                <span className="text-[13px] font-black tabular-nums" style={{ color: '#fca5a5' }}>×{state.combatRagePotionMult?.toFixed(3)} ATK</span>
+                <span className="text-[13px] font-black tabular-nums" style={{ color: '#fca5a5' }}>×{state.combatRagePotionMult?.toFixed(3).replace(/\.?0+$/, '')} ATK</span>
                 <span className="text-[12px] tabular-nums" style={{ color: '#94afc8' }}>{fmtSecs(ragePotSecsLeft)}</span>
               </div>
             )}
@@ -1009,7 +1009,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             {(() => {
               const rageOn = rageSecsLeft > 0;
               const rageLvl = state.rageLevel ?? 1;
-              const ragePct = (5 + (rageLvl - 1) * 0.1).toFixed(3);
+              const ragePct = (5 + (rageLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
               const mm = String(Math.floor(rageSecsLeft / 60)).padStart(2, '0');
               const ss = String(rageSecsLeft % 60).padStart(2, '0');
               return (
@@ -1032,7 +1032,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             {(() => {
               const ironOn = ironSecsLeft > 0;
               const ironLvl = state.ironskinLevel ?? 1;
-              const ironPct = (5 + (ironLvl - 1) * 0.1).toFixed(3);
+              const ironPct = (5 + (ironLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
               const mm2 = String(Math.floor(ironSecsLeft / 60)).padStart(2, '0');
               const ss2 = String(ironSecsLeft % 60).padStart(2, '0');
               return (
@@ -1055,7 +1055,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             {(() => {
               const burstOn = burstSecsLeft > 0;
               const burstLvl = state.burstLevel ?? 1;
-              const burstPct = (5 + (burstLvl - 1) * 0.1).toFixed(3);
+              const burstPct = (5 + (burstLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
               const mm3 = String(Math.floor(burstSecsLeft / 60)).padStart(2, '0');
               const ss3 = String(burstSecsLeft % 60).padStart(2, '0');
               return (
@@ -1139,7 +1139,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             {(() => {
               const rageOn = rageSecsLeft > 0;
               const rageLvl = state.rageLevel ?? 1;
-              const ragePct = (5 + (rageLvl - 1) * 0.1).toFixed(3);
+              const ragePct = (5 + (rageLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
               const mm = String(Math.floor(rageSecsLeft / 60)).padStart(2, '0');
               const ss = String(rageSecsLeft % 60).padStart(2, '0');
               return (
@@ -1162,7 +1162,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             {(() => {
               const ironOn = ironSecsLeft > 0;
               const ironLvl = state.ironskinLevel ?? 1;
-              const ironPct = (5 + (ironLvl - 1) * 0.1).toFixed(3);
+              const ironPct = (5 + (ironLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
               const mm2 = String(Math.floor(ironSecsLeft / 60)).padStart(2, '0');
               const ss2 = String(ironSecsLeft % 60).padStart(2, '0');
               return (
@@ -1185,7 +1185,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             {(() => {
               const burstOn = burstSecsLeft > 0;
               const burstLvl = state.burstLevel ?? 1;
-              const burstPct = (5 + (burstLvl - 1) * 0.1).toFixed(3);
+              const burstPct = (5 + (burstLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
               const mm3 = String(Math.floor(burstSecsLeft / 60)).padStart(2, '0');
               const ss3 = String(burstSecsLeft % 60).padStart(2, '0');
               return (

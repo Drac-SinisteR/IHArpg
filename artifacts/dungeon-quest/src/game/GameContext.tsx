@@ -502,11 +502,11 @@ function fmtTitleBonus(b: TitleBonus): string {
   if (b.attack)     parts.push(`+${b.attack * 3} ATK`);
   if (b.defense)    parts.push(`+${b.defense * 3} DEF`);
   if (b.maxHp)      parts.push(`+${b.maxHp * 3} HP`);
-  if (b.critChance) parts.push(`+${(b.critChance * 3 * 100).toFixed(3)}% Crit`);
-  if (b.critDamage) parts.push(`+${(b.critDamage * 3 * 100).toFixed(3)}% Crit DMG`);
-  if (b.dodge)      parts.push(`+${(b.dodge * 3 * 100).toFixed(3)}% Dodge`);
-  if (b.goldMult)   parts.push(`+${(b.goldMult * 3 * 100).toFixed(3)}% Gold`);
-  if (b.xpMult)     parts.push(`+${(b.xpMult * 3 * 100).toFixed(3)}% XP`);
+  if (b.critChance) parts.push(`+${(b.critChance * 3 * 100).toFixed(3).replace(/\.?0+$/, '')}% Crit`);
+  if (b.critDamage) parts.push(`+${(b.critDamage * 3 * 100).toFixed(3).replace(/\.?0+$/, '')}% Crit DMG`);
+  if (b.dodge)      parts.push(`+${(b.dodge * 3 * 100).toFixed(3).replace(/\.?0+$/, '')}% Dodge`);
+  if (b.goldMult)   parts.push(`+${(b.goldMult * 3 * 100).toFixed(3).replace(/\.?0+$/, '')}% Gold`);
+  if (b.xpMult)     parts.push(`+${(b.xpMult * 3 * 100).toFixed(3).replace(/\.?0+$/, '')}% XP`);
   if (b.agility)       parts.push(`+${b.agility * 3} Agility`);
   if (b.gatherXpBonus) parts.push(`+${b.gatherXpBonus * 3} Gather XP/tick`);
   return parts.join(', ');
@@ -610,8 +610,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const potionDrop = Math.random() < Math.min(1, (1 / 120) * gemDropMult) && Math.random() < 0.5;
       if (potionDrop) p.potions += 1;
 
-      let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain.toFixed(3)} XP, +${goldGain.toFixed(3)} gold.`, 'enemy-death');
-      if (actualHeal > 0) s = addLog(s, `💚 You recover ${actualHeal.toFixed(3)} HP after battle!`, 'heal');
+      let s: GameState = addLog(state, `${state.enemy.name} is defeated! +${xpGain.toFixed(3).replace(/\.?0+$/, '')} XP, +${goldGain.toFixed(3).replace(/\.?0+$/, '')} gold.`, 'enemy-death');
+      if (actualHeal > 0) s = addLog(s, `💚 You recover ${actualHeal.toFixed(3).replace(/\.?0+$/, '')} HP after battle!`, 'heal');
       if (potionDrop) { s = addLog(s, `🧪 A potion dropped!`, 'heal'); s = addDrop(s, '🧪', 'Potion', 1, state.enemy.name, 'common', '#6ee7b7'); }
 
       // Mastery marks: grant 1 per-enemy mark per 50,000 kills — spend on that enemy only
@@ -1358,7 +1358,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const lvl = state.rageLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
       const rageExpiry = Date.now() + durationMs;
-      const ragePct = (5 + (lvl - 1) * 0.1).toFixed(3);
+      const ragePct = (5 + (lvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
       return addLog({ ...state, rageExpiry }, `🔥 RAGE activated! +${ragePct}% ATK for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
     }
     case 'UPGRADE_RAGE': {
@@ -1371,7 +1371,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
       const newLvl = lvl + 1;
-      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3);
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
       const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
       return addLog({ ...state, player: p, rageLevel: newLvl }, `🔥 Rage upgraded to Lv.${newLvl}! (+${newPct}% ATK, ${newDur}m duration)`, 'system');
     }
@@ -1384,7 +1384,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const lvl = state.ironskinLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
       const ironskinExpiry = Date.now() + durationMs;
-      const pct = (5 + (lvl - 1) * 0.1).toFixed(3);
+      const pct = (5 + (lvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
       return addLog({ ...state, ironskinExpiry }, `🛡 IRONSKIN activated! +${pct}% DEF for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
     }
     case 'UPGRADE_IRONSKIN': {
@@ -1397,7 +1397,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
       const newLvl = lvl + 1;
-      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3);
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
       const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
       return addLog({ ...state, player: p, ironskinLevel: newLvl }, `🛡 Ironskin upgraded to Lv.${newLvl}! (+${newPct}% DEF, ${newDur}m duration)`, 'system');
     }
@@ -1410,7 +1410,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const lvl = state.burstLevel ?? 1;
       const durationMs = (600 + (lvl - 1) * 10) * 1000;
       const burstExpiry = Date.now() + durationMs;
-      const pct = (5 + (lvl - 1) * 0.1).toFixed(3);
+      const pct = (5 + (lvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
       return addLog({ ...state, burstExpiry }, `⚡ BURST activated! +${pct}% Dodge for ${(durationMs / 60000).toFixed(0)} min!`, 'system');
     }
     case 'UPGRADE_BURST': {
@@ -1423,7 +1423,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.gold < cost) return state;
       const p = { ...state.player, gold: state.player.gold - cost };
       const newLvl = lvl + 1;
-      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3);
+      const newPct = (5 + (newLvl - 1) * 0.1).toFixed(3).replace(/\.?0+$/, '');
       const newDur = Math.floor((600 + (newLvl - 1) * 10) / 60);
       return addLog({ ...state, player: p, burstLevel: newLvl }, `⚡ Burst upgraded to Lv.${newLvl}! (+${newPct}% Dodge, ${newDur}m duration)`, 'system');
     }
@@ -1450,7 +1450,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       );
       s = addLog(s, '⚠ Warning: After Overflow ends, skills are EXHAUSTED for 30 min!', 'system');
       if (didLevel) {
-        s = addLog(s, `🌀 Overflow Skill reached Lv.${newLvl}! (+${newLvl}% overkill dmg, +${(newLvl * 0.01).toFixed(3)}% trigger chance)`, 'system');
+        s = addLog(s, `🌀 Overflow Skill reached Lv.${newLvl}! (+${newLvl}% overkill dmg, +${(newLvl * 0.01).toFixed(3).replace(/\.?0+$/, '')}% trigger chance)`, 'system');
       }
       return s;
     }
@@ -1669,7 +1669,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: fn.type + ' node', rarity: 'legendary', color: '#a78bfa' });
       }
       for (const d of _drops) s = addDrop(s, d.emoji, d.label, d.qty, d.source, d.rarity, d.color);
-      s = addDrop(s, '⭐', `+${xpThisTick.toFixed(3)} ${gType.charAt(0).toUpperCase() + gType.slice(1)} Gather XP`, 1, fn.type + ' node', 'common', '#a3e635');
+      s = addDrop(s, '⭐', `+${xpThisTick.toFixed(3).replace(/\.?0+$/, '')} ${gType.charAt(0).toUpperCase() + gType.slice(1)} Gather XP`, 1, fn.type + ' node', 'common', '#a3e635');
       const gatherLevelUpToast: GameState['gatherLevelUpToast'] = nodeLevel[gType] > curLv
         ? { nodeType: gType, newLevel: nodeLevel[gType] }
         : (state.gatherLevelUpToast ?? null);
@@ -2048,7 +2048,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         meadowGems += 1;
         _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: node + ' meadow', rarity: 'legendary', color: '#a78bfa' });
       }
-      const logMsg = `🌿 +${finalAmount.toFixed(3)} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''} ⭐ +${xpThisTick2.toFixed(3)} XP${lvlMsg}`;
+      const logMsg = `🌿 +${finalAmount.toFixed(3).replace(/\.?0+$/, '')} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''} ⭐ +${xpThisTick2.toFixed(3).replace(/\.?0+$/, '')} XP${lvlMsg}`;
       const gatherLevelUpToast: GameState['gatherLevelUpToast'] = newLevel > level
         ? { nodeType: node, newLevel }
         : (state.gatherLevelUpToast ?? null);
@@ -2490,7 +2490,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           xpGained: xpGain, skillLevelBefore: alchemyLvlBefore, skillLevelAfter: newAlchLvl,
         });
         return addLog(saf,
-          `💥 Craft failed! Ingredients lost. +${xpGain.toFixed(3)} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}`,
+          `💥 Craft failed! Ingredients lost. +${xpGain.toFixed(3).replace(/\.?0+$/, '')} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}`,
           'system'
         );
       }
@@ -2509,7 +2509,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         xpGained: xpGain, skillLevelBefore: alchemyLvlBefore, skillLevelAfter: newAlchLvl,
       });
       return addLog(sas,
-        `🧪 ${recipe.label} crafted! +${xpGain.toFixed(3)} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}${upgradeNote} — check Inventorium.`,
+        `🧪 ${recipe.label} crafted! +${xpGain.toFixed(3).replace(/\.?0+$/, '')} Alchemy XP${leveledUp ? ` ⬆ Alchemy Lv.${newAlchLvl}!` : ''}${upgradeNote} — check Inventorium.`,
         'system'
       );
     }
@@ -2599,7 +2599,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     case 'CRIT_BONUS': {
       const { xp, gold } = action.payload;
       let p = { ...state.player, xp: state.player.xp + xp, gold: state.player.gold + gold };
-      let s: GameState = addLog(state, `⚡ CRITICAL! +${xp.toFixed(3)} XP, +${gold.toFixed(3)} gold!`, 'player-hit');
+      let s: GameState = addLog(state, `⚡ CRITICAL! +${xp.toFixed(3).replace(/\.?0+$/, '')} XP, +${gold.toFixed(3).replace(/\.?0+$/, '')} gold!`, 'player-hit');
       const levelResult = applyLevelUp(p);
       p = levelResult.player;
       if (levelResult.leveled) {
