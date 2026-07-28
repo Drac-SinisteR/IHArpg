@@ -860,7 +860,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           overflowChainMsgs.push(`💥 OVERFLOW chain! ${finalEnemy.name} wiped by carry-over! (${remaining} dmg → ${Math.max(0, remaining - finalEnemy.hp)} left)`);
           remaining -= finalEnemy.hp;
           chainCount++;
-          const nextRaw = spawnEnemy(zone.zoneId, zone.killsInZone + chainCount, state.enemyKillCounts, zone.zoneId === 12 && isMeadowWindowActive() ? 100 : undefined);
+          const nextRaw = spawnEnemy(zone.zoneId, zone.killsInZone + chainCount, state.enemyKillCounts, zone.zoneId === 12 && isMeadowWindowActive() ? 5 : undefined);
           finalEnemy = { ...nextRaw };
         }
         if (remaining > 0 && remaining < finalEnemy.hp) {
@@ -3147,7 +3147,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
             const nextKillsInZone = advanceZone ? 0 : (wouldAdvance && (zoneLocked || portalGated) ? 0 : newKillsInZone);
             const nextEnemy = state.targetEnemyName
               ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, nextZoneId)
-              : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts, nextZoneId === 12 && isMeadowWindowActive() ? 100 : undefined);
+              : spawnEnemy(nextZoneId, nextKillsInZone, state.enemyKillCounts, nextZoneId === 12 && isMeadowWindowActive() ? 5 : undefined);
             const overflowNow = state.overflowExpiry && Date.now() < state.overflowExpiry;
             const rawOverkill = (overflowNow && rawEnemyHpAfter < 0) ? Math.abs(rawEnemyHpAfter) : 0;
             const overflowDmgBonus = 1 + ((state.overflowLevel ?? 1) - 1) * 0.01;
@@ -3210,7 +3210,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     const respawnZoneId = state.lockedZoneId ?? 0;
     const enemy = state.targetEnemyName
       ? spawnEnemyByName(state.targetEnemyName, state.enemyKillCounts, respawnZoneId)
-      : spawnEnemy(respawnZoneId, 0, {}, respawnZoneId === 12 && isMeadowWindowActive() ? 100 : undefined);
+      : spawnEnemy(respawnZoneId, 0, {}, respawnZoneId === 12 && isMeadowWindowActive() ? 5 : undefined);
     dispatch({ type: 'RESPAWN', payload: { enemy } });
   }, [state.targetEnemyName, state.lockedZoneId]);
 

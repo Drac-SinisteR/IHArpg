@@ -2260,7 +2260,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   }, [defeatedTemplates, huntSort, huntSearch, huntTypeFilter, huntZoneFilter, huntMasteryOnly, enemyKillCounts]);
 
   function travelTo(zoneId: number, closeTab = false) {
-    const enemy = targetEnemyName ? spawnEnemyByName(targetEnemyName, state.enemyKillCounts, zoneId) : spawnEnemy(zoneId, 0, state.enemyKillCounts, zoneId === 12 && isMeadowWindowActive() ? 100 : undefined);
+    const enemy = targetEnemyName ? spawnEnemyByName(targetEnemyName, state.enemyKillCounts, zoneId) : spawnEnemy(zoneId, 0, state.enemyKillCounts, zoneId === 12 && isMeadowWindowActive() ? 5 : undefined);
     dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId, enemy } });
     if (closeTab) (onTabChange as unknown as (t: null) => void)(null);
   }
