@@ -270,12 +270,9 @@ export function MeadowZone() {
 
         {/* ── COMMUNITY GOAL BAR (active view) ── */}
         <div style={{ flexShrink: 0, padding: '5px 10px 4px', background: 'rgba(0,8,4,0.96)', borderBottom: `1px solid ${tc}22` }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
+          <div style={{ marginBottom: '3px' }}>
             <span style={{ fontSize: '10px', fontWeight: 900, color: tc, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
               🌐 Tier {globalPool.tier} — {tierLabel(globalPool.tier)} Meadow
-            </span>
-            <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(195,215,235,0.75)', fontVariantNumeric: 'tabular-nums' }}>
-              {globalPool.ticks.toLocaleString('en-US')} / {globalPool.goal.toLocaleString('en-US')}
             </span>
           </div>
           <div style={{ height: '5px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.5)' }}>
@@ -596,12 +593,9 @@ export function MeadowZone() {
             const tc2 = tierColor(globalPool.tier);
             return (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
+                <div style={{ marginBottom: '3px' }}>
                   <span style={{ fontSize: '10px', fontWeight: 900, color: tc2, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                     🌐 Tier {globalPool.tier} — {tierLabel(globalPool.tier)} Meadow
-                  </span>
-                  <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(195,215,235,0.8)', fontVariantNumeric: 'tabular-nums' }}>
-                    {globalPool.ticks.toLocaleString('en-US')} / {globalPool.goal.toLocaleString('en-US')} ticks
                   </span>
                 </div>
                 <div style={{ height: '6px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.5)', border: `1px solid ${tc2}22` }}>
