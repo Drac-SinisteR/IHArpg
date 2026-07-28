@@ -453,58 +453,82 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
 
             {/* ── Tower bonus strip ── */}
             {(() => {
-              const isMeadow = false; // zone 12 is now a combat zone; no gather-type tower bonuses here
-              const zUpg = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
-              type Chip = { emoji: string; label: string; color: string };
+              const zUpg  = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
+              const gUpg  = (state.zoneUpgrades ?? {})[12] ?? {};        // Gathering Tower lives on zone 12
+              const nt    = fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing';
+              type Chip = { emoji: string; label: string; color: string; group: 'zone' | 'gather' };
               const chips: Chip[] = [];
 
-              if (isMeadow) {
-                const nt = fn.type;
-                const baseLv = (zUpg[`${nt}_base`] ?? 0) as number;
-                const twinLv = (zUpg[`${nt}_twin`] ?? 0) as number;
-                const zerkLv = (zUpg[`${nt}_zerk`] ?? 0) as number;
-                const veinLv = (zUpg[`${nt}_vein`] ?? 0) as number;
-                if (baseLv > 0) chips.push({ emoji: '🌾', label: `+${baseLv * 5}% yield`,                             color: '#4ade80' });
-                if (twinLv > 0) chips.push({ emoji: '⚡', label: `${(twinLv * 0.5).toFixed(1).replace(/\.0$/, '')}% twin`,  color: '#fbbf24' });
-                if (zerkLv > 0) chips.push({ emoji: '🔥', label: `${(zerkLv * 0.3).toFixed(1).replace(/\.0$/, '')}% rush`,  color: '#f97316' });
-                if (veinLv > 0) chips.push({ emoji: '💎', label: `+${(veinLv * 0.5).toFixed(1).replace(/\.0$/, '')}% rare`, color: '#a78bfa' });
-              } else {
-                const spawnLv  = (zUpg['node_spawn']  ?? 0) as number;
-                const sizeLv   = (zUpg['node_size']   ?? 0) as number;
-                const rarityLv = (zUpg['node_rarity'] ?? 0) as number;
-                if (spawnLv > 0) {
-                  const ft = Math.floor(spawnLv / 100), rem = spawnLv % 100;
-                  const pct = ((ft > 0 ? 0.4 * (Math.pow(1.25, ft) - 1) : 0) + 0.001 * Math.pow(1.25, ft) * rem) * 100;
-                  chips.push({ emoji: '🌿', label: `+${pct.toFixed(2).replace(/\.?0+$/, '')}% spawn`, color: '#34d399' });
-                }
-                if (sizeLv > 0) {
-                  const ft = Math.floor(sizeLv / 100), rem = sizeLv % 100;
-                  const attempts = Math.round((ft > 0 ? 500 * (Math.pow(1.2, ft) - 1) : 0) + Math.pow(1.2, ft) * rem);
-                  chips.push({ emoji: '🪨', label: `+${attempts} attempts`, color: '#fb923c' });
-                }
-                if (rarityLv > 0) {
-                  const ft = Math.floor(rarityLv / 100), rem = rarityLv % 100;
-                  const pct = ((ft > 0 ? 0.75 * (Math.pow(1.2, ft) - 1) : 0) + 0.0015 * Math.pow(1.2, ft) * rem) * 100;
-                  chips.push({ emoji: '✨', label: `+${pct.toFixed(2).replace(/\.?0+$/, '')}% tier`, color: '#c084fc' });
-                }
+              // ── Zone Tower chips (node_spawn / node_size / node_rarity) ──
+              const spawnLv  = (zUpg['node_spawn']  ?? 0) as number;
+              const sizeLv   = (zUpg['node_size']   ?? 0) as number;
+              const rarityLv = (zUpg['node_rarity'] ?? 0) as number;
+              if (spawnLv > 0) {
+                const ft = Math.floor(spawnLv / 100), rem = spawnLv % 100;
+                const pct = ((ft > 0 ? 0.4 * (Math.pow(1.25, ft) - 1) : 0) + 0.001 * Math.pow(1.25, ft) * rem) * 100;
+                chips.push({ emoji: '🌿', label: `+${pct.toFixed(2).replace(/\.?0+$/, '')}% spawn`, color: '#34d399', group: 'zone' });
+              }
+              if (sizeLv > 0) {
+                const ft = Math.floor(sizeLv / 100), rem = sizeLv % 100;
+                const attempts = Math.round((ft > 0 ? 500 * (Math.pow(1.2, ft) - 1) : 0) + Math.pow(1.2, ft) * rem);
+                chips.push({ emoji: '🪨', label: `+${attempts} attempts`, color: '#fb923c', group: 'zone' });
+              }
+              if (rarityLv > 0) {
+                const ft = Math.floor(rarityLv / 100), rem = rarityLv % 100;
+                const pct = ((ft > 0 ? 0.75 * (Math.pow(1.2, ft) - 1) : 0) + 0.0015 * Math.pow(1.2, ft) * rem) * 100;
+                chips.push({ emoji: '✨', label: `+${pct.toFixed(2).replace(/\.?0+$/, '')}% tier`, color: '#c084fc', group: 'zone' });
+              }
+
+              // ── Gathering Tower chips (type-specific, global effect on every node of this type) ──
+              const baseLv = (gUpg[`${nt}_base`] ?? 0) as number;
+              const twinLv = (gUpg[`${nt}_twin`] ?? 0) as number;
+              const zerkLv = (gUpg[`${nt}_zerk`] ?? 0) as number;
+              const veinLv = (gUpg[`${nt}_vein`] ?? 0) as number;
+              if (baseLv > 0) chips.push({ emoji: '🌾', label: `+${baseLv * 5}% yield`,                                        color: '#4ade80', group: 'gather' });
+              if (twinLv > 0) chips.push({ emoji: '⚡', label: `${(twinLv * 0.5).toFixed(1).replace(/\.0$/, '')}% twin`,       color: '#fbbf24', group: 'gather' });
+              if (zerkLv > 0) chips.push({ emoji: '🔥', label: `${(zerkLv * 0.3).toFixed(1).replace(/\.0$/, '')}% rush`,       color: '#f97316', group: 'gather' });
+              if (veinLv > 0) chips.push({ emoji: '💎', label: `+${(veinLv * 0.5).toFixed(1).replace(/\.0$/, '')}% rare drop`, color: '#a78bfa', group: 'gather' });
+
+              // ── Rush active badge ──
+              const rushActive = (state.meadowRushUntil ?? 0) > Date.now();
+              if (rushActive) {
+                const secsLeft = Math.ceil(((state.meadowRushUntil ?? 0) - Date.now()) / 1000);
+                chips.push({ emoji: '🔥', label: `RUSH ×2 (${secsLeft}s)`, color: '#fbbf24', group: 'gather' });
               }
 
               if (chips.length === 0) return null;
+
+              const zoneChips    = chips.filter(c => c.group === 'zone');
+              const gatherChips  = chips.filter(c => c.group === 'gather');
+
               return (
                 <div
-                  className="flex items-center gap-2 px-4 flex-shrink-0"
-                  style={{ height: '32px', background: 'rgba(0,0,0,0.35)', borderBottom: `1px solid ${nInfo.color}18` }}
+                  className="flex items-center gap-2 px-3 flex-shrink-0 overflow-x-auto"
+                  style={{ height: '34px', background: 'rgba(0,0,0,0.40)', borderBottom: `1px solid ${nInfo.color}18`, scrollbarWidth: 'none' }}
                 >
-                  <span className="text-[9px] font-black uppercase tracking-[0.2em] flex-shrink-0" style={{ color: nInfo.color + '66' }}>
-                    🏰 Tower
-                  </span>
-                  <div className="flex items-center gap-2 overflow-x-auto" style={{ scrollbarWidth: 'none' }}>
-                    {chips.map((c, i) => (
-                      <span key={i} className="text-[11px] font-bold tabular-nums whitespace-nowrap" style={{ color: c.color }}>
-                        {c.emoji} {c.label}
-                      </span>
-                    ))}
-                  </div>
+                  {zoneChips.length > 0 && (
+                    <>
+                      <span className="text-[9px] font-black uppercase tracking-[0.18em] flex-shrink-0" style={{ color: '#6366f188' }}>🏰 Zone</span>
+                      {zoneChips.map((c, i) => (
+                        <span key={`z${i}`} className="text-[11px] font-bold tabular-nums whitespace-nowrap flex-shrink-0" style={{ color: c.color }}>
+                          {c.emoji} {c.label}
+                        </span>
+                      ))}
+                    </>
+                  )}
+                  {zoneChips.length > 0 && gatherChips.length > 0 && (
+                    <span className="flex-shrink-0 text-[10px]" style={{ color: 'rgba(255,255,255,0.12)' }}>│</span>
+                  )}
+                  {gatherChips.length > 0 && (
+                    <>
+                      <span className="text-[9px] font-black uppercase tracking-[0.18em] flex-shrink-0" style={{ color: '#4ade8088' }}>🌿 Gather</span>
+                      {gatherChips.map((c, i) => (
+                        <span key={`g${i}`} className="text-[11px] font-bold tabular-nums whitespace-nowrap flex-shrink-0" style={{ color: c.color }}>
+                          {c.emoji} {c.label}
+                        </span>
+                      ))}
+                    </>
+                  )}
                 </div>
               );
             })()}

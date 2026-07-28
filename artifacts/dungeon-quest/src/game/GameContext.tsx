@@ -1605,6 +1605,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       let finalAmount = action.payload.amount;
       if (fBaseLv > 0 && finalAmount > 0) finalAmount = finalAmount * (1 + 0.05 * fBaseLv);
       if (fTwinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fTwinLv) finalAmount *= 2;
+      // Gather Rush (Zerk upgrade): if a rush is already active from a previous trigger, double yield
+      if ((state.meadowRushUntil ?? 0) > Date.now() && finalAmount > 0) finalAmount *= 2;
       // Gather Rage tonic — multiply item yield
       const gatherRageTicksLeft = state.gatherRagePotionTicksLeft ?? 0;
       const gatherRageActive = gatherRageTicksLeft > 0;
