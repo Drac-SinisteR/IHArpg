@@ -44,8 +44,8 @@ function rollYield(level: number): number {
   return min + Math.floor(Math.random() * (max - min + 1));
 }
 
-function fmtRes(n: number): string {
-  return n.toLocaleString('en-US');
+function fmtRes(n: number | undefined): string {
+  return (n ?? 0).toLocaleString('en-US');
 }
 
 let popupId = 0;
@@ -145,36 +145,42 @@ export function MeadowZone() {
   }, [state.dropLog]);
 
   // ── ACTIVE GATHERING VIEW ──────────────────────────────────────────────────
-  if (activeNode !== null) {
-    const nodeInfo = NODES.find(n => n.key === activeNode)!;
-    const level    = nodeLevel[activeNode];
-    const xp       = nodeXp[activeNode];
+  // Use autoNode as fallback so the view stays visible during the 280ms
+  // gap between COMPLETE_GATHER (nulls activeNode) and the auto-restart.
+  const displayNode = activeNode ?? autoNode;
+  if (displayNode !== null) {
+    const nodeInfo = NODES.find(n => n.key === displayNode)!;
+    const level    = nodeLevel[displayNode];
+    const xp       = nodeXp[displayNode];
     const xpReq    = Math.floor(41 * Math.pow(2, level - 1));
     const xpPct    = Math.min(100, (xp / xpReq) * 100);
-    const stock    = resources[activeNode];
+    const stock    = resources[displayNode];
     const border   = `${nodeInfo.color}88`;
 
     const nodeRush    = (state.meadowRushUntil ?? 0) > now;
     const curGatherMs = nodeRush ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
-    const elapsed     = gatherStart !== null
+    // Only show progress when actively gathering (not in the brief restart gap)
+    const elapsed     = activeNode !== null && gatherStart !== null
       ? Math.min(curGatherMs, now - gatherStart)
       : 0;
     const gatherPct      = (elapsed / curGatherMs) * 100;
-    const gatherSecsLeft = Math.max(0, Math.ceil((curGatherMs - elapsed) / 1000));
+    const gatherSecsLeft = activeNode !== null
+      ? Math.max(0, Math.ceil((curGatherMs - elapsed) / 1000))
+      : curGatherMs / 1000;
 
-    // Float popups for the active node
-    const activePopups = popups.filter(p => p.nodeKey === activeNode);
+    // Float popups for the display node
+    const activePopups = popups.filter(p => p.nodeKey === displayNode);
     const lastPop  = activePopups[activePopups.length - 1] ?? null;
     const showOmega = lastPop?.type === 'omega';
     const showCrit  = lastPop?.type === 'crit' && !showOmega;
 
-    // Drop feed filtered to active node
-    const activeFeed = gatherDrops.filter(e => e.source.includes(activeNode));
+    // Drop feed filtered to display node
+    const activeFeed = gatherDrops.filter(e => e.source.includes(displayNode));
 
     return (
       <div
-        className="absolute inset-0 flex flex-col zone-meadow"
-        style={{ background: 'rgba(0,10,5,0.94)', backdropFilter: 'blur(3px)' }}
+        className="flex flex-col h-full zone-meadow"
+        style={{ position: 'relative', overflow: 'hidden', background: 'rgba(0,10,5,0.94)' }}
       >
         {/* ── OMEGA flash ── */}
         <AnimatePresence>
