@@ -1677,7 +1677,7 @@ function spawnGenericMidBoss(zoneId: number): EnemyStats {
   };
 }
 
-export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Record<string, number> = {}): EnemyStats {
+export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Record<string, number> = {}, levelOverride?: number): EnemyStats {
   const killsToAdvance = ZONES[zoneId]?.killsToAdvance ?? Infinity;
 
   // Zone boss: always the very last enemy of the zone (must be defeated to advance)
@@ -1782,7 +1782,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   const template = templates[Math.floor(Math.random() * templates.length)];
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
-  const level = zoneBaseLevel(zoneId) + template.baseLevel + variance + killBonus;
+  const level = levelOverride ?? (zoneBaseLevel(zoneId) + template.baseLevel + variance + killBonus);
   const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
