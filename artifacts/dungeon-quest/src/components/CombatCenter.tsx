@@ -1312,7 +1312,10 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               className="absolute inset-0 w-full h-full object-contain select-none"
             />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
+              <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(148,163,184,0.45)', userSelect: 'none' }}>
+                🖼 Image Coming Soon
+              </span>
               <EnemySprite emoji={enemy.emoji} category={enemy.category} phase={phase} isDead={enemyDead} />
             </div>
           )}
