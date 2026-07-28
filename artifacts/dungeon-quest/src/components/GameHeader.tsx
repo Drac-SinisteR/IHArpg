@@ -12,7 +12,7 @@ function zoneLabel(zoneId: number): string {
   return ZONES[zoneId]?.name ?? `Zone ${zoneId + 1}`;
 }
 
-const fmtBig = (n: number): string => n.toLocaleString('en-US');
+const fmtBig = (n: number): string => Math.round(n).toLocaleString('en-US');
 
 const fmtLvl = (n: number): string => n.toLocaleString('en-US');
 

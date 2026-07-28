@@ -123,7 +123,7 @@ export function CraftFailPopup() {
                 Materials consumed — <span style={{ color: '#f87171', fontWeight: 700 }}>nothing gained.</span>
               </div>
               <div style={{ fontSize: '13px', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <span style={{ color: '#a78bfa', fontWeight: 700 }}>+{toast.xpGained} {toast.skillName} XP</span>
+                <span style={{ color: '#a78bfa', fontWeight: 700 }}>+{Math.floor(toast.xpGained)} {toast.skillName} XP</span>
                 <span style={{ color: 'rgba(50,65,85,0.8)' }}>·</span>
                 <span style={{ color: '#5a7080' }}>25% consolation</span>
               </div>

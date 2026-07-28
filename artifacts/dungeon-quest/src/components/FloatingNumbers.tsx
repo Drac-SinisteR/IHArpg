@@ -3,6 +3,14 @@ import { createPortal } from 'react-dom';
 import { useGame } from '@/game/useGame';
 import type { FloatingNumber } from '@/game/types';
 
+function fmtDmg(n: number): string {
+  const v = Math.round(n);
+  if (v >= 1_000_000_000) return (v / 1_000_000_000).toFixed(3).replace(/\.?0+$/, '') + 'B';
+  if (v >= 1_000_000)     return (v / 1_000_000).toFixed(3).replace(/\.?0+$/, '') + 'M';
+  if (v >= 10_000)        return (v / 1_000).toFixed(3).replace(/\.?0+$/, '') + 'K';
+  return v.toLocaleString('en-US');
+}
+
 /* ── Inline variant — anchored to the parent's coordinate space ── */
 function InlineItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number) => void }) {
   useEffect(() => {
@@ -32,7 +40,7 @@ function InlineItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number)
                     : '0 0 12px rgba(253,224,71,0.9), 0 0 24px rgba(234,179,8,0.6), 0 2px 4px rgba(0,0,0,1)',
                 }}
               >
-                {num.value}
+                {fmtDmg(num.value)}
               </span>
               <span
                 className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5 rounded"
@@ -59,7 +67,7 @@ function InlineItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number)
     >
       <div style={{ transform: 'translateX(-50%)' }}>
         <div className={`float-number ${color} text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]`}>
-          -{num.value}
+          -{fmtDmg(num.value)}
         </div>
       </div>
     </div>
@@ -93,7 +101,7 @@ function PortalItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number)
                 : '0 0 12px rgba(253,224,71,0.9), 0 0 24px rgba(234,179,8,0.6), 0 2px 4px rgba(0,0,0,1)',
             }}
           >
-            {num.value}
+            {fmtDmg(num.value)}
           </span>
           <span
             className="text-[12px] font-black uppercase tracking-widest px-2 py-0.5 rounded"
@@ -116,7 +124,7 @@ function PortalItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number)
       className={`float-number absolute ${color} text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] pointer-events-none select-none`}
       style={{ left: `${viewportX}%`, bottom: '60%' }}
     >
-      -{num.value}
+      -{fmtDmg(num.value)}
     </div>
   );
 }

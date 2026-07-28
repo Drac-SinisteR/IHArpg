@@ -1654,7 +1654,7 @@ function CraftingTab() {
             <span className="font-bold" style={{ color: G.accent }}>Lv.{cLvl}</span>
           </span>
           <span className="text-sm" style={{ color: G.boneDim }}>{failPct.toFixed(1)}% fail · {upgradePct.toFixed(2)}% bonus</span>
-          <span className="ml-auto text-sm tabular-nums" style={{ color: G.boneDim }}>{cXp}/{xpNeeded} XP</span>
+          <span className="ml-auto text-sm tabular-nums" style={{ color: G.boneDim }}>{Math.floor(cXp)}/{xpNeeded} XP</span>
         </div>
         <div className="h-0.5" style={{ background: 'rgba(255,255,255,0.04)' }}>
           <div className="h-full transition-all duration-500" style={{ width: `${xpPct}%`, background: 'linear-gradient(90deg, #c2410c, #fb923c)' }} />
@@ -4953,7 +4953,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           </div>
                           <div style={{ display: 'flex', gap: '10px', marginTop: '2px', fontSize: '14px', color: G.boneDim }}>
                             <span style={{ color: G.boneDim }}>{skillNames[entry.skill] ?? entry.skill}</span>
-                            <span style={{ color: '#a78bfa' }}>+{entry.xpGained} XP</span>
+                            <span style={{ color: '#a78bfa' }}>+{Math.floor(entry.xpGained)} XP</span>
                             {!skillLeveled && (
                               <span>Lv.{entry.skillLevelAfter}</span>
                             )}
@@ -5842,7 +5842,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div>
                         <div className="flex justify-between text-xs mb-0.5" style={{ color: G.boneDim }}>
                           <span>XP to next level</span>
-                          <span className="tabular-nums">{cXp} / {xpNeeded}</span>
+                          <span className="tabular-nums">{Math.floor(cXp)} / {xpNeeded}</span>
                         </div>
                         <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
                           <div className="h-full rounded-full transition-all duration-500"
@@ -6462,7 +6462,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                         <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
                           <div className="h-full rounded-full transition-all duration-500" style={{ width: `${pct}%`, background: `linear-gradient(90deg,${color}70,${color})` }} />
                         </div>
-                        <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{xp}/{xpNeeded} XP</span>
+                        <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{Math.floor(xp)}/{xpNeeded} XP</span>
                       </div>
                     </div>
                   );
@@ -6497,7 +6497,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
                         <div className="h-full rounded-full transition-all duration-500" style={{ width: `${encXpPct}%`, background: 'linear-gradient(90deg,rgba(192,132,252,0.6),#c084fc)' }} />
                       </div>
-                      <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{encXp}/{encXpNeeded} XP · +1 per success</span>
+                      <span className="text-sm tabular-nums" style={{ color: G.boneDim }}>{Math.floor(encXp)}/{encXpNeeded} XP · +1 per success</span>
                     </div>
                   </div>
                 );

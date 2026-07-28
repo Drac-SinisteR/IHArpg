@@ -2799,11 +2799,29 @@ export function GameProvider({ userId, children }: { userId: string; children: R
   }
 
   useEffect(() => {
-    const TEN_SECONDS = 10 * 1000;
+    // Periodic auto-save every 3 s, guarded so only one save is in-flight at a time
+    let inFlight = false;
+    async function guardedSave() {
+      if (inFlight) return;
+      inFlight = true;
+      try { await saveWithTime(); } finally { inFlight = false; }
+    }
+
+    // Best-effort flush when the tab hides or the page unloads.
+    // Uses saveWithTime directly (keepalive:true) so the request survives tab close.
+    function onHidden() {
+      if (document.visibilityState === 'hidden') saveWithTime();
+    }
+
     window.addEventListener('beforeunload', saveWithTime);
-    const interval = setInterval(saveWithTime, TEN_SECONDS);
+    window.addEventListener('pagehide', saveWithTime);         // mobile / bfcache
+    document.addEventListener('visibilitychange', onHidden);   // tab switch / minimize
+
+    const interval = setInterval(guardedSave, 3_000);
     return () => {
       window.removeEventListener('beforeunload', saveWithTime);
+      window.removeEventListener('pagehide', saveWithTime);
+      document.removeEventListener('visibilitychange', onHidden);
       clearInterval(interval);
     };
   }, []);

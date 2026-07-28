@@ -493,7 +493,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                 {/* Gathered */}
                 <div className="leading-none">
                   <div className="text-[26px] font-black tabular-nums" style={{ color: nInfo.color }}>
-                    +{fn.gathered}
+                    +{Math.floor(fn.gathered)}
                   </div>
                   <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
                     {nInfo.resource} gathered
