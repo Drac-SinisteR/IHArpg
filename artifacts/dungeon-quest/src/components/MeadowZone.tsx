@@ -315,19 +315,12 @@ export function MeadowZone() {
             <div style={{ height: '1px', background: `${nodeInfo.color}22` }} />
 
             {/* Stock counter */}
-            <div className="flex items-center justify-between">
-              <div className="leading-none">
-                <div className="text-[26px] font-black tabular-nums" style={{ color: nodeInfo.color }}>
-                  {fmtRes(stock)}
-                </div>
-                <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
-                  {nodeInfo.resource} stocked
-                </div>
+            <div className="leading-none">
+              <div className="text-[26px] font-black tabular-nums" style={{ color: nodeInfo.color }}>
+                {fmtRes(stock)}
               </div>
-              <div className="flex flex-col items-center px-3 py-1.5 rounded-xl"
-                style={{ background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.18)' }}>
-                <span className="text-[13px] font-black leading-none" style={{ color: '#4ade80' }}>∞</span>
-                <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: '#8aa8c0' }}>endless</span>
+              <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
+                {nodeInfo.resource} stocked
               </div>
             </div>
 

@@ -490,23 +490,13 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                 {/* Divider */}
                 <div style={{ height: '1px', background: `${nInfo.color}22` }} />
 
-                {/* Gathered + attempts */}
-                <div className="flex items-center justify-between">
-                  <div className="leading-none">
-                    <div className="text-[26px] font-black tabular-nums" style={{ color: nInfo.color }}>
-                      +{fn.gathered}
-                    </div>
-                    <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
-                      {nInfo.resource} gathered
-                    </div>
+                {/* Gathered */}
+                <div className="leading-none">
+                  <div className="text-[26px] font-black tabular-nums" style={{ color: nInfo.color }}>
+                    +{fn.gathered}
                   </div>
-                  <div className="flex flex-col items-center px-3 py-1.5 rounded-xl"
-                    style={{ background: fn.attemptsLeft <= 2 ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.05)', border: `1px solid ${fn.attemptsLeft <= 2 ? 'rgba(239,68,68,0.35)' : 'rgba(255,255,255,0.08)'}` }}>
-                    <span className="text-[24px] font-black tabular-nums leading-none"
-                      style={{ color: fn.attemptsLeft <= 2 ? '#f87171' : '#e2e8f0' }}>
-                      {fn.attemptsLeft}
-                    </span>
-                    <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: '#8aa8c0' }}>left</span>
+                  <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
+                    {nInfo.resource} gathered
                   </div>
                 </div>
 
@@ -540,8 +530,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                 {/* Divider */}
                 <div style={{ height: '1px', background: `${nInfo.color}22` }} />
 
-                {/* Auto toggle + Leave */}
-                <div className="flex gap-2">
+                {/* Auto toggle + ticks left + Leave */}
+                <div className="flex gap-2 items-stretch">
                   <button
                     onClick={() => setFieldAutoGather(a => !a)}
                     className="flex-1 py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest transition-all active:scale-95"
@@ -554,6 +544,18 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   >
                     ⚡ {fieldAutoGather ? 'Auto On' : 'Auto Off'}
                   </button>
+                  <div className="flex flex-col items-center justify-center px-2.5 rounded-xl"
+                    style={{
+                      background: fn.attemptsLeft <= 2 ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.05)',
+                      border: `1px solid ${fn.attemptsLeft <= 2 ? 'rgba(239,68,68,0.35)' : 'rgba(255,255,255,0.08)'}`,
+                      minWidth: '42px',
+                    }}>
+                    <span className="text-[18px] font-black tabular-nums leading-none"
+                      style={{ color: fn.attemptsLeft <= 2 ? '#f87171' : '#e2e8f0' }}>
+                      {fn.attemptsLeft}
+                    </span>
+                    <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#8aa8c0' }}>left</span>
+                  </div>
                   <button
                     onClick={() => { setFieldAutoGather(false); dispatch({ type: 'FIELD_NODE_LEAVE' }); }}
                     className="py-2.5 px-3 rounded-xl text-[12px] font-black uppercase tracking-widest transition-all active:scale-95"
