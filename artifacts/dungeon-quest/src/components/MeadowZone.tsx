@@ -57,6 +57,7 @@ export function MeadowZone() {
   const [popups, setPopups]     = useState<GatherPopup[]>([]);
 
   const [feedSize, setFeedSize] = useState<'sm' | 'md' | 'lg'>('sm');
+  const [feedOpen, setFeedOpen] = useState(false);
 
   const autoNodeRef   = useRef<NodeKey | null>(null);
   autoNodeRef.current = autoNode;
@@ -599,13 +600,14 @@ export function MeadowZone() {
         borderTop: '1px solid rgba(74,98,120,0.4)',
         background: 'rgba(5,7,12,0.99)',
       }}>
-        {/* header */}
+        {/* header — clicking toggles open/closed; size button only appears when open */}
         <div style={{
           flexShrink: 0,
           display: 'flex', alignItems: 'center', gap: '6px',
           padding: '4px 10px',
-          borderBottom: '1px solid rgba(40,55,75,0.35)',
-        }}>
+          borderBottom: feedOpen ? '1px solid rgba(40,55,75,0.35)' : 'none',
+          cursor: 'pointer',
+        }} onClick={() => setFeedOpen(o => !o)}>
           <span style={{ fontSize: '10px', fontWeight: 900, color: '#b0d8c8', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
             ⛏ Drop Feed
           </span>
@@ -614,21 +616,26 @@ export function MeadowZone() {
               last {Math.min(gatherDrops.length, 30)}
             </span>
           )}
-          <button
-            onClick={() => setFeedSize(s => s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm')}
-            title={feedSize === 'sm' ? 'Expand' : feedSize === 'md' ? 'Maximise' : 'Collapse'}
-            style={{
-              marginLeft: 'auto', fontSize: '11px', fontWeight: 900, padding: '1px 8px', borderRadius: '3px',
-              background: 'rgba(74,98,120,0.2)', border: '1px solid rgba(74,98,120,0.4)',
-              color: '#b0d8c8', cursor: 'pointer', letterSpacing: '0.04em',
-            }}
-          >
-            {feedSize === 'sm' ? '▲ More' : feedSize === 'md' ? '▲▲ Max' : '▼ Less'}
-          </button>
+          {feedOpen && (
+            <button
+              onClick={e => { e.stopPropagation(); setFeedSize(s => s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm'); }}
+              title={feedSize === 'sm' ? 'Expand' : feedSize === 'md' ? 'Maximise' : 'Collapse'}
+              style={{
+                fontSize: '11px', fontWeight: 900, padding: '1px 8px', borderRadius: '3px',
+                background: 'rgba(74,98,120,0.2)', border: '1px solid rgba(74,98,120,0.4)',
+                color: '#b0d8c8', cursor: 'pointer', letterSpacing: '0.04em',
+              }}
+            >
+              {feedSize === 'sm' ? '▲ More' : feedSize === 'md' ? '▲▲ Max' : '▼ Less'}
+            </button>
+          )}
+          <span style={{ marginLeft: 'auto', fontSize: '10px', color: 'rgba(176,216,200,0.5)' }}>
+            {feedOpen ? '▼' : '▲'}
+          </span>
         </div>
 
-        {/* rows */}
-        <div style={{
+        {/* rows — only rendered when open */}
+        {feedOpen && <div style={{
           flex: 1,
           height: feedSize === 'sm' ? '126px' : feedSize === 'md' ? '260px' : undefined,
           minHeight: feedSize === 'sm' ? '126px' : feedSize === 'md' ? '260px' : 0,
@@ -677,7 +684,7 @@ export function MeadowZone() {
               })}
             </AnimatePresence>
           )}
-        </div>
+        </div>}
       </div>
 
     </div>
