@@ -2,84 +2,127 @@ import { Router } from "express";
 import { getAuth } from "@clerk/express";
 import { pool } from "../lib/db";
 
-const GLOBAL_GATHER_GOAL = 25_000;
-
 const router = Router();
+
+/** Tier goal: tier 1 = 100,000 · tier 10 = 10,000 */
+function tierGoal(tier: number): number {
+  return (11 - tier) * 10_000;
+}
+
+/**
+ * Roll the next random tier.
+ * Geometric weights: tier 1 = 512, tier 2 = 256 … tier 10 = 1 (total 1023).
+ * Tier 1 spawns ~50% of the time; tier 10 ~0.1%.
+ */
+function rollNextTier(): number {
+  const weights = [512, 256, 128, 64, 32, 16, 8, 4, 2, 1];
+  const total = weights.reduce((a, b) => a + b, 0); // 1023
+  let r = Math.floor(Math.random() * total);
+  for (let i = 0; i < weights.length; i++) {
+    if (r < weights[i]) return i + 1;
+    r -= weights[i];
+  }
+  return 1;
+}
 
 let tableReady = false;
 async function ensureTable() {
   if (tableReady) return;
   await pool.query(`
     CREATE TABLE IF NOT EXISTS meadow_gather_pool (
-      id          INT PRIMARY KEY DEFAULT 1,
-      total_ticks BIGINT  NOT NULL DEFAULT 0,
-      goal        INT     NOT NULL DEFAULT ${GLOBAL_GATHER_GOAL},
-      started_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      id           INT PRIMARY KEY DEFAULT 1,
+      total_ticks  BIGINT      NOT NULL DEFAULT 0,
+      current_tier INT         NOT NULL DEFAULT 1,
+      started_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       CHECK (id = 1)
     )
   `);
+  // Migrate: add current_tier if it doesn't exist yet
   await pool.query(`
-    INSERT INTO meadow_gather_pool (id, total_ticks, goal, started_at)
-    VALUES (1, 0, ${GLOBAL_GATHER_GOAL}, NOW())
+    ALTER TABLE meadow_gather_pool
+    ADD COLUMN IF NOT EXISTS current_tier INT NOT NULL DEFAULT 1
+  `);
+  // Seed the single row if missing
+  await pool.query(`
+    INSERT INTO meadow_gather_pool (id, total_ticks, current_tier, started_at)
+    VALUES (1, 0, 1, NOW())
     ON CONFLICT (id) DO NOTHING
   `);
   tableReady = true;
 }
 
-/** Increment global gather tick count. Requires auth. */
+function buildResponse(ticks: number, tier: number, justRolledTier?: number) {
+  const goal   = tierGoal(tier);
+  const filled = ticks >= goal;
+  const pct    = Math.min(100, (ticks / goal) * 100);
+  return { ticks, goal, tier, filled, pct, ...(justRolledTier !== undefined ? { nextTier: justRolledTier } : {}) };
+}
+
+/** Contribute one gather tick to the global community pool. Requires auth. */
 router.post("/tick", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
   await ensureTable();
 
-  const result = await pool.query(`
-    UPDATE meadow_gather_pool
-    SET total_ticks = total_ticks + 1
-    WHERE id = 1
-    RETURNING total_ticks, goal
-  `);
-
-  const row = result.rows[0];
-  const ticks = Number(row.total_ticks);
-  const goal  = Number(row.goal);
-  const filled = ticks >= goal;
-
-  res.json({ ticks, goal, filled, pct: Math.min(100, (ticks / goal) * 100) });
-});
-
-/** Read current pool status (no auth required — displayed to all). */
-router.get("/status", async (_req, res): Promise<void> => {
-  await ensureTable();
-
-  const result = await pool.query(
-    `SELECT total_ticks, goal, started_at FROM meadow_gather_pool WHERE id = 1`,
+  // Read current state first
+  const { rows } = await pool.query<{ total_ticks: string; current_tier: number }>(
+    `SELECT total_ticks, current_tier FROM meadow_gather_pool WHERE id = 1`,
   );
+  const row  = rows[0];
+  let ticks  = Number(row.total_ticks) + 1;
+  let tier   = row.current_tier;
+  const goal = tierGoal(tier);
 
-  if (result.rows.length === 0) {
-    res.json({ ticks: 0, goal: GLOBAL_GATHER_GOAL, filled: false, pct: 0, startedAt: null });
+  if (ticks >= goal) {
+    // Tier complete — roll next tier and reset
+    const nextTier = rollNextTier();
+    await pool.query(
+      `UPDATE meadow_gather_pool
+       SET total_ticks = 0, current_tier = $1, started_at = NOW()
+       WHERE id = 1`,
+      [nextTier],
+    );
+    res.json({ ...buildResponse(goal, tier), filled: true, nextTier, tierComplete: true });
     return;
   }
 
-  const { total_ticks, goal, started_at } = result.rows[0];
-  const ticks = Number(total_ticks);
-  const g     = Number(goal);
-  res.json({ ticks, goal: g, filled: ticks >= g, pct: Math.min(100, (ticks / g) * 100), startedAt: started_at });
+  // Normal increment
+  await pool.query(
+    `UPDATE meadow_gather_pool SET total_ticks = $1 WHERE id = 1`,
+    [ticks],
+  );
+  res.json(buildResponse(ticks, tier));
 });
 
-/** Reset the pool (admin only). */
+/** Read current pool status (no auth required). */
+router.get("/status", async (_req, res): Promise<void> => {
+  await ensureTable();
+  const { rows } = await pool.query<{ total_ticks: string; current_tier: number; started_at: string }>(
+    `SELECT total_ticks, current_tier, started_at FROM meadow_gather_pool WHERE id = 1`,
+  );
+  if (rows.length === 0) {
+    res.json(buildResponse(0, 1));
+    return;
+  }
+  const { total_ticks, current_tier, started_at } = rows[0];
+  const ticks = Number(total_ticks);
+  res.json({ ...buildResponse(ticks, current_tier), startedAt: started_at });
+});
+
+/** Admin: manually reset the pool (set a specific tier or roll one). */
 router.post("/reset", async (req, res): Promise<void> => {
-  const { secret } = req.body as { secret?: string };
+  const { secret, tier } = req.body as { secret?: string; tier?: number };
   if (secret !== process.env.ADMIN_SECRET) {
     res.status(403).json({ error: "Forbidden" }); return;
   }
   await ensureTable();
-  await pool.query(`
-    UPDATE meadow_gather_pool
-    SET total_ticks = 0, started_at = NOW()
-    WHERE id = 1
-  `);
-  res.json({ ok: true });
+  const nextTier = (typeof tier === "number" && tier >= 1 && tier <= 10) ? tier : rollNextTier();
+  await pool.query(
+    `UPDATE meadow_gather_pool SET total_ticks = 0, current_tier = $1, started_at = NOW() WHERE id = 1`,
+    [nextTier],
+  );
+  res.json({ ok: true, tier: nextTier, goal: tierGoal(nextTier) });
 });
 
 export default router;

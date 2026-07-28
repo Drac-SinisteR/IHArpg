@@ -45,12 +45,25 @@ function rollYield(level: number): number {
 }
 
 function fmtRes(n: number | undefined): string {
-  return (n ?? 0).toLocaleString('en-US');
+  return (n ?? 0).toLocaleString('en-US', { maximumFractionDigits: 3 });
 }
 
 let popupId = 0;
 
-interface GlobalPool { ticks: number; goal: number; filled: boolean; pct: number; }
+interface GlobalPool { ticks: number; goal: number; tier: number; filled: boolean; pct: number; }
+
+const TIER_COLORS: Record<number, string> = {
+  1: '#4ade80', 2: '#86efac', 3: '#38bdf8', 4: '#60a5fa',
+  5: '#a78bfa', 6: '#c084fc', 7: '#f472b6', 8: '#fb923c',
+  9: '#fbbf24', 10: '#fde047',
+};
+const TIER_LABELS: Record<number, string> = {
+  1: 'Common', 2: 'Uncommon', 3: 'Rare', 4: 'Very Rare',
+  5: 'Epic', 6: 'Ultra Rare', 7: 'Mythic', 8: 'Ancient',
+  9: 'Legendary', 10: 'Celestial',
+};
+function tierColor(t: number) { return TIER_COLORS[t] ?? '#4ade80'; }
+function tierLabel(t: number) { return TIER_LABELS[t] ?? `Tier ${t}`; }
 
 export function MeadowZone() {
   const { state, dispatch, playerBoost } = useGame();
@@ -61,7 +74,8 @@ export function MeadowZone() {
   const [feedSize, setFeedSize] = useState<'sm' | 'md' | 'lg'>('sm');
   const [feedOpen, setFeedOpen] = useState(false);
 
-  const [globalPool, setGlobalPool] = useState<GlobalPool>({ ticks: 0, goal: 25000, filled: false, pct: 0 });
+  const [globalPool, setGlobalPool] = useState<GlobalPool>({ ticks: 0, goal: 100000, tier: 1, filled: false, pct: 0 });
+  const [tierToast, setTierToast]   = useState<{ fromTier: number; toTier: number } | null>(null);
   const globalFilledRef = useRef(false);
 
   const autoNodeRef   = useRef<NodeKey | null>(null);
@@ -85,11 +99,7 @@ export function MeadowZone() {
   useEffect(() => {
     function applyPool(data: GlobalPool) {
       setGlobalPool(data);
-      if (data.filled && !globalFilledRef.current) {
-        globalFilledRef.current = true;
-        dispatch({ type: 'MEADOW_GLOBAL_GOAL_MET' });
-      }
-      if (!data.filled) globalFilledRef.current = false;
+      // Tiers auto-cycle on the server — no kick-back needed here
     }
     function poll() {
       fetch('/api/meadow/status')
@@ -100,7 +110,7 @@ export function MeadowZone() {
     poll();
     const id = setInterval(poll, 5000);
     return () => clearInterval(id);
-  }, [dispatch]);
+  }, []);
 
   // ── Gather tick timer ────────────────────────────────────────────────────────
   useEffect(() => {
@@ -133,10 +143,17 @@ export function MeadowZone() {
           .then(r => r.ok ? r.json() : null)
           .then(data => {
             if (!data) return;
-            setGlobalPool(data as GlobalPool);
-            if ((data as GlobalPool).filled && !globalFilledRef.current) {
-              globalFilledRef.current = true;
-              dispatch({ type: 'MEADOW_GLOBAL_GOAL_MET' });
+            const d = data as GlobalPool & { tierComplete?: boolean; nextTier?: number };
+            if (d.tierComplete && d.nextTier !== undefined) {
+              // Tier complete — show toast then re-fetch the fresh status (new tier)
+              setTierToast({ fromTier: d.tier, toTier: d.nextTier });
+              setTimeout(() => setTierToast(null), 6000);
+              fetch('/api/meadow/status')
+                .then(r => r.ok ? r.json() : null)
+                .then(s => { if (s) setGlobalPool(s as GlobalPool); })
+                .catch(() => {});
+            } else {
+              setGlobalPool(d);
             }
           })
           .catch(() => {});
@@ -217,11 +234,59 @@ export function MeadowZone() {
     // Drop feed filtered to display node
     const activeFeed = gatherDrops.filter(e => e.source.includes(displayNode));
 
+    const tc = tierColor(globalPool.tier);
     return (
       <div
         className="flex flex-col h-full zone-meadow"
         style={{ position: 'relative', overflow: 'hidden', background: 'rgba(0,10,5,0.94)' }}
       >
+        {/* ── TIER-COMPLETE TOAST ── */}
+        <AnimatePresence>
+          {tierToast && (
+            <motion.div
+              key="tier-toast"
+              className="absolute top-2 left-1/2 z-50 px-4 py-2 rounded-xl text-center pointer-events-none"
+              style={{
+                transform: 'translateX(-50%)',
+                background: `${tierColor(tierToast.toTier)}18`,
+                border: `1px solid ${tierColor(tierToast.toTier)}55`,
+                boxShadow: `0 0 20px ${tierColor(tierToast.toTier)}44`,
+                minWidth: '220px',
+              }}
+              initial={{ opacity: 0, y: -12, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+            >
+              <div className="text-[13px] font-black" style={{ color: tierColor(tierToast.fromTier) }}>
+                🎉 Tier {tierToast.fromTier} {tierLabel(tierToast.fromTier)} Complete!
+              </div>
+              <div className="text-[11px] mt-0.5 font-semibold" style={{ color: tierColor(tierToast.toTier) }}>
+                ✦ New Tier {tierToast.toTier} {tierLabel(tierToast.toTier)} Spawned
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── COMMUNITY GOAL BAR (active view) ── */}
+        <div style={{ flexShrink: 0, padding: '5px 10px 4px', background: 'rgba(0,8,4,0.96)', borderBottom: `1px solid ${tc}22` }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
+            <span style={{ fontSize: '10px', fontWeight: 900, color: tc, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
+              🌐 Tier {globalPool.tier} — {tierLabel(globalPool.tier)} Meadow
+            </span>
+            <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(195,215,235,0.75)', fontVariantNumeric: 'tabular-nums' }}>
+              {globalPool.ticks.toLocaleString('en-US')} / {globalPool.goal.toLocaleString('en-US')}
+            </span>
+          </div>
+          <div style={{ height: '5px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.5)' }}>
+            <motion.div
+              style={{ height: '100%', background: `linear-gradient(90deg, ${tc}55, ${tc})`, boxShadow: `0 0 6px ${tc}55` }}
+              animate={{ width: `${globalPool.pct}%` }}
+              transition={{ duration: 0.5, ease: 'easeOut' }}
+            />
+          </div>
+        </div>
+
         {/* ── OMEGA flash ── */}
         <AnimatePresence>
           {omegaPopup && (
@@ -487,6 +552,34 @@ export function MeadowZone() {
   return (
     <div className="flex flex-col h-full zone-meadow" style={{ position: 'relative', overflow: 'hidden', background: 'rgba(6,8,14,0.99)' }}>
 
+      {/* ── TIER-COMPLETE TOAST (idle view) ── */}
+      <AnimatePresence>
+        {tierToast && (
+          <motion.div
+            key="tier-toast-idle"
+            className="absolute top-10 left-1/2 z-50 px-4 py-2 rounded-xl text-center pointer-events-none"
+            style={{
+              transform: 'translateX(-50%)',
+              background: `${tierColor(tierToast.toTier)}18`,
+              border: `1px solid ${tierColor(tierToast.toTier)}55`,
+              boxShadow: `0 0 20px ${tierColor(tierToast.toTier)}44`,
+              minWidth: '220px',
+            }}
+            initial={{ opacity: 0, y: -12, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 22 }}
+          >
+            <div className="text-[13px] font-black" style={{ color: tierColor(tierToast.fromTier) }}>
+              🎉 Tier {tierToast.fromTier} {tierLabel(tierToast.fromTier)} Complete!
+            </div>
+            <div className="text-[11px] mt-0.5 font-semibold" style={{ color: tierColor(tierToast.toTier) }}>
+              ✦ New Tier {tierToast.toTier} {tierLabel(tierToast.toTier)} Spawned
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* ── COMMAND HEADER ── */}
       <div style={{ flexShrink: 0, background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', zIndex: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 10px', flexWrap: 'wrap' }}>
@@ -497,27 +590,32 @@ export function MeadowZone() {
           </span>
         </div>
 
-        {/* ── GLOBAL COMMUNITY GOAL BAR ── */}
+        {/* ── COMMUNITY GOAL BAR (idle view) ── */}
         <div style={{ padding: '0 10px 7px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
-            <span style={{ fontSize: '10px', fontWeight: 900, color: globalPool.filled ? '#fde047' : '#4ade80', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              {globalPool.filled ? '🎉 Community Goal Met!' : '🌐 Community Goal'}
-            </span>
-            <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(195,215,235,0.8)', fontVariantNumeric: 'tabular-nums' }}>
-              {globalPool.ticks.toLocaleString('en-US')} / {globalPool.goal.toLocaleString('en-US')} ticks
-            </span>
-          </div>
-          <div style={{ height: '6px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(74,98,120,0.3)' }}>
-            <div style={{
-              height: '100%',
-              width: `${globalPool.pct}%`,
-              background: globalPool.filled
-                ? 'linear-gradient(90deg, #fbbf24, #fde047)'
-                : 'linear-gradient(90deg, #16a34a, #4ade80)',
-              transition: 'width 0.6s ease',
-              boxShadow: globalPool.filled ? '0 0 8px #fde04788' : '0 0 6px #4ade8055',
-            }} />
-          </div>
+          {(() => {
+            const tc2 = tierColor(globalPool.tier);
+            return (
+              <>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
+                  <span style={{ fontSize: '10px', fontWeight: 900, color: tc2, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                    🌐 Tier {globalPool.tier} — {tierLabel(globalPool.tier)} Meadow
+                  </span>
+                  <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(195,215,235,0.8)', fontVariantNumeric: 'tabular-nums' }}>
+                    {globalPool.ticks.toLocaleString('en-US')} / {globalPool.goal.toLocaleString('en-US')} ticks
+                  </span>
+                </div>
+                <div style={{ height: '6px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.5)', border: `1px solid ${tc2}22` }}>
+                  <div style={{
+                    height: '100%',
+                    width: `${globalPool.pct}%`,
+                    background: `linear-gradient(90deg, ${tc2}55, ${tc2})`,
+                    transition: 'width 0.6s ease',
+                    boxShadow: `0 0 8px ${tc2}66`,
+                  }} />
+                </div>
+              </>
+            );
+          })()}
         </div>
       </div>
 
