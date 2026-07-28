@@ -50,6 +50,8 @@ function fmtRes(n: number | undefined): string {
 
 let popupId = 0;
 
+interface GlobalPool { ticks: number; goal: number; filled: boolean; pct: number; }
+
 export function MeadowZone() {
   const { state, dispatch, playerBoost } = useGame();
   const [now, setNow]           = useState(Date.now);
@@ -58,6 +60,9 @@ export function MeadowZone() {
 
   const [feedSize, setFeedSize] = useState<'sm' | 'md' | 'lg'>('sm');
   const [feedOpen, setFeedOpen] = useState(false);
+
+  const [globalPool, setGlobalPool] = useState<GlobalPool>({ ticks: 0, goal: 25000, filled: false, pct: 0 });
+  const globalFilledRef = useRef(false);
 
   const autoNodeRef   = useRef<NodeKey | null>(null);
   autoNodeRef.current = autoNode;
@@ -76,6 +81,28 @@ export function MeadowZone() {
   nodeLevelRef.current = nodeLevel;
   rushUntilRef.current = state.meadowRushUntil ?? 0;
 
+  // ── Global pool: poll status every 5 s ──────────────────────────────────────
+  useEffect(() => {
+    function applyPool(data: GlobalPool) {
+      setGlobalPool(data);
+      if (data.filled && !globalFilledRef.current) {
+        globalFilledRef.current = true;
+        dispatch({ type: 'MEADOW_GLOBAL_GOAL_MET' });
+      }
+      if (!data.filled) globalFilledRef.current = false;
+    }
+    function poll() {
+      fetch('/api/meadow/status')
+        .then(r => r.ok ? r.json() : null)
+        .then(data => { if (data) applyPool(data as GlobalPool); })
+        .catch(() => {});
+    }
+    poll();
+    const id = setInterval(poll, 5000);
+    return () => clearInterval(id);
+  }, [dispatch]);
+
+  // ── Gather tick timer ────────────────────────────────────────────────────────
   useEffect(() => {
     dispatchedRef.current = false;
     const id = setInterval(() => {
@@ -101,6 +128,18 @@ export function MeadowZone() {
         setTimeout(() => setPopups(prev => prev.filter(p => p.id !== popup.id)), dur);
         const _gXpMult = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
         dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome } });
+        // Contribute this tick to the global community pool
+        fetch('/api/meadow/tick', { method: 'POST', credentials: 'include' })
+          .then(r => r.ok ? r.json() : null)
+          .then(data => {
+            if (!data) return;
+            setGlobalPool(data as GlobalPool);
+            if ((data as GlobalPool).filled && !globalFilledRef.current) {
+              globalFilledRef.current = true;
+              dispatch({ type: 'MEADOW_GLOBAL_GOAL_MET' });
+            }
+          })
+          .catch(() => {});
       }
     }, 100);
     return () => clearInterval(id);
@@ -456,6 +495,29 @@ export function MeadowZone() {
           <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'rgba(195,215,235,0.95)' }}>
             12am–2am &amp; 12pm–2pm ET
           </span>
+        </div>
+
+        {/* ── GLOBAL COMMUNITY GOAL BAR ── */}
+        <div style={{ padding: '0 10px 7px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '3px' }}>
+            <span style={{ fontSize: '10px', fontWeight: 900, color: globalPool.filled ? '#fde047' : '#4ade80', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+              {globalPool.filled ? '🎉 Community Goal Met!' : '🌐 Community Goal'}
+            </span>
+            <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(195,215,235,0.8)', fontVariantNumeric: 'tabular-nums' }}>
+              {globalPool.ticks.toLocaleString('en-US')} / {globalPool.goal.toLocaleString('en-US')} ticks
+            </span>
+          </div>
+          <div style={{ height: '6px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.5)', border: '1px solid rgba(74,98,120,0.3)' }}>
+            <div style={{
+              height: '100%',
+              width: `${globalPool.pct}%`,
+              background: globalPool.filled
+                ? 'linear-gradient(90deg, #fbbf24, #fde047)'
+                : 'linear-gradient(90deg, #16a34a, #4ade80)',
+              transition: 'width 0.6s ease',
+              boxShadow: globalPool.filled ? '0 0 8px #fde04788' : '0 0 6px #4ade8055',
+            }} />
+          </div>
         </div>
       </div>
 

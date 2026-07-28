@@ -1944,22 +1944,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'CANCEL_MEADOW_GATHER':
       return { ...state, meadowActiveNode: null, meadowGatherStart: null };
+    case 'MEADOW_GLOBAL_GOAL_MET':
+      return addLog(
+        { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: 0,
+          zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
+        '🌿 Community gathering goal reached! Everyone returns to Dark Woods…', 'zone'
+      );
     case 'COMPLETE_GATHER': {
       const node = state.meadowActiveNode as 'forest' | 'mountain' | 'quarry' | 'fishing' | null;
       if (!node) return state;
       const { amount, success, outcome: gatherOutcome } = action.payload;
-      const MEADOW_GATHER_LIMIT = 100_000;
       const newGatherCount = (state.meadowGatherCount ?? 0) + 1;
-      const hitLimit = newGatherCount >= MEADOW_GATHER_LIMIT;
 
       if (!success) {
-        if (hitLimit) {
-          return addLog(
-            { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: 0,
-              zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
-            '🌿 100,000 gathers complete! Returning to Dark Woods…', 'zone'
-          );
-        }
         return { ...state, meadowActiveNode: null, meadowGatherStart: null, meadowGatherCount: newGatherCount };
       }
       const nodeLevel  = { forest: 1, mountain: 1, quarry: 1, fishing: 1, ...(state.meadowNodeLevel ?? {}) };
@@ -2095,10 +2092,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         gatherBlitzPotionTicksLeft: cgNextBlitzTicks, gatherBlitzPotionRolls: cgNextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls,
         gatherPotionTicksLeft: cgNextPotTicks, gatherPotionMult: cgNextPotTicks <= 0 ? 1 : state.gatherPotionMult };
       for (const d of _drops) _base = addDrop(_base, d.emoji, d.label, d.qty, d.source, d.rarity, d.color, d.outcome);
-      if (hitLimit) {
-        return addLog({ ..._base, meadowGatherCount: 0, zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },
-          '🌿 100,000 gathers complete! Returning to Dark Woods…', 'zone');
-      }
       return addLog({ ..._base, meadowGatherCount: newGatherCount }, logMsg, 'system');
     }
     case 'DISMISS_GATHER_LEVEL_UP':

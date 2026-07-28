@@ -9,6 +9,7 @@ import saveRouter from "./save";
 import whopRouter from "./whop";
 import sessionRouter from "./session";
 import tradeRouter from "./trade";
+import meadowRouter from "./meadow";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use("/save", saveRouter);
 router.use("/whop", whopRouter);
 router.use("/session", sessionRouter);
 router.use("/trade", tradeRouter);
+router.use("/meadow", meadowRouter);
 
 export default router;
