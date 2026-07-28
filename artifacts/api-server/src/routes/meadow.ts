@@ -97,6 +97,7 @@ router.post("/tick", async (req, res): Promise<void> => {
 
 /** Read current pool status (no auth required). */
 router.get("/status", async (_req, res): Promise<void> => {
+  res.set("Cache-Control", "no-store");
   await ensureTable();
   const { rows } = await pool.query<{ total_ticks: string; current_tier: number; started_at: string }>(
     `SELECT total_ticks, current_tier, started_at FROM meadow_gather_pool WHERE id = 1`,

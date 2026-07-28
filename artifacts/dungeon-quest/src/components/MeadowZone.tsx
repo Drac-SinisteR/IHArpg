@@ -108,7 +108,7 @@ export function MeadowZone() {
         .catch(() => {});
     }
     poll();
-    const id = setInterval(poll, 5000);
+    const id = setInterval(poll, 3000);
     return () => clearInterval(id);
   }, []);
 
