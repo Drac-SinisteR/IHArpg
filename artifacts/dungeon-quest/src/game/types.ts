@@ -433,7 +433,7 @@ export type GameAction =
   | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } }
   | { type: 'BUILD_PORTAL'; payload: { zoneId: number } }
   | { type: 'FIELD_NODE_ACTIVATE'; payload: { id: string } }
-  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string; xpMult?: number; outcome?: 'normal' | 'crit' | 'omega' } }
+  | { type: 'FIELD_NODE_GATHER'; payload: { amount: number; materialKey: string; xpMult?: number; outcome?: 'normal' | 'crit' | 'omega'; twinFired?: boolean } }
   | { type: 'FIELD_NODE_LEAVE' }
   | { type: 'FIELD_NODE_EXPIRE'; payload: { id: string } }
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }

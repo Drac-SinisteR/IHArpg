@@ -1602,9 +1602,13 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const fTwinLv = (meadowUpg[`${gType}_twin`] ?? 0) as number;
       const fZerkLv = (meadowUpg[`${gType}_zerk`] ?? 0) as number;
       const fVeinLv = (meadowUpg[`${gType}_vein`] ?? 0) as number;
+      const curLvYield = Math.max(1, (state.meadowNodeLevel ?? {})[gType] ?? 1);
+      const levelYieldBonus = 1 + curLvYield * 0.001; // +0.1% yield per gather level
       let finalAmount = action.payload.amount;
       if (fBaseLv > 0 && finalAmount > 0) finalAmount = finalAmount * (1 + 0.05 * fBaseLv);
-      if (fTwinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fTwinLv) finalAmount *= 2;
+      // Twin: use component-rolled result if provided, otherwise roll here (fallback)
+      const twinFired = action.payload.twinFired ?? (fTwinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fTwinLv);
+      if (twinFired && finalAmount > 0) finalAmount *= 2;
       // Gather Rush (Zerk upgrade): if a rush is already active from a previous trigger, double yield
       if ((state.meadowRushUntil ?? 0) > Date.now() && finalAmount > 0) finalAmount *= 2;
       // Gather Rage tonic — multiply item yield
@@ -1617,6 +1621,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (_gearYieldMult > 1 && finalAmount > 0) finalAmount = finalAmount * _gearYieldMult;
       // Meadow Potion bonus applies to all gathering during event window
       if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive() && finalAmount > 0) finalAmount *= 2;
+      // Gathering level yield bonus (+0.1% per level)
+      if (finalAmount > 0) finalAmount = finalAmount * levelYieldBonus;
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const baseKey = FIELD_NODE_DROPS[gType][0].key;
       if (action.payload.materialKey === baseKey) meadowResources[gType] += finalAmount;

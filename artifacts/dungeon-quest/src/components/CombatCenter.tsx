@@ -4,6 +4,8 @@ import { wSetTimeout, wClearTimer, wSetInterval } from '@/lib/workerTimer';
 import { useGame } from '@/game/useGame';
 import { ZONES, WEAPONS, ENEMY_IMAGES, RARITY_TIERS, ENEMY_REWARD_BONUS, VOID_ZONE_ID, BEYOND_ARENA_ID, getPotionCount, GATHER_NODE_INFO, FIELD_NODE_TIERS, FIELD_NODE_DROPS, FIELD_DROP_RATES, rollFieldDrop } from '@/game/data';
 import { MATERIAL_BY_ID } from '@/game/craftingData';
+import { computeGatheringBonuses } from '@/game/gatheringGearData';
+import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 
 import { HpBar } from './HpBar';
 import { FloatingNumbers } from './FloatingNumbers';
@@ -177,6 +179,9 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
   fieldNodesRef.current = state.fieldNodes ?? [];
   const meadowNodeLevelRef = useRef(state.meadowNodeLevel);
   meadowNodeLevelRef.current = state.meadowNodeLevel;
+  // Always-current state ref so handleGather can read bonuses without being a dep
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const prevActiveRef = useRef<typeof activeNode>(null);
   const gatherSessionRef = useRef<GatherSession | null>(null);
   const [gatherSummary, setGatherSummary] = useState<GatherSummary | null>(null);
@@ -220,36 +225,89 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
   const handleGather = useCallback(() => {
     const fn = fieldNodeRef.current;
     if (!fn?.active) return;
-    const material = rollFieldDrop(fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing');
+    const st = stateRef.current;
+    const gType = fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing';
+
+    // ── Roll material drop ──
+    const material = rollFieldDrop(gType);
+
+    // ── Roll outcome (crit / omega / fail / normal) ──
     const r = Math.random();
     let outcome: FieldPopup['outcome'];
-    if (r < 0.0002) outcome = 'omega';
-    else if (r < 0.051) outcome = 'crit';
-    else if (r < 0.061) outcome = 'fail';
-    else outcome = 'normal';
-    const base = Math.max(1, Math.floor((material.minQty + Math.floor(Math.random() * (material.maxQty - material.minQty + 1))) * 0.5));
-    const amount = outcome === 'omega' ? base * 15 : outcome === 'crit' ? base * 2 : outcome === 'fail' ? 0 : base;
+    if      (r < 0.0002) outcome = 'omega';
+    else if (r < 0.051)  outcome = 'crit';
+    else if (r < 0.061)  outcome = 'fail';
+    else                 outcome = 'normal';
+
+    // ── Raw base amount (before any bonuses) ──
+    const base = Math.max(1, Math.floor(
+      (material.minQty + Math.floor(Math.random() * (material.maxQty - material.minQty + 1))) * 0.5
+    ));
+    const rawAmount = outcome === 'omega' ? base * 15 : outcome === 'crit' ? base * 2 : outcome === 'fail' ? 0 : base;
+
+    // ── Apply all gathering bonuses (mirrors reducer logic exactly) ──
+    const meadowUpg    = (st.zoneUpgrades ?? {})[12] ?? {};
+    const fBaseLv      = (meadowUpg[`${gType}_base`] ?? 0) as number;
+    const fTwinLv      = (meadowUpg[`${gType}_twin`] ?? 0) as number;
+    const gatherLevel  = Math.max(1, (st.meadowNodeLevel ?? {})[gType] ?? 1);
+    const levelYieldBonus = 1 + gatherLevel * 0.001;
+
+    let displayAmount = rawAmount;
+
+    // 1. Gathering Tower base yield
+    if (fBaseLv > 0 && displayAmount > 0) displayAmount *= (1 + 0.05 * fBaseLv);
+
+    // 2. Twin proc — roll here so popup and reducer share the same result
+    const twinFired = fTwinLv > 0 && displayAmount > 0 && Math.random() < 0.005 * fTwinLv;
+    if (twinFired) displayAmount *= 2;
+
+    // 3. Gather Rush (Zerk upgrade active)
+    if ((st.meadowRushUntil ?? 0) > Date.now() && displayAmount > 0) displayAmount *= 2;
+
+    // 4. Gather Rage tonic
+    if ((st.gatherRagePotionTicksLeft ?? 0) > 0 && displayAmount > 0)
+      displayAmount *= (st.gatherRagePotionMult ?? 1);
+
+    // 5. Gathering gear yield bonus
+    const { yieldMult: gearYieldMult } = computeGatheringBonuses(st.gatheringEquipment ?? {});
+    if (gearYieldMult > 1 && displayAmount > 0) displayAmount *= gearYieldMult;
+
+    // 6. Meadow Potion (event window)
+    if ((st.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive() && displayAmount > 0)
+      displayAmount *= 2;
+
+    // 7. Gathering level yield bonus (+0.1% per level)
+    if (displayAmount > 0) displayAmount *= levelYieldBonus;
+
+    displayAmount = Math.round(displayAmount * 1000) / 1000;
+
+    // ── Dispatch to reducer with twin result so it doesn't re-roll ──
     const _gXpMult = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
-    dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount, materialKey: material.key, xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome } });
+    dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount: rawAmount, materialKey: material.key, xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome, twinFired } });
+
+    // ── Session tracking (use displayAmount for accuracy) ──
     if (gatherSessionRef.current) {
-      if (outcome === 'omega') gatherSessionRef.current.omegas++;
-      else if (outcome === 'crit') gatherSessionRef.current.crits++;
-      else if (outcome === 'fail') gatherSessionRef.current.fails++;
-      if (amount > 0) {
-        if (material.rarity === 'common') gatherSessionRef.current.totalGathered += amount;
+      if      (outcome === 'omega') gatherSessionRef.current.omegas++;
+      else if (outcome === 'crit')  gatherSessionRef.current.crits++;
+      else if (outcome === 'fail')  gatherSessionRef.current.fails++;
+      if (displayAmount > 0) {
+        if (material.rarity === 'common') gatherSessionRef.current.totalGathered += displayAmount;
         const d = gatherSessionRef.current.drops;
-        if (d[material.key]) d[material.key] = { ...d[material.key], qty: d[material.key].qty + amount };
-        else d[material.key] = { emoji: material.emoji, label: material.label, rarity: material.rarity, color: material.color, qty: amount };
+        if (d[material.key]) d[material.key] = { ...d[material.key], qty: d[material.key].qty + displayAmount };
+        else d[material.key] = { emoji: material.emoji, label: material.label, rarity: material.rarity, color: material.color, qty: displayAmount };
       }
     }
+
+    // ── Floating popup — show fully bonused amount ──
     const popId = ++fieldPopupCounter.current;
-    setFieldPopups(prev => [...prev, { id: popId, amount, outcome, materialEmoji: material.emoji, materialLabel: material.label, materialColor: material.color }]);
+    setFieldPopups(prev => [...prev, { id: popId, amount: displayAmount, outcome, materialEmoji: material.emoji, materialLabel: material.label, materialColor: material.color }]);
     const dur = outcome === 'omega' ? 2500 : outcome === 'crit' ? 2000 : 1200;
     setTimeout(() => setFieldPopups(prev => prev.filter(p => p.id !== popId)), dur);
-    // feed
-    if (amount > 0) {
+
+    // ── Drop feed — show fully bonused amount ──
+    if (displayAmount > 0) {
       const fid = ++dropFeedCounter.current;
-      setDropFeed(prev => [{ id: fid, emoji: material.emoji, label: material.label, rarity: material.rarity, color: material.color, qty: amount, outcome }, ...prev].slice(0, 12));
+      setDropFeed(prev => [{ id: fid, emoji: material.emoji, label: material.label, rarity: material.rarity, color: material.color, qty: displayAmount, outcome }, ...prev].slice(0, 12));
     }
   }, [dispatch]);
 
