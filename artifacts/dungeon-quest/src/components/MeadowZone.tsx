@@ -16,6 +16,11 @@ const NODES = [
 type NodeKey = typeof NODES[number]['key'];
 type Outcome = 'fail' | 'normal' | 'crit' | 'omega';
 
+const RARITY_RANK: Record<string, number> = {
+  common: 0, uncommon: 1, rare: 2, very_rare: 3, scarce: 4,
+  epic: 5, ultra_rare: 6, mythic: 7, ancient: 8, legendary: 9,
+};
+
 interface GatherPopup {
   id: number;
   type: Outcome;
@@ -44,49 +49,6 @@ function fmtRes(n: number): string {
 }
 
 let popupId = 0;
-
-/* ── Floating +amount popup — rises from centre of the node row ── */
-function FloatNumber({ popup }: { popup: GatherPopup }) {
-  const isFail  = popup.type === 'fail';
-  const isCrit  = popup.type === 'crit';
-  const isOmega = popup.type === 'omega';
-  const color   = isFail ? '#fca5a5' : isOmega ? '#fde047' : popup.color;
-  const size    = isOmega ? 52 : isCrit ? 40 : isFail ? 28 : 32;
-  const label   = isFail ? '✕ Failed' : `+${typeof popup.amount === 'number' ? popup.amount.toFixed(3).replace(/\.?0+$/, '') : popup.amount}${isCrit ? ' ✦' : isOmega ? ' ⚡' : ''}`;
-  const sub     = isFail ? '' : popup.resource;
-  const riseY   = isOmega ? -90 : isCrit ? -75 : -60;
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 0, scale: 0.55, x: '-50%' }}
-      animate={{ opacity: 1, y: riseY, scale: 1, x: '-50%' }}
-      exit={{ opacity: 0, y: riseY - 18, scale: 0.8, x: '-50%' }}
-      transition={{ duration: isOmega ? 1.8 : isCrit ? 1.5 : 1.2, ease: 'easeOut' }}
-      style={{
-        position: 'absolute', left: '50%', top: '50%',
-        zIndex: 20, pointerEvents: 'none',
-        display: 'flex', flexDirection: 'column', alignItems: 'center',
-        gap: '2px', whiteSpace: 'nowrap',
-      }}
-    >
-      <span style={{
-        fontSize: `${size}px`, fontWeight: 900, color,
-        textShadow: isFail
-          ? '0 0 14px rgba(239,68,68,0.8), 0 2px 0 rgba(0,0,0,0.8)'
-          : isOmega
-          ? '0 0 24px rgba(253,224,71,0.95), 0 0 48px rgba(253,224,71,0.55), 0 2px 0 rgba(0,0,0,0.9)'
-          : isCrit
-          ? `0 0 18px ${popup.color}dd, 0 0 36px ${popup.color}66, 0 2px 0 rgba(0,0,0,0.8)`
-          : `0 0 12px ${popup.color}99, 0 2px 0 rgba(0,0,0,0.7)`,
-        letterSpacing: isOmega ? '0.04em' : '0.01em',
-        fontVariantNumeric: 'tabular-nums',
-        lineHeight: 1,
-      }}>{label}</span>
-      {sub && (
-        <span style={{ fontSize: '13px', fontWeight: 800, color, opacity: 0.85, letterSpacing: '0.1em', textTransform: 'uppercase' }}>{sub}</span>
-      )}
-    </motion.div>
-  );
-}
 
 export function MeadowZone() {
   const { state, dispatch, playerBoost } = useGame();
@@ -156,14 +118,16 @@ export function MeadowZone() {
     return undefined;
   }, [activeNode, dispatch]);
 
-  function startAuto(nodeKey: NodeKey) {
+  function startGather(nodeKey: NodeKey) {
     setAutoNode(nodeKey);
     dispatch({ type: 'START_GATHER', payload: { node: nodeKey } });
   }
-  function stopAuto() { setAutoNode(null); }
+  function stopGather() {
+    setAutoNode(null);
+    dispatch({ type: 'CANCEL_MEADOW_GATHER' });
+  }
 
   const omegaPopup = popups.find(p => p.type === 'omega') ?? null;
-  const critPopups = popups.filter(p => p.type === 'crit');
 
   const rushActive   = (state.meadowRushUntil ?? 0) > now;
   const rushSecsLeft = rushActive ? Math.max(0, Math.ceil(((state.meadowRushUntil ?? 0) - now) / 1000)) : 0;
@@ -172,105 +136,323 @@ export function MeadowZone() {
 
   const totalLevels = NODES.reduce((s, n) => s + nodeLevel[n.key], 0);
 
-  // Filter drop log to gathering-only entries (meadow nodes + field nodes)
+  // All gather drops for the feed
   const gatherDrops = useMemo<DropLogEntry[]>(() => {
     const entries = (state.dropLog ?? []).filter(
       e => e.source.includes('meadow') || e.source.includes(' node')
     );
-    return entries.slice(-20).reverse();
+    return entries.slice(-30).reverse();
   }, [state.dropLog]);
 
-  return (
-    <div className="flex flex-col h-full zone-meadow" style={{ position: 'relative', overflow: 'hidden', background: 'rgba(6,8,14,0.99)' }}>
+  // ── ACTIVE GATHERING VIEW ──────────────────────────────────────────────────
+  if (activeNode !== null) {
+    const nodeInfo = NODES.find(n => n.key === activeNode)!;
+    const level    = nodeLevel[activeNode];
+    const xp       = nodeXp[activeNode];
+    const xpReq    = Math.floor(41 * Math.pow(2, level - 1));
+    const xpPct    = Math.min(100, (xp / xpReq) * 100);
+    const stock    = resources[activeNode];
+    const border   = `${nodeInfo.color}88`;
 
-      {/* ── OMEGA OVERLAY ── */}
-      <AnimatePresence>
-        {omegaPopup && (
-          <motion.div
-            key={omegaPopup.id}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.5 } }}
-            transition={{ duration: 0.15 }}
+    const nodeRush    = (state.meadowRushUntil ?? 0) > now;
+    const curGatherMs = nodeRush ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
+    const elapsed     = gatherStart !== null
+      ? Math.min(curGatherMs, now - gatherStart)
+      : 0;
+    const gatherPct      = (elapsed / curGatherMs) * 100;
+    const gatherSecsLeft = Math.max(0, Math.ceil((curGatherMs - elapsed) / 1000));
+
+    // Float popups for the active node
+    const activePopups = popups.filter(p => p.nodeKey === activeNode);
+    const lastPop  = activePopups[activePopups.length - 1] ?? null;
+    const showOmega = lastPop?.type === 'omega';
+    const showCrit  = lastPop?.type === 'crit' && !showOmega;
+
+    // Drop feed filtered to active node
+    const activeFeed = gatherDrops.filter(e => e.source.includes(activeNode));
+
+    return (
+      <div
+        className="absolute inset-0 flex flex-col zone-meadow"
+        style={{ background: 'rgba(0,10,5,0.94)', backdropFilter: 'blur(3px)' }}
+      >
+        {/* ── OMEGA flash ── */}
+        <AnimatePresence>
+          {omegaPopup && (
+            <motion.div
+              key={omegaPopup.id}
+              className="absolute inset-0 pointer-events-none z-10"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              style={{ background: 'radial-gradient(ellipse at 50% 30%, rgba(253,224,71,0.22) 0%, rgba(0,0,0,0) 70%)' }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* ── TOP: floating numbers + crit/omega banners — 88px zone ── */}
+        <div className="relative flex-shrink-0 overflow-visible pointer-events-none" style={{ height: '88px' }}>
+
+          {/* OMEGA label */}
+          <AnimatePresence>
+            {showOmega && (
+              <motion.div
+                key={`omega-lbl-${lastPop!.id}`}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-1 z-20"
+                initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.2 }}
+                transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+              >
+                <span style={{ fontSize: '36px', lineHeight: 1, filter: 'drop-shadow(0 0 20px #fde047)' }}>⚡</span>
+                <span className="text-[14px] font-black uppercase tracking-[0.22em]"
+                  style={{ color: '#fde047', textShadow: '0 0 16px #fde047' }}>
+                  OMEGA
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* CRIT banner */}
+          <AnimatePresence>
+            {showCrit && (
+              <motion.div
+                key={`crit-${lastPop!.id}`}
+                className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-5 py-1.5 rounded-full whitespace-nowrap"
+                style={{ background: 'rgba(134,239,172,0.15)', border: '1px solid rgba(134,239,172,0.5)', color: '#86efac', textShadow: '0 0 12px #86efac' }}
+                initial={{ y: 10, opacity: 0, scale: 0.85 }}
+                animate={{ y: 0, opacity: 1, scale: 1 }}
+                exit={{ y: -6, opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+              >
+                <span className="text-[14px] font-black uppercase tracking-widest">✦ Critical Gather!</span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Floating numbers — anchor at bottom of this zone, float upward */}
+          <div className="absolute inset-0 overflow-visible z-30">
+            <AnimatePresence>
+              {activePopups.map((p, i) => {
+                const isOmega = p.type === 'omega';
+                const isCrit  = p.type === 'crit';
+                const isFail  = p.type === 'fail';
+                const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : p.color;
+                const popSize  = isOmega ? 22 : isCrit ? 19 : isFail ? 15 : 16;
+                const popLabel = isFail
+                  ? '✕ Miss!'
+                  : `+${p.amount} ${nodeInfo.emoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
+                const offsetX  = ((i % 7) - 3) * 34;
+                return (
+                  <motion.div
+                    key={p.id}
+                    className="absolute whitespace-nowrap select-none"
+                    style={{
+                      color: popColor, fontSize: `${popSize}px`, fontWeight: 900,
+                      textShadow: `0 0 14px ${popColor}`,
+                      bottom: '4px',
+                      left: `calc(50% + ${offsetX}px)`,
+                      transform: 'translateX(-50%)',
+                    }}
+                    initial={{ opacity: 0, y: 0, scale: 0.65 }}
+                    animate={{ opacity: 1, y: isOmega ? -72 : isCrit ? -58 : -44, scale: isOmega ? 1.3 : isCrit ? 1.15 : 1 }}
+                    exit={{ opacity: 0, y: isOmega ? -100 : isCrit ? -80 : -60 }}
+                    transition={{ duration: isOmega ? 0.55 : isCrit ? 0.45 : 0.35, ease: 'easeOut' }}
+                  >
+                    {popLabel}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
+        </div>
+
+        {/* Divider under float zone */}
+        <div style={{ height: '1px', background: `linear-gradient(to right, transparent, ${nodeInfo.color}33, transparent)`, flexShrink: 0 }} />
+
+        {/* ── MIDDLE: node card + drop feed ── */}
+        <div className="flex-1 min-h-0 flex items-center gap-3 px-4 py-3">
+
+          {/* ── Node card ── */}
+          <div
+            className="relative rounded-2xl flex flex-col gap-2.5 p-4 flex-shrink-0"
             style={{
-              position: 'absolute', inset: 0, zIndex: 40,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              background: 'radial-gradient(ellipse at center, rgba(251,191,36,0.22) 0%, rgba(0,0,0,0.93) 68%)',
-              backdropFilter: 'blur(3px)',
+              width: '220px',
+              background: 'rgba(0,18,8,0.92)',
+              border: `1px solid ${border}`,
+              boxShadow: `0 0 32px ${nodeInfo.glow}, inset 0 0 20px rgba(0,0,0,0.5)`,
             }}
           >
-            <motion.div
-              initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-              style={{
-                display: 'flex', flexDirection: 'column', alignItems: 'center',
-                gap: '10px', padding: '32px 48px', borderRadius: '24px',
-                border: '2px solid rgba(251,191,36,0.85)', background: 'rgba(0,0,0,0.82)',
-                animation: 'meadow-omega-glow 1.4s ease-in-out infinite',
-              }}
-            >
-              <div style={{
-                fontSize: '28px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.18em',
-                background: 'linear-gradient(90deg,#fbbf24,#f59e0b,#fcd34d,#fb923c,#fde68a,#fbbf24)',
-                WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
-                backgroundSize: '200% auto', animation: 'meadow-rainbow 1.2s linear infinite',
-                filter: 'drop-shadow(0 0 10px rgba(251,191,36,0.7))',
-              }}>⚡ OMEGA LOAD ⚡</div>
-              <div style={{ fontSize: '56px', fontWeight: 900, lineHeight: 1, color: '#fcd34d', textShadow: '0 0 36px rgba(251,191,36,0.9)', fontVariantNumeric: 'tabular-nums' }}>
-                +{typeof omegaPopup.amount === 'number' ? omegaPopup.amount.toFixed(3).replace(/\.?0+$/, '') : omegaPopup.amount}
-              </div>
-              <div style={{ fontSize: '18px', fontWeight: 800, color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.2em' }}>
-                {omegaPopup.resource}
-              </div>
-              <div style={{ fontSize: '13px', fontWeight: 700, color: '#d97706', textTransform: 'uppercase', letterSpacing: '0.25em', marginTop: '2px' }}>
-                ×15 Multiplier
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── CRIT BANNERS ── */}
-      <div style={{ position: 'absolute', left: 0, right: 0, top: '44px', zIndex: 30, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', pointerEvents: 'none' }}>
-        <AnimatePresence>
-          {critPopups.map(p => (
-            <motion.div
-              key={p.id}
-              initial={{ y: -24, opacity: 0, scale: 0.65 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: -12, opacity: 0, scale: 0.9 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 20 }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: '12px', padding: '8px 20px', borderRadius: '10px',
-                background: 'rgba(0,6,14,0.97)', border: `1px solid ${p.color}`,
-                boxShadow: `0 0 20px ${p.color}88, 0 0 40px ${p.color}33`,
-              }}
-            >
-              <span style={{ fontSize: '18px' }}>✨</span>
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.12em', color: p.color }}>Critical Gather!</div>
-                <div style={{ fontSize: '22px', fontWeight: 900, color: p.color, textShadow: `0 0 10px ${p.color}`, fontVariantNumeric: 'tabular-nums', lineHeight: 1.1 }}>
-                  +{typeof p.amount === 'number' ? p.amount.toFixed(3).replace(/\.?0+$/, '') : p.amount} <span style={{ fontSize: '13px', fontWeight: 600 }}>{p.resource}</span>
+            {/* Header */}
+            <div className="flex items-center gap-2.5">
+              <motion.span
+                className="text-[40px] leading-none select-none flex-shrink-0"
+                style={{ filter: `drop-shadow(0 0 14px ${nodeInfo.color})` }}
+                animate={{ scale: [1, 1.15, 1], rotate: [0, 4, -4, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+              >
+                {nodeInfo.emoji}
+              </motion.span>
+              <div className="flex-1 min-w-0">
+                <div className="font-black text-[15px] leading-tight uppercase tracking-wide" style={{ color: nodeInfo.color }}>
+                  {nodeInfo.label} Node
+                </div>
+                <div className="text-[12px] font-semibold mt-0.5" style={{ color: 'rgba(203,213,225,0.65)' }}>
+                  Gather Lv {level}
+                  {rushActive && (
+                    <span className="ml-1.5 font-black" style={{ color: '#fb923c' }}>
+                      🔥 Zerk {rushMins}:{String(rushSecs).padStart(2,'0')}
+                    </span>
+                  )}
                 </div>
               </div>
-              <div style={{ fontSize: '16px', fontWeight: 900, color: '#fbbf24', textShadow: '0 0 10px rgba(251,191,36,0.7)', marginLeft: '4px' }}>×2</div>
-            </motion.div>
-          ))}
-        </AnimatePresence>
+            </div>
+
+            {/* Divider */}
+            <div style={{ height: '1px', background: `${nodeInfo.color}22` }} />
+
+            {/* Stock counter */}
+            <div className="flex items-center justify-between">
+              <div className="leading-none">
+                <div className="text-[26px] font-black tabular-nums" style={{ color: nodeInfo.color }}>
+                  {fmtRes(stock)}
+                </div>
+                <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
+                  {nodeInfo.resource} stocked
+                </div>
+              </div>
+              <div className="flex flex-col items-center px-3 py-1.5 rounded-xl"
+                style={{ background: 'rgba(74,222,128,0.08)', border: '1px solid rgba(74,222,128,0.18)' }}>
+                <span className="text-[13px] font-black leading-none" style={{ color: '#4ade80' }}>∞</span>
+                <span className="text-[10px] uppercase tracking-widest font-bold" style={{ color: '#8aa8c0' }}>endless</span>
+              </div>
+            </div>
+
+            {/* Gather progress bar */}
+            <div>
+              <div className="flex justify-between text-[11px] mb-1.5 font-bold" style={{ color: 'rgba(203,213,225,0.55)' }}>
+                <span>Next in {gatherSecsLeft}s{rushActive ? ' 🔥' : ''}</span>
+              </div>
+              <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
+                <motion.div
+                  className="h-full rounded-full"
+                  style={{ background: `linear-gradient(90deg, ${nodeInfo.color}44, ${nodeInfo.color}cc, ${nodeInfo.color})` }}
+                  animate={{ width: `${gatherPct}%` }}
+                  transition={{ duration: 0.1, ease: 'linear' }}
+                />
+              </div>
+            </div>
+
+            {/* XP bar */}
+            <div>
+              <div className="flex justify-between text-[11px] mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.5)' }}>
+                <span>Gather XP — Lv {level}</span>
+                <span className="tabular-nums">{xp.toFixed(3).replace(/\.?0+$/, '')}/{xpReq}</span>
+              </div>
+              <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.5)' }}>
+                <div className="h-full rounded-full"
+                  style={{ width: `${xpPct}%`, background: `linear-gradient(90deg, ${nodeInfo.color}55, ${nodeInfo.color})`, transition: 'width 0.3s ease' }} />
+              </div>
+            </div>
+
+            {/* Divider */}
+            <div style={{ height: '1px', background: `${nodeInfo.color}22` }} />
+
+            {/* Stop button */}
+            <button
+              onClick={stopGather}
+              className="w-full py-2.5 rounded-xl text-[12px] font-black uppercase tracking-widest transition-all active:scale-95"
+              style={{ background: 'rgba(100,0,0,0.3)', border: '1px solid rgba(239,68,68,0.3)', color: '#fca5a5' }}
+            >
+              ◼ Stop Gathering
+            </button>
+          </div>
+
+          {/* ── Drop feed panel ── */}
+          <div
+            className="flex-1 min-w-0 self-stretch flex flex-col rounded-2xl overflow-hidden"
+            style={{
+              background: 'rgba(2,12,6,0.75)',
+              border: `1px solid ${nodeInfo.color}22`,
+            }}
+          >
+            {/* Feed header */}
+            <div className="flex items-center justify-between px-3 py-2 flex-shrink-0"
+              style={{ borderBottom: `1px solid ${nodeInfo.color}18`, background: 'rgba(0,0,0,0.3)' }}>
+              <span className="text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: nodeInfo.color + 'bb' }}>
+                Recent Drops
+              </span>
+              {activeFeed.length === 0 && (
+                <span className="text-[10px]" style={{ color: '#4a6070' }}>gathering…</span>
+              )}
+            </div>
+
+            {/* Drop list */}
+            <div className="flex-1 min-h-0 overflow-y-auto px-2 py-1.5 flex flex-col gap-1">
+              {activeFeed.length === 0 ? (
+                <div className="flex flex-col items-center justify-center h-full gap-1.5 opacity-40">
+                  <span style={{ fontSize: '28px' }}>{nodeInfo.emoji}</span>
+                  <span className="text-[11px]" style={{ color: '#4a7060' }}>
+                    First drop soon…
+                  </span>
+                </div>
+              ) : (
+                <AnimatePresence initial={false}>
+                  {activeFeed.map(d => {
+                    const rank = RARITY_RANK[d.rarity] ?? 0;
+                    const isRare      = rank >= 2;
+                    const isEpic      = rank >= 5;
+                    const isLegendary = rank >= 7;
+                    return (
+                      <motion.div
+                        key={d.id}
+                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg flex-shrink-0"
+                        style={{
+                          background: isLegendary ? `${d.color}18` : isEpic ? `${d.color}10` : isRare ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.02)',
+                          border: isEpic ? `1px solid ${d.color}40` : isRare ? `1px solid ${d.color}22` : '1px solid rgba(255,255,255,0.04)',
+                          boxShadow: isLegendary ? `0 0 10px ${d.color}30` : 'none',
+                        }}
+                        initial={{ opacity: 0, x: 24, scale: 0.9 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        exit={{ opacity: 0, x: -12 }}
+                        transition={{ duration: 0.22, ease: 'easeOut' }}
+                      >
+                        <span style={{ fontSize: isEpic ? '20px' : '17px', lineHeight: 1, flexShrink: 0, filter: isRare ? `drop-shadow(0 0 6px ${d.color})` : 'none' }}>
+                          {d.emoji}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bold leading-tight truncate"
+                            style={{ fontSize: isEpic ? '13px' : '12px', color: isRare ? d.color : '#94afc8' }}>
+                            {d.label}
+                          </div>
+                          {isRare && (
+                            <div className="text-[10px] uppercase tracking-wider font-semibold" style={{ color: d.color + '99' }}>
+                              {d.rarity.replace('_', ' ')}
+                            </div>
+                          )}
+                        </div>
+                        <span className="text-[13px] font-black tabular-nums flex-shrink-0"
+                          style={{ color: isRare ? d.color : '#6a8a9a' }}>
+                          ×{typeof d.qty === 'number' ? Number(d.qty).toFixed(3).replace(/\.?0+$/, '') : d.qty}
+                        </span>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
+    );
+  }
+
+  // ── NODE PICKER VIEW (idle) ────────────────────────────────────────────────
+  return (
+    <div className="flex flex-col h-full zone-meadow" style={{ position: 'relative', overflow: 'hidden', background: 'rgba(6,8,14,0.99)' }}>
 
       {/* ── COMMAND HEADER ── */}
       <div style={{ flexShrink: 0, background: 'rgba(6,8,14,0.99)', borderBottom: '1px solid rgba(74,98,120,0.5)', zIndex: 10 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', padding: '6px 10px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '13px', fontWeight: 900, color: '#4ade80' }}>🌿 Gathering</span>
           <span style={{ fontSize: '13px', fontWeight: 700, color: '#86efac' }}>Σ Lv {totalLevels}</span>
-          {activeNode && (
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#4ade80' }} className="animate-pulse">
-              ⛏ {NODES.find(n => n.key === activeNode)?.label}{autoNode ? ' · AUTO' : ''}
-            </span>
-          )}
-          {rushActive && (
-            <span style={{ fontSize: '13px', fontWeight: 900, color: '#fb923c' }} className="animate-pulse">
-              🔥 Zerk Rush · {rushMins}:{String(rushSecs).padStart(2, '0')}
-            </span>
-          )}
           <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'rgba(195,215,235,0.95)' }}>
             12am–2am &amp; 12pm–2pm ET
           </span>
@@ -296,31 +478,16 @@ export function MeadowZone() {
       {/* ── NODE ROWS ── */}
       <div style={{ flex: feedSize === 'lg' ? '0 0 auto' : 1, minHeight: 0, overflowY: 'auto', scrollbarWidth: 'thin', scrollbarColor: 'rgba(50,65,85,0.5) transparent' }}>
         {NODES.map((node, idx) => {
-          const level       = nodeLevel[node.key];
-          const xp          = nodeXp[node.key];
-          const xpRequired  = Math.floor(41 * Math.pow(2, level - 1));
-          const res         = resources[node.key];
-          const isActive    = activeNode === node.key;
-          const isAutoThis  = autoNode === node.key;
-          const isOther     = (!isActive && activeNode !== null) || (!isAutoThis && autoNode !== null);
-          const nodeRush    = (state.meadowRushUntil ?? 0) > now;
-          const curGatherMs = nodeRush ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
-          const elapsed     = isActive && gatherStart !== null ? Math.max(0, Math.min(now - gatherStart, curGatherMs)) : 0;
-          const pct         = isActive ? (elapsed / curGatherMs) * 100 : 0;
-          const secsLeft    = isActive ? Math.max(0, Math.ceil((curGatherMs - elapsed) / 1000)) : 0;
-          const xpPct       = Math.min(100, (xp / xpRequired) * 100);
-          const minYield    = level;
-          const maxYield    = level % 2 === 0 ? Math.floor(level * 2.5) : level * 2 + 1;
-          const isPending   = isAutoThis && !isActive;
-          const nodePopups  = popups.filter(p => p.nodeKey === node.key);
+          const level      = nodeLevel[node.key];
+          const xp         = nodeXp[node.key];
+          const xpRequired = Math.floor(41 * Math.pow(2, level - 1));
+          const res        = resources[node.key];
+          const xpPct      = Math.min(100, (xp / xpRequired) * 100);
 
-          const rowBg = isActive
-            ? `rgba(${node.key === 'forest' ? '20,60,20' : node.key === 'mountain' ? '20,30,45' : node.key === 'quarry' ? '50,25,10' : '10,35,55'},0.55)`
-            : idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
+          const rowBg = idx % 2 === 0 ? 'rgba(9,11,16,0.97)' : 'rgba(6,8,12,0.97)';
 
           return (
             <div key={node.key} style={{ position: 'relative' }}>
-              {/* Main row */}
               <div style={{
                 display: 'grid',
                 gridTemplateColumns: '28px 80px 32px 55px 1fr 1fr',
@@ -329,22 +496,15 @@ export function MeadowZone() {
                 padding: '7px 10px',
                 background: rowBg,
                 borderBottom: '1px solid rgba(40,55,75,0.35)',
-                borderLeft: isActive ? `3px solid ${node.color}` : '3px solid transparent',
-                opacity: isOther ? 0.45 : 1,
-                transition: 'background 0.3s, opacity 0.3s, border-left-color 0.3s',
-                position: 'relative',
+                borderLeft: '3px solid transparent',
+                transition: 'background 0.3s',
               }}>
-                {/* Float popups */}
-                <AnimatePresence>
-                  {nodePopups.map(p => <FloatNumber key={p.id} popup={p} />)}
-                </AnimatePresence>
-
                 {/* Emoji */}
                 <span style={{ fontSize: '18px', lineHeight: 1, userSelect: 'none' }}>{node.emoji}</span>
 
-                {/* Name + resource label */}
+                {/* Name + resource */}
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: '12px', fontWeight: 900, color: isOther ? 'rgba(140,160,185,0.4)' : node.color, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 900, color: node.color, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {node.label}
                   </div>
                   <div style={{ fontSize: '10px', color: 'rgba(195,215,235,0.85)', lineHeight: 1.2 }}>
@@ -354,103 +514,58 @@ export function MeadowZone() {
 
                 {/* Level */}
                 <div style={{
-                  fontSize: '12px', fontWeight: 900, textAlign: 'center', color: isOther ? 'rgba(140,160,185,0.4)' : node.color,
-                  border: `1px solid ${isOther ? 'rgba(50,65,85,0.3)' : node.border}`, borderRadius: '4px',
-                  padding: '1px 0', background: isOther ? 'transparent' : `${node.color}14`,
+                  fontSize: '12px', fontWeight: 900, textAlign: 'center', color: node.color,
+                  border: `1px solid ${node.border}`, borderRadius: '4px',
+                  padding: '1px 0', background: `${node.color}14`,
                 }}>
                   {level}
                 </div>
 
                 {/* Stock */}
-                <div style={{ fontSize: '13px', fontWeight: 700, color: isOther ? 'rgba(180,200,220,0.55)' : '#edf3f8', fontVariantNumeric: 'tabular-nums' }}>
+                <div style={{ fontSize: '13px', fontWeight: 700, color: '#edf3f8', fontVariantNumeric: 'tabular-nums' }}>
                   {fmtRes(res)}
                 </div>
 
-                {/* XP bar + text */}
+                {/* XP bar */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                   <div style={{ height: '5px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.45)' }}>
                     <div style={{
                       height: '100%', width: `${xpPct}%`,
-                      background: isOther ? 'rgba(71,85,105,0.3)' : `linear-gradient(90deg,${node.color}55,${node.color})`,
+                      background: `linear-gradient(90deg,${node.color}55,${node.color})`,
                       transition: 'width 0.4s ease',
                     }} />
                   </div>
                   <div style={{ fontSize: '10px', color: 'rgba(195,215,235,0.88)', fontVariantNumeric: 'tabular-nums' }}>
                     {xp.toFixed(3).replace(/\.?0+$/, '')}/{xpRequired.toLocaleString('en-US')}
                   </div>
-                  <div style={{
-                    fontSize: '10px', fontWeight: 700,
-                    color: isOther ? 'rgba(163,230,53,0.4)' : '#a3e635',
-                    letterSpacing: '0.03em',
-                  }}>
+                  <div style={{ fontSize: '10px', fontWeight: 700, color: '#a3e635', letterSpacing: '0.03em' }}>
                     +{(level * 0.1).toFixed(1)}% XP/tick
                     {(state.titleGatherXpBonus ?? 0) > 0 && (
-                      <span style={{ marginLeft: '4px', color: isOther ? 'rgba(251,191,36,0.25)' : '#fbbf24' }}>
-                        +{state.titleGatherXpBonus} 🏆
-                      </span>
+                      <span style={{ marginLeft: '4px', color: '#fbbf24' }}>+{state.titleGatherXpBonus} 🏆</span>
                     )}
                   </div>
                 </div>
 
-                {/* Gather control */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '6px' }}>
-                  {isActive ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1 }}>
-                      <div style={{ height: '5px', borderRadius: '3px', overflow: 'hidden', background: 'rgba(0,0,0,0.55)' }}>
-                        <div style={{
-                          height: '100%', width: `${pct}%`,
-                          background: `linear-gradient(90deg,${node.color}55,${node.color})`,
-                          boxShadow: `0 0 6px ${node.glow}`,
-                        }} />
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                        <span style={{ fontSize: '10px', fontWeight: 700, color: node.color, flex: 1 }}>
-                          ⛏ {secsLeft}s{isAutoThis ? ' · AUTO' : ''}
-                        </span>
-                        {isAutoThis && (
-                          <button onClick={stopAuto}
-                            style={{ fontSize: '10px', fontWeight: 900, padding: '1px 6px', borderRadius: '3px',
-                              background: 'rgba(100,0,0,0.5)', border: '1px solid rgba(239,68,68,0.4)', color: '#fca5a5', cursor: 'pointer' }}>
-                            ◼
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ) : isPending ? (
-                    <span style={{ fontSize: '10px', fontWeight: 700, color: node.color, opacity: 0.7 }}>↺ …</span>
-                  ) : (
-                    <button
-                      disabled={isOther}
-                      onClick={() => startAuto(node.key)}
-                      style={{
-                        fontSize: '11px', fontWeight: 900, padding: '3px 10px', borderRadius: '4px',
-                        border: `1px solid ${isOther ? 'rgba(50,65,85,0.25)' : node.border}`,
-                        background: isOther ? 'transparent' : `${node.color}14`,
-                        color: isOther ? 'rgba(140,160,185,0.3)' : node.color,
-                        cursor: isOther ? 'not-allowed' : 'pointer',
-                        transition: 'background 0.2s',
-                        letterSpacing: '0.04em',
-                        textTransform: 'uppercase',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      ⚡ Auto
-                    </button>
-                  )}
+                {/* Gather button */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                  <button
+                    onClick={() => startGather(node.key)}
+                    style={{
+                      fontSize: '11px', fontWeight: 900, padding: '3px 10px', borderRadius: '4px',
+                      border: `1px solid ${node.border}`,
+                      background: `${node.color}14`,
+                      color: node.color,
+                      cursor: 'pointer',
+                      transition: 'background 0.2s',
+                      letterSpacing: '0.04em',
+                      textTransform: 'uppercase',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    ⚡ Gather
+                  </button>
                 </div>
               </div>
-
-              {/* Gather progress strip (full-width) when active */}
-              {isActive && (
-                <div style={{ height: '2px', background: 'rgba(0,0,0,0.6)' }}>
-                  <div style={{
-                    height: '100%', width: `${pct}%`,
-                    background: node.color,
-                    boxShadow: `0 0 8px ${node.glow}`,
-                    transition: 'none',
-                  }} />
-                </div>
-              )}
             </div>
           );
         })}
@@ -476,7 +591,7 @@ export function MeadowZone() {
         </div>
       </div>
 
-      {/* ── GATHERING DROP FEED (always visible, outside scroll) ── */}
+      {/* ── GATHERING DROP FEED ── */}
       <div style={{
         flex: feedSize === 'lg' ? 1 : '0 0 auto',
         minHeight: 0,
@@ -497,41 +612,32 @@ export function MeadowZone() {
           </span>
           {gatherDrops.length > 0 && (
             <span style={{ fontSize: '10px', color: 'rgba(195,215,235,0.7)' }}>
-              last {Math.min(gatherDrops.length, 20)}
+              last {Math.min(gatherDrops.length, 30)}
             </span>
           )}
           <button
             onClick={() => setFeedSize(s => s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm')}
             title={feedSize === 'sm' ? 'Expand' : feedSize === 'md' ? 'Maximise' : 'Collapse'}
             style={{
-              marginLeft: 'auto',
-              fontSize: '11px', fontWeight: 900,
-              padding: '1px 8px', borderRadius: '3px',
-              background: 'rgba(74,98,120,0.2)',
-              border: '1px solid rgba(74,98,120,0.4)',
-              color: '#b0d8c8', cursor: 'pointer',
-              letterSpacing: '0.04em',
+              marginLeft: 'auto', fontSize: '11px', fontWeight: 900, padding: '1px 8px', borderRadius: '3px',
+              background: 'rgba(74,98,120,0.2)', border: '1px solid rgba(74,98,120,0.4)',
+              color: '#b0d8c8', cursor: 'pointer', letterSpacing: '0.04em',
             }}
           >
             {feedSize === 'sm' ? '▲ More' : feedSize === 'md' ? '▲▲ Max' : '▼ Less'}
           </button>
         </div>
 
-        {/* rows — newest first */}
+        {/* rows */}
         <div style={{
           flex: 1,
           height: feedSize === 'sm' ? '126px' : feedSize === 'md' ? '260px' : undefined,
           minHeight: feedSize === 'sm' ? '126px' : feedSize === 'md' ? '260px' : 0,
-          overflowY: 'auto',
-          scrollbarWidth: 'thin',
-          scrollbarColor: 'rgba(50,65,85,0.5) transparent',
+          overflowY: 'auto', scrollbarWidth: 'thin', scrollbarColor: 'rgba(50,65,85,0.5) transparent',
         }}>
           {gatherDrops.length === 0 ? (
-            <div style={{
-              height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '11px', color: 'rgba(195,215,235,0.6)', fontStyle: 'italic',
-            }}>
-              Start gathering to see drops here
+            <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', color: 'rgba(195,215,235,0.6)', fontStyle: 'italic' }}>
+              Choose a node above to start gathering
             </div>
           ) : (
             <AnimatePresence initial={false}>
@@ -553,26 +659,18 @@ export function MeadowZone() {
                   >
                     <span style={{ fontSize: '13px', lineHeight: 1, flexShrink: 0 }}>{entry.emoji}</span>
                     <span style={{
-                      fontSize: '11px', fontWeight: isCommon ? 700 : 800,
-                      color: entry.color,
+                      fontSize: '11px', fontWeight: isCommon ? 700 : 800, color: entry.color,
                       textShadow: isCommon ? 'none' : `0 0 8px ${entry.color}66`,
                       flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}>
                       {entry.rarity === 'common' ? `+${Number(entry.qty).toFixed(3).replace(/\.?0+$/, '')} ` : entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}
                     </span>
                     {!isCommon && (
-                      <span style={{
-                        fontSize: '9px', fontWeight: 900, textTransform: 'uppercase',
-                        letterSpacing: '0.06em', color: entry.color, opacity: 0.75,
-                        flexShrink: 0,
-                      }}>
+                      <span style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.06em', color: entry.color, opacity: 0.75, flexShrink: 0 }}>
                         {entry.rarity}
                       </span>
                     )}
-                    <span style={{
-                      fontSize: '10px', color: 'rgba(195,215,235,0.65)',
-                      flexShrink: 0, whiteSpace: 'nowrap',
-                    }}>
+                    <span style={{ fontSize: '10px', color: 'rgba(195,215,235,0.65)', flexShrink: 0, whiteSpace: 'nowrap' }}>
                       {entry.source}
                     </span>
                   </motion.div>

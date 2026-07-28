@@ -1566,6 +1566,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Gathering gear yield bonus
       const { yieldMult: _gearYieldMult } = computeGatheringBonuses(state.gatheringEquipment ?? {});
       if (_gearYieldMult > 1 && finalAmount > 0) finalAmount = finalAmount * _gearYieldMult;
+      // Meadow Potion bonus applies to all gathering during event window
+      if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive() && finalAmount > 0) finalAmount *= 2;
       const meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       const baseKey = FIELD_NODE_DROPS[gType][0].key;
       if (action.payload.materialKey === baseKey) meadowResources[gType] += finalAmount;
@@ -1940,6 +1942,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.meadowActiveNode) return state;
       return { ...state, meadowActiveNode: action.payload.node, meadowGatherStart: Date.now() };
     }
+    case 'CANCEL_MEADOW_GATHER':
+      return { ...state, meadowActiveNode: null, meadowGatherStart: null };
     case 'COMPLETE_GATHER': {
       const node = state.meadowActiveNode as 'forest' | 'mountain' | 'quarry' | 'fishing' | null;
       if (!node) return state;
@@ -1975,6 +1979,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (twinLv > 0 && Math.random() < 0.005 * twinLv) { finalAmount *= 2; twinFired = true; }
       // Potion x2 bonus: active Meadow Potion + event window active
       if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive()) finalAmount *= 2;
+      // Gather Rage tonic — multiply item yield
+      const cgRageTicksLeft = state.gatherRagePotionTicksLeft ?? 0;
+      const cgRageActive = cgRageTicksLeft > 0;
+      if (cgRageActive && finalAmount > 0) finalAmount = finalAmount * (state.gatherRagePotionMult ?? 1);
+      const cgNextRageTicks = cgRageActive ? Math.max(0, cgRageTicksLeft - 1) : 0;
+      // Gathering gear yield bonus
+      const { yieldMult: _cgGearYieldMult } = computeGatheringBonuses(state.gatheringEquipment ?? {});
+      if (_cgGearYieldMult > 1 && finalAmount > 0) finalAmount = finalAmount * _cgGearYieldMult;
       // XP = 25% of final gathered amount + flat title bonus — crits (×2) and omega (×15) scale naturally
       const gatherXpMult = action.payload.xpMult ?? 1;
       const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
@@ -2028,6 +2040,25 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           else { nodeXp[node] = bxNew; }
         }
       }
+      // Gather Blitz tonic — bonus rare-drop rolls per meadow gather tick
+      const cgBlitzTicksLeft = state.gatherBlitzPotionTicksLeft ?? 0;
+      const cgBlitzActive = cgBlitzTicksLeft > 0;
+      const cgBlitzRolls = cgBlitzActive ? (state.gatherBlitzPotionRolls ?? 0) : 0;
+      for (let _gbr = 0; _gbr < cgBlitzRolls; _gbr++) {
+        const blitzDrop = rollFieldDrop(node);
+        fieldMaterials[blitzDrop.key] = (fieldMaterials[blitzDrop.key] ?? 0) + 1;
+        if (!discoveredMaterials.includes(blitzDrop.key)) discoveredMaterials.push(blitzDrop.key);
+        if (blitzDrop.rarity !== 'common') {
+          const xpBB = RARE_DROP_XP_BONUS[blitzDrop.rarity] ?? 5;
+          const bxNew2 = nodeXp[node] + xpBB;
+          const bxReq2 = Math.floor(41 * Math.pow(2, nodeLevel[node] - 1));
+          if (bxNew2 >= bxReq2) { nodeLevel[node] += 1; nodeXp[node] = bxNew2 - bxReq2; }
+          else { nodeXp[node] = bxNew2; }
+          if (!rareDropToast) rareDropToast = { key: blitzDrop.key, emoji: blitzDrop.emoji, label: blitzDrop.label, rarity: blitzDrop.rarity, color: blitzDrop.color, qty: 1, xpBonus: xpBB };
+          _drops.push({ emoji: blitzDrop.emoji, label: blitzDrop.label, qty: 1, source: node + ' meadow (blitz)', rarity: blitzDrop.rarity, color: blitzDrop.color });
+        }
+      }
+      const cgNextBlitzTicks = cgBlitzActive ? Math.max(0, cgBlitzTicksLeft - 1) : 0;
       // Zerk Rush — chance to trigger 2-min turbo mode (3s ticks) for this node
       let meadowRushUntil = state.meadowRushUntil ?? 0;
       if (zerkLv > 0 && meadowRushUntil < Date.now() && Math.random() < 0.003 * zerkLv) {
@@ -2054,7 +2085,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         : (state.gatherLevelUpToast ?? null);
       let _base: GameState = { ...state, gems: meadowGems, meadowActiveNode: null, meadowGatherStart: null,
         meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
-        fieldMaterials, discoveredMaterials, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatheringBag };
+        fieldMaterials, discoveredMaterials, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatheringBag,
+        gatherRagePotionTicksLeft: cgNextRageTicks, gatherRagePotionMult: cgNextRageTicks <= 0 ? 1 : state.gatherRagePotionMult,
+        gatherBlitzPotionTicksLeft: cgNextBlitzTicks, gatherBlitzPotionRolls: cgNextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls };
       for (const d of _drops) _base = addDrop(_base, d.emoji, d.label, d.qty, d.source, d.rarity, d.color);
       if (hitLimit) {
         return addLog({ ..._base, meadowGatherCount: 0, zone: { zoneId: 0, killsInZone: 0 }, phase: 'idle' },

@@ -427,6 +427,7 @@ export type GameAction =
   | { type: 'COLLECT_SKY_MATERIAL'; payload: { amount: number } }
   | { type: 'UPGRADE_SKY_FORTRESS' }
   | { type: 'START_GATHER'; payload: { node: 'forest' | 'mountain' | 'quarry' | 'fishing' } }
+  | { type: 'CANCEL_MEADOW_GATHER' }
   | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean; xpMult?: number } }
   | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } }
   | { type: 'BUILD_PORTAL'; payload: { zoneId: number } }
