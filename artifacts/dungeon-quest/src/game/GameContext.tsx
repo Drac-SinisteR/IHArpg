@@ -725,19 +725,29 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         + Math.pow(1.2, _nfFullTiers) * _nfRemainder
       );
       const { nodeFindMult: _gearNodeFindMult, tierBonus: _gearTierBonus } = computeGatheringBonuses(state.gatheringEquipment ?? {});
-      if (!state.pitMode && !state.enemy.isBoss && fieldNodes.length < 8 && Math.random() < (0.0025 + 0.001 * nodeLureLv + nodeSpawnBonus) * _gearNodeFindMult) {
+      if (!state.pitMode && !state.enemy.isBoss) {
         const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
-        const type = zoneTypes[Math.floor(Math.random() * zoneTypes.length)];
-        const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
-        const tier = rollFieldNodeTier(gatherLevel, nodeRarityBonus + _gearTierBonus);
-        const tierDef = FIELD_NODE_TIERS[tier - 1];
-        const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
-        const levelBonus = Math.floor(gatherLevel / 10);
-        const attempts = Math.min(100, Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2)) + nodeFortBonus;
-        const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
-        fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
-        const nInfo = GATHER_NODE_INFO[type];
-        s = addLog(s, `${nInfo.emoji} A ${tierDef.label} ${nInfo.label} node emerged! [${fieldNodes.length}/8 nodes active]`, 'system');
+        const isMeadowZone = state.zone.zoneId === 12;
+        // Zone 12 (Meadow): guaranteed 100% spawn for every node type on each kill.
+        // Other zones: single random-chance spawn of one random type.
+        const typesToSpawn: string[] = isMeadowZone
+          ? zoneTypes.filter(t => !fieldNodes.some(n => n.type === t)) // one of each type not already present
+          : (fieldNodes.length < 8 && Math.random() < (0.0025 + 0.001 * nodeLureLv + nodeSpawnBonus) * _gearNodeFindMult)
+            ? [zoneTypes[Math.floor(Math.random() * zoneTypes.length)]]
+            : [];
+        for (const type of typesToSpawn) {
+          if (fieldNodes.length >= 8) break;
+          const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
+          const tier = rollFieldNodeTier(gatherLevel, nodeRarityBonus + _gearTierBonus);
+          const tierDef = FIELD_NODE_TIERS[tier - 1];
+          const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
+          const levelBonus = Math.floor(gatherLevel / 10);
+          const attempts = Math.min(100, Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2)) + nodeFortBonus;
+          const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+          fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
+          const nInfo = GATHER_NODE_INFO[type];
+          s = addLog(s, `${nInfo.emoji} A ${tierDef.label} ${nInfo.label} node emerged! [${fieldNodes.length}/8 nodes active]`, 'system');
+        }
       }
 
       // Goblin Blood / Demon Blood drops
