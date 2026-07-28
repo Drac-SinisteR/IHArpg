@@ -278,19 +278,30 @@ export const ZONE_ENEMIES: Record<number, EnemyTemplate[]> = {
     // Eclipse Golem variant — T10 Transcendent
     { name: 'Ancient Eclipse Golem',emoji: '🗿', category: 'demon',    baseLevel: 220, levelVariance: 8 },
   ],
-  12: [ // Undead Crypt (lv 248–305)
-    { name: 'Ancient Zombie',   emoji: '🧟', category: 'undead',   baseLevel: 248, levelVariance:  9 },
-    { name: 'Plague Knight',    emoji: '🛡️', category: 'undead',   baseLevel: 253, levelVariance:  9 },
-    { name: 'Wailing Spirit',   emoji: '👻', category: 'undead',   baseLevel: 258, levelVariance: 10 },
-    { name: 'Bone Golem',       emoji: '🦴', category: 'undead',   baseLevel: 263, levelVariance: 10 },
-    { name: 'Tomb Guardian',    emoji: '💀', category: 'undead',   baseLevel: 268, levelVariance: 10 },
-    { name: 'Revenant',         emoji: '🧟', category: 'undead',   baseLevel: 273, levelVariance: 10 },
-    { name: 'Dread Lich',       emoji: '🧙', category: 'undead',   baseLevel: 278, levelVariance: 10 },
-    { name: 'Crypt Horror',     emoji: '😱', category: 'undead',   baseLevel: 284, levelVariance: 10 },
-    { name: 'Soul Ripper',      emoji: '💀', category: 'undead',   baseLevel: 290, levelVariance: 10 },
-    { name: 'Undead Titan',     emoji: '🧟', category: 'undead',   baseLevel: 296, levelVariance: 10 },
-    { name: 'Archlich',         emoji: '🧙', category: 'undead',   baseLevel: 302, levelVariance: 10 },
-    { name: 'Death God-Spawn',  emoji: '💀', category: 'undead',   baseLevel: 305, levelVariance:  9 },
+  12: [ // Meadow (lv 248–305) — Guardians of the Meadows, one per gathering type
+    // Forest Guardians
+    { name: 'Forest Sprite',           emoji: '🌿', category: 'beast', baseLevel: 248, levelVariance: 10 },
+    { name: 'Forest Warden',           emoji: '🌲', category: 'beast', baseLevel: 259, levelVariance: 10 },
+    { name: 'Grove Sentinel',          emoji: '🌳', category: 'beast', baseLevel: 270, levelVariance: 10 },
+    { name: 'Ancient Forest Guardian', emoji: '🌲', category: 'beast', baseLevel: 281, levelVariance: 10 },
+    // Mountain Guardians
+    { name: 'Stone Sprite',            emoji: '🪨', category: 'beast', baseLevel: 251, levelVariance: 10 },
+    { name: 'Mountain Warden',         emoji: '⛰️', category: 'beast', baseLevel: 262, levelVariance: 10 },
+    { name: 'Peak Sentinel',           emoji: '🏔️', category: 'beast', baseLevel: 273, levelVariance: 10 },
+    { name: 'Ancient Mountain Guardian', emoji: '⛰️', category: 'beast', baseLevel: 284, levelVariance: 10 },
+    // Quarry Guardians
+    { name: 'Pebble Sprite',           emoji: '🪨', category: 'beast', baseLevel: 254, levelVariance: 10 },
+    { name: 'Quarry Warden',           emoji: '⚒️', category: 'beast', baseLevel: 265, levelVariance: 10 },
+    { name: 'Boulder Sentinel',        emoji: '🗿', category: 'beast', baseLevel: 276, levelVariance: 10 },
+    { name: 'Ancient Quarry Guardian', emoji: '🪨', category: 'beast', baseLevel: 287, levelVariance: 10 },
+    // Fishing Guardians
+    { name: 'River Sprite',            emoji: '🐟', category: 'beast', baseLevel: 257, levelVariance: 10 },
+    { name: 'Fishing Warden',          emoji: '🎣', category: 'beast', baseLevel: 268, levelVariance: 10 },
+    { name: 'Current Sentinel',        emoji: '🌊', category: 'beast', baseLevel: 279, levelVariance: 10 },
+    { name: 'Ancient Fishing Guardian', emoji: '🐟', category: 'beast', baseLevel: 290, levelVariance: 10 },
+    // Zone capstones
+    { name: 'Meadow Colossus',         emoji: '🌾', category: 'beast', baseLevel: 298, levelVariance: 10 },
+    { name: 'Ancient Meadow Keeper',   emoji: '🌿', category: 'beast', baseLevel: 305, levelVariance:  9 },
   ],
   13: [ // Dragon's Lair (lv 305–370)
     { name: 'Whelpling',        emoji: '🐲', category: 'beast',    baseLevel: 305, levelVariance: 10 },
@@ -2503,7 +2514,7 @@ export const MEADOW_POTION_ITEM_BY_KEY: Record<string, {
   }])
 );
 
-// Each zone has 1–3 node types. Only Meadow (zone 11) has all 4.
+// Each zone has 1–3 node types. Only Meadow (zone 13, zoneId 12) has all 4.
 export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
   0:  ['forest'],                          // Whispering Woods
   1:  ['quarry', 'mountain'],              // Cave
@@ -2516,8 +2527,8 @@ export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
   8:  ['forest', 'quarry'],               // Shadow — shadow-wood & dark stone
   9:  ['quarry', 'mountain'],              // Crystal — gem mines & crystal peaks
   10: ['mountain', 'forest'],              // Sky — cloud peaks & sky-canopy
-  11: ['forest', 'mountain', 'quarry', 'fishing'], // Meadow — ALL 4 (unique)
-  12: ['mountain', 'quarry'],              // Dragon — rocky lair & dragon-stone
+  11: ['forest', 'mountain', 'quarry', 'fishing'], // Sky Fortress — all biomes
+  12: ['forest', 'mountain', 'quarry', 'fishing'], // Meadow — ALL 4 types
   13: ['quarry', 'mountain'],              // Abyss — dark stone depths
   14: ['forest', 'fishing'],               // Plague — diseased woods & plague swamps
   15: ['quarry', 'mountain'],              // Temple — ancient stonework

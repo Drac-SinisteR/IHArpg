@@ -667,6 +667,25 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         s = addDrop(s, resEmojis[picked], resLabels[picked], amount, state.enemy.name, tierName.toLowerCase(), '#94a3b8');
       }
 
+      // Guardians of the Meadows: always drop 1–4 resources of their gathering type on kill
+      {
+        const _guardianTypes: Array<[string, 'forest' | 'mountain' | 'quarry' | 'fishing']> = [
+          ['Forest', 'forest'], ['Grove', 'forest'],
+          ['Stone', 'mountain'], ['Mountain', 'mountain'], ['Peak', 'mountain'],
+          ['Pebble', 'quarry'], ['Quarry', 'quarry'], ['Boulder', 'quarry'],
+          ['River', 'fishing'], ['Fishing', 'fishing'], ['Current', 'fishing'],
+        ];
+        const _gRes = _guardianTypes.find(([k]) => state.enemy.name.includes(k))?.[1];
+        if (_gRes && state.zone.zoneId === 12 && !state.enemy.isBoss) {
+          const _resEmojis = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' } as const;
+          const _resLabels = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' } as const;
+          const _amt = 1 + Math.floor(Math.random() * 4);
+          meadowResources = { ...meadowResources, [_gRes]: meadowResources[_gRes] + _amt };
+          s = addLog(s, `${_resEmojis[_gRes]} Guardian dropped ${_amt} ${_resLabels[_gRes]}!`, 'system');
+          s = addDrop(s, _resEmojis[_gRes], _resLabels[_gRes], _amt, state.enemy.name, 'common', '#4ade80');
+        }
+      }
+
       // Field node: spawns per enemy kill, up to 8 simultaneous nodes
       const existingNodes = (state.fieldNodes ?? []).filter(n => Date.now() < n.expiresAt);
       let fieldNodes = [...existingNodes];
@@ -732,8 +751,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (oculusItem) { s = addLog(s, `👁️ ${oculusItem.label} dropped from ${state.enemy.name}!`, 'system'); s = addDrop(s, oculusItem.emoji, oculusItem.label, 1, state.enemy.name, oculusItem.rarity, oculusItem.color); }
       }
 
-      // Zone crafting material drops (zones 0–11, no pit mode)
-      if (!state.pitMode && state.zone.zoneId >= 0 && state.zone.zoneId <= 11) {
+      // Zone crafting material drops (all non-pit zones)
+      if (!state.pitMode) {
         const dropTable = getZoneDropTable(state.zone.zoneId);
         let dropsThisKill = 0;
         const maxDrops = state.enemy.isBoss ? 2 : 1;

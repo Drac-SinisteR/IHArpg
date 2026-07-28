@@ -18,6 +18,7 @@ export const TABS = [
   '🏬 Market',
   '🤝 Trading',
   '🏰 Zone Tower',
+  '🌿 Gathering Tower',
   '💎 Premium',
 ] as const;
 

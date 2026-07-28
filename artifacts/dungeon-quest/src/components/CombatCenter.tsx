@@ -453,7 +453,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
 
             {/* ── Tower bonus strip ── */}
             {(() => {
-              const isMeadow = zone.zoneId === 12;
+              const isMeadow = false; // zone 12 is now a combat zone; no gather-type tower bonuses here
               const zUpg = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
               type Chip = { emoji: string; label: string; color: string };
               const chips: Chip[] = [];

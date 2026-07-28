@@ -7,7 +7,6 @@ import { TopBar } from '@/components/TopBar';
 import { Sidebar } from '@/components/Sidebar';
 import { PlayerStatsPanel } from '@/components/PlayerStatsPanel';
 import { CombatCenter } from '@/components/CombatCenter';
-import { MeadowZone } from '@/components/MeadowZone';
 import { BottomPanel } from '@/components/BottomPanel';
 import { ChatPanel } from '@/components/ChatPanel';
 import { HpBar } from '@/components/HpBar';
@@ -15,7 +14,6 @@ import { TABS, type Tab } from '@/game/tabs';
 import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID, ZONE_TOWER_UPGRADES, spawnEnemy } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 import { getEventCountdown } from '@/lib/eventUtils';
-import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { useServerSave } from '@/hooks/useServerSave';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { useSessionLock } from '@/hooks/useSessionLock';
@@ -252,8 +250,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
 
   const towerPct = (() => {
     const upgMap = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
-    const isMeadow = zone.zoneId === 12;
-    const relevant = ZONE_TOWER_UPGRADES.filter(u => u.type === (isMeadow ? 'gather' : 'combat'));
+    const relevant = ZONE_TOWER_UPGRADES.filter(u => u.type === 'combat');
     const totalLevels = relevant.reduce((s, u) => s + (upgMap[u.key] ?? 0), 0);
     const maxLevels   = relevant.reduce((s, u) => s + u.maxLevel, 0);
     return maxLevels > 0 ? Math.floor((totalLevels / maxLevels) * 100) : 0;
@@ -275,8 +272,8 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
     (zone.zoneId === BEYOND_ARENA_ID || zone.zoneId === VOID_ZONE_ID) ? '🌟 THE BEYOND' :
     `ZONE ${zone.zoneId + 1}`;
 
-  // Lock logic — only for normal combat zones (not Meadow/Pit/Beyond/Void/last zone)
-  const isNormalZone = !pitMode && zone.zoneId !== 12 && zone.zoneId !== BEYOND_ARENA_ID && zone.zoneId !== VOID_ZONE_ID && zone.zoneId < ZONES.length - 1;
+  // Lock logic — only for normal combat zones (not Pit/Beyond/Void/last zone)
+  const isNormalZone = !pitMode && zone.zoneId !== BEYOND_ARENA_ID && zone.zoneId !== VOID_ZONE_ID && zone.zoneId < ZONES.length - 1;
   const isLocked = state.lockedZoneId === zone.zoneId;
   // "Requirement met" = zone has been cleared at least once (locked loop or advance) OR cleared previously
   const reqMet = isNormalZone && (
@@ -361,32 +358,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
 
         {/* Kills/gather progress + HP bar */}
         <div className="zone-stats-row flex items-center gap-3">
-          {zone.zoneId === 12 ? (
-            /* Meadow: gather session progress + potion timer */
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>
-                🌿 <span style={{ color: '#4ade80', fontWeight: 700 }}>{fmtN(state.meadowGatherCount ?? 0)}</span>/{fmtN(100_000)}
-              </span>
-              <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', width: '48px' }}>
-                <div className="h-full rounded-full transition-all duration-700"
-                  style={{ width: `${Math.min(100, ((state.meadowGatherCount ?? 0) / 100_000) * 100)}%`, background: '#4ade80' }} />
-              </div>
-              {potionActive && (() => {
-                const rem = Math.max(0, (state.meadowPotionExpiry ?? 0) - now);
-                const totalSec = Math.floor(rem / 1000);
-                const h = Math.floor(totalSec / 3600);
-                const m = Math.floor((totalSec % 3600) / 60);
-                const s = totalSec % 60;
-                const label = h > 0 ? `${h}h ${String(m).padStart(2,'0')}m` : m > 0 ? `${m}m ${String(s).padStart(2,'0')}s` : `${s}s`;
-                return (
-                  <span className="text-[13px] font-bold px-1.5 py-0.5 rounded-full tabular-nums"
-                    style={{ background: 'rgba(129,140,248,0.18)', color: '#a78bfa', border: '1px solid rgba(129,140,248,0.35)' }}>
-                    🧪 {label}
-                  </span>
-                );
-              })()}
-            </div>
-          ) : !pitMode && zoneData?.killsToAdvance ? (
+          {!pitMode && zoneData?.killsToAdvance ? (
             /* Combat zones: kill progress */
             <div className="flex items-center gap-1.5 flex-shrink-0">
               <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>
@@ -614,49 +586,12 @@ function GameContent() {
   const DEV_ACCOUNTS = ['testIHAsolo', '1ManMonsteR', 'DracSinisteR', 'SilverDragoN'];
   const isDevAccount = DEV_ACCOUNTS.includes(state.player.name) || state.player.name.toLowerCase() === 'tester';
 
-  const [meadowWindowActive, setMeadowWindowActive] = useState(() => isMeadowWindowActive());
-  const prevMeadowActive = useRef(meadowWindowActive);
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      const nowActive = isMeadowWindowActive();
-      setMeadowWindowActive(nowActive);
-      const wasActive = prevMeadowActive.current;
-      prevMeadowActive.current = nowActive;
-
-      if (wasActive && !nowActive && state.zone.zoneId === 12 && !isDevAccount) {
-        const enemy = spawnEnemy(0, 0, state.enemyKillCounts ?? {});
-        dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 0, enemy } });
-        setAutoAttack(true);
-      }
-    }, 5000);
-    return () => clearInterval(id);
-  }, [dispatch, state.enemyKillCounts, state.zone.zoneId]);
-
-  // Kick player when meadow potion expires (if not in event window + not dev)
-  useEffect(() => {
-    const expiry = state.meadowPotionExpiry ?? 0;
-    if (expiry <= Date.now()) return;
-    if (state.zone.zoneId !== 12) return;
-    const delay = expiry - Date.now();
-    const id = setTimeout(() => {
-      if (!isMeadowWindowActive() && !isDevAccount) {
-        const enemy = spawnEnemy(0, 0, state.enemyKillCounts ?? {});
-        dispatch({ type: 'TRAVEL_TO_ZONE', payload: { zoneId: 0, enemy } });
-        setAutoAttack(true);
-      }
-    }, delay);
-    return () => clearTimeout(id);
-  }, [state.meadowPotionExpiry, state.zone.zoneId, dispatch, state.enemyKillCounts]);
-
-  const potionActive = (state.meadowPotionExpiry ?? 0) > now;
-  const isMeadowZone = state.zone.zoneId === 12 && (meadowWindowActive || isDevAccount || potionActive);
 
   const ev = getEventCountdown();
   const [shadowMode, setShadowMode] = useState(false);
@@ -723,9 +658,7 @@ function GameContent() {
         <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0">
           {/* Always mounted so auto-attack/gather keeps running — hidden when a tab is open */}
           <div className={activeTab !== null ? 'hidden' : 'flex flex-col mobile-combat-area md:flex-1 md:min-w-0 overflow-hidden'}>
-            {isMeadowZone ? <MeadowZone /> : (
-              <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} />
-            )}
+            <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} />
           </div>
           {activeTab !== null && (
             <div className="tab-panel-wrapper md:flex-1 md:min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
