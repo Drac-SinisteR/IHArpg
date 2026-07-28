@@ -65,34 +65,43 @@ router.post("/tick", async (req, res): Promise<void> => {
 
   await ensureTable();
 
-  // Read current state first
-  const { rows } = await pool.query<{ total_ticks: string; current_tier: number }>(
-    `SELECT total_ticks, current_tier FROM meadow_gather_pool WHERE id = 1`,
-  );
-  const row  = rows[0];
-  let ticks  = Number(row.total_ticks) + 1;
-  let tier   = row.current_tier;
-  const goal = tierGoal(tier);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
 
-  if (ticks >= goal) {
-    // Tier complete — roll next tier and reset
-    const nextTier = rollNextTier();
-    await pool.query(
+    // Atomic increment + lock the row for the tier-completion check
+    const { rows } = await client.query<{ total_ticks: string; current_tier: number }>(
       `UPDATE meadow_gather_pool
-       SET total_ticks = 0, current_tier = $1, started_at = NOW()
-       WHERE id = 1`,
-      [nextTier],
+         SET total_ticks = total_ticks + 1
+       WHERE id = 1
+       RETURNING total_ticks, current_tier`,
     );
-    res.json({ ...buildResponse(goal, tier), filled: true, nextTier, tierComplete: true });
-    return;
-  }
+    const ticks = Number(rows[0].total_ticks);
+    const tier  = rows[0].current_tier;
+    const goal  = tierGoal(tier);
 
-  // Normal increment
-  await pool.query(
-    `UPDATE meadow_gather_pool SET total_ticks = $1 WHERE id = 1`,
-    [ticks],
-  );
-  res.json(buildResponse(ticks, tier));
+    if (ticks >= goal) {
+      // Tier complete — roll next tier and reset inside the same transaction
+      const nextTier = rollNextTier();
+      await client.query(
+        `UPDATE meadow_gather_pool
+           SET total_ticks = 0, current_tier = $1, started_at = NOW()
+         WHERE id = 1`,
+        [nextTier],
+      );
+      await client.query("COMMIT");
+      res.json({ ...buildResponse(goal, tier), filled: true, nextTier, tierComplete: true });
+      return;
+    }
+
+    await client.query("COMMIT");
+    res.json(buildResponse(ticks, tier));
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
 });
 
 /** Read current pool status (no auth required). */
