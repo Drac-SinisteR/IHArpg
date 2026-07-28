@@ -3,17 +3,6 @@ import { useUser } from "@clerk/react";
 import { useGame } from "@/game/useGame";
 import type { GameState } from "@/game/types";
 
-export async function pushSaveToServer(state: GameState): Promise<void> {
-  try {
-    await fetch("/api/save", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ username: state.player.name, saveData: state }),
-    });
-  } catch {}
-}
-
 export async function deleteServerSave(): Promise<void> {
   try {
     await fetch("/api/save", { method: "DELETE", credentials: "include" });

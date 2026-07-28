@@ -3,7 +3,7 @@ import { wSetTimeout, wClearTimer } from '@/lib/workerTimer';
 import type { GameState, GameAction, PlayerStats, WeaponTier, ArmorTier, AccessoryTier, DropLogEntry, CraftedBagItem, GatheringBagItem, CraftLogEntry, CraftSkill, CraftingSkills, GatheringGearSlot } from './types';
 import { spawnEnemy, spawnEnemyByName, spawnPitEnemy, WEAPONS, ARMORS, ACCESSORIES, POTION_COST, ZONES, RARITY_TIERS, getPotionTier, POTION_TIERS, getPotionCount, ENEMY_REWARD_BONUS, getZoneName, PORTAL_COSTS, ZONE_NODE_TYPES, FIELD_NODE_TIERS, GATHER_NODE_INFO, FIELD_NODE_DROPS, rollFieldNodeTier, rollFieldDrop, FIELD_DROP_BY_KEY, RARE_DROP_XP_BONUS, ZONE_TOWER_UPGRADES, GOBLIN_BASE_LEVELS, GOBLIN_BLOOD_BY_TIER, GOBLIN_BLOOD_BY_KEY, DEMON_BASE_LEVELS, DEMON_BLOOD_BY_TIER, DEMON_BLOOD_BY_KEY, ECLIPSE_GOLEM_BASE_LEVELS, OCULUS_BY_TIER, OCULUS_BY_KEY, MEADOW_POTION_RECIPES, MEADOW_POTION_ITEM_BY_KEY } from './data';
 import { getZoneDropTable, MATERIAL_BY_ID, getGearDef, XP_POTION_BY_KEY, GATHER_POTION_BY_KEY, COMBAT_RAGE_POTION_BY_KEY, COMBAT_BLITZ_POTION_BY_KEY, GATHER_RAGE_POTION_BY_KEY, GATHER_BLITZ_POTION_BY_KEY, parseGearItemKey, craftFailChance, craftUpgradeChance, gearGoldValue } from './craftingData';
-import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, computeGatheringBonuses, gatherGearItemKey, parseGatherGearKey } from './gatheringGearData';
+import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, computeGatheringBonuses, gatherGearItemKey, parseGatherGearKey, rollRandomGatheringGear } from './gatheringGearData';
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
@@ -427,7 +427,7 @@ function saveState(state: GameState) {
 
 let _giftDispatch: ((a: GameAction) => void) | null = null;
 
-async function pushSaveToServer(state: GameState): Promise<void> {
+async function pushSaveToServer(state: GameState): Promise<boolean> {
   try {
     const res = await fetch('/api/save', {
       method: 'POST',
@@ -443,8 +443,12 @@ async function pushSaveToServer(state: GameState): Promise<void> {
       if (body?.updatedSave && _giftDispatch) {
         _giftDispatch({ type: 'LOAD_SERVER_SAVE', payload: body.updatedSave });
       }
+      return true;
     }
-  } catch {}
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 async function pushSnapshotToServer(state: GameState): Promise<void> {
@@ -1650,7 +1654,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Gathering gear drop: 5% per tick from any field node (combat or Meadow)
       const gatheringBag = [...(state.gatheringBag ?? [])];
       if (Math.random() < 0.05) {
-        const dropped = GATHERING_GEAR[Math.floor(Math.random() * GATHERING_GEAR.length)];
+        const dropped = rollRandomGatheringGear();
         const existingIdx = gatheringBag.findIndex(b => b.id === dropped.id && (b.plusLevel ?? 0) === 0);
         if (existingIdx >= 0) gatheringBag[existingIdx] = { ...gatheringBag[existingIdx], qty: gatheringBag[existingIdx].qty + 1 };
         else gatheringBag.push({ id: dropped.id, qty: 1, plusLevel: 0 });
@@ -2032,7 +2036,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Gathering gear drop: 5% per meadow gather tick (all node types)
       const gatheringBag = [...(state.gatheringBag ?? [])];
       if (Math.random() < 0.05) {
-        const dropped = GATHERING_GEAR[Math.floor(Math.random() * GATHERING_GEAR.length)];
+        const dropped = rollRandomGatheringGear();
         const existingIdx = gatheringBag.findIndex(b => b.id === dropped.id && (b.plusLevel ?? 0) === 0);
         if (existingIdx >= 0) gatheringBag[existingIdx] = { ...gatheringBag[existingIdx], qty: gatheringBag[existingIdx].qty + 1 };
         else gatheringBag.push({ id: dropped.id, qty: 1, plusLevel: 0 });
@@ -2707,7 +2711,7 @@ interface GameContextValue {
   handleAttack: () => void;
   handlePotion: () => void;
   handleRespawn: () => void;
-  saveGame: () => void;
+  saveGame: () => Promise<boolean>;
   resetGame: () => void;
   renamePlayer: (name: string) => void;
   heroImage: string | null;
@@ -2755,11 +2759,11 @@ export function GameProvider({ userId, children }: { userId: string; children: R
 
   const liveTotalTimePlayed = baseTimePlayedRef.current + sessionSeconds;
 
-  function saveWithTime() {
+  function saveWithTime(): Promise<boolean> {
     const elapsed = Math.floor((Date.now() - sessionStartRef.current) / 1000);
     const toSave = { ...stateRef.current, totalTimePlayed: baseTimePlayedRef.current + elapsed };
     saveState(toSave);
-    pushSaveToServer(toSave);
+    return pushSaveToServer(toSave);
   }
 
   useEffect(() => {
@@ -3137,8 +3141,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
 
   const locked = lockedRef.current || state.phase !== 'idle';
 
-  const saveGame = useCallback(() => {
-    saveWithTime();
+  const saveGame = useCallback((): Promise<boolean> => {
+    return saveWithTime();
   }, []);
 
   const resetGame = useCallback(() => {

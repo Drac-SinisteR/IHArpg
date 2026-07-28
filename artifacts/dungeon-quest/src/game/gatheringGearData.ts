@@ -173,6 +173,38 @@ export const GATHER_GEAR_RARITY_COLOR: Record<string, string> = {
   legendary: '#fde047',
 };
 
+/**
+ * Drop-weight per rarity tier.
+ * Each tier up applies 5% more reduction than the previous step;
+ * legendary is capped at 90% less than uncommon (weight 10 vs 100).
+ *
+ *   uncommon : 100  (base)
+ *   rare     :  95  (−5 % from base)
+ *   epic     :  90  (−10 % from base, 5 % more reduction than the previous step)
+ *   legendary:  10  (−90 % from base)
+ */
+export const GATHER_GEAR_RARITY_WEIGHT: Record<GatheringGearDef['rarity'], number> = {
+  uncommon:  100,
+  rare:       95,
+  epic:       90,
+  legendary:  10,
+};
+
+/**
+ * Weighted-random selection of a gathering gear piece.
+ * Higher-rarity items drop progressively less often according to
+ * GATHER_GEAR_RARITY_WEIGHT; legendary items are 90 % rarer than uncommon.
+ */
+export function rollRandomGatheringGear(): GatheringGearDef {
+  const totalWeight = GATHERING_GEAR.reduce((sum, g) => sum + GATHER_GEAR_RARITY_WEIGHT[g.rarity], 0);
+  let roll = Math.random() * totalWeight;
+  for (const g of GATHERING_GEAR) {
+    roll -= GATHER_GEAR_RARITY_WEIGHT[g.rarity];
+    if (roll <= 0) return g;
+  }
+  return GATHERING_GEAR[GATHERING_GEAR.length - 1];
+}
+
 /** Human-readable bonus string for a gear item, optionally factoring in plusLevel */
 export function gatherGearBonusLabel(def: GatheringGearDef, plusLevel = 0): string {
   const mult = 1 + plusLevel * 0.05;

@@ -92,7 +92,7 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, 
   const { saveGame, resetGame, setHeroImage, heroImage } = useGame();
   const { signOut } = useClerk();
   const [showResetModal, setShowResetModal] = useState(false);
-  const [savedFlash, setSavedFlash] = useState(false);
+  const [savedFlash, setSavedFlash] = useState<'idle' | 'saving' | 'ok' | 'fail'>('idle');
 
   return (
     <>
@@ -123,9 +123,24 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, 
           {heroImage && <button onClick={() => setHeroImage(null)} className="w-full py-1 rounded text-xs text-red-400/60 hover:text-red-400 transition-colors">Remove Image</button>}
         </div>
         <div className="border-t border-border pt-2 flex flex-col gap-2">
-          <button onClick={() => { saveGame(); setSavedFlash(true); setTimeout(() => setSavedFlash(false), 1500); }}
-            className="w-full py-1.5 rounded-lg text-xs font-semibold border border-emerald-700/50 bg-emerald-900/30 text-emerald-400 hover:bg-emerald-800/50 transition-colors">
-            {savedFlash ? '✓ Saved!' : '💾 Save Game'}
+          <button
+            disabled={savedFlash === 'saving'}
+            onClick={async () => {
+              if (savedFlash === 'saving') return;
+              setSavedFlash('saving');
+              const ok = await saveGame();
+              setSavedFlash(ok ? 'ok' : 'fail');
+              setTimeout(() => setSavedFlash('idle'), 2000);
+            }}
+            className="w-full py-1.5 rounded-lg text-xs font-semibold border transition-colors"
+            style={savedFlash === 'ok'
+              ? { borderColor: 'rgba(52,211,153,0.6)', background: 'rgba(6,78,59,0.5)', color: '#34d399', cursor: 'default' }
+              : savedFlash === 'fail'
+              ? { borderColor: 'rgba(239,68,68,0.5)', background: 'rgba(127,29,29,0.4)', color: '#f87171', cursor: 'default' }
+              : savedFlash === 'saving'
+              ? { borderColor: 'rgba(100,116,139,0.4)', background: 'rgba(15,23,42,0.6)', color: '#94a3b8', cursor: 'wait' }
+              : { borderColor: 'rgba(4,120,87,0.5)', background: 'rgba(6,78,59,0.3)', color: '#34d399', cursor: 'pointer' }}>
+            {savedFlash === 'saving' ? '⏳ Saving…' : savedFlash === 'ok' ? '✓ Saved!' : savedFlash === 'fail' ? '✗ Save failed' : '💾 Save Game'}
           </button>
         </div>
         <div className="border-t border-border pt-2">

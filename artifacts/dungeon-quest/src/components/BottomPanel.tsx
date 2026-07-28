@@ -1238,6 +1238,16 @@ function EnchantPane() {
   const modal = state.enchantModal ?? null;
   const enchantLog = state.enchantLog ?? [];
 
+  // Track which card was last enchanted so we can overlay the result on it
+  const [lastEnchantedKey, setLastEnchantedKey] = useState<string | null>(null);
+
+  // Auto-dismiss the inline result after 2.2 s
+  useEffect(() => {
+    if (!modal) return;
+    const t = setTimeout(() => dispatch({ type: 'DISMISS_ENCHANT_MODAL' }), 2200);
+    return () => clearTimeout(t);
+  }, [modal]);
+
   // Build list of eligible combat gear groups (≥5 identical copies)
   const eligibleGroups: Array<{
     slot: CraftedGearSlot; typeId: string; tier: number; pl: number;
@@ -1306,64 +1316,6 @@ function EnchantPane() {
         </div>
       </div>
 
-      {/* ── Enchant result modal ── */}
-      {modal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center"
-          style={{ background: 'rgba(0,0,0,0.72)' }}
-          onClick={() => dispatch({ type: 'DISMISS_ENCHANT_MODAL' })}>
-          <div className="rounded-2xl border p-6 flex flex-col items-center gap-4 mx-4 max-w-sm w-full"
-            style={{
-              background: modal.success ? 'rgba(10,35,18,0.98)' : 'rgba(35,10,10,0.98)',
-              borderColor: modal.success ? 'rgba(74,222,128,0.55)' : 'rgba(239,68,68,0.55)',
-              boxShadow: modal.success ? '0 0 40px rgba(74,222,128,0.18)' : '0 0 40px rgba(239,68,68,0.18)',
-            }}
-            onClick={e => e.stopPropagation()}>
-            {/* Result icon */}
-            <div className="text-5xl">{modal.success ? '✨' : '💔'}</div>
-            {/* Headline */}
-            <div className="text-lg font-black text-center" style={{ color: modal.success ? '#4ade80' : '#f87171' }}>
-              {modal.success ? 'Enchant Success!' : 'Enchant Failed'}
-            </div>
-            {/* Item details */}
-            <div className="rounded-xl border px-4 py-3 w-full flex flex-col gap-2"
-              style={{ background: 'rgba(0,0,0,0.35)', borderColor: 'rgba(100,100,140,0.3)' }}>
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">{modal.itemEmoji}</span>
-                <span className="font-black" style={{ color: '#d4b896' }}>{modal.itemName}</span>
-                <span className="text-xs font-black px-1 rounded ml-auto" style={{ background: 'rgba(60,20,120,0.55)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.5)' }}>+{modal.fromPl}</span>
-              </div>
-              {modal.success && modal.newPlusLevel != null && (
-                <div className="flex items-center gap-2 text-sm font-black" style={{ color: '#4ade80' }}>
-                  <span style={{ color: G.boneDim }}>→</span>
-                  <span className="text-xs font-black px-1.5 py-0.5 rounded" style={{ background: 'rgba(60,20,120,0.55)', color: '#c084fc', border: '1px solid rgba(120,60,200,0.6)' }}>+{modal.newPlusLevel}</span>
-                  obtained!
-                </div>
-              )}
-              {!modal.success && (
-                <div className="text-sm" style={{ color: '#f87171' }}>
-                  5 copies consumed — no new item produced
-                </div>
-              )}
-              <div className="text-xs" style={{ color: '#fbbf24' }}>
-                💰 {modal.goldSpent.toLocaleString()} gold spent
-              </div>
-            </div>
-            {/* "Added to Inventorium" note on success */}
-            {modal.success && (
-              <div className="text-sm font-black flex items-center gap-2" style={{ color: '#4ade80' }}>
-                <span>✅</span>
-                <span>{modal.newPlusLevel != null ? `${modal.itemEmoji} ${modal.itemName} +${modal.newPlusLevel}` : modal.itemName} added to Inventorium</span>
-              </div>
-            )}
-            <button
-              onClick={() => dispatch({ type: 'DISMISS_ENCHANT_MODAL' })}
-              className="px-6 py-2 rounded-xl font-black text-sm transition-all active:scale-95"
-              style={{ background: modal.success ? 'rgba(20,80,40,0.6)' : 'rgba(80,20,20,0.6)', color: modal.success ? '#4ade80' : '#f87171', border: `1px solid ${modal.success ? 'rgba(74,222,128,0.5)' : 'rgba(239,68,68,0.5)'}`, cursor: 'pointer' }}>
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
       {/* Eligible items */}
       {totalEligible === 0 ? (
@@ -1383,16 +1335,18 @@ function EnchantPane() {
             <>
               <div className="text-[11px] font-black uppercase tracking-widest px-1" style={{ color: '#5a7080' }}>⚔️ Combat Gear</div>
               {eligibleGroups.map(g => {
+                const cardKey   = `${g.slot}:${g.typeId}:${g.tier}:${g.pl}`;
                 const chancePct = (g.chance * 100).toFixed(3);
                 const plMult   = 1 + g.pl * 0.05;
                 const nextMult = 1 + (g.pl + 1) * 0.05;
                 const stats    = Object.entries(g.def!.stats).filter(([, v]) => v && (v as number) !== 0);
                 const goldCost = (g.pl + 1) * 100_000;
                 const canAfford = state.player.gold >= goldCost;
+                const showResult = modal && lastEnchantedKey === cardKey;
                 return (
-                  <div key={`${g.slot}:${g.typeId}:${g.tier}:${g.pl}`}
+                  <div key={cardKey}
                     className="rounded-xl border p-3 flex flex-col gap-2"
-                    style={{ background: 'rgba(40,10,80,0.18)', borderColor: 'rgba(120,60,200,0.25)' }}>
+                    style={{ background: 'rgba(40,10,80,0.18)', borderColor: 'rgba(120,60,200,0.25)', position: 'relative', overflow: 'hidden' }}>
                     {/* top row: icon · name · badges · enchant btn */}
                     <div className="flex items-center gap-3">
                       <span className="text-2xl flex-shrink-0">{g.def!.emoji}</span>
@@ -1412,7 +1366,7 @@ function EnchantPane() {
                         </div>
                       </div>
                       <button
-                        onClick={() => dispatch({ type: 'ENCHANT_GEAR', payload: { slot: g.slot, typeId: g.typeId, tier: g.tier, plusLevel: g.pl } })}
+                        onClick={() => { setLastEnchantedKey(cardKey); dispatch({ type: 'ENCHANT_GEAR', payload: { slot: g.slot, typeId: g.typeId, tier: g.tier, plusLevel: g.pl } }); }}
                         disabled={!canAfford}
                         className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
                         style={{ background: canAfford ? 'rgba(80,20,160,0.5)' : 'rgba(40,40,40,0.4)', color: canAfford ? '#c084fc' : '#6b7280', border: `1px solid ${canAfford ? 'rgba(120,60,200,0.6)' : 'rgba(80,80,80,0.4)'}`, cursor: canAfford ? 'pointer' : 'not-allowed', opacity: canAfford ? 1 : 0.6 }}>
@@ -1436,6 +1390,38 @@ function EnchantPane() {
                         })}
                       </div>
                     )}
+                    {/* Inline result overlay */}
+                    {showResult && (
+                      <div
+                        onClick={() => dispatch({ type: 'DISMISS_ENCHANT_MODAL' })}
+                        style={{
+                          position: 'absolute', inset: 0, zIndex: 10,
+                          background: modal.success ? 'rgba(4,30,14,0.93)' : 'rgba(30,4,4,0.93)',
+                          borderRadius: 'inherit',
+                          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                          gap: 6, cursor: 'pointer',
+                          border: `1px solid ${modal.success ? 'rgba(74,222,128,0.5)' : 'rgba(239,68,68,0.45)'}`,
+                          boxShadow: modal.success ? 'inset 0 0 24px rgba(74,222,128,0.08)' : 'inset 0 0 24px rgba(239,68,68,0.08)',
+                          animation: 'fadeInScale 0.18s ease-out',
+                        }}>
+                        <div style={{ fontSize: 28 }}>{modal.success ? '✨' : '💔'}</div>
+                        <div style={{ fontWeight: 900, fontSize: 15, color: modal.success ? '#4ade80' : '#f87171' }}>
+                          {modal.success ? 'Enchant Success!' : 'Enchant Failed'}
+                        </div>
+                        {modal.success && modal.newPlusLevel != null && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#4ade80', fontWeight: 700 }}>
+                            <span style={{ color: G.boneDim }}>+{modal.fromPl}</span>
+                            <span style={{ color: 'rgba(140,160,185,0.5)' }}>→</span>
+                            <span style={{ background: 'rgba(60,20,120,0.6)', color: '#c084fc', fontWeight: 900, fontSize: 12, padding: '1px 6px', borderRadius: 4, border: '1px solid rgba(120,60,200,0.6)' }}>+{modal.newPlusLevel}</span>
+                          </div>
+                        )}
+                        {!modal.success && (
+                          <div style={{ fontSize: 11, color: '#f87171', opacity: 0.8 }}>5 copies consumed</div>
+                        )}
+                        <div style={{ fontSize: 11, color: '#fbbf24', opacity: 0.75 }}>💰 {modal.goldSpent.toLocaleString()}g</div>
+                        <div style={{ fontSize: 10, color: G.boneDim, marginTop: 2 }}>tap to dismiss</div>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -1446,6 +1432,7 @@ function EnchantPane() {
             <>
               <div className="text-[11px] font-black uppercase tracking-widest px-1 mt-1" style={{ color: '#5a7080' }}>⛏️ Gathering Gear</div>
               {eligibleGatherGroups.map(g => {
+                const cardKey   = `gg:${g.id}:${g.pl}`;
                 const rc = GATHER_GEAR_RARITY_COLOR[g.def.rarity] ?? '#94a3b8';
                 const chancePct = (g.chance * 100).toFixed(3);
                 const plMult   = 1 + g.pl * 0.05;
@@ -1456,10 +1443,11 @@ function EnchantPane() {
                 if (g.def.tierPct > 0)     gStats.push({ key: '💎 Tier Luck', cur: `+${(g.def.tierPct     * plMult).toFixed(3)}%`, next: `+${(g.def.tierPct     * nextMult).toFixed(3)}%` });
                 const gGoldCost = (g.pl + 1) * 100_000;
                 const gCanAfford = state.player.gold >= gGoldCost;
+                const showResult = modal && lastEnchantedKey === cardKey;
                 return (
                   <div key={`${g.id}:${g.pl}`}
                     className="rounded-xl border p-3 flex flex-col gap-2"
-                    style={{ background: 'rgba(20,40,20,0.18)', borderColor: `${rc}30` }}>
+                    style={{ background: 'rgba(20,40,20,0.18)', borderColor: `${rc}30`, position: 'relative', overflow: 'hidden' }}>
                     {/* top row: icon · name · badges · enchant btn */}
                     <div className="flex items-center gap-3">
                       <span className="text-2xl flex-shrink-0">{g.def.emoji}</span>
@@ -1478,7 +1466,7 @@ function EnchantPane() {
                         </div>
                       </div>
                       <button
-                        onClick={() => dispatch({ type: 'ENCHANT_GATHER_GEAR', payload: { id: g.id, plusLevel: g.pl } })}
+                        onClick={() => { setLastEnchantedKey(cardKey); dispatch({ type: 'ENCHANT_GATHER_GEAR', payload: { id: g.id, plusLevel: g.pl } }); }}
                         disabled={!gCanAfford}
                         className="flex-shrink-0 px-3 py-2 rounded-xl text-sm font-black transition-all active:scale-95"
                         style={{ background: gCanAfford ? 'rgba(20,80,40,0.5)' : 'rgba(40,40,40,0.4)', color: gCanAfford ? '#4ade80' : '#6b7280', border: `1px solid ${gCanAfford ? `${rc}60` : 'rgba(80,80,80,0.4)'}`, cursor: gCanAfford ? 'pointer' : 'not-allowed', opacity: gCanAfford ? 1 : 0.6 }}>
@@ -1496,6 +1484,38 @@ function EnchantPane() {
                             <span style={{ color: '#c084fc', fontWeight: 700 }}>{next}</span>
                           </span>
                         ))}
+                      </div>
+                    )}
+                    {/* Inline result overlay */}
+                    {showResult && (
+                      <div
+                        onClick={() => dispatch({ type: 'DISMISS_ENCHANT_MODAL' })}
+                        style={{
+                          position: 'absolute', inset: 0, zIndex: 10,
+                          background: modal.success ? 'rgba(4,30,14,0.93)' : 'rgba(30,4,4,0.93)',
+                          borderRadius: 'inherit',
+                          display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                          gap: 6, cursor: 'pointer',
+                          border: `1px solid ${modal.success ? 'rgba(74,222,128,0.5)' : 'rgba(239,68,68,0.45)'}`,
+                          boxShadow: modal.success ? 'inset 0 0 24px rgba(74,222,128,0.08)' : 'inset 0 0 24px rgba(239,68,68,0.08)',
+                          animation: 'fadeInScale 0.18s ease-out',
+                        }}>
+                        <div style={{ fontSize: 28 }}>{modal.success ? '✨' : '💔'}</div>
+                        <div style={{ fontWeight: 900, fontSize: 15, color: modal.success ? '#4ade80' : '#f87171' }}>
+                          {modal.success ? 'Enchant Success!' : 'Enchant Failed'}
+                        </div>
+                        {modal.success && modal.newPlusLevel != null && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#4ade80', fontWeight: 700 }}>
+                            <span style={{ color: G.boneDim }}>+{modal.fromPl}</span>
+                            <span style={{ color: 'rgba(140,160,185,0.5)' }}>→</span>
+                            <span style={{ background: 'rgba(60,20,120,0.6)', color: '#c084fc', fontWeight: 900, fontSize: 12, padding: '1px 6px', borderRadius: 4, border: '1px solid rgba(120,60,200,0.6)' }}>+{modal.newPlusLevel}</span>
+                          </div>
+                        )}
+                        {!modal.success && (
+                          <div style={{ fontSize: 11, color: '#f87171', opacity: 0.8 }}>5 copies consumed</div>
+                        )}
+                        <div style={{ fontSize: 11, color: '#fbbf24', opacity: 0.75 }}>💰 {modal.goldSpent.toLocaleString()}g</div>
+                        <div style={{ fontSize: 10, color: G.boneDim, marginTop: 2 }}>tap to dismiss</div>
                       </div>
                     )}
                   </div>
