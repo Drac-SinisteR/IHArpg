@@ -1,5 +1,6 @@
 import { useGame } from '@/game/useGame';
-import { WEAPONS, ARMORS, ACCESSORIES } from '@/game/data';
+import { WEAPONS, ARMORS, ACCESSORIES, GATHER_NODE_INFO } from '@/game/data';
+import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { getTotalAttack, getTotalDefense } from '@/game/engine';
 import { HpBar } from './HpBar';
 import { fmtN } from '@/lib/utils';
@@ -346,44 +347,141 @@ export function PlayerStatsPanel() {
       <StatRow icon="🪨"  label="Stone"  value={fmtC(stone)}       valueColor="#fdba74" />
       <StatRow icon="🐟"  label="Fish"   value={fmtC(fish)}        valueColor="#67e8f9" />
 
-      {/* ── Gathering Gear Bonuses ───────────────────────────────────── */}
+      {/* ── Gathering Bonuses (all sources) ─────────────────────────── */}
       {(() => {
-        const ge = (state.gatheringEquipment ?? {}) as GatheringEquipment;
+        const ge        = (state.gatheringEquipment ?? {}) as GatheringEquipment;
         const { yieldMult, nodeFindMult, tierBonus } = computeGatheringBonuses(ge);
-        const yieldPct    = Math.round((yieldMult - 1) * 100);
-        const findPct     = Math.round((nodeFindMult - 1) * 100);
-        const tierPct     = Math.round(tierBonus * 1000);
-        const hasAnyBonus = yieldPct > 0 || findPct > 0 || tierPct > 0;
-        const bonusColor  = '#a3e635';
+        const gearYieldPct = Math.round((yieldMult - 1) * 100);
+        const gearFindPct  = Math.round((nodeFindMult - 1) * 100);
+        const gearTierPct  = Math.round(tierBonus * 1000);
+
+        const gUpg   = (state.zoneUpgrades ?? {})[12] ?? {};
+        const levels = state.meadowNodeLevel ?? {};
+        const NODE_TYPES = ['forest','mountain','quarry','fishing'] as const;
+        type NT = typeof NODE_TYPES[number];
+        const nodeInfo: Record<NT,{emoji:string;color:string;label:string}> = {
+          forest:   { emoji:'🌲', color:'#4ade80', label:'Forest'   },
+          mountain: { emoji:'⛰️', color:'#94a3b8', label:'Mountain' },
+          quarry:   { emoji:'🪨', color:'#fb923c', label:'Quarry'   },
+          fishing:  { emoji:'🐟', color:'#38bdf8', label:'Fishing'  },
+        };
+
+        const rushActive  = (state.meadowRushUntil ?? 0) > Date.now();
+        const rushSecsLeft = rushActive ? Math.ceil(((state.meadowRushUntil ?? 0) - Date.now()) / 1000) : 0;
+        const rageActive  = (state.gatherRagePotionTicksLeft ?? 0) > 0;
+        const xpPotActive = (state.gatherPotionTicksLeft    ?? 0) > 0;
+        const blitzActive = (state.gatherBlitzPotionTicksLeft ?? 0) > 0;
+        const meadowPotActive = (state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive();
+
         return (
           <>
             <SectionHeader label="⛏️ Gathering Bonuses" />
-            <div className="px-2 pb-2">
-              <div className="rounded px-2 py-1.5" style={{ background: 'rgba(16,30,10,0.85)', border: '1px solid rgba(163,230,53,0.22)', borderLeft: '3px solid rgba(163,230,53,0.55)' }}>
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  {!hasAnyBonus && <span className="text-[10px]" style={{ color: G.boneDim }}>no gathering gear equipped</span>}
-                </div>
+            <div className="px-2 pb-2 flex flex-col gap-1.5">
+
+              {/* ── Gear ── */}
+              <div className="rounded px-2 py-1.5" style={{ background: 'rgba(16,30,10,0.85)', border: '1px solid rgba(163,230,53,0.18)', borderLeft: '3px solid rgba(163,230,53,0.5)' }}>
+                <div className="text-[9px] font-black uppercase tracking-widest mb-1" style={{ color: 'rgba(163,230,53,0.55)' }}>🎒 Gear</div>
                 <div className="grid grid-cols-3 gap-1">
                   {([
-                    { label: 'Yield',     value: yieldPct, suffix: '%', icon: '🌾' },
-                    { label: 'Node Find', value: findPct,  suffix: '%', icon: '🔍' },
-                    { label: 'Tier Luck', value: tierPct,  suffix: '%', icon: '✨' },
-                  ] as const).map(({ label, value, suffix, icon }) => (
+                    { label: 'Yield',     value: gearYieldPct, icon: '🌾' },
+                    { label: 'Node Find', value: gearFindPct,  icon: '🔍' },
+                    { label: 'Tier Luck', value: gearTierPct,  icon: '✨' },
+                  ] as const).map(({ label, value, icon }) => (
                     <div key={label} className="flex flex-col items-center rounded py-1" style={{ background: 'rgba(0,0,0,0.35)' }}>
-                      <span className="text-[12px] leading-none mb-0.5">{icon}</span>
-                      <span className="text-[10px] leading-none mb-0.5" style={{ color: G.boneDim }}>{label}</span>
-                      <span className="text-[13px] font-black tabular-nums" style={{ color: value > 0 ? bonusColor : G.ash }}>
-                        {value > 0 ? `+${value}${suffix}` : '—'}
+                      <span className="text-[11px] leading-none mb-0.5">{icon}</span>
+                      <span className="text-[9px] leading-none mb-0.5" style={{ color: G.boneDim }}>{label}</span>
+                      <span className="text-[12px] font-black tabular-nums" style={{ color: value > 0 ? '#a3e635' : G.ash }}>
+                        {value > 0 ? `+${value}%` : '—'}
                       </span>
                     </div>
                   ))}
                 </div>
-                {hasAnyBonus && (
-                  <p className="text-[10px] mt-1.5 leading-tight" style={{ color: 'rgba(163,230,53,0.5)' }}>
-                    Applied to all gather types · enchanting increases these bonuses
-                  </p>
+                {gearYieldPct === 0 && gearFindPct === 0 && gearTierPct === 0 && (
+                  <p className="text-[9px] mt-1" style={{ color: G.boneDim }}>no gathering gear equipped</p>
                 )}
               </div>
+
+              {/* ── Gathering Tower (per node type) ── */}
+              <div className="rounded px-2 py-1.5" style={{ background: 'rgba(10,20,30,0.85)', border: '1px solid rgba(74,222,128,0.18)', borderLeft: '3px solid rgba(74,222,128,0.5)' }}>
+                <div className="text-[9px] font-black uppercase tracking-widest mb-1.5" style={{ color: 'rgba(74,222,128,0.55)' }}>🌿 Gathering Tower</div>
+                <div className="flex flex-col gap-1">
+                  {NODE_TYPES.map(nt => {
+                    const baseLv = (gUpg[`${nt}_base`] ?? 0) as number;
+                    const twinLv = (gUpg[`${nt}_twin`] ?? 0) as number;
+                    const zerkLv = (gUpg[`${nt}_zerk`] ?? 0) as number;
+                    const veinLv = (gUpg[`${nt}_vein`] ?? 0) as number;
+                    const lv     = Math.max(1, levels[nt] ?? 1);
+                    const lvYield = (lv * 0.1).toFixed(1);
+                    const ni = nodeInfo[nt];
+                    return (
+                      <div key={nt} className="rounded px-1.5 py-1" style={{ background: 'rgba(0,0,0,0.3)' }}>
+                        <div className="flex items-center gap-1 mb-0.5">
+                          <span className="text-[11px]">{ni.emoji}</span>
+                          <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: ni.color }}>{ni.label}</span>
+                          <span className="ml-auto text-[9px] font-bold px-1 rounded" style={{ background: `${ni.color}22`, color: ni.color }}>Lv.{lv}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-x-2 gap-y-0.5">
+                          <span className="text-[10px] tabular-nums" style={{ color: baseLv > 0 ? '#4ade80' : '#374151' }}>
+                            🌾 +{baseLv * 5}% yield
+                          </span>
+                          <span className="text-[10px] tabular-nums" style={{ color: Number(lvYield) > 0 ? '#86efac' : '#374151' }}>
+                            📈 +{lvYield}% lvl
+                          </span>
+                          <span className="text-[10px] tabular-nums" style={{ color: twinLv > 0 ? '#fbbf24' : '#374151' }}>
+                            ⚡ {(twinLv * 0.5).toFixed(1)}% twin
+                          </span>
+                          <span className="text-[10px] tabular-nums" style={{ color: zerkLv > 0 ? '#f97316' : '#374151' }}>
+                            🔥 {(zerkLv * 0.3).toFixed(1)}% rush
+                          </span>
+                          <span className="text-[10px] tabular-nums" style={{ color: veinLv > 0 ? '#a78bfa' : '#374151' }}>
+                            💎 +{(veinLv * 0.5).toFixed(1)}% rare
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* ── Active buffs ── */}
+              {(rushActive || rageActive || xpPotActive || blitzActive || meadowPotActive) && (
+                <div className="rounded px-2 py-1.5" style={{ background: 'rgba(20,10,30,0.85)', border: '1px solid rgba(251,191,36,0.18)', borderLeft: '3px solid rgba(251,191,36,0.5)' }}>
+                  <div className="text-[9px] font-black uppercase tracking-widest mb-1" style={{ color: 'rgba(251,191,36,0.55)' }}>⚡ Active Buffs</div>
+                  <div className="flex flex-col gap-0.5">
+                    {rushActive && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold" style={{ color: '#fde047' }}>🔥 Gather Rush</span>
+                        <span className="text-[10px] font-black tabular-nums" style={{ color: '#fbbf24' }}>×2 yield · {rushSecsLeft}s</span>
+                      </div>
+                    )}
+                    {rageActive && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold" style={{ color: '#86efac' }}>⚗️ Rage Tonic</span>
+                        <span className="text-[10px] font-black tabular-nums" style={{ color: '#86efac' }}>×{state.gatherRagePotionMult} · {(state.gatherRagePotionTicksLeft ?? 0).toLocaleString()} ticks</span>
+                      </div>
+                    )}
+                    {xpPotActive && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold" style={{ color: '#6ee7b7' }}>🧪 XP Tonic</span>
+                        <span className="text-[10px] font-black tabular-nums" style={{ color: '#6ee7b7' }}>×{state.gatherPotionMult} XP · {(state.gatherPotionTicksLeft ?? 0).toLocaleString()} ticks</span>
+                      </div>
+                    )}
+                    {blitzActive && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold" style={{ color: '#c4b5fd' }}>💥 Blitz Tonic</span>
+                        <span className="text-[10px] font-black tabular-nums" style={{ color: '#c4b5fd' }}>+{state.gatherBlitzPotionRolls} rolls · {(state.gatherBlitzPotionTicksLeft ?? 0).toLocaleString()} ticks</span>
+                      </div>
+                    )}
+                    {meadowPotActive && (
+                      <div className="flex items-center justify-between">
+                        <span className="text-[10px] font-bold" style={{ color: '#4ade80' }}>🌿 Meadow Potion</span>
+                        <span className="text-[10px] font-black tabular-nums" style={{ color: '#4ade80' }}>×2 yield (event active)</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
             </div>
           </>
         );

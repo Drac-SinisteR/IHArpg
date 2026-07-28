@@ -25,6 +25,11 @@ const G = {
   bright:     '#8aaac8',
 };
 
+function fmtGather(n: number): string {
+  if (n === 0) return '0';
+  return parseFloat(n.toFixed(3)).toString();
+}
+
 function fmtC(n: number): string {
   if (n >= 1_000_000_000_000) return (n / 1_000_000_000_000).toFixed(3).replace(/\.?0+$/, '') + 'T';
   if (n >= 1_000_000_000)     return (n / 1_000_000_000).toFixed(3).replace(/\.?0+$/, '') + 'B';
@@ -182,6 +187,16 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
   // Always-current state ref so handleGather can read bonuses without being a dep
   const stateRef = useRef(state);
   stateRef.current = state;
+  // Rush active: when Zerk upgrade fires, gather interval drops from 10s → 3s for 2 min
+  const [rushActive, setRushActive] = useState(false);
+  useEffect(() => {
+    const rushUntil = state.meadowRushUntil ?? 0;
+    if (rushUntil <= Date.now()) { setRushActive(false); return; }
+    setRushActive(true);
+    const id = wSetTimeout(() => setRushActive(false), rushUntil - Date.now());
+    return () => wClearTimer(id);
+  }, [state.meadowRushUntil]);
+  const gatherMs = rushActive ? 3_000 : 10_000;
   const prevActiveRef = useRef<typeof activeNode>(null);
   const gatherSessionRef = useRef<GatherSession | null>(null);
   const [gatherSummary, setGatherSummary] = useState<GatherSummary | null>(null);
@@ -322,20 +337,20 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     setFieldGatherStartTime(startNow);
     // progress-bar update every 100ms
     const progressId = setInterval(() => setNodeTick(n => n + 1), 100);
-    // fire a gather every FIELD_GATHER_MS
+    // fire a gather every gatherMs (3s during rush, 10s normally)
     const gatherId = wSetInterval(() => {
       handleGather();
       const next = Date.now();
       fieldGatherStartRef.current = next;
       setFieldGatherStartTime(next);
-    }, FIELD_GATHER_MS);
+    }, gatherMs);
     return () => {
       clearInterval(progressId);
       wClearTimer(gatherId);
       fieldGatherStartRef.current = null;
       setFieldGatherStartTime(null);
     };
-  }, [fieldAutoGather, !!activeNode, handleGather]);
+  }, [fieldAutoGather, !!activeNode, handleGather, gatherMs]);
 
   const [chargeKey, setChargeKey] = useState(0);
   const prevLockedRef = useRef(locked);
@@ -397,11 +412,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
         const border      = `${nInfo.color}88`;
 
         const gatherElapsed = fieldAutoGather && fieldGatherStartTime != null
-          ? Math.min(FIELD_GATHER_MS, Date.now() - fieldGatherStartTime)
+          ? Math.min(gatherMs, Date.now() - fieldGatherStartTime)
           : 0;
-        const gatherPct = (gatherElapsed / FIELD_GATHER_MS) * 100;
+        const gatherPct = (gatherElapsed / gatherMs) * 100;
         const gatherSecsLeft = fieldAutoGather && fieldGatherStartTime != null
-          ? Math.max(0, Math.ceil((FIELD_GATHER_MS - gatherElapsed) / 1000))
+          ? Math.max(0, Math.ceil((gatherMs - gatherElapsed) / 1000))
           : null;
 
         const lastPop = fieldPopups[fieldPopups.length - 1] ?? null;
@@ -478,7 +493,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                     const isFail  = p.outcome === 'fail';
                     const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : p.materialColor;
                     const popSize  = isOmega ? 22 : isCrit ? 19 : isFail ? 15 : 16;
-                    const popLabel = isFail ? '✕ Miss!' : `+${p.amount} ${p.materialEmoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
+                    const popLabel = isFail ? '✕ Miss!' : `+${fmtGather(p.amount)} ${p.materialEmoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
                     const offsetX  = ((i % 7) - 3) * 34;
                     return (
                       <motion.div
@@ -786,7 +801,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                             </div>
                             <span className="text-[13px] font-black tabular-nums flex-shrink-0"
                               style={{ color: isRare ? d.color : '#6a8a9a' }}>
-                              ×{d.qty}
+                              ×{fmtGather(d.qty)}
                               {d.outcome === 'omega' ? ' ⚡' : d.outcome === 'crit' ? ' ✦' : ''}
                             </span>
                           </motion.div>
@@ -836,7 +851,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               {/* Main stats */}
               <div className="w-full flex justify-around items-center py-1">
                 <div className="flex flex-col items-center gap-0.5">
-                  <span className="text-2xl font-black tabular-nums leading-tight" style={{ color: nInfo.color, textShadow: `0 0 12px ${nInfo.glow}` }}>+{gatherSummary.gathered}</span>
+                  <span className="text-2xl font-black tabular-nums leading-tight" style={{ color: nInfo.color, textShadow: `0 0 12px ${nInfo.glow}` }}>+{fmtGather(gatherSummary.gathered)}</span>
                   <span className="text-[12px] uppercase tracking-widest font-bold" style={{ color: '#94afc8' }}>{nInfo.resource}</span>
                 </div>
                 <div className="w-px self-stretch" style={{ background: 'rgba(255,255,255,0.07)' }} />
@@ -882,7 +897,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                       {sorted.map(([key, d]) => (
                         <div key={key} className="flex items-center justify-between">
                           <span className="text-[12px] font-bold truncate" style={{ color: d.color }}>{d.emoji} {d.label}</span>
-                          <span className="text-[12px] font-black tabular-nums ml-1 flex-shrink-0" style={{ color: d.color }}>×{d.qty}</span>
+                          <span className="text-[12px] font-black tabular-nums ml-1 flex-shrink-0" style={{ color: d.color }}>×{fmtGather(d.qty)}</span>
                         </div>
                       ))}
                     </div>
