@@ -200,220 +200,234 @@ function createInitialState(): GameState {
 
 const TRANSIENT_PHASES = new Set(['player-attacking', 'enemy-attacking', 'enemy-dead']);
 
+/**
+ * migrateSave — applies all field defaults, format migrations, and transient-state
+ * resets to any GameState object (whether from localStorage or the server).
+ * Mutates and returns the passed-in object; always call on a freshly parsed/spread copy.
+ */
+function migrateSave(saved: GameState): GameState {
+  if (!saved.player.equipment.accessoryTier) saved.player.equipment.accessoryTier = 0;
+  if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
+  if (saved.recordKillsInZone == null) saved.recordKillsInZone = 0;
+  if (saved.recordKillsZoneId == null) saved.recordKillsZoneId = saved.maxZoneReached ?? 0;
+  if (!saved.zoneBossKillCount) saved.zoneBossKillCount = {};
+  if (saved.lockedZoneId === undefined) saved.lockedZoneId = null;
+  if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
+  if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
+  if (!saved.rarityKillCounts) saved.rarityKillCounts = {};
+  if (!saved.deathLog) saved.deathLog = [];
+  if (!saved.dropLog)  saved.dropLog  = [];
+  // Reset transient combat phase + restore dead enemy HP
+  if (TRANSIENT_PHASES.has(saved.phase)) {
+    saved.phase = 'idle';
+    if (saved.enemy && saved.enemy.hp <= 0) saved.enemy = { ...saved.enemy, hp: saved.enemy.maxHp };
+  }
+  if (saved.player.agility    == null) saved.player.agility    = 3;
+  if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
+  if (saved.player.critChance == null) saved.player.critChance = 0.05;
+  if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
+  if (saved.playerJustCritted == null) saved.playerJustCritted = false;
+  if (saved.totalDeaths    == null) saved.totalDeaths    = saved.deathLog?.length ?? 0;
+  if (saved.souls          == null) saved.souls          = 0;
+  // One-time grant: ensure Exemplar starts with at least 5000 souls
+  if (saved.player?.name === 'Exemplar' && saved.souls < 5000) saved.souls = 5000;
+  if (saved.pitUsesToday   == null) saved.pitUsesToday   = 0;
+  if (!saved.pitLastResetDate)      saved.pitLastResetDate = '';
+  if (saved.pitBestWave    == null) saved.pitBestWave    = 0;
+  if (saved.pitMode        == null) saved.pitMode        = false;
+  if (saved.pitWave        == null) saved.pitWave        = 0;
+  if (saved.pitSoulsThisRun == null) saved.pitSoulsThisRun = 0;
+  if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
+  if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
+  if (!saved.masteryShields)       saved.masteryShields = {};
+  if (saved.masteryMarksAvailable == null) saved.masteryMarksAvailable = 0;
+  if (!saved.masteryMarkPools) saved.masteryMarkPools = {};
+  // Migrate: if masteryMarkAllocations is the old global shape {xp,gold,hp,shield}, reset to per-enemy {}
+  if (saved.masteryMarkAllocations && !Array.isArray(saved.masteryMarkAllocations)) {
+    const first = Object.values(saved.masteryMarkAllocations)[0];
+    if (typeof first === 'number') saved.masteryMarkAllocations = {}; // old global shape
+  }
+  if (!saved.masteryMarkAllocations) saved.masteryMarkAllocations = {};
+  // Recompute pools from kill counts so existing hunters get marks they already earned
+  {
+    const kills: Record<string, number> = saved.enemyKillCounts ?? {};
+    const allocs: Record<string, { xp: number; gold: number; hp: number; shield: number }> = saved.masteryMarkAllocations;
+    for (const [name, k] of Object.entries(kills)) {
+      const earned = Math.floor((k as number) / 50_000);
+      if (earned <= 0) continue;
+      const a = allocs[name] ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
+      const spent = (a.xp ?? 0) + (a.gold ?? 0) + (a.hp ?? 0) + (a.shield ?? 0);
+      const available = Math.max(0, earned - spent);
+      saved.masteryMarkPools[name] = available;
+    }
+  }
+  if (saved.masteryShieldCount == null) saved.masteryShieldCount = 0;
+  if (saved.pitCrystals == null)   saved.pitCrystals    = 0;
+  if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
+  if (saved.rageLevel  == null)       saved.rageLevel   = 1;
+  // Preserve active skill expiries; null out ones that have already elapsed.
+  { const _now = Date.now();
+    saved.rageExpiry       = (saved.rageExpiry       && saved.rageExpiry       > _now) ? saved.rageExpiry       : null;
+    saved.ironskinExpiry   = (saved.ironskinExpiry   && saved.ironskinExpiry   > _now) ? saved.ironskinExpiry   : null;
+    saved.burstExpiry      = (saved.burstExpiry      && saved.burstExpiry      > _now) ? saved.burstExpiry      : null;
+    saved.overflowExpiry   = (saved.overflowExpiry   && saved.overflowExpiry   > _now) ? saved.overflowExpiry   : null;
+    saved.exhaustionExpiry = (saved.exhaustionExpiry && saved.exhaustionExpiry > _now) ? saved.exhaustionExpiry : null;
+  }
+  if (saved.ironskinLevel == null)    saved.ironskinLevel = 1;
+  if (saved.burstLevel == null)       saved.burstLevel = 1;
+  if (saved.overflowLevel == null)            saved.overflowLevel = 1;
+  if (saved.overflowXp == null)               saved.overflowXp = 0;
+  if (saved.overflowTotalActivations == null) saved.overflowTotalActivations = 0;
+  if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
+  if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
+  if (!saved.earnedTitles)              saved.earnedTitles = [];
+  if (saved.equippedTitleId === undefined) saved.equippedTitleId = null;
+  if (saved.displayTitleId  === undefined) saved.displayTitleId  = null;
+  if (!saved.titleBondingSeconds)       saved.titleBondingSeconds = {};
+  if (!saved.bondedTitles)              saved.bondedTitles = [];
+  if (saved.titleGoldMult      == null) saved.titleGoldMult      = 0;
+  if (saved.titleXpMult        == null) saved.titleXpMult        = 0;
+  if (saved.titleGatherXpBonus == null) saved.titleGatherXpBonus = 0;
+  if (!saved.zoneBossKilled)            saved.zoneBossKilled = {};
+  if (saved.pitCrystalBuysToday == null) saved.pitCrystalBuysToday = 0;
+  if (!saved.pitCrystalResetDate)        saved.pitCrystalResetDate = '';
+  if (saved.zerkBuysToday == null)       saved.zerkBuysToday = 0;
+  if (!saved.zerkResetDate)              saved.zerkResetDate = '';
+  if (saved.skyFortressLevel == null)    saved.skyFortressLevel = 0;
+  if (saved.skyFortressMaterials == null) saved.skyFortressMaterials = 0;
+  if (!saved.meadowNodeLevel)    saved.meadowNodeLevel    = { forest: 1, mountain: 1, quarry: 1, fishing: 1 };
+  if (!saved.meadowNodeXp)       saved.meadowNodeXp       = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+  if (!saved.meadowResources)    saved.meadowResources    = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+  if (saved.meadowActiveNode === undefined) saved.meadowActiveNode = null;
+  if (saved.meadowGatherStart === undefined) saved.meadowGatherStart = null;
+  if (saved.meadowGatherCount == null) saved.meadowGatherCount = 0;
+  if (!saved.fieldMaterials) saved.fieldMaterials = {};
+  if (!saved.discoveredMaterials) saved.discoveredMaterials = [];
+  // Reconcile: any item that exists in fieldMaterials (qty > 0) is considered discovered.
+  for (const [key, qty] of Object.entries(saved.fieldMaterials)) {
+    if ((qty as number) > 0 && !saved.discoveredMaterials.includes(key)) {
+      saved.discoveredMaterials.push(key);
+    }
+  }
+  if (saved.meadowPotionExpiry === undefined) saved.meadowPotionExpiry = null;
+  if (saved.player.craftingXp    == null) saved.player.craftingXp    = 0;
+  if (saved.player.craftingLevel == null) saved.player.craftingLevel = 1;
+  // Migrate to per-skill crafting levels (keep old craftingLevel as alchemy seed)
+  if (!saved.player.craftingSkills) {
+    const oldLvl = saved.player.craftingLevel ?? 1;
+    const oldXp  = saved.player.craftingXp    ?? 0;
+    saved.player.craftingSkills   = { alchemy: oldLvl, weapon: 1, armor: 1, ring: 1, necklace: 1, talisman: 1 };
+    saved.player.craftingSkillXps = { alchemy: oldXp,  weapon: 0, armor: 0, ring: 0, necklace: 0, talisman: 0 };
+  }
+  if (!saved.player.craftingSkillXps) {
+    saved.player.craftingSkillXps = { ...DEFAULT_CRAFT_XPS };
+  }
+  // Never persist any toast or transient UI state across sessions
+  saved.rareDropToast      = null;
+  saved.gemDropToast       = false;
+  saved.craftFailToast     = null;
+  saved.enchantResultToast = null;
+  saved.enchantModal       = null;
+  saved.gatherLevelUpToast = null;
+  saved.lastCombatDrop     = null;
+  if (saved.gems       == null) saved.gems       = 0;
+  if (!saved.gemBonuses)        saved.gemBonuses = {};
+  if (!saved.craftedEquipment)             saved.craftedEquipment = {};
+  if (!saved.craftedBag)                   saved.craftedBag = [];
+  if (!saved.craftLog)                     saved.craftLog = [];
+  if (!saved.craftedTierCounts)            saved.craftedTierCounts = {};
+  if (!saved.enchantLog) saved.enchantLog = [];
+  if (saved.player.enchanterLevel == null) saved.player.enchanterLevel = 1;
+  if (saved.player.enchanterXp    == null) saved.player.enchanterXp    = 0;
+  // Migrate: add plusLevel: 0 to existing bag items that lack it
+  saved.craftedBag = saved.craftedBag.map((b: any) => b.plusLevel != null ? b : { ...b, plusLevel: 0 });
+  // Migrate: add plusLevel: 0 to equipped items that lack it
+  for (const slot of Object.keys(saved.craftedEquipment)) {
+    const eq = (saved.craftedEquipment as any)[slot];
+    if (eq && eq.plusLevel == null) (saved.craftedEquipment as any)[slot] = { ...eq, plusLevel: 0 };
+  }
+  if (saved.savedAt == null)               saved.savedAt = 0;
+  if (saved.combatXpPotionExpiry === undefined) saved.combatXpPotionExpiry = null;
+  if (saved.combatXpPotionMult   == null)  saved.combatXpPotionMult  = 1;
+  if (saved.gatherPotionMult     == null)  saved.gatherPotionMult    = 1;
+  if (saved.gatherPotionTicksLeft == null) saved.gatherPotionTicksLeft = 0;
+  if (saved.combatRagePotionMult  == null) saved.combatRagePotionMult  = 1;
+  if (saved.combatBlitzPotionHits == null) saved.combatBlitzPotionHits = 0;
+  if (saved.gatherRagePotionMult  == null) saved.gatherRagePotionMult  = 1;
+  if (saved.gatherRagePotionTicksLeft == null) saved.gatherRagePotionTicksLeft = 0;
+  if (saved.gatherBlitzPotionRolls == null) saved.gatherBlitzPotionRolls = 0;
+  if (saved.gatherBlitzPotionTicksLeft == null) saved.gatherBlitzPotionTicksLeft = 0;
+  if (!saved.gatheringBag) saved.gatheringBag = [];
+  // Migrate: add plusLevel:0 to old GatheringBagItem entries that lack it
+  saved.gatheringBag = (saved.gatheringBag as any[]).map((b: any) =>
+    b.plusLevel != null ? b : { ...b, plusLevel: 0 }
+  );
+  if (!saved.gatheringEquipment) saved.gatheringEquipment = {};
+  if (!saved.gearSets || saved.gearSets.length < 4)
+    saved.gearSets = [
+      ...(saved.gearSets ?? []),
+      ...Array(4 - Math.min(4, (saved.gearSets ?? []).length)).fill(null),
+    ];
+  // Migrate: old gatheringEquipment stored plain id strings; new format stores { id, plusLevel }
+  {
+    const oldEq = saved.gatheringEquipment as Record<string, any>;
+    for (const slot of Object.keys(oldEq)) {
+      if (typeof oldEq[slot] === 'string') {
+        oldEq[slot] = { id: oldEq[slot], plusLevel: 0 };
+      }
+    }
+  }
+  // Never persist time-limited combat potion expiries across sessions
+  saved.combatXpPotionExpiry    = null;
+  saved.combatRagePotionExpiry  = null;
+  saved.combatBlitzPotionExpiry = null;
+  if (saved.foundationStones     == null) saved.foundationStones     = 0;
+  if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
+  if (!saved.portalsBuilt) saved.portalsBuilt = {};
+  if (!saved.zoneUpgrades) saved.zoneUpgrades = {};
+  // Migrate from old single fieldNode → fieldNodes array
+  if (!saved.fieldNodes) {
+    saved.fieldNodes = (saved as any).fieldNode && Date.now() < (saved as any).fieldNode.expiresAt
+      ? [{ ...(saved as any).fieldNode, id: 'migrated-' + Date.now().toString(36), active: false }]
+      : [];
+  } else {
+    saved.fieldNodes = saved.fieldNodes.filter((n: any) => Date.now() < n.expiresAt);
+  }
+  (saved as any).fieldNode = undefined;
+  // One-time migration: retroactively apply the extra ×2 for titles bonded before the ×3 change
+  if (!saved.titleBonusTripled) {
+    for (const titleId of (saved.bondedTitles ?? [])) {
+      const title = TITLES.find(t => t.id === titleId);
+      if (!title) continue;
+      const b = title.bonus;
+      if (b.attack)     saved.player.baseAttack  = (saved.player.baseAttack  ?? 0) + b.attack * 2;
+      if (b.defense)    saved.player.baseDefense = (saved.player.baseDefense ?? 0) + b.defense * 2;
+      if (b.maxHp)      { saved.player.maxHp += b.maxHp * 2; saved.player.hp = Math.min(saved.player.maxHp, saved.player.hp + b.maxHp * 2); }
+      if (b.critChance) saved.player.critChance  = Math.min(0.95, (saved.player.critChance ?? 0.05) + b.critChance * 2);
+      if (b.critDamage) saved.player.critDamage  = (saved.player.critDamage ?? 1.5) + b.critDamage * 2;
+      if (b.dodge)      saved.player.dodge       = Math.min(0.80, (saved.player.dodge ?? 0.03) + b.dodge * 2);
+      if (b.agility)    saved.player.agility     = (saved.player.agility ?? 3) + b.agility * 2;
+      if (b.goldMult)      saved.titleGoldMult      = (saved.titleGoldMult      ?? 0) + b.goldMult      * 2;
+      if (b.xpMult)        saved.titleXpMult        = (saved.titleXpMult        ?? 0) + b.xpMult        * 2;
+      if (b.gatherXpBonus) saved.titleGatherXpBonus = (saved.titleGatherXpBonus ?? 0) + b.gatherXpBonus * 2;
+    }
+    saved.titleBonusTripled = true;
+  }
+  return saved;
+}
+
 function loadSave(): GameState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw) as GameState;
-    if (!saved.player.equipment.accessoryTier) saved.player.equipment.accessoryTier = 0;
-    if (saved.maxZoneReached == null) saved.maxZoneReached = saved.zone.zoneId;
-    if (saved.recordKillsInZone == null) saved.recordKillsInZone = 0;
-    if (saved.recordKillsZoneId == null) saved.recordKillsZoneId = saved.maxZoneReached ?? 0;
-    if (!saved.zoneBossKillCount) saved.zoneBossKillCount = {};
-    if (saved.lockedZoneId === undefined) saved.lockedZoneId = null;
-    if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
-    if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
-    if (!saved.rarityKillCounts) saved.rarityKillCounts = {};
-    if (!saved.deathLog) saved.deathLog = [];
-    if (!saved.dropLog)  saved.dropLog  = [];
-    if (TRANSIENT_PHASES.has(saved.phase)) {
-      saved.phase = 'idle';
-      if (saved.enemy && saved.enemy.hp <= 0) saved.enemy = { ...saved.enemy, hp: saved.enemy.maxHp };
-    }
-    if (saved.player.agility    == null) saved.player.agility    = 3;
-    if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
-    if (saved.player.critChance == null) saved.player.critChance = 0.05;
-    if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
+    // Migrate heroImage out of player object into its own localStorage key (localStorage-only step)
     const legacyPlayer = saved.player as typeof saved.player & { heroImage?: string };
     if (legacyPlayer.heroImage) {
       localStorage.setItem(HERO_IMAGE_KEY, legacyPlayer.heroImage);
       delete legacyPlayer.heroImage;
     }
-    if (saved.playerJustCritted == null) saved.playerJustCritted = false;
-    if (saved.totalDeaths    == null) saved.totalDeaths    = saved.deathLog?.length ?? 0;
-    if (saved.souls          == null) saved.souls          = 0;
-    // One-time grant: ensure Exemplar starts with at least 5000 souls
-    if (saved.player?.name === 'Exemplar' && saved.souls < 5000) saved.souls = 5000;
-    if (saved.pitUsesToday   == null) saved.pitUsesToday   = 0;
-    if (!saved.pitLastResetDate)      saved.pitLastResetDate = '';
-    if (saved.pitBestWave    == null) saved.pitBestWave    = 0;
-    if (saved.pitMode        == null) saved.pitMode        = false;
-    if (saved.pitWave        == null) saved.pitWave        = 0;
-    if (saved.pitSoulsThisRun == null) saved.pitSoulsThisRun = 0;
-    if (saved.pitMaxDamage  == null) saved.pitMaxDamage  = 0;
-    if (!saved.pitRunHistory)        saved.pitRunHistory  = [];
-    if (!saved.masteryShields)       saved.masteryShields = {};
-    if (saved.masteryMarksAvailable == null) saved.masteryMarksAvailable = 0;
-    if (!saved.masteryMarkPools) saved.masteryMarkPools = {};
-    // Migrate: if masteryMarkAllocations is the old global shape {xp,gold,hp,shield}, reset to per-enemy {}
-    if (saved.masteryMarkAllocations && !Array.isArray(saved.masteryMarkAllocations)) {
-      const first = Object.values(saved.masteryMarkAllocations)[0];
-      if (typeof first === 'number') saved.masteryMarkAllocations = {}; // old global shape
-    }
-    if (!saved.masteryMarkAllocations) saved.masteryMarkAllocations = {};
-    // Recompute pools from kill counts so existing hunters get marks they already earned
-    {
-      const kills: Record<string, number> = saved.enemyKillCounts ?? {};
-      const allocs: Record<string, { xp: number; gold: number; hp: number; shield: number }> = saved.masteryMarkAllocations;
-      for (const [name, k] of Object.entries(kills)) {
-        const earned = Math.floor((k as number) / 50_000);
-        if (earned <= 0) continue;
-        const a = allocs[name] ?? { xp: 0, gold: 0, hp: 0, shield: 0 };
-        const spent = (a.xp ?? 0) + (a.gold ?? 0) + (a.hp ?? 0) + (a.shield ?? 0);
-        const available = Math.max(0, earned - spent);
-        saved.masteryMarkPools[name] = available;
-      }
-    }
-    if (saved.masteryShieldCount == null) saved.masteryShieldCount = 0;
-    if (saved.pitCrystals == null)   saved.pitCrystals    = 0;
-    if (saved.zerkExpiry === undefined) saved.zerkExpiry  = null;
-    if (saved.rageLevel  == null)       saved.rageLevel   = 1;
-    // Preserve active skill expiries across refreshes; only null out ones that have already elapsed.
-    { const _now = Date.now();
-      saved.rageExpiry       = (saved.rageExpiry       && saved.rageExpiry       > _now) ? saved.rageExpiry       : null;
-      saved.ironskinExpiry   = (saved.ironskinExpiry   && saved.ironskinExpiry   > _now) ? saved.ironskinExpiry   : null;
-      saved.burstExpiry      = (saved.burstExpiry      && saved.burstExpiry      > _now) ? saved.burstExpiry      : null;
-      saved.overflowExpiry   = (saved.overflowExpiry   && saved.overflowExpiry   > _now) ? saved.overflowExpiry   : null;
-      saved.exhaustionExpiry = (saved.exhaustionExpiry && saved.exhaustionExpiry > _now) ? saved.exhaustionExpiry : null;
-    }
-    if (saved.ironskinLevel == null)    saved.ironskinLevel = 1;
-    if (saved.burstLevel == null)       saved.burstLevel = 1;
-    if (saved.overflowLevel == null)            saved.overflowLevel = 1;
-    if (saved.overflowXp == null)               saved.overflowXp = 0;
-    if (saved.overflowTotalActivations == null) saved.overflowTotalActivations = 0;
-    if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
-    if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
-    if (!saved.earnedTitles)              saved.earnedTitles = [];
-    if (saved.equippedTitleId === undefined) saved.equippedTitleId = null;
-    if (saved.displayTitleId  === undefined) saved.displayTitleId  = null;
-    if (!saved.titleBondingSeconds)       saved.titleBondingSeconds = {};
-    if (!saved.bondedTitles)              saved.bondedTitles = [];
-    if (saved.titleGoldMult      == null) saved.titleGoldMult      = 0;
-    if (saved.titleXpMult        == null) saved.titleXpMult        = 0;
-    if (saved.titleGatherXpBonus == null) saved.titleGatherXpBonus = 0;
-    if (!saved.zoneBossKilled)            saved.zoneBossKilled = {};
-    if (saved.pitCrystalBuysToday == null) saved.pitCrystalBuysToday = 0;
-    if (!saved.pitCrystalResetDate)        saved.pitCrystalResetDate = '';
-    if (saved.zerkBuysToday == null)       saved.zerkBuysToday = 0;
-    if (!saved.zerkResetDate)              saved.zerkResetDate = '';
-    if (saved.skyFortressLevel == null)    saved.skyFortressLevel = 0;
-    if (saved.skyFortressMaterials == null) saved.skyFortressMaterials = 0;
-    if (!saved.meadowNodeLevel)    saved.meadowNodeLevel    = { forest: 1, mountain: 1, quarry: 1, fishing: 1 };
-    if (!saved.meadowNodeXp)       saved.meadowNodeXp       = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
-    if (!saved.meadowResources)    saved.meadowResources    = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
-    if (saved.meadowActiveNode === undefined) saved.meadowActiveNode = null;
-    if (saved.meadowGatherStart === undefined) saved.meadowGatherStart = null;
-    if (saved.meadowGatherCount == null) saved.meadowGatherCount = 0;
-    if (!saved.fieldMaterials) saved.fieldMaterials = {};
-    if (!saved.discoveredMaterials) saved.discoveredMaterials = [];
-    // Reconcile: any item that exists in fieldMaterials (qty > 0) is considered discovered.
-    // This covers drops, market buys, server-side buy-order fulfillments, and any legacy items.
-    for (const [key, qty] of Object.entries(saved.fieldMaterials)) {
-      if ((qty as number) > 0 && !saved.discoveredMaterials.includes(key)) {
-        saved.discoveredMaterials.push(key);
-      }
-    }
-    if (saved.meadowPotionExpiry === undefined) saved.meadowPotionExpiry = null;
-    if (saved.player.craftingXp    == null) saved.player.craftingXp    = 0;
-    if (saved.player.craftingLevel == null) saved.player.craftingLevel = 1;
-    // Migrate to per-skill crafting levels (keep old craftingLevel as alchemy seed)
-    if (!saved.player.craftingSkills) {
-      const oldLvl = saved.player.craftingLevel ?? 1;
-      const oldXp  = saved.player.craftingXp    ?? 0;
-      saved.player.craftingSkills   = { alchemy: oldLvl, weapon: 1, armor: 1, ring: 1, necklace: 1, talisman: 1 };
-      saved.player.craftingSkillXps = { alchemy: oldXp,  weapon: 0, armor: 0, ring: 0, necklace: 0, talisman: 0 };
-    }
-    if (!saved.player.craftingSkillXps) {
-      saved.player.craftingSkillXps = { ...DEFAULT_CRAFT_XPS };
-    }
-    saved.rareDropToast   = null;  // never persist toasts across sessions
-    saved.gemDropToast    = false; // never persist gem toast across sessions
-    saved.craftFailToast  = null;  // never persist craft fail toast across sessions
-    if (saved.gems       == null) saved.gems       = 0;
-    if (!saved.gemBonuses)        saved.gemBonuses = {};
-    if (!saved.craftedEquipment)             saved.craftedEquipment = {};
-    if (!saved.craftedBag)                   saved.craftedBag = [];
-    if (!saved.craftLog)                     saved.craftLog = [];
-    if (!saved.craftedTierCounts)            saved.craftedTierCounts = {};
-    saved.enchantResultToast = null; // never persist toast across sessions
-    saved.enchantModal = null;       // never persist modal across sessions
-    if (!saved.enchantLog) saved.enchantLog = [];
-    if (saved.player.enchanterLevel == null) saved.player.enchanterLevel = 1;
-    if (saved.player.enchanterXp    == null) saved.player.enchanterXp    = 0;
-    // Migrate: add plusLevel: 0 to existing bag items that lack it
-    saved.craftedBag = saved.craftedBag.map((b: any) => b.plusLevel != null ? b : { ...b, plusLevel: 0 });
-    // Migrate: add plusLevel: 0 to equipped items that lack it
-    for (const slot of Object.keys(saved.craftedEquipment)) {
-      const eq = (saved.craftedEquipment as any)[slot];
-      if (eq && eq.plusLevel == null) (saved.craftedEquipment as any)[slot] = { ...eq, plusLevel: 0 };
-    }
-    if (saved.savedAt == null)               saved.savedAt = 0;
-    if (saved.combatXpPotionExpiry === undefined) saved.combatXpPotionExpiry = null;
-    if (saved.combatXpPotionMult   == null)  saved.combatXpPotionMult  = 1;
-    if (saved.gatherPotionMult     == null)  saved.gatherPotionMult    = 1;
-    if (saved.gatherPotionTicksLeft == null) saved.gatherPotionTicksLeft = 0;
-    if (saved.combatRagePotionMult  == null) saved.combatRagePotionMult  = 1;
-    if (saved.combatBlitzPotionHits == null) saved.combatBlitzPotionHits = 0;
-    if (saved.gatherRagePotionMult  == null) saved.gatherRagePotionMult  = 1;
-    if (saved.gatherRagePotionTicksLeft == null) saved.gatherRagePotionTicksLeft = 0;
-    if (saved.gatherBlitzPotionRolls == null) saved.gatherBlitzPotionRolls = 0;
-    if (saved.gatherBlitzPotionTicksLeft == null) saved.gatherBlitzPotionTicksLeft = 0;
-    if (!saved.gatheringBag) saved.gatheringBag = [];
-    // Migrate: add plusLevel:0 to old GatheringBagItem entries that lack it
-    saved.gatheringBag = (saved.gatheringBag as any[]).map((b: any) =>
-      b.plusLevel != null ? b : { ...b, plusLevel: 0 }
-    );
-    if (!saved.gatheringEquipment) saved.gatheringEquipment = {};
-    if (!saved.gearSets || saved.gearSets.length < 4)
-      saved.gearSets = [
-        ...(saved.gearSets ?? []),
-        ...Array(4 - Math.min(4, (saved.gearSets ?? []).length)).fill(null),
-      ];
-    // Migrate: old format stored plain id strings; new format stores { id, plusLevel }
-    {
-      const oldEq = saved.gatheringEquipment as Record<string, any>;
-      for (const slot of Object.keys(oldEq)) {
-        if (typeof oldEq[slot] === 'string') {
-          oldEq[slot] = { id: oldEq[slot], plusLevel: 0 };
-        }
-      }
-    }
-    // Never persist XP potion or combat potions across sessions
-    saved.combatXpPotionExpiry = null;
-    saved.combatRagePotionExpiry = null;
-    saved.combatBlitzPotionExpiry = null;
-    if (saved.foundationStones     == null) saved.foundationStones     = 0;
-    if (saved.foundationStonesBought == null) saved.foundationStonesBought = 0;
-    if (!saved.portalsBuilt) saved.portalsBuilt = {};
-    // Migrate from old single fieldNode → fieldNodes array
-    if (!saved.fieldNodes) {
-      saved.fieldNodes = (saved as any).fieldNode && Date.now() < (saved as any).fieldNode.expiresAt
-        ? [{ ...(saved as any).fieldNode, id: 'migrated-' + Date.now().toString(36), active: false }]
-        : [];
-    } else {
-      saved.fieldNodes = saved.fieldNodes.filter((n: any) => Date.now() < n.expiresAt);
-    }
-    (saved as any).fieldNode = undefined;
-    // One-time migration: retroactively apply the extra ×2 for titles bonded before the ×3 change
-    if (!saved.titleBonusTripled) {
-      for (const titleId of (saved.bondedTitles ?? [])) {
-        const title = TITLES.find(t => t.id === titleId);
-        if (!title) continue;
-        const b = title.bonus;
-        if (b.attack)     saved.player.baseAttack  = (saved.player.baseAttack  ?? 0) + b.attack * 2;
-        if (b.defense)    saved.player.baseDefense = (saved.player.baseDefense ?? 0) + b.defense * 2;
-        if (b.maxHp)      { saved.player.maxHp += b.maxHp * 2; saved.player.hp = Math.min(saved.player.maxHp, saved.player.hp + b.maxHp * 2); }
-        if (b.critChance) saved.player.critChance  = Math.min(0.95, (saved.player.critChance ?? 0.05) + b.critChance * 2);
-        if (b.critDamage) saved.player.critDamage  = (saved.player.critDamage ?? 1.5) + b.critDamage * 2;
-        if (b.dodge)      saved.player.dodge       = Math.min(0.80, (saved.player.dodge ?? 0.03) + b.dodge * 2);
-        if (b.agility)    saved.player.agility     = (saved.player.agility ?? 3) + b.agility * 2;
-        if (b.goldMult)      saved.titleGoldMult      = (saved.titleGoldMult      ?? 0) + b.goldMult      * 2;
-        if (b.xpMult)        saved.titleXpMult        = (saved.titleXpMult        ?? 0) + b.xpMult        * 2;
-        if (b.gatherXpBonus) saved.titleGatherXpBonus = (saved.titleGatherXpBonus ?? 0) + b.gatherXpBonus * 2;
-      }
-      saved.titleBonusTripled = true;
-    }
-    return saved;
+    return migrateSave(saved);
   } catch {
     return null;
   }
@@ -1470,6 +1484,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       s = addLog(s, '⚠ Warning: After Overflow ends, skills are EXHAUSTED for 30 min!', 'system');
       if (didLevel) {
         s = addLog(s, `🌀 Overflow Skill reached Lv.${newLvl}! (+${newLvl}% overkill dmg, +${(newLvl * 0.01).toFixed(3).replace(/\.?0+$/, '')}% trigger chance)`, 'system');
+      } else {
+        // Show XP progress toward next level so players can see the tracking is live
+        const nextReq = Math.floor(41 * Math.pow(2, newLvl - 1));
+        s = addLog(s, `🌀 Overflow XP +1 · ${newXp}/${nextReq} to Lv.${newLvl + 1}`, 'system');
       }
       return s;
     }
@@ -2613,22 +2631,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return createInitialState();
     case 'LOAD_SERVER_SAVE': {
       const serverRaw = action.payload as GameState;
-      // Apply transient-phase reset + enemy HP restore to server save too
-      const serverSave: GameState = {
-        ...serverRaw,
-        phase: TRANSIENT_PHASES.has(serverRaw.phase) ? 'idle' : serverRaw.phase,
-        // Preserve skill expiries that haven't elapsed yet; null out stale ones.
-        rageExpiry:       (serverRaw.rageExpiry       && serverRaw.rageExpiry       > Date.now()) ? serverRaw.rageExpiry       : null,
-        ironskinExpiry:   (serverRaw.ironskinExpiry   && serverRaw.ironskinExpiry   > Date.now()) ? serverRaw.ironskinExpiry   : null,
-        burstExpiry:      (serverRaw.burstExpiry      && serverRaw.burstExpiry      > Date.now()) ? serverRaw.burstExpiry      : null,
-        overflowExpiry:   (serverRaw.overflowExpiry   && serverRaw.overflowExpiry   > Date.now()) ? serverRaw.overflowExpiry   : null,
-        exhaustionExpiry: (serverRaw.exhaustionExpiry && serverRaw.exhaustionExpiry > Date.now()) ? serverRaw.exhaustionExpiry : null,
-        rareDropToast: null,
-        enchantModal: null,
-        enemy: serverRaw.enemy && serverRaw.enemy.hp <= 0
-          ? { ...serverRaw.enemy, hp: serverRaw.enemy.maxHp }
-          : serverRaw.enemy,
-      };
+      // Apply the full migration suite to the server save — same treatment as local saves.
+      // This ensures all field defaults, format migrations, and transient-state resets are
+      // applied even when a player loads on a new device where the server save always wins.
+      const serverSave: GameState = migrateSave({ ...serverRaw });
       const localSave = loadSave();
       // Pick the save that was written most recently.
       // savedAt is stamped on every localStorage write (including the beforeunload flush),
