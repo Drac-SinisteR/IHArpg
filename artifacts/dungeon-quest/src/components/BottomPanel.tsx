@@ -3858,49 +3858,199 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                 {/* ── Gathering ── */}
                 <div id="guide-gathering"><SectionTitle icon="🌿" color="text-emerald-300">Gathering &amp; The Meadow</SectionTitle></div>
-                <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
-                  After unlocking <span className="text-emerald-300 font-semibold">Zone 12 — The Meadow</span>, you can gather four types of materials from resource nodes. Each node levels up as you gather, producing more material and attempts per session. Materials are used to buy Foundation Stones and unlock Sky Forge upgrades.
+                <p className="text-xs mb-3 leading-relaxed" style={{ color: G.boneDim }}>
+                  Unlocked when you clear <span className="text-emerald-300 font-semibold">Zone 12 — The Meadow</span>. Four resource nodes automatically gather materials every <span className="font-semibold" style={{ color: G.bright }}>10 seconds</span> while you fight (or 3 seconds during a Zerk Rush). Materials power the <span className="font-semibold" style={{ color: G.bright }}>Sky Fortress</span>, crafting recipes, and market trading. Each node has its own level, XP bar, and set of Gathering Tower upgrades.
                 </p>
+
+                {/* 4 resource types */}
                 <div className="grid grid-cols-4 gap-2 mb-3">
-                  {[
-                    { icon: '🌲', name: 'Forest',   label: 'Lumber',  color: 'text-emerald-300', border: 'border-emerald-700/40', bg: 'bg-emerald-900/15' },
-                    { icon: '⛰️', name: 'Mountain', label: 'Ore',     color: 'text-stone-300',   border: 'border-stone-600/40',   bg: 'bg-stone-800/20'  },
-                    { icon: '🪨', name: 'Quarry',   label: 'Stone',   color: '',   border: '',   bg: ''  },
-                    { icon: '🐟', name: 'Fishing',  label: 'Fish',    color: 'text-blue-300',    border: 'border-blue-700/40',    bg: 'bg-blue-900/15'   },
-                  ].map(n => (
-                    <div key={n.name} className={`p-2 rounded-xl border ${n.border} ${n.bg} flex flex-col items-center gap-1`}>
+                  {([
+                    { icon: '🌲', name: 'Forest',   label: 'Lumber', color: '#4ade80', border: 'rgba(74,222,128,0.3)', bg: 'rgba(6,40,18,0.6)'  },
+                    { icon: '⛰️', name: 'Mountain', label: 'Ore',    color: '#94a3b8', border: 'rgba(148,163,184,0.3)', bg: 'rgba(15,20,28,0.6)' },
+                    { icon: '🪨', name: 'Quarry',   label: 'Stone',  color: '#fb923c', border: 'rgba(251,146,60,0.3)',  bg: 'rgba(35,15,5,0.6)'  },
+                    { icon: '🐟', name: 'Fishing',  label: 'Fish',   color: '#38bdf8', border: 'rgba(56,189,248,0.3)',  bg: 'rgba(5,20,35,0.6)'  },
+                  ] as const).map(n => (
+                    <div key={n.name} className="p-2 rounded-xl flex flex-col items-center gap-1" style={{ border: `1px solid ${n.border}`, background: n.bg }}>
                       <span className="text-xl">{n.icon}</span>
-                      <span className={`text-xs font-black ${n.color}`}>{n.label}</span>
-                      <span className="text-xs text-center" style={{ color: G.boneDim }}>{n.name} Node</span>
+                      <span className="text-xs font-black" style={{ color: n.color }}>{n.label}</span>
+                      <span className="text-[11px] text-center" style={{ color: G.boneDim }}>{n.name} Node</span>
                     </div>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 mb-2">
-                  <div className="p-2.5 rounded-xl border border-emerald-700/40 bg-emerald-900/10">
-                    <p className="text-xs font-black text-emerald-300 mb-1">⚔️ Field Nodes</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Defeating enemies has a small chance to spawn a <span className="text-emerald-200 font-semibold">Field Node</span> mid-combat. Tap <span className="font-semibold" style={{ color: G.bright }}>Gather</span> on the node to activate it — you immediately receive <span className="text-yellow-200 font-semibold">×2 the normal gather attempts</span> before combat resumes. Up to 8 nodes can be active at once; they expire after 10 minutes if untouched.</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
-                    <p className="text-xs font-black text-yellow-300 mb-1">✨ Rare Drops</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Most gathers yield <span className="text-emerald-200 font-semibold">T1 materials</span>, but occasionally you'll uncover a <span className="text-yellow-200 font-semibold">higher-tier rare find</span> — from Uncommon up to Legendary. Rare finds trigger a glowing popup notification and award <span className="text-yellow-200 font-semibold">bonus Gather XP</span> on top of the usual gain.</p>
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-xl border border-indigo-700/40 bg-indigo-900/10 mb-2">
-                  <p className="text-xs font-black text-indigo-300 mb-1">🏰 Zone Tower — Field Node Upgrades</p>
-                  <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
-                    Each zone's <span className="font-semibold" style={{ color: G.bright }}>Tower tab</span> has two upgrades that boost field-node gathering in that zone:
+                {/* How a tick works */}
+                <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(74,222,128,0.2)', background: 'rgba(6,25,12,0.7)' }}>
+                  <p className="text-xs font-black mb-1.5" style={{ color: '#4ade80' }}>⏱ How a Gather Tick Works</p>
+                  <p className="text-xs leading-relaxed mb-1.5" style={{ color: G.boneDim }}>
+                    Every <span className="font-semibold" style={{ color: G.bright }}>10 seconds</span> (auto mode) the active node fires one gather tick. During a <span className="text-orange-300 font-semibold">Zerk Rush</span> that drops to <span className="text-orange-300 font-semibold">3 seconds</span>. Each tick rolls for a material and applies up to <span className="font-semibold" style={{ color: G.bright }}>7 bonus multipliers</span> in sequence:
                   </p>
-                  <div className="flex flex-col gap-0.5 mt-1.5">
-                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🌿 Node Attunement (node_spawn)</span><span className="text-indigo-300 font-bold">+0.1%/lvl base · ×1.25 per 100 lvls</span></div>
-                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🪨 Node Fortification (node_size)</span><span className="text-indigo-300 font-bold">+1 attempt/lvl base · ×1.20 per 100 lvls</span></div>
-                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>✨ Node Rarity (node_rarity)</span><span className="text-indigo-300 font-bold">+0.15%/lvl base · ×1.20 per 100 lvls</span></div>
+                  <div className="rounded overflow-hidden" style={{ border: '1px solid rgba(50,70,50,0.4)' }}>
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr style={{ background: 'rgba(10,30,15,0.8)' }}>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: G.bone }}>#</th>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: G.bone }}>Bonus Layer</th>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: G.bone }}>Effect</th>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: G.bone }}>Source</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {([
+                          { n:'1', layer:'Tower Abundance', effect:'+5% yield per upgrade level', src:'Gathering Tower', color:'#4ade80' },
+                          { n:'2', layer:'⚡ Twin Harvest',  effect:'0.5%/lv chance → ×2 that tick', src:'Gathering Tower', color:'#fbbf24' },
+                          { n:'3', layer:'🔥 Zerk Rush',     effect:'×2 while rush is active (2 min)', src:'Gathering Tower', color:'#f97316' },
+                          { n:'4', layer:'⚗️ Rage Tonic',    effect:'×tonic yield mult', src:'Crafted tonic', color:'#86efac' },
+                          { n:'5', layer:'🎒 Gather Gear',   effect:'×gear yield % bonus', src:'Gathering equipment', color:'#a78bfa' },
+                          { n:'6', layer:'🌿 Meadow Potion', effect:'×2 during event window', src:'Crafted potion (event)', color:'#4ade80' },
+                          { n:'7', layer:'📈 Node Level',    effect:'+0.1% yield per gather level', src:'Auto — just keep gathering', color:'#67e8f9' },
+                        ] as const).map((r, i) => (
+                          <tr key={r.n} style={{ background: i % 2 === 0 ? 'rgba(0,0,0,0.25)' : '' }}>
+                            <td className="px-2 py-1 tabular-nums font-bold" style={{ color: G.boneDim }}>{r.n}</td>
+                            <td className="px-2 py-1 font-semibold" style={{ color: r.color }}>{r.layer}</td>
+                            <td className="px-2 py-1" style={{ color: G.boneDim }}>{r.effect}</td>
+                            <td className="px-2 py-1 text-[11px]" style={{ color: G.accent }}>{r.src}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
-                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.boneDim }}>Early levels (0–9) cost Meadow resources (Wood, Ore, Stone, Fish) instead of field materials — so you can start upgrading right after unlocking Zone 12.</p>
+                  <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>All 7 multipliers stack multiplicatively — high-level rushes with a tonic and twin proc can produce 10× or more in one tick.</p>
                 </div>
 
-                <Tip>All four resources are required equally for Foundation Stones and Sky Forge — keep all four nodes leveling up together. Field nodes found during combat use the same rare-drop system as Meadow gathering. 🔒 Zone Lock a favourite zone to maximise field-node frequency per session.</Tip>
+                {/* Gather XP & Node Level */}
+                <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(103,232,249,0.2)', background: 'rgba(5,20,30,0.7)' }}>
+                  <p className="text-xs font-black mb-1" style={{ color: '#67e8f9' }}>📈 Gather XP &amp; Node Level</p>
+                  <div className="grid grid-cols-2 gap-x-4 text-xs" style={{ color: G.boneDim }}>
+                    <div className="flex flex-col gap-0.5">
+                      <p><span className="font-semibold" style={{ color: G.bright }}>XP per tick</span> = final yield × 0.25 × XP tonic × level bonus + title bonus</p>
+                      <p className="mt-0.5"><span className="font-semibold" style={{ color: G.bright }}>XP to level</span> = 41 × 2<sup>(level−1)</sup> — doubles each level</p>
+                      <p className="mt-0.5"><span className="font-semibold" style={{ color: G.bright }}>Rare drops</span> award flat bonus XP on top of the formula</p>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <p><span className="font-semibold" style={{ color: G.bright }}>Level yield bonus</span>: +0.1% per level (layer 7 above)</p>
+                      <p className="mt-0.5"><span className="font-semibold" style={{ color: G.bright }}>Level XP bonus</span>: +0.1% XP earned per level</p>
+                      <p className="mt-0.5">Levels are tracked <span className="font-semibold" style={{ color: G.bright }}>per node type</span> — forest, mountain, quarry, fishing each level independently</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Field Nodes */}
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl" style={{ border: '1px solid rgba(74,222,128,0.3)', background: 'rgba(6,30,15,0.7)' }}>
+                    <p className="text-xs font-black mb-1" style={{ color: '#4ade80' }}>⚔️ Field Nodes (mid-combat)</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
+                      Killing enemies has a small chance to spawn a <span className="font-semibold" style={{ color: G.bright }}>Field Node</span> on-screen. Tap <span className="font-semibold" style={{ color: G.bright }}>Gather</span> to activate it — this <span className="text-yellow-200 font-semibold">doubles its attempt count</span> and starts auto-gathering immediately while combat continues. Up to 8 nodes can queue at once; they expire after 10 minutes if untouched. All 7 yield layers apply exactly the same as Meadow nodes. Spawn rate is boosted by the Zone Tower's <span className="font-semibold" style={{ color: G.bright }}>Node Attunement</span> upgrade.
+                    </p>
+                  </div>
+                  <div className="p-2.5 rounded-xl" style={{ border: '1px solid rgba(251,191,36,0.3)', background: 'rgba(30,20,5,0.7)' }}>
+                    <p className="text-xs font-black mb-1" style={{ color: '#fbbf24' }}>✨ Rare Drops</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
+                      Every tick rolls a material from the node's drop table. Most rolls return <span className="font-semibold" style={{ color: G.bright }}>T1 (Common)</span> material, but higher tiers can appear — up through T10. Rare finds (T2+) trigger an animated popup and award <span className="font-semibold" style={{ color: G.bright }}>bonus XP</span>. The <span className="text-violet-300 font-semibold">Rich Vein</span> Gathering Tower upgrade adds an extra independent rare-roll per tick, and the <span className="text-violet-300 font-semibold">Gather Blitz Tonic</span> adds even more rolls on top of that. A <span className="font-semibold" style={{ color: G.bright }}>5% chance per tick</span> also drops a random piece of gathering gear directly into your bag.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Gathering Tower */}
+                <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(74,222,128,0.25)', background: 'rgba(6,22,12,0.8)' }}>
+                  <p className="text-xs font-black mb-1" style={{ color: '#4ade80' }}>🌿 Gathering Tower (Zone 12)</p>
+                  <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
+                    Open the <span className="font-semibold" style={{ color: G.bright }}>🌿 Gathering Tower</span> sidebar tab. Each of the 4 node types has <span className="font-semibold" style={{ color: G.bright }}>4 upgrades</span>, all with a cap of 1,000 levels. Upgrades apply globally to that resource type everywhere — Meadow nodes, field nodes, and the Meadow Window event all benefit. Costs are paid in the matching resource type.
+                  </p>
+                  <div className="rounded overflow-hidden mb-1.5" style={{ border: '1px solid rgba(50,70,50,0.4)' }}>
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr style={{ background: 'rgba(10,30,15,0.9)' }}>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: G.bone }}>Upgrade</th>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: G.bone }}>What It Does</th>
+                          <th className="text-right px-2 py-1 font-bold uppercase tracking-wide" style={{ color: G.bone }}>Per Level</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {([
+                          { icon:'🌾', name:'Abundance',     desc:'Boosts base yield every tick. First upgrade you should max.', val:'+5% yield', color:'#4ade80' },
+                          { icon:'⚡', name:'Twin Harvest',  desc:'Each tick has a chance to count twice — full yield ×2.', val:'+0.5% twin chance', color:'#fbbf24' },
+                          { icon:'🔥', name:'Zerk Rush',     desc:'Each tick has a chance to trigger a 2-minute rush: gather interval drops from 10s → 3s and yield is ×2. Only one rush can be active at a time.', val:'+0.3% rush chance', color:'#f97316' },
+                          { icon:'💎', name:'Rich Vein',     desc:'Each tick rolls an extra independent rare-drop check — you can get T2-T10 bonus materials on top of the normal drop.', val:'+0.5% bonus roll chance', color:'#a78bfa' },
+                        ] as const).map((r, i) => (
+                          <tr key={r.name} style={{ background: i % 2 === 0 ? 'rgba(0,0,0,0.3)' : '' }}>
+                            <td className="px-2 py-1.5 font-black whitespace-nowrap" style={{ color: r.color }}>{r.icon} {r.name}</td>
+                            <td className="px-2 py-1.5 leading-relaxed" style={{ color: G.boneDim }}>{r.desc}</td>
+                            <td className="px-2 py-1.5 text-right font-bold tabular-nums whitespace-nowrap" style={{ color: r.color }}>{r.val}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-[11px] leading-relaxed" style={{ color: G.accent }}>Each of the 4 node types (Forest, Mountain, Quarry, Fishing) has its own independent copy of all 4 upgrades. Upgrade all 16 to maximise gathering.</p>
+                </div>
+
+                {/* Zone Tower field-node upgrades */}
+                <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(99,102,241,0.2)', background: 'rgba(10,10,30,0.7)' }}>
+                  <p className="text-xs font-black mb-1" style={{ color: '#818cf8' }}>🏰 Zone Tower — Field Node Upgrades</p>
+                  <p className="text-xs mb-1.5 leading-relaxed" style={{ color: G.boneDim }}>
+                    Each combat zone's <span className="font-semibold" style={{ color: G.bright }}>Zone Tower</span> also has three upgrades that affect field nodes spawned <span className="font-semibold" style={{ color: G.bright }}>in that specific zone</span>:
+                  </p>
+                  <div className="flex flex-col gap-0.5">
+                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🌿 Node Attunement</span><span className="font-bold" style={{ color: '#818cf8' }}>Spawn rate +0.1%/lvl</span></div>
+                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🪨 Node Fortification</span><span className="font-bold" style={{ color: '#818cf8' }}>+1 attempt/lvl per node spawn</span></div>
+                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>✨ Node Rarity</span><span className="font-bold" style={{ color: '#818cf8' }}>Rare drop chance +0.15%/lvl</span></div>
+                  </div>
+                  <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>Levels 0–9 cost Meadow resources (Wood/Ore/Stone/Fish) rather than combat materials — upgrade immediately after clearing Zone 12.</p>
+                </div>
+
+                {/* Tonics & Potions */}
+                <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(134,239,172,0.2)', background: 'rgba(5,20,10,0.7)' }}>
+                  <p className="text-xs font-black mb-1.5" style={{ color: '#86efac' }}>⚗️ Gathering Consumables</p>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs" style={{ color: G.boneDim }}>
+                    <div>
+                      <p className="font-black mb-0.5" style={{ color: '#6ee7b7' }}>🌿 Gathering Tonic (XP)</p>
+                      <p className="mb-1">Multiplies XP gained per tick. Measured in <span className="font-semibold" style={{ color: G.bright }}>gather ticks</span> — not time. Active while you gather, pauses when you don't.</p>
+                      <div className="flex flex-col gap-px">
+                        {[['Minor','×1.25 · 100 ticks'],['Lesser','×1.5 · 250 ticks'],['Standard','×2.0 · 500 ticks'],['Greater','×3.0 · 1,000 ticks'],['Supreme','×5.0 · 2,500 ticks']].map(([n,v])=>(
+                          <div key={n} className="flex justify-between"><span>{n}</span><span className="font-bold" style={{ color:'#6ee7b7' }}>{v}</span></div>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <p className="font-black mb-0.5" style={{ color: '#86efac' }}>⚔️ Gather Rage Tonic (Yield)</p>
+                      <p className="mb-1">Multiplies <span className="font-semibold" style={{ color: G.bright }}>item yield</span> per tick (layer 4 in the stack). Stacks on top of Tower and gear bonuses.</p>
+                      <div className="flex flex-col gap-px">
+                        {[['Minor','×1.25 · 100 ticks'],['Lesser','×1.5 · 250 ticks'],['Standard','×2.0 · 500 ticks'],['Greater','×3.0 · 1,000 ticks'],['Supreme','×5.0 · 2,500 ticks']].map(([n,v])=>(
+                          <div key={n} className="flex justify-between"><span>{n}</span><span className="font-bold" style={{ color:'#86efac' }}>{v}</span></div>
+                        ))}
+                      </div>
+                      <p className="font-black mt-1.5 mb-0.5" style={{ color: '#c4b5fd' }}>💥 Gather Blitz Tonic (Extra Rolls)</p>
+                      <p className="mb-1">Adds <span className="font-semibold" style={{ color: G.bright }}>N extra rare-drop rolls</span> per tick on top of the normal roll. Each roll independently checks the full drop table (T1–T10). Best for farming rare materials fast.</p>
+                      <div className="flex flex-col gap-px">
+                        {[['Minor','+1 roll · 50 ticks'],['Lesser','+2 rolls · 100 ticks'],['Standard','+3 rolls · 200 ticks'],['Greater','+5 rolls · 500 ticks'],['Supreme','+10 rolls · 1,000 ticks']].map(([n,v])=>(
+                          <div key={n} className="flex justify-between"><span>{n}</span><span className="font-bold" style={{ color:'#c4b5fd' }}>{v}</span></div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="mt-2 pt-2 border-t" style={{ borderColor: 'rgba(74,100,74,0.3)' }}>
+                    <p className="text-xs font-black mb-0.5" style={{ color: '#4ade80' }}>🌿 Meadow Potion</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Craft it from the Alchemy section. When used during an active <span className="font-semibold" style={{ color: G.bright }}>Meadow Window event</span>, all yield is multiplied by ×2 (layer 6 in the stack). Has no effect outside the event window — save it until the window opens.</p>
+                  </div>
+                </div>
+
+                {/* Gathering Gear */}
+                <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(167,139,250,0.2)', background: 'rgba(15,10,30,0.7)' }}>
+                  <p className="text-xs font-black mb-1" style={{ color: '#a78bfa' }}>🎒 Gathering Gear</p>
+                  <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
+                    Every gather tick has a <span className="font-semibold" style={{ color: G.bright }}>5% chance</span> to drop a piece of gathering gear directly into your bag (the <span className="font-semibold" style={{ color: G.bright }}>🎒 Gathering Gear sub-tab</span> in the Inventorium). Equip up to 5 slots — each piece adds a yield %, node find %, or tier luck % bonus. Gear can be enchanted (+N) to increase its bonuses and traded in the market.
+                  </p>
+                  <div className="grid grid-cols-3 gap-1 mt-1.5">
+                    {([['🌾 Yield %','More material per tick','#4ade80'],['🔍 Node Find %','Increases field node spawn rate','#67e8f9'],['✨ Tier Luck %','Higher chance of T2+ rare drops','#fbbf24']] as const).map(([n,d,c])=>(
+                      <div key={n} className="rounded p-1.5" style={{ background: 'rgba(0,0,0,0.35)' }}>
+                        <p className="text-[11px] font-black mb-0.5" style={{ color: c }}>{n}</p>
+                        <p className="text-[10px] leading-tight" style={{ color: G.boneDim }}>{d}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <Tip>Priority order: (1) Level Tower Abundance to 100 for each node type first — that's +500% base yield. (2) Then Twin Harvest — a Lv100 twin procs on 50% of ticks for an average of 1.5× on top. (3) Zerk Rush turns your 10s ticks into 3s for 2 full minutes — with Rush active you get ~4× as many gathers. (4) Use a Rage Tonic + Blitz Tonic together during Zerk Rush for maximum burst. (5) Save Meadow Potions for the event window.</Tip>
 
                 {/* ── Crafting ── */}
                 <div id="guide-crafting"><SectionTitle icon="⚗️" color="text-orange-300">Crafting — Elixirs, Tonics &amp; Gear</SectionTitle></div>
@@ -5044,6 +5194,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
               <div className="px-1 pt-2">
+
+                <Entry date="Jul 29 2026" title="Gathering System Deep Improvements" tag="Feature" tagColor="#4ade80">
+                  <Li><Hi>Zerk Rush timer fix</Hi> — when a Zerk Rush triggers, the gather interval now correctly drops from <Hi>10 s → 3 s</Hi> for the full 2-minute rush window. Previously the interval stayed at 10 s and only the ×2 yield applied.</Li>
+                  <Li><Hi>Gathering Bonuses sidebar</Hi> rebuilt — the right-side Stats panel now shows every active source in three blocks: <Hi>Gear</Hi> (yield / node find / tier luck), <Hi>Gathering Tower per node type</Hi> (Lv × base, level yield, twin %, rush %, rare %), and <Hi>Active Buffs</Hi> (Zerk Rush countdown, Rage Tonic, XP Tonic, Blitz Tonic, Meadow Potion) — the section is hidden when no buffs are active.</Li>
+                  <Li><Hi>Decimal display fix</Hi> — all gathering numbers (floating popups, drop feed, session summary total, item quantities) are now capped at 3 decimal places with trailing zeros stripped.</Li>
+                  <Li><Hi>Guide expanded</Hi> — the Gathering &amp; Meadow section in the 📘 Guide now documents all 7 yield layers, the full Gathering Tower upgrade table, Field Nodes, XP / level formulas, all three tonic types, gathering gear, and a priority tip list.</Li>
+                </Entry>
 
                 <Entry date="Jul 27 2026" title="UI Polish & Number Formatting" tag="Fix" tagColor="#4ade80">
                   <Li><Hi>Floating damage and XP numbers</Hi> now render above every UI panel using a DOM portal — they can never be clipped or hidden behind menus.</Li>
