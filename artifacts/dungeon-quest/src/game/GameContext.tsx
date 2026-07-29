@@ -9,7 +9,7 @@ import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpTo
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
 import type { TitleBonus } from './titles';
-import { notifyCloudSaved } from '@/lib/cloudSaveSignal';
+import { notifyLocalSaved, notifyCloudSaved, notifyCloudSaveStart, notifyCloudSaveFailed } from '@/lib/cloudSaveSignal';
 import { usePlayerBoost, type PlayerBoostState } from '@/hooks/usePlayerBoost';
 
 // ── Craft-skill helpers ──────────────────────────────────────────────────────
@@ -435,13 +435,16 @@ function loadSave(): GameState | null {
 
 function saveState(state: GameState) {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, savedAt: Date.now() }));
+    const ts = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ ...state, savedAt: ts }));
+    notifyLocalSaved(ts);
   } catch {}
 }
 
 let _giftDispatch: ((a: GameAction) => void) | null = null;
 
 async function pushSaveToServer(state: GameState): Promise<boolean> {
+  notifyCloudSaveStart();
   try {
     const res = await fetch('/api/save', {
       method: 'POST',
@@ -459,8 +462,10 @@ async function pushSaveToServer(state: GameState): Promise<boolean> {
       }
       return true;
     }
+    notifyCloudSaveFailed();
     return false;
   } catch {
+    notifyCloudSaveFailed();
     return false;
   }
 }
@@ -2842,7 +2847,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
   }
 
   useEffect(() => {
-    // Periodic auto-save every 3 s, guarded so only one save is in-flight at a time
+    // Periodic auto-save every 60 s, guarded so only one save is in-flight at a time
     let inFlight = false;
     async function guardedSave() {
       if (inFlight) return;
@@ -2860,7 +2865,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     window.addEventListener('pagehide', saveWithTime);         // mobile / bfcache
     document.addEventListener('visibilitychange', onHidden);   // tab switch / minimize
 
-    const interval = setInterval(guardedSave, 3_000);
+    const interval = setInterval(guardedSave, 60_000);
     return () => {
       window.removeEventListener('beforeunload', saveWithTime);
       window.removeEventListener('pagehide', saveWithTime);
