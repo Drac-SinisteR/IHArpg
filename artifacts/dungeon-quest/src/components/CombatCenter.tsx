@@ -445,83 +445,82 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               )}
             </AnimatePresence>
 
-            {/* ── TOP ZONE: floating numbers + CRIT/OMEGA banners ── */}
-            {/* Numbers anchor here and float upward — NEVER overlapping the cards below */}
-            <div className="relative flex-shrink-0 overflow-visible pointer-events-none" style={{ height: '88px' }}>
-
-              {/* OMEGA label */}
+            {/* ── Floating gather numbers — full-overlay layer, always on top ── */}
+            {/* Anchored ~40% from the bottom (node card area), floats upward over everything */}
+            <div className="absolute inset-0 pointer-events-none z-50">
               <AnimatePresence>
-                {showOmega && (
-                  <motion.div
-                    key={`omega-lbl-${lastPop!.id}`}
-                    className="absolute inset-0 flex flex-col items-center justify-center gap-1 z-20"
-                    initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.2 }}
-                    transition={{ type: 'spring', stiffness: 320, damping: 18 }}
-                  >
-                    <span style={{ fontSize: '36px', lineHeight: 1, filter: 'drop-shadow(0 0 20px #fde047)' }}>⚡</span>
-                    <span className="text-[14px] font-black uppercase tracking-[0.22em]"
-                      style={{ color: '#fde047', textShadow: '0 0 16px #fde047' }}>
-                      OMEGA
-                    </span>
-                  </motion.div>
-                )}
+                {fieldPopups.map((p, i) => {
+                  const isOmega = p.outcome === 'omega';
+                  const isCrit  = p.outcome === 'crit';
+                  const isFail  = p.outcome === 'fail';
+                  const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : p.materialColor;
+                  const popSize  = isOmega ? 24 : isCrit ? 20 : isFail ? 15 : 17;
+                  const popLabel = isFail ? '✕ Miss!' : `+${fmtGather(p.amount)} ${p.materialEmoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
+                  const offsetX  = ((i % 7) - 3) * 36;
+                  return (
+                    <motion.div
+                      key={p.id}
+                      className="absolute whitespace-nowrap select-none"
+                      style={{
+                        color: popColor,
+                        fontSize: `${popSize}px`,
+                        fontWeight: 900,
+                        textShadow: `0 0 16px ${popColor}`,
+                        bottom: '40%',
+                        left: `calc(50% + ${offsetX}px)`,
+                        transform: 'translateX(-50%)',
+                        zIndex: 50,
+                      }}
+                      initial={{ opacity: 0, y: 0, scale: 0.6 }}
+                      animate={{ opacity: 1, y: isOmega ? -120 : isCrit ? -90 : -65, scale: isOmega ? 1.35 : isCrit ? 1.18 : 1 }}
+                      exit={{ opacity: 0, y: isOmega ? -160 : isCrit ? -120 : -90 }}
+                      transition={{ duration: isOmega ? 0.65 : isCrit ? 0.5 : 0.4, ease: 'easeOut' }}
+                    >
+                      {popLabel}
+                    </motion.div>
+                  );
+                })}
               </AnimatePresence>
-
-              {/* CRIT banner */}
-              <AnimatePresence>
-                {showCrit && !showOmega && (
-                  <motion.div
-                    key={`crit-${lastPop!.id}`}
-                    className="absolute bottom-2 left-1/2 -translate-x-1/2 z-20 px-5 py-1.5 rounded-full whitespace-nowrap"
-                    style={{ background: 'rgba(134,239,172,0.15)', border: '1px solid rgba(134,239,172,0.5)', color: '#86efac', textShadow: '0 0 12px #86efac' }}
-                    initial={{ y: 10, opacity: 0, scale: 0.85 }}
-                    animate={{ y: 0, opacity: 1, scale: 1 }}
-                    exit={{ y: -6, opacity: 0 }}
-                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                  >
-                    <span className="text-[14px] font-black uppercase tracking-widest">✦ Critical Gather!</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              {/* Floating numbers — anchored at the BOTTOM of this zone, floats upward */}
-              <div className="absolute inset-0 overflow-visible z-30">
-                <AnimatePresence>
-                  {fieldPopups.map((p, i) => {
-                    const isOmega = p.outcome === 'omega';
-                    const isCrit  = p.outcome === 'crit';
-                    const isFail  = p.outcome === 'fail';
-                    const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : p.materialColor;
-                    const popSize  = isOmega ? 22 : isCrit ? 19 : isFail ? 15 : 16;
-                    const popLabel = isFail ? '✕ Miss!' : `+${fmtGather(p.amount)} ${p.materialEmoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
-                    const offsetX  = ((i % 7) - 3) * 34;
-                    return (
-                      <motion.div
-                        key={p.id}
-                        className="absolute whitespace-nowrap select-none"
-                        style={{
-                          color: popColor,
-                          fontSize: `${popSize}px`,
-                          fontWeight: 900,
-                          textShadow: `0 0 14px ${popColor}`,
-                          bottom: '4px',
-                          left: `calc(50% + ${offsetX}px)`,
-                          transform: 'translateX(-50%)',
-                        }}
-                        initial={{ opacity: 0, y: 0, scale: 0.65 }}
-                        animate={{ opacity: 1, y: isOmega ? -72 : isCrit ? -58 : -44, scale: isOmega ? 1.3 : isCrit ? 1.15 : 1 }}
-                        exit={{ opacity: 0, y: isOmega ? -100 : isCrit ? -80 : -60 }}
-                        transition={{ duration: isOmega ? 0.55 : isCrit ? 0.45 : 0.35, ease: 'easeOut' }}
-                      >
-                        {popLabel}
-                      </motion.div>
-                    );
-                  })}
-                </AnimatePresence>
-              </div>
             </div>
 
-            {/* Divider under float zone */}
+            {/* ── CRIT / OMEGA banners — full-overlay layer ── */}
+            <AnimatePresence>
+              {showOmega && (
+                <motion.div
+                  key={`omega-lbl-${lastPop!.id}`}
+                  className="absolute inset-x-0 pointer-events-none z-50 flex flex-col items-center gap-1"
+                  style={{ top: '18%' }}
+                  initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.2 }}
+                  transition={{ type: 'spring', stiffness: 320, damping: 18 }}
+                >
+                  <span style={{ fontSize: '40px', lineHeight: 1, filter: 'drop-shadow(0 0 22px #fde047)' }}>⚡</span>
+                  <span className="text-[15px] font-black uppercase tracking-[0.22em]"
+                    style={{ color: '#fde047', textShadow: '0 0 18px #fde047' }}>
+                    OMEGA
+                  </span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            <AnimatePresence>
+              {showCrit && !showOmega && (
+                <motion.div
+                  key={`crit-${lastPop!.id}`}
+                  className="absolute inset-x-0 pointer-events-none z-50 flex justify-center"
+                  style={{ top: '22%' }}
+                  initial={{ y: 10, opacity: 0, scale: 0.85 }}
+                  animate={{ y: 0, opacity: 1, scale: 1 }}
+                  exit={{ y: -6, opacity: 0 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                >
+                  <div className="px-5 py-1.5 rounded-full whitespace-nowrap"
+                    style={{ background: 'rgba(134,239,172,0.15)', border: '1px solid rgba(134,239,172,0.5)', color: '#86efac', textShadow: '0 0 12px #86efac' }}>
+                    <span className="text-[14px] font-black uppercase tracking-widest">✦ Critical Gather!</span>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Divider under top edge */}
             <div style={{ height: '1px', background: `linear-gradient(to right, transparent, ${nInfo.color}33, transparent)`, flexShrink: 0 }} />
 
             {/* ── Tower bonus strip ── */}
@@ -607,7 +606,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             })()}
 
             {/* ── MIDDLE: node card + drop feed ── */}
-            <div className="flex-1 min-h-0 flex items-center gap-3 px-4 py-3">
+            <div className="flex-1 min-h-0 flex items-start overflow-y-auto gap-3 px-4 py-3">
 
               {/* ── Node card ── */}
               <div
@@ -714,7 +713,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   const _avgXp       = _avg * 0.25 * _xpTonic * _levelXpBon + _titleXp;
                   const _fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(2)}M` : n >= 1000 ? `${(n/1000).toFixed(2)}k` : n >= 10 ? n.toFixed(1) : n.toFixed(2);
                   return (
-                    <div className="flex items-center justify-between" style={{ marginTop: '6px' }}>
+                    <div className="flex items-center justify-between">
                       <span className="text-[11px]" style={{ color: 'rgba(203,213,225,0.48)' }}>Avg XP / action</span>
                       <span className="text-[12px] font-black tabular-nums" style={{ color: '#67e8f9' }}>~{_fmt(_avgXp)}</span>
                     </div>
