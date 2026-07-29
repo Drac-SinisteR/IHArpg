@@ -2841,7 +2841,10 @@ export function GameProvider({ userId, children }: { userId: string; children: R
 
   function saveWithTime(): Promise<boolean> {
     const elapsed = Math.floor((Date.now() - sessionStartRef.current) / 1000);
-    const toSave = { ...stateRef.current, totalTimePlayed: baseTimePlayedRef.current + elapsed };
+    // Stamp savedAt BEFORE both writes so the server save carries the same
+    // timestamp as the localStorage copy — conflict resolution on a new device
+    // compares these timestamps, so they must match or the local save always wins.
+    const toSave = { ...stateRef.current, totalTimePlayed: baseTimePlayedRef.current + elapsed, savedAt: Date.now() };
     saveState(toSave);
     return pushSaveToServer(toSave);
   }
