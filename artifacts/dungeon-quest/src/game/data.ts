@@ -2595,19 +2595,16 @@ export interface ZoneTowerUpgrade {
 function _towerGold(level: number): number {
   return Math.floor(100_000 * Math.pow(1.05, level));
 }
-// Basic resource: 1 000 at lv 0, +4% per level
+// Basic resource: 1 000 at lv 0, +4% per level (used by combat zone towers)
 function _matQty(level: number): number {
   return Math.max(1, Math.floor(1_000 * Math.pow(1.04, level)));
 }
-// Souls: 0 below lv 100, doubles every 50 levels above that
+// Souls for combat zone towers: 0 below lv 100, doubles every 50 levels above that
 function _soulsCost(level: number): number {
   if (level < 100) return 0;
   return Math.floor(Math.pow(2, Math.floor((level - 100) / 50)));
 }
-// Shared cost factory — covers lv 0–999
-// lv  0-9:  basic meadow resources only (wood/ore/stone/fish)
-// lv 10-24:  meadow resources + 1× T1 field mat
-// lv 25+:   field materials only, escalating through tiers
+// Shared cost factory for COMBAT zone tower upgrades — covers lv 0–999
 function _upgCost(
   level: number,
   goldMult: number,
@@ -2620,10 +2617,8 @@ function _upgCost(
   let mats: ZoneTowerUpgradeCost['mats'] = [];
   let meadowRes: ZoneTowerUpgradeCost['meadowRes'];
   if (level < 10) {
-    // Only basic meadow resources — no field drops yet
     meadowRes = { forest: q, mountain: q, quarry: q, fishing: q };
   } else if (level < 25) {
-    // Meadow resources + 1× T1 field mat
     meadowRes = { forest: Math.floor(q * 0.5), mountain: Math.floor(q * 0.5), quarry: Math.floor(q * 0.5), fishing: Math.floor(q * 0.5) };
     mats = [{ ...t1, qty: 1 }];
   } else if (level < 50)  { mats = [{ ...t1, qty: q }, { ...t2, qty: 1 }]; }
@@ -2637,6 +2632,87 @@ function _upgCost(
   else                    { mats = [{ ...t1, qty: Math.floor(q * 2) }, { ...t5, qty: 5 }]; }
   const base: ZoneTowerUpgradeCost = { gold: g, mats };
   if (meadowRes) base.meadowRes = meadowRes;
+  if (souls > 0) base.souls = souls;
+  return base;
+}
+
+// ── Gathering Tower cost function (Zone 12 gather upgrades only) ──────────────
+// Costs always include all 4 meadow resources + escalating field mat tiers.
+// Meadow/mat quantities are linearly interpolated between anchor points.
+// [level, meadowQty, t1Qty, t2Qty, t3Qty, t4Qty]
+const _GATHER_ANCHORS: [number, number, number, number, number, number][] = [
+  [0,    1_000,        0,    0,    0,   0],
+  [10,   1_740,        1,    0,    0,   0],
+  [24,   2_282,        1,    0,    0,   0],
+  [25,   4_282,        1,    0,    0,   0],
+  [49,   16_516,       5,    1,    0,   0],
+  [50,   20_516,       9,    2,    0,   0],
+  [74,   150_516,      15,   10,   0,   0],
+  [75,   170_516,      18,   11,   0,   0],
+  [99,   450_516,      100,  35,   0,   0],
+  [100,  470_516,      101,  36,   0,   0],
+  [149,  770_516,      150,  72,   0,   0],
+  [150,  800_000,      400,  150,  25,  0],
+  [199,  1_500_000,    1000, 500,  100, 0],
+  [200,  1_700_000,    1050, 510,  102, 0],
+  [299,  3_700_000,    2000, 1000, 500, 0],
+  [300,  6_700_000,    2000, 1000, 500, 0],
+  [499,  14_700_000,   2000, 1000, 500, 0],
+  [500,  15_700_000,   2000, 1000, 500, 0],
+  [749,  28_000_000,   2000, 1000, 500, 0],
+  [750,  50_000_000,   3000, 2000, 1000, 500],
+  [1000, 100_000_000,  3000, 2000, 1000, 500],
+];
+
+function _interpGatherCost(level: number): { meadow: number; t1: number; t2: number; t3: number; t4: number } {
+  const a = _GATHER_ANCHORS;
+  const last = a[a.length - 1];
+  if (level >= last[0]) return { meadow: last[1], t1: last[2], t2: last[3], t3: last[4], t4: last[5] };
+  for (let i = 0; i < a.length - 1; i++) {
+    if (level >= a[i][0] && level < a[i + 1][0]) {
+      const [lvA, mA, t1A, t2A, t3A, t4A] = a[i];
+      const [lvB, mB, t1B, t2B, t3B, t4B] = a[i + 1];
+      const t = lvA === lvB ? 1 : (level - lvA) / (lvB - lvA);
+      return {
+        meadow: Math.floor(mA + (mB - mA) * t),
+        t1:     Math.floor(t1A + (t1B - t1A) * t),
+        t2:     Math.floor(t2A + (t2B - t2A) * t),
+        t3:     Math.floor(t3A + (t3B - t3A) * t),
+        t4:     Math.floor(t4A + (t4B - t4A) * t),
+      };
+    }
+  }
+  return { meadow: last[1], t1: last[2], t2: last[3], t3: last[4], t4: last[5] };
+}
+
+// Souls for gathering tower: fixed brackets (not doubling every 50 like combat)
+function _gatherSoulsCost(level: number): number {
+  if (level < 100) return 0;
+  if (level < 149) return 1;
+  if (level < 199) return 2;
+  if (level < 299) return 5;
+  if (level < 750) return 10;
+  return 20;
+}
+
+function _gatherUpgCost(
+  level: number,
+  goldMult: number,
+  tiers: Array<{ key: string; emoji: string; label: string }>,
+): ZoneTowerUpgradeCost {
+  const [t1, t2, t3, t4] = tiers;
+  const g = Math.floor(_towerGold(level) * goldMult);
+  const souls = _gatherSoulsCost(level);
+  const c = _interpGatherCost(level);
+  const meadowRes: ZoneTowerUpgradeCost['meadowRes'] = {
+    forest: c.meadow, mountain: c.meadow, quarry: c.meadow, fishing: c.meadow,
+  };
+  const mats: ZoneTowerUpgradeCost['mats'] = [];
+  if (c.t1 > 0) mats.push({ ...t1, qty: c.t1 });
+  if (c.t2 > 0) mats.push({ ...t2, qty: c.t2 });
+  if (c.t3 > 0) mats.push({ ...t3, qty: c.t3 });
+  if (c.t4 > 0) mats.push({ ...t4, qty: c.t4 });
+  const base: ZoneTowerUpgradeCost = { gold: g, mats, meadowRes };
   if (souls > 0) base.souls = souls;
   return base;
 }
@@ -2725,28 +2801,28 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     emoji: '🌾', label: 'Forest Abundance',
     desc: 'Boosts base Lumber yield per gather tick.',
     maxLevel: 1000, effectPerLevel: 'Base yield +5% per level', accentColor: '#4ade80',
-    getCost: (level) => _upgCost(level, 1, _forestT),
+    getCost: (level) => _gatherUpgCost(level, 1, _forestT),
   },
   {
     key: 'forest_twin', type: 'gather', group: 'forest',
     emoji: '⚡', label: 'Forest Twin Harvest',
     desc: 'Chance to harvest Lumber twice in a single gather tick.',
     maxLevel: 1000, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
-    getCost: (level) => _upgCost(level, 1.5, _forestT),
+    getCost: (level) => _gatherUpgCost(level, 1.5, _forestT),
   },
   {
     key: 'forest_zerk', type: 'gather', group: 'forest',
     emoji: '🔥', label: 'Forest Zerk Rush',
     desc: 'Chance to enter a frenzied Lumber rush — ticks every 3s for 2 min.',
     maxLevel: 1000, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
-    getCost: (level) => _upgCost(level, 2, _forestT),
+    getCost: (level) => _gatherUpgCost(level, 2, _forestT),
   },
   {
     key: 'forest_vein', type: 'gather', group: 'forest',
     emoji: '💎', label: 'Forest Rich Vein',
     desc: 'Uncovers richer veins — extra rare drop roll each Forest gather.',
     maxLevel: 1000, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
-    getCost: (level) => _upgCost(level, 1.2, _forestT),
+    getCost: (level) => _gatherUpgCost(level, 1.2, _forestT),
   },
 
   // ── Meadow gathering upgrades — Mountain Node ─────────────────────────────
@@ -2755,28 +2831,28 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     emoji: '🌾', label: 'Mountain Abundance',
     desc: 'Boosts base Ore yield per gather tick.',
     maxLevel: 1000, effectPerLevel: 'Base yield +5% per level', accentColor: '#94a3b8',
-    getCost: (level) => _upgCost(level, 1, _mountT),
+    getCost: (level) => _gatherUpgCost(level, 1, _mountT),
   },
   {
     key: 'mountain_twin', type: 'gather', group: 'mountain',
     emoji: '⚡', label: 'Mountain Twin Harvest',
     desc: 'Chance to harvest Ore twice in a single gather tick.',
     maxLevel: 1000, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
-    getCost: (level) => _upgCost(level, 1.5, _mountT),
+    getCost: (level) => _gatherUpgCost(level, 1.5, _mountT),
   },
   {
     key: 'mountain_zerk', type: 'gather', group: 'mountain',
     emoji: '🔥', label: 'Mountain Zerk Rush',
     desc: 'Chance to enter a frenzied Ore rush — ticks every 3s for 2 min.',
     maxLevel: 1000, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
-    getCost: (level) => _upgCost(level, 2, _mountT),
+    getCost: (level) => _gatherUpgCost(level, 2, _mountT),
   },
   {
     key: 'mountain_vein', type: 'gather', group: 'mountain',
     emoji: '💎', label: 'Mountain Rich Vein',
     desc: 'Uncovers richer veins — extra rare drop roll each Mountain gather.',
     maxLevel: 1000, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
-    getCost: (level) => _upgCost(level, 1.2, _mountT),
+    getCost: (level) => _gatherUpgCost(level, 1.2, _mountT),
   },
 
   // ── Meadow gathering upgrades — Quarry Node ───────────────────────────────
@@ -2785,28 +2861,28 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     emoji: '🌾', label: 'Quarry Abundance',
     desc: 'Boosts base Stone yield per gather tick.',
     maxLevel: 1000, effectPerLevel: 'Base yield +5% per level', accentColor: '#fb923c',
-    getCost: (level) => _upgCost(level, 1, _quarryT),
+    getCost: (level) => _gatherUpgCost(level, 1, _quarryT),
   },
   {
     key: 'quarry_twin', type: 'gather', group: 'quarry',
     emoji: '⚡', label: 'Quarry Twin Harvest',
     desc: 'Chance to harvest Stone twice in a single gather tick.',
     maxLevel: 1000, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
-    getCost: (level) => _upgCost(level, 1.5, _quarryT),
+    getCost: (level) => _gatherUpgCost(level, 1.5, _quarryT),
   },
   {
     key: 'quarry_zerk', type: 'gather', group: 'quarry',
     emoji: '🔥', label: 'Quarry Zerk Rush',
     desc: 'Chance to enter a frenzied Stone rush — ticks every 3s for 2 min.',
     maxLevel: 1000, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
-    getCost: (level) => _upgCost(level, 2, _quarryT),
+    getCost: (level) => _gatherUpgCost(level, 2, _quarryT),
   },
   {
     key: 'quarry_vein', type: 'gather', group: 'quarry',
     emoji: '💎', label: 'Quarry Rich Vein',
     desc: 'Uncovers richer veins — extra rare drop roll each Quarry gather.',
     maxLevel: 1000, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
-    getCost: (level) => _upgCost(level, 1.2, _quarryT),
+    getCost: (level) => _gatherUpgCost(level, 1.2, _quarryT),
   },
 
   // ── Meadow gathering upgrades — Fishing Node ──────────────────────────────
@@ -2815,27 +2891,27 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     emoji: '🌾', label: 'Fishing Abundance',
     desc: 'Boosts base Fish yield per gather tick.',
     maxLevel: 1000, effectPerLevel: 'Base yield +5% per level', accentColor: '#38bdf8',
-    getCost: (level) => _upgCost(level, 1, _fishT),
+    getCost: (level) => _gatherUpgCost(level, 1, _fishT),
   },
   {
     key: 'fishing_twin', type: 'gather', group: 'fishing',
     emoji: '⚡', label: 'Fishing Twin Harvest',
     desc: 'Chance to harvest Fish twice in a single gather tick.',
     maxLevel: 1000, effectPerLevel: 'Double-tick chance +0.5% per level', accentColor: '#fbbf24',
-    getCost: (level) => _upgCost(level, 1.5, _fishT),
+    getCost: (level) => _gatherUpgCost(level, 1.5, _fishT),
   },
   {
     key: 'fishing_zerk', type: 'gather', group: 'fishing',
     emoji: '🔥', label: 'Fishing Zerk Rush',
     desc: 'Chance to enter a frenzied Fish rush — ticks every 3s for 2 min.',
     maxLevel: 1000, effectPerLevel: 'Rush chance +0.3% per level', accentColor: '#f97316',
-    getCost: (level) => _upgCost(level, 2, _fishT),
+    getCost: (level) => _gatherUpgCost(level, 2, _fishT),
   },
   {
     key: 'fishing_vein', type: 'gather', group: 'fishing',
     emoji: '💎', label: 'Fishing Rich Vein',
     desc: 'Uncovers richer veins — extra rare drop roll each Fishing gather.',
     maxLevel: 1000, effectPerLevel: 'Extra rare drop chance +0.5% per level', accentColor: '#a78bfa',
-    getCost: (level) => _upgCost(level, 1.2, _fishT),
+    getCost: (level) => _gatherUpgCost(level, 1.2, _fishT),
   },
 ];
