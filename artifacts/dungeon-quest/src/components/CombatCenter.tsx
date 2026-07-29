@@ -682,6 +682,45 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   </div>
                 </div>
 
+                {/* Avg XP per action */}
+                {(() => {
+                  const _nt   = fn.type as 'forest'|'mountain'|'quarry'|'fishing';
+                  const _gUpg = (state.zoneUpgrades ?? {})[12] ?? {};
+                  const _baseLv = (_gUpg[`${_nt}_base`] ?? 0) as number;
+                  const _twinLv = (_gUpg[`${_nt}_twin`] ?? 0) as number;
+                  // Expected base yield — use T1 common material (rolls ~99% of ticks)
+                  const _primary = FIELD_NODE_DROPS[_nt][0];
+                  const _avgBase = Math.max(1, Math.floor((_primary.minQty + _primary.maxQty) / 2 * 0.5));
+                  let _avg = _avgBase;
+                  // Layer 1 — Tower Abundance
+                  if (_baseLv > 0) _avg *= (1 + 0.05 * _baseLv);
+                  // Layer 2 — Twin (expected value: twinChance extra copy each tick)
+                  if (_twinLv > 0) _avg *= (1 + 0.005 * _twinLv);
+                  // Layer 3 — Zerk Rush ×2 if currently active
+                  if ((state.meadowRushUntil ?? 0) > Date.now()) _avg *= 2;
+                  // Layer 4 — Rage tonic
+                  if ((state.gatherRagePotionTicksLeft ?? 0) > 0) _avg *= (state.gatherRagePotionMult ?? 1);
+                  // Layer 5 — Gathering gear yield mult
+                  const { yieldMult: _gYm } = computeGatheringBonuses(state.gatheringEquipment ?? {});
+                  if (_gYm > 1) _avg *= _gYm;
+                  // Layer 6 — Meadow potion during event
+                  if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive()) _avg *= 2;
+                  // Layer 7 — Node level yield bonus
+                  _avg *= (1 + gatherLevel * 0.001);
+                  // XP = finalYield × 0.25 × xpTonic × levelXpBonus + titleBonus
+                  const _xpTonic     = (state.gatherPotionTicksLeft ?? 0) > 0 ? (state.gatherPotionMult ?? 1) : 1;
+                  const _levelXpBon  = 1 + gatherLevel * 0.001;
+                  const _titleXp     = state.titleGatherXpBonus ?? 0;
+                  const _avgXp       = _avg * 0.25 * _xpTonic * _levelXpBon + _titleXp;
+                  const _fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(2)}M` : n >= 1000 ? `${(n/1000).toFixed(2)}k` : n >= 10 ? n.toFixed(1) : n.toFixed(2);
+                  return (
+                    <div className="flex items-center justify-between" style={{ marginTop: '6px' }}>
+                      <span className="text-[11px]" style={{ color: 'rgba(203,213,225,0.48)' }}>Avg XP / action</span>
+                      <span className="text-[12px] font-black tabular-nums" style={{ color: '#67e8f9' }}>~{_fmt(_avgXp)}</span>
+                    </div>
+                  );
+                })()}
+
                 {/* Divider */}
                 <div style={{ height: '1px', background: `${nInfo.color}22` }} />
 
