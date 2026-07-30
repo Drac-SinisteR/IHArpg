@@ -40,8 +40,8 @@ function Pill({ v, children }: { v: keyof typeof PILL; children: React.ReactNode
   const s = PILL[v];
   return (
     <div
-      className="flex items-center gap-1.5 px-2.5 py-[2px] rounded border"
-      style={{ background: s.bg, borderColor: s.border, boxShadow: s.glow }}
+      className="flex items-center gap-1.5 px-2.5 py-[2px] rounded border whitespace-nowrap overflow-hidden"
+      style={{ background: s.bg, borderColor: s.border, boxShadow: s.glow, minWidth: 0 }}
     >
       {children}
     </div>
@@ -96,7 +96,7 @@ export const TopBar = React.memo(function TopBar({
         />
 
         {/* ── Desktop pills — 3 fixed slots ── */}
-        <div className="hidden md:flex flex-col justify-center gap-[3px]">
+        <div className="hidden md:flex flex-col justify-center gap-[3px] min-w-0 overflow-hidden" style={{ flex: '1 1 0', minWidth: 0 }}>
 
           {/* Slot 1 — Meadow Event (open access, weakened enemies) */}
           {mw.active ? (
@@ -145,7 +145,7 @@ export const TopBar = React.memo(function TopBar({
       </div>
 
       {/* ── Right — shadow + BETA + save status ── */}
-      <div className="topbar-right flex flex-col items-end justify-center gap-1.5 px-3 h-full">
+      <div className="topbar-right flex-shrink-0 flex flex-col items-end justify-center gap-1.5 px-3 h-full">
 
           {/* Shadow toggle */}
           <button
