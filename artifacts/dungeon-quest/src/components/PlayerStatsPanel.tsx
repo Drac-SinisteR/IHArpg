@@ -10,19 +10,19 @@ import { GATHERING_GEAR_BY_ID, GATHER_GEAR_RARITY_COLOR, computeGatheringBonuses
 import type { GatheringEquipment } from '@/game/types';
 
 const G = {
-  sectionBg:  'rgba(4,5,8,0.98)',
-  sectionBdr: '1px solid rgba(55,70,90,0.65)',
-  rowBg:      'rgba(9,11,16,0.97)',
-  rowBdr:     '1px solid rgba(50,65,85,0.45)',
-  rowBdrHot:  '1px solid rgba(100,130,165,0.7)',
-  accent:     '#4a6278',
-  bright:     '#8aaac8',
-  bone:       '#b8c8d8',
-  boneDim:    '#a8c0d0',
-  ash:        '#2a3a4a',
-  ashDim:     '#161e28',
-  pos:        '#7ab8a0',
-  neg:        '#b87a7a',
+  sectionBg:  'rgba(5,2,12,0.99)',
+  sectionBdr: '1px solid rgba(110,35,165,0.40)',
+  rowBg:      'rgba(9,4,16,0.97)',
+  rowBdr:     '1px solid rgba(90,28,140,0.32)',
+  rowBdrHot:  '1px solid rgba(168,85,247,0.65)',
+  accent:     '#dc2626',
+  bright:     '#c084fc',
+  bone:       '#e2d8f8',
+  boneDim:    '#a890c8',
+  ash:        '#22103a',
+  ashDim:     '#130820',
+  pos:        '#4ade80',
+  neg:        '#f87171',
 };
 
 function fmtC(n: number): string {

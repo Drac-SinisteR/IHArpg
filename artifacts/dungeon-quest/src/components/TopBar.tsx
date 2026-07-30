@@ -21,17 +21,15 @@ function fmtRemaining(ms: number): string {
 interface TopBarProps {
   onOptions: () => void;
   optionsOpen: boolean;
-  speedMultiplier: number;
-  onSpeedChange: (v: number) => void;
   announcementsEnabled: boolean;
   shadowMode: boolean;
   onShadowToggle: () => void;
 }
 
-export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speedMultiplier, onSpeedChange, announcementsEnabled, shadowMode, onShadowToggle }: TopBarProps) {
+export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, announcementsEnabled, shadowMode, onShadowToggle }: TopBarProps) {
   const { state, playerBoost } = useGame();
   const { player } = state;
-  const { active: boostActive, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
+  const { active: boostActive, remainingMs: boostRemainingMs } = useGlobalBoost();
   const zoneId = state.zone?.zoneId ?? 0;
   const zoneData = ZONES[zoneId];
   const [, setTick] = useState(0);
@@ -40,9 +38,6 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
     const id = setInterval(() => setTick(n => n + 1), 1000);
     return () => clearInterval(id);
   }, []);
-
-  const isBoostDev = player.name === 'DracSinisteR' || player.name === 'SilverDragoN';
-  const isSpeedDev = player.name === '1ManMonsteR' || player.name === 'SilverDragoN' || player.name === 'DracSinisteR';
 
   const ev = getEventCountdown();
   const mw = getMeadowWindowInfo();
@@ -230,40 +225,6 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           </div>
         </div>
         <CloudSaveStatus />
-        <div className="flex items-center gap-1">
-          {isBoostDev && (
-            <button
-              onClick={() => activateBoost(player.name)}
-              className="px-2 py-1 rounded text-[12px] font-bold border transition-all"
-              style={{
-                background: 'rgba(99,102,241,0.1)',
-                borderColor: 'rgba(99,102,241,0.3)',
-                color: '#a5b4fc',
-              }}
-            >
-              {boostActive ? `⚡ ${fmtRemaining(boostRemainingMs)}` : '⚡ BOOST'}
-            </button>
-          )}
-          {isSpeedDev && (
-            <div className="flex items-center gap-0.5">
-              {SPEED_STEPS.map(s => {
-                const active = speedMultiplier === s;
-                return (
-                  <button key={s} onClick={() => onSpeedChange(s)}
-                    className="text-[12px] font-bold px-1.5 py-0.5 rounded transition-all"
-                    style={{
-                      background: active ? 'rgba(245,158,11,0.2)' : 'transparent',
-                      color: active ? '#f59e0b' : '#a8c0d0',
-                      border: active ? '1px solid rgba(245,158,11,0.4)' : '1px solid transparent',
-                    }}
-                  >
-                    {s === 1 ? '1×' : `×${s}`}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
       </div>
     </div>
   );

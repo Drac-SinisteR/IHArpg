@@ -8,18 +8,18 @@ import { TITLES, TIER_COLORS, TITLE_FONTS, TITLE_FONT_SIZES } from '@/game/title
 
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-// Iron palette — matches the rest of the game UI
+// Metallic/red/purple palette
 const G = {
-  sectionBg:  'rgba(4,5,8,0.99)',
-  sectionBdr: 'rgba(55,70,90,0.55)',
-  rowBg:      'rgba(9,11,16,0.97)',
-  rowBdr:     '1px solid rgba(50,65,85,0.45)',
-  accent:     '#4a6278',
-  bright:     '#8aaac8',
-  bone:       '#b8c8d8',
-  boneDim:    '#a8c0d0',
-  ash:        '#2a3a4a',
-  ashDim:     '#161e28',
+  sectionBg:  'rgba(5,2,12,0.99)',
+  sectionBdr: 'rgba(110,35,165,0.40)',
+  rowBg:      'rgba(9,4,16,0.97)',
+  rowBdr:     '1px solid rgba(90,28,140,0.32)',
+  accent:     '#9333ea',
+  bright:     '#c084fc',
+  bone:       '#e2d8f8',
+  boneDim:    '#a890c8',
+  ash:        '#22103a',
+  ashDim:     '#130820',
 };
 
 function lsKey(username: string) { return `dq_whisper_seen_${username}`; }
@@ -261,12 +261,12 @@ function Divider({ label }: { label: string }) {
       {label && (
         <span
           className="text-xs font-black uppercase tracking-widest flex-shrink-0"
-          style={{ color: G.accent }}
+          style={{ color: '#dc2626', textShadow: '0 0 8px rgba(220,38,38,0.4)' }}
         >
           {label}
         </span>
       )}
-      <div className="flex-1 h-px" style={{ background: 'rgba(55,70,90,0.5)' }} />
+      <div className="flex-1 h-px" style={{ background: 'linear-gradient(90deg, rgba(220,38,38,0.5), rgba(147,51,234,0.35), transparent)' }} />
     </div>
   );
 }
@@ -299,19 +299,19 @@ function NavBtn({
       onClick={onClick}
       className="w-full flex items-center gap-2 px-3 py-[7px] text-[14px] font-medium transition-colors text-left relative"
       style={{
-        background: active ? 'rgba(74,98,120,0.18)' : 'transparent',
-        color: pulse && !active ? '#b87a7a' : active ? G.bone : G.boneDim,
+        background: active ? 'rgba(147,51,234,0.18)' : 'transparent',
+        color: pulse && !active ? '#f87171' : active ? G.bone : G.boneDim,
         borderLeft: active
-          ? `2px solid ${G.accent}`
+          ? '2px solid #9333ea'
           : pulse
-            ? '2px solid #b87a7a'
+            ? '2px solid #f87171'
             : '2px solid transparent',
       }}
       onMouseEnter={e => {
-        if (!active) (e.currentTarget as HTMLElement).style.color = pulse ? '#d4a0a0' : G.bone;
+        if (!active) (e.currentTarget as HTMLElement).style.color = pulse ? '#fca5a5' : G.bone;
       }}
       onMouseLeave={e => {
-        if (!active) (e.currentTarget as HTMLElement).style.color = pulse ? '#b87a7a' : G.boneDim;
+        if (!active) (e.currentTarget as HTMLElement).style.color = pulse ? '#f87171' : G.boneDim;
       }}
     >
       <span className="w-4 flex-shrink-0 flex items-center justify-center">{icon}</span>
