@@ -1161,6 +1161,11 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Diamond Titan':           '/enemies/diamond titan.jpg',
   'Quartz Dragon':           '/enemies/quartz_dragon.webp',
   'Ruby Colossus':           '/enemies/ruby_colossus.webp',
+  // Crystal Cavern — invaders & golem variants
+  'Eclipse Goblin':          '/enemies/Eclipse Goblin.jpg',
+  'Goblin Soul Reaper':      '/enemies/Goblin Soul Reaper.jpg',
+  'Shadow Eclipse Golem':    '/enemies/Shadow Eclipse Golem.jpg',
+  'Chaos Eclipse Golem':     '/enemies/Chaos Eclipse Golem.jpg',
   // Crystal Cavern — bosses
   'Ruby Colossus Mid':       '/enemies/ruby_colossus_mid_boss.webp',
   'Diamond Titan Boss':      '/enemies/diamond titan boss.jpg',
