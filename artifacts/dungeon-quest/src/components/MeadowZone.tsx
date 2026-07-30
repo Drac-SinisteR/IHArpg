@@ -30,15 +30,15 @@ interface GatherPopup {
   color: string;
 }
 
-function rollOutcome(critBonus = 0, omegaBonus = 0): Outcome {
+// omegaChance/critChance: absolute probabilities (0–1). 0 = use base rates.
+function rollOutcome(omegaChance = 0, critChance = 0): Outcome {
   const r = Math.random();
-  const omegaThresh = 0.0002 * (1 + omegaBonus);
-  const critProb    = (0.051 - 0.0002) * (1 + critBonus);
-  const critThresh  = omegaThresh + critProb;
-  const failThresh  = critThresh + 0.010;
-  if (r < omegaThresh) return 'omega';
-  if (r < critThresh)  return 'crit';
-  if (r < failThresh)  return 'fail';
+  const omegaT = omegaChance > 0 ? omegaChance : 0.0002;
+  const critT  = omegaT + (critChance  > 0 ? critChance  : 0.0508);
+  const failT  = critT + 0.010;
+  if (r < omegaT) return 'omega';
+  if (r < critT)  return 'crit';
+  if (r < failT)  return 'fail';
   return 'normal';
 }
 
@@ -127,8 +127,8 @@ export function MeadowZone() {
         dispatchedRef.current = true;
         const _evActive = gatherEvent.active && gatherEvent.remainingMs > 0;
         const outcome  = rollOutcome(
-          _evActive ? gatherEvent.critBonus  : 0,
-          _evActive ? gatherEvent.omegaBonus : 0,
+          _evActive ? gatherEvent.omegaChance : 0,
+          _evActive ? gatherEvent.critChance  : 0,
         );
         const level    = nodeLevelRef.current[activeNode];
         const base     = rollYield(level);

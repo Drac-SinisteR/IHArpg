@@ -249,10 +249,9 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     // ── Roll outcome (crit / omega / fail / normal) ──
     const r = Math.random();
     let outcome: FieldPopup['outcome'];
-    const _critB  = (gatherEvent.active && gatherEvent.remainingMs > 0) ? gatherEvent.critBonus  : 0;
-    const _omegaB = (gatherEvent.active && gatherEvent.remainingMs > 0) ? gatherEvent.omegaBonus : 0;
-    const _omegaThresh = 0.0002 * (1 + _omegaB);
-    const _critThresh  = _omegaThresh + (0.051 - 0.0002) * (1 + _critB);
+    const _evActive   = gatherEvent.active && gatherEvent.remainingMs > 0;
+    const _omegaThresh = _evActive && gatherEvent.omegaChance > 0 ? gatherEvent.omegaChance : 0.0002;
+    const _critThresh  = _omegaThresh + (_evActive && gatherEvent.critChance > 0 ? gatherEvent.critChance : 0.0508);
     const _failThresh  = _critThresh + 0.010;
     if      (r < _omegaThresh) outcome = 'omega';
     else if (r < _critThresh)  outcome = 'crit';

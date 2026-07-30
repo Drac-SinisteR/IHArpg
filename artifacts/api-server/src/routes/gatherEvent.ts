@@ -8,8 +8,8 @@ export interface GatherEventState {
   active: boolean;
   name: string;
   description: string;
-  critBonus: number;   // additive multiplier on crit chance, e.g. 0.5 = +50%
-  omegaBonus: number;  // additive multiplier on omega chance, e.g. 0.5 = +50%
+  critChance: number;   // absolute crit probability, e.g. 0.50 = 50%
+  omegaChance: number;  // absolute omega probability, e.g. 0.25 = 25%
   remainingMs: number;
   expiresAt: number;
 }
@@ -28,8 +28,8 @@ router.get("/active", (_req, res) => {
     active,
     name: "Testing Event",
     description: "+50% Crit & Omega chance while gathering",
-    critBonus: 0.5,
-    omegaBonus: 0.5,
+    critChance: 0.50,
+    omegaChance: 0.25,
     remainingMs,
     expiresAt: event.expiresAt,
   } satisfies GatherEventState);

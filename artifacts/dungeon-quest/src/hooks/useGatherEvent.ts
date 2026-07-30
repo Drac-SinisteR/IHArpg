@@ -4,8 +4,8 @@ export interface GatherEventState {
   active: boolean;
   name: string;
   description: string;
-  critBonus: number;
-  omegaBonus: number;
+  critChance: number;   // absolute probability e.g. 0.50
+  omegaChance: number;  // absolute probability e.g. 0.25
   remainingMs: number;
   expiresAt: number;
 }
@@ -14,8 +14,8 @@ export const EMPTY_GATHER_EVENT: GatherEventState = {
   active: false,
   name: '',
   description: '',
-  critBonus: 0,
-  omegaBonus: 0,
+  critChance: 0,
+  omegaChance: 0,
   remainingMs: 0,
   expiresAt: 0,
 };
@@ -50,8 +50,8 @@ export function useGatherEvent(): GatherEventState {
         active:      data.active,
         name:        data.name        ?? '',
         description: data.description ?? '',
-        critBonus:   data.critBonus   ?? 0,
-        omegaBonus:  data.omegaBonus  ?? 0,
+        critChance:  data.critChance  ?? 0,
+        omegaChance: data.omegaChance ?? 0,
         remainingMs: data.remainingMs ?? 0,
         expiresAt:   data.expiresAt   ?? 0,
       };
