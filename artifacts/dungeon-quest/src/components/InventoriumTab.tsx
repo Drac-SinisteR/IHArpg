@@ -918,9 +918,12 @@ export function InventoriumTab({
   const mres = { forest:0, mountain:0, quarry:0, fishing:0, ...(state.meadowResources ?? {}) };
 
   const dropLookup: Record<string, { item: FieldDropItem; nodeType: GatherNodeKey }> = {};
+  const tierLookup: Record<string, number> = {};
   for (const nk of NODE_KEYS)
-    for (const item of FIELD_NODE_DROPS[nk])
+    FIELD_NODE_DROPS[nk].forEach((item, i) => {
       dropLookup[item.key] = { item, nodeType: nk };
+      tierLookup[item.key] = i + 1;
+    });
 
   const grouped: Record<GatherNodeKey, Array<{ item: FieldDropItem; qty: number }>> = {
     forest:[], mountain:[], quarry:[], fishing:[],
@@ -1020,9 +1023,13 @@ export function InventoriumTab({
               <div className="text-xs italic" style={{ color: G.ashRed }}>Nothing found — gather at {n.label} nodes</div>
             ) : (
               <div className="grid grid-cols-2 gap-0.5">
-                {items.map(({ item, qty }) => (
-                  <ItemRow key={item.key} emoji={item.emoji} label={item.label} qty={qty} sub={item.rarity.replace(/_/g,' ')} />
-                ))}
+                {items.map(({ item, qty }) => {
+                  const t = tierLookup[item.key] ?? 0;
+                  const sub = t <= 5
+                    ? `T${t} · ${item.rarity.replace(/_/g,' ')}`
+                    : `T${t} rare · ${item.rarity.replace(/_/g,' ')}`;
+                  return <ItemRow key={item.key} emoji={item.emoji} label={item.label} qty={qty} sub={sub} />;
+                })}
               </div>
             )}
           </CollapsibleSection>

@@ -3878,6 +3878,42 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   ))}
                 </div>
 
+                {/* Material Tier Chart */}
+                <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(74,222,128,0.25)', background: 'rgba(4,18,8,0.85)' }}>
+                  <p className="text-xs font-black mb-1.5" style={{ color: '#4ade80' }}>📋 Field Material Tier Chart (T1–T5 = upgrade materials)</p>
+                  <div className="rounded overflow-hidden" style={{ border: '1px solid rgba(50,70,50,0.4)' }}>
+                    <table className="w-full text-xs">
+                      <thead>
+                        <tr style={{ background: 'rgba(10,30,15,0.9)' }}>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: G.bone }}>Tier</th>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: '#4ade80' }}>🌲 Forest</th>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: '#94a3b8' }}>⛰️ Mountain</th>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: '#fb923c' }}>🪨 Quarry</th>
+                          <th className="text-left px-2 py-1 font-bold uppercase tracking-wide" style={{ color: '#38bdf8' }}>🐟 Fishing</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {([
+                          ['T1','common',    '🪵 Lumber',          '🪨 Ore',            '🧱 Stone',           '🐟 Fish'           ],
+                          ['T2','uncommon',  '🌿 Forest Herb',     '⚫ Coal Seam',      '🔸 Flint Shard',     '🦐 Marsh Shrimp'   ],
+                          ['T3','rare',      '🍄 Dusk Mushroom',   '🔩 Steel Scrap',    '🟠 Amber Chunk',     '🐠 Deepwater Fish' ],
+                          ['T4','epic',      '🌸 Bloodbloom',      '❄️ Frost Vein',     '💙 Sapphire Dust',   '🦑 Dark Squid'     ],
+                          ['T5','very_rare', '🐾 Beast Claw',      '⚡ Thunder Ore',    '🌟 Shattered Prism', '🐙 Abyssal Crawler'],
+                        ] as const).map(([tier, rarity, f, m, q, fi], i) => (
+                          <tr key={tier} style={{ background: i % 2 === 0 ? 'rgba(0,0,0,0.3)' : '' }}>
+                            <td className="px-2 py-1 font-black whitespace-nowrap" style={{ color: FIELD_DROP_RARITY_COLORS[rarity] }}>{tier}</td>
+                            <td className="px-2 py-1 whitespace-nowrap" style={{ color: G.boneDim }}>{f}</td>
+                            <td className="px-2 py-1 whitespace-nowrap" style={{ color: G.boneDim }}>{m}</td>
+                            <td className="px-2 py-1 whitespace-nowrap" style={{ color: G.boneDim }}>{q}</td>
+                            <td className="px-2 py-1 whitespace-nowrap" style={{ color: G.boneDim }}>{fi}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1–T5 are used as upgrade cost materials in both Gathering Tower and Zone Tower upgrades. T6–T10 are rarer bonus drops only.</p>
+                </div>
+
                 {/* How a tick works */}
                 <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(74,222,128,0.2)', background: 'rgba(6,25,12,0.7)' }}>
                   <p className="text-xs font-black mb-1.5" style={{ color: '#4ade80' }}>⏱ How a Gather Tick Works</p>
