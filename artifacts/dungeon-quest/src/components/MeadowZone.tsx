@@ -129,6 +129,20 @@ export function MeadowZone() {
         else if (outcome === 'crit')   amount = base * 2;
         else if (outcome === 'omega')  amount = base * 15;
         const nodeInfo = NODES.find(n => n.key === activeNode)!;
+
+        // Broadcast omega gathers to world chat
+        if (outcome === 'omega') {
+          const pName = state.player?.name;
+          if (pName && pName !== 'Hero') {
+            const msg = `⚡ ${pName} hit an OMEGA gather on the ${nodeInfo.label} Node! ${nodeInfo.emoji} ×${amount} ${nodeInfo.resource} — an incredible pull! ⚡`;
+            fetch('/api/chat', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ username: '🌍 World', message: msg }),
+            }).catch(() => {});
+          }
+        }
+
         const popup: GatherPopup = {
           id: ++popupId, type: outcome, amount,
           nodeKey: activeNode, resource: nodeInfo.resource, color: nodeInfo.color,
