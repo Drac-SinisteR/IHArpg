@@ -1463,10 +1463,14 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
           const pendingNodes = (state.fieldNodes ?? []).filter(n => !n.active);
           const showNodes = showCombatNodes && !gatheringActive && pendingNodes.length > 0;
 
-          // Recent combat drops — exclude gathering-node sources, show last 12 newest-first
+          // Recent combat drops — exclude gathering-node sources and potions, show last 12 newest-first
           const combatDrops = showCombatDrop
             ? [...(state.dropLog ?? [])]
-                .filter(e => !e.source.includes(' node') && !e.source.includes('meadow'))
+                .filter(e =>
+                  !e.source.includes(' node') &&
+                  !e.source.includes('meadow') &&
+                  e.emoji !== '🧪'
+                )
                 .slice(-12)
                 .reverse()
             : [];
@@ -1530,45 +1534,54 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                 );
               })}
 
-              {/* Compact recent drops list */}
+              {/* Recent drops list */}
               {combatDrops.length > 0 && (
                 <div className="flex flex-col flex-1 min-h-0 rounded-lg overflow-hidden"
                   style={{ background: 'rgba(8,12,22,0.7)', border: '1px solid rgba(255,255,255,0.05)' }}>
                   {/* Header */}
-                  <div className="flex-shrink-0 px-2 py-1"
-                    style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.25)' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 900, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#4a6278' }}>
+                  <div className="flex-shrink-0 px-2 py-1.5"
+                    style={{ borderBottom: '1px solid rgba(255,255,255,0.06)', background: 'rgba(0,0,0,0.3)' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 900, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#4a6278' }}>
                       Recent Drops
                     </span>
                   </div>
                   {/* Scrollable list */}
-                  <div className="flex flex-col gap-0.5 px-1 py-1 overflow-y-auto" style={{ maxHeight: '200px' }}>
+                  <div className="flex flex-col gap-1 px-1.5 py-1.5 overflow-y-auto" style={{ maxHeight: '240px' }}>
                     <AnimatePresence initial={false}>
                       {combatDrops.map(d => {
                         const rank = RARITY_RANK[d.rarity] ?? 0;
                         const isRare = rank >= 2;
+                        const isEpic = rank >= 5;
                         return (
                           <motion.div
                             key={d.id}
-                            className="flex items-center gap-1 rounded flex-shrink-0"
+                            className="flex items-center gap-1.5 rounded-md flex-shrink-0"
                             style={{
-                              padding: '2px 5px 2px 3px',
-                              background: isRare ? `${d.color}0d` : 'rgba(255,255,255,0.02)',
-                              borderLeft: `2px solid ${d.color}${isRare ? 'bb' : '55'}`,
+                              padding: '5px 7px 5px 5px',
+                              background: isEpic ? `${d.color}14` : isRare ? `${d.color}0a` : 'rgba(255,255,255,0.03)',
+                              borderLeft: `3px solid ${d.color}${isEpic ? 'cc' : isRare ? '88' : '44'}`,
+                              boxShadow: isEpic ? `0 0 8px ${d.color}22` : 'none',
                             }}
                             initial={{ opacity: 0, x: 16, scale: 0.92 }}
                             animate={{ opacity: 1, x: 0, scale: 1 }}
                             exit={{ opacity: 0, x: -8 }}
                             transition={{ duration: 0.18, ease: 'easeOut' }}
                           >
-                            <span style={{ fontSize: '13px', lineHeight: 1, flexShrink: 0, filter: isRare ? `drop-shadow(0 0 4px ${d.color})` : 'none' }}>
+                            <span style={{ fontSize: '16px', lineHeight: 1, flexShrink: 0, filter: isRare ? `drop-shadow(0 0 5px ${d.color})` : 'none' }}>
                               {d.emoji}
                             </span>
-                            <span className="flex-1 truncate" style={{ fontSize: '10px', fontWeight: isRare ? 800 : 600, color: isRare ? d.color : '#6a8a9a', lineHeight: 1.2 }}>
-                              {d.label}
-                            </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="truncate" style={{ fontSize: '12px', fontWeight: isRare ? 800 : 600, color: isRare ? d.color : '#7a9ab0', lineHeight: 1.2 }}>
+                                {d.label}
+                              </div>
+                              {isRare && (
+                                <div style={{ fontSize: '10px', fontWeight: 700, color: d.color + '99', textTransform: 'capitalize', lineHeight: 1 }}>
+                                  {d.rarity.replace('_', ' ')}
+                                </div>
+                              )}
+                            </div>
                             {d.qty > 1 && (
-                              <span style={{ fontSize: '10px', fontWeight: 700, color: isRare ? d.color : '#4a6278', flexShrink: 0 }}>
+                              <span style={{ fontSize: '11px', fontWeight: 800, color: isRare ? d.color : '#4a6278', flexShrink: 0 }}>
                                 ×{d.qty}
                               </span>
                             )}
