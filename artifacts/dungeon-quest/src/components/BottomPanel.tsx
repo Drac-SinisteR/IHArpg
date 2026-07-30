@@ -3668,6 +3668,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: '🏬 Market', anchor: 'market'      },
                       { label: '⚡ Event',  anchor: 'event'     },
                       { label: '🌿 Meadow Window', anchor: 'meadowwindow' },
+                      { label: '🏰 Zone Tower', anchor: 'zonetower'   },
                       { label: '🏰 Sky Fortress', anchor: 'skyfortress' },
                       { label: 'The Pit',   anchor: 'pit'       },
                       { label: 'Titles',    anchor: 'titles'    },
@@ -4392,6 +4393,26 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                 </div>
                 <Tip>The Meadow Window is great paired with Shadow Mode — cast the shadow, let the gathering run silently in the dark, and check back after the window for your haul.</Tip>
+
+                {/* ── Zone Tower ── */}
+                <div id="guide-zonetower"><SectionTitle icon="🏰" color="text-indigo-300">Zone Tower — Per-Zone Permanent Upgrades</SectionTitle></div>
+                <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
+                  The <span className="text-indigo-300 font-semibold">Zone Tower</span> lets you permanently upgrade every zone individually. Upgrades apply only to the zone they're purchased in and stack indefinitely up to level 1,000. Costs scale with level — early levels are cheap gold only; higher levels require gathered materials.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  {[
+                    { color: 'border-red-700/40 bg-red-900/10', tc: 'text-red-300', icon: '🛡', title: 'Enemy HP Reduction', desc: '−0.5% enemy HP per level. At Lv 100 enemies have half HP in that zone — massively speeds up kill quota grinding.' },
+                    { color: 'border-yellow-700/40 bg-yellow-900/10', tc: 'text-yellow-300', icon: '💰', title: 'Gold Drop', desc: '+1% gold per kill per level. Costs Lumber-tier materials. Stack high to turn any zone into a gold farm.' },
+                    { color: 'border-violet-700/40 bg-violet-900/10', tc: 'text-violet-300', icon: '✨', title: 'XP Gain', desc: '+1% XP per kill per level. Costs Stone-tier materials. Pair with an XP Elixir for dramatic level speed.' },
+                    { color: 'border-pink-700/40 bg-pink-900/10', tc: 'text-pink-300', icon: '🎲', title: 'Drop Rate', desc: '+0.13% enemy drop chance per level. Gold-only cost. Boosts the chance that any kill drops a field material or rare item.' },
+                  ].map(u => (
+                    <div key={u.title} className={`p-2.5 rounded-xl border ${u.color}`}>
+                      <p className={`text-xs font-black ${u.tc} mb-1`}>{u.icon} {u.title}</p>
+                      <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>{u.desc}</p>
+                    </div>
+                  ))}
+                </div>
+                <Tip>Enemy HP Reduction is the highest-value upgrade early on — halving enemy HP in your current grind zone doubles your effective kill speed. Prioritise it before Gold or XP upgrades.</Tip>
 
                 {/* ── Sky Fortress ── */}
                 <div id="guide-skyfortress"><SectionTitle icon="🏰" color="text-sky-300">Sky Fortress</SectionTitle></div>
@@ -5231,6 +5252,17 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
               <div className="px-1 pt-2">
+
+                <Entry date="Jul 30 2026" title="Enemy Images — Zones 6–12" tag="Content" tagColor="#60a5fa">
+                  <Li>Added <Hi>32 new enemy portrait images</Hi> spanning <Hi>Zones 6–12</Hi> — every cross-zone goblin invader, Eclipse Golem variant, and Meadow Guardian now has a full portrait in combat.</Li>
+                  <Li><Hi>Zone 6 (Volcanic Crater):</Hi> Void Goblin, Cursed Goblin Lord, Demon Overlord, Void Demon.</Li>
+                  <Li><Hi>Zone 7 (Sunken Ruins):</Hi> Chaos Goblin, Goblin Rift Walker.</Li>
+                  <Li><Hi>Zone 8 (Cursed Swamp):</Hi> Plague Goblin Titan, Goblin Dreadlord, Infernal King.</Li>
+                  <Li><Hi>Zone 9 (Shadow Realm):</Hi> Ancient Goblin Warlord, Goblin Harbinger, Dusk Golem, Void Eclipse Golem.</Li>
+                  <Li><Hi>Zone 10 (Crystal Cavern):</Hi> Eclipse Goblin, Goblin Soul Reaper, Shadow Eclipse Golem, Chaos Eclipse Golem.</Li>
+                  <Li><Hi>Zone 11 (Sky Fortress):</Hi> Omega Goblin, Omega Goblin Warlord, Ancient Eclipse Golem.</Li>
+                  <Li><Hi>Zone 12 (Meadow):</Hi> Forest Sprite, Forest Warden, Stone Sprite, Mountain Warden, Pebble Sprite, Quarry Warden, River Sprite.</Li>
+                </Entry>
 
                 <Entry date="Jul 29 2026" title="Gathering System Deep Improvements" tag="Feature" tagColor="#4ade80">
                   <Li><Hi>Zerk Rush timer fix</Hi> — when a Zerk Rush triggers, the gather interval now correctly drops from <Hi>10 s → 3 s</Hi> for the full 2-minute rush window. Previously the interval stayed at 10 s and only the ×2 yield applied.</Li>

@@ -58,6 +58,21 @@ const FEATURES = [
     color: "border-red-700/30 hover:border-red-500/50",
   },
   {
+    icon: "🤝", title: "Player-to-Player Trading",
+    desc: "Send real-time trade offers to any online player. Swap materials, potions, gold, and crafted gear — even enchanted items. Both sides confirm before anything moves. Full trade history in the Logs tab.",
+    color: "border-teal-700/30 hover:border-teal-500/50",
+  },
+  {
+    icon: "🏰", title: "Zone Tower — Per-Zone Upgrades",
+    desc: "Permanently upgrade every zone you fight in. Spend gold and gathered materials to boost XP gain, gold drops, rare enemy spawn rates, and enemy drop chance — upgrades stack indefinitely per zone.",
+    color: "border-indigo-700/30 hover:border-indigo-500/50",
+  },
+  {
+    icon: "✨", title: "Gear Enchanting",
+    desc: "Fuse 5 identical copies of any crafted item to attempt a +1 enchant. Each plus level adds +5% to all stats on that piece. Stack up to +10 for devastating power. Your Enchanter Level boosts success odds.",
+    color: "border-purple-700/30 hover:border-purple-500/50",
+  },
+  {
     icon: "📊", title: "Global Leaderboard",
     desc: "Every player ranked live — by kills, gold, zone, and more. Rise to #1 and have your name etched in legend. The grind is real; the standings are ruthless.",
     color: "border-orange-700/30 hover:border-orange-500/50",
@@ -74,8 +89,8 @@ const COMING_SOON = [
   { icon: "👹", label: "New Enemy Factions" },
   { icon: "🌐", label: "Clan System" },
   { icon: "🔱", label: "Prestige & Ascension" },
-  { icon: "🛡️", label: "Gear Enchantments" },
   { icon: "⚔️", label: "PvP Duels" },
+  { icon: "🎭", label: "Character Classes" },
 ];
 
 const EMBERS = Array.from({ length: 40 }, (_, i) => ({
