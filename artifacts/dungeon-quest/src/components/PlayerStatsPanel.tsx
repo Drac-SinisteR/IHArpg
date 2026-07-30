@@ -125,10 +125,13 @@ export function PlayerStatsPanel() {
   const { player } = state;
 
   const sfLevel   = state.skyFortressLevel ?? 0;
-  const wood  = state.meadowResources?.forest   ?? 0;
-  const ore   = state.meadowResources?.mountain ?? 0;
-  const stone = state.meadowResources?.quarry   ?? 0;
-  const fish  = state.meadowResources?.fishing  ?? 0;
+  // Combine both pools: meadow-gathered (meadowResources) + field combat drops (fieldMaterials)
+  // so the sidebar always matches the total usable for upgrades.
+  const _fm   = state.fieldMaterials ?? {};
+  const wood  = (state.meadowResources?.forest   ?? 0) + (_fm['rough_lumber']  ?? 0);
+  const ore   = (state.meadowResources?.mountain ?? 0) + (_fm['iron_chunk']    ?? 0);
+  const stone = (state.meadowResources?.quarry   ?? 0) + (_fm['common_stone']  ?? 0);
+  const fish  = (state.meadowResources?.fishing  ?? 0) + (_fm['river_fish']    ?? 0);
 
   /* ── Mirror the exact combat-loop gear aggregation ─────────────────── */
   const ce = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>;

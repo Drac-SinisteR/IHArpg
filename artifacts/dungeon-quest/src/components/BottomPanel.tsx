@@ -118,7 +118,8 @@ function getMatHave(
   mr: { forest: number; mountain: number; quarry: number; fishing: number },
 ): number {
   const mk = BASE_RES_TO_MEADOW[key];
-  return mk !== undefined ? (mr[mk] ?? 0) : (fm[key] ?? 0);
+  // Combine both pools: field combat drops (fieldMaterials) + meadow gathering (meadowResources)
+  return mk !== undefined ? (fm[key] ?? 0) + (mr[mk] ?? 0) : (fm[key] ?? 0);
 }
 
 /* ── shop item ────────────────────────────────────────────────────── */

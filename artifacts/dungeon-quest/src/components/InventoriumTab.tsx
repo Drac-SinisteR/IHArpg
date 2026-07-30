@@ -917,6 +917,14 @@ export function InventoriumTab({
   const eq   = (state.craftedEquipment ?? {}) as Record<string, { typeId: string; tier: number } | undefined>;
   const mres = { forest:0, mountain:0, quarry:0, fishing:0, ...(state.meadowResources ?? {}) };
 
+  // Merge meadowResources amounts into the T1 base resource keys so the Inventorium
+  // displays the same combined total that is usable for upgrades.
+  const fmCombined: Record<string, number> = { ...fm };
+  fmCombined['rough_lumber']  = (fmCombined['rough_lumber']  ?? 0) + mres.forest;
+  fmCombined['iron_chunk']    = (fmCombined['iron_chunk']    ?? 0) + mres.mountain;
+  fmCombined['common_stone']  = (fmCombined['common_stone']  ?? 0) + mres.quarry;
+  fmCombined['river_fish']    = (fmCombined['river_fish']    ?? 0) + mres.fishing;
+
   const dropLookup: Record<string, { item: FieldDropItem; nodeType: GatherNodeKey }> = {};
   const tierLookup: Record<string, number> = {};
   for (const nk of NODE_KEYS)
@@ -928,7 +936,7 @@ export function InventoriumTab({
   const grouped: Record<GatherNodeKey, Array<{ item: FieldDropItem; qty: number }>> = {
     forest:[], mountain:[], quarry:[], fishing:[],
   };
-  for (const [key, qty] of Object.entries(fm))
+  for (const [key, qty] of Object.entries(fmCombined))
     if (qty > 0 && dropLookup[key])
       grouped[dropLookup[key].nodeType].push({ item: dropLookup[key].item, qty });
   for (const nk of NODE_KEYS)

@@ -1579,7 +1579,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const mrPortal = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       for (const [key, qty] of Object.entries(cost.mats)) {
         const mk = BASE_RES_TO_MEADOW[key];
-        const have = mk !== undefined ? (mrPortal[mk] ?? 0) : (fm[key] ?? 0);
+        // Combine both pools for the affordability check
+        const have = mk !== undefined ? (fm[key] ?? 0) + (mrPortal[mk] ?? 0) : (fm[key] ?? 0);
         if (have < qty) {
           const drop = FIELD_DROP_BY_KEY[key];
           const label = drop?.label ?? key.replace(/_/g, ' ');
@@ -1592,8 +1593,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const newMr = { ...mrPortal };
       for (const [key, qty] of Object.entries(cost.mats)) {
         const mk = BASE_RES_TO_MEADOW[key];
-        if (mk !== undefined) newMr[mk] = Math.max(0, (newMr[mk] ?? 0) - qty);
-        else newFm[key] = (newFm[key] ?? 0) - qty;
+        if (mk !== undefined) {
+          // Exhaust fieldMaterials first, then take remainder from meadowResources
+          const fromFm = Math.min(qty, newFm[key] ?? 0);
+          newFm[key] = Math.max(0, (newFm[key] ?? 0) - fromFm);
+          const remaining = qty - fromFm;
+          if (remaining > 0) newMr[mk] = Math.max(0, (newMr[mk] ?? 0) - remaining);
+        } else {
+          newFm[key] = (newFm[key] ?? 0) - qty;
+        }
       }
       return addLog(
         { ...state, player: newPlayer, souls: (state.souls ?? 0) - cost.souls, skyFortressMaterials: (state.skyFortressMaterials ?? 0) - cost.sfMats, fieldMaterials: newFm, meadowResources: newMr, portalsBuilt },
@@ -1984,13 +1992,21 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const mr = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       for (const mat of cost.mats) {
         const mk = BASE_RES_TO_MEADOW[mat.key];
-        const have = mk !== undefined ? (mr[mk] ?? 0) : (fm[mat.key] ?? 0);
+        // Combine both pools for the affordability check
+        const have = mk !== undefined ? (fm[mat.key] ?? 0) + (mr[mk] ?? 0) : (fm[mat.key] ?? 0);
         if (have < mat.qty) return state;
       }
       for (const mat of cost.mats) {
         const mk = BASE_RES_TO_MEADOW[mat.key];
-        if (mk !== undefined) mr[mk] = Math.max(0, (mr[mk] ?? 0) - mat.qty);
-        else fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - mat.qty);
+        if (mk !== undefined) {
+          // Exhaust fieldMaterials first, then take the remainder from meadowResources
+          const fromFm = Math.min(mat.qty, fm[mat.key] ?? 0);
+          fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - fromFm);
+          const remaining = mat.qty - fromFm;
+          if (remaining > 0) mr[mk] = Math.max(0, (mr[mk] ?? 0) - remaining);
+        } else {
+          fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - mat.qty);
+        }
       }
       const player = { ...state.player, gold: state.player.gold - cost.gold };
       const souls = cost.souls ? (state.souls ?? 0) - cost.souls : (state.souls ?? 0);
