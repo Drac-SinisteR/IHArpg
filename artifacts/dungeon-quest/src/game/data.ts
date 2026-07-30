@@ -2707,8 +2707,9 @@ function _gatherUpgCost(
   const meadowRes: ZoneTowerUpgradeCost['meadowRes'] = {
     forest: c.meadow, mountain: c.meadow, quarry: c.meadow, fishing: c.meadow,
   };
+  // T1 cost is already covered by meadowRes (the basic gathered resource for that node type).
+  // Only T2–T4 named field-drop mats are charged separately.
   const mats: ZoneTowerUpgradeCost['mats'] = [];
-  if (c.t1 > 0) mats.push({ ...t1, qty: c.t1 });
   if (c.t2 > 0) mats.push({ ...t2, qty: c.t2 });
   if (c.t3 > 0) mats.push({ ...t3, qty: c.t3 });
   if (c.t4 > 0) mats.push({ ...t4, qty: c.t4 });
