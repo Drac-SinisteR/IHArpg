@@ -1142,6 +1142,11 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Umbra Dragon':            '/enemies/umbra dragon.jpg',
   'Shade Colossus':          '/enemies/shade colossus.jpg',
   'Dark God-Spawn':          '/enemies/dark god spawn.jpg',
+  // Shadow Realm — invaders & golem variants
+  'Ancient Goblin Warlord':  '/enemies/Ancient Goblin Warlord.jpg',
+  'Goblin Harbinger':        '/enemies/Goblin Harbinger.jpg',
+  'Dusk Golem':              '/enemies/Dusk Golem.jpg',
+  'Void Eclipse Golem':      '/enemies/Void Eclipse Golem.jpg',
   // Shadow Realm — bosses
   'Umbra Dragon Mid':        '/enemies/umbra dragon mid boss.jpg',
   'Oblivion Fiend Lord Boss':'/enemies/oblivion fiend lord boss.jpg',
