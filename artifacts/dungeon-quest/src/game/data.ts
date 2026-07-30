@@ -2652,12 +2652,10 @@ function _upgCost(
   const q = _matQty(level);
   const souls = _soulsCost(level);
   let mats: ZoneTowerUpgradeCost['mats'] = [];
-  let meadowRes: ZoneTowerUpgradeCost['meadowRes'];
   if (level < 10) {
-    meadowRes = { forest: q, mountain: q, quarry: q, fishing: q };
+    mats = _BASE4(q);
   } else if (level < 25) {
-    meadowRes = { forest: Math.floor(q * 0.5), mountain: Math.floor(q * 0.5), quarry: Math.floor(q * 0.5), fishing: Math.floor(q * 0.5) };
-    mats = [{ ...t1, qty: 1 }];
+    mats = [..._BASE4(Math.floor(q * 0.5)), { ...t1, qty: 1 }];
   } else if (level < 50)  { mats = [{ ...t1, qty: q }, { ...t2, qty: 1 }]; }
   else if (level < 75)    { mats = [{ ...t1, qty: q }, { ...t2, qty: 3 }]; }
   else if (level < 100)   { mats = [{ ...t1, qty: q }, { ...t2, qty: 5 }, { ...t3, qty: 1 }]; }
@@ -2668,7 +2666,6 @@ function _upgCost(
   else if (level < 750)   { mats = [{ ...t1, qty: q }, { ...t5, qty: 3 }]; }
   else                    { mats = [{ ...t1, qty: Math.floor(q * 2) }, { ...t5, qty: 5 }]; }
   const base: ZoneTowerUpgradeCost = { gold: g, mats };
-  if (meadowRes) base.meadowRes = meadowRes;
   if (souls > 0) base.souls = souls;
   return base;
 }
@@ -2741,16 +2738,14 @@ function _gatherUpgCost(
   const g = Math.floor(_towerGold(level) * goldMult);
   const souls = _gatherSoulsCost(level);
   const c = _interpGatherCost(level);
-  const meadowRes: ZoneTowerUpgradeCost['meadowRes'] = {
-    forest: c.meadow, mountain: c.meadow, quarry: c.meadow, fishing: c.meadow,
-  };
-  // T1 cost is already covered by meadowRes (the basic gathered resource for that node type).
-  // Only T2–T4 named field-drop mats are charged separately.
+  // All base resource costs go directly into mats using real T1 field item keys
   const mats: ZoneTowerUpgradeCost['mats'] = [];
-  if (c.t2 > 0) mats.push({ ...t2, qty: c.t2 });
-  if (c.t3 > 0) mats.push({ ...t3, qty: c.t3 });
-  if (c.t4 > 0) mats.push({ ...t4, qty: c.t4 });
-  const base: ZoneTowerUpgradeCost = { gold: g, mats, meadowRes };
+  if (c.meadow > 0) mats.push(..._BASE4(c.meadow));
+  if (c.t1    > 0) mats.push({ ...t1, qty: c.t1 });
+  if (c.t2    > 0) mats.push({ ...t2, qty: c.t2 });
+  if (c.t3    > 0) mats.push({ ...t3, qty: c.t3 });
+  if (c.t4    > 0) mats.push({ ...t4, qty: c.t4 });
+  const base: ZoneTowerUpgradeCost = { gold: g, mats };
   if (souls > 0) base.souls = souls;
   return base;
 }

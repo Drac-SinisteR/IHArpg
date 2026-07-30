@@ -1982,19 +1982,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       for (const mat of cost.mats) {
         fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - mat.qty);
       }
-      const meadowResources = cost.meadowRes ? {
-        ...mRes,
-        forest:   Math.max(0, mRes.forest   - (cost.meadowRes.forest   ?? 0)),
-        mountain: Math.max(0, mRes.mountain - (cost.meadowRes.mountain ?? 0)),
-        quarry:   Math.max(0, mRes.quarry   - (cost.meadowRes.quarry   ?? 0)),
-        fishing:  Math.max(0, mRes.fishing  - (cost.meadowRes.fishing  ?? 0)),
-      } : state.meadowResources;
       const player = { ...state.player, gold: state.player.gold - cost.gold };
       const souls = cost.souls ? (state.souls ?? 0) - cost.souls : (state.souls ?? 0);
       const newZoneMap = { ...curZoneMap, [upgradeKey]: curLevel + 1 };
       const zoneUpgrades = { ...curZoneUpgrades, [zoneId]: newZoneMap };
       return addLog(
-        { ...state, player, souls, fieldMaterials: fm, meadowResources, zoneUpgrades },
+        { ...state, player, souls, fieldMaterials: fm, zoneUpgrades },
         `🏰 ${upg.emoji} ${upg.label} upgraded to level ${curLevel + 1} in ${getZoneName(zoneId)}!`,
         'system'
       );
