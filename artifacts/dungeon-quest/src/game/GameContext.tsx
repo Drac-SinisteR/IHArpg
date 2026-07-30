@@ -74,6 +74,7 @@ function createInitialPlayer(): PlayerStats {
     dodge: 0.03,
     critChance: 0.05,
     critDamage: 1.5,
+    multiHitPct: 0,
     gold: 0,
     potions: 1,
     midPotions: 0,
@@ -232,9 +233,10 @@ function migrateSave(saved: GameState): GameState {
   }
   if (saved.player.agility    == null) saved.player.agility    = 3;
   if (saved.player.dodge      == null) saved.player.dodge      = 0.03;
-  if (saved.player.critChance == null) saved.player.critChance = 0.05;
-  if (saved.player.critDamage == null) saved.player.critDamage = 1.5;
-  if (saved.playerJustCritted == null) saved.playerJustCritted = false;
+  if (saved.player.critChance  == null) saved.player.critChance  = 0.05;
+  if (saved.player.critDamage  == null) saved.player.critDamage  = 1.5;
+  if (saved.player.multiHitPct == null) saved.player.multiHitPct = 0;
+  if (saved.playerJustCritted  == null) saved.playerJustCritted = false;
   if (saved.totalDeaths    == null) saved.totalDeaths    = saved.deathLog?.length ?? 0;
   if (saved.souls          == null) saved.souls          = 0;
   // One-time grant: ensure Exemplar starts with at least 5000 souls
@@ -3129,6 +3131,19 @@ export function GameProvider({ userId, children }: { userId: string; children: R
         runningHp = Math.max(0, runningHp - bHit.damage);
         const capturedHp = runningHp; const capturedHit = bHit; const hitDelay = _bh;
         wSetTimeout(() => dispatch({ type: 'PLAYER_ATTACK', payload: { damage: capturedHit.damage, newEnemyHp: capturedHp, isCrit: capturedHit.isCrit } }), d(80 + hitDelay * 80));
+      }
+    }
+
+    // Multi-hit: chance = effectiveCritChance / 2; fires floor(multiHitPct / 100) extra hits
+    const multiHitPct  = state.player.multiHitPct ?? 0;
+    const multiHitExtraHits = Math.floor(multiHitPct / 100);
+    if (multiHitExtraHits > 0 && newEnemyHp > 0 && Math.random() < effectiveCritChance / 2) {
+      let mhHp = newEnemyHp;
+      for (let _mh = 0; _mh < multiHitExtraHits && mhHp > 0; _mh++) {
+        const mhit = calculateDamage(totalAttack, state.enemy.defense, effectiveCritChance, effectiveCritDmg + _cCritDmg);
+        mhHp = Math.max(0, mhHp - mhit.damage);
+        const capMhHp = mhHp; const capMhit = mhit; const mhDelay = _mh;
+        wSetTimeout(() => dispatch({ type: 'PLAYER_ATTACK', payload: { damage: capMhit.damage, newEnemyHp: capMhHp, isCrit: capMhit.isCrit } }), d(130 + mhDelay * 80));
       }
     }
 

@@ -32,6 +32,7 @@ export interface PlayerStats {
   dodge: number;
   critChance: number;
   critDamage: number;
+  multiHitPct: number;   // accumulates 0.01%/level after crit is capped; every 100% = +1 extra hit on multi-hit proc
   gold: number;
   potions: number;
   midPotions: number;

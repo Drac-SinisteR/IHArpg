@@ -42,8 +42,11 @@ export function applyLevelUp(player: PlayerStats): { player: PlayerStats; levele
     p.baseAttack  += Math.max(1, Math.round((1 + Math.floor(p.level / 30)) * 0.60));
     p.baseDefense += Math.floor(p.level / 50);
     p.agility     += (p.level % 14 === 0 ? 1 : 0);
+    const critWasMaxed = p.critChance >= 0.60;
     p.critChance   = Math.min(0.60, p.critChance + 0.00015);
-    p.critDamage   = Math.min(3.0,  p.critDamage + 0.00375);
+    p.critDamage   = Math.min(8.0,  p.critDamage + 0.00375);
+    // Once crit is already at 60%, every level rolls into Multi-hit % instead
+    if (critWasMaxed) p.multiHitPct = (p.multiHitPct ?? 0) + 0.01;
     p.dodge        = Math.min(0.40, p.dodge      + 0.00075);
     leveled = true;
   }
