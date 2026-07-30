@@ -571,7 +571,7 @@
 }
 
 /* ── TopBar height (was inline; CSS so mobile can override) ─────── */
-.topbar-shell { height: 130px; }
+.topbar-shell { height: 142px; }
 
 /* ── Combat zone stable sizing ─────────────────────────────────── */
 /* Enemy image: fixed height so the image container never collapses  */

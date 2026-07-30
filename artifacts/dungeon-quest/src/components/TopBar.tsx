@@ -40,7 +40,7 @@ function Pill({ v, children }: { v: keyof typeof PILL; children: React.ReactNode
   const s = PILL[v];
   return (
     <div
-      className="flex items-center gap-1.5 px-2.5 py-[3px] rounded border"
+      className="flex items-center gap-1.5 px-2.5 py-[2px] rounded border"
       style={{ background: s.bg, borderColor: s.border, boxShadow: s.glow }}
     >
       {children}
@@ -96,7 +96,7 @@ export const TopBar = React.memo(function TopBar({
         />
 
         {/* ── Desktop pills ── */}
-        <div className="hidden md:flex flex-col justify-center gap-[5px]">
+        <div className="hidden md:flex flex-col justify-center gap-[3px]">
 
           {/* Testing Event */}
           {meadowTest.active && (
@@ -174,7 +174,6 @@ export const TopBar = React.memo(function TopBar({
 
       {/* ── Right — shadow + BETA + save status ── */}
       <div className="topbar-right flex flex-col items-end justify-center gap-1.5 px-3 h-full">
-        <div className="flex items-stretch gap-1.5">
 
           {/* Shadow toggle */}
           <button
@@ -217,7 +216,6 @@ export const TopBar = React.memo(function TopBar({
             <span style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#ff6080', textShadow: '0 0 6px rgba(255,60,80,0.5)' }}>BETA</span>
             <span style={{ fontSize: '11px', fontWeight: 600, color: '#f87171' }}>Refresh!</span>
           </Pill>
-        </div>
         <CloudSaveStatus />
       </div>
     </div>
