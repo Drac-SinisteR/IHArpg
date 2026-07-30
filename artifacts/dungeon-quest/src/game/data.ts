@@ -1104,6 +1104,9 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Tide Wraith':             '/enemies/tide wraith.jpg',
   'Ancient Leviathan':       '/enemies/ancient leviathan.jpg',
   'Sunken Lich':             '/enemies/sunken lich.jpg',
+  // Sunken Ruins — goblin invaders
+  'Chaos Goblin':            '/enemies/Chaos Goblin.jpg',
+  'Goblin Rift Walker':      '/enemies/Goblin Rift Walker.jpg',
   // Sunken Ruins — bosses
   'Deep One Mystic Mid':     '/enemies/deep one mystic mid boss.jpg',
   'Deep Reaper Boss':        '/enemies/deep reaper boss.jpg',
