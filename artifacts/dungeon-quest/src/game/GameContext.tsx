@@ -298,7 +298,8 @@ function migrateSave(saved: GameState): GameState {
   if (!saved.bondedTitles)              saved.bondedTitles = [];
   if (saved.titleGoldMult      == null) saved.titleGoldMult      = 0;
   if (saved.titleXpMult        == null) saved.titleXpMult        = 0;
-  if (saved.titleGatherXpBonus == null) saved.titleGatherXpBonus = 0;
+  if (saved.titleGatherXpBonus    == null) saved.titleGatherXpBonus    = 0;
+  if (saved.titleGatherYieldBonus == null) saved.titleGatherYieldBonus = 0;
   if (!saved.zoneBossKilled)            saved.zoneBossKilled = {};
   if (saved.pitCrystalBuysToday == null) saved.pitCrystalBuysToday = 0;
   if (!saved.pitCrystalResetDate)        saved.pitCrystalResetDate = '';
@@ -537,8 +538,9 @@ function fmtTitleBonus(b: TitleBonus): string {
   if (b.dodge)      parts.push(`+${(b.dodge * 3 * 100).toFixed(3).replace(/\.?0+$/, '')}% Dodge`);
   if (b.goldMult)   parts.push(`+${(b.goldMult * 3 * 100).toFixed(3).replace(/\.?0+$/, '')}% Gold`);
   if (b.xpMult)     parts.push(`+${(b.xpMult * 3 * 100).toFixed(3).replace(/\.?0+$/, '')}% XP`);
-  if (b.agility)       parts.push(`+${b.agility * 3} Agility`);
-  if (b.gatherXpBonus) parts.push(`+${b.gatherXpBonus * 3} Gather XP/tick`);
+  if (b.agility)            parts.push(`+${b.agility * 3} Agility`);
+  if (b.gatherXpBonus)      parts.push(`+${b.gatherXpBonus * 3} Gather XP/tick`);
+  if (b.gatherYieldBonus)   parts.push(`+${b.gatherYieldBonus} Base Resources/tick`);
   return parts.join(', ');
 }
 
@@ -580,14 +582,17 @@ function bondTitle(state: GameState, titleId: string): GameState {
   if (b.agility)       p.agility     = (p.agility ?? 3) + b.agility * 3;
   if (b.goldMult)      titleGoldMult      += b.goldMult      * 3;
   if (b.xpMult)        titleXpMult        += b.xpMult        * 3;
-  if (b.gatherXpBonus) titleGatherXpBonus += b.gatherXpBonus * 3;
+  if (b.gatherXpBonus)    titleGatherXpBonus    += b.gatherXpBonus    * 3;
+  // gatherYieldBonus is flat — each bonded title adds exactly +1, never tripled
+  let titleGatherYieldBonus = state.titleGatherYieldBonus ?? 0;
+  if (b.gatherYieldBonus) titleGatherYieldBonus += b.gatherYieldBonus;
 
   const earnedTitles = (state.earnedTitles ?? []).filter(id => id !== titleId);
   const bondedTitles = [...(state.bondedTitles ?? []), titleId];
   const equippedTitleId = state.equippedTitleId === titleId ? null : state.equippedTitleId;
 
   let s = addLog(state, `⚡ Title BONDED: "${title.name}"! ${fmtTitleBonus(b)} permanently applied!`, 'level-up');
-  return { ...s, player: p, titleGoldMult, titleXpMult, titleGatherXpBonus, earnedTitles, bondedTitles, equippedTitleId };
+  return { ...s, player: p, titleGoldMult, titleXpMult, titleGatherXpBonus, titleGatherYieldBonus, earnedTitles, bondedTitles, equippedTitleId };
 }
 
 function gameReducer(state: GameState, action: GameAction): GameState {
@@ -1638,7 +1643,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const fVeinLv = (meadowUpg[`${gType}_vein`] ?? 0) as number;
       const curLvYield = Math.max(1, (state.meadowNodeLevel ?? {})[gType] ?? 1);
       const levelYieldBonus = 1 + curLvYield * 0.001; // +0.1% yield per gather level
-      let finalAmount = action.payload.amount;
+      let finalAmount = action.payload.amount + (state.titleGatherYieldBonus ?? 0);
       if (fBaseLv > 0 && finalAmount > 0) finalAmount = finalAmount * (1 + 0.05 * fBaseLv);
       // Twin: use component-rolled result if provided, otherwise roll here (fallback)
       const twinFired = action.payload.twinFired ?? (fTwinLv > 0 && finalAmount > 0 && Math.random() < 0.005 * fTwinLv);
@@ -2057,7 +2062,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const twinLv = (meadowUpg[`${node}_twin`] ?? 0) as number;
       const zerkLv = (meadowUpg[`${node}_zerk`] ?? 0) as number;
       const veinLv = (meadowUpg[`${node}_vein`] ?? 0) as number;
-      let finalAmount = amount;
+      let finalAmount = amount + (state.titleGatherYieldBonus ?? 0);
       if (baseLv > 0) finalAmount = finalAmount * (1 + 0.05 * baseLv);
       const twinFired = action.payload.twinFired ?? (twinLv > 0 && Math.random() < 0.005 * twinLv);
       if (twinFired) finalAmount *= 2;
