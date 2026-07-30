@@ -28,69 +28,6 @@ import { GatherLevelUpPopup } from '@/components/GatherLevelUpPopup';
 import { motion } from 'framer-motion';
 import { useClerk } from '@clerk/react';
 
-const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
-
-function fmtRemaining(ms: number): string {
-  const s = Math.ceil(ms / 1000);
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const r = s % 60;
-  if (h > 0) return `${h}h ${m.toString().padStart(2, '0')}m`;
-  return m > 0 ? `${m}m ${r.toString().padStart(2, '0')}s` : `${s}s`;
-}
-
-/* ── Dev tools strip (right sidebar bottom) ─────────────────── */
-function RightSidebarDevTools({ speedMultiplier, onSpeedChange }: { speedMultiplier: number; onSpeedChange: (v: number) => void }) {
-  const { state } = useGame();
-  const { active: boostActive, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
-  const playerName = state.player.name;
-  const isBoostDev = playerName === 'DracSinisteR' || playerName === 'SilverDragoN';
-  const isSpeedDev = playerName === '1ManMonsteR' || playerName === 'SilverDragoN' || playerName === 'DracSinisteR';
-  if (!isBoostDev && !isSpeedDev) return null;
-  return (
-    <div className="flex-shrink-0 border-t px-2 py-2 flex flex-col gap-1.5"
-      style={{ borderColor: 'rgba(110,35,165,0.40)', background: 'rgba(5,2,12,0.99)' }}>
-      <div className="text-[10px] font-black uppercase tracking-widest"
-        style={{ color: '#dc2626', letterSpacing: '0.12em', textShadow: '0 0 6px rgba(220,38,38,0.5)' }}>
-        ⚙ Dev Tools
-      </div>
-      {isBoostDev && (
-        <button
-          onClick={() => activateBoost(playerName)}
-          className="w-full py-1 rounded text-[11px] font-bold border transition-all active:scale-95"
-          style={{
-            background: boostActive ? 'rgba(99,102,241,0.22)' : 'rgba(99,102,241,0.07)',
-            borderColor: boostActive ? 'rgba(99,102,241,0.65)' : 'rgba(99,102,241,0.30)',
-            color: boostActive ? '#a5b4fc' : '#818cf8',
-          }}
-        >
-          {boostActive ? `⚡ ${fmtRemaining(boostRemainingMs)}` : '⚡ BOOST'}
-        </button>
-      )}
-      {isSpeedDev && (
-        <div className="flex items-center gap-0.5 flex-wrap">
-          {SPEED_STEPS.map(s => {
-            const active = speedMultiplier === s;
-            return (
-              <button key={s} onClick={() => onSpeedChange(s)}
-                className="flex-1 text-[11px] font-bold px-1 py-0.5 rounded transition-all"
-                style={{
-                  background: active ? 'rgba(245,158,11,0.25)' : 'rgba(245,158,11,0.06)',
-                  color: active ? '#f59e0b' : '#78716c',
-                  border: active ? '1px solid rgba(245,158,11,0.55)' : '1px solid rgba(245,158,11,0.15)',
-                  boxShadow: active ? '0 0 6px rgba(245,158,11,0.3)' : 'none',
-                }}
-              >
-                {s === 1 ? '1×' : `×${s}`}
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
-}
-
 /* ── helpers ─────────────────────────────────────────────────── */
 
 async function resizeImage(file: File, maxPx = 400): Promise<string> {
@@ -686,6 +623,8 @@ function GameContent() {
           <TopBar
             onOptions={() => setOptionsOpen(o => !o)}
             optionsOpen={optionsOpen}
+            speedMultiplier={speedMultiplier}
+            onSpeedChange={setSpeedMultiplier}
             announcementsEnabled={announcementsEnabled}
             shadowMode={shadowMode}
             onShadowToggle={() => setShadowMode(v => !v)}
@@ -783,38 +722,31 @@ function GameContent() {
 
       {/* ── Right sidebar — full height, single scrollable column ── */}
       <div className="hidden md:flex flex-col flex-shrink-0 border-l overflow-hidden"
-        style={{ width: '200px', borderColor: 'rgba(110,35,165,0.40)', background: 'linear-gradient(180deg,#050210 0%,#070315 100%)' }}>
+        style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
         {/* One unified scroll: event box + player stats */}
-        <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(110,35,165,0.25) transparent' }}>
+        <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
           {/* Event box — part of the scroll */}
           <div className="flex flex-col items-center justify-center px-4 py-3 border-b"
-            style={{ borderColor: 'rgba(110,35,165,0.35)', background: 'rgba(8,3,18,0.6)' }}>
+            style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
             {ev.active ? (
               <>
-                <div className="text-[11px] font-black uppercase tracking-widest mb-1"
-                  style={{ color: '#c084fc', letterSpacing: '0.14em', textShadow: '0 0 8px rgba(192,132,252,0.4)' }}>🌙 EVENT</div>
-                <div className="text-[30px] font-black tabular-nums leading-none mb-1"
-                  style={{ color: '#f1e8ff', textShadow: '0 0 12px rgba(168,85,247,0.5)' }}>{ev.endsIn}</div>
-                <div className="text-[13px] font-bold mb-1"
-                  style={{ color: '#4ade80', textShadow: '0 0 8px rgba(74,222,128,0.4)' }}>×5 XP &amp; ×5 GOLD</div>
-                <div className="text-[12px]" style={{ color: '#8870a8' }}>Fri 5pm – Sun 11pm ET</div>
+                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#a8c0d0' }}>🌙 EVENT</div>
+                <div className="text-[30px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
+                <div className="text-[14px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
+                <div className="text-[14px]" style={{ color: '#a8c0d0' }}>Fri 5pm – Sun 11pm ET</div>
               </>
             ) : (
               <>
-                <div className="text-[11px] font-black uppercase tracking-widest mb-1"
-                  style={{ color: '#7c3aed', letterSpacing: '0.14em' }}>NEXT EVENT</div>
-                <div className="text-[24px] font-black tabular-nums leading-none mb-1"
-                  style={{ color: '#a890c8' }}>{ev.startsIn}</div>
-                <div className="text-[13px] font-bold mb-1" style={{ color: '#6b5a80' }}>×5 XP &amp; ×5 GOLD</div>
-                <div className="text-[12px]" style={{ color: '#6b5a80' }}>Fri 5pm – Sun 11pm ET</div>
+                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#a8c0d0' }}>NEXT EVENT</div>
+                <div className="text-[24px] font-black tabular-nums leading-none mb-1" style={{ color: '#a8c0d0' }}>{ev.startsIn}</div>
+                <div className="text-[14px] font-bold mb-1" style={{ color: '#a8c0d0' }}>×5 XP &amp; ×5 GOLD</div>
+                <div className="text-[14px]" style={{ color: '#a8c0d0' }}>Fri 5pm – Sun 11pm ET</div>
               </>
             )}
           </div>
           {/* Player stats — flows directly after event box */}
           <PlayerStatsPanel />
         </div>
-        {/* Dev tools — fixed to bottom, only shown for dev accounts */}
-        <RightSidebarDevTools speedMultiplier={speedMultiplier} onSpeedChange={setSpeedMultiplier} />
       </div>
 
       {/* ── Mobile bottom nav (hidden on md+) ── */}

@@ -21,15 +21,17 @@ function fmtRemaining(ms: number): string {
 interface TopBarProps {
   onOptions: () => void;
   optionsOpen: boolean;
+  speedMultiplier: number;
+  onSpeedChange: (v: number) => void;
   announcementsEnabled: boolean;
   shadowMode: boolean;
   onShadowToggle: () => void;
 }
 
-export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, announcementsEnabled, shadowMode, onShadowToggle }: TopBarProps) {
+export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speedMultiplier, onSpeedChange, announcementsEnabled, shadowMode, onShadowToggle }: TopBarProps) {
   const { state, playerBoost } = useGame();
   const { player } = state;
-  const { active: boostActive, remainingMs: boostRemainingMs } = useGlobalBoost();
+  const { active: boostActive, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
   const zoneId = state.zone?.zoneId ?? 0;
   const zoneData = ZONES[zoneId];
   const [, setTick] = useState(0);
@@ -38,6 +40,9 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, annou
     const id = setInterval(() => setTick(n => n + 1), 1000);
     return () => clearInterval(id);
   }, []);
+
+  const isBoostDev = player.name === 'DracSinisteR' || player.name === 'SilverDragoN';
+  const isSpeedDev = player.name === '1ManMonsteR' || player.name === 'SilverDragoN' || player.name === 'DracSinisteR';
 
   const ev = getEventCountdown();
   const mw = getMeadowWindowInfo();
