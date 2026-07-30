@@ -1181,6 +1181,10 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Celestial Golem':         '/enemies/celestial_golem.webp',
   'Gale Titan':              '/enemies/gale_titan.webp',
   'Sky Dragon':              '/enemies/sky_dragon.webp',
+  // Sky Fortress — invaders & golem variants
+  'Omega Goblin':            '/enemies/omega goblin.jpg',
+  'Omega Goblin Warlord':    '/enemies/Omega Goblin Warlord.jpg',
+  'Ancient Eclipse Golem':   '/enemies/Ancient Eclipse Golem.jpg',
   // Sky Fortress — bosses
   'Lightning Dragon Mid':    '/enemies/lightning_dragon_mid_boss.webp',
   'Wind Djinn Boss':         '/enemies/wind_djinn_boss.webp',
