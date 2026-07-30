@@ -2755,21 +2755,21 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     emoji: '🛡', label: 'Fortify',
     desc: 'Weaken zone enemies — they spawn with reduced max HP.',
     maxLevel: 1000, effectPerLevel: 'Enemy HP −0.5% per level', accentColor: '#f87171',
-    getCost: (level) => _upgCost(level, 1, _mountT),
+    getCost: (level) => _gatherUpgCost(level, 1, _mountT),
   },
   {
     key: 'plunder', type: 'combat',
     emoji: '💰', label: 'Plunder',
     desc: 'Extract more gold from slain enemies in this zone.',
     maxLevel: 1000, effectPerLevel: 'Gold per kill +1% per level', accentColor: '#fbbf24',
-    getCost: (level) => _upgCost(level, 1, _forestT),
+    getCost: (level) => _gatherUpgCost(level, 1, _forestT),
   },
   {
     key: 'insight', type: 'combat',
     emoji: '⭐', label: 'Insight',
     desc: 'Sharpen your understanding of this zone, gaining more XP per kill.',
     maxLevel: 1000, effectPerLevel: 'XP per kill +1% per level', accentColor: '#a78bfa',
-    getCost: (level) => _upgCost(level, 1, _quarryT),
+    getCost: (level) => _gatherUpgCost(level, 1, _quarryT),
   },
 
   // ── Non-meadow: field node upgrades ──────────────────────────────────────
@@ -2778,21 +2778,28 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     emoji: '🌿', label: 'Node Attunement',
     desc: 'Attune this zone\'s tower to attract more field gathering nodes. Starts at +0.1%/level — every 100 levels the per-level rate increases by 25%.',
     maxLevel: 1000, effectPerLevel: 'Node spawn chance +0.1%/level (×1.25 per 100 lvls)', accentColor: '#34d399',
-    getCost: (level) => _upgCost(level, 1.2, _forestT),
+    getCost: (level) => _gatherUpgCost(level, 1.2, _forestT),
   },
   {
     key: 'node_size', type: 'combat',
     emoji: '🪨', label: 'Node Fortification',
     desc: 'Reinforce emerging nodes — each spawned node has more gather attempts. Starts at +1 attempt/level — every 100 levels the per-level rate increases by 20%.',
     maxLevel: 1000, effectPerLevel: 'Node attempts +1/level (×1.20 per 100 lvls)', accentColor: '#fb923c',
-    getCost: (level) => _upgCost(level, 1.2, _quarryT),
+    getCost: (level) => _gatherUpgCost(level, 1.2, _quarryT),
   },
   {
     key: 'node_rarity', type: 'combat',
     emoji: '✨', label: 'Node Rarity',
     desc: 'Attune the tower to draw forth rarer field nodes. Starts at +0.15%/level — every 100 levels the per-level rate increases by 20%.',
     maxLevel: 1000, effectPerLevel: 'Higher-tier spawn chance +0.15%/level (×1.20 per 100 lvls)', accentColor: '#c084fc',
-    getCost: (level) => _upgCost(level, 1.2, _quarryT),
+    getCost: (level) => _gatherUpgCost(level, 1.2, _quarryT),
+  },
+  {
+    key: 'drop_rate', type: 'combat',
+    emoji: '🎁', label: 'Drop Rate',
+    desc: 'Increases the chance for enemies in this zone to drop materials on death.',
+    maxLevel: 1000, effectPerLevel: 'Enemy drop chance +0.13% per level', accentColor: '#f472b6',
+    getCost: (level) => ({ gold: Math.floor(10_000 * Math.pow(1.23, level)), mats: [] }),
   },
 
   // ── Meadow gathering upgrades — Forest Node ──────────────────────────────
