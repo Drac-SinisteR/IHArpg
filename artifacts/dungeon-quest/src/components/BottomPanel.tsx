@@ -3881,7 +3881,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                 {/* Material Tier Chart */}
                 <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(74,222,128,0.25)', background: 'rgba(4,18,8,0.85)' }}>
-                  <p className="text-xs font-black mb-1.5" style={{ color: '#4ade80' }}>📋 Field Material Tier Chart (T1–T5 = upgrade materials)</p>
+                  <p className="text-xs font-black mb-1.5" style={{ color: '#4ade80' }}>📋 Field Material Tier Chart (T1–T6 = upgrade materials)</p>
                   <div className="rounded overflow-hidden" style={{ border: '1px solid rgba(50,70,50,0.4)' }}>
                     <table className="w-full text-xs">
                       <thead>
@@ -3900,6 +3900,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           ['T3','rare',      '🍄 Dusk Mushroom',   '🔩 Steel Scrap',    '🟠 Amber Chunk',     '🐠 Deepwater Fish' ],
                           ['T4','epic',      '🌸 Bloodbloom',      '❄️ Frost Vein',     '💙 Sapphire Dust',   '🦑 Dark Squid'     ],
                           ['T5','very_rare', '🐾 Beast Claw',      '⚡ Thunder Ore',    '🌟 Shattered Prism', '🐙 Abyssal Crawler'],
+                           ['T6','scarce',    '🌳 Ancient Bark',    '🔮 Mana Stone',     '💜 Void Quartz',     '🌊 Tidal Rune'     ],
                         ] as const).map(([tier, rarity, f, m, q, fi], i) => (
                           <tr key={tier} style={{ background: i % 2 === 0 ? 'rgba(0,0,0,0.3)' : '' }}>
                             <td className="px-2 py-1 font-black whitespace-nowrap" style={{ color: FIELD_DROP_RARITY_COLORS[rarity] }}>{tier}</td>
@@ -3912,7 +3913,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1 mats are <span className="font-semibold" style={{ color: G.bright }}>not</span> charged as field-drop costs — the T1 base resource (Lumber / Ore / Stone / Fish shown in the sidebar) covers that tier. T2–T5 named drops are used as upgrade cost materials. T6–T10 are rarer bonus drops only.</p>
+                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1 base resources (Lumber / Ore / Stone / Fish) are the foundational drop — gathered every tick. T2–T6 named drops are used as upgrade cost materials in Towers and portals. T7–T10 are rare bonus-only drops and do not appear in upgrade costs.</p>
                 </div>
 
                 {/* How a tick works */}

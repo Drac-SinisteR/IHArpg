@@ -2683,38 +2683,40 @@ function _upgCost(
 // Costs always include all 4 T1 base resources (rough_lumber/iron_chunk/common_stone/river_fish) + escalating field mat tiers.
 // Meadow/mat quantities are linearly interpolated between anchor points.
 // [level, meadowQty, t1Qty, t2Qty, t3Qty, t4Qty]
-const _GATHER_ANCHORS: [number, number, number, number, number, number][] = [
-  [0,    1_000,        0,    0,    0,   0],
-  [10,   1_740,        1,    0,    0,   0],
-  [24,   2_282,        1,    0,    0,   0],
-  [25,   4_282,        1,    0,    0,   0],
-  [49,   16_516,       5,    1,    0,   0],
-  [50,   20_516,       9,    2,    0,   0],
-  [74,   150_516,      15,   10,   0,   0],
-  [75,   170_516,      18,   11,   0,   0],
-  [99,   450_516,      100,  35,   0,   0],
-  [100,  470_516,      101,  36,   0,   0],
-  [149,  770_516,      150,  72,   0,   0],
-  [150,  800_000,      400,  150,  25,  0],
-  [199,  1_500_000,    1000, 500,  100, 0],
-  [200,  1_700_000,    1050, 510,  102, 0],
-  [299,  3_700_000,    2000, 1000, 500, 0],
-  [300,  6_700_000,    2000, 1000, 500, 0],
-  [499,  14_700_000,   2000, 1000, 500, 0],
-  [500,  15_700_000,   2000, 1000, 500, 0],
-  [749,  28_000_000,   2000, 1000, 500, 0],
-  [750,  50_000_000,   3000, 2000, 1000, 500],
-  [1000, 100_000_000,  3000, 2000, 1000, 500],
+// Columns: [level, meadow(all T1), per-node T2, per-node T3, per-node T4, per-node T5, per-node T6]
+const _GATHER_ANCHORS: [number, number, number, number, number, number, number, number][] = [
+  [0,    1_000,        0,    0,    0,   0,   0,   0],
+  [10,   1_740,        1,    0,    0,   0,   0,   0],
+  [24,   2_282,        1,    0,    0,   0,   0,   0],
+  [25,   4_282,        1,    0,    0,   0,   0,   0],
+  [49,   16_516,       5,    1,    0,   0,   0,   0],
+  [50,   20_516,       9,    2,    0,   0,   0,   0],
+  [74,   150_516,      15,   10,   0,   0,   0,   0],
+  [75,   170_516,      18,   11,   0,   0,   0,   0],
+  [99,   450_516,      100,  35,   0,   0,   0,   0],
+  [100,  470_516,      101,  36,   0,   0,   0,   0],
+  [149,  770_516,      150,  72,   0,   0,   0,   0],
+  [150,  800_000,      400,  150,  25,  0,   0,   0],
+  [199,  1_500_000,    1000, 500,  100, 0,   0,   0],
+  [200,  1_700_000,    1050, 510,  102, 0,   0,   0],
+  [299,  3_700_000,    2000, 1000, 500, 0,   0,   0],
+  [300,  6_700_000,    2000, 1000, 500, 10,  0,   0],  // T5 Very Rare starts
+  [499,  14_700_000,   2000, 1000, 500, 100, 0,   0],
+  [500,  15_700_000,   2000, 1000, 500, 100, 0,   0],
+  [749,  28_000_000,   2000, 1000, 500, 250, 0,   0],
+  [750,  50_000_000,   3000, 2000, 1000, 500, 50,  0],  // T6 Scarce starts
+  [999,  95_000_000,   3000, 2000, 1000, 500, 450, 0],
+  [1000, 100_000_000,  3000, 2000, 1000, 500, 500, 100], // T6 peak
 ];
 
-function _interpGatherCost(level: number): { meadow: number; t1: number; t2: number; t3: number; t4: number } {
+function _interpGatherCost(level: number): { meadow: number; t1: number; t2: number; t3: number; t4: number; t5: number; t6: number } {
   const a = _GATHER_ANCHORS;
   const last = a[a.length - 1];
-  if (level >= last[0]) return { meadow: last[1], t1: last[2], t2: last[3], t3: last[4], t4: last[5] };
+  if (level >= last[0]) return { meadow: last[1], t1: last[2], t2: last[3], t3: last[4], t4: last[5], t5: last[6], t6: last[7] };
   for (let i = 0; i < a.length - 1; i++) {
     if (level >= a[i][0] && level < a[i + 1][0]) {
-      const [lvA, mA, t1A, t2A, t3A, t4A] = a[i];
-      const [lvB, mB, t1B, t2B, t3B, t4B] = a[i + 1];
+      const [lvA, mA, t1A, t2A, t3A, t4A, t5A, t6A] = a[i];
+      const [lvB, mB, t1B, t2B, t3B, t4B, t5B, t6B] = a[i + 1];
       const t = lvA === lvB ? 1 : (level - lvA) / (lvB - lvA);
       return {
         meadow: Math.floor(mA + (mB - mA) * t),
@@ -2722,10 +2724,12 @@ function _interpGatherCost(level: number): { meadow: number; t1: number; t2: num
         t2:     Math.floor(t2A + (t2B - t2A) * t),
         t3:     Math.floor(t3A + (t3B - t3A) * t),
         t4:     Math.floor(t4A + (t4B - t4A) * t),
+        t5:     Math.floor(t5A + (t5B - t5A) * t),
+        t6:     Math.floor(t6A + (t6B - t6A) * t),
       };
     }
   }
-  return { meadow: last[1], t1: last[2], t2: last[3], t3: last[4], t4: last[5] };
+  return { meadow: last[1], t1: last[2], t2: last[3], t3: last[4], t4: last[5], t5: last[6], t6: last[7] };
 }
 
 // Souls for gathering tower: fixed brackets (not doubling every 50 like combat)
@@ -2743,50 +2747,56 @@ function _gatherUpgCost(
   goldMult: number,
   tiers: Array<{ key: string; emoji: string; label: string }>,
 ): ZoneTowerUpgradeCost {
-  const [t1, t2, t3, t4] = tiers;
+  const [t1, t2, t3, t4, t5, t6] = tiers;
   const g = Math.floor(_towerGold(level) * goldMult);
   const souls = _gatherSoulsCost(level);
   const c = _interpGatherCost(level);
-  // All base resource costs go directly into mats using real T1 field item keys
+  // T1 base resources (all 4 nodes) + escalating per-node T2–T6 costs
   const mats: ZoneTowerUpgradeCost['mats'] = [];
   if (c.meadow > 0) mats.push(..._BASE4(c.meadow));
   if (c.t1    > 0) mats.push({ ...t1, qty: c.t1 });
   if (c.t2    > 0) mats.push({ ...t2, qty: c.t2 });
   if (c.t3    > 0) mats.push({ ...t3, qty: c.t3 });
   if (c.t4    > 0) mats.push({ ...t4, qty: c.t4 });
+  if (c.t5    > 0) mats.push({ ...t5, qty: c.t5 });
+  if (c.t6    > 0) mats.push({ ...t6, qty: c.t6 });
   const base: ZoneTowerUpgradeCost = { gold: g, mats };
   if (souls > 0) base.souls = souls;
   return base;
 }
 
-// Per-node material tier tables (T1 common → T5 legendary)
+// Per-node material tier tables (T1 base → T6 Scarce)
 const _forestT = [
-  { key: 'rough_lumber',  emoji: '🪵', label: 'Wood'          },
-  { key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb'   },
-  { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom' },
-  { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom'    },
-  { key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw'    },
+  { key: 'rough_lumber',  emoji: '🪵', label: 'Wood'          },  // T1 base
+  { key: 'forest_herb',   emoji: '🌿', label: 'Forest Herb'   },  // T2
+  { key: 'dusk_mushroom', emoji: '🍄', label: 'Dusk Mushroom' },  // T3
+  { key: 'bloodbloom',    emoji: '🌸', label: 'Bloodbloom'    },  // T4
+  { key: 'beast_claw',    emoji: '🐾', label: 'Beast Claw'    },  // T5
+  { key: 'ancient_bark',  emoji: '🌳', label: 'Ancient Bark'  },  // T6
 ];
 const _mountT = [
-  { key: 'iron_chunk',   emoji: '🪨', label: 'Ore'           },
-  { key: 'coal_seam',    emoji: '⚫', label: 'Coal Seam'    },
-  { key: 'steel_scrap',  emoji: '🔩', label: 'Steel Scrap'  },
-  { key: 'frost_vein',   emoji: '❄️', label: 'Frost Vein'   },
-  { key: 'thunder_ore',  emoji: '⚡', label: 'Thunder Ore'  },
+  { key: 'iron_chunk',   emoji: '🪨', label: 'Ore'           },  // T1 base
+  { key: 'coal_seam',    emoji: '⚫', label: 'Coal Seam'    },  // T2
+  { key: 'steel_scrap',  emoji: '🔩', label: 'Steel Scrap'  },  // T3
+  { key: 'frost_vein',   emoji: '❄️', label: 'Frost Vein'   },  // T4
+  { key: 'thunder_ore',  emoji: '⚡', label: 'Thunder Ore'  },  // T5
+  { key: 'mana_stone',   emoji: '🔮', label: 'Mana Stone'   },  // T6
 ];
 const _quarryT = [
-  { key: 'common_stone',    emoji: '🧱', label: 'Stone'           },
-  { key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard'     },
-  { key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk'     },
-  { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust'   },
-  { key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism' },
+  { key: 'common_stone',    emoji: '🧱', label: 'Stone'           },  // T1 base
+  { key: 'flint_shard',     emoji: '🔸', label: 'Flint Shard'     },  // T2
+  { key: 'amber_chunk',     emoji: '🟠', label: 'Amber Chunk'     },  // T3
+  { key: 'sapphire_dust',   emoji: '💙', label: 'Sapphire Dust'   },  // T4
+  { key: 'shattered_prism', emoji: '🌟', label: 'Shattered Prism' },  // T5
+  { key: 'void_quartz',     emoji: '💜', label: 'Void Quartz'     },  // T6
 ];
 const _fishT = [
-  { key: 'river_fish',      emoji: '🐟', label: 'Fish'            },
-  { key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp'    },
-  { key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish'  },
-  { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid'      },
-  { key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler' },
+  { key: 'river_fish',      emoji: '🐟', label: 'Fish'            },  // T1 base
+  { key: 'marsh_shrimp',    emoji: '🦐', label: 'Marsh Shrimp'    },  // T2
+  { key: 'deepwater_fish',  emoji: '🐠', label: 'Deepwater Fish'  },  // T3
+  { key: 'dark_squid',      emoji: '🦑', label: 'Dark Squid'      },  // T4
+  { key: 'abyssal_crawler', emoji: '🐙', label: 'Abyssal Crawler' },  // T5
+  { key: 'tidal_rune',      emoji: '🌊', label: 'Tidal Rune'      },  // T6
 ];
 
 export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
