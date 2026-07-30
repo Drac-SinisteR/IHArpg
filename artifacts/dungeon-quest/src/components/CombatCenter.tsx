@@ -74,7 +74,7 @@ interface CombatCenterProps {
 }
 
 export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, showCombatDrop = true, showCombatNodes = true }: CombatCenterProps) {
-  const { state, dispatch, handleAttack, handlePotion, locked, playerBoost, omegaBoost } = useGame();
+  const { state, dispatch, handleAttack, handlePotion, locked, playerBoost, omegaBoost, gatherEvent } = useGame();
   const { player, enemy, zone, phase } = state;
 
   const potionHoldRef = useRef<number | null>(null);
@@ -249,10 +249,15 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     // ── Roll outcome (crit / omega / fail / normal) ──
     const r = Math.random();
     let outcome: FieldPopup['outcome'];
-    if      (r < 0.0002) outcome = 'omega';
-    else if (r < 0.051)  outcome = 'crit';
-    else if (r < 0.061)  outcome = 'fail';
-    else                 outcome = 'normal';
+    const _critB  = (gatherEvent.active && gatherEvent.remainingMs > 0) ? gatherEvent.critBonus  : 0;
+    const _omegaB = (gatherEvent.active && gatherEvent.remainingMs > 0) ? gatherEvent.omegaBonus : 0;
+    const _omegaThresh = 0.0002 * (1 + _omegaB);
+    const _critThresh  = _omegaThresh + (0.051 - 0.0002) * (1 + _critB);
+    const _failThresh  = _critThresh + 0.010;
+    if      (r < _omegaThresh) outcome = 'omega';
+    else if (r < _critThresh)  outcome = 'crit';
+    else if (r < _failThresh)  outcome = 'fail';
+    else                       outcome = 'normal';
 
     // ── Raw base amount (before any bonuses) ──
     const base = Math.max(1, Math.floor(

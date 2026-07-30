@@ -30,11 +30,15 @@ interface GatherPopup {
   color: string;
 }
 
-function rollOutcome(): Outcome {
+function rollOutcome(critBonus = 0, omegaBonus = 0): Outcome {
   const r = Math.random();
-  if (r < 0.0002) return 'omega';
-  if (r < 0.051)  return 'crit';
-  if (r < 0.061)  return 'fail';
+  const omegaThresh = 0.0002 * (1 + omegaBonus);
+  const critProb    = (0.051 - 0.0002) * (1 + critBonus);
+  const critThresh  = omegaThresh + critProb;
+  const failThresh  = critThresh + 0.010;
+  if (r < omegaThresh) return 'omega';
+  if (r < critThresh)  return 'crit';
+  if (r < failThresh)  return 'fail';
   return 'normal';
 }
 
@@ -66,7 +70,7 @@ function tierColor(t: number) { return TIER_COLORS[t] ?? '#4ade80'; }
 function tierLabel(t: number) { return TIER_LABELS[t] ?? `Tier ${t}`; }
 
 export function MeadowZone() {
-  const { state, dispatch, playerBoost, omegaBoost } = useGame();
+  const { state, dispatch, playerBoost, omegaBoost, gatherEvent } = useGame();
   const [now, setNow]           = useState(Date.now);
   const [autoNode, setAutoNode] = useState<NodeKey | null>(null);
   const [popups, setPopups]     = useState<GatherPopup[]>([]);
@@ -121,7 +125,11 @@ export function MeadowZone() {
       const gatherMs = rushUntilRef.current > t ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
       if (activeNode && gatherStart !== null && t - gatherStart >= gatherMs && !dispatchedRef.current) {
         dispatchedRef.current = true;
-        const outcome  = rollOutcome();
+        const _evActive = gatherEvent.active && gatherEvent.remainingMs > 0;
+        const outcome  = rollOutcome(
+          _evActive ? gatherEvent.critBonus  : 0,
+          _evActive ? gatherEvent.omegaBonus : 0,
+        );
         const level    = nodeLevelRef.current[activeNode];
         const base     = rollYield(level);
         let   amount   = 0;

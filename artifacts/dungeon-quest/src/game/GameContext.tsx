@@ -19,6 +19,7 @@ import type { TitleBonus } from './titles';
 import { notifyLocalSaved, notifyCloudSaved, notifyCloudSaveStart, notifyCloudSaveFailed } from '@/lib/cloudSaveSignal';
 import { usePlayerBoost, type PlayerBoostState } from '@/hooks/usePlayerBoost';
 import { useOmegaBoost, type OmegaBoostState, EMPTY_OMEGA_BOOST } from '@/hooks/useOmegaBoost';
+import { useGatherEvent, EMPTY_GATHER_EVENT, type GatherEventState } from '@/hooks/useGatherEvent';
 
 // ── Craft-skill helpers ──────────────────────────────────────────────────────
 const DEFAULT_CRAFT_SKILLS: CraftingSkills = { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
@@ -2828,6 +2829,7 @@ interface GameContextValue {
   setGameSpeed: (v: number) => void;
   playerBoost: PlayerBoostState;
   omegaBoost: OmegaBoostState;
+  gatherEvent: GatherEventState;
 }
 
 export const GameContext = createContext<GameContextValue | null>(null);
@@ -2850,6 +2852,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
   const playerBoost = usePlayerBoost((b) => { playerBoostRef.current = b; });
   const omegaBoostRef = useRef<OmegaBoostState>(EMPTY_OMEGA_BOOST);
   const omegaBoost = useOmegaBoost((b) => { omegaBoostRef.current = b; });
+  const gatherEvent = useGatherEvent();
   const stateRef = useRef(state);
   stateRef.current = state;
   const sessionStartRef = useRef(Date.now());
@@ -3308,7 +3311,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
   const setGameSpeed = useCallback((v: number) => { speedRef.current = v; }, []);
 
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed, setGameSpeed, playerBoost, omegaBoost }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed, setGameSpeed, playerBoost, omegaBoost, gatherEvent }}>
       {children}
     </GameContext.Provider>
   );
