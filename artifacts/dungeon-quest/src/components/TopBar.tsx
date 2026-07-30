@@ -101,9 +101,8 @@ export const TopBar = React.memo(function TopBar({
           {/* Testing Event */}
           {meadowTest.active && (
             <Pill v="purple">
-              <span style={{ fontSize: '12px' }}>🧪</span>
-              <span style={{ ...TAG, color: '#c4b5fd' }}>Meadow Testing</span>
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#fde047' }}>· All Invited ·</span>
+              <span style={{ ...TAG, color: '#c4b5fd' }}>🧪 Testing Event</span>
+              <span style={{ ...VAL, color: '#fde047' }}>+50% Crit · +25% Ω</span>
               <span style={{ ...TIME, color: '#a78bfa' }}>{meadowTest.endsIn} left</span>
             </Pill>
           )}
