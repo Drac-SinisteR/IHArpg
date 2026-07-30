@@ -1480,7 +1480,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
           return (
             <div
               className="flex-shrink-0 flex flex-col gap-1.5 py-2 px-1.5"
-              style={{ width: '120px', background: 'rgba(6,9,18,0.92)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}
+              style={{ width: '175px', background: 'rgba(6,9,18,0.92)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}
             >
               {/* Gather nodes — up to 3 */}
               {showNodes && pendingNodes.slice(0, 3).map(n => {
