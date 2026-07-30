@@ -3911,7 +3911,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1–T5 are used as upgrade cost materials in both Gathering Tower and Zone Tower upgrades. T6–T10 are rarer bonus drops only.</p>
+                  <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1 mats are <span className="font-semibold" style={{ color: G.bright }}>not</span> charged as field-drop costs — the T1 basic resource (Wood / Ore / Stone / Fish shown in the sidebar) covers that tier. T2–T5 named drops are used as upgrade cost materials. T6–T10 are rarer bonus drops only.</p>
                 </div>
 
                 {/* How a tick works */}
@@ -4024,12 +4024,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="p-2.5 rounded-xl mb-2" style={{ border: '1px solid rgba(99,102,241,0.2)', background: 'rgba(10,10,30,0.7)' }}>
                   <p className="text-xs font-black mb-1" style={{ color: '#818cf8' }}>🏰 Zone Tower — Field Node Upgrades</p>
                   <p className="text-xs mb-1.5 leading-relaxed" style={{ color: G.boneDim }}>
-                    Each combat zone's <span className="font-semibold" style={{ color: G.bright }}>Zone Tower</span> also has three upgrades that affect field nodes spawned <span className="font-semibold" style={{ color: G.bright }}>in that specific zone</span>:
+                    Each combat zone's <span className="font-semibold" style={{ color: G.bright }}>Zone Tower</span> has four upgrades that affect field nodes spawned <span className="font-semibold" style={{ color: G.bright }}>in that specific zone</span>:
                   </p>
                   <div className="flex flex-col gap-0.5">
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🌿 Node Attunement</span><span className="font-bold" style={{ color: '#818cf8' }}>Spawn rate +0.1%/lvl</span></div>
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🪨 Node Fortification</span><span className="font-bold" style={{ color: '#818cf8' }}>+1 attempt/lvl per node spawn</span></div>
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>✨ Node Rarity</span><span className="font-bold" style={{ color: '#818cf8' }}>Rare drop chance +0.15%/lvl</span></div>
+                    <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🎲 Drop Rate</span><span className="font-bold" style={{ color: '#818cf8' }}>Enemy drop chance +0.13%/lvl (gold only)</span></div>
                   </div>
                   <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>Levels 0–9 cost Meadow resources (Wood/Ore/Stone/Fish) rather than combat materials — upgrade immediately after clearing Zone 12.</p>
                 </div>
