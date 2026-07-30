@@ -184,11 +184,12 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
   fieldNodesRef.current = state.fieldNodes ?? [];
   const meadowNodeLevelRef = useRef(state.meadowNodeLevel);
   meadowNodeLevelRef.current = state.meadowNodeLevel;
-  // Always-current state ref so handleGather can read bonuses without being a dep
+  // Always-current refs so handleGather can read live values without being a dep
   const stateRef = useRef(state);
   stateRef.current = state;
-  const gatherEventRef = useRef(gatherEvent);
-  gatherEventRef.current = gatherEvent;
+  const gatherEventRef  = useRef(gatherEvent);  gatherEventRef.current  = gatherEvent;
+  const omegaBoostRef   = useRef(omegaBoost);   omegaBoostRef.current   = omegaBoost;
+  const playerBoostRef  = useRef(playerBoost);  playerBoostRef.current  = playerBoost;
   // Rush active: when Zerk upgrade fires, gather interval drops from 10s → 3s for 2 min
   const [rushActive, setRushActive] = useState(false);
   useEffect(() => {
@@ -303,9 +304,29 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
 
     displayAmount = Math.round(displayAmount * 1000) / 1000;
 
+    // ── Field node omega → trigger world XP boost + world chat ──
+    if (outcome === 'omega') {
+      const pName = stateRef.current.player?.name;
+      if (pName && pName !== 'Hero') {
+        const msg = `⚡ ${pName} hit an OMEGA gather on a Field Node! ${material.emoji} ×${rawAmount * 15} ${material.label} — incredible! ⚡`;
+        fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: '🌍 World', message: msg }),
+        }).catch(() => {});
+      }
+      fetch('/api/omega-boost/trigger', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ triggeredBy: stateRef.current.player?.name ?? 'A player', node: `${material.label} Field Node` }),
+      }).catch(() => {});
+    }
+
     // ── Dispatch to reducer with twin result so it doesn't re-roll ──
-    const _pbXp = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
-    const _obXp = (omegaBoost.active && omegaBoost.remainingMs > 0) ? 10 : 1;
+    const _pb = playerBoostRef.current;
+    const _ob = omegaBoostRef.current;
+    const _pbXp = (_pb.active && _pb.remainingMs > 0) ? _pb.xpMultiplier : 1;
+    const _obXp = (_ob.active && _ob.remainingMs > 0) ? 10 : 1;
     const _gXpMult = _pbXp * _obXp;
     dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount: rawAmount, materialKey: material.key, xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome, twinFired } });
 

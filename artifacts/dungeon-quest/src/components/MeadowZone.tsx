@@ -71,8 +71,9 @@ function tierLabel(t: number) { return TIER_LABELS[t] ?? `Tier ${t}`; }
 
 export function MeadowZone() {
   const { state, dispatch, playerBoost, omegaBoost, gatherEvent } = useGame();
-  const gatherEventRef = useRef(gatherEvent);
-  gatherEventRef.current = gatherEvent;
+  const gatherEventRef  = useRef(gatherEvent);  gatherEventRef.current  = gatherEvent;
+  const omegaBoostRef   = useRef(omegaBoost);   omegaBoostRef.current   = omegaBoost;
+  const playerBoostRef  = useRef(playerBoost);  playerBoostRef.current  = playerBoost;
   const [now, setNow]           = useState(Date.now);
   const [autoNode, setAutoNode] = useState<NodeKey | null>(null);
   const [popups, setPopups]     = useState<GatherPopup[]>([]);
@@ -170,8 +171,10 @@ export function MeadowZone() {
         setPopups(prev => [...prev, popup]);
         const dur = outcome === 'omega' ? 2400 : outcome === 'crit' ? 2000 : outcome === 'fail' ? 1600 : 1400;
         setTimeout(() => setPopups(prev => prev.filter(p => p.id !== popup.id)), dur);
-        const _pbXp = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
-        const _obXp = (omegaBoost.active && omegaBoost.remainingMs > 0) ? 10 : 1;
+        const _pb = playerBoostRef.current;
+        const _ob = omegaBoostRef.current;
+        const _pbXp = (_pb.active && _pb.remainingMs > 0) ? _pb.xpMultiplier : 1;
+        const _obXp = (_ob.active && _ob.remainingMs > 0) ? 10 : 1;
         const _gXpMult = _pbXp * _obXp;
         dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome } });
         // Contribute this tick to the global community pool
