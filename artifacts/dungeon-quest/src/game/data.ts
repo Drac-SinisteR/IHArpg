@@ -1084,6 +1084,11 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Ash Wraith':              '/enemies/ash wraith.jpg',
   'Magma Titan':             '/enemies/magma titan.jpg',
   'Cinder Fiend':            '/enemies/cinder fiend.jpg',
+  // Volcanic Crater — goblin cultists & demon raiders
+  'Void Goblin':             '/enemies/void goblin.jpg',
+  'Cursed Goblin Lord':      '/enemies/Cursed Goblin Lord.jpg',
+  'Demon Overlord':          '/enemies/Demon Overlord.jpg',
+  'Void Demon':              '/enemies/Void Demon.jpg',
   // Volcanic Crater — bosses
   'Volcanic Hydra Mid':      '/enemies/volcanic hydra mid boss.jpg',
   'Volcanic Hydra Boss':     '/enemies/volcanic hydra boss.jpg',
