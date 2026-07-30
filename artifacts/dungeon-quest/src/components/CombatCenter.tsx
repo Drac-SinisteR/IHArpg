@@ -580,22 +580,22 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                 >
                   {zoneChips.length > 0 && (
                     <>
-                      <span className="text-[9px] font-black uppercase tracking-[0.18em] flex-shrink-0" style={{ color: '#6366f188' }}>🏰 Zone</span>
+                      <span className="text-xs font-black uppercase tracking-[0.18em] flex-shrink-0" style={{ color: '#6366f188' }}>🏰 Zone</span>
                       {zoneChips.map((c, i) => (
-                        <span key={`z${i}`} className="text-[11px] font-bold tabular-nums whitespace-nowrap flex-shrink-0" style={{ color: c.color }}>
+                        <span key={`z${i}`} className="text-xs font-bold tabular-nums whitespace-nowrap flex-shrink-0" style={{ color: c.color }}>
                           {c.emoji} {c.label}
                         </span>
                       ))}
                     </>
                   )}
                   {zoneChips.length > 0 && gatherChips.length > 0 && (
-                    <span className="flex-shrink-0 text-[10px]" style={{ color: 'rgba(255,255,255,0.12)' }}>│</span>
+                    <span className="flex-shrink-0 text-xs" style={{ color: 'rgba(255,255,255,0.12)' }}>│</span>
                   )}
                   {gatherChips.length > 0 && (
                     <>
-                      <span className="text-[9px] font-black uppercase tracking-[0.18em] flex-shrink-0" style={{ color: '#4ade8088' }}>🌿 Gather</span>
+                      <span className="text-xs font-black uppercase tracking-[0.18em] flex-shrink-0" style={{ color: '#4ade8088' }}>🌿 Gather</span>
                       {gatherChips.map((c, i) => (
-                        <span key={`g${i}`} className="text-[11px] font-bold tabular-nums whitespace-nowrap flex-shrink-0" style={{ color: c.color }}>
+                        <span key={`g${i}`} className="text-xs font-bold tabular-nums whitespace-nowrap flex-shrink-0" style={{ color: c.color }}>
                           {c.emoji} {c.label}
                         </span>
                       ))}
@@ -649,14 +649,14 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   <div className="text-[26px] font-black tabular-nums" style={{ color: nInfo.color }}>
                     +{Math.floor(fn.gathered)}
                   </div>
-                  <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
+                  <div className="text-xs font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.9)' }}>
                     {nInfo.resource} gathered
                   </div>
                 </div>
 
                 {/* Gather progress bar */}
                 <div>
-                  <div className="flex justify-between text-[11px] mb-1.5 font-bold" style={{ color: 'rgba(203,213,225,0.55)' }}>
+                  <div className="flex justify-between text-xs mb-1.5 font-bold" style={{ color: 'rgba(203,213,225,0.9)' }}>
                     <span>{fieldAutoGather ? (gatherSecsLeft != null ? `Next in ${gatherSecsLeft}s` : 'Gathering…') : 'Manual mode'}</span>
                   </div>
                   <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
@@ -671,7 +671,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
 
                 {/* XP bar */}
                 <div>
-                  <div className="flex justify-between text-[11px] mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.5)' }}>
+                  <div className="flex justify-between text-xs mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.9)' }}>
                     <span>Gather XP — Lv {gatherLevel}</span>
                     <span className="tabular-nums">{gatherXp.toFixed(3).replace(/\.?0+$/, '')}/{xpRequired}</span>
                   </div>
@@ -714,7 +714,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   const _fmt = (n: number) => n >= 1_000_000 ? `${(n/1_000_000).toFixed(2)}M` : n >= 1000 ? `${(n/1000).toFixed(2)}k` : n >= 10 ? n.toFixed(1) : n.toFixed(2);
                   return (
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px]" style={{ color: 'rgba(203,213,225,0.48)' }}>Avg XP / action</span>
+                      <span className="text-xs" style={{ color: 'rgba(203,213,225,0.9)' }}>Avg XP / action</span>
                       <span className="text-[12px] font-black tabular-nums" style={{ color: '#67e8f9' }}>~{_fmt(_avgXp)}</span>
                     </div>
                   );
@@ -747,7 +747,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                       style={{ color: fn.attemptsLeft <= 2 ? '#f87171' : '#e2e8f0' }}>
                       {fn.attemptsLeft}
                     </span>
-                    <span className="text-[9px] uppercase tracking-widest font-bold" style={{ color: '#8aa8c0' }}>left</span>
+                    <span className="text-xs uppercase tracking-widest font-bold" style={{ color: '#8aa8c0' }}>left</span>
                   </div>
                   <button
                     onClick={() => { setFieldAutoGather(false); dispatch({ type: 'FIELD_NODE_LEAVE' }); }}
@@ -770,11 +770,11 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                 {/* Feed header */}
                 <div className="flex items-center justify-between px-3 py-2 flex-shrink-0"
                   style={{ borderBottom: `1px solid ${nInfo.color}18`, background: 'rgba(0,0,0,0.3)' }}>
-                  <span className="text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: nInfo.color + 'bb' }}>
+                  <span className="text-xs font-black uppercase tracking-[0.18em]" style={{ color: nInfo.color + 'bb' }}>
                     Recent Drops
                   </span>
                   {dropFeed.length === 0 && (
-                    <span className="text-[10px]" style={{ color: '#4a6070' }}>gathering…</span>
+                    <span className="text-xs" style={{ color: '#a8c0d0' }}>gathering…</span>
                   )}
                 </div>
 
@@ -783,7 +783,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   {dropFeed.length === 0 ? (
                     <div className="flex flex-col items-center justify-center h-full gap-1.5 opacity-40">
                       <span style={{ fontSize: '28px' }}>{nInfo.emoji}</span>
-                      <span className="text-[11px]" style={{ color: '#4a7060' }}>
+                      <span className="text-xs" style={{ color: '#a8c0d0' }}>
                         {fieldAutoGather ? 'First drop soon…' : 'Enable Auto to start'}
                       </span>
                     </div>
@@ -832,7 +832,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                                 {d.label}
                               </div>
                               {isRare && (
-                                <div className="text-[10px] uppercase tracking-wider font-semibold" style={{ color: d.color + '99' }}>
+                                <div className="text-xs uppercase tracking-wider font-semibold" style={{ color: d.color + '99' }}>
                                   {d.rarity.replace('_', ' ')}
                                 </div>
                               )}
@@ -1448,7 +1448,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             />
           ) : (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-              <span style={{ fontSize: '11px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(148,163,184,0.45)', userSelect: 'none' }}>
+              <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'rgba(148,163,184,0.45)', userSelect: 'none' }}>
                 🖼 Image Coming Soon
               </span>
               <EnemySprite emoji={enemy.emoji} category={enemy.category} phase={phase} isDead={enemyDead} />
@@ -1554,7 +1554,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                     </span>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{
-                        fontSize: '11px', fontWeight: 800, lineHeight: 1.2,
+                        fontSize: '12px', fontWeight: 800, lineHeight: 1.2,
                         color: rarityColor[dropMat.rarity] ?? '#94a3b8',
                         whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                       }}>

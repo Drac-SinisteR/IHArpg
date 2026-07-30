@@ -470,10 +470,10 @@ function PotIngChip({ materialId, qty, fm }: { materialId: string; qty: number; 
         </div>
         {mat && (
           <>
-            <div style={{ color: rarityCol, fontSize: '0.65rem', fontWeight: 600, textTransform: 'capitalize', marginTop: 1 }}>
+            <div style={{ color: rarityCol, fontSize: '0.75rem', fontWeight: 600, textTransform: 'capitalize', marginTop: 1 }}>
               {mat.rarity}{mat.zone !== null ? ` · Zone ${mat.zone + 1}` : ' · Gathered'}
             </div>
-            <div style={{ color: G.boneDim, fontSize: '0.65rem', lineHeight: 1.4, marginTop: 2 }}>
+            <div style={{ color: G.boneDim, fontSize: '0.75rem', lineHeight: 1.4, marginTop: 2 }}>
               {mat.description}
             </div>
           </>
@@ -1333,7 +1333,7 @@ function EnchantPane() {
           {/* Combat gear */}
           {eligibleGroups.length > 0 && (
             <>
-              <div className="text-[11px] font-black uppercase tracking-widest px-1" style={{ color: '#5a7080' }}>⚔️ Combat Gear</div>
+              <div className="text-xs font-black uppercase tracking-widest px-1" style={{ color: '#a8c0d0' }}>⚔️ Combat Gear</div>
               {eligibleGroups.map(g => {
                 const cardKey   = `${g.slot}:${g.typeId}:${g.tier}:${g.pl}`;
                 const chancePct = (g.chance * 100).toFixed(3).replace(/\.?0+$/, '');
@@ -1430,7 +1430,7 @@ function EnchantPane() {
           {/* Gathering gear */}
           {eligibleGatherGroups.length > 0 && (
             <>
-              <div className="text-[11px] font-black uppercase tracking-widest px-1 mt-1" style={{ color: '#5a7080' }}>⛏️ Gathering Gear</div>
+              <div className="text-xs font-black uppercase tracking-widest px-1 mt-1" style={{ color: '#a8c0d0' }}>⛏️ Gathering Gear</div>
               {eligibleGatherGroups.map(g => {
                 const cardKey   = `gg:${g.id}:${g.pl}`;
                 const rc = GATHER_GEAR_RARITY_COLOR[g.def.rarity] ?? '#94a3b8';
@@ -1529,7 +1529,7 @@ function EnchantPane() {
       {/* ── Enchant Log ── */}
       {enchantLog.length > 0 && (
         <div className="flex flex-col gap-2">
-          <div className="text-[11px] font-black uppercase tracking-widest px-1 mt-1" style={{ color: '#5a7080' }}>📜 Enchant Log</div>
+          <div className="text-xs font-black uppercase tracking-widest px-1 mt-1" style={{ color: '#a8c0d0' }}>📜 Enchant Log</div>
           <div className="rounded-xl border overflow-hidden" style={{ background: 'rgba(10,14,26,0.7)', borderColor: 'rgba(50,65,85,0.45)' }}>
             <div className="flex flex-col divide-y divide-slate-700/30" style={{ maxHeight: '280px', overflowY: 'auto' }}>
               {enchantLog.slice(0, 40).map((entry, i) => {
@@ -3874,7 +3874,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div key={n.name} className="p-2 rounded-xl flex flex-col items-center gap-1" style={{ border: `1px solid ${n.border}`, background: n.bg }}>
                       <span className="text-xl">{n.icon}</span>
                       <span className="text-xs font-black" style={{ color: n.color }}>{n.label}</span>
-                      <span className="text-[11px] text-center" style={{ color: G.boneDim }}>{n.name} Node</span>
+                      <span className="text-xs text-center" style={{ color: G.boneDim }}>{n.name} Node</span>
                     </div>
                   ))}
                 </div>
@@ -3912,7 +3912,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1 mats are <span className="font-semibold" style={{ color: G.bright }}>not</span> charged as field-drop costs — the T1 basic resource (Wood / Ore / Stone / Fish shown in the sidebar) covers that tier. T2–T5 named drops are used as upgrade cost materials. T6–T10 are rarer bonus drops only.</p>
+                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1 mats are <span className="font-semibold" style={{ color: G.bright }}>not</span> charged as field-drop costs — the T1 basic resource (Wood / Ore / Stone / Fish shown in the sidebar) covers that tier. T2–T5 named drops are used as upgrade cost materials. T6–T10 are rarer bonus drops only.</p>
                 </div>
 
                 {/* How a tick works */}
@@ -3945,13 +3945,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             <td className="px-2 py-1 tabular-nums font-bold" style={{ color: G.boneDim }}>{r.n}</td>
                             <td className="px-2 py-1 font-semibold" style={{ color: r.color }}>{r.layer}</td>
                             <td className="px-2 py-1" style={{ color: G.boneDim }}>{r.effect}</td>
-                            <td className="px-2 py-1 text-[11px]" style={{ color: G.accent }}>{r.src}</td>
+                            <td className="px-2 py-1 text-xs" style={{ color: G.accent }}>{r.src}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>All 7 multipliers stack multiplicatively — high-level rushes with a tonic and twin proc can produce 10× or more in one tick.</p>
+                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>All 7 multipliers stack multiplicatively — high-level rushes with a tonic and twin proc can produce 10× or more in one tick.</p>
                 </div>
 
                 {/* Gather XP & Node Level */}
@@ -4018,7 +4018,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-[11px] leading-relaxed" style={{ color: G.accent }}>Each of the 4 node types (Forest, Mountain, Quarry, Fishing) has its own independent copy of all 4 upgrades. Upgrade all 16 to maximise gathering.</p>
+                  <p className="text-xs leading-relaxed" style={{ color: G.accent }}>Each of the 4 node types (Forest, Mountain, Quarry, Fishing) has its own independent copy of all 4 upgrades. Upgrade all 16 to maximise gathering.</p>
                 </div>
 
                 {/* Zone Tower field-node upgrades */}
@@ -4033,7 +4033,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>✨ Node Rarity</span><span className="font-bold" style={{ color: '#818cf8' }}>Rare drop chance +0.15%/lvl</span></div>
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🎲 Drop Rate</span><span className="font-bold" style={{ color: '#818cf8' }}>Enemy drop chance +0.13%/lvl (gold only)</span></div>
                   </div>
-                  <p className="text-[11px] mt-1.5 leading-relaxed" style={{ color: G.accent }}>Levels 0–9 cost Meadow resources (Wood/Ore/Stone/Fish) rather than combat materials — upgrade immediately after clearing Zone 12.</p>
+                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>Levels 0–9 cost Meadow resources (Wood/Ore/Stone/Fish) rather than combat materials — upgrade immediately after clearing Zone 12.</p>
                 </div>
 
                 {/* Tonics & Potions */}
@@ -4081,8 +4081,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="grid grid-cols-3 gap-1 mt-1.5">
                     {([['🌾 Yield %','More material per tick','#4ade80'],['🔍 Node Find %','Increases field node spawn rate','#67e8f9'],['✨ Tier Luck %','Higher chance of T2+ rare drops','#fbbf24']] as const).map(([n,d,c])=>(
                       <div key={n} className="rounded p-1.5" style={{ background: 'rgba(0,0,0,0.35)' }}>
-                        <p className="text-[11px] font-black mb-0.5" style={{ color: c }}>{n}</p>
-                        <p className="text-[10px] leading-tight" style={{ color: G.boneDim }}>{d}</p>
+                        <p className="text-xs font-black mb-0.5" style={{ color: c }}>{n}</p>
+                        <p className="text-xs leading-tight" style={{ color: G.boneDim }}>{d}</p>
                       </div>
                     ))}
                   </div>
@@ -7176,7 +7176,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 zIndex: 2,
               }}>
                 {['', 'TITLE', 'TIER', 'BONUS', 'PROGRESS / ACTION'].map((h, i) => (
-                  <span key={i} style={{ color: G.accent, fontSize: '10px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
+                  <span key={i} style={{ color: G.accent, fontSize: '12px', fontWeight: 900, letterSpacing: '0.03em', textTransform: 'uppercase' }}>{h}</span>
                 ))}
               </div>
 
@@ -7238,7 +7238,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               {title.name}
                             </div>
                             {displayId === title.id && (
-                              <span style={{ fontSize: '9px', fontWeight: 700, color: '#fb923c' }}>📌 on profile</span>
+                              <span style={{ fontSize: '12px', fontWeight: 700, color: '#fb923c' }}>📌 on profile</span>
                             )}
                           </div>
 

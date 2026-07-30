@@ -136,7 +136,7 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, 
               : savedFlash === 'fail'
               ? { borderColor: 'rgba(239,68,68,0.5)', background: 'rgba(127,29,29,0.4)', color: '#f87171', cursor: 'default' }
               : savedFlash === 'saving'
-              ? { borderColor: 'rgba(100,116,139,0.4)', background: 'rgba(15,23,42,0.6)', color: '#94a3b8', cursor: 'wait' }
+              ? { borderColor: 'rgba(100,116,139,0.4)', background: 'rgba(15,23,42,0.6)', color: '#a8c0d0', cursor: 'wait' }
               : { borderColor: 'rgba(4,120,87,0.5)', background: 'rgba(6,78,59,0.3)', color: '#34d399', cursor: 'pointer' }}>
             {savedFlash === 'saving' ? '⏳ Saving…' : savedFlash === 'ok' ? '✓ Saved!' : savedFlash === 'fail' ? '✗ Save failed' : '💾 Save Game'}
           </button>
@@ -349,7 +349,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
             🏰 Tower
             <span
               className="tabular-nums"
-              style={{ color: towerPct >= 100 ? '#4ade80' : '#94a3b8', fontWeight: 700, fontSize: '9px', letterSpacing: 0 }}
+              style={{ color: towerPct >= 100 ? '#4ade80' : '#94a3b8', fontWeight: 700, fontSize: '12px', letterSpacing: 0 }}
             >
               {towerPct}%
             </span>
@@ -361,7 +361,7 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
           {!pitMode && zoneData?.killsToAdvance ? (
             /* Combat zones: kill progress */
             <div className="flex items-center gap-1.5 flex-shrink-0">
-              <span className="text-[14px] tabular-nums" style={{ color: '#94a3b8' }}>
+              <span className="text-[14px] tabular-nums" style={{ color: '#a8c0d0' }}>
                 ☠ <span style={{ color: '#e2e8f0', fontWeight: 700 }}>{fmtN(zone.killsInZone)}</span>/{fmtN(zoneData.killsToAdvance)}
               </span>
               <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)', width: '64px' }}>
@@ -371,16 +371,16 @@ function ZoneEventRow({ onTower }: { onTower: () => void }) {
             </div>
           ) : null}
           <div className="flex items-center gap-1.5 flex-1 min-w-0">
-            <span className="text-[14px] flex-shrink-0" style={{ color: '#94a3b8' }}>❤ HP</span>
+            <span className="text-[14px] flex-shrink-0" style={{ color: '#a8c0d0' }}>❤ HP</span>
             <div className="flex-1 min-w-0">
               <HpBar current={state.player.hp} max={state.player.maxHp} size="sm" showText={false} />
             </div>
-            <span className="text-[14px] tabular-nums flex-shrink-0" style={{ color: '#94a3b8' }}>{fmtN(state.player.hp)}/{fmtN(state.player.maxHp)}</span>
+            <span className="text-[14px] tabular-nums flex-shrink-0" style={{ color: '#a8c0d0' }}>{fmtN(state.player.hp)}/{fmtN(state.player.maxHp)}</span>
           </div>
         </div>
         {/* Gold — below HP bar */}
         <div className="flex items-center gap-1.5 mt-1">
-          <span className="text-[14px] flex-shrink-0" style={{ color: '#94a3b8' }}>💰 Gold</span>
+          <span className="text-[14px] flex-shrink-0" style={{ color: '#a8c0d0' }}>💰 Gold</span>
           <span className="text-[14px] tabular-nums font-bold" style={{ color: '#f59e0b' }}>{fmtN(state.player.gold)}</span>
         </div>
 
@@ -684,8 +684,8 @@ function GameContent() {
             onMouseDown={chatCollapsed ? undefined : onDragStart}
           >
             <div className="flex items-center gap-1.5 px-2 flex-1 min-w-0 pointer-events-none">
-              <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>💬 World Chat</span>
-              {!chatCollapsed && <span style={{ fontSize: '9px', color: '#475569' }}>drag to resize</span>}
+              <span style={{ fontSize: '12px', color: '#a8c0d0', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>💬 World Chat</span>
+              {!chatCollapsed && <span style={{ fontSize: '12px', color: '#a8c0d0' }}>drag to resize</span>}
             </div>
             <button
               onMouseDown={e => e.stopPropagation()}
@@ -694,7 +694,7 @@ function GameContent() {
                 flexShrink: 0,
                 height: '100%',
                 padding: '0 10px',
-                fontSize: '11px',
+                fontSize: '12px',
                 fontWeight: 700,
                 color: '#64748b',
                 background: 'none',
@@ -726,17 +726,17 @@ function GameContent() {
             style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
             {ev.active ? (
               <>
-                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>🌙 EVENT</div>
+                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#a8c0d0' }}>🌙 EVENT</div>
                 <div className="text-[30px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
                 <div className="text-[14px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
-                <div className="text-[14px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+                <div className="text-[14px]" style={{ color: '#a8c0d0' }}>Fri 5pm – Sun 11pm ET</div>
               </>
             ) : (
               <>
-                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>NEXT EVENT</div>
-                <div className="text-[24px] font-black tabular-nums leading-none mb-1" style={{ color: '#94a3b8' }}>{ev.startsIn}</div>
-                <div className="text-[14px] font-bold mb-1" style={{ color: '#94a3b8' }}>×5 XP &amp; ×5 GOLD</div>
-                <div className="text-[14px]" style={{ color: '#94a3b8' }}>Fri 5pm – Sun 11pm ET</div>
+                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#a8c0d0' }}>NEXT EVENT</div>
+                <div className="text-[24px] font-black tabular-nums leading-none mb-1" style={{ color: '#a8c0d0' }}>{ev.startsIn}</div>
+                <div className="text-[14px] font-bold mb-1" style={{ color: '#a8c0d0' }}>×5 XP &amp; ×5 GOLD</div>
+                <div className="text-[14px]" style={{ color: '#a8c0d0' }}>Fri 5pm – Sun 11pm ET</div>
               </>
             )}
           </div>
@@ -801,7 +801,7 @@ function MobileNav({ activeTab, onTabChange }: { activeTab: Tab | null; onTabCha
             className="flex-1 flex flex-col items-center justify-center gap-0.5 transition-colors"
             style={{ color: active ? '#818cf8' : '#64748b', background: active ? 'rgba(99,102,241,0.1)' : 'transparent' }}>
             <span style={{ fontSize: '19px', lineHeight: 1 }}>{icon}</span>
-            <span style={{ fontSize: '9px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{label}</span>
+            <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>{label}</span>
           </button>
         );
       })}

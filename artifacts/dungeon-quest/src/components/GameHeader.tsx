@@ -203,7 +203,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
 
           {/* Gold — own row so large numbers never clip */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-black uppercase tracking-widest text-amber-600/80 flex-shrink-0">💰 Gold</span>
+            <span className="text-xs font-black uppercase tracking-widest text-amber-600/80 flex-shrink-0">💰 Gold</span>
             <span
               className="font-mono font-black text-amber-300 text-sm tabular-nums leading-none truncate"
               style={{ textShadow: '0 0 10px rgba(251,191,36,0.7)' }}
@@ -309,7 +309,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               {/* First-ever badge */}
               {isFirstEver && (
                 <span
-                  className="text-[11px] font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-full"
+                  className="text-xs font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-full"
                   style={{ background: 'rgba(251,191,36,0.15)', border: '1px solid rgba(251,191,36,0.5)', color: '#fde047', textShadow: '0 0 8px rgba(251,191,36,0.8)' }}
                 >
                   🎉 First Ever!
@@ -377,7 +377,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                   style={{
                     background: isActive ? 'rgba(14,116,144,0.55)' : 'rgba(15,23,42,0.6)',
                     borderColor: isActive ? 'rgba(34,211,238,0.65)' : 'rgba(50,65,85,0.5)',
-                    color: isActive ? '#cffafe' : '#5a7080',
+                    color: isActive ? '#cffafe' : '#a8c0d0',
                     boxShadow: isActive ? '0 0 8px rgba(34,211,238,0.25)' : 'none',
                     textShadow: isActive ? '0 0 8px rgba(34,211,238,0.5)' : 'none',
                   }}
@@ -487,10 +487,10 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                     </span>
                   </div>
                   {onlinePlayers.length === 0 ? (
-                    <div className="px-3 py-4 text-center text-xs" style={{ color: '#5a7080' }}>No one online right now</div>
+                    <div className="px-3 py-4 text-center text-xs" style={{ color: '#a8c0d0' }}>No one online right now</div>
                   ) : (
                     <>
-                      <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-[11px] uppercase tracking-widest font-bold border-b" style={{ color: '#5a7080', borderColor: 'rgba(52,211,153,0.08)' }}>
+                      <div className="px-3 pt-1.5 pb-0.5 grid grid-cols-3 text-xs uppercase tracking-widest font-bold border-b" style={{ color: '#a8c0d0', borderColor: 'rgba(52,211,153,0.08)' }}>
                         <span>Player</span>
                         <span className="text-center">Kills</span>
                         <span className="text-right">Furthest Zone</span>
@@ -553,7 +553,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
               style={{
                 background: optionsOpen ? 'rgba(99,102,241,0.2)' : 'rgba(15,20,40,0.5)',
                 borderColor: optionsOpen ? 'rgba(129,140,248,0.6)' : 'rgba(50,65,85,0.5)',
-                color: optionsOpen ? '#c7d2fe' : '#5a7080',
+                color: optionsOpen ? '#c7d2fe' : '#a8c0d0',
                 boxShadow: optionsOpen ? '0 0 8px rgba(99,102,241,0.3)' : 'none',
               }}
               title="Options"

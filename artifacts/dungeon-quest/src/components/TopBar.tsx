@@ -82,7 +82,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
             >
               <span className="text-[12px]">🧪</span>
               <span className="text-[12px] font-black uppercase tracking-wider" style={{ color: '#c4b5fd' }}>Meadow Testing Event</span>
-              <span className="text-[11px] font-semibold" style={{ color: '#fde047' }}>· All Players Invited ·</span>
+              <span className="text-xs font-semibold" style={{ color: '#fde047' }}>· All Players Invited ·</span>
               <span className="text-[12px] tabular-nums font-bold" style={{ color: '#a78bfa' }}>{meadowTest.endsIn} left</span>
             </div>
           )}
@@ -97,7 +97,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           ) : announcementsEnabled ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(22,30,40,0.6)', borderColor: 'rgba(50,65,85,0.45)' }}>
-              <span className="text-[12px] font-semibold" style={{ color: '#5a7080' }}>🌙 Next event in</span>
+              <span className="text-[12px] font-semibold" style={{ color: '#a8c0d0' }}>🌙 Next event in</span>
               <span className="text-[12px] tabular-nums font-bold" style={{ color: '#8aaac8' }}>{ev.startsIn}</span>
             </div>
           ) : null}
@@ -107,7 +107,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
               style={{ background: 'rgba(99,102,241,0.1)', borderColor: 'rgba(99,102,241,0.3)' }}>
               <span className="text-[12px] font-bold uppercase tracking-wider" style={{ color: '#a5b4fc' }}>⚡ IHA Boost</span>
               <span className="text-[12px] font-semibold" style={{ color: '#818cf8' }}>×6 Game Speed</span>
-              <span className="text-[12px] tabular-nums" style={{ color: '#5a7080' }}>{fmtRemaining(boostRemainingMs)}</span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#a8c0d0' }}>{fmtRemaining(boostRemainingMs)}</span>
             </div>
           )}
 
@@ -122,7 +122,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
                     ? `×${playerBoost.xpMultiplier} XP`
                     : `×${playerBoost.goldMultiplier} Gold`}
               </span>
-              <span className="text-[12px] tabular-nums" style={{ color: '#5a7080' }}>{fmtRemaining(playerBoost.remainingMs)}</span>
+              <span className="text-[12px] tabular-nums" style={{ color: '#a8c0d0' }}>{fmtRemaining(playerBoost.remainingMs)}</span>
             </div>
           )}
 
@@ -136,9 +136,9 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           ) : announcementsEnabled ? (
             <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded border"
               style={{ background: 'rgba(22,30,40,0.6)', borderColor: 'rgba(50,65,85,0.45)' }}>
-              <span className="text-[12px] font-semibold" style={{ color: '#5a7080' }}>🌿 Meadow opens in</span>
+              <span className="text-[12px] font-semibold" style={{ color: '#a8c0d0' }}>🌿 Meadow opens in</span>
               <span className="text-[12px] tabular-nums font-bold" style={{ color: '#8aaac8' }}>{mw.startsIn}</span>
-              <span className="text-[12px] font-medium" style={{ color: '#5a7080' }}>({mw.nextWindowLabel})</span>
+              <span className="text-[12px] font-medium" style={{ color: '#a8c0d0' }}>({mw.nextWindowLabel})</span>
             </div>
           ) : null}
         </div>
@@ -212,7 +212,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
                 : 'drop-shadow(0 0 3px rgba(200,20,20,0.6))',
             }}>🌑</span>
             <span style={{
-              fontSize: '11px',
+              fontSize: '12px',
               fontWeight: 900,
               letterSpacing: '0.08em',
               textTransform: 'uppercase',
@@ -225,8 +225,8 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
           <div className="flex items-center gap-1.5 px-2.5 py-1 rounded border"
             style={{ background: 'rgba(239,68,68,0.10)', borderColor: 'rgba(239,68,68,0.40)' }}>
             <span style={{ fontSize: '13px', lineHeight: 1 }}>🔄</span>
-            <span style={{ fontSize: '11px', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#fca5a5' }}>BETA</span>
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#f87171' }}>Refresh often!</span>
+            <span style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#fca5a5' }}>BETA</span>
+            <span style={{ fontSize: '12px', fontWeight: 600, color: '#f87171' }}>Refresh often!</span>
           </div>
         </div>
         <CloudSaveStatus />
@@ -253,7 +253,7 @@ export const TopBar = React.memo(function TopBar({ onOptions, optionsOpen, speed
                     className="text-[12px] font-bold px-1.5 py-0.5 rounded transition-all"
                     style={{
                       background: active ? 'rgba(245,158,11,0.2)' : 'transparent',
-                      color: active ? '#f59e0b' : '#5a7080',
+                      color: active ? '#f59e0b' : '#a8c0d0',
                       border: active ? '1px solid rgba(245,158,11,0.4)' : '1px solid transparent',
                     }}
                   >

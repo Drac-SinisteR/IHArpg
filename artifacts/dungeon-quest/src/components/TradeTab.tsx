@@ -48,7 +48,7 @@ function ItemPill({ item, onRemove }: { item: TItem; onRemove?: () => void }) {
 }
 
 function ItemsList({ items }: { items: TItem[] }) {
-  if (!items.length) return <span style={{ color: G.boneDim, fontSize: '11px', fontStyle: 'italic' }}>Nothing</span>;
+  if (!items.length) return <span style={{ color: G.boneDim, fontSize: '12px', fontStyle: 'italic' }}>Nothing</span>;
   return (
     <div className="flex flex-wrap gap-1">
       {items.map(it => <ItemPill key={it.key} item={it} />)}

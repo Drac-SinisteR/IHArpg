@@ -180,7 +180,7 @@ export function Landing() {
         style={{ background: "linear-gradient(90deg, transparent, rgba(201,162,39,0.06), transparent)" }}>
         <span className="text-xs text-amber-400 font-semibold tracking-wide">🌙 Weekend Event Active</span>
         <span className="text-xs text-amber-300 font-bold">×5 XP &amp; Gold on all kills</span>
-        <span className="text-[10px] text-slate-300">· Every Fri–Sun</span>
+        <span className="text-xs text-slate-200">· Every Fri–Sun</span>
       </div>
 
       {/* Hero */}

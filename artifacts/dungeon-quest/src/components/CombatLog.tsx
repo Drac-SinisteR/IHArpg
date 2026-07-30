@@ -9,7 +9,7 @@ const G = {
   rowBdr:     '1px solid rgba(50,65,85,0.45)',
   accent:     '#4a6278',
   bone:       '#b8c8d8',
-  boneDim:    '#5a7080',
+  boneDim:    '#a8c0d0',
 };
 
 // Semantic combat colors — kept intentional per game design
@@ -74,7 +74,7 @@ export function CombatLog() {
               opacity: i === 0 ? 1 : i < 5 ? 0.92 : 0.78,
             }}
           >
-            <span className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: G.boneDim }}>
+            <span className="text-xs flex-shrink-0 mt-0.5" style={{ color: G.boneDim }}>
               {TYPE_ICONS[entry.type]}
             </span>
             <span

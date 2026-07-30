@@ -55,7 +55,7 @@ export function GatherLevelUpPopup() {
             onClick={dismiss}
             style={{
               position: 'absolute', top: '8px', right: '10px',
-              color: '#5a7080', fontSize: '14px', lineHeight: 1,
+              color: '#a8c0d0', fontSize: '14px', lineHeight: 1,
               cursor: 'pointer', padding: '2px 4px',
             }}
           >✕</div>
@@ -111,7 +111,7 @@ export function GatherLevelUpPopup() {
 
           {/* Bonus line */}
           <div style={{
-            fontSize: '13px', color: '#5a7080', textAlign: 'center',
+            fontSize: '13px', color: '#a8c0d0', textAlign: 'center',
           }}>
             Higher level nodes unlock better {info.resource.toLowerCase()} yield
           </div>
@@ -119,7 +119,7 @@ export function GatherLevelUpPopup() {
           {/* Dismiss hint */}
           <div style={{
             textAlign: 'center', marginTop: '8px',
-            fontSize: '12px', color: '#5a7080', letterSpacing: '0.04em',
+            fontSize: '12px', color: '#a8c0d0', letterSpacing: '0.04em',
           }}>
             click × to dismiss
           </div>

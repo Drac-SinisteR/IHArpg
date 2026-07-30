@@ -32,7 +32,7 @@ const G = {
   bdrDim:     '1px solid rgba(40,55,75,0.4)',
   accent:     '#4a6278',
   bone:       '#b8c8d8',
-  boneDim:    '#5a7080',
+  boneDim:    '#a8c0d0',
   bright:     '#8aaac8',
 };
 

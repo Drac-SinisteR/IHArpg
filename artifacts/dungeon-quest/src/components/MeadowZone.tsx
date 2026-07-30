@@ -261,7 +261,7 @@ export function MeadowZone() {
               <div className="text-[13px] font-black" style={{ color: tierColor(tierToast.fromTier) }}>
                 🎉 Tier {tierToast.fromTier} {tierLabel(tierToast.fromTier)} Complete!
               </div>
-              <div className="text-[11px] mt-0.5 font-semibold" style={{ color: tierColor(tierToast.toTier) }}>
+              <div className="text-xs mt-0.5 font-semibold" style={{ color: tierColor(tierToast.toTier) }}>
                 ✦ New Tier {tierToast.toTier} {tierLabel(tierToast.toTier)} Spawned
               </div>
             </motion.div>
@@ -271,7 +271,7 @@ export function MeadowZone() {
         {/* ── COMMUNITY GOAL BAR (active view) ── */}
         <div style={{ flexShrink: 0, padding: '5px 10px 4px', background: 'rgba(0,8,4,0.96)', borderBottom: `1px solid ${tc}22` }}>
           <div style={{ marginBottom: '3px' }}>
-            <span style={{ fontSize: '10px', fontWeight: 900, color: tc, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '12px', fontWeight: 900, color: tc, letterSpacing: '0.07em', textTransform: 'uppercase' }}>
               🌐 Tier {globalPool.tier} — {tierLabel(globalPool.tier)} Meadow
             </span>
           </div>
@@ -421,14 +421,14 @@ export function MeadowZone() {
               <div className="text-[26px] font-black tabular-nums" style={{ color: nodeInfo.color }}>
                 {fmtRes(stock)}
               </div>
-              <div className="text-[11px] font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.55)' }}>
+              <div className="text-xs font-semibold uppercase tracking-widest mt-0.5" style={{ color: 'rgba(203,213,225,0.9)' }}>
                 {nodeInfo.resource} stocked
               </div>
             </div>
 
             {/* Gather progress bar */}
             <div>
-              <div className="flex justify-between text-[11px] mb-1.5 font-bold" style={{ color: 'rgba(203,213,225,0.55)' }}>
+              <div className="flex justify-between text-xs mb-1.5 font-bold" style={{ color: 'rgba(203,213,225,0.9)' }}>
                 <span>Next in {gatherSecsLeft}s{rushActive ? ' 🔥' : ''}</span>
               </div>
               <div className="h-2.5 rounded-full overflow-hidden" style={{ background: 'rgba(0,0,0,0.55)' }}>
@@ -443,7 +443,7 @@ export function MeadowZone() {
 
             {/* XP bar */}
             <div>
-              <div className="flex justify-between text-[11px] mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.5)' }}>
+              <div className="flex justify-between text-xs mb-1 font-medium" style={{ color: 'rgba(203,213,225,0.9)' }}>
                 <span>Gather XP — Lv {level}</span>
                 <span className="tabular-nums">{xp.toFixed(3).replace(/\.?0+$/, '')}/{xpReq}</span>
               </div>
@@ -477,11 +477,11 @@ export function MeadowZone() {
             {/* Feed header */}
             <div className="flex items-center justify-between px-3 py-2 flex-shrink-0"
               style={{ borderBottom: `1px solid ${nodeInfo.color}18`, background: 'rgba(0,0,0,0.3)' }}>
-              <span className="text-[11px] font-black uppercase tracking-[0.18em]" style={{ color: nodeInfo.color + 'bb' }}>
+              <span className="text-xs font-black uppercase tracking-[0.18em]" style={{ color: nodeInfo.color + 'bb' }}>
                 Recent Drops
               </span>
               {activeFeed.length === 0 && (
-                <span className="text-[10px]" style={{ color: '#4a6070' }}>gathering…</span>
+                <span className="text-xs" style={{ color: '#a8c0d0' }}>gathering…</span>
               )}
             </div>
 
@@ -490,7 +490,7 @@ export function MeadowZone() {
               {activeFeed.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-full gap-1.5 opacity-40">
                   <span style={{ fontSize: '28px' }}>{nodeInfo.emoji}</span>
-                  <span className="text-[11px]" style={{ color: '#4a7060' }}>
+                  <span className="text-xs" style={{ color: '#4a7060' }}>
                     First drop soon…
                   </span>
                 </div>
@@ -524,7 +524,7 @@ export function MeadowZone() {
                             {d.label}
                           </div>
                           {isRare && (
-                            <div className="text-[10px] uppercase tracking-wider font-semibold" style={{ color: d.color + '99' }}>
+                            <div className="text-xs uppercase tracking-wider font-semibold" style={{ color: d.color }}>
                               {d.rarity.replace('_', ' ')}
                             </div>
                           )}
@@ -570,7 +570,7 @@ export function MeadowZone() {
             <div className="text-[13px] font-black" style={{ color: tierColor(tierToast.fromTier) }}>
               🎉 Tier {tierToast.fromTier} {tierLabel(tierToast.fromTier)} Complete!
             </div>
-            <div className="text-[11px] mt-0.5 font-semibold" style={{ color: tierColor(tierToast.toTier) }}>
+            <div className="text-xs mt-0.5 font-semibold" style={{ color: tierColor(tierToast.toTier) }}>
               ✦ New Tier {tierToast.toTier} {tierLabel(tierToast.toTier)} Spawned
             </div>
           </motion.div>
@@ -594,7 +594,7 @@ export function MeadowZone() {
             return (
               <>
                 <div style={{ marginBottom: '3px' }}>
-                  <span style={{ fontSize: '10px', fontWeight: 900, color: tc2, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                  <span style={{ fontSize: '12px', fontWeight: 900, color: tc2, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                     🌐 Tier {globalPool.tier} — {tierLabel(globalPool.tier)} Meadow
                   </span>
                 </div>
@@ -625,7 +625,7 @@ export function MeadowZone() {
         borderBottom: '1px solid rgba(74,98,120,0.4)',
       }}>
         {['', 'NODE', 'LV', 'STOCK', 'NODE XP', 'GATHER'].map((h, i) => (
-          <span key={i} style={{ color: '#b0d8c8', fontSize: '11px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{h}</span>
+          <span key={i} style={{ color: '#b0d8c8', fontSize: '12px', fontWeight: 900, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{h}</span>
         ))}
       </div>
 
@@ -661,7 +661,7 @@ export function MeadowZone() {
                   <div style={{ fontSize: '12px', fontWeight: 900, color: node.color, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {node.label}
                   </div>
-                  <div style={{ fontSize: '10px', color: 'rgba(195,215,235,0.85)', lineHeight: 1.2 }}>
+                  <div style={{ fontSize: '12px', color: 'rgba(195,215,235,0.85)', lineHeight: 1.2 }}>
                     {node.resource}
                   </div>
                 </div>
@@ -689,10 +689,10 @@ export function MeadowZone() {
                       transition: 'width 0.4s ease',
                     }} />
                   </div>
-                  <div style={{ fontSize: '10px', color: 'rgba(195,215,235,0.88)', fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ fontSize: '12px', color: 'rgba(195,215,235,0.88)', fontVariantNumeric: 'tabular-nums' }}>
                     {xp.toFixed(3).replace(/\.?0+$/, '')}/{xpRequired.toLocaleString('en-US')}
                   </div>
-                  <div style={{ fontSize: '10px', fontWeight: 700, color: '#a3e635', letterSpacing: '0.03em' }}>
+                  <div style={{ fontSize: '12px', fontWeight: 700, color: '#a3e635', letterSpacing: '0.03em' }}>
                     +{(level * 0.1).toFixed(1)}% XP/tick
                     {(state.titleGatherXpBonus ?? 0) > 0 && (
                       <span style={{ marginLeft: '4px', color: '#fbbf24' }}>+{state.titleGatherXpBonus} 🏆</span>
@@ -705,7 +705,7 @@ export function MeadowZone() {
                   <button
                     onClick={() => startGather(node.key)}
                     style={{
-                      fontSize: '11px', fontWeight: 900, padding: '3px 10px', borderRadius: '4px',
+                      fontSize: '12px', fontWeight: 900, padding: '3px 10px', borderRadius: '4px',
                       border: `1px solid ${node.border}`,
                       background: `${node.color}14`,
                       color: node.color,
@@ -739,7 +739,7 @@ export function MeadowZone() {
               <span style={{ fontSize: '13px', fontWeight: 900, color: node.color, fontVariantNumeric: 'tabular-nums' }}>
                 {fmtRes(resources[node.key])}
               </span>
-              <span style={{ fontSize: '10px', color: 'rgba(195,215,235,0.82)' }}>{node.resource}</span>
+              <span style={{ fontSize: '12px', color: 'rgba(195,215,235,0.82)' }}>{node.resource}</span>
             </div>
           ))}
         </div>
@@ -762,11 +762,11 @@ export function MeadowZone() {
           borderBottom: feedOpen ? '1px solid rgba(40,55,75,0.35)' : 'none',
           cursor: 'pointer',
         }} onClick={() => setFeedOpen(o => !o)}>
-          <span style={{ fontSize: '10px', fontWeight: 900, color: '#b0d8c8', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+          <span style={{ fontSize: '12px', fontWeight: 900, color: '#b0d8c8', textTransform: 'uppercase', letterSpacing: '0.07em' }}>
             ⛏ Drop Feed
           </span>
           {gatherDrops.length > 0 && (
-            <span style={{ fontSize: '10px', color: 'rgba(195,215,235,0.7)' }}>
+            <span style={{ fontSize: '12px', color: 'rgba(195,215,235,0.7)' }}>
               last {Math.min(gatherDrops.length, 30)}
             </span>
           )}
@@ -775,7 +775,7 @@ export function MeadowZone() {
               onClick={e => { e.stopPropagation(); setFeedSize(s => s === 'sm' ? 'md' : s === 'md' ? 'lg' : 'sm'); }}
               title={feedSize === 'sm' ? 'Expand' : feedSize === 'md' ? 'Maximise' : 'Collapse'}
               style={{
-                fontSize: '11px', fontWeight: 900, padding: '1px 8px', borderRadius: '3px',
+                fontSize: '12px', fontWeight: 900, padding: '1px 8px', borderRadius: '3px',
                 background: 'rgba(74,98,120,0.2)', border: '1px solid rgba(74,98,120,0.4)',
                 color: '#b0d8c8', cursor: 'pointer', letterSpacing: '0.04em',
               }}
@@ -783,7 +783,7 @@ export function MeadowZone() {
               {feedSize === 'sm' ? '▲ More' : feedSize === 'md' ? '▲▲ Max' : '▼ Less'}
             </button>
           )}
-          <span style={{ marginLeft: 'auto', fontSize: '10px', color: 'rgba(176,216,200,0.5)' }}>
+          <span style={{ marginLeft: 'auto', fontSize: '12px', color: 'rgba(176,216,200,0.5)' }}>
             {feedOpen ? '▼' : '▲'}
           </span>
         </div>
@@ -796,7 +796,7 @@ export function MeadowZone() {
           overflowY: 'auto', scrollbarWidth: 'thin', scrollbarColor: 'rgba(50,65,85,0.5) transparent',
         }}>
           {gatherDrops.length === 0 ? (
-            <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '11px', color: 'rgba(195,215,235,0.6)', fontStyle: 'italic' }}>
+            <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', color: 'rgba(195,215,235,0.9)', fontStyle: 'italic' }}>
               Choose a node above to start gathering
             </div>
           ) : (
@@ -819,18 +819,18 @@ export function MeadowZone() {
                   >
                     <span style={{ fontSize: '13px', lineHeight: 1, flexShrink: 0 }}>{entry.emoji}</span>
                     <span style={{
-                      fontSize: '11px', fontWeight: isCommon ? 700 : 800, color: entry.color,
+                      fontSize: '12px', fontWeight: isCommon ? 700 : 800, color: entry.color,
                       textShadow: isCommon ? 'none' : `0 0 8px ${entry.color}66`,
                       flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                     }}>
                       {entry.rarity === 'common' ? `+${Number(entry.qty).toFixed(3).replace(/\.?0+$/, '')} ` : entry.qty > 1 ? `+${entry.qty} ` : ''}{entry.label}{entry.outcome === 'omega' ? <span style={{ color: '#fde047', marginLeft: '3px' }}>⚡</span> : entry.outcome === 'crit' ? <span style={{ color: '#86efac', marginLeft: '3px' }}>✦</span> : null}
                     </span>
                     {!isCommon && (
-                      <span style={{ fontSize: '9px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.06em', color: entry.color, opacity: 0.75, flexShrink: 0 }}>
+                      <span style={{ fontSize: '12px', fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.06em', color: entry.color, opacity: 0.75, flexShrink: 0 }}>
                         {entry.rarity}
                       </span>
                     )}
-                    <span style={{ fontSize: '10px', color: 'rgba(195,215,235,0.65)', flexShrink: 0, whiteSpace: 'nowrap' }}>
+                    <span style={{ fontSize: '12px', color: 'rgba(195,215,235,0.9)', flexShrink: 0, whiteSpace: 'nowrap' }}>
                       {entry.source}
                     </span>
                   </motion.div>

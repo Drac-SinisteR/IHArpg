@@ -9,7 +9,7 @@ const G = {
   rowBdr:     '1px solid rgba(50,65,85,0.45)',
   accent:     '#4a6278',
   bone:       '#b8c8d8',
-  boneDim:    '#5a7080',
+  boneDim:    '#a8c0d0',
   bright:     '#8aaac8',
 };
 
@@ -171,7 +171,7 @@ export function RecentCombatLog() {
         {recent.map((entry, i) => (
           <div key={entry.id} className="flex items-start gap-1.5 px-2 py-1 border-b"
             style={{ borderColor: 'rgba(30,42,60,0.5)', opacity: i === 0 ? 1 : i < 6 ? 0.9 : 0.72 }}>
-            <span className="text-[11px] flex-shrink-0 mt-0.5" style={{ color: G.boneDim }}>{ICON_MAP[entry.type]}</span>
+            <span className="text-xs flex-shrink-0 mt-0.5" style={{ color: G.boneDim }}>{ICON_MAP[entry.type]}</span>
             <span className="text-xs flex-1 min-w-0 break-words leading-snug" style={{ color: COLOR_MAP[entry.type] }}>
               {entry.text}
             </span>

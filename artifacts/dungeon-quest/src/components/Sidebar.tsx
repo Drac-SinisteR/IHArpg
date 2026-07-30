@@ -17,7 +17,7 @@ const G = {
   accent:     '#4a6278',
   bright:     '#8aaac8',
   bone:       '#b8c8d8',
-  boneDim:    '#5a7080',
+  boneDim:    '#a8c0d0',
   ash:        '#2a3a4a',
   ashDim:     '#161e28',
 };
@@ -234,7 +234,7 @@ export const Sidebar = React.memo(function Sidebar({
           </span>
           Log out
         </button>
-        <div className="flex items-center gap-1.5 px-3 py-1" style={{ color: '#34d399', fontSize: '11px' }}>
+        <div className="flex items-center gap-1.5 px-3 py-1" style={{ color: '#34d399', fontSize: '12px' }}>
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block" />
           Online: {onlinePlayers.length}
         </div>
@@ -260,7 +260,7 @@ function Divider({ label }: { label: string }) {
     <div className="flex items-center gap-2 px-3 pt-2 pb-0.5">
       {label && (
         <span
-          className="text-[10px] font-black uppercase tracking-widest flex-shrink-0"
+          className="text-xs font-black uppercase tracking-widest flex-shrink-0"
           style={{ color: G.accent }}
         >
           {label}

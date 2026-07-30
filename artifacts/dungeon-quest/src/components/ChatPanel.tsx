@@ -120,14 +120,14 @@ export function ChatPanel({ username }: ChatPanelProps) {
         <span className="text-[13px] font-black uppercase tracking-widest text-indigo-300" style={{ textShadow: '0 0 8px rgba(129,140,248,0.5)' }}>
           💬 World Chat
         </span>
-        <span className="text-[14px] font-semibold" style={{ color: '#5a7080' }}>last 50 · 200 char</span>
-        <span className="ml-auto text-xs" style={{ color: '#5a7080' }}>tip: <span className="text-purple-300 font-bold">/w Name msg</span> to whisper</span>
+        <span className="text-[14px] font-semibold" style={{ color: '#a8c0d0' }}>last 50 · 200 char</span>
+        <span className="ml-auto text-xs" style={{ color: '#a8c0d0' }}>tip: <span className="text-purple-300 font-bold">/w Name msg</span> to whisper</span>
       </div>
 
       {/* Messages */}
       <div className="flex-1 min-h-0 overflow-y-auto px-3 py-1.5 flex flex-col gap-0.5" style={{ scrollbarWidth: 'thin' }}>
         {visible.length === 0 ? (
-          <div className="flex items-center justify-center h-full text-xs" style={{ color: '#5a7080' }}>No messages yet — say hello!</div>
+          <div className="flex items-center justify-center h-full text-xs" style={{ color: '#a8c0d0' }}>No messages yet — say hello!</div>
         ) : (
           visible.map(msg => {
             const isWhisper = msg.recipient !== null;
@@ -150,7 +150,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
                     </div>
                     <span className="text-purple-100 break-words">{msg.message}</span>
                   </div>
-                  <span className="text-xs flex-shrink-0 mt-0.5" style={{ color: '#5a7080' }}>{timeAgo(msg.created_at)}</span>
+                  <span className="text-xs flex-shrink-0 mt-0.5" style={{ color: '#a8c0d0' }}>{timeAgo(msg.created_at)}</span>
                 </div>
               );
             }
@@ -167,7 +167,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
                   {msg.username}
                 </span>
                 <span className="flex-1 break-words min-w-0" style={{ color: '#8aaac8' }}>{msg.message}</span>
-                <span className="text-[13px] flex-shrink-0 mt-0.5" style={{ color: '#5a7080' }}>{timeAgo(msg.created_at)}</span>
+                <span className="text-[13px] flex-shrink-0 mt-0.5" style={{ color: '#a8c0d0' }}>{timeAgo(msg.created_at)}</span>
               </div>
             );
           })
@@ -214,7 +214,7 @@ export function ChatPanel({ username }: ChatPanelProps) {
             </button>
           </>
         ) : (
-          <div className="flex-1 text-xs text-center py-1" style={{ color: '#5a7080' }}>Set your hero name to chat</div>
+          <div className="flex-1 text-xs text-center py-1" style={{ color: '#a8c0d0' }}>Set your hero name to chat</div>
         )}
         {error && <span className="text-[12px] text-red-400">{error}</span>}
       </form>

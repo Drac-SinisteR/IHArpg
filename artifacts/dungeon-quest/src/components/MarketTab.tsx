@@ -44,7 +44,7 @@ const G = {
   accent:     '#4a6278',
   bright:     '#8aaac8',
   bone:       '#b8c8d8',
-  boneDim:    '#5a7080',
+  boneDim:    '#a8c0d0',
   ash:        '#2a3a4a',
   ashDim:     '#161e28',
   pos:        '#7ab8a0',
@@ -920,7 +920,7 @@ export function MarketTab() {
                       <span className="text-xl leading-none w-7 text-center flex-shrink-0">{order.item_emoji}</span>
                       <div className="flex-1 min-w-0 flex items-center gap-1.5">
                         <span className="text-sm font-black truncate shrink" style={{ color: G.bone }}>{order.item_label}</span>
-                        <span className="text-[11px] font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
+                        <span className="text-xs font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
                           style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
                           {order.item_rarity.replace(/_/g,' ')}
                         </span>
@@ -932,7 +932,7 @@ export function MarketTab() {
                         <span className="text-sm font-black tabular-nums font-mono" style={{ color: G.boneDim }}>
                           ×{fmtN(remaining)}
                           {Number(order.qty_filled) > 0 && (
-                            <span className="text-[10px] ml-1" style={{ color: G.boneDim }}>/{fmtN(order.qty_wanted)}</span>
+                            <span className="text-xs ml-1" style={{ color: G.boneDim }}>/{fmtN(order.qty_wanted)}</span>
                           )}
                         </span>
                       </div>
@@ -940,7 +940,7 @@ export function MarketTab() {
                         <span className="text-sm font-black tabular-nums font-mono" style={{ color: G.bright }}>
                           {fmtN(Number(order.price_per_unit))} ◈
                         </span>
-                        <div className="text-[11px] font-black uppercase" style={{ color: G.boneDim }}>ea.</div>
+                        <div className="text-xs font-black uppercase" style={{ color: G.boneDim }}>ea.</div>
                       </div>
                       <div className="w-20 flex-shrink-0 text-right">
                         {isMine ? (
@@ -963,7 +963,7 @@ export function MarketTab() {
                             {isFilling ? '▲ CLOSE' : '▶ SELL'}
                           </button>
                         ) : (
-                          <span className="text-[11px] font-black uppercase tracking-widest" style={{ color: G.boneDim }}>WANTED</span>
+                          <span className="text-xs font-black uppercase tracking-widest" style={{ color: G.boneDim }}>WANTED</span>
                         )}
                       </div>
                     </div>
@@ -1032,7 +1032,7 @@ export function MarketTab() {
                     }}>
                     {/* side badge */}
                     <div className="flex-shrink-0 w-12 text-center">
-                      <span className="text-[11px] font-black uppercase tracking-widest px-1 py-0.5"
+                      <span className="text-xs font-black uppercase tracking-widest px-1 py-0.5"
                         style={{
                           background: isBought ? 'rgba(122,184,160,0.1)' : 'rgba(138,170,200,0.1)',
                           color: isBought ? G.pos : G.bright,
@@ -1046,21 +1046,21 @@ export function MarketTab() {
                     {/* name */}
                     <div className="flex-1 min-w-0">
                       <div className="text-sm font-black truncate" style={{ color: G.bone }}>{tx.item_label}</div>
-                      <div className="text-[11px] uppercase tracking-widest" style={{ color: G.boneDim }}>
+                      <div className="text-xs uppercase tracking-widest" style={{ color: G.boneDim }}>
                         {isBought ? `from ${tx.seller_name}` : `to ${tx.buyer_name}`}
                       </div>
                     </div>
                     {/* qty */}
                     <div className="flex-shrink-0 text-right">
                       <span className="text-sm font-black tabular-nums font-mono" style={{ color: col }}>×{fmtN(tx.qty)}</span>
-                      <div className="text-[11px] tabular-nums font-mono" style={{ color: G.boneDim }}>@ {fmtN(Number(tx.price_gold))} ea.</div>
+                      <div className="text-xs tabular-nums font-mono" style={{ color: G.boneDim }}>@ {fmtN(Number(tx.price_gold))} ea.</div>
                     </div>
                     {/* total */}
                     <div className="flex-shrink-0 text-right pl-2 w-20">
                       <span className="text-sm font-black tabular-nums font-mono" style={{ color: G.bright }}>
                         {isBought ? '−' : '+'}{fmtN(Number(tx.total_gold))} ◈
                       </span>
-                      <div className="text-[11px] uppercase tracking-widest" style={{ color: G.boneDim }}>{timeAgo(tx.created_at)}</div>
+                      <div className="text-xs uppercase tracking-widest" style={{ color: G.boneDim }}>{timeAgo(tx.created_at)}</div>
                     </div>
                   </div>
                 );
@@ -1129,7 +1129,7 @@ export function MarketTab() {
                         <span className="text-xl leading-none w-7 text-center flex-shrink-0">{listing.item_emoji}</span>
                         <div className="flex-1 min-w-0 flex items-center gap-1.5">
                           <span className="text-sm font-black truncate shrink" style={{ color: G.bone }}>{listing.item_label}</span>
-                          <span className="text-[11px] font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
+                          <span className="text-xs font-black uppercase tracking-wider px-1 py-px flex-shrink-0"
                             style={{ background: `${col}18`, color: col, border: `1px solid ${col}35` }}>
                             {listing.item_rarity.replace(/_/g,' ')}
                           </span>

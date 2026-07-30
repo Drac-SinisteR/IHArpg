@@ -629,7 +629,7 @@ function GatheringGearSection({ gatherBag, gearEquipped, dispatch, saveGame }: {
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px]" style={{ color: G.boneDim }}>{gatherGearBonusLabel(def, pl)}</div>
+                    <div className="text-xs" style={{ color: G.boneDim }}>{gatherGearBonusLabel(def, pl)}</div>
                   </div>
                   <button
                     onClick={() => { dispatch({ type: 'UNEQUIP_GATHER_GEAR', payload: { slot } }); saveGame(); }}
@@ -673,7 +673,7 @@ function GatheringGearSection({ gatherBag, gearEquipped, dispatch, saveGame }: {
                       </span>
                     )}
                   </div>
-                  <div className="text-[10px]" style={{ color: G.boneDim }}>{gatherGearBonusLabel(def, pl)}</div>
+                  <div className="text-xs" style={{ color: G.boneDim }}>{gatherGearBonusLabel(def, pl)}</div>
                 </div>
                 <span className="text-xs font-black tabular-nums mr-1" style={{ color: G.redBright }}>×{bagItem.qty}</span>
                 {!isEquipped ? (
@@ -726,17 +726,17 @@ function GearSetSlotRow({
         border: filled ? (isGathering && rarityColor ? `1px solid ${rarityColor}28` : '1px solid rgba(90,120,160,0.25)') : G.sectionBdr,
       }}>
       <span className="text-sm leading-none w-5 text-center flex-shrink-0">{emoji}</span>
-      <span className="text-[10px] w-14 flex-shrink-0" style={{ color: G.boneDim }}>{label}</span>
+      <span className="text-xs w-14 flex-shrink-0" style={{ color: G.boneDim }}>{label}</span>
       {filled ? (
-        <span className="text-[11px] font-semibold truncate flex-1 leading-tight"
+        <span className="text-xs font-semibold truncate flex-1 leading-tight"
           style={{ color: isGathering && rarityColor ? rarityColor : G.bone }}>
           {name}
         </span>
       ) : (
-        <span className="text-[11px] flex-1 italic" style={{ color: G.boneDim, opacity: 0.4 }}>—</span>
+        <span className="text-xs flex-1 italic" style={{ color: G.boneDim, opacity: 0.4 }}>—</span>
       )}
       {filled && (plusLevel ?? 0) > 0 && (
-        <span className="text-[10px] font-black flex-shrink-0"
+        <span className="text-xs font-black flex-shrink-0"
           style={{ color: isGathering ? '#4ade80' : '#a78bfa' }}>
           +{plusLevel}
         </span>
@@ -791,7 +791,7 @@ function GearSetsSection({
           return (
             <button key={i}
               onClick={() => { setActiveTab(i); setIsEditing(false); }}
-              className="py-1 px-1 rounded text-[11px] font-bold truncate transition-colors"
+              className="py-1 px-1 rounded text-xs font-bold truncate transition-colors"
               style={{
                 background: isActive ? 'rgba(100,130,165,0.25)' : G.ashRedDim,
                 color: isActive ? G.bone : G.boneDim,
@@ -830,7 +830,7 @@ function GearSetsSection({
 
           {/* ── Combat slots ── */}
           <div className="flex flex-col gap-0.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>⚔️ Combat gear</div>
+            <div className="text-xs font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>⚔️ Combat gear</div>
             {SLOT_ORDER.map(slot => {
               const item = (gearSet.craftedEquipment as Record<string, { typeId: string; tier: number; plusLevel?: number } | undefined>)[slot];
               const def = item ? getGearDef(slot, item.typeId, item.tier) : null;
@@ -848,7 +848,7 @@ function GearSetsSection({
 
           {/* ── Gathering slots ── */}
           <div className="flex flex-col gap-0.5">
-            <div className="text-[10px] font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>🌿 Gathering gear</div>
+            <div className="text-xs font-bold uppercase tracking-wider mb-0.5" style={{ color: G.boneDim }}>🌿 Gathering gear</div>
             {GATHER_SLOT_ORDER.map(slot => {
               const item = (gearSet.gatheringEquipment as Record<string, { id: string; plusLevel: number } | undefined>)[slot];
               const def = item ? GATHERING_GEAR_BY_ID[item.id] : null;
@@ -1116,7 +1116,7 @@ export function InventoriumTab({
               <span className="text-base leading-none flex-shrink-0">{emoji}</span>
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-bold truncate" style={{ color: G.bone }}>{name}</div>
-                {subLabel && <div className="text-[10px]" style={{ color: G.boneDim }}>{subLabel}</div>}
+                {subLabel && <div className="text-xs" style={{ color: G.boneDim }}>{subLabel}</div>}
               </div>
               <span className="text-sm font-black tabular-nums mr-1 flex-shrink-0" style={{ color: G.redBright }}>×{fmtN(qty)}</span>
               <button onClick={onUse} disabled={active}
@@ -1132,7 +1132,7 @@ export function InventoriumTab({
 
         function ActiveBadge({ label }: { label: string }) {
           return (
-            <span className="text-[10px] font-black px-1.5 py-0.5 rounded"
+            <span className="text-xs font-black px-1.5 py-0.5 rounded"
               style={{ background: 'rgba(30,90,30,0.4)', color: '#4ade80', border: '1px solid rgba(74,222,128,0.3)' }}>
               ● {label}
             </span>
@@ -1142,7 +1142,7 @@ export function InventoriumTab({
         function SubHdr({ label, badge }: { label: string; badge?: React.ReactNode }) {
           return (
             <div className="flex items-center gap-1.5 mb-0.5 mt-1.5 first:mt-0">
-              <span className="text-[10px] font-black uppercase tracking-wider" style={{ color: G.boneDim }}>{label}</span>
+              <span className="text-xs font-black uppercase tracking-wider" style={{ color: G.boneDim }}>{label}</span>
               {badge}
             </div>
           );
