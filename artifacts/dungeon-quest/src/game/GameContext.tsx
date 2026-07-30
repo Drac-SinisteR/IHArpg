@@ -1967,14 +1967,6 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const cost = upg.getCost(curLevel);
       if (state.player.gold < cost.gold) return state;
       if (cost.souls && (state.souls ?? 0) < cost.souls) return state;
-      // Check meadow basic resources (wood/ore/stone/fish)
-      const mRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
-      if (cost.meadowRes) {
-        if ((cost.meadowRes.forest   ?? 0) > (mRes.forest   ?? 0)) return state;
-        if ((cost.meadowRes.mountain ?? 0) > (mRes.mountain ?? 0)) return state;
-        if ((cost.meadowRes.quarry   ?? 0) > (mRes.quarry   ?? 0)) return state;
-        if ((cost.meadowRes.fishing  ?? 0) > (mRes.fishing  ?? 0)) return state;
-      }
       const fm = { ...(state.fieldMaterials ?? {}) };
       for (const mat of cost.mats) {
         if ((fm[mat.key] ?? 0) < mat.qty) return state;

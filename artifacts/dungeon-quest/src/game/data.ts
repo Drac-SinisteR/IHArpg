@@ -2641,6 +2641,15 @@ function _soulsCost(level: number): number {
   if (level < 100) return 0;
   return Math.floor(Math.pow(2, Math.floor((level - 100) / 50)));
 }
+// Helper: 4 base T1 resource mat entries (Wood/Ore/Stone/Fish) at the given qty
+function _BASE4(qty: number): ZoneTowerUpgradeCost['mats'] {
+  return [
+    { key: 'rough_lumber',  emoji: '🪵', label: 'Wood',  qty },
+    { key: 'iron_chunk',    emoji: '🪨', label: 'Ore',   qty },
+    { key: 'common_stone',  emoji: '🧱', label: 'Stone', qty },
+    { key: 'river_fish',    emoji: '🐟', label: 'Fish',  qty },
+  ];
+}
 // Shared cost factory for COMBAT zone tower upgrades — covers lv 0–999
 function _upgCost(
   level: number,
