@@ -2683,7 +2683,9 @@ function _upgCost(
 // Costs always include all 4 T1 base resources (rough_lumber/iron_chunk/common_stone/river_fish) + escalating field mat tiers.
 // Meadow/mat quantities are linearly interpolated between anchor points.
 // [level, meadowQty, t1Qty, t2Qty, t3Qty, t4Qty]
-// Columns: [level, meadow(all T1), per-node T2, per-node T3, per-node T4, per-node T5, per-node T6]
+// Columns: [level, meadow(qty of each T1 base resource × 4), T2-qty, T3-qty, T4-qty, T5-qty, T6-qty, (reserved/unused)]
+// meadow = all 4 T1 base resources (Wood/Ore/Stone/Fish) at that qty each — via _BASE4().
+// T2–T6 columns are per-node named materials; index [n] in _interpGatherCost maps to tiers[n] starting at tiers[1]=T2.
 const _GATHER_ANCHORS: [number, number, number, number, number, number, number, number][] = [
   [0,    1_000,        0,    0,    0,   0,   0,   0],
   [10,   1_740,        1,    0,    0,   0,   0,   0],
@@ -2706,7 +2708,7 @@ const _GATHER_ANCHORS: [number, number, number, number, number, number, number, 
   [749,  28_000_000,   2000, 1000, 500, 250, 0,   0],
   [750,  50_000_000,   3000, 2000, 1000, 500, 50,  0],  // T6 Scarce starts
   [999,  95_000_000,   3000, 2000, 1000, 500, 450, 0],
-  [1000, 100_000_000,  3000, 2000, 1000, 500, 500, 100], // T6 peak
+  [1000, 100_000_000,  3000, 2000, 1000, 500, 500, 0],   // T6 peak (col[7] unused — no T7 material)
 ];
 
 function _interpGatherCost(level: number): { meadow: number; t1: number; t2: number; t3: number; t4: number; t5: number; t6: number } {
@@ -2747,19 +2749,21 @@ function _gatherUpgCost(
   goldMult: number,
   tiers: Array<{ key: string; emoji: string; label: string }>,
 ): ZoneTowerUpgradeCost {
-  const [t1, t2, t3, t4, t5, t6] = tiers;
+  // tiers[0] = T1 base (Wood/Ore/Stone/Fish) — already covered by _BASE4(meadow).
+  // Start at tiers[1] = T2 so per-node named costs correctly begin at T2.
+  const [, nodeT2, nodeT3, nodeT4, nodeT5, nodeT6] = tiers;
   const g = Math.floor(_towerGold(level) * goldMult);
   const souls = _gatherSoulsCost(level);
   const c = _interpGatherCost(level);
-  // T1 base resources (all 4 nodes) + escalating per-node T2–T6 costs
+  // T1 base resources (all 4 nodes) + escalating per-node T2–T6 named material costs
   const mats: ZoneTowerUpgradeCost['mats'] = [];
   if (c.meadow > 0) mats.push(..._BASE4(c.meadow));
-  if (c.t1    > 0) mats.push({ ...t1, qty: c.t1 });
-  if (c.t2    > 0) mats.push({ ...t2, qty: c.t2 });
-  if (c.t3    > 0) mats.push({ ...t3, qty: c.t3 });
-  if (c.t4    > 0) mats.push({ ...t4, qty: c.t4 });
-  if (c.t5    > 0) mats.push({ ...t5, qty: c.t5 });
-  if (c.t6    > 0) mats.push({ ...t6, qty: c.t6 });
+  if (c.t1    > 0) mats.push({ ...nodeT2, qty: c.t1 });  // T2 named mat
+  if (c.t2    > 0) mats.push({ ...nodeT3, qty: c.t2 });  // T3 named mat
+  if (c.t3    > 0) mats.push({ ...nodeT4, qty: c.t3 });  // T4 named mat
+  if (c.t4    > 0) mats.push({ ...nodeT5, qty: c.t4 });  // T5 named mat
+  if (c.t5    > 0) mats.push({ ...nodeT6, qty: c.t5 });  // T6 named mat
+  // c.t6 (col[7]) is reserved — no T7 material exists
   const base: ZoneTowerUpgradeCost = { gold: g, mats };
   if (souls > 0) base.souls = souls;
   return base;
