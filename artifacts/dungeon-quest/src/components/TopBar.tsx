@@ -112,17 +112,17 @@ export const TopBar = React.memo(function TopBar({
             </Pill>
           )}
 
-          {/* Slot 2 — Crit Testing Event (gathering only) */}
+          {/* Slot 2 — Thursday Night Crit-Fit (weekly Thu 7pm – Fri 4pm ET) */}
           {gatherEvent.active && gatherEvent.remainingMs > 0 ? (
             <Pill v="purple">
-              <span style={{ ...TAG, color: '#c4b5fd' }}>🧪 Crit Testing Event</span>
+              <span style={{ ...TAG, color: '#c4b5fd' }}>🏋️ Thu Night Crit-Fit</span>
               <span style={{ ...VAL, color: '#fde047' }}>+50% Crit · +25% Ω  (Gathering)</span>
               <span style={{ ...TIME, color: '#a78bfa' }}>{fmtRemaining(gatherEvent.remainingMs)} left</span>
             </Pill>
           ) : (
             <Pill v="dim">
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#5040a0' }}>🧪 Crit Event</span>
-              <span style={{ ...VAL, color: '#6050b0' }}>ended</span>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: '#5040a0' }}>🏋️ Crit-Fit</span>
+              <span style={{ ...VAL, color: '#6050b0' }}>Thu 7pm – Fri 4pm ET</span>
             </Pill>
           )}
 
