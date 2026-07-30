@@ -1188,6 +1188,17 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // Sky Fortress — bosses
   'Lightning Dragon Mid':    '/enemies/lightning_dragon_mid_boss.webp',
   'Wind Djinn Boss':         '/enemies/wind_djinn_boss.webp',
+  // Meadow — Forest Guardians
+  'Forest Sprite':           '/enemies/Forest Sprite.jpg',
+  'Forest Warden':           '/enemies/Forest Warden.jpg',
+  // Meadow — Mountain Guardians
+  'Stone Sprite':            '/enemies/Stone Sprite.jpg',
+  'Mountain Warden':         '/enemies/Mountain Warden.jpg',
+  // Meadow — Quarry Guardians
+  'Pebble Sprite':           '/enemies/Pebble Sprite.jpg',
+  'Quarry Warden':           '/enemies/Quarry Warden.jpg',
+  // Meadow — Fishing Guardians
+  'River Sprite':            '/enemies/River Sprite.jpg',
   // Beyond — Combat Arena # 3J9-H88
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
