@@ -1458,24 +1458,28 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
 
         </div>
 
-        {/* ── Right-side panel: gather nodes (max 3) + last combat drop ── */}
+        {/* ── Right-side panel: gather nodes + compact recent drops list ── */}
         {(() => {
           const pendingNodes = (state.fieldNodes ?? []).filter(n => !n.active);
           const showNodes = showCombatNodes && !gatheringActive && pendingNodes.length > 0;
-          const lastDrop = state.lastCombatDrop ?? null;
-          const dropMat = showCombatDrop && lastDrop ? MATERIAL_BY_ID[lastDrop.matId] : null;
-          const dropQty = lastDrop ? ((state.fieldMaterials ?? {})[lastDrop.matId] ?? 0) : 0;
-          const rarityColor: Record<string, string> = {
-            common: '#94a3b8', uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
-          };
-          if (!showNodes && !dropMat) return null;
+
+          // Recent combat drops — exclude gathering-node sources, show last 12 newest-first
+          const combatDrops = showCombatDrop
+            ? [...(state.dropLog ?? [])]
+                .filter(e => !e.source.includes(' node') && !e.source.includes('meadow'))
+                .slice(-12)
+                .reverse()
+            : [];
+
+          if (!showNodes && combatDrops.length === 0) return null;
+
           return (
             <div
-              className="flex-shrink-0 flex flex-col gap-2 py-3 px-2"
-              style={{ width: '155px', background: 'rgba(6,9,18,0.92)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}
+              className="flex-shrink-0 flex flex-col gap-1.5 py-2 px-1.5"
+              style={{ width: '120px', background: 'rgba(6,9,18,0.92)', borderLeft: '1px solid rgba(255,255,255,0.06)' }}
             >
-              {/* Gather nodes — up to 4 */}
-              {showNodes && pendingNodes.slice(0, 4).map(n => {
+              {/* Gather nodes — up to 3 */}
+              {showNodes && pendingNodes.slice(0, 3).map(n => {
                 const nInfo = GATHER_NODE_INFO[n.type as 'forest'|'mountain'|'quarry'|'fishing'];
                 const tierDef = FIELD_NODE_TIERS[n.tier - 1];
                 const secsLeft = Math.max(0, Math.ceil((n.expiresAt - Date.now()) / 1000));
@@ -1492,87 +1496,86 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                     onClick={() => dispatch({ type: 'FIELD_NODE_ACTIVATE', payload: { id: n.id } })}
                     className={`relative flex-shrink-0 flex flex-col w-full select-none transition-all active:scale-95${isUrgent ? ' animate-pulse' : ''}`}
                     style={{
-                      padding: '9px 10px 6px',
+                      padding: '6px 7px 5px',
                       background: '#070c1a',
                       border: `1px solid ${accentColor}55`,
-                      borderRadius: '10px',
-                      boxShadow: `0 0 14px ${glowColor}`,
-                      gap: '4px',
+                      borderRadius: '8px',
+                      boxShadow: `0 0 10px ${glowColor}`,
+                      gap: '3px',
                     }}
                   >
-                    {/* Top row: emoji + name + tier */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span style={{ fontSize: '22px', lineHeight: 1, flexShrink: 0, filter: `drop-shadow(0 0 8px ${accentColor})` }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                      <span style={{ fontSize: '17px', lineHeight: 1, flexShrink: 0, filter: `drop-shadow(0 0 6px ${accentColor})` }}>
                         {nInfo.emoji}
                       </span>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: '12px', fontWeight: 800, color: isUrgent ? '#fca5a5' : accentColor, lineHeight: 1, letterSpacing: '0.02em' }}>
+                        <div style={{ fontSize: '11px', fontWeight: 800, color: isUrgent ? '#fca5a5' : accentColor, lineHeight: 1 }}>
                           {nInfo.label}
                         </div>
-                        <div style={{ fontSize: '12px', fontWeight: 600, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1, marginTop: '1px' }}>
-                          {tierDef.label} · T{n.tier}
+                        <div style={{ fontSize: '10px', fontWeight: 600, color: isUrgent ? '#fca5a5' : tierDef.color, lineHeight: 1, marginTop: '1px' }}>
+                          {tierDef.label}
                         </div>
                       </div>
-                      {/* Countdown */}
-                      <span style={{ fontSize: '13px', fontWeight: 900, color: isUrgent ? '#ef4444' : '#e2e8f0', lineHeight: 1, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                      <span style={{ fontSize: '11px', fontWeight: 900, color: isUrgent ? '#ef4444' : '#e2e8f0', lineHeight: 1, fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
                         {timeStr}
                       </span>
                     </div>
-                    {/* Tap-to-gather label */}
-                    <div style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.06em', textAlign: 'center', color: accentColor + '99', textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: '10px', fontWeight: 700, letterSpacing: '0.06em', textAlign: 'center', color: accentColor + '88', textTransform: 'uppercase' }}>
                       tap to gather
                     </div>
-                    {/* Expiry bar */}
-                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '3px', background: 'rgba(255,255,255,0.05)', borderRadius: '0 0 10px 10px', overflow: 'hidden' }}>
+                    <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '2px', background: 'rgba(255,255,255,0.05)', borderRadius: '0 0 8px 8px', overflow: 'hidden' }}>
                       <div style={{ width: `${pct}%`, height: '100%', background: accentColor, transition: 'width 1s linear' }} />
                     </div>
                   </button>
                 );
               })}
 
-              {/* Last combat material drop card */}
-              {dropMat && (
-                <div style={{
-                  background: 'rgba(10,15,30,0.9)',
-                  border: `1px solid ${rarityColor[dropMat.rarity] ?? '#94a3b8'}33`,
-                  borderLeft: `3px solid ${rarityColor[dropMat.rarity] ?? '#94a3b8'}`,
-                  borderRadius: '8px',
-                  padding: '7px 9px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '4px',
-                }}>
-                  <div style={{ fontSize: '12px', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#8aa8c0' }}>
-                    Last Drop
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '7px' }}>
-                    <span style={{
-                      fontSize: '22px', lineHeight: 1, flexShrink: 0,
-                      filter: `drop-shadow(0 0 6px ${rarityColor[dropMat.rarity] ?? '#94a3b8'})`,
-                    }}>
-                      {dropMat.emoji}
+              {/* Compact recent drops list */}
+              {combatDrops.length > 0 && (
+                <div className="flex flex-col flex-1 min-h-0 rounded-lg overflow-hidden"
+                  style={{ background: 'rgba(8,12,22,0.7)', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  {/* Header */}
+                  <div className="flex-shrink-0 px-2 py-1"
+                    style={{ borderBottom: '1px solid rgba(255,255,255,0.05)', background: 'rgba(0,0,0,0.25)' }}>
+                    <span style={{ fontSize: '10px', fontWeight: 900, letterSpacing: '0.15em', textTransform: 'uppercase', color: '#4a6278' }}>
+                      Recent Drops
                     </span>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{
-                        fontSize: '12px', fontWeight: 800, lineHeight: 1.2,
-                        color: rarityColor[dropMat.rarity] ?? '#94a3b8',
-                        whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-                      }}>
-                        {dropMat.name}
-                      </div>
-                      <div style={{ fontSize: '12px', fontWeight: 600, color: '#94afc8', textTransform: 'capitalize', marginTop: '1px' }}>
-                        {dropMat.rarity}
-                      </div>
-                    </div>
                   </div>
-                  <div style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    background: 'rgba(255,255,255,0.04)', borderRadius: '4px', padding: '3px 6px',
-                  }}>
-                    <span style={{ fontSize: '12px', color: '#8aa8c0', textTransform: 'uppercase', letterSpacing: '0.06em' }}>On hand</span>
-                    <span style={{ fontSize: '13px', fontWeight: 900, color: '#e2e8f0', fontVariantNumeric: 'tabular-nums' }}>
-                      {dropQty.toLocaleString()}
-                    </span>
+                  {/* Scrollable list */}
+                  <div className="flex flex-col gap-0.5 px-1 py-1 overflow-y-auto" style={{ maxHeight: '200px' }}>
+                    <AnimatePresence initial={false}>
+                      {combatDrops.map(d => {
+                        const rank = RARITY_RANK[d.rarity] ?? 0;
+                        const isRare = rank >= 2;
+                        return (
+                          <motion.div
+                            key={d.id}
+                            className="flex items-center gap-1 rounded flex-shrink-0"
+                            style={{
+                              padding: '2px 5px 2px 3px',
+                              background: isRare ? `${d.color}0d` : 'rgba(255,255,255,0.02)',
+                              borderLeft: `2px solid ${d.color}${isRare ? 'bb' : '55'}`,
+                            }}
+                            initial={{ opacity: 0, x: 16, scale: 0.92 }}
+                            animate={{ opacity: 1, x: 0, scale: 1 }}
+                            exit={{ opacity: 0, x: -8 }}
+                            transition={{ duration: 0.18, ease: 'easeOut' }}
+                          >
+                            <span style={{ fontSize: '13px', lineHeight: 1, flexShrink: 0, filter: isRare ? `drop-shadow(0 0 4px ${d.color})` : 'none' }}>
+                              {d.emoji}
+                            </span>
+                            <span className="flex-1 truncate" style={{ fontSize: '10px', fontWeight: isRare ? 800 : 600, color: isRare ? d.color : '#6a8a9a', lineHeight: 1.2 }}>
+                              {d.label}
+                            </span>
+                            {d.qty > 1 && (
+                              <span style={{ fontSize: '10px', fontWeight: 700, color: isRare ? d.color : '#4a6278', flexShrink: 0 }}>
+                                ×{d.qty}
+                              </span>
+                            )}
+                          </motion.div>
+                        );
+                      })}
+                    </AnimatePresence>
                   </div>
                 </div>
               )}

@@ -231,8 +231,8 @@ export function MeadowZone() {
     const showOmega = lastPop?.type === 'omega';
     const showCrit  = lastPop?.type === 'crit' && !showOmega;
 
-    // Drop feed filtered to display node
-    const activeFeed = gatherDrops.filter(e => e.source.includes(displayNode));
+    // Show ALL gather drops across every node (not just the active one)
+    const activeFeed = gatherDrops;
 
     const tc = tierColor(globalPool.tier);
     return (
