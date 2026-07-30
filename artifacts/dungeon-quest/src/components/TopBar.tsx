@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
-import { getEventCountdown } from '@/lib/eventUtils';
 import { getMeadowWindowInfo, getMeadowTestEventInfo } from '@/lib/meadowWindowUtils';
+import { useOmegaBoost } from '@/hooks/useOmegaBoost';
 import { ZONES } from '@/game/data';
 import { CloudSaveStatus } from './CloudSaveStatus';
 
@@ -52,11 +52,10 @@ export const TopBar = React.memo(function TopBar({
   onOptions, optionsOpen, speedMultiplier, onSpeedChange,
   announcementsEnabled, shadowMode, onShadowToggle,
 }: TopBarProps) {
-  const { state, playerBoost } = useGame();
+  const { state } = useGame();
   const { player } = state;
-  const { active: boostActive, remainingMs: boostRemainingMs } = useGlobalBoost();
   const zoneId = state.zone?.zoneId ?? 0;
-  const zoneData = ZONES[zoneId];
+  void ZONES[zoneId];
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -65,11 +64,12 @@ export const TopBar = React.memo(function TopBar({
   }, []);
 
   // suppress unused-variable warnings — props kept for parent compatibility
-  void onOptions; void optionsOpen; void speedMultiplier; void onSpeedChange; void zoneData;
+  void onOptions; void optionsOpen; void speedMultiplier; void onSpeedChange;
+  void useGlobalBoost; // imported but not used in pills — kept for future
 
-  const ev = getEventCountdown();
   const mw = getMeadowWindowInfo();
   const meadowTest = getMeadowTestEventInfo();
+  const omega = useOmegaBoost();
 
   const TAG  = { fontSize: '11px', fontWeight: 900, letterSpacing: '0.09em', textTransform: 'uppercase' as const };
   const VAL  = { fontSize: '12px', fontWeight: 700 };
@@ -95,79 +95,52 @@ export const TopBar = React.memo(function TopBar({
           className="select-none hidden md:block"
         />
 
-        {/* ── Desktop pills ── */}
+        {/* ── Desktop pills — 3 fixed slots ── */}
         <div className="hidden md:flex flex-col justify-center gap-[3px]">
 
-          {/* Testing Event */}
-          {meadowTest.active && (
+          {/* Slot 1 — Meadow Event (open access, weakened enemies) */}
+          {mw.active ? (
+            <Pill v="green">
+              <span style={{ ...TAG, color: '#4ade80' }}>🌿 Meadow Event</span>
+              <span style={{ ...VAL, color: '#86efac' }}>Open Access · Weakened Enemies</span>
+              {mw.endsIn && <span style={TIME}>{mw.endsIn} left</span>}
+            </Pill>
+          ) : (
+            <Pill v="dim">
+              <span style={{ fontSize: '11px', fontWeight: 600, color: '#2a6040' }}>🌿 Meadow Event</span>
+              <span style={{ ...VAL, color: '#3a7050' }}>starts {mw.startsIn}</span>
+            </Pill>
+          )}
+
+          {/* Slot 2 — Crit Testing Event (gathering only, until 6:15 pm EST) */}
+          {meadowTest.active ? (
             <Pill v="purple">
-              <span style={{ ...TAG, color: '#c4b5fd' }}>🧪 Testing Event</span>
-              <span style={{ ...VAL, color: '#fde047' }}>+50% Crit · +25% Ω</span>
+              <span style={{ ...TAG, color: '#c4b5fd' }}>🧪 Crit Testing Event</span>
+              <span style={{ ...VAL, color: '#fde047' }}>+50% Crit · +25% Ω  (Gathering)</span>
               <span style={{ ...TIME, color: '#a78bfa' }}>{meadowTest.endsIn} left</span>
             </Pill>
-          )}
-
-          {/* Weekend Event */}
-          {announcementsEnabled && ev.active ? (
-            <Pill v="event">
-              <span style={{ ...TAG, color: '#ff6080' }}>🌙 Weekend Event</span>
-              <span style={{ ...VAL, color: '#fbbf24' }}>×5 XP &amp; Gold</span>
-              <span style={TIME}>ends {ev.endsIn}</span>
-            </Pill>
-          ) : announcementsEnabled ? (
+          ) : (
             <Pill v="dim">
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#7860a0' }}>🌙 Next event</span>
-              <span style={{ ...VAL, color: '#9070b8' }}>{ev.startsIn}</span>
-            </Pill>
-          ) : null}
-
-          {/* IHA Boost */}
-          {announcementsEnabled && boostActive && (
-            <Pill v="boost">
-              <span style={{ ...TAG, color: '#c084fc' }}>⚡ IHA Boost</span>
-              <span style={{ ...VAL, color: '#a78bfa' }}>×6 Speed</span>
-              <span style={TIME}>{fmtRemaining(boostRemainingMs)}</span>
+              <span style={{ fontSize: '11px', fontWeight: 600, color: '#5040a0' }}>🧪 Crit Event</span>
+              <span style={{ ...VAL, color: '#6050b0' }}>ended</span>
             </Pill>
           )}
 
-          {/* Personal Boost */}
-          {playerBoost?.active && (
+          {/* Slot 3 — Omega Event (appears when omega boost fires) */}
+          {omega.active && (
             <Pill v="gold">
-              <span style={{ ...TAG, color: '#fde047' }}>⭐ Personal</span>
-              <span style={{ ...VAL, color: '#fbbf24' }}>
-                {playerBoost.xpMultiplier > 1 && playerBoost.goldMultiplier > 1
-                  ? `×${playerBoost.xpMultiplier} XP & ×${playerBoost.goldMultiplier} Gold`
-                  : playerBoost.xpMultiplier > 1
-                    ? `×${playerBoost.xpMultiplier} XP`
-                    : `×${playerBoost.goldMultiplier} Gold`}
-              </span>
-              <span style={TIME}>{fmtRemaining(playerBoost.remainingMs)}</span>
+              <span style={{ ...TAG, color: '#fde047' }}>⚡ Omega ×10</span>
+              <span style={{ ...VAL, color: '#fbbf24' }}>{omega.lastNode || 'Gathering'} · ×10 XP</span>
+              <span style={TIME}>{fmtRemaining(omega.remainingMs)} left</span>
             </Pill>
           )}
-
-          {/* Meadow */}
-          {announcementsEnabled && mw.active ? (
-            <Pill v="green">
-              <span style={{ ...TAG, color: '#4ade80' }}>🌿 {mw.windowLabel}</span>
-              <span style={{ ...VAL, color: '#86efac' }}>Gather · No Combat</span>
-              {mw.endsIn && <span style={TIME}>{mw.endsIn}</span>}
-            </Pill>
-          ) : announcementsEnabled ? (
-            <Pill v="dim">
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#2a6040' }}>🌿 Meadow in</span>
-              <span style={{ ...VAL, color: '#3a7050' }}>{mw.startsIn}</span>
-              <span style={{ fontSize: '11px', color: '#2a4030' }}>({mw.nextWindowLabel})</span>
-            </Pill>
-          ) : null}
         </div>
 
         {/* ── Mobile dots ── */}
         <div className="flex md:hidden items-center gap-1.5 flex-wrap">
-          {meadowTest.active && <span title="Testing Event" style={{ width: 10, height: 10, borderRadius: '50%', background: '#a78bfa', display: 'inline-block', boxShadow: '0 0 5px #a78bfa88' }} />}
-          {announcementsEnabled && <span title={ev.active ? 'Weekend Event active' : `Next event in ${ev.startsIn}`} style={{ width: 10, height: 10, borderRadius: '50%', background: ev.active ? '#ff6080' : '#2a1535', display: 'inline-block', boxShadow: ev.active ? '0 0 5px #ff608088' : 'none' }} />}
-          {announcementsEnabled && boostActive && <span title="IHA Boost" style={{ width: 10, height: 10, borderRadius: '50%', background: '#c084fc', display: 'inline-block', boxShadow: '0 0 5px #c084fc88' }} />}
-          {playerBoost?.active && <span title="Personal Boost" style={{ width: 10, height: 10, borderRadius: '50%', background: '#fde047', display: 'inline-block', boxShadow: '0 0 5px #fde04788' }} />}
-          {announcementsEnabled && <span title={mw.active ? `${mw.windowLabel} open` : `Meadow in ${mw.startsIn}`} style={{ width: 10, height: 10, borderRadius: '50%', background: mw.active ? '#4ade80' : '#0d2018', display: 'inline-block', boxShadow: mw.active ? '0 0 5px #4ade8088' : 'none' }} />}
+          <span title={mw.active ? 'Meadow Event open' : `Meadow starts ${mw.startsIn}`} style={{ width: 10, height: 10, borderRadius: '50%', background: mw.active ? '#4ade80' : '#0d2018', display: 'inline-block', boxShadow: mw.active ? '0 0 5px #4ade8088' : 'none' }} />
+          {meadowTest.active && <span title="Crit Testing Event" style={{ width: 10, height: 10, borderRadius: '50%', background: '#a78bfa', display: 'inline-block', boxShadow: '0 0 5px #a78bfa88' }} />}
+          {omega.active && <span title="Omega ×10 active" style={{ width: 10, height: 10, borderRadius: '50%', background: '#fde047', display: 'inline-block', boxShadow: '0 0 5px #fde04788' }} />}
         </div>
       </div>
 
