@@ -8,6 +8,13 @@ import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
 import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
+
+// Maps base resource item keys to their meadowResources field names.
+// rough_lumber/iron_chunk/common_stone/river_fish are stored in state.meadowResources,
+// NOT in state.fieldMaterials — route upgrade cost checks/deductions accordingly.
+const BASE_RES_TO_MEADOW: Record<string, 'forest'|'mountain'|'quarry'|'fishing'> = {
+  rough_lumber: 'forest', iron_chunk: 'mountain', common_stone: 'quarry', river_fish: 'fishing',
+};
 import type { TitleBonus } from './titles';
 import { notifyLocalSaved, notifyCloudSaved, notifyCloudSaveStart, notifyCloudSaveFailed } from '@/lib/cloudSaveSignal';
 import { usePlayerBoost, type PlayerBoostState } from '@/hooks/usePlayerBoost';
@@ -1569,21 +1576,27 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.gold < cost.gold) return addLog(state, `🌀 Need ${cost.gold.toLocaleString()} gold to forge this gate.`, 'system');
       if ((state.souls ?? 0) < cost.souls) return addLog(state, `🌀 Need ${cost.souls.toLocaleString()} souls to forge this gate.`, 'system');
       const fm = state.fieldMaterials ?? {};
+      const mrPortal = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       for (const [key, qty] of Object.entries(cost.mats)) {
-        if ((fm[key] ?? 0) < qty) {
+        const mk = BASE_RES_TO_MEADOW[key];
+        const have = mk !== undefined ? (mrPortal[mk] ?? 0) : (fm[key] ?? 0);
+        if (have < qty) {
           const drop = FIELD_DROP_BY_KEY[key];
           const label = drop?.label ?? key.replace(/_/g, ' ');
-          return addLog(state, `🌀 Need ${qty.toLocaleString()} ${label} (have ${(fm[key] ?? 0).toLocaleString()}).`, 'system');
+          return addLog(state, `🌀 Need ${qty.toLocaleString()} ${label} (have ${have.toLocaleString()}).`, 'system');
         }
       }
       const portalsBuilt = { ...(state.portalsBuilt ?? {}), [zoneId]: true };
       const newPlayer = { ...state.player, gold: state.player.gold - cost.gold };
       const newFm = { ...fm };
+      const newMr = { ...mrPortal };
       for (const [key, qty] of Object.entries(cost.mats)) {
-        newFm[key] = (newFm[key] ?? 0) - qty;
+        const mk = BASE_RES_TO_MEADOW[key];
+        if (mk !== undefined) newMr[mk] = Math.max(0, (newMr[mk] ?? 0) - qty);
+        else newFm[key] = (newFm[key] ?? 0) - qty;
       }
       return addLog(
-        { ...state, player: newPlayer, souls: (state.souls ?? 0) - cost.souls, skyFortressMaterials: (state.skyFortressMaterials ?? 0) - cost.sfMats, fieldMaterials: newFm, portalsBuilt },
+        { ...state, player: newPlayer, souls: (state.souls ?? 0) - cost.souls, skyFortressMaterials: (state.skyFortressMaterials ?? 0) - cost.sfMats, fieldMaterials: newFm, meadowResources: newMr, portalsBuilt },
         `🌀 Gate to ${getZoneName(zoneId)} forged! Find it in the Atlas.`,
         'system'
       );
@@ -1968,18 +1981,23 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (state.player.gold < cost.gold) return state;
       if (cost.souls && (state.souls ?? 0) < cost.souls) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
+      const mr = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
       for (const mat of cost.mats) {
-        if ((fm[mat.key] ?? 0) < mat.qty) return state;
+        const mk = BASE_RES_TO_MEADOW[mat.key];
+        const have = mk !== undefined ? (mr[mk] ?? 0) : (fm[mat.key] ?? 0);
+        if (have < mat.qty) return state;
       }
       for (const mat of cost.mats) {
-        fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - mat.qty);
+        const mk = BASE_RES_TO_MEADOW[mat.key];
+        if (mk !== undefined) mr[mk] = Math.max(0, (mr[mk] ?? 0) - mat.qty);
+        else fm[mat.key] = Math.max(0, (fm[mat.key] ?? 0) - mat.qty);
       }
       const player = { ...state.player, gold: state.player.gold - cost.gold };
       const souls = cost.souls ? (state.souls ?? 0) - cost.souls : (state.souls ?? 0);
       const newZoneMap = { ...curZoneMap, [upgradeKey]: curLevel + 1 };
       const zoneUpgrades = { ...curZoneUpgrades, [zoneId]: newZoneMap };
       return addLog(
-        { ...state, player, souls, fieldMaterials: fm, zoneUpgrades },
+        { ...state, player, souls, fieldMaterials: fm, meadowResources: mr, zoneUpgrades },
         `🏰 ${upg.emoji} ${upg.label} upgraded to level ${curLevel + 1} in ${getZoneName(zoneId)}!`,
         'system'
       );

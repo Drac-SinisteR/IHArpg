@@ -106,6 +106,21 @@ function towerTotalBonus(effectPerLevel: string, curLevel: number): string {
 /* ── shop image helpers ───────────────────────────────────────────── */
 const BASE = import.meta.env.BASE_URL;
 
+/* ── base resource key → meadowResources field ───────────────────── */
+// rough_lumber/iron_chunk/common_stone/river_fish live in state.meadowResources,
+// not state.fieldMaterials.  Use this helper everywhere we check "have" qty.
+const BASE_RES_TO_MEADOW: Record<string, 'forest'|'mountain'|'quarry'|'fishing'> = {
+  rough_lumber: 'forest', iron_chunk: 'mountain', common_stone: 'quarry', river_fish: 'fishing',
+};
+function getMatHave(
+  key: string,
+  fm: Record<string, number>,
+  mr: { forest: number; mountain: number; quarry: number; fishing: number },
+): number {
+  const mk = BASE_RES_TO_MEADOW[key];
+  return mk !== undefined ? (mr[mk] ?? 0) : (fm[key] ?? 0);
+}
+
 /* ── shop item ────────────────────────────────────────────────────── */
 function ShopItem({ emoji, name, sub, cost, canAfford, maxed, onClick, image, accentHex = '#f59e0b', currentName }: {
   emoji: string; name: string; sub: string; cost: number; canAfford: boolean; maxed: boolean;
@@ -4886,7 +4901,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     const sfMtOk  = sfMats  >= p.sfMats;
                     const goldOk  = gold    >= p.gold;
                     const soulsOk = souls   >= p.souls;
-                    const matsOk  = Object.entries(p.mats).every(([k, v]) => (fm[k] ?? 0) >= v);
+                    const matsOk  = Object.entries(p.mats).every(([k, v]) => getMatHave(k, fm, mRes) >= v);
                     const allOk   = !sealed && sfOk && sfMtOk && goldOk && soulsOk && matsOk;
 
                     const lvBase   = zoneBaseLevel(zId);
@@ -4974,7 +4989,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               <span className="text-sm font-semibold" style={{ color: soulsOk ? '#34d399' : '#8a9ab8' }}>💀 {fmtN(p.souls)}</span>
                               {Object.entries(p.mats).map(([key, qty]) => {
                                 const drop = FIELD_DROP_BY_KEY[key];
-                                const ok   = (fm[key] ?? 0) >= qty;
+                                const ok   = getMatHave(key, fm, mRes) >= qty;
                                 return <span key={key} className="text-sm font-semibold" style={{ color: ok ? '#34d399' : '#8a9ab8' }}>{drop?.emoji ?? '📦'} {fmtN(qty)} {drop?.label ?? key}</span>;
                               })}
                             </div>
@@ -5375,6 +5390,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const zoneLabel = `ZONE ${zone.zoneId + 1}`;
           const zoneUpgMap = (state.zoneUpgrades ?? {})[zone.zoneId] ?? {};
           const fm = state.fieldMaterials ?? {};
+          const mRes = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
           const isMeadow = false; // zone 12 is now a combat zone; show combat-type tower upgrades
 
           return (
@@ -5406,7 +5422,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   const canAffordGold = cost ? player.gold >= cost.gold : false;
                   const canAffordSouls = cost ? (cost.souls ? (state.souls ?? 0) >= cost.souls : true) : false;
                   const matAffordability = cost
-                    ? cost.mats.map(m => ({ ...m, have: fm[m.key] ?? 0, canAfford: (fm[m.key] ?? 0) >= m.qty }))
+                    ? cost.mats.map(m => ({ ...m, have: getMatHave(m.key, fm, mRes), canAfford: getMatHave(m.key, fm, mRes) >= m.qty }))
                     : [];
                   const canAfford = canAffordGold && canAffordSouls && matAffordability.every(m => m.canAfford);
 
@@ -5619,7 +5635,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   const canAffordGold = cost ? player.gold >= cost.gold : false;
                   const canAffordSouls = cost ? (cost.souls ? (state.souls ?? 0) >= cost.souls : true) : false;
                   const matAffordability = cost
-                    ? cost.mats.map(m => ({ ...m, have: fm[m.key] ?? 0, canAfford: (fm[m.key] ?? 0) >= m.qty }))
+                    ? cost.mats.map(m => ({ ...m, have: getMatHave(m.key, fm, mRes), canAfford: getMatHave(m.key, fm, mRes) >= m.qty }))
                     : [];
                   const canAfford = canAffordGold && canAffordSouls && matAffordability.every(m => m.canAfford);
 
