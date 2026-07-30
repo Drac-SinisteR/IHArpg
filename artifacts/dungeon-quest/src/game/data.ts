@@ -1122,6 +1122,10 @@ export const ENEMY_IMAGES: Record<string, string> = {
   'Blighted Drake':          '/enemies/blighted drake.jpg',
   'Swamp Hag':               '/enemies/swamp hag.jpg',
   'Mire Leviathan':          '/enemies/mire leviiathan.jpg',
+  // Cursed Swamp — invaders
+  'Plague Goblin Titan':     '/enemies/Plague Goblin Titan.jpg',
+  'Goblin Dreadlord':        '/enemies/Goblin Dreadlord.jpg',
+  'Infernal King':           '/enemies/Infernal King.jpg',
   // Cursed Swamp — bosses
   'Cursed Turtle Mid':       '/enemies/cursed turtle mid boss.jpg',
   'Swamp Witch Boss':        '/enemies/swamp witch boss.jpg',
