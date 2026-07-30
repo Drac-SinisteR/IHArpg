@@ -336,18 +336,12 @@ export function PlayerStatsPanel() {
 
       {/* Multi-hit % — appears once crit is maxed and multiHitPct starts growing */}
       {(player.multiHitPct ?? 0) > 0 && (() => {
-        const mhPct    = player.multiHitPct ?? 0;
-        const extraHits = Math.floor(mhPct / 100);
-        const mhChancePct = ((totalCrit / 2) * 100).toFixed(1);
-        const sub = extraHits > 0
-          ? `chance ${mhChancePct}% · ×${extraHits} extra hit${extraHits !== 1 ? 's' : ''}`
-          : `chance ${mhChancePct}% · ${(100 - mhPct % 100).toFixed(2)}% to first hit`;
+        const mhPct = player.multiHitPct ?? 0;
         return (
           <StatRow
             icon="🌀"
             label="Multi-hit"
             value={`${mhPct.toFixed(2)}%`}
-            sub={sub}
             valueColor="#c084fc"
           />
         );
