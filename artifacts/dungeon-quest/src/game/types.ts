@@ -430,7 +430,7 @@ export type GameAction =
   | { type: 'UPGRADE_SKY_FORTRESS' }
   | { type: 'START_GATHER'; payload: { node: 'forest' | 'mountain' | 'quarry' | 'fishing' } }
   | { type: 'CANCEL_MEADOW_GATHER' }
-  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean; xpMult?: number; outcome?: 'normal' | 'crit' | 'omega' } }
+  | { type: 'COMPLETE_GATHER'; payload: { amount: number; success: boolean; xpMult?: number; outcome?: 'normal' | 'crit' | 'omega'; twinFired?: boolean } }
   | { type: 'BUY_FOUNDATION_STONE'; payload: { quantity: number } }
   | { type: 'BUILD_PORTAL'; payload: { zoneId: number } }
   | { type: 'FIELD_NODE_ACTIVATE'; payload: { id: string } }

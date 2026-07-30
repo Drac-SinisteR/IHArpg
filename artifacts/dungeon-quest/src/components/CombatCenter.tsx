@@ -308,7 +308,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     if (outcome === 'omega') {
       const pName = stateRef.current.player?.name;
       if (pName && pName !== 'Hero') {
-        const msg = `⚡ ${pName} hit an OMEGA gather on a Field Node! ${material.emoji} ×${rawAmount * 15} ${material.label} — incredible! ⚡`;
+        const msg = `⚡ ${pName} hit an OMEGA gather on a Field Node! ${material.emoji} ×${displayAmount} ${material.label} — incredible! ⚡`;
         fetch('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

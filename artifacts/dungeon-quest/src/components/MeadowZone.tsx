@@ -2,6 +2,8 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGame } from '@/game/useGame';
 import type { DropLogEntry } from '@/game/types';
+import { computeGatheringBonuses } from '@/game/gatheringGearData';
+import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 
 const GATHER_MS_NORMAL = 10_000;
 const GATHER_MS_RUSH   = 3_000;
@@ -142,11 +144,25 @@ export function MeadowZone() {
         else if (outcome === 'omega')  amount = base * 15;
         const nodeInfo = NODES.find(n => n.key === activeNode)!;
 
+        // ── Compute displayAmount (matches what reducer will store) ──
+        const _meadowUpg = (state.zoneUpgrades ?? {})[12] ?? {};
+        const _nodeBaseLv = (_meadowUpg[`${activeNode}_base`] ?? 0) as number;
+        const _nodeTwinLv = (_meadowUpg[`${activeNode}_twin`] ?? 0) as number;
+        let displayAmount = amount;
+        if (_nodeBaseLv > 0 && displayAmount > 0) displayAmount *= (1 + 0.05 * _nodeBaseLv);
+        const twinFired = _nodeTwinLv > 0 && displayAmount > 0 && Math.random() < 0.005 * _nodeTwinLv;
+        if (twinFired) displayAmount *= 2;
+        if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive() && displayAmount > 0) displayAmount *= 2;
+        if ((state.gatherRagePotionTicksLeft ?? 0) > 0 && displayAmount > 0) displayAmount *= (state.gatherRagePotionMult ?? 1);
+        const { yieldMult: _meadowGearYield } = computeGatheringBonuses(state.gatheringEquipment ?? {});
+        if (_meadowGearYield > 1 && displayAmount > 0) displayAmount *= _meadowGearYield;
+        displayAmount = Math.round(displayAmount * 1000) / 1000;
+
         // Broadcast omega gathers to world chat + trigger global XP boost
         if (outcome === 'omega') {
           const pName = state.player?.name;
           if (pName && pName !== 'Hero') {
-            const msg = `⚡ ${pName} hit an OMEGA gather on the ${nodeInfo.label} Node! ${nodeInfo.emoji} ×${amount} ${nodeInfo.resource} — an incredible pull! ⚡`;
+            const msg = `⚡ ${pName} hit an OMEGA gather on the ${nodeInfo.label} Node! ${nodeInfo.emoji} ×${displayAmount} ${nodeInfo.resource} — an incredible pull! ⚡`;
             fetch('/api/chat', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -165,7 +181,7 @@ export function MeadowZone() {
         }
 
         const popup: GatherPopup = {
-          id: ++popupId, type: outcome, amount,
+          id: ++popupId, type: outcome, amount: displayAmount,
           nodeKey: activeNode, resource: nodeInfo.resource, color: nodeInfo.color,
         };
         setPopups(prev => [...prev, popup]);
@@ -176,7 +192,7 @@ export function MeadowZone() {
         const _pbXp = (_pb.active && _pb.remainingMs > 0) ? _pb.xpMultiplier : 1;
         const _obXp = (_ob.active && _ob.remainingMs > 0) ? 10 : 1;
         const _gXpMult = _pbXp * _obXp;
-        dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome } });
+        dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome, twinFired } });
         // Contribute this tick to the global community pool
         fetch('/api/meadow/tick', { method: 'POST', credentials: 'include' })
           .then(r => r.ok ? r.json() : null)

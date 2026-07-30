@@ -2059,8 +2059,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const veinLv = (meadowUpg[`${node}_vein`] ?? 0) as number;
       let finalAmount = amount;
       if (baseLv > 0) finalAmount = finalAmount * (1 + 0.05 * baseLv);
-      let twinFired = false;
-      if (twinLv > 0 && Math.random() < 0.005 * twinLv) { finalAmount *= 2; twinFired = true; }
+      const twinFired = action.payload.twinFired ?? (twinLv > 0 && Math.random() < 0.005 * twinLv);
+      if (twinFired) finalAmount *= 2;
       // Potion x2 bonus: active Meadow Potion + event window active
       if ((state.meadowPotionExpiry ?? 0) > Date.now() && isMeadowWindowActive()) finalAmount *= 2;
       // Gather Rage tonic — multiply item yield
