@@ -2857,6 +2857,13 @@ export const ZONE_TOWER_UPGRADES: ZoneTowerUpgrade[] = [
     maxLevel: 1000, effectPerLevel: 'Enemy drop chance +0.13% per level', accentColor: '#f472b6',
     getCost: (level) => ({ gold: Math.floor(10_000 * Math.pow(1.23, level)), mats: [] }),
   },
+  {
+    key: 'drop_pct', type: 'combat',
+    emoji: '📈', label: 'Drop %',
+    desc: 'Multiplies the amount of gold, XP, items and resources enemies drop in this zone.',
+    maxLevel: 1000, effectPerLevel: '+0.2% to all drop amounts per level', accentColor: '#34d399',
+    getCost: (level) => ({ gold: Math.floor(12_000 * Math.pow(1.23, level)), mats: [] }),
+  },
 
   // ── Meadow gathering upgrades — Forest Node ──────────────────────────────
   {

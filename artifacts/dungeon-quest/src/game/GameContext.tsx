@@ -612,10 +612,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const xpMult     = 1 + 0.01 * (enemyAlloc?.xp   ?? 0);
       const goldMult   = 1 + 0.01 * (enemyAlloc?.gold ?? 0);
       const _zoneUpg   = (state.zoneUpgrades ?? {})[state.zone.zoneId] ?? {};
-      const insightLv  = _zoneUpg['insight']  ?? 0;
-      const plunderLv  = _zoneUpg['plunder']  ?? 0;
-      const xpGain     = action.payload.xpGain   * xpMult * (1 + 0.01 * insightLv);
-      const goldGain   = action.payload.goldGain * goldMult * (1 + 0.01 * plunderLv);
+      const insightLv  = _zoneUpg['insight']   ?? 0;
+      const plunderLv  = _zoneUpg['plunder']   ?? 0;
+      const dropPctLv  = _zoneUpg['drop_pct']  ?? 0;
+      const dropPctMult = 1 + 0.002 * dropPctLv;          // +0.2% per level to all drop amounts
+      const xpGain     = action.payload.xpGain   * xpMult   * (1 + 0.01 * insightLv)  * dropPctMult;
+      const goldGain   = action.payload.goldGain * goldMult * (1 + 0.01 * plunderLv) * dropPctMult;
       let p = { ...state.player };
       p.xp += xpGain;
       p.gold += goldGain;
@@ -687,7 +689,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         const resEmojis = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' } as const;
         const resLabels = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' } as const;
         const picked = resList[Math.floor(Math.random() * resList.length)];
-        const amount = 1 + Math.floor(Math.random() * 5);
+        const amount = Math.max(1, Math.round((1 + Math.floor(Math.random() * 5)) * dropPctMult));
         meadowResources = { ...meadowResources, [picked]: meadowResources[picked] + amount };
         const tierName = RARITY_TIERS[state.enemy.rarityTier].name;
         s = addLog(s, `${resEmojis[picked]} ${tierName} enemy dropped ${amount} ${resLabels[picked]}!`, 'system');
@@ -706,7 +708,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         if (_gRes && state.zone.zoneId === 12 && !state.enemy.isBoss) {
           const _resEmojis = { forest: '🌲', mountain: '⛰️', quarry: '🪨', fishing: '🐟' } as const;
           const _resLabels = { forest: 'Lumber', mountain: 'Ore', quarry: 'Stone', fishing: 'Fish' } as const;
-          const _amt = 1 + Math.floor(Math.random() * 4);
+          const _amt = Math.max(1, Math.round((1 + Math.floor(Math.random() * 4)) * dropPctMult));
           meadowResources = { ...meadowResources, [_gRes]: meadowResources[_gRes] + _amt };
           s = addLog(s, `${_resEmojis[_gRes]} Guardian dropped ${_amt} ${_resLabels[_gRes]}!`, 'system');
           s = addDrop(s, _resEmojis[_gRes], _resLabels[_gRes], _amt, state.enemy.name, 'common', '#4ade80');
@@ -797,7 +799,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           if (dropsThisKill >= maxDrops) break;
           if (Math.random() < entry.chance) {
             const matId = entry.materialId;
-            fieldMaterials[matId] = (fieldMaterials[matId] ?? 0) + 1;
+            const dropQty = Math.max(1, Math.round(dropPctMult));
+            fieldMaterials[matId] = (fieldMaterials[matId] ?? 0) + dropQty;
             if (!discoveredMaterials.includes(matId)) discoveredMaterials.push(matId);
             dropsThisKill++;
             const mat = MATERIAL_BY_ID[matId];
