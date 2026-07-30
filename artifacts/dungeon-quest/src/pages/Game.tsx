@@ -28,6 +28,68 @@ import { GatherLevelUpPopup } from '@/components/GatherLevelUpPopup';
 import { motion } from 'framer-motion';
 import { useClerk } from '@clerk/react';
 
+const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
+
+function fmtMs(ms: number): string {
+  const s = Math.ceil(ms / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  if (h > 0) return `${h}h ${m.toString().padStart(2, '0')}m`;
+  return m > 0 ? `${m}m ${r.toString().padStart(2, '0')}s` : `${s}s`;
+}
+
+function RightSidebarDevTools({ speedMultiplier, onSpeedChange }: { speedMultiplier: number; onSpeedChange: (v: number) => void }) {
+  const { state } = useGame();
+  const { active: boostActive, remainingMs: boostRemainingMs, activate: activateBoost } = useGlobalBoost();
+  const playerName = state.player.name;
+  const isBoostDev = playerName === 'DracSinisteR' || playerName === 'SilverDragoN';
+  const isSpeedDev = playerName === '1ManMonsteR' || playerName === 'SilverDragoN' || playerName === 'DracSinisteR';
+  if (!isBoostDev && !isSpeedDev) return null;
+  return (
+    <div className="flex-shrink-0 border-t px-2 py-2 flex flex-col gap-1.5"
+      style={{ borderColor: 'rgba(120,35,185,0.40)', background: 'rgba(6,3,14,0.98)' }}>
+      <div style={{ fontSize: '10px', fontWeight: 900, letterSpacing: '0.13em', textTransform: 'uppercase', color: '#dc2626', textShadow: '0 0 6px rgba(220,38,38,0.45)' }}>
+        ⚙ Dev Tools
+      </div>
+      {isBoostDev && (
+        <button
+          onClick={() => activateBoost(playerName)}
+          className="w-full py-1 rounded text-[11px] font-bold border transition-all active:scale-95"
+          style={{
+            background: boostActive ? 'rgba(120,40,200,0.22)' : 'rgba(120,40,200,0.07)',
+            borderColor: boostActive ? 'rgba(147,51,234,0.65)' : 'rgba(147,51,234,0.30)',
+            color: boostActive ? '#c084fc' : '#8060b0',
+            boxShadow: boostActive ? '0 0 6px rgba(147,51,234,0.3)' : 'none',
+          }}
+        >
+          {boostActive ? `⚡ ${fmtMs(boostRemainingMs)}` : '⚡ BOOST'}
+        </button>
+      )}
+      {isSpeedDev && (
+        <div className="flex items-center gap-0.5 flex-wrap">
+          {SPEED_STEPS.map(s => {
+            const active = speedMultiplier === s;
+            return (
+              <button key={s} onClick={() => onSpeedChange(s)}
+                className="flex-1 text-[11px] font-bold px-1 py-0.5 rounded transition-all"
+                style={{
+                  background: active ? 'rgba(245,158,11,0.22)' : 'rgba(245,158,11,0.05)',
+                  color: active ? '#f59e0b' : '#6b5535',
+                  border: active ? '1px solid rgba(245,158,11,0.55)' : '1px solid rgba(245,158,11,0.14)',
+                  boxShadow: active ? '0 0 5px rgba(245,158,11,0.28)' : 'none',
+                }}
+              >
+                {s === 1 ? '1×' : `×${s}`}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* ── helpers ─────────────────────────────────────────────────── */
 
 async function resizeImage(file: File, maxPx = 400): Promise<string> {
@@ -747,6 +809,8 @@ function GameContent() {
           {/* Player stats — flows directly after event box */}
           <PlayerStatsPanel />
         </div>
+        {/* Dev tools — pinned to bottom, only visible to dev accounts */}
+        <RightSidebarDevTools speedMultiplier={speedMultiplier} onSpeedChange={setSpeedMultiplier} />
       </div>
 
       {/* ── Mobile bottom nav (hidden on md+) ── */}
