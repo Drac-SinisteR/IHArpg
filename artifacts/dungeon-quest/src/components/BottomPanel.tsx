@@ -1754,7 +1754,7 @@ function CraftingTab() {
                     <div className="text-sm font-black" style={{ color: G.bright }}>{recipe.label}</div>
                     <div className="text-[13px] mt-0.5 leading-snug" style={{ color: G.boneDim }}>
                       Grants <span style={{ color: G.pos, fontWeight: 700 }}>{recipe.durationLabel}</span> of Meadow access.
-                      {' '}x2 tier-1 drops during 2-hour events while active.
+                      {' '}×2 T1 base resource drops (Lumber / Ore / Stone / Fish) during 2-hour events while active.
                     </div>
                   </div>
                   <span className="text-2xl flex-shrink-0">🌿</span>
@@ -3912,7 +3912,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1 mats are <span className="font-semibold" style={{ color: G.bright }}>not</span> charged as field-drop costs — the T1 basic resource (Wood / Ore / Stone / Fish shown in the sidebar) covers that tier. T2–T5 named drops are used as upgrade cost materials. T6–T10 are rarer bonus drops only.</p>
+                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>T1 mats are <span className="font-semibold" style={{ color: G.bright }}>not</span> charged as field-drop costs — the T1 base resource (Lumber / Ore / Stone / Fish shown in the sidebar) covers that tier. T2–T5 named drops are used as upgrade cost materials. T6–T10 are rarer bonus drops only.</p>
                 </div>
 
                 {/* How a tick works */}
@@ -4033,7 +4033,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>✨ Node Rarity</span><span className="font-bold" style={{ color: '#818cf8' }}>Rare drop chance +0.15%/lvl</span></div>
                     <div className="flex justify-between text-xs"><span style={{ color: G.boneDim }}>🎲 Drop Rate</span><span className="font-bold" style={{ color: '#818cf8' }}>Enemy drop chance +0.13%/lvl (gold only)</span></div>
                   </div>
-                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>Levels 0–9 cost Meadow resources (Wood/Ore/Stone/Fish) rather than combat materials — upgrade immediately after clearing Zone 12.</p>
+                  <p className="text-xs mt-1.5 leading-relaxed" style={{ color: G.accent }}>Levels 0–9 cost T1 base resources (Lumber / Ore / Stone / Fish) rather than combat materials — upgrade immediately after clearing Zone 12.</p>
                 </div>
 
                 {/* Tonics & Potions */}
@@ -5317,7 +5317,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
                 <Entry date="Jul 2026" title="Player-to-Player Trading" tag="Feature" tagColor="#fb923c">
                   <Li>Added the <Hi>🤝 Trading tab</Hi> — send real-time trade offers to any online player. Both sides must confirm before items move.</Li>
-                  <Li>Tradeable items include materials, potions, gold, meadow resources, and crafted gear (including enchanted items).</Li>
+                  <Li>Tradeable items include materials, potions, gold, T1 base resources (Lumber / Ore / Stone / Fish), and crafted gear (including enchanted items).</Li>
                   <Li>Locked gear cannot be included in a trade offer — unlock it in the Inventorium first.</Li>
                   <Li>Trade history is recorded in the <Hi>📋 Logs → Crafting</Hi> sub-tab.</Li>
                 </Entry>

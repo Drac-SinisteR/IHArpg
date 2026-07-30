@@ -2680,7 +2680,7 @@ function _upgCost(
 }
 
 // ── Gathering Tower cost function (Zone 12 gather upgrades only) ──────────────
-// Costs always include all 4 meadow resources + escalating field mat tiers.
+// Costs always include all 4 T1 base resources (rough_lumber/iron_chunk/common_stone/river_fish) + escalating field mat tiers.
 // Meadow/mat quantities are linearly interpolated between anchor points.
 // [level, meadowQty, t1Qty, t2Qty, t3Qty, t4Qty]
 const _GATHER_ANCHORS: [number, number, number, number, number, number][] = [
