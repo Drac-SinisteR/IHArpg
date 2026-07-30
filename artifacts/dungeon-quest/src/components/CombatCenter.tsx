@@ -187,6 +187,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
   // Always-current state ref so handleGather can read bonuses without being a dep
   const stateRef = useRef(state);
   stateRef.current = state;
+  const gatherEventRef = useRef(gatherEvent);
+  gatherEventRef.current = gatherEvent;
   // Rush active: when Zerk upgrade fires, gather interval drops from 10s → 3s for 2 min
   const [rushActive, setRushActive] = useState(false);
   useEffect(() => {
@@ -249,9 +251,10 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     // ── Roll outcome (crit / omega / fail / normal) ──
     const r = Math.random();
     let outcome: FieldPopup['outcome'];
-    const _evActive   = gatherEvent.active && gatherEvent.remainingMs > 0;
-    const _omegaThresh = _evActive && gatherEvent.omegaChance > 0 ? gatherEvent.omegaChance : 0.0002;
-    const _critThresh  = _omegaThresh + (_evActive && gatherEvent.critChance > 0 ? gatherEvent.critChance : 0.0508);
+    const _ge = gatherEventRef.current;
+    const _evActive   = _ge.active && _ge.remainingMs > 0;
+    const _omegaThresh = _evActive && _ge.omegaChance > 0 ? _ge.omegaChance : 0.0002;
+    const _critThresh  = _omegaThresh + (_evActive && _ge.critChance > 0 ? _ge.critChance : 0.0508);
     const _failThresh  = _critThresh + 0.010;
     if      (r < _omegaThresh) outcome = 'omega';
     else if (r < _critThresh)  outcome = 'crit';

@@ -71,6 +71,8 @@ function tierLabel(t: number) { return TIER_LABELS[t] ?? `Tier ${t}`; }
 
 export function MeadowZone() {
   const { state, dispatch, playerBoost, omegaBoost, gatherEvent } = useGame();
+  const gatherEventRef = useRef(gatherEvent);
+  gatherEventRef.current = gatherEvent;
   const [now, setNow]           = useState(Date.now);
   const [autoNode, setAutoNode] = useState<NodeKey | null>(null);
   const [popups, setPopups]     = useState<GatherPopup[]>([]);
@@ -125,10 +127,11 @@ export function MeadowZone() {
       const gatherMs = rushUntilRef.current > t ? GATHER_MS_RUSH : GATHER_MS_NORMAL;
       if (activeNode && gatherStart !== null && t - gatherStart >= gatherMs && !dispatchedRef.current) {
         dispatchedRef.current = true;
-        const _evActive = gatherEvent.active && gatherEvent.remainingMs > 0;
+        const _ge = gatherEventRef.current;
+        const _evActive = _ge.active && _ge.remainingMs > 0;
         const outcome  = rollOutcome(
-          _evActive ? gatherEvent.omegaChance : 0,
-          _evActive ? gatherEvent.critChance  : 0,
+          _evActive ? _ge.omegaChance : 0,
+          _evActive ? _ge.critChance  : 0,
         );
         const level    = nodeLevelRef.current[activeNode];
         const base     = rollYield(level);
