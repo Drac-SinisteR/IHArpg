@@ -20,7 +20,6 @@ import { useSessionLock } from '@/hooks/useSessionLock';
 import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
 import { OmegaBoostBanner } from '@/components/OmegaBoostBanner';
-import { GatherEventBanner } from '@/components/GatherEventBanner';
 import { GemDropPopup } from '@/components/GemDropPopup';
 import { CraftFailPopup } from '@/components/CraftFailPopup';
 import { LevelUpPopup } from '@/components/LevelUpPopup';
@@ -713,7 +712,6 @@ function GameContent() {
         <GatherLevelUpPopup />
         <RareDropPopup />
         <OmegaBoostBanner />
-        <GatherEventBanner />
         <GemDropPopup />
         <CraftFailPopup />
 

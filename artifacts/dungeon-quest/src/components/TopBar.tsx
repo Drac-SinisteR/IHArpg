@@ -52,7 +52,7 @@ export const TopBar = React.memo(function TopBar({
   onOptions, optionsOpen, speedMultiplier, onSpeedChange,
   announcementsEnabled, shadowMode, onShadowToggle,
 }: TopBarProps) {
-  const { state } = useGame();
+  const { state, gatherEvent } = useGame();
   const { player } = state;
   const zoneId = state.zone?.zoneId ?? 0;
   void ZONES[zoneId];
@@ -112,12 +112,12 @@ export const TopBar = React.memo(function TopBar({
             </Pill>
           )}
 
-          {/* Slot 2 — Crit Testing Event (gathering only, until 6:15 pm EST) */}
-          {meadowTest.active ? (
+          {/* Slot 2 — Crit Testing Event (gathering only) */}
+          {gatherEvent.active && gatherEvent.remainingMs > 0 ? (
             <Pill v="purple">
               <span style={{ ...TAG, color: '#c4b5fd' }}>🧪 Crit Testing Event</span>
               <span style={{ ...VAL, color: '#fde047' }}>+50% Crit · +25% Ω  (Gathering)</span>
-              <span style={{ ...TIME, color: '#a78bfa' }}>{meadowTest.endsIn} left</span>
+              <span style={{ ...TIME, color: '#a78bfa' }}>{fmtRemaining(gatherEvent.remainingMs)} left</span>
             </Pill>
           ) : (
             <Pill v="dim">
