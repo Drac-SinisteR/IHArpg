@@ -10,6 +10,7 @@ import whopRouter from "./whop";
 import sessionRouter from "./session";
 import tradeRouter from "./trade";
 import meadowRouter from "./meadow";
+import omegaBoostRouter from "./omegaBoost";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use("/whop", whopRouter);
 router.use("/session", sessionRouter);
 router.use("/trade", tradeRouter);
 router.use("/meadow", meadowRouter);
+router.use("/omega-boost", omegaBoostRouter);
 
 export default router;

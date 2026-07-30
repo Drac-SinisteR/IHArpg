@@ -130,7 +130,7 @@ export function MeadowZone() {
         else if (outcome === 'omega')  amount = base * 15;
         const nodeInfo = NODES.find(n => n.key === activeNode)!;
 
-        // Broadcast omega gathers to world chat
+        // Broadcast omega gathers to world chat + trigger global XP boost
         if (outcome === 'omega') {
           const pName = state.player?.name;
           if (pName && pName !== 'Hero') {
@@ -141,6 +141,15 @@ export function MeadowZone() {
               body: JSON.stringify({ username: '🌍 World', message: msg }),
             }).catch(() => {});
           }
+          // Grant all players 5-min ×10 XP boost (stackable)
+          fetch('/api/omega-boost/trigger', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              triggeredBy: state.player?.name ?? 'A player',
+              node: nodeInfo.label,
+            }),
+          }).catch(() => {});
         }
 
         const popup: GatherPopup = {

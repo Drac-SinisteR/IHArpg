@@ -18,6 +18,7 @@ const BASE_RES_TO_MEADOW: Record<string, 'forest'|'mountain'|'quarry'|'fishing'>
 import type { TitleBonus } from './titles';
 import { notifyLocalSaved, notifyCloudSaved, notifyCloudSaveStart, notifyCloudSaveFailed } from '@/lib/cloudSaveSignal';
 import { usePlayerBoost, type PlayerBoostState } from '@/hooks/usePlayerBoost';
+import { useOmegaBoost, type OmegaBoostState, EMPTY_OMEGA_BOOST } from '@/hooks/useOmegaBoost';
 
 // ── Craft-skill helpers ──────────────────────────────────────────────────────
 const DEFAULT_CRAFT_SKILLS: CraftingSkills = { alchemy:1, weapon:1, armor:1, ring:1, necklace:1, talisman:1 };
@@ -1667,7 +1668,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gatherPotTicks = state.gatherPotionTicksLeft ?? 0;
       const gatherPotActive = gatherPotTicks > 0;
       const gatherPotMult = gatherPotActive ? (state.gatherPotionMult ?? 1) : 1;
-      const gatherXpMult = (action.payload.xpMult ?? 1) * gatherPotMult;
+      const omegaXpMult1 = (omegaBoostRef.current.active && omegaBoostRef.current.remainingMs > 0) ? 10 : 1;
+      const gatherXpMult = (action.payload.xpMult ?? 1) * gatherPotMult * omegaXpMult1;
       const nextPotTicks = gatherPotActive ? Math.max(0, gatherPotTicks - 1) : 0;
       const levelXpBonus = 1 + curLv * 0.001; // +0.1% XP per gathering level
       const titleGatherXp = state.titleGatherXpBonus ?? 0;
@@ -2068,7 +2070,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const { yieldMult: _cgGearYieldMult } = computeGatheringBonuses(state.gatheringEquipment ?? {});
       if (_cgGearYieldMult > 1 && finalAmount > 0) finalAmount = finalAmount * _cgGearYieldMult;
       // XP = 25% of final gathered amount + flat title bonus — crits (×2) and omega (×15) scale naturally
-      const gatherXpMult = action.payload.xpMult ?? 1;
+      const omegaXpMult2 = (omegaBoostRef.current.active && omegaBoostRef.current.remainingMs > 0) ? 10 : 1;
+      const gatherXpMult = (action.payload.xpMult ?? 1) * omegaXpMult2;
       const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
       const titleGatherXp2 = state.titleGatherXpBonus ?? 0;
       // Gather XP Tonic — also applies to meadow gathers
@@ -2824,6 +2827,7 @@ interface GameContextValue {
   liveTotalTimePlayed: number;
   setGameSpeed: (v: number) => void;
   playerBoost: PlayerBoostState;
+  omegaBoost: OmegaBoostState;
 }
 
 export const GameContext = createContext<GameContextValue | null>(null);
@@ -2844,6 +2848,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
   const speedRef = useRef(1);
   const playerBoostRef = useRef<PlayerBoostState>({ active: false, xpMultiplier: 1, goldMultiplier: 1, remainingMs: 0, grantedBy: null });
   const playerBoost = usePlayerBoost((b) => { playerBoostRef.current = b; });
+  const omegaBoostRef = useRef<OmegaBoostState>(EMPTY_OMEGA_BOOST);
+  const omegaBoost = useOmegaBoost((b) => { omegaBoostRef.current = b; });
   const stateRef = useRef(state);
   stateRef.current = state;
   const sessionStartRef = useRef(Date.now());
@@ -3156,7 +3162,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       const pbXp   = (pb.active && pb.remainingMs > 0) ? pb.xpMultiplier   : 1;
       const pbGold = (pb.active && pb.remainingMs > 0) ? pb.goldMultiplier : 1;
       const combatXpPotMult = (state.combatXpPotionExpiry && Date.now() < state.combatXpPotionExpiry) ? (state.combatXpPotionMult ?? 1) : 1;
-      const xpGain = calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * pbXp * combatXpPotMult * (1 + _cXp);
+      const obXpMult = (omegaBoostRef.current.active && omegaBoostRef.current.remainingMs > 0) ? 10 : 1;
+      const xpGain = calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * pbXp * combatXpPotMult * obXpMult * (1 + _cXp);
       const goldGain = calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * pbGold * (1 + _cGold);
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
@@ -3288,7 +3295,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
   const setGameSpeed = useCallback((v: number) => { speedRef.current = v; }, []);
 
   return (
-    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed, setGameSpeed, playerBoost }}>
+    <GameContext.Provider value={{ state, dispatch, handleAttack, handlePotion, handleRespawn, saveGame, resetGame, renamePlayer, heroImage, setHeroImage, locked, sessionSeconds, liveTotalTimePlayed, setGameSpeed, playerBoost, omegaBoost }}>
       {children}
     </GameContext.Provider>
   );
