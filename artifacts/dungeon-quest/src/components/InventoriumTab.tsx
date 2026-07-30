@@ -995,23 +995,6 @@ export function InventoriumTab({
         </CollapsibleSection>
       )}
 
-      {/* ── Base Resources ───────────────────────────────────── */}
-      <CollapsibleSection icon="🌾" label="Base Resources">
-        <div className="grid grid-cols-2 gap-0.5">
-          {NODE_KEYS.map(nk => {
-            const n = GATHER_NODE_INFO[nk];
-            return (
-              <div key={nk} className="flex items-center gap-1.5 px-2 py-1 rounded"
-                style={{ background: G.rowBg, border: G.rowBdr }}>
-                <span className="text-base leading-none">{n.emoji}</span>
-                <span className="flex-1 text-sm font-bold" style={{ color: G.bone }}>{n.resource}</span>
-                <span className="text-base font-black tabular-nums" style={{ color: G.redBright }}>×{fmtN(mres[nk])}</span>
-              </div>
-            );
-          })}
-        </div>
-      </CollapsibleSection>
-
       {/* ── Field Materials by node ───────────────────────────── */}
       {NODE_KEYS.map(nk => {
         const n = GATHER_NODE_INFO[nk];
