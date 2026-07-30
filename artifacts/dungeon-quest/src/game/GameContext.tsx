@@ -693,7 +693,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         meadowResources = { ...meadowResources, [picked]: meadowResources[picked] + amount };
         const tierName = RARITY_TIERS[state.enemy.rarityTier].name;
         s = addLog(s, `${resEmojis[picked]} ${tierName} enemy dropped ${amount} ${resLabels[picked]}!`, 'system');
-        s = addDrop(s, resEmojis[picked], resLabels[picked], amount, state.enemy.name, tierName.toLowerCase(), '#94a3b8');
+        s = addDrop(s, resEmojis[picked], resLabels[picked], amount, state.enemy.name, 'common', '#94a3b8');
       }
 
       // Guardians of the Meadows: always drop 1–4 resources of their gathering type on kill
