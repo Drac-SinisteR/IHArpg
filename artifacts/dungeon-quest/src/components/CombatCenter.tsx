@@ -74,7 +74,7 @@ interface CombatCenterProps {
 }
 
 export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, showCombatDrop = true, showCombatNodes = true }: CombatCenterProps) {
-  const { state, dispatch, handleAttack, handlePotion, locked, playerBoost } = useGame();
+  const { state, dispatch, handleAttack, handlePotion, locked, playerBoost, omegaBoost } = useGame();
   const { player, enemy, zone, phase } = state;
 
   const potionHoldRef = useRef<number | null>(null);
@@ -297,7 +297,9 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     displayAmount = Math.round(displayAmount * 1000) / 1000;
 
     // ── Dispatch to reducer with twin result so it doesn't re-roll ──
-    const _gXpMult = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
+    const _pbXp = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
+    const _obXp = (omegaBoost.active && omegaBoost.remainingMs > 0) ? 10 : 1;
+    const _gXpMult = _pbXp * _obXp;
     dispatch({ type: 'FIELD_NODE_GATHER', payload: { amount: rawAmount, materialKey: material.key, xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome, twinFired } });
 
     // ── Session tracking (use displayAmount for accuracy) ──

@@ -66,7 +66,7 @@ function tierColor(t: number) { return TIER_COLORS[t] ?? '#4ade80'; }
 function tierLabel(t: number) { return TIER_LABELS[t] ?? `Tier ${t}`; }
 
 export function MeadowZone() {
-  const { state, dispatch, playerBoost } = useGame();
+  const { state, dispatch, playerBoost, omegaBoost } = useGame();
   const [now, setNow]           = useState(Date.now);
   const [autoNode, setAutoNode] = useState<NodeKey | null>(null);
   const [popups, setPopups]     = useState<GatherPopup[]>([]);
@@ -159,7 +159,9 @@ export function MeadowZone() {
         setPopups(prev => [...prev, popup]);
         const dur = outcome === 'omega' ? 2400 : outcome === 'crit' ? 2000 : outcome === 'fail' ? 1600 : 1400;
         setTimeout(() => setPopups(prev => prev.filter(p => p.id !== popup.id)), dur);
-        const _gXpMult = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
+        const _pbXp = (playerBoost.active && playerBoost.remainingMs > 0) ? playerBoost.xpMultiplier : 1;
+        const _obXp = (omegaBoost.active && omegaBoost.remainingMs > 0) ? 10 : 1;
+        const _gXpMult = _pbXp * _obXp;
         dispatch({ type: 'COMPLETE_GATHER', payload: { amount, success: outcome !== 'fail', xpMult: _gXpMult, outcome: outcome === 'fail' ? 'normal' : outcome } });
         // Contribute this tick to the global community pool
         fetch('/api/meadow/tick', { method: 'POST', credentials: 'include' })

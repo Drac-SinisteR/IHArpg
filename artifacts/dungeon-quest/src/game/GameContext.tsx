@@ -1670,8 +1670,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const gatherPotTicks = state.gatherPotionTicksLeft ?? 0;
       const gatherPotActive = gatherPotTicks > 0;
       const gatherPotMult = gatherPotActive ? (state.gatherPotionMult ?? 1) : 1;
-      const omegaXpMult1 = (omegaBoostRef.current.active && omegaBoostRef.current.remainingMs > 0) ? 10 : 1;
-      const gatherXpMult = (action.payload.xpMult ?? 1) * gatherPotMult * omegaXpMult1;
+      const gatherXpMult = (action.payload.xpMult ?? 1) * gatherPotMult;
       const nextPotTicks = gatherPotActive ? Math.max(0, gatherPotTicks - 1) : 0;
       const levelXpBonus = 1 + curLv * 0.001; // +0.1% XP per gathering level
       const titleGatherXp = state.titleGatherXpBonus ?? 0;
@@ -2072,8 +2071,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const { yieldMult: _cgGearYieldMult } = computeGatheringBonuses(state.gatheringEquipment ?? {});
       if (_cgGearYieldMult > 1 && finalAmount > 0) finalAmount = finalAmount * _cgGearYieldMult;
       // XP = 25% of final gathered amount + flat title bonus — crits (×2) and omega (×15) scale naturally
-      const omegaXpMult2 = (omegaBoostRef.current.active && omegaBoostRef.current.remainingMs > 0) ? 10 : 1;
-      const gatherXpMult = (action.payload.xpMult ?? 1) * omegaXpMult2;
+      const gatherXpMult = action.payload.xpMult ?? 1;
       const levelXpBonus2 = 1 + level * 0.001; // +0.1% XP per gathering level
       const titleGatherXp2 = state.titleGatherXpBonus ?? 0;
       // Gather XP Tonic — also applies to meadow gathers
