@@ -4379,7 +4379,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Meadow Window ── */}
                 <div id="guide-meadowwindow"><SectionTitle icon="🌿" color="text-green-400">Meadow Window — Peaceful Gathering Hours</SectionTitle></div>
                 <p className="text-xs mb-3 leading-relaxed" style={{ color: G.boneDim }}>
-                  Twice every day, the Meadow opens to <span className="text-green-400 font-semibold">all players</span> — no unlock required. For two hours you're automatically transported to the Meadow zone where there's <span className="text-green-300 font-semibold">no combat</span>, just peaceful gathering of higher-tier materials. When the window closes, you're automatically sent to <span className="font-semibold" style={{ color: G.bright }}>Dark Woods</span> with AUTO combat enabled so your grind never stops.
+                  Twice every day, the Meadow opens to <span className="text-green-400 font-semibold">all players</span> — no unlock required. For two hours you're automatically transported to the Meadow zone where enemies are <span className="text-green-300 font-semibold">weakened to Level 5</span> for the full duration, making them easy to dispatch while four gathering nodes collect higher-tier materials. When the window closes, you're automatically sent to <span className="font-semibold" style={{ color: G.bright }}>Dark Woods</span> with AUTO combat enabled so your grind never stops.
                 </p>
                 <div className="grid grid-cols-2 gap-2 mb-3">
                   <div className="p-2.5 rounded-xl border border-green-900/50 bg-green-950/20">
@@ -4396,7 +4396,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   </div>
                   <div className="p-2.5 rounded-xl border border-emerald-900/40 bg-emerald-950/15">
                     <p className="text-xs font-black text-emerald-400 mb-1">🌿 What Happens</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>You're moved to the <span className="text-green-300 font-semibold">Meadow zone</span> automatically. Four gathering nodes — Forest, Mountain, Quarry, Fishing — collect higher-tier materials every 10 seconds. No enemies, no combat, just resources flowing in.</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>You're moved to the <span className="text-green-300 font-semibold">Meadow zone</span> automatically. Four gathering nodes — Forest, Mountain, Quarry, Fishing — collect higher-tier materials every 10 seconds. Enemies spawn but are <span className="text-green-300 font-semibold">weakened to Level 5</span> for the full window, so they're trivial to kill while resources flow in.</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-2 mb-3">
@@ -5274,6 +5274,17 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
               <div className="px-1 pt-2">
 
+                <Entry date="Jul 31 2026" title="Events Tab · Image Coverage · Event Corrections" tag="Update" tagColor="#a78bfa">
+                  <Li><Hi>📅 Events tab</Hi> added to the left sidebar — one place to see every server-wide event (Meadow Window, Thursday Crit-Fit, Omega ×10, Personal Boost) with live status, timers, stat breakdowns, and tips.</Li>
+                  <Li><Hi>TopBar pills are now clickable</Hi> — tapping any event pill in the header deep-links straight to that event's card in the Events tab.</Li>
+                  <Li><Hi>Omega ×10 pill</Hi> in the header now shows the full active-state info (timer + stacks) — the floating banner overlay has been removed.</Li>
+                  <Li><Hi>Chat bar glow</Hi> — when World Chat is collapsed and a new message arrives, the chat bar pulses cyan and shows a ● NEW badge until you open it.</Li>
+                  <Li><Hi>Meadow event corrected</Hi> — enemies during the Meadow Window are <Hi>weakened to Level 5</Hi> (not a combat-free session). Guide updated to match.</Li>
+                  <Li><Hi>Omega ×10 duration corrected</Hi> — the boost lasts <Hi>5 minutes</Hi> from trigger (the Events tab previously showed 30 minutes).</Li>
+                  <Li><Hi>Zone 12 full image coverage</Hi> — 10 new portraits added: Grove Sentinel, Ancient Forest Guardian, Peak Sentinel, Ancient Mountain Guardian, Boulder Sentinel, Ancient Quarry Guardian, Fishing Warden, Current Sentinel, Ancient Fishing Guardian, Meadow Colossus. All 18 Meadow enemies now have portraits.</Li>
+                  <Li><Hi>Zone 13 full image coverage</Hi> — 12 new portraits added: Whelpling, Dragonkin, Drake Guard, Fire Drake, Frost Drake, Acid Drake, Chaos Drake, Dragon Cultist, Dragon Champion, Ancient Drake, Elder Dragon, Goblin God-Slayer. All Dragon's Lair enemies now have portraits.</Li>
+                </Entry>
+
                 <Entry date="Jul 30 2026" title="Enemy Images — Zones 6–12" tag="Content" tagColor="#60a5fa">
                   <Li>Added <Hi>32 new enemy portrait images</Hi> spanning <Hi>Zones 6–12</Hi> — every cross-zone goblin invader, Eclipse Golem variant, and Meadow Guardian now has a full portrait in combat.</Li>
                   <Li><Hi>Zone 6 (Volcanic Crater):</Hi> Void Goblin, Cursed Goblin Lord, Demon Overlord, Void Demon.</Li>
@@ -5282,7 +5293,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <Li><Hi>Zone 9 (Shadow Realm):</Hi> Ancient Goblin Warlord, Goblin Harbinger, Dusk Golem, Void Eclipse Golem.</Li>
                   <Li><Hi>Zone 10 (Crystal Cavern):</Hi> Eclipse Goblin, Goblin Soul Reaper, Shadow Eclipse Golem, Chaos Eclipse Golem.</Li>
                   <Li><Hi>Zone 11 (Sky Fortress):</Hi> Omega Goblin, Omega Goblin Warlord, Ancient Eclipse Golem.</Li>
-                  <Li><Hi>Zone 12 (Meadow):</Hi> Forest Sprite, Forest Warden, Stone Sprite, Mountain Warden, Pebble Sprite, Quarry Warden, River Sprite.</Li>
+                  <Li><Hi>Zone 12 (Meadow):</Hi> Forest Sprite, Forest Warden, Stone Sprite, Mountain Warden, Pebble Sprite, Quarry Warden, River Sprite (partial — remaining 10 portraits added Jul 31).</Li>
                 </Entry>
 
                 <Entry date="Jul 29 2026" title="Gathering System Deep Improvements" tag="Feature" tagColor="#4ade80">
