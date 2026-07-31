@@ -150,9 +150,12 @@ export const TopBar = React.memo(function TopBar({
           <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('omega')}>
             {omega.active ? (
               <Pill v="gold">
-                <span style={{ ...TAG, color: '#fde047' }}>⚡ Omega ×10</span>
-                <span style={{ ...VAL, color: '#fbbf24' }}>{omega.lastNode || 'Gathering'} · ×10 XP</span>
-                <span style={TIME}>{fmtRemaining(omega.remainingMs)} left</span>
+                <span style={{ ...TAG, color: '#fde047' }}>⚡ Omega ×10 Active</span>
+                <span style={{ ...VAL, color: '#fbbf24' }}>{omega.lastNode || 'Gathering'} · ×10 XP · All Players</span>
+                <span style={{ ...TIME, color: '#fde047', fontWeight: 800 }}>{fmtRemaining(omega.remainingMs)}</span>
+                {omega.stacks > 1 && (
+                  <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(253,224,71,0.7)', letterSpacing: '0.06em' }}>×{omega.stacks} stacks</span>
+                )}
               </Pill>
             ) : (
               <Pill v="dim">
