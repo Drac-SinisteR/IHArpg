@@ -413,6 +413,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
   const killsToAdvance  = pitMode ? Infinity : (zoneData.killsToAdvance ?? Infinity);
   const kills           = state.enemyKillCounts?.[enemy.name] ?? 0;
   const killBonus       = Math.floor(kills / 500);
+  const isHuntLocked    = state.targetEnemyName === enemy.name;
   const rewardMult      = enemy.rewardMult ?? 1;
   const bonus           = ENEMY_REWARD_BONUS[enemy.name];
   const bonusMult       = bonus?.mult ?? 1;
@@ -1043,9 +1044,46 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               {enemy.bossLabel}
             </span>
           )}
-          {kills > 0 && (
-            <span className="text-[14px] font-black tabular-nums ml-auto" style={{ color: '#cbd5e1' }}>💀 <span style={{ color: '#e2e8f0' }}>{fmtN(kills)}</span></span>
-          )}
+          {/* Kill count + hunter lock button */}
+          <div className="flex items-center gap-1.5 ml-auto flex-shrink-0">
+            {kills > 0 && (
+              <span className="text-[14px] font-black tabular-nums" style={{ color: '#cbd5e1' }}>
+                💀 <span style={{ color: '#e2e8f0' }}>{fmtN(kills)}</span>
+              </span>
+            )}
+            {killBonus > 0 && (
+              <span
+                className="text-[12px] font-black tabular-nums px-1 py-0.5 rounded"
+                style={{
+                  color: '#39ff14',
+                  background: 'rgba(57,255,20,0.10)',
+                  border: '1px solid rgba(57,255,20,0.35)',
+                  textShadow: '0 0 6px rgba(57,255,20,0.7)',
+                }}
+                title={`Hunter bonus: +${killBonus} levels from ${fmtN(kills)} kills`}
+              >
+                +{killBonus} Lv
+              </span>
+            )}
+            <button
+              title={isHuntLocked ? `Unlock — stop hunting ${enemy.name}` : `Lock hunt onto ${enemy.name}`}
+              onClick={() => dispatch({ type: 'SET_TARGET_ENEMY', payload: { name: isHuntLocked ? null : enemy.name } })}
+              className="flex items-center gap-1 px-1.5 py-0.5 rounded text-[12px] font-black transition-all active:scale-95"
+              style={isHuntLocked ? {
+                background: 'rgba(57,255,20,0.13)',
+                border: '1px solid rgba(57,255,20,0.5)',
+                color: '#39ff14',
+                textShadow: '0 0 6px rgba(57,255,20,0.8)',
+                boxShadow: '0 0 6px rgba(57,255,20,0.2)',
+              } : {
+                background: 'rgba(74,98,120,0.15)',
+                border: '1px solid rgba(74,98,120,0.4)',
+                color: '#8aaac8',
+              }}
+            >
+              {isHuntLocked ? '🔒' : '🔓'} DB
+            </button>
+          </div>
         </div>
 
         {/* HP bar row */}
