@@ -182,7 +182,7 @@ export function EventsTab() {
 
         <p style={{ fontSize: '13px', color: G.bone, lineHeight: 1.65, marginBottom: 12 }}>
           Twice every day the Meadow opens to <strong style={{ color: '#4ade80' }}>all players</strong> — no Zone 12 unlock required.
-          For two hours you are automatically transported to the peaceful Meadow zone where there is no combat.
+          For two hours you are automatically transported to the peaceful Meadow zone where enemies are <strong style={{ color: '#86efac' }}>weakened to Level 5</strong> for the full duration.
           Four resource nodes (Forest, Mountain, Quarry, Fishing) gather <strong style={{ color: '#86efac' }}>higher-tier materials</strong> automatically every 10 seconds.
           When the window closes you are returned to Dark Woods with AUTO combat enabled so your grind never stops.
         </p>
@@ -193,7 +193,7 @@ export function EventsTab() {
           </div>
           <div className="px-3 py-2">
             <StatRow label="Access" value="All players (no unlock needed)" color="#4ade80" />
-            <StatRow label="Zone enemies" value="Weakened — non-combat session" color="#86efac" />
+            <StatRow label="Zone enemies" value="Weakened — Level 5 for duration" color="#86efac" />
             <StatRow label="Nodes" value="Forest · Mountain · Quarry · Fishing" />
             <StatRow label="Gather tick" value="Every 10 seconds (3s during Zerk Rush)" />
             <StatRow label="Material tier" value="Higher-tier than normal zones" color="#86efac" />
@@ -309,7 +309,7 @@ export function EventsTab() {
         <p style={{ fontSize: '13px', color: G.bone, lineHeight: 1.65, marginBottom: 12 }}>
           When any player lands an <strong style={{ color: '#fde047' }}>Omega gather</strong> — a rare critical-of-criticals —
           the server broadcasts a <strong style={{ color: '#fbbf24' }}>×10 XP boost</strong> to <em>all</em> players for
-          <strong style={{ color: '#fde047' }}> 30 minutes</strong>. This applies to both gathering XP and combat XP.
+          <strong style={{ color: '#fde047' }}> 5 minutes</strong>. This applies to both gathering XP and combat XP.
           Omegas can happen on any gather node during the normal window and become more likely during the Thursday Crit-Fit event.
         </p>
 
@@ -320,7 +320,7 @@ export function EventsTab() {
           <div className="px-3 py-2">
             <StatRow label="XP multiplier" value="×10 (all XP sources)" color="#fde047" />
             <StatRow label="Affects" value="Gathering XP · Combat XP" color="#fbbf24" />
-            <StatRow label="Duration" value="30 minutes from trigger" />
+            <StatRow label="Duration" value="5 minutes from trigger" />
             <StatRow label="Scope" value="Server-wide — all players benefit" color="#fde047" />
             <StatRow label="Trigger" value="Any player lands an Omega gather" />
             {omega.active && (
@@ -333,7 +333,7 @@ export function EventsTab() {
         </div>
 
         <p style={{ fontSize: '11px', color: '#604a00', marginTop: 10, fontStyle: 'italic' }}>
-          💡 Tip: When Omega ×10 fires, switch to your highest-XP grinding zone immediately to maximize the 30-minute window.
+          💡 Tip: When Omega ×10 fires, switch to your highest-XP grinding zone immediately to maximize the 5-minute window.
         </p>
       </EventCard>
 
