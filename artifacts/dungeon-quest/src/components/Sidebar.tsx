@@ -91,14 +91,11 @@ export const Sidebar = React.memo(function Sidebar({
       className="hidden md:flex flex-col flex-shrink-0 border-r"
       style={{ width: '160px', background: G.sectionBg, borderColor: G.sectionBdr }}
     >
-      {/* Nav — single scrollable column that includes the player card at the top */}
-      <nav className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
-
-        {/* Player card — part of the scroll, at the top */}
-        <div
-          className="relative flex flex-col items-center justify-center gap-1 px-3 py-3 border-b overflow-hidden"
-          style={{ borderColor: G.sectionBdr }}
-        >
+      {/* Player card — fixed height to match TopBar */}
+      <div
+        className="relative flex flex-col items-center justify-center gap-1 px-3 border-b overflow-hidden flex-shrink-0"
+        style={{ height: '108px', borderColor: G.sectionBdr }}
+      >
           {/* Emblem — faded into background */}
           <img
             src={`${import.meta.env.BASE_URL}game-emblem.webp`}
@@ -155,9 +152,10 @@ export const Sidebar = React.memo(function Sidebar({
               );
             })()}
           </div>
-        </div>
+      </div>
 
-        {/* Nav buttons */}
+      {/* Nav — scrollable column of buttons */}
+      <nav className="flex-1 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
         <div className="py-1">
 
         <NavBtn icon={<HomeIcon />}      label="Overview"    active={activeTab === null}               onClick={() => nav(null)} />
@@ -171,6 +169,7 @@ export const Sidebar = React.memo(function Sidebar({
         <NavBtn icon={<LogIcon />}       label="Logs"         active={activeTab === '📋 Logs'}          onClick={() => nav('📋 Logs')} pulse={hasUnreadWhisper} />
 
         <Divider label="World" />
+        <NavBtn icon={<EventsIcon />}    label="Events"       active={activeTab === '📅 Events'}        onClick={() => nav('📅 Events')} />
         <NavBtn icon={<MapIcon />}       label="Atlas"        active={activeTab === '🗺 Atlas'}         onClick={() => nav('🗺 Atlas')} />
         <NavBtn icon={<BeyondIcon />}    label="The Beyond"   active={activeTab === '🌌 The Beyond'}    onClick={() => nav('🌌 The Beyond')} />
         {skyFortressUnlocked && (
@@ -327,6 +326,7 @@ function NavBtn({
 }
 
 function HomeIcon()     { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>; }
+function EventsIcon()   { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>; }
 function HunterIcon()   { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M14.5 10c-.83 0-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5z"/><path d="M20.5 10H19V8.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><path d="M9.5 14.5v5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5v-5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5z"/><path d="M3.5 14H5v1.5c0 .83-.67 1.5-1.5 1.5S2 16.33 2 15.5 2.67 14 3.5 14z"/><path d="M14 14.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5h-5c-.83 0-1.5-.67-1.5-1.5z"/><path d="M15.5 19H14v1.5c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5z"/><path d="M10 9.5C10 8.67 9.33 8 8.5 8h-5C2.67 8 2 8.67 2 9.5S2.67 11 3.5 11h5c.83 0 1.5-.67 1.5-1.5z"/><path d="M8.5 5H10V3.5C10 2.67 9.33 2 8.5 2S7 2.67 7 3.5 7.67 5 8.5 5z"/></svg>; }
 function TrophyIcon()   { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="8 21 16 21"/><line x1="12" y1="21" x2="12" y2="17"/><path d="M7 4H4a1 1 0 0 0-1 1v3a4 4 0 0 0 4 4h.5M17 4h3a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4h-.5"/><path d="M7 4h10v8a5 5 0 0 1-10 0z"/></svg>; }
 function SkullIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 21H7a2 2 0 0 1-2-2v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1a2 2 0 0 1-2 2h-2"/><circle cx="12" cy="9" r="6"/><line x1="9" y1="17" x2="9" y2="21"/><line x1="15" y1="17" x2="15" y2="21"/></svg>; }

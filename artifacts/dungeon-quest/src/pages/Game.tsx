@@ -14,6 +14,7 @@ import { TABS, type Tab } from '@/game/tabs';
 import { ZONES, VOID_ZONE_ID, BEYOND_ARENA_ID, ZONE_TOWER_UPGRADES, spawnEnemy } from '@/game/data';
 import { fmtN } from '@/lib/utils';
 import { getEventCountdown } from '@/lib/eventUtils';
+import { setEventNavTarget, type EventSection } from '@/lib/eventNavStore';
 import { useServerSave } from '@/hooks/useServerSave';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { useSessionLock } from '@/hooks/useSessionLock';
@@ -584,6 +585,8 @@ function GameContent() {
   });
   const [chatCollapsed, setChatCollapsed] = useState(() => localStorage.getItem('dq-chat-collapsed') === 'true');
   const dragRef = useRef<{ startY: number; startH: number } | null>(null);
+  const [lastChatMessageAt, setLastChatMessageAt] = useState(0);
+  const lastChatReadRef = useRef(Date.now());
 
   const onDragStart = useCallback((e: React.MouseEvent) => {
     e.preventDefault();
@@ -614,6 +617,32 @@ function GameContent() {
       return next;
     });
   }, []);
+
+  // Poll for new messages only when chat is collapsed, so we can signal activity
+  useEffect(() => {
+    if (!chatCollapsed) {
+      lastChatReadRef.current = Date.now();
+      setLastChatMessageAt(0);
+      return;
+    }
+    const BASE_URL = import.meta.env.BASE_URL.replace(/\/$/, '');
+    const poll = async () => {
+      try {
+        const r = await fetch(`${BASE_URL}/api/chat`);
+        if (!r.ok) return;
+        const data = await r.json() as { messages: { created_at: string }[] };
+        if (data.messages.length > 0) {
+          const newest = new Date(data.messages[data.messages.length - 1].created_at).getTime();
+          setLastChatMessageAt(newest);
+        }
+      } catch { /* non-critical */ }
+    };
+    poll();
+    const id = setInterval(poll, 6000);
+    return () => clearInterval(id);
+  }, [chatCollapsed]);
+
+  const chatHasNew = chatCollapsed && lastChatMessageAt > lastChatReadRef.current;
   const toggleAnimations = useCallback(() => {
     setAnimationsEnabled(v => { const n = !v; localStorage.setItem('dq-animations', String(n)); return n; });
   }, []);
@@ -689,6 +718,10 @@ function GameContent() {
             announcementsEnabled={announcementsEnabled}
             shadowMode={shadowMode}
             onShadowToggle={() => setShadowMode(v => !v)}
+            onEventClick={(section: string) => {
+              setEventNavTarget(section as EventSection);
+              setActiveTab('📅 Events');
+            }}
           />
           {optionsOpen && (
             <OptionsPanel
@@ -735,20 +768,39 @@ function GameContent() {
         <div
           className="flex-shrink-0 border-t flex flex-col"
           style={{
-            borderColor: 'rgba(255,255,255,0.08)',
+            borderColor: chatHasNew ? 'rgba(56,189,248,0.55)' : 'rgba(255,255,255,0.08)',
             height: chatCollapsed ? '32px' : `${chatHeight}px`,
             transition: dragRef.current ? 'none' : 'height 0.15s ease',
             overflow: 'hidden',
+            boxShadow: chatHasNew ? '0 -2px 12px rgba(56,189,248,0.18)' : 'none',
           }}
         >
           {/* Drag handle + collapse toggle */}
           <div
             className="flex items-center flex-shrink-0 select-none"
-            style={{ height: '32px', background: 'rgba(13,17,23,0.9)', borderBottom: '1px solid rgba(255,255,255,0.06)', cursor: chatCollapsed ? 'default' : 'ns-resize' }}
+            style={{
+              height: '32px',
+              background: chatHasNew ? 'rgba(10,25,40,0.95)' : 'rgba(13,17,23,0.9)',
+              borderBottom: '1px solid rgba(255,255,255,0.06)',
+              cursor: chatCollapsed ? 'default' : 'ns-resize',
+              animation: chatHasNew ? 'chatBarGlow 2s ease-in-out infinite' : 'none',
+            }}
             onMouseDown={chatCollapsed ? undefined : onDragStart}
           >
             <div className="flex items-center gap-1.5 px-2 flex-1 min-w-0 pointer-events-none">
-              <span style={{ fontSize: '12px', color: '#a8c0d0', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase' }}>💬 World Chat</span>
+              <span
+                style={{
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: chatHasNew ? '#38bdf8' : '#a8c0d0',
+                  textShadow: chatHasNew ? '0 0 8px rgba(56,189,248,0.7)' : 'none',
+                  animation: chatHasNew ? 'chatTextBlink 2s ease-in-out infinite' : 'none',
+                }}
+              >
+                💬 World Chat {chatHasNew && <span style={{ fontSize: '10px', marginLeft: 4 }}>● NEW</span>}
+              </span>
               {!chatCollapsed && <span style={{ fontSize: '12px', color: '#a8c0d0' }}>drag to resize</span>}
             </div>
             <button
@@ -760,7 +812,7 @@ function GameContent() {
                 padding: '0 10px',
                 fontSize: '12px',
                 fontWeight: 700,
-                color: '#64748b',
+                color: chatHasNew ? '#38bdf8' : '#64748b',
                 background: 'none',
                 border: 'none',
                 cursor: 'pointer',
@@ -785,9 +837,9 @@ function GameContent() {
         style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
         {/* One unified scroll: event box + player stats */}
         <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
-          {/* Event box — part of the scroll */}
-          <div className="flex flex-col items-center justify-center px-4 py-3 border-b"
-            style={{ borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
+          {/* Event box — fixed height to match TopBar */}
+          <div className="flex flex-col items-center justify-center px-4 border-b flex-shrink-0"
+            style={{ height: '108px', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
             {ev.active ? (
               <>
                 <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#a8c0d0' }}>🌙 EVENT</div>
@@ -831,6 +883,14 @@ function GameContent() {
 
 
       <style>{`
+        @keyframes chatBarGlow {
+          0%, 100% { background: rgba(10,25,40,0.95); box-shadow: inset 0 0 0 0 transparent; }
+          50%       { background: rgba(14,35,55,0.98); box-shadow: inset 0 0 16px rgba(56,189,248,0.10); }
+        }
+        @keyframes chatTextBlink {
+          0%, 100% { opacity: 1;   text-shadow: 0 0 8px rgba(56,189,248,0.7); }
+          50%       { opacity: 0.6; text-shadow: 0 0 14px rgba(56,189,248,0.9); }
+        }
         @keyframes shadowPulse {
           0%, 100% { box-shadow: 0 0 0 4px rgba(200,0,0,0.18), 0 0 22px 8px rgba(220,0,0,0.55), 0 0 60px 20px rgba(180,0,0,0.3), inset 0 0 18px rgba(255,40,40,0.18); }
           50%       { box-shadow: 0 0 0 6px rgba(200,0,0,0.28), 0 0 36px 14px rgba(255,0,0,0.75), 0 0 90px 30px rgba(200,0,0,0.45), inset 0 0 26px rgba(255,60,60,0.28); }

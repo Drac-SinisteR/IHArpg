@@ -1,4 +1,5 @@
 export const TABS = [
+  '📅 Events',
   '🏹 Hunter\'s DB',
   '🏆 Titles',
   '💀 Souls',

@@ -23,6 +23,7 @@ interface TopBarProps {
   announcementsEnabled: boolean;
   shadowMode: boolean;
   onShadowToggle: () => void;
+  onEventClick?: (section: string) => void;
 }
 
 /* ── pill variants ───────────────────────────────────────────── */
@@ -50,7 +51,7 @@ function Pill({ v, children }: { v: keyof typeof PILL; children: React.ReactNode
 
 export const TopBar = React.memo(function TopBar({
   onOptions, optionsOpen, speedMultiplier, onSpeedChange,
-  announcementsEnabled, shadowMode, onShadowToggle,
+  announcementsEnabled, shadowMode, onShadowToggle, onEventClick,
 }: TopBarProps) {
   const { state, gatherEvent } = useGame();
   const { player } = state;
@@ -65,11 +66,12 @@ export const TopBar = React.memo(function TopBar({
 
   // suppress unused-variable warnings — props kept for parent compatibility
   void onOptions; void optionsOpen; void speedMultiplier; void onSpeedChange;
-  void useGlobalBoost; // imported but not used in pills — kept for future
+  const goEvent = onEventClick ?? (() => {});
 
   const mw = getMeadowWindowInfo();
   const meadowTest = getMeadowTestEventInfo();
   const omega = useOmegaBoost();
+  const boost = useGlobalBoost();
 
   const TAG  = { fontSize: '11px', fontWeight: 900, letterSpacing: '0.09em', textTransform: 'uppercase' as const };
   const VAL  = { fontSize: '12px', fontWeight: 700 };
@@ -95,45 +97,71 @@ export const TopBar = React.memo(function TopBar({
           className="select-none hidden md:block"
         />
 
-        {/* ── Desktop pills — 3 fixed slots ── */}
-        <div className="hidden md:flex flex-col justify-center gap-[3px] min-w-0 overflow-hidden" style={{ flex: '1 1 0', minWidth: 0 }}>
+        {/* ── Desktop pills — wrapping grid, up to 9 event cards ── */}
+        <div
+          className="hidden md:flex flex-wrap items-start content-start gap-[3px] min-w-0"
+          style={{ flex: '1 1 0', minWidth: 0, alignContent: 'center' }}
+        >
 
-          {/* Slot 1 — Meadow Event (open access, weakened enemies) */}
-          {mw.active ? (
-            <Pill v="green">
-              <span style={{ ...TAG, color: '#4ade80' }}>🌿 Meadow Event</span>
-              <span style={{ ...VAL, color: '#86efac' }}>Open Access · Weakened Enemies</span>
-              {mw.endsIn && <span style={TIME}>{mw.endsIn} left</span>}
-            </Pill>
-          ) : (
-            <Pill v="dim">
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#2a6040' }}>🌿 Meadow Event</span>
-              <span style={{ ...VAL, color: '#3a7050' }}>starts {mw.startsIn}</span>
-            </Pill>
+          {/* Meadow Event — always shown (dim when closed) */}
+          <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('meadow')}>
+            {mw.active ? (
+              <Pill v="green">
+                <span style={{ ...TAG, color: '#4ade80' }}>🌿 Meadow Event</span>
+                <span style={{ ...VAL, color: '#86efac' }}>Open Access · Weakened Enemies</span>
+                {mw.endsIn && <span style={TIME}>{mw.endsIn} left</span>}
+              </Pill>
+            ) : (
+              <Pill v="dim">
+                <span style={{ fontSize: '11px', fontWeight: 600, color: '#2a6040' }}>🌿 Meadow Event</span>
+                <span style={{ ...VAL, color: '#3a7050' }}>starts {mw.startsIn}</span>
+              </Pill>
+            )}
+          </button>
+
+          {/* Thursday Night Crit-Fit — always shown (dim when inactive) */}
+          <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('critfit')}>
+            {gatherEvent.active && gatherEvent.remainingMs > 0 ? (
+              <Pill v="purple">
+                <span style={{ ...TAG, color: '#c4b5fd' }}>🏋️ Thu Night Crit-Fit</span>
+                <span style={{ ...VAL, color: '#fde047' }}>+50% Crit · +25% Ω  (Gathering)</span>
+                <span style={{ ...TIME, color: '#a78bfa' }}>{fmtRemaining(gatherEvent.remainingMs)} left</span>
+              </Pill>
+            ) : (
+              <Pill v="dim">
+                <span style={{ fontSize: '11px', fontWeight: 600, color: '#5040a0' }}>🏋️ Crit-Fit</span>
+                <span style={{ ...VAL, color: '#6050b0' }}>Thu 7pm – Fri 4pm ET</span>
+              </Pill>
+            )}
+          </button>
+
+          {/* Personal Boost — only shown when active */}
+          {boost.active && (
+            <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('boost')}>
+              <Pill v="boost">
+                <span style={{ ...TAG, color: '#c084fc' }}>⚡ Personal Boost</span>
+                <span style={{ ...VAL, color: '#e9d5ff' }}>Speed ×6 Active</span>
+                <span style={{ ...TIME, color: '#a855f7' }}>{fmtRemaining(boost.remainingMs)} left</span>
+              </Pill>
+            </button>
           )}
 
-          {/* Slot 2 — Thursday Night Crit-Fit (weekly Thu 7pm – Fri 4pm ET) */}
-          {gatherEvent.active && gatherEvent.remainingMs > 0 ? (
-            <Pill v="purple">
-              <span style={{ ...TAG, color: '#c4b5fd' }}>🏋️ Thu Night Crit-Fit</span>
-              <span style={{ ...VAL, color: '#fde047' }}>+50% Crit · +25% Ω  (Gathering)</span>
-              <span style={{ ...TIME, color: '#a78bfa' }}>{fmtRemaining(gatherEvent.remainingMs)} left</span>
-            </Pill>
-          ) : (
-            <Pill v="dim">
-              <span style={{ fontSize: '11px', fontWeight: 600, color: '#5040a0' }}>🏋️ Crit-Fit</span>
-              <span style={{ ...VAL, color: '#6050b0' }}>Thu 7pm – Fri 4pm ET</span>
-            </Pill>
-          )}
+          {/* Omega ×10 — always shown (dim when idle) */}
+          <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('omega')}>
+            {omega.active ? (
+              <Pill v="gold">
+                <span style={{ ...TAG, color: '#fde047' }}>⚡ Omega ×10</span>
+                <span style={{ ...VAL, color: '#fbbf24' }}>{omega.lastNode || 'Gathering'} · ×10 XP</span>
+                <span style={TIME}>{fmtRemaining(omega.remainingMs)} left</span>
+              </Pill>
+            ) : (
+              <Pill v="dim">
+                <span style={{ fontSize: '11px', fontWeight: 600, color: '#5a4a10' }}>⚡ Omega ×10</span>
+                <span style={{ ...VAL, color: '#6b5820' }}>Fires on omega gather</span>
+              </Pill>
+            )}
+          </button>
 
-          {/* Slot 3 — Omega Event (appears when omega boost fires) */}
-          {omega.active && (
-            <Pill v="gold">
-              <span style={{ ...TAG, color: '#fde047' }}>⚡ Omega ×10</span>
-              <span style={{ ...VAL, color: '#fbbf24' }}>{omega.lastNode || 'Gathering'} · ×10 XP</span>
-              <span style={TIME}>{fmtRemaining(omega.remainingMs)} left</span>
-            </Pill>
-          )}
         </div>
 
         {/* ── Mobile dots ── */}

@@ -16,6 +16,7 @@ import { useGlobalStats } from '@/hooks/useGlobalStats';
 import { TABS, type Tab } from '@/game/tabs';
 import { MarketTab } from './MarketTab';
 import { TradeTab } from './TradeTab';
+import { EventsTab } from './EventsTab';
 
 /* ── Gothic Iron Palette ──────────────────────────────────────────────────── */
 const G = {
@@ -2289,6 +2290,9 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
 
       {/* Tab content */}
       <div className="bottom-panel-content px-4 py-2.5">
+
+        {/* ── Events ───────────────────────────────────────── */}
+        {activeTab === '📅 Events' && <EventsTab />}
 
         {/* ── Zones + Atlas ────────────────────────────────── */}
         {activeTab === '🗺 Atlas' && (() => {
