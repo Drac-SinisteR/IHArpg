@@ -1211,6 +1211,19 @@ export const ENEMY_IMAGES: Record<string, string> = {
   // Meadow — Capstones
   'Meadow Colossus':            '/enemies/Meadow Colossus.jpg',
   'Ancient Meadow Keeper':      '/enemies/Ancient Meadow keeper.jpg',
+  // Dragon's Lair (Zone 13)
+  'Whelpling':                  '/enemies/Whelpling.jpg',
+  'Dragonkin':                  '/enemies/Dragonkin.jpg',
+  'Drake Guard':                '/enemies/Drake Guard.jpg',
+  'Fire Drake':                 '/enemies/Fire Drake.jpg',
+  'Frost Drake':                '/enemies/Frost Drake.jpg',
+  'Acid Drake':                 '/enemies/Acid Drake.jpg',
+  'Chaos Drake':                '/enemies/Chaos Drake.jpg',
+  'Dragon Cultist':             '/enemies/Dragon Cultist.jpg',
+  'Dragon Champion':            '/enemies/Dragon Champion.jpg',
+  'Ancient Drake':              '/enemies/Ancient Drake.jpg',
+  'Elder Dragon':               '/enemies/Elder Dragon.jpg',
+  'Goblin God-Slayer':          '/enemies/Goblin God-Slayer.jpg',
   // Beyond — Combat Arena # 3J9-H88
   'Furjo Renki':                     '/enemies/Furjo renki.png',
   'Gojentaka':                       '/enemies/gojentaka.png',
