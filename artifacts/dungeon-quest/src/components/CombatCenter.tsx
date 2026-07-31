@@ -71,9 +71,10 @@ interface CombatCenterProps {
   speedMultiplier?: number;
   showCombatDrop?: boolean;
   showCombatNodes?: boolean;
+  announcementsEnabled?: boolean;
 }
 
-export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, showCombatDrop = true, showCombatNodes = true }: CombatCenterProps) {
+export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, showCombatDrop = true, showCombatNodes = true, announcementsEnabled = true }: CombatCenterProps) {
   const { state, dispatch, handleAttack, handlePotion, locked, playerBoost, omegaBoost, gatherEvent } = useGame();
   const { player, enemy, zone, phase } = state;
 
@@ -307,7 +308,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     // ── Field node omega → trigger world XP boost + world chat ──
     if (outcome === 'omega') {
       const pName = stateRef.current.player?.name;
-      if (pName && pName !== 'Hero') {
+      if (announcementsEnabled && pName && pName !== 'Hero') {
         const msg = `⚡ ${pName} hit an OMEGA gather on a Field Node! ${material.emoji} ×${displayAmount} ${material.label} — incredible! ⚡`;
         fetch('/api/chat', {
           method: 'POST',

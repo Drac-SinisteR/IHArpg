@@ -722,7 +722,7 @@ function GameContent() {
         <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0">
           {/* Always mounted so auto-attack/gather keeps running — hidden when a tab is open */}
           <div className={activeTab !== null ? 'hidden' : 'flex flex-col mobile-combat-area md:flex-1 md:min-w-0 overflow-hidden'}>
-            <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} />
+            <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} announcementsEnabled={announcementsEnabled} />
           </div>
           {activeTab !== null && (
             <div className="tab-panel-wrapper md:flex-1 md:min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>
