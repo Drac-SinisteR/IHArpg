@@ -221,7 +221,7 @@ export function EventsTab() {
         icon="🏋️"
         title="Thursday Night Crit-Fit"
         active={gatherEvent.active && gatherEvent.remainingMs > 0}
-        schedule="Every Thursday 7 pm ET → Friday 4 pm ET"
+        schedule="Every Thursday 7 pm ET → Friday 7 pm ET"
         timer={gatherEvent.active && gatherEvent.remainingMs > 0 ? fmtRemaining(gatherEvent.remainingMs) : undefined}
       >
         {/* decorative banner */}
@@ -243,10 +243,9 @@ export function EventsTab() {
         </div>
 
         <p style={{ fontSize: '13px', color: G.bone, lineHeight: 1.65, marginBottom: 12 }}>
-          Every Thursday night through Friday afternoon, <strong style={{ color: '#c4b5fd' }}>gathering goes into overdrive</strong>.
-          Your critical gather chance is boosted by <strong style={{ color: '#fde047' }}>+50%</strong> and omega-trigger chance
-          is raised by <strong style={{ color: '#fde047' }}>+25%</strong> — meaning more crits, more omegas, and dramatically
-          more resources per tick for the entire 21-hour window. Affects all gathering node types.
+          Every Thursday night through Friday evening, <strong style={{ color: '#c4b5fd' }}>gathering goes into overdrive</strong>.
+          Your base critical gather chance is boosted by <strong style={{ color: '#fde047' }}>+50%</strong> — meaning more crits
+          and dramatically more resources per tick for the entire 24-hour window. Affects all gathering node types.
         </p>
 
         <div className="rounded-xl overflow-hidden" style={{ border: '1px solid rgba(55,70,90,0.4)', background: 'rgba(8,6,18,0.7)' }}>
@@ -254,10 +253,10 @@ export function EventsTab() {
             <span style={{ fontSize: '11px', fontWeight: 900, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#c4b5fd' }}>Event Bonuses</span>
           </div>
           <div className="px-3 py-2">
-            <StatRow label="Critical gather chance" value="+50%" color="#fde047" />
-            <StatRow label="Omega trigger chance" value="+25%" color="#fde047" />
+            <StatRow label="Base Crit chance" value="+50%" color="#fde047" />
+            <StatRow label="Omega trigger chance" value="No bonus (normal rate)" />
             <StatRow label="Affects" value="All gathering nodes · Meadow & Field" />
-            <StatRow label="Duration" value="21 hours (Thu 7 pm → Fri 4 pm ET)" />
+            <StatRow label="Duration" value="24 hours (Thu 7 pm → Fri 7 pm ET)" />
             <StatRow label="Frequency" value="Every week — recurring" color="#c4b5fd" />
             <div className="flex items-center justify-between pt-1">
               <span style={{ fontSize: '12px', color: G.boneDim }}>Status</span>
@@ -271,7 +270,7 @@ export function EventsTab() {
         </div>
 
         <p style={{ fontSize: '11px', color: '#4a3870', marginTop: 10, fontStyle: 'italic' }}>
-          💡 Tip: Stack gathering tonics and equip high-Crit gathering gear during Crit-Fit for maximum omega procs.
+          💡 Tip: Stack gathering tonics and equip high-Crit gathering gear during Crit-Fit to maximise your critical yield.
         </p>
       </EventCard>
 

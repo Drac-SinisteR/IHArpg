@@ -7,7 +7,7 @@ import { GATHERING_GEAR, GATHERING_GEAR_BY_ID, computeGatheringBonuses, gatherGe
 import { isMeadowWindowActive } from '@/lib/meadowWindowUtils';
 import { calculateDamage, calculateXpGain, calculateGoldGain, applyLevelUp, xpToNextLevel, getTotalAttack, getTotalDefense } from './engine';
 import { getNewlyEarnedTitles, getBondHours, TITLES } from './titles';
-import { isEventActive, EVENT_MULTIPLIER } from '@/lib/eventUtils';
+import { isEventActive, EVENT_XP_MULTIPLIER, EVENT_GOLD_MULTIPLIER } from '@/lib/eventUtils';
 
 // Maps base resource item keys to their meadowResources field names.
 // rough_lumber/iron_chunk/common_stone/river_fish are stored in state.meadowResources,
@@ -3176,7 +3176,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       const bonusMult  = state.pitMode ? 1 : (ENEMY_REWARD_BONUS[state.enemy.name]?.mult ?? 1);
       const xpMult  = 1 + (state.titleXpMult   ?? 0);
       const goldMult = 1 + (state.titleGoldMult ?? 0);
-      const eventMult = isEventActive() ? EVENT_MULTIPLIER : 1;
+      const eventXpMult   = isEventActive() ? EVENT_XP_MULTIPLIER   : 1;
+      const eventGoldMult = isEventActive() ? EVENT_GOLD_MULTIPLIER : 1;
       const gemXpMult   = 1 + 0.01 * Math.floor((state.gemBonuses?.xp   ?? 0) / 10);
       const gemGoldMult = 1 + 0.01 * Math.floor((state.gemBonuses?.gold ?? 0) / 10);
       const pb = playerBoostRef.current;
@@ -3184,8 +3185,8 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       const pbGold = (pb.active && pb.remainingMs > 0) ? pb.goldMultiplier : 1;
       const combatXpPotMult = (state.combatXpPotionExpiry && Date.now() < state.combatXpPotionExpiry) ? (state.combatXpPotionMult ?? 1) : 1;
       const obXpMult = (omegaBoostRef.current.active && omegaBoostRef.current.remainingMs > 0) ? 10 : 1;
-      const xpGain = calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventMult * gemXpMult * pbXp * combatXpPotMult * obXpMult * (1 + _cXp);
-      const goldGain = calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventMult * gemGoldMult * pbGold * (1 + _cGold);
+      const xpGain = calculateXpGain(state.enemy.level) * rewardMult * bonusMult * xpMult * eventXpMult * gemXpMult * pbXp * combatXpPotMult * obXpMult * (1 + _cXp);
+      const goldGain = calculateGoldGain(state.enemy.level) * rewardMult * bonusMult * goldMult * eventGoldMult * gemGoldMult * pbGold * (1 + _cGold);
       const goblinTier  = GOBLIN_BASE_LEVELS[state.enemy.name]        ?? 0;
       const demonTier   = DEMON_BASE_LEVELS[state.enemy.name]         ?? 0;
       const eclipseTier = ECLIPSE_GOLEM_BASE_LEVELS[state.enemy.name] ?? 0;

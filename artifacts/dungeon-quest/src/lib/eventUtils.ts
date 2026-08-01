@@ -80,4 +80,7 @@ export function getEventCountdown(): { active: boolean; endsIn: string; startsIn
   return { active, endsIn, startsIn };
 }
 
-export const EVENT_MULTIPLIER = 5;
+/** XP multiplier during the weekend event (1.75 = +75% XP). */
+export const EVENT_XP_MULTIPLIER   = 1.75;
+/** Gold multiplier during the weekend event (2.0 = +100% Gold). */
+export const EVENT_GOLD_MULTIPLIER = 2.0;

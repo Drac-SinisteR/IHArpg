@@ -840,30 +840,67 @@ function GameContent() {
       {/* ── Right sidebar — full height, single scrollable column ── */}
       <div className="hidden md:flex flex-col flex-shrink-0 border-l overflow-hidden"
         style={{ width: '200px', borderColor: 'rgba(255,255,255,0.08)', background: '#0d1117' }}>
-        {/* One unified scroll: event box + player stats */}
+
+        {/* ── Logo corner — height synced with .topbar-shell (142px) to match left sidebar ── */}
+        <div
+          className="relative flex flex-col items-center justify-center gap-2 border-b flex-shrink-0 overflow-hidden"
+          style={{ height: '142px', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}
+        >
+          {/* Emblem — faded background, same as left sidebar player card */}
+          <img
+            src={`${import.meta.env.BASE_URL}game-emblem.webp`}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+            style={{ opacity: 0.3, transform: 'scale(1.5)', transformOrigin: 'center center' }}
+          />
+          {/* IHA Helmet Logo */}
+          <img
+            src={`${import.meta.env.BASE_URL}logo.svg`}
+            alt="IHAsolo"
+            className="relative w-14 h-14"
+            style={{ filter: 'drop-shadow(0 0 10px rgba(201,162,39,0.55))' }}
+          />
+          <span
+            className="relative text-[13px] font-black tracking-widest uppercase"
+            style={{ color: '#c9a227', textShadow: '0 0 12px rgba(201,162,39,0.5)', letterSpacing: '0.18em' }}
+          >
+            IHAsolo
+          </span>
+        </div>
+
+        {/* Scrollable: compact event card + player stats */}
         <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
-          {/* Event box — fixed height to match TopBar */}
-          <div className="flex flex-col items-center justify-center px-4 border-b flex-shrink-0"
-            style={{ height: '108px', borderColor: 'rgba(255,255,255,0.08)', background: 'rgba(13,17,23,0.4)' }}>
+
+          {/* Compact event card */}
+          <div
+            className="flex flex-col items-center justify-center px-3 py-3 border-b flex-shrink-0"
+            style={{
+              borderColor: ev.active ? 'rgba(251,191,36,0.25)' : 'rgba(255,255,255,0.06)',
+              background: ev.active ? 'rgba(40,28,5,0.55)' : 'rgba(13,17,23,0.3)',
+            }}
+          >
             {ev.active ? (
               <>
-                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#a8c0d0' }}>🌙 EVENT</div>
-                <div className="text-[30px] font-black tabular-nums leading-none mb-1" style={{ color: '#f1f5f9' }}>{ev.endsIn}</div>
-                <div className="text-[14px] font-bold mb-1" style={{ color: '#f59e0b' }}>×5 XP &amp; ×5 GOLD</div>
-                <div className="text-[14px]" style={{ color: '#a8c0d0' }}>Fri 5pm – Sun 11pm ET</div>
+                <div className="text-[11px] font-black uppercase tracking-[0.2em] mb-1" style={{ color: '#fbbf24' }}>🌙 Event Live</div>
+                <div className="text-[26px] font-black tabular-nums leading-none mb-1 font-mono" style={{ color: '#fde047', textShadow: '0 0 12px rgba(253,224,71,0.6)' }}>{ev.endsIn}</div>
+                <div className="text-[12px] font-bold" style={{ color: '#f59e0b' }}>+75% XP · ×2 Gold</div>
+                <div className="text-[11px] mt-0.5" style={{ color: 'rgba(168,192,208,0.6)' }}>ends Sun 11pm ET</div>
               </>
             ) : (
               <>
-                <div className="text-[14px] font-semibold uppercase tracking-widest mb-1" style={{ color: '#a8c0d0' }}>NEXT EVENT</div>
-                <div className="text-[24px] font-black tabular-nums leading-none mb-1" style={{ color: '#a8c0d0' }}>{ev.startsIn}</div>
-                <div className="text-[14px] font-bold mb-1" style={{ color: '#a8c0d0' }}>×5 XP &amp; ×5 GOLD</div>
-                <div className="text-[14px]" style={{ color: '#a8c0d0' }}>Fri 5pm – Sun 11pm ET</div>
+                <div className="text-[11px] font-black uppercase tracking-[0.2em] mb-1" style={{ color: '#607080' }}>Next Event</div>
+                <div className="text-[22px] font-black tabular-nums leading-none mb-1 font-mono" style={{ color: '#8aaccc' }}>{ev.startsIn}</div>
+                <div className="text-[12px] font-semibold" style={{ color: '#607080' }}>+75% XP · ×2 Gold</div>
+                <div className="text-[11px] mt-0.5" style={{ color: 'rgba(96,112,128,0.7)' }}>Fri 5pm ET</div>
               </>
             )}
           </div>
-          {/* Player stats — flows directly after event box */}
+
+          {/* Player stats — flows directly after event card */}
           <PlayerStatsPanel />
         </div>
+
         {/* Dev tools — pinned to bottom, only visible to dev accounts */}
         <RightSidebarDevTools speedMultiplier={speedMultiplier} onSpeedChange={setSpeedMultiplier} />
       </div>

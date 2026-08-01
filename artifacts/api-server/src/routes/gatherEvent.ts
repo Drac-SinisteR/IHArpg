@@ -14,12 +14,12 @@ export interface GatherEventState {
 
 /**
  * Recurring weekly event: Thursday Night Crit-Fit
- * Window: Thursday 7:00 pm ET → Friday 4:00 pm ET  (America/New_York)
- * In UTC during EDT (UTC-4): Thursday 23:00 → Friday 20:00  (21 hours)
- * In UTC during EST (UTC-5): Friday 00:00  → Friday 21:00  (21 hours)
+ * Window: Thursday 7:00 pm ET → Friday 7:00 pm ET  (America/New_York)
+ * In UTC during EDT (UTC-4): Thursday 23:00 → Friday 23:00  (24 hours)
+ * In UTC during EST (UTC-5): Friday 00:00  → Saturday 00:00  (24 hours)
  *
  * We convert "now" to America/New_York, check if we are between
- * Thursday 19:00 and Friday 16:00 ET, then compute the exact UTC
+ * Thursday 19:00 and Friday 19:00 ET, then compute the exact UTC
  * boundaries for this occurrence.
  */
 function getCritFitWindow(): { start: number; end: number } | null {
@@ -55,7 +55,7 @@ function getCritFitWindow(): { start: number; end: number } | null {
 
   const inWindow =
     (isThursday && etHour >= 19) ||
-    (isFriday   && etHour < 16);
+    (isFriday   && etHour < 19);
 
   if (!inWindow) return null;
 
@@ -105,7 +105,7 @@ function getCritFitWindow(): { start: number; end: number } | null {
 
   // Cleanest approach: use the known ET offset to get UTC timestamp.
   const startUTC = startLocal.getTime() + etOffsetMs;
-  const endUTC   = startUTC + 21 * 60 * 60 * 1000; // +21 hours = Friday 16:00 ET
+  const endUTC   = startUTC + 24 * 60 * 60 * 1000; // +24 hours = Friday 19:00 ET
 
   return { start: startUTC, end: endUTC };
 }
@@ -121,9 +121,9 @@ router.get("/active", (_req, res) => {
   res.json({
     active,
     name: "Thursday Night Crit-Fit",
-    description: "+50% Crit & +25% Omega chance while gathering",
+    description: "+50% Base Crit chance while gathering",
     critChance: 0.50,
-    omegaChance: 0.25,
+    omegaChance: 0,
     remainingMs,
     expiresAt,
   } satisfies GatherEventState);

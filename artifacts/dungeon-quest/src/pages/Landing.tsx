@@ -79,7 +79,7 @@ const FEATURES = [
   },
   {
     icon: "⚡", title: "Weekend Bonus Events",
-    desc: "Every Friday–Sunday: ×5 XP and ×5 Gold on every kill — stacks with rarity bonuses. Live countdown in the game header. The biggest grind window of the week.",
+    desc: "Every Friday–Sunday: +75% XP and +100% Gold on every kill — stacks with rarity bonuses. Live countdown in the game header. The biggest grind window of the week.",
     color: "border-lime-700/30 hover:border-lime-500/50",
   },
 ];
@@ -179,7 +179,7 @@ export function Landing() {
       <div className="relative z-10 flex items-center justify-center gap-3 py-2 border-b border-amber-500/15"
         style={{ background: "linear-gradient(90deg, transparent, rgba(201,162,39,0.06), transparent)" }}>
         <span className="text-xs text-amber-400 font-semibold tracking-wide">🌙 Weekend Event Active</span>
-        <span className="text-xs text-amber-300 font-bold">×5 XP &amp; Gold on all kills</span>
+        <span className="text-xs text-amber-300 font-bold">+75% XP &amp; +100% Gold on all kills</span>
         <span className="text-xs text-slate-200">· Every Fri–Sun</span>
       </div>
 

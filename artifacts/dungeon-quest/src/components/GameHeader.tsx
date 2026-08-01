@@ -98,7 +98,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             className="w-full text-center py-0.5 text-[12px] font-black uppercase tracking-[0.2em] event-text-shimmer"
             style={{ background: 'linear-gradient(90deg, transparent, rgba(251,191,36,0.12), transparent)', color: '#fde047', borderBottom: '1px solid rgba(251,191,36,0.2)' }}
           >
-            ⚡ BONUS WEEKEND EVENT ACTIVE — ×5 XP &amp; ×5 GOLD ⚡
+            ⚡ BONUS WEEKEND EVENT ACTIVE — +75% XP &amp; +100% GOLD ⚡
           </div>
         ) : null;
       })()}
@@ -250,7 +250,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                   className="text-3xl font-black tracking-wide leading-none"
                   style={{ color: '#fde047', textShadow: '0 0 20px rgba(253,224,71,1), 0 0 50px rgba(253,224,71,0.6), 0 0 80px rgba(253,224,71,0.3), 0 3px 6px rgba(0,0,0,1)' }}
                 >
-                  ×5 XP &amp; GOLD
+                  +75% XP · ×2 GOLD
                 </div>
 
                 {/* Pill badge — same style as zone difficulty badge */}
@@ -329,7 +329,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
                 className="text-[13px] font-black px-2.5 py-0.5 rounded-full border uppercase tracking-wide"
                 style={{ background: 'rgba(30,27,75,0.5)', borderColor: 'rgba(129,140,248,0.6)', color: '#a5b4fc', textShadow: '0 0 8px rgba(129,140,248,0.7)', boxShadow: '0 0 10px rgba(99,102,241,0.25)' }}
               >
-                ×5 XP &amp; ×5 Gold
+                +75% XP · ×2 Gold
               </span>
 
               <span className="text-[13px] font-bold" style={{ color: '#39ff14', textShadow: '0 0 8px rgba(57,255,20,0.85), 0 0 18px rgba(57,255,20,0.45)' }}>

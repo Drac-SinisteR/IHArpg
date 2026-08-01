@@ -4177,7 +4177,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Every craft awards Crafting XP. Your Crafting Level reduces the fail rate and adds a small chance of a bonus tier upgrade on gear crafts. Level up by crafting regularly.</p>
                   </div>
                 </div>
-                <Tip>Elixir + Event weekend stack multiplicatively — pop a ×5 Supreme XP Elixir during the Friday–Sunday ×5 event for a combined ×25 XP multiplier on every kill.</Tip>
+                <Tip>Elixir + Event weekend stack multiplicatively — pop a ×5 Supreme XP Elixir during the Friday–Sunday event for a combined ×8.75 XP multiplier on every kill.</Tip>
 
                 {/* ── Tier Gates ── */}
                 <div id="guide-tiergates"><SectionTitle icon="🔐" color="text-amber-400">Crafting Tier Gates</SectionTitle></div>
@@ -4266,7 +4266,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Bonus Weekend Event ── */}
                 <div id="guide-event"><SectionTitle icon="⚡" color="text-amber-300">Bonus Weekend Event</SectionTitle></div>
                 <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
-                  Every weekend a <span className="text-amber-300 font-semibold">Bonus Weekend Event</span> goes live — every kill awards <span className="text-amber-300 font-bold">×5 XP and ×5 Gold</span>. This applies to all kills: normal, rare, boss, and Beyond enemies alike. The multiplier stacks on top of rarity bonuses.
+                  Every weekend a <span className="text-amber-300 font-semibold">Bonus Weekend Event</span> goes live — every kill awards <span className="text-amber-300 font-bold">+75% XP and +100% Gold (×2)</span>. This applies to all kills: normal, rare, boss, and Beyond enemies alike. The bonus stacks on top of rarity multipliers.
                 </p>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/10">
@@ -4278,7 +4278,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="p-2.5 rounded-xl border border-yellow-700/40 bg-yellow-900/10">
                     <p className="text-xs font-black text-yellow-300 mb-1">⚡ What's Boosted</p>
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
-                      All XP and Gold from kills are multiplied by <span className="text-yellow-300 font-bold">5×</span>. Includes rare variants, zone bosses, mid-bosses, and Beyond enemies. Pit kills are <span style={{ color: G.boneDim }}>not</span> in the XP/Gold loop, so the event won't affect Soul earnings.
+                      All XP is increased by <span className="text-yellow-300 font-bold">+75%</span> and all Gold is doubled (<span className="text-yellow-300 font-bold">+100%</span>). Includes rare variants, zone bosses, mid-bosses, and Beyond enemies. Pit kills are <span style={{ color: G.boneDim }}>not</span> in the XP/Gold loop, so the event won't affect Soul earnings.
                     </p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-orange-700/40 bg-orange-900/10">
@@ -4369,7 +4369,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                               <td className="px-2.5 py-1.5" style={{ color: ev.live ? '#fca5a5' : G.boneDim }}>
                                 {ev.sun} · 11:00 pm ET
                               </td>
-                              <td className="px-2.5 py-1.5 text-right font-black" style={{ color: '#fde047' }}>×5 XP &amp; Gold</td>
+                              <td className="px-2.5 py-1.5 text-right font-black" style={{ color: '#fde047' }}>+75% XP &amp; ×2 Gold</td>
                             </tr>
                           ))}
                         </tbody>
@@ -4377,7 +4377,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     </div>
                   );
                 })()}
-                <Tip>The best time to push a new zone, farm gear, or grind rare enemies is during the event — XP and Gold gains are 5× faster. Plan your biggest grinds for the weekend.</Tip>
+                <Tip>The best time to push a new zone, farm gear, or grind rare enemies is during the event — XP is +75% and Gold is doubled. Plan your biggest grinds for the weekend.</Tip>
 
                 {/* ── Meadow Window ── */}
                 <div id="guide-meadowwindow"><SectionTitle icon="🌿" color="text-green-400">Meadow Window — Peaceful Gathering Hours</SectionTitle></div>
