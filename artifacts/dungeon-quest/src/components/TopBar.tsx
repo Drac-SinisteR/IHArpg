@@ -26,43 +26,113 @@ interface TopBarProps {
   onEventClick?: (section: string) => void;
 }
 
-/* ── pill variants ───────────────────────────────────────────── */
-const PILL = {
-  dim:    { bg: 'rgba(10,6,22,0.75)',   border: 'rgba(55,35,90,0.45)',   glow: 'none' },
-  boost:  { bg: 'rgba(100,35,195,0.13)',border: 'rgba(147,51,234,0.58)', glow: '0 0 8px rgba(147,51,234,0.22)' },
-  gold:   { bg: 'rgba(180,130,0,0.11)', border: 'rgba(234,179,8,0.52)',  glow: '0 0 8px rgba(234,179,8,0.18)' },
-  green:  { bg: 'rgba(15,90,40,0.11)',  border: 'rgba(74,222,128,0.48)', glow: '0 0 8px rgba(74,222,128,0.18)' },
-  purple: { bg: 'rgba(90,25,195,0.14)', border: 'rgba(167,139,250,0.55)',glow: '0 0 10px rgba(167,139,250,0.2)' },
-  amber:  { bg: 'rgba(140,90,0,0.14)',  border: 'rgba(251,191,36,0.52)', glow: '0 0 8px rgba(251,191,36,0.18)' },
-};
+/* ── EventCard — accent-stripe RPG status panel ─────────────── */
+interface EventCardProps {
+  icon: string;
+  name: string;
+  value: string;
+  timer?: string;
+  active: boolean;
+  /** CSS color string for the accent stripe and text highlights */
+  accent: string;
+  /** rgba string for the active background tint */
+  tint: string;
+  onClick: () => void;
+}
 
-function Pill({ v, children }: { v: keyof typeof PILL; children: React.ReactNode }) {
-  const s = PILL[v];
+function EventCard({ icon, name, value, timer, active, accent, tint, onClick }: EventCardProps) {
   return (
-    <div
-      className="flex items-center gap-1.5 px-2.5 py-[2px] rounded border whitespace-nowrap overflow-hidden"
-      style={{ background: s.bg, borderColor: s.border, boxShadow: s.glow, minWidth: 0 }}
+    <button
+      onClick={onClick}
+      style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer', display: 'block' }}
     >
-      {children}
-    </div>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'stretch',
+          borderRadius: '3px',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
+          boxShadow: active
+            ? `0 0 14px ${tint.replace('0.', '0.3').replace(', 0.', ', 0.3')}, inset 0 0 30px ${tint}`
+            : 'none',
+          border: `1px solid ${active ? accent.replace(')', ', 0.38)').replace('rgb', 'rgba') : 'rgba(255,255,255,0.06)'}`,
+          background: active ? tint : 'rgba(8,5,16,0.72)',
+          transition: 'box-shadow 0.4s, background 0.4s, border-color 0.4s',
+        }}
+      >
+        {/* Left accent stripe */}
+        <div style={{
+          width: '3px',
+          flexShrink: 0,
+          background: active ? accent : 'rgba(255,255,255,0.08)',
+          boxShadow: active ? `0 0 8px ${accent}` : 'none',
+          transition: 'background 0.4s, box-shadow 0.4s',
+        }} />
+
+        {/* Icon */}
+        <div style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          padding: '0 7px',
+          fontSize: '15px', lineHeight: 1,
+          opacity: active ? 1 : 0.28,
+          transition: 'opacity 0.4s',
+        }}>
+          {icon}
+        </div>
+
+        {/* Vertical divider */}
+        <div style={{
+          width: '1px', alignSelf: 'stretch',
+          background: active ? `${accent}44` : 'rgba(255,255,255,0.05)',
+          flexShrink: 0,
+        }} />
+
+        {/* Text block */}
+        <div style={{
+          display: 'flex', flexDirection: 'column', justifyContent: 'center',
+          gap: '1px', padding: '5px 10px 5px 8px', minWidth: 0,
+        }}>
+          {/* Name row */}
+          <span style={{
+            fontSize: '9px', fontWeight: 900, letterSpacing: '0.15em',
+            textTransform: 'uppercase',
+            color: active ? accent : 'rgba(255,255,255,0.22)',
+            transition: 'color 0.4s',
+          }}>
+            {name}
+          </span>
+          {/* Hairline separator */}
+          <div style={{
+            height: '1px', margin: '1px 0',
+            background: active ? `${accent}30` : 'rgba(255,255,255,0.05)',
+          }} />
+          {/* Value + timer row */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{
+              fontSize: '11px', fontWeight: 600,
+              color: active ? '#dde6f0' : 'rgba(255,255,255,0.22)',
+              transition: 'color 0.4s',
+            }}>
+              {value}
+            </span>
+            {timer && (
+              <span style={{
+                fontSize: '11px', fontWeight: 800,
+                color: active ? accent : 'rgba(255,255,255,0.18)',
+                fontVariantNumeric: 'tabular-nums',
+                display: 'inline-block', minWidth: '6ch', textAlign: 'right',
+                transition: 'color 0.4s',
+              }}>
+                {timer}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+    </button>
   );
 }
-
-/* Fixed-width timer span — prevents pill from resizing as digits change */
-function Timer({ text, color }: { text: string; color?: string }) {
-  return (
-    <span style={{
-      fontSize: '11px', fontWeight: 600, color: color ?? '#9880b8',
-      fontVariantNumeric: 'tabular-nums',
-      display: 'inline-block', minWidth: '6ch', textAlign: 'right',
-    }}>
-      {text}
-    </span>
-  );
-}
-
-const TAG  = { fontSize: '11px', fontWeight: 900, letterSpacing: '0.09em', textTransform: 'uppercase' as const };
-const VAL  = { fontSize: '12px', fontWeight: 700 };
 
 export const TopBar = React.memo(function TopBar({
   onOptions, optionsOpen, speedMultiplier, onSpeedChange,
@@ -90,87 +160,65 @@ export const TopBar = React.memo(function TopBar({
   const boost      = useGlobalBoost();
   const ev         = getEventCountdown();
 
-  /* ── Left petal pills: Meadow + Crit-Fit ─── */
-  const meadowPill = (
-    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('meadow')}>
-      {mw.active ? (
-        <Pill v="green">
-          <span style={{ ...TAG, color: '#4ade80' }}>🌿 Meadow Event</span>
-          <span style={{ ...VAL, color: '#86efac' }}>Open · Weakened</span>
-          {mw.endsIn && <Timer text={mw.endsIn + ' left'} color="#4ade80" />}
-        </Pill>
-      ) : (
-        <Pill v="dim">
-          <span style={{ fontSize: '11px', fontWeight: 600, color: '#2a6040' }}>🌿 Meadow Event</span>
-          <span style={{ ...VAL, color: '#3a7050' }}>starts {mw.startsIn}</span>
-        </Pill>
-      )}
-    </button>
+  /* ── Left petal cards: Meadow + Crit-Fit ─── */
+  const meadowCard = (
+    <EventCard
+      icon="🌿" name="Meadow Event"
+      active={mw.active}
+      value={mw.active ? 'Open · Weakened Enemies' : `starts ${mw.startsIn}`}
+      timer={mw.active && mw.endsIn ? mw.endsIn : undefined}
+      accent="#4ade80" tint="rgba(20,90,40,0.18)"
+      onClick={() => goEvent('meadow')}
+    />
   );
 
-  const critfitPill = (
-    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('critfit')}>
-      {gatherEvent.active && gatherEvent.remainingMs > 0 ? (
-        <Pill v="purple">
-          <span style={{ ...TAG, color: '#c4b5fd' }}>🏋️ Crit-Fit</span>
-          <span style={{ ...VAL, color: '#fde047' }}>+50% Base Crit (Gathering)</span>
-          <Timer text={fmtRemaining(gatherEvent.remainingMs) + ' left'} color="#a78bfa" />
-        </Pill>
-      ) : (
-        <Pill v="dim">
-          <span style={{ fontSize: '11px', fontWeight: 600, color: '#5040a0' }}>🏋️ Crit-Fit</span>
-          <span style={{ ...VAL, color: '#6050b0' }}>Thu 7pm – Fri 7pm ET</span>
-        </Pill>
-      )}
-    </button>
+  const critfitActive = gatherEvent.active && gatherEvent.remainingMs > 0;
+  const critfitCard = (
+    <EventCard
+      icon="🏋️" name="Thu Night Crit-Fit"
+      active={critfitActive}
+      value={critfitActive ? '+50% Base Crit · Gathering' : 'Thu 7pm – Fri 7pm ET'}
+      timer={critfitActive ? fmtRemaining(gatherEvent.remainingMs) : undefined}
+      accent="#a78bfa" tint="rgba(100,40,200,0.16)"
+      onClick={() => goEvent('critfit')}
+    />
   );
 
-  /* ── Right petal pills: Weekend + Boost (if active) + Omega ─── */
-  const weekendPill = (
-    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('boost')}>
-      {ev.active ? (
-        <Pill v="amber">
-          <span style={{ ...TAG, color: '#fbbf24' }}>🌙 Weekend Event</span>
-          <span style={{ ...VAL, color: '#fde068' }}>+75% XP · ×2 Gold</span>
-          <Timer text={ev.endsIn + ' left'} color="#fbbf24" />
-        </Pill>
-      ) : (
-        <Pill v="dim">
-          <span style={{ fontSize: '11px', fontWeight: 600, color: '#5a4010' }}>🌙 Weekend Event</span>
-          <span style={{ ...VAL, color: '#6b5020' }}>Fri 5pm – Sun 11pm ET</span>
-        </Pill>
-      )}
-    </button>
+  /* ── Right petal cards: Weekend + Boost (if active) + Omega ─── */
+  const weekendCard = (
+    <EventCard
+      icon="🌙" name="Weekend Event"
+      active={ev.active}
+      value={ev.active ? '+75% XP · ×2 Gold' : 'Fri 5pm – Sun 11pm ET'}
+      timer={ev.active ? ev.endsIn : undefined}
+      accent="#fbbf24" tint="rgba(140,90,0,0.18)"
+      onClick={() => goEvent('boost')}
+    />
   );
 
-  const boostPill = boost.active ? (
-    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('boost')}>
-      <Pill v="boost">
-        <span style={{ ...TAG, color: '#c084fc' }}>⚡ Personal Boost</span>
-        <span style={{ ...VAL, color: '#e9d5ff' }}>Speed ×6 Active</span>
-        <Timer text={fmtRemaining(boost.remainingMs) + ' left'} color="#a855f7" />
-      </Pill>
-    </button>
+  const boostCard = boost.active ? (
+    <EventCard
+      icon="⚡" name="Personal Boost"
+      active={true}
+      value="Speed ×6 Active"
+      timer={fmtRemaining(boost.remainingMs)}
+      accent="#c084fc" tint="rgba(110,40,210,0.18)"
+      onClick={() => goEvent('boost')}
+    />
   ) : null;
 
-  const omegaPill = (
-    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('omega')}>
-      {omega.active ? (
-        <Pill v="gold">
-          <span style={{ ...TAG, color: '#fde047' }}>⚡ Omega ×10</span>
-          <span style={{ ...VAL, color: '#fbbf24' }}>{omega.lastNode || 'Gathering'} · ×10 XP</span>
-          <Timer text={fmtRemaining(omega.remainingMs)} color="#fde047" />
-          {omega.stacks > 1 && (
-            <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(253,224,71,0.7)' }}>×{omega.stacks}</span>
-          )}
-        </Pill>
-      ) : (
-        <Pill v="dim">
-          <span style={{ fontSize: '11px', fontWeight: 600, color: '#5a4a10' }}>⚡ Omega ×10</span>
-          <span style={{ ...VAL, color: '#6b5820' }}>Fires on omega gather</span>
-        </Pill>
-      )}
-    </button>
+  const omegaLabel = omega.active
+    ? `${omega.lastNode || 'Gathering'} · ×10 XP${omega.stacks > 1 ? ` ×${omega.stacks}` : ''}`
+    : 'Fires on omega gather';
+  const omegaCard = (
+    <EventCard
+      icon="⚡" name="Omega ×10"
+      active={omega.active}
+      value={omegaLabel}
+      timer={omega.active ? fmtRemaining(omega.remainingMs) : undefined}
+      accent="#fde047" tint="rgba(160,120,0,0.16)"
+      onClick={() => goEvent('omega')}
+    />
   );
 
   return (
@@ -190,13 +238,11 @@ export const TopBar = React.memo(function TopBar({
         className="hidden md:flex flex-col justify-center items-end gap-[4px]"
         style={{ marginRight: '20px', zIndex: 1 }}
       >
-        {/* Meadow — fans slightly upward */}
         <div style={{ transform: 'translateY(-5px) rotate(-1.5deg)', transformOrigin: 'right center' }}>
-          {meadowPill}
+          {meadowCard}
         </div>
-        {/* Crit-Fit — fans slightly downward */}
         <div style={{ transform: 'translateY(5px) rotate(1.5deg)', transformOrigin: 'right center' }}>
-          {critfitPill}
+          {critfitCard}
         </div>
       </div>
 
@@ -226,32 +272,29 @@ export const TopBar = React.memo(function TopBar({
         className="hidden md:flex flex-col justify-center items-start gap-[4px]"
         style={{ marginLeft: '20px', zIndex: 1 }}
       >
-        {/* Weekend — fans slightly upward */}
         <div style={{ transform: 'translateY(-5px) rotate(1.5deg)', transformOrigin: 'left center' }}>
-          {weekendPill}
+          {weekendCard}
         </div>
-        {/* Personal Boost — center, only when active */}
-        {boostPill && (
+        {boostCard && (
           <div style={{ transform: 'translateY(0)', transformOrigin: 'left center' }}>
-            {boostPill}
+            {boostCard}
           </div>
         )}
-        {/* Omega — fans slightly downward */}
-        <div style={{ transform: `translateY(${boostPill ? 5 : 0}px) rotate(-1.5deg)`, transformOrigin: 'left center' }}>
-          {omegaPill}
+        <div style={{ transform: `translateY(${boostCard ? 5 : 0}px) rotate(-1.5deg)`, transformOrigin: 'left center' }}>
+          {omegaCard}
         </div>
       </div>
 
-      {/* ── Mobile: scrolling pill row ── */}
+      {/* ── Mobile: scrolling card row ── */}
       <div
         className="topbar-center flex md:hidden items-center gap-1.5 px-3 min-w-0 flex-1 overflow-x-auto"
         style={{ scrollbarWidth: 'none' }}
       >
-        {meadowPill}
-        {critfitPill}
-        {weekendPill}
-        {boostPill}
-        {omegaPill}
+        {meadowCard}
+        {critfitCard}
+        {weekendCard}
+        {boostCard}
+        {omegaCard}
       </div>
 
       {/* ── Mobile activity dots ── */}
