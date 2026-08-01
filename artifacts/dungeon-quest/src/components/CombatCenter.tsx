@@ -488,7 +488,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                   const popColor = isFail ? '#fca5a5' : isOmega ? '#fde047' : isCrit ? '#86efac' : p.materialColor;
                   const popSize  = isOmega ? 24 : isCrit ? 20 : isFail ? 15 : 17;
                   const popLabel = isFail ? '✕ Miss!' : `+${fmtGather(p.amount)} ${p.materialEmoji}${isOmega ? ' ⚡' : isCrit ? ' ✦' : ''}`;
-                  const offsetX  = ((i % 7) - 3) * 36;
+                  // 9 evenly-spaced slots so the 8th+ popup doesn't reuse slot 0
+                  const offsetX  = ((i % 9) - 4) * 28;
                   return (
                     <motion.div
                       key={p.id}

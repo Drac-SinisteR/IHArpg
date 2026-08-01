@@ -791,7 +791,7 @@
 }
 
 .float-number-crit { animation: float-crit 1.6s ease-out forwards; }
-.float-number      { animation: float-normal 1.2s ease-out forwards; }
+/* .float-number animation is defined above (float-number keyframes with scale bounce) */
 
 @keyframes crit-flash {
   0%   { background: rgba(253,224,71,0); }

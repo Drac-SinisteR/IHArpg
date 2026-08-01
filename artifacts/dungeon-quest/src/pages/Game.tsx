@@ -159,7 +159,7 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, 
     <>
       {showResetModal && <ResetConfirmModal onConfirm={() => { setShowResetModal(false); onClose(); resetGame(); }} onCancel={() => setShowResetModal(false)} />}
       <div className="fixed inset-0 z-40" onClick={onClose} />
-      <div className="options-panel-mobile absolute top-12 right-3 z-50 w-60 bg-card border border-border rounded-xl shadow-2xl p-4 flex flex-col gap-3">
+      <div className="options-panel-mobile absolute top-12 right-3 z-50 w-60 bg-card border border-border rounded-xl shadow-2xl p-4 flex flex-col gap-3 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 60px)' }}>
         <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">⚙ Options</div>
         <div className="flex flex-col gap-2">
           <Toggle label="Animations" enabled={animationsEnabled} onToggle={onToggleAnimations} />

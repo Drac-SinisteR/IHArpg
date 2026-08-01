@@ -18,16 +18,19 @@ function InlineItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number)
     return () => clearTimeout(t);
   }, [num.id, onDone]);
 
-  // Slight random horizontal spread so rapid hits don't perfectly overlap
-  const jitter = ((num.x - 50) / 50) * 18; // –18 … +18 px
+  // Horizontal spread centred at 50%: wider jitter so rapid hits fan out
+  const jitter = ((num.x - 50) / 50) * 28; // –28 … +28 px
+
+  // Vertical stagger: cycle through 5 offsets so consecutive numbers
+  // start at different Y positions and don't stack on top of each other
+  const yStagger = (num.id % 5) * 7; // 0, 7, 14, 21, 28 px lower each cycle
 
   if (num.isCrit) {
     const color = num.isPlayer ? 'text-red-200' : 'text-yellow-200';
     return (
-      // Outer div: centers horizontally; inner div: runs the Y animation
       <div
         className="absolute pointer-events-none select-none"
-        style={{ left: `calc(50% + ${jitter}px)`, top: '38%', zIndex: 20 }}
+        style={{ left: `calc(50% + ${jitter}px)`, top: `calc(36% + ${yStagger}px)`, zIndex: 20 }}
       >
         <div style={{ transform: 'translateX(-50%)' }}>
           <div className={`float-number-crit ${color}`}>
@@ -63,7 +66,7 @@ function InlineItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number)
   return (
     <div
       className="absolute pointer-events-none select-none"
-      style={{ left: `calc(50% + ${jitter}px)`, top: '44%', zIndex: 20 }}
+      style={{ left: `calc(50% + ${jitter}px)`, top: `calc(42% + ${yStagger}px)`, zIndex: 20 }}
     >
       <div style={{ transform: 'translateX(-50%)' }}>
         <div className={`float-number ${color} text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]`}>
@@ -81,16 +84,20 @@ function PortalItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number)
     return () => clearTimeout(t);
   }, [num.id, onDone]);
 
+  // Map the random x (0-100) into viewport left %, centred in each half
   const viewportX = num.isPlayer
     ? 5  + (num.x - 30) * 0.5   // 30→5%,  70→25%
     : 65 + (num.x - 30) * 0.5;  // 30→65%, 70→85%
+
+  // Vertical stagger: cycle through 4 offsets so stacked hits fan vertically
+  const yOff = (num.id % 4) * 12; // 0, 12, 24, 36 px lower each cycle
 
   if (num.isCrit) {
     const color = num.isPlayer ? 'text-red-200' : 'text-yellow-200';
     return (
       <div
         className={`float-number-crit absolute pointer-events-none select-none ${color}`}
-        style={{ left: `${viewportX}%`, bottom: '55%' }}
+        style={{ left: `${viewportX}%`, bottom: `calc(55% - ${yOff}px)` }}
       >
         <div className="flex flex-col items-center gap-0.5">
           <span
@@ -122,7 +129,7 @@ function PortalItem({ num, onDone }: { num: FloatingNumber; onDone: (id: number)
   return (
     <div
       className={`float-number absolute ${color} text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] pointer-events-none select-none`}
-      style={{ left: `${viewportX}%`, bottom: '60%' }}
+      style={{ left: `${viewportX}%`, bottom: `calc(60% - ${yOff}px)` }}
     >
       -{fmtDmg(num.value)}
     </div>
