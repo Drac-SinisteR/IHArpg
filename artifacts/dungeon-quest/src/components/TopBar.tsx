@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useGame } from '@/game/useGame';
 import { useGlobalBoost } from '@/hooks/useGlobalBoost';
 import { getMeadowWindowInfo, getMeadowTestEventInfo } from '@/lib/meadowWindowUtils';
 import { useOmegaBoost } from '@/hooks/useOmegaBoost';
 import { ZONES } from '@/game/data';
-import { CloudSaveStatus } from './CloudSaveStatus';
 import { getEventCountdown } from '@/lib/eventUtils';
 
 function fmtRemaining(ms: number): string {
@@ -30,13 +29,11 @@ interface TopBarProps {
 /* ── pill variants ───────────────────────────────────────────── */
 const PILL = {
   dim:    { bg: 'rgba(10,6,22,0.75)',   border: 'rgba(55,35,90,0.45)',   glow: 'none' },
-  event:  { bg: 'rgba(160,15,45,0.13)', border: 'rgba(220,38,80,0.58)',  glow: '0 0 8px rgba(220,38,80,0.18)' },
   boost:  { bg: 'rgba(100,35,195,0.13)',border: 'rgba(147,51,234,0.58)', glow: '0 0 8px rgba(147,51,234,0.22)' },
   gold:   { bg: 'rgba(180,130,0,0.11)', border: 'rgba(234,179,8,0.52)',  glow: '0 0 8px rgba(234,179,8,0.18)' },
   green:  { bg: 'rgba(15,90,40,0.11)',  border: 'rgba(74,222,128,0.48)', glow: '0 0 8px rgba(74,222,128,0.18)' },
   purple: { bg: 'rgba(90,25,195,0.14)', border: 'rgba(167,139,250,0.55)',glow: '0 0 10px rgba(167,139,250,0.2)' },
   amber:  { bg: 'rgba(140,90,0,0.14)',  border: 'rgba(251,191,36,0.52)', glow: '0 0 8px rgba(251,191,36,0.18)' },
-  beta:   { bg: 'rgba(180,0,40,0.13)',  border: 'rgba(239,68,68,0.58)',  glow: '0 0 8px rgba(239,68,68,0.2)' },
 };
 
 function Pill({ v, children }: { v: keyof typeof PILL; children: React.ReactNode }) {
@@ -51,29 +48,21 @@ function Pill({ v, children }: { v: keyof typeof PILL; children: React.ReactNode
   );
 }
 
-/* Fixed-width timer span so the pill never resizes as the countdown changes */
+/* Fixed-width timer span — prevents pill from resizing as digits change */
 function Timer({ text, color }: { text: string; color?: string }) {
   return (
-    <span
-      style={{
-        fontSize: '11px',
-        fontWeight: 600,
-        color: color ?? '#9880b8',
-        fontVariantNumeric: 'tabular-nums',
-        display: 'inline-block',
-        minWidth: '6ch',
-        textAlign: 'right',
-      }}
-    >
+    <span style={{
+      fontSize: '11px', fontWeight: 600, color: color ?? '#9880b8',
+      fontVariantNumeric: 'tabular-nums',
+      display: 'inline-block', minWidth: '6ch', textAlign: 'right',
+    }}>
       {text}
     </span>
   );
 }
 
-/* Predetermined inactive order (shown dim at the end) */
-const INACTIVE_ORDER: Record<string, number> = {
-  meadow: 0, critfit: 1, weekend: 2, boost: 3, omega: 4,
-};
+const TAG  = { fontSize: '11px', fontWeight: 900, letterSpacing: '0.09em', textTransform: 'uppercase' as const };
+const VAL  = { fontSize: '12px', fontWeight: 700 };
 
 export const TopBar = React.memo(function TopBar({
   onOptions, optionsOpen, speedMultiplier, onSpeedChange,
@@ -90,185 +79,191 @@ export const TopBar = React.memo(function TopBar({
     return () => clearInterval(id);
   }, []);
 
+  // suppress unused-variable warnings
   void onOptions; void optionsOpen; void speedMultiplier; void onSpeedChange;
+  void announcementsEnabled; void shadowMode; void onShadowToggle;
   const goEvent = onEventClick ?? (() => {});
 
-  const mw        = getMeadowWindowInfo();
+  const mw         = getMeadowWindowInfo();
   const meadowTest = getMeadowTestEventInfo();
-  const omega     = useOmegaBoost();
-  const boost     = useGlobalBoost();
-  const ev        = getEventCountdown();
+  const omega      = useOmegaBoost();
+  const boost      = useGlobalBoost();
+  const ev         = getEventCountdown();
 
-  const TAG  = { fontSize: '11px', fontWeight: 900, letterSpacing: '0.09em', textTransform: 'uppercase' as const };
-  const VAL  = { fontSize: '12px', fontWeight: 700 };
-
-  /* ── Track activation order ─────────────────────────────────── */
-  const activationOrder = useRef<Record<string, number>>({});
-
-  const activeStates: Record<string, boolean> = {
-    meadow:  mw.active,
-    critfit: gatherEvent.active && gatherEvent.remainingMs > 0,
-    weekend: ev.active,
-    boost:   boost.active,
-    omega:   omega.active,
-  };
-
-  // Record timestamps when events first go active; clear when they go inactive
-  Object.entries(activeStates).forEach(([key, isActive]) => {
-    if (isActive && activationOrder.current[key] == null) {
-      activationOrder.current[key] = Date.now();
-    } else if (!isActive && activationOrder.current[key] != null) {
-      delete activationOrder.current[key];
-    }
-  });
-
-  /* ── Build pill definitions ──────────────────────────────────── */
-  type PillDef = { key: string; active: boolean; node: React.ReactNode };
-
-  const pillDefs: PillDef[] = [
-    {
-      key: 'meadow',
-      active: mw.active,
-      node: mw.active ? (
-        <button key="meadow" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('meadow')}>
-          <Pill v="green">
-            <span style={{ ...TAG, color: '#4ade80' }}>🌿 Meadow Event</span>
-            <span style={{ ...VAL, color: '#86efac' }}>Open · Weakened Enemies</span>
-            {mw.endsIn && <Timer text={mw.endsIn + ' left'} color="#4ade80" />}
-          </Pill>
-        </button>
+  /* ── Left petal pills: Meadow + Crit-Fit ─── */
+  const meadowPill = (
+    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('meadow')}>
+      {mw.active ? (
+        <Pill v="green">
+          <span style={{ ...TAG, color: '#4ade80' }}>🌿 Meadow Event</span>
+          <span style={{ ...VAL, color: '#86efac' }}>Open · Weakened</span>
+          {mw.endsIn && <Timer text={mw.endsIn + ' left'} color="#4ade80" />}
+        </Pill>
       ) : (
-        <button key="meadow" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('meadow')}>
-          <Pill v="dim">
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#2a6040' }}>🌿 Meadow Event</span>
-            <span style={{ ...VAL, color: '#3a7050' }}>starts {mw.startsIn}</span>
-          </Pill>
-        </button>
-      ),
-    },
-    {
-      key: 'critfit',
-      active: gatherEvent.active && gatherEvent.remainingMs > 0,
-      node: gatherEvent.active && gatherEvent.remainingMs > 0 ? (
-        <button key="critfit" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('critfit')}>
-          <Pill v="purple">
-            <span style={{ ...TAG, color: '#c4b5fd' }}>🏋️ Crit-Fit</span>
-            <span style={{ ...VAL, color: '#fde047' }}>+50% Base Crit (Gathering)</span>
-            <Timer text={fmtRemaining(gatherEvent.remainingMs) + ' left'} color="#a78bfa" />
-          </Pill>
-        </button>
-      ) : (
-        <button key="critfit" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('critfit')}>
-          <Pill v="dim">
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#5040a0' }}>🏋️ Crit-Fit</span>
-            <span style={{ ...VAL, color: '#6050b0' }}>Thu 7pm – Fri 7pm ET</span>
-          </Pill>
-        </button>
-      ),
-    },
-    {
-      key: 'weekend',
-      active: ev.active,
-      node: ev.active ? (
-        <button key="weekend" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('boost')}>
-          <Pill v="amber">
-            <span style={{ ...TAG, color: '#fbbf24' }}>🌙 Weekend Event</span>
-            <span style={{ ...VAL, color: '#fde068' }}>+75% XP · ×2 Gold</span>
-            <Timer text={ev.endsIn + ' left'} color="#fbbf24" />
-          </Pill>
-        </button>
-      ) : (
-        <button key="weekend" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('boost')}>
-          <Pill v="dim">
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#5a4010' }}>🌙 Weekend Event</span>
-            <span style={{ ...VAL, color: '#6b5020' }}>Fri 5pm – Sun 11pm ET</span>
-          </Pill>
-        </button>
-      ),
-    },
-    {
-      key: 'boost',
-      active: boost.active,
-      node: boost.active ? (
-        <button key="boost" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('boost')}>
-          <Pill v="boost">
-            <span style={{ ...TAG, color: '#c084fc' }}>⚡ Personal Boost</span>
-            <span style={{ ...VAL, color: '#e9d5ff' }}>Speed ×6 Active</span>
-            <Timer text={fmtRemaining(boost.remainingMs) + ' left'} color="#a855f7" />
-          </Pill>
-        </button>
-      ) : null,
-    },
-    {
-      key: 'omega',
-      active: omega.active,
-      node: omega.active ? (
-        <button key="omega" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('omega')}>
-          <Pill v="gold">
-            <span style={{ ...TAG, color: '#fde047' }}>⚡ Omega ×10</span>
-            <span style={{ ...VAL, color: '#fbbf24' }}>{omega.lastNode || 'Gathering'} · ×10 XP · All Players</span>
-            <Timer text={fmtRemaining(omega.remainingMs)} color="#fde047" />
-            {omega.stacks > 1 && (
-              <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(253,224,71,0.7)', letterSpacing: '0.06em' }}>×{omega.stacks} stacks</span>
-            )}
-          </Pill>
-        </button>
-      ) : (
-        <button key="omega" className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('omega')}>
-          <Pill v="dim">
-            <span style={{ fontSize: '11px', fontWeight: 600, color: '#5a4a10' }}>⚡ Omega ×10</span>
-            <span style={{ ...VAL, color: '#6b5820' }}>Fires on omega gather</span>
-          </Pill>
-        </button>
-      ),
-    },
-  ];
+        <Pill v="dim">
+          <span style={{ fontSize: '11px', fontWeight: 600, color: '#2a6040' }}>🌿 Meadow Event</span>
+          <span style={{ ...VAL, color: '#3a7050' }}>starts {mw.startsIn}</span>
+        </Pill>
+      )}
+    </button>
+  );
 
-  /* ── Sort: active first (by activation time asc), inactive in fixed order ── */
-  const sorted = [...pillDefs].sort((a, b) => {
-    if (a.active && b.active) {
-      return (activationOrder.current[a.key] ?? 0) - (activationOrder.current[b.key] ?? 0);
-    }
-    if (a.active) return -1;
-    if (b.active) return 1;
-    return (INACTIVE_ORDER[a.key] ?? 99) - (INACTIVE_ORDER[b.key] ?? 99);
-  });
+  const critfitPill = (
+    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('critfit')}>
+      {gatherEvent.active && gatherEvent.remainingMs > 0 ? (
+        <Pill v="purple">
+          <span style={{ ...TAG, color: '#c4b5fd' }}>🏋️ Crit-Fit</span>
+          <span style={{ ...VAL, color: '#fde047' }}>+50% Base Crit (Gathering)</span>
+          <Timer text={fmtRemaining(gatherEvent.remainingMs) + ' left'} color="#a78bfa" />
+        </Pill>
+      ) : (
+        <Pill v="dim">
+          <span style={{ fontSize: '11px', fontWeight: 600, color: '#5040a0' }}>🏋️ Crit-Fit</span>
+          <span style={{ ...VAL, color: '#6050b0' }}>Thu 7pm – Fri 7pm ET</span>
+        </Pill>
+      )}
+    </button>
+  );
+
+  /* ── Right petal pills: Weekend + Boost (if active) + Omega ─── */
+  const weekendPill = (
+    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('boost')}>
+      {ev.active ? (
+        <Pill v="amber">
+          <span style={{ ...TAG, color: '#fbbf24' }}>🌙 Weekend Event</span>
+          <span style={{ ...VAL, color: '#fde068' }}>+75% XP · ×2 Gold</span>
+          <Timer text={ev.endsIn + ' left'} color="#fbbf24" />
+        </Pill>
+      ) : (
+        <Pill v="dim">
+          <span style={{ fontSize: '11px', fontWeight: 600, color: '#5a4010' }}>🌙 Weekend Event</span>
+          <span style={{ ...VAL, color: '#6b5020' }}>Fri 5pm – Sun 11pm ET</span>
+        </Pill>
+      )}
+    </button>
+  );
+
+  const boostPill = boost.active ? (
+    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('boost')}>
+      <Pill v="boost">
+        <span style={{ ...TAG, color: '#c084fc' }}>⚡ Personal Boost</span>
+        <span style={{ ...VAL, color: '#e9d5ff' }}>Speed ×6 Active</span>
+        <Timer text={fmtRemaining(boost.remainingMs) + ' left'} color="#a855f7" />
+      </Pill>
+    </button>
+  ) : null;
+
+  const omegaPill = (
+    <button className="text-left" style={{ background: 'none', border: 'none', padding: 0, cursor: 'pointer' }} onClick={() => goEvent('omega')}>
+      {omega.active ? (
+        <Pill v="gold">
+          <span style={{ ...TAG, color: '#fde047' }}>⚡ Omega ×10</span>
+          <span style={{ ...VAL, color: '#fbbf24' }}>{omega.lastNode || 'Gathering'} · ×10 XP</span>
+          <Timer text={fmtRemaining(omega.remainingMs)} color="#fde047" />
+          {omega.stacks > 1 && (
+            <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(253,224,71,0.7)' }}>×{omega.stacks}</span>
+          )}
+        </Pill>
+      ) : (
+        <Pill v="dim">
+          <span style={{ fontSize: '11px', fontWeight: 600, color: '#5a4a10' }}>⚡ Omega ×10</span>
+          <span style={{ ...VAL, color: '#6b5820' }}>Fires on omega gather</span>
+        </Pill>
+      )}
+    </button>
+  );
 
   return (
     <div
-      className="topbar-shell flex-shrink-0 flex items-center gap-0 border-b"
+      className="topbar-shell flex-shrink-0 flex items-center justify-center border-b"
       style={{
         background: 'linear-gradient(180deg, #0a0612 0%, #07040e 100%)',
         borderColor: 'rgba(120,35,185,0.48)',
         boxShadow: '0 1px 0 rgba(180,20,80,0.18)',
+        overflow: 'visible',
+        position: 'relative',
       }}
     >
-      {/* ── Center — logo + event pills ── */}
-      <div className="topbar-center flex-1 flex items-center gap-3 px-4 min-w-0 overflow-hidden">
 
-        {/* Logo */}
+      {/* ── Left petals: Meadow + Crit-Fit ── */}
+      <div
+        className="hidden md:flex flex-col justify-center items-end gap-[4px]"
+        style={{ marginRight: '20px', zIndex: 1 }}
+      >
+        {/* Meadow — fans slightly upward */}
+        <div style={{ transform: 'translateY(-5px) rotate(-1.5deg)', transformOrigin: 'right center' }}>
+          {meadowPill}
+        </div>
+        {/* Crit-Fit — fans slightly downward */}
+        <div style={{ transform: 'translateY(5px) rotate(1.5deg)', transformOrigin: 'right center' }}>
+          {critfitPill}
+        </div>
+      </div>
+
+      {/* ── Center: IHA logo — overflows header by ~15px top and bottom ── */}
+      <div
+        className="topbar-logo hidden md:block relative flex-shrink-0"
+        style={{ width: '258px', height: '142px', overflow: 'visible', zIndex: 2 }}
+      >
         <img
           src={`${import.meta.env.BASE_URL}game-logo.webp`}
           alt="Incremental Hero Adventure"
-          style={{ height: '108px', width: 'auto', objectFit: 'contain', flexShrink: 0 }}
-          className="select-none hidden md:block"
+          className="select-none pointer-events-none"
+          style={{
+            position: 'absolute',
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -50%)',
+            height: '172px',
+            width: 'auto',
+            filter: 'drop-shadow(0 0 24px rgba(201,162,39,0.40)) drop-shadow(0 6px 20px rgba(0,0,0,0.85))',
+          }}
         />
+      </div>
 
-        {/* ── Desktop pills — sorted, stable layout ── */}
-        <div
-          className="hidden md:flex flex-wrap items-start content-start gap-[3px] min-w-0"
-          style={{ flex: '1 1 0', minWidth: 0, alignContent: 'center' }}
-        >
-          {sorted.map(p => p.node)}
+      {/* ── Right petals: Weekend + Boost (if active) + Omega ── */}
+      <div
+        className="hidden md:flex flex-col justify-center items-start gap-[4px]"
+        style={{ marginLeft: '20px', zIndex: 1 }}
+      >
+        {/* Weekend — fans slightly upward */}
+        <div style={{ transform: 'translateY(-5px) rotate(1.5deg)', transformOrigin: 'left center' }}>
+          {weekendPill}
         </div>
+        {/* Personal Boost — center, only when active */}
+        {boostPill && (
+          <div style={{ transform: 'translateY(0)', transformOrigin: 'left center' }}>
+            {boostPill}
+          </div>
+        )}
+        {/* Omega — fans slightly downward */}
+        <div style={{ transform: `translateY(${boostPill ? 5 : 0}px) rotate(-1.5deg)`, transformOrigin: 'left center' }}>
+          {omegaPill}
+        </div>
+      </div>
 
-        {/* ── Mobile dots ── */}
-        <div className="flex md:hidden items-center gap-1.5 flex-wrap">
-          <span title={mw.active ? 'Meadow Event open' : `Meadow starts ${mw.startsIn}`} style={{ width: 10, height: 10, borderRadius: '50%', background: mw.active ? '#4ade80' : '#0d2018', display: 'inline-block', boxShadow: mw.active ? '0 0 5px #4ade8088' : 'none' }} />
-          {meadowTest.active && <span title="Crit Testing Event" style={{ width: 10, height: 10, borderRadius: '50%', background: '#a78bfa', display: 'inline-block', boxShadow: '0 0 5px #a78bfa88' }} />}
-          {ev.active && <span title="Weekend Event active" style={{ width: 10, height: 10, borderRadius: '50%', background: '#fbbf24', display: 'inline-block', boxShadow: '0 0 5px #fbbf2488' }} />}
-          {omega.active && <span title="Omega ×10 active" style={{ width: 10, height: 10, borderRadius: '50%', background: '#fde047', display: 'inline-block', boxShadow: '0 0 5px #fde04788' }} />}
-        </div>
+      {/* ── Mobile: scrolling pill row ── */}
+      <div
+        className="topbar-center flex md:hidden items-center gap-1.5 px-3 min-w-0 flex-1 overflow-x-auto"
+        style={{ scrollbarWidth: 'none' }}
+      >
+        {meadowPill}
+        {critfitPill}
+        {weekendPill}
+        {boostPill}
+        {omegaPill}
+      </div>
+
+      {/* ── Mobile activity dots ── */}
+      <div className="flex md:hidden items-center gap-1.5 px-3 flex-shrink-0">
+        <span title={mw.active ? 'Meadow Event open' : `Meadow starts ${mw.startsIn}`}
+          style={{ width: 10, height: 10, borderRadius: '50%', background: mw.active ? '#4ade80' : '#0d2018', display: 'inline-block', boxShadow: mw.active ? '0 0 5px #4ade8088' : 'none' }} />
+        {meadowTest.active && <span title="Crit Testing Event"
+          style={{ width: 10, height: 10, borderRadius: '50%', background: '#a78bfa', display: 'inline-block', boxShadow: '0 0 5px #a78bfa88' }} />}
+        {ev.active && <span title="Weekend Event active"
+          style={{ width: 10, height: 10, borderRadius: '50%', background: '#fbbf24', display: 'inline-block', boxShadow: '0 0 5px #fbbf2488' }} />}
+        {omega.active && <span title="Omega ×10 active"
+          style={{ width: 10, height: 10, borderRadius: '50%', background: '#fde047', display: 'inline-block', boxShadow: '0 0 5px #fde04788' }} />}
       </div>
 
     </div>
