@@ -144,11 +144,11 @@ function Toggle({ label, enabled, onToggle, note }: { label: string; enabled: bo
   );
 }
 
-function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, showCombatDrop, showCombatNodes, onToggleAnimations, onToggleSounds, onToggleAnnouncements, onToggleCombatDrop, onToggleCombatNodes, onClose }: {
+function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, showCombatDrop, showCombatNodes, showPopups, onToggleAnimations, onToggleSounds, onToggleAnnouncements, onToggleCombatDrop, onToggleCombatNodes, onTogglePopups, onClose }: {
   animationsEnabled: boolean; soundsEnabled: boolean; announcementsEnabled: boolean;
-  showCombatDrop: boolean; showCombatNodes: boolean;
+  showCombatDrop: boolean; showCombatNodes: boolean; showPopups: boolean;
   onToggleAnimations: () => void; onToggleSounds: () => void; onToggleAnnouncements: () => void;
-  onToggleCombatDrop: () => void; onToggleCombatNodes: () => void; onClose: () => void;
+  onToggleCombatDrop: () => void; onToggleCombatNodes: () => void; onTogglePopups: () => void; onClose: () => void;
 }) {
   const { saveGame, resetGame, setHeroImage, heroImage } = useGame();
   const { signOut } = useClerk();
@@ -165,6 +165,7 @@ function OptionsPanel({ animationsEnabled, soundsEnabled, announcementsEnabled, 
           <Toggle label="Animations" enabled={animationsEnabled} onToggle={onToggleAnimations} />
           <Toggle label="Sounds" enabled={soundsEnabled} onToggle={onToggleSounds} note="(coming soon)" />
           <Toggle label="World Announcements" enabled={announcementsEnabled} onToggle={onToggleAnnouncements} />
+          <Toggle label="Floating Popups" enabled={showPopups} onToggle={onTogglePopups} />
         </div>
         <div className="border-t border-border pt-2 flex flex-col gap-1.5">
           <div className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Combat UI</div>
@@ -653,11 +654,15 @@ function GameContent() {
   }, []);
   const [showCombatDrop, setShowCombatDrop] = useState(() => localStorage.getItem('dq-combat-drop') !== 'false');
   const [showCombatNodes, setShowCombatNodes] = useState(() => localStorage.getItem('dq-combat-nodes') !== 'false');
+  const [showPopups, setShowPopups] = useState(() => localStorage.getItem('dq-popups') !== 'false');
   const toggleCombatDrop = useCallback(() => {
     setShowCombatDrop(v => { const n = !v; localStorage.setItem('dq-combat-drop', String(n)); return n; });
   }, []);
   const toggleCombatNodes = useCallback(() => {
     setShowCombatNodes(v => { const n = !v; localStorage.setItem('dq-combat-nodes', String(n)); return n; });
+  }, []);
+  const togglePopups = useCallback(() => {
+    setShowPopups(v => { const n = !v; localStorage.setItem('dq-popups', String(n)); return n; });
   }, []);
 
   const skyFortressUnlocked =
@@ -729,22 +734,24 @@ function GameContent() {
               announcementsEnabled={announcementsEnabled}
               showCombatDrop={showCombatDrop}
               showCombatNodes={showCombatNodes}
+              showPopups={showPopups}
               onToggleAnimations={toggleAnimations}
               onToggleSounds={toggleSounds}
               onToggleAnnouncements={toggleAnnouncements}
               onToggleCombatDrop={toggleCombatDrop}
               onToggleCombatNodes={toggleCombatNodes}
+              onTogglePopups={togglePopups}
               onClose={() => setOptionsOpen(false)}
             />
           )}
         </div>
 
-        {/* Fixed overlays — sit above everything */}
-        <LevelUpPopup />
-        <GatherLevelUpPopup />
-        <RareDropPopup />
-        <GemDropPopup />
-        <CraftFailPopup />
+        {/* Fixed overlays — sit above everything, gated by Floating Popups toggle */}
+        {showPopups && <LevelUpPopup />}
+        {showPopups && <GatherLevelUpPopup />}
+        {showPopups && <RareDropPopup />}
+        {showPopups && <GemDropPopup />}
+        {showPopups && <CraftFailPopup />}
 
         {/* Zone + Event row */}
         <ZoneEventRow onTower={() => setActiveTab('🏰 Zone Tower')} />
@@ -753,7 +760,7 @@ function GameContent() {
         <div className="flex flex-col md:flex-row md:flex-1 md:min-h-0 md:min-w-0">
           {/* Always mounted so auto-attack/gather keeps running — hidden when a tab is open */}
           <div className={activeTab !== null ? 'hidden' : 'flex flex-col mobile-combat-area md:flex-1 md:min-w-0 overflow-hidden'}>
-            <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} announcementsEnabled={announcementsEnabled} />
+            <CombatCenter autoAttack={autoAttack} setAutoAttack={setAutoAttack} speedMultiplier={effectiveSpeed} showCombatDrop={showCombatDrop} showCombatNodes={showCombatNodes} announcementsEnabled={announcementsEnabled} showPopups={showPopups} />
           </div>
           {activeTab !== null && (
             <div className="tab-panel-wrapper md:flex-1 md:min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}>

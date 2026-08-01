@@ -3693,6 +3693,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       { label: 'The Pit',   anchor: 'pit'       },
                       { label: 'Titles',    anchor: 'titles'    },
                       { label: 'Beyond',    anchor: 'beyond'    },
+                      { label: '⚙ Options', anchor: 'options'   },
                       { label: '🌑 Shadow', anchor: 'shadow'    },
                       { label: '💎 Premium', anchor: 'premium'  },
                     ].map(s => (
@@ -3743,6 +3744,8 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="flex flex-col gap-1">
                     <StatRow label="ATK button"   value="One exchange per click"   sub="You hit → enemy hits back" />
                     <StatRow label="AUTO toggle"  value="Hands-free auto-attack"   sub="Repeats on a timer" />
+                    <StatRow label="🔒 DB Lock"   value="Lock onto current enemy"  sub="Respawns same enemy every time" />
+                    <StatRow label="+N Lv badge"  value="Hunter kill bonus (÷500)" sub="Shown in combat header" />
                     <StatRow label="🧪 Potion"    value="Tiered HP restore"        sub="Max 3 held at once" />
                     <StatRow label="⚡ ATK Surge" value="+50 flat ATK, 60 sec"     sub="Renews each session/respawn" />
                     <StatRow label="💚 Post-kill" value="Heal 1–30% max HP"        sub="Automatic after every kill" />
@@ -3758,7 +3761,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     </p>
                     <div className="h-px my-1" style={{ background: 'rgba(74,98,120,0.25)' }} />
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>
-                      Use <Kbd>AUTO</Kbd> + <Kbd>HUNT</Kbd> target for efficient grinding. Set a HUNT target in the 🏹 Hunter's DB to always respawn on the same enemy.
+                      Use <Kbd>AUTO</Kbd> + <Kbd>🔒 DB Lock</Kbd> for efficient grinding — the lock button (right of the kill counter) pins combat to the current enemy so every respawn returns to the same target. Alternatively set a HUNT target in the 🏹 Hunter's DB tab. Your <span style={{ color: '#39ff14', fontWeight: 700 }}>+N Lv</span> hunter bonus (1 per 500 kills) is shown as a neon badge next to the kill count.
                     </p>
                   </div>
                 </div>
@@ -4546,6 +4549,32 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </div>
                 <Warn>Beyond zones have no kill quota — you fight the same legendary enemies indefinitely. Only players at the peak of progression should attempt them.</Warn>
                 {/* ── Shadow Mode ── */}
+                {/* ── Options & Display ── */}
+                <div id="guide-options"><SectionTitle icon="⚙" color="text-slate-300">Options &amp; Display Settings</SectionTitle></div>
+                <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
+                  Open the <span className="font-semibold" style={{ color: G.bone }}>⚙ gear icon</span> in the top-right (or the Settings entry at the bottom of the sidebar) to access all display and combat UI toggles. Every setting is saved to your browser and persists between sessions.
+                </p>
+                <div className="grid grid-cols-2 gap-1.5 mb-2">
+                  <StatRow label="Animations"       value="On / Off"  sub="All in-game motion & CSS anims" />
+                  <StatRow label="Sounds"           value="On / Off"  sub="(coming soon)" />
+                  <StatRow label="World Announcements" value="On / Off" sub="Server-wide event banners" />
+                  <StatRow label="Floating Popups"  value="On / Off"  sub="Damage #s, level-up, drops, OMEGA" />
+                  <StatRow label="Last Drop Card"   value="On / Off"  sub="Recent combat drop panel" />
+                  <StatRow label="Node Spawns"      value="On / Off"  sub="Field-node cards in combat view" />
+                </div>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  <div className="p-2.5 rounded-xl border border-emerald-600/30 bg-emerald-950/20">
+                    <p className="text-xs font-black text-emerald-300 mb-1">📊 Floating Popups OFF</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Silences every in-game overlay at once: damage numbers, CRIT / OMEGA banners, gather floats, level-up popups, rare-drop alerts, gem drop and craft-fail toasts. Useful when you want a clean screen during long AFK sessions.</p>
+                  </div>
+                  <div className="p-2.5 rounded-xl" style={{ border: G.rowBdr, background: G.rowBg }}>
+                    <p className="text-xs font-black mb-1" style={{ color: G.bone }}>💾 Save Game</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>The <span className="font-semibold" style={{ color: G.bone }}>💾 Save Game</span> button in Options triggers an immediate cloud save. Your progress is also auto-saved to the cloud every 60 seconds and locally on every action. The cloud save indicator in the top bar shows the last save time.</p>
+                  </div>
+                </div>
+                <Tip>All toggles in Options persist per browser. If you switch devices your cloud save carries your progress but display preferences reset to their defaults.</Tip>
+
+                {/* ── Shadow Mode ── */}
                 <div id="guide-shadow"><SectionTitle icon="🌑" color="text-red-400">Shadow Mode — Relax &amp; Auto in the Dark</SectionTitle></div>
                 <p className="text-xs mb-3 leading-relaxed" style={{ color: G.boneDim }}>
                   See the glowing <span className="text-red-400 font-semibold">🌑 Shadow button</span> fixed in the bottom-right corner of your screen? That's Shadow Mode. One tap plunges the entire game into near-total darkness — a deep black and dark gray shroud that dims everything on your monitor. The Shadow button itself stays fully lit with its eerie cosmic red glow, so you can always find it.
@@ -5273,6 +5302,16 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
               <div className="px-1 pt-2">
+
+                <Entry date="Aug 1 2026" title="DB Lock · Hunter Badge · Popup Controls · Layout" tag="Update" tagColor="#34d399">
+                  <Li><Hi>🔒 DB Lock button</Hi> added to the combat area (right of kill count) — tap to lock combat onto the current enemy so every respawn stays on the same target. Glows neon green when active; tap again to unlock.</Li>
+                  <Li><Hi>+N Lv hunter bonus badge</Hi> — a neon-green <Hi>+N Lv</Hi> badge now appears in the combat header next to the kill counter when your kill-bonus is active (every 500 kills = +1 level on that enemy). Hidden when the bonus is 0.</Li>
+                  <Li><Hi>Floating Popups toggle</Hi> added to ⚙ Options — one switch silences all in-game popups: level-up, gather level-up, rare drop, gem drop, craft fail, floating damage numbers, gather floats, and OMEGA/CRIT banners. Persists across sessions.</Li>
+                  <Li><Hi>Auto-dismiss popups</Hi> — level-up and gather level-up popup overlays now close on their own after <Hi>20 seconds</Hi> if you don't dismiss them manually.</Li>
+                  <Li><Hi>Floating number improvements</Hi> — damage/gather numbers now stagger vertically and spread wider horizontally so rapid hits fan out cleanly instead of stacking in one spot. Restored the bounce-scale animation that was silently overridden by a duplicate CSS rule.</Li>
+                  <Li><Hi>Options panel scroll fix</Hi> — the panel now caps at screen height and scrolls, so the Save Game button, Ko-fi link, and Log Out button are always reachable on shorter displays.</Li>
+                  <Li><Hi>Sidebar alignment fix</Hi> — the player card in the left sidebar was 34 px shorter than the top bar, causing the nav/combat dividing line to be misaligned. Both are now the same height.</Li>
+                </Entry>
 
                 <Entry date="Jul 31 2026" title="Events Tab · Image Coverage · Event Corrections" tag="Update" tagColor="#a78bfa">
                   <Li><Hi>📅 Events tab</Hi> added to the left sidebar — one place to see every server-wide event (Meadow Window, Thursday Crit-Fit, Omega ×10, Personal Boost) with live status, timers, stat breakdowns, and tips.</Li>

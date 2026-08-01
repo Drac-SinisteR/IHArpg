@@ -91,67 +91,71 @@ export const Sidebar = React.memo(function Sidebar({
       className="hidden md:flex flex-col flex-shrink-0 border-r"
       style={{ width: '160px', background: G.sectionBg, borderColor: G.sectionBdr }}
     >
-      {/* Player card — fixed height to match TopBar */}
+      {/* Player card — height synced with .topbar-shell (142px) so the
+          horizontal divider aligns across the sidebar and center column */}
       <div
-        className="relative flex flex-col items-center justify-center gap-1 px-3 border-b overflow-hidden flex-shrink-0"
-        style={{ height: '108px', borderColor: G.sectionBdr }}
+        className="relative flex flex-col items-center justify-center gap-1.5 px-3 border-b overflow-hidden flex-shrink-0"
+        style={{ height: '142px', borderColor: G.sectionBdr }}
       >
-          {/* Emblem — faded into background */}
-          <img
-            src={`${import.meta.env.BASE_URL}game-emblem.webp`}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
-            style={{ opacity: 0.3, transform: 'scale(1.5)', transformOrigin: 'center center' }}
-          />
-          {/* Hero avatar */}
-          {heroImage && (
-            <div
-              className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 border"
-              style={{ borderColor: G.sectionBdr }}
-            >
-              <img src={heroImage} alt="Hero" className="w-full h-full object-cover" />
-            </div>
-          )}
-          <div className="relative flex flex-col items-center gap-1 w-full">
-            <span className="text-[15px] font-semibold truncate w-full text-center" style={{ color: G.bone }}>
-              {player.name}
-            </span>
-            <span
-              className="text-[13px] font-semibold px-2 py-0.5 rounded"
-              style={{ background: G.ash, color: G.bright, border: G.rowBdr }}
-            >
-              Lv. {fmtN(player.level)}
-            </span>
-            <span className="text-[14px]" style={{ color: G.boneDim }}>{getTier(player.level)}</span>
-            {(() => {
-              const dtId = state.displayTitleId;
-              if (!dtId) return null;
-              const t = TITLES.find(x => x.id === dtId);
-              if (!t) return null;
-              const col = TIER_COLORS[t.tier];
-              const font = TITLE_FONTS[dtId];
-              const sz = font ? (TITLE_FONT_SIZES[font] ?? '0.8rem') : '0.8rem';
-              return (
-                <span
-                  title={`${t.tier.charAt(0).toUpperCase() + t.tier.slice(1)} title`}
-                  style={{
-                    fontFamily: font ? `'${font}', serif` : undefined,
-                    fontSize: sz,
-                    color: col.text.replace('text-','').includes('-') ? undefined : col.glow,
-                    lineHeight: 1.2,
-                    textAlign: 'center',
-                    maxWidth: '100%',
-                    wordBreak: 'break-word',
-                    filter: `drop-shadow(0 0 4px ${col.glow})`,
-                  }}
-                  className={col.text}
-                >
-                  {t.name}
-                </span>
-              );
-            })()}
+        {/* Emblem — faded into background */}
+        <img
+          src={`${import.meta.env.BASE_URL}game-emblem.webp`}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-contain pointer-events-none select-none"
+          style={{ opacity: 0.3, transform: 'scale(1.5)', transformOrigin: 'center center' }}
+        />
+        {/* Hero avatar */}
+        {heroImage && (
+          <div
+            className="relative w-10 h-10 rounded-full overflow-hidden flex-shrink-0 border"
+            style={{ borderColor: G.sectionBdr }}
+          >
+            <img src={heroImage} alt="Hero" className="w-full h-full object-cover" />
           </div>
+        )}
+        {/* Name / level / tier / title stack */}
+        <div className="relative flex flex-col items-center gap-0.5 w-full min-w-0">
+          <span className="text-[14px] font-semibold truncate w-full text-center" style={{ color: G.bone }}>
+            {player.name}
+          </span>
+          <span
+            className="text-[12px] font-semibold px-2 py-0.5 rounded"
+            style={{ background: G.ash, color: G.bright, border: G.rowBdr }}
+          >
+            Lv. {fmtN(player.level)}
+          </span>
+          <span className="text-[12px]" style={{ color: G.boneDim }}>{getTier(player.level)}</span>
+          {(() => {
+            const dtId = state.displayTitleId;
+            if (!dtId) return null;
+            const t = TITLES.find(x => x.id === dtId);
+            if (!t) return null;
+            const col = TIER_COLORS[t.tier];
+            const font = TITLE_FONTS[dtId];
+            const sz = font ? (TITLE_FONT_SIZES[font] ?? '0.75rem') : '0.75rem';
+            return (
+              <span
+                title={`${t.tier.charAt(0).toUpperCase() + t.tier.slice(1)} title`}
+                style={{
+                  fontFamily: font ? `'${font}', serif` : undefined,
+                  fontSize: sz,
+                  color: col.text.replace('text-','').includes('-') ? undefined : col.glow,
+                  lineHeight: 1.2,
+                  textAlign: 'center',
+                  maxWidth: '100%',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  filter: `drop-shadow(0 0 4px ${col.glow})`,
+                }}
+                className={col.text}
+              >
+                {t.name}
+              </span>
+            );
+          })()}
+        </div>
       </div>
 
       {/* Nav — scrollable column of buttons */}

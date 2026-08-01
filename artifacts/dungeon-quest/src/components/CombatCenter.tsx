@@ -72,9 +72,10 @@ interface CombatCenterProps {
   showCombatDrop?: boolean;
   showCombatNodes?: boolean;
   announcementsEnabled?: boolean;
+  showPopups?: boolean;
 }
 
-export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, showCombatDrop = true, showCombatNodes = true, announcementsEnabled = true }: CombatCenterProps) {
+export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, showCombatDrop = true, showCombatNodes = true, announcementsEnabled = true, showPopups = true }: CombatCenterProps) {
   const { state, dispatch, handleAttack, handlePotion, locked, playerBoost, omegaBoost, gatherEvent } = useGame();
   const { player, enemy, zone, phase } = state;
 
@@ -481,7 +482,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             {/* Anchored ~40% from the bottom (node card area), floats upward over everything */}
             <div className="absolute inset-0 pointer-events-none z-50">
               <AnimatePresence>
-                {fieldPopups.map((p, i) => {
+                {showPopups && fieldPopups.map((p, i) => {
                   const isOmega = p.outcome === 'omega';
                   const isCrit  = p.outcome === 'crit';
                   const isFail  = p.outcome === 'fail';
@@ -518,7 +519,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
 
             {/* ── CRIT / OMEGA banners — full-overlay layer ── */}
             <AnimatePresence>
-              {showOmega && (
+              {showPopups && showOmega && (
                 <motion.div
                   key={`omega-lbl-${lastPop!.id}`}
                   className="absolute inset-x-0 pointer-events-none z-50 flex flex-col items-center gap-1"
@@ -535,7 +536,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               )}
             </AnimatePresence>
             <AnimatePresence>
-              {showCrit && !showOmega && (
+              {showPopups && showCrit && !showOmega && (
                 <motion.div
                   key={`crit-${lastPop!.id}`}
                   className="absolute inset-x-0 pointer-events-none z-50 flex justify-center"
@@ -1524,7 +1525,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               <EnemySprite emoji={enemy.emoji} category={enemy.category} phase={phase} isDead={enemyDead} />
             </div>
           )}
-          <FloatingNumbers isPlayer={false} usePortal={false} />
+          {showPopups && <FloatingNumbers isPlayer={false} usePortal={false} />}
 
         </div>
 
@@ -1710,7 +1711,7 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
         </div>
       </div>
 
-      <FloatingNumbers isPlayer={true} />
+      {showPopups && <FloatingNumbers isPlayer={true} />}
     </div>
   );
 }
