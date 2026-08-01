@@ -872,32 +872,7 @@ function GameContent() {
         {/* Scrollable: compact event card + player stats */}
         <div className="flex-1 min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.06) transparent' }}>
 
-          {/* Compact event card */}
-          <div
-            className="flex flex-col items-center justify-center px-3 py-3 border-b flex-shrink-0"
-            style={{
-              borderColor: ev.active ? 'rgba(251,191,36,0.25)' : 'rgba(255,255,255,0.06)',
-              background: ev.active ? 'rgba(40,28,5,0.55)' : 'rgba(13,17,23,0.3)',
-            }}
-          >
-            {ev.active ? (
-              <>
-                <div className="text-[11px] font-black uppercase tracking-[0.2em] mb-1" style={{ color: '#fbbf24' }}>🌙 Event Live</div>
-                <div className="text-[26px] font-black tabular-nums leading-none mb-1 font-mono" style={{ color: '#fde047', textShadow: '0 0 12px rgba(253,224,71,0.6)' }}>{ev.endsIn}</div>
-                <div className="text-[12px] font-bold" style={{ color: '#f59e0b' }}>+75% XP · ×2 Gold</div>
-                <div className="text-[11px] mt-0.5" style={{ color: 'rgba(168,192,208,0.6)' }}>ends Sun 11pm ET</div>
-              </>
-            ) : (
-              <>
-                <div className="text-[11px] font-black uppercase tracking-[0.2em] mb-1" style={{ color: '#607080' }}>Next Event</div>
-                <div className="text-[22px] font-black tabular-nums leading-none mb-1 font-mono" style={{ color: '#8aaccc' }}>{ev.startsIn}</div>
-                <div className="text-[12px] font-semibold" style={{ color: '#607080' }}>+75% XP · ×2 Gold</div>
-                <div className="text-[11px] mt-0.5" style={{ color: 'rgba(96,112,128,0.7)' }}>Fri 5pm ET</div>
-              </>
-            )}
-          </div>
-
-          {/* Player stats — flows directly after event card */}
+          {/* Player stats */}
           <PlayerStatsPanel />
         </div>
 
