@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useGame } from '@/game/useGame';
 import { GATHER_NODE_INFO } from '@/game/data';
 
@@ -11,6 +12,13 @@ export function GatherLevelUpPopup() {
   const isMilestone = toast.newLevel % 5 === 0;
 
   function dismiss() { dispatch({ type: 'DISMISS_GATHER_LEVEL_UP' }); }
+
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    timerRef.current = setTimeout(dismiss, 20_000);
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, [toast]);
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useGame } from '@/game/useGame';
 
 /** Recompute the stat gains that applyLevelUp() applies at a given level.
@@ -18,6 +18,13 @@ export function LevelUpPopup() {
   const level = state.newLevel ?? 1;
 
   function dismiss() { dispatch({ type: 'DISMISS_LEVEL_UP' }); }
+
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    if (!show) return;
+    timerRef.current = setTimeout(dismiss, 20_000);
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, [show]);
 
   if (!show) return null;
 
