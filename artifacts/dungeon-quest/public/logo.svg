@@ -10,7 +10,4 @@
   <line x1="30" y1="30" x2="38" y2="22" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
   <line x1="50" y1="50" x2="58" y2="42" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
   <line x1="50" y1="50" x2="42" y2="58" stroke="#c9a227" stroke-width="2" stroke-linecap="round"/>
-  <!-- center gem -->
-  <circle cx="40" cy="40" r="6" fill="#0d1528" stroke="#c9a227" stroke-width="1.5"/>
-  <circle cx="40" cy="40" r="3" fill="#c9a227" opacity="0.9"/>
 </svg>
