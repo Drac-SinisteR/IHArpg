@@ -26,6 +26,7 @@ import { LevelUpPopup } from '@/components/LevelUpPopup';
 import { GatherLevelUpPopup } from '@/components/GatherLevelUpPopup';
 import { motion } from 'framer-motion';
 import { useClerk } from '@clerk/react';
+import { CloudSaveStatus } from '@/components/CloudSaveStatus';
 
 const SPEED_STEPS = [1, 2, 4, 6, 8, 10] as const;
 
@@ -874,6 +875,66 @@ function GameContent() {
 
           {/* Player stats */}
           <PlayerStatsPanel />
+        </div>
+
+        {/* ── Bottom dock — Shadow, BETA, cloud save ── */}
+        <div
+          className="flex-shrink-0 flex flex-col items-center gap-2 px-3 py-3 border-t"
+          style={{ borderColor: 'rgba(255,255,255,0.07)', background: 'rgba(8,5,16,0.92)' }}
+        >
+          {/* Shadow toggle */}
+          <button
+            onClick={() => setShadowMode(v => !v)}
+            title={shadowMode ? 'Lift the Shadow' : 'Cast Shadow'}
+            className="relative flex items-center justify-center gap-1.5 w-full px-2.5 py-1.5 rounded border transition-all active:scale-95"
+            style={{
+              background: shadowMode ? 'radial-gradient(circle at 40% 35%, #2a0000 0%, #060000 100%)' : 'rgba(28,4,8,0.70)',
+              borderColor: shadowMode ? 'rgba(255,30,30,0.78)' : 'rgba(160,20,40,0.55)',
+              boxShadow: shadowMode
+                ? '0 0 10px 3px rgba(220,0,0,0.45), inset 0 0 8px rgba(255,40,40,0.12)'
+                : '0 0 6px 1px rgba(180,10,40,0.28)',
+              animation: shadowMode ? 'shadowPulse 1.6s ease-in-out infinite' : 'shadowIdlePulse 3s ease-in-out infinite',
+              transition: 'box-shadow 0.4s ease, background 0.4s ease, border-color 0.4s ease',
+            }}
+          >
+            {shadowMode && (
+              <span style={{
+                position: 'absolute', top: -4, right: -4,
+                width: 8, height: 8, borderRadius: '50%',
+                background: '#ff3333', boxShadow: '0 0 6px 2px rgba(255,50,50,0.8)',
+                animation: 'shadowDotPulse 1.2s ease-in-out infinite',
+                border: '1px solid rgba(255,100,100,0.6)',
+              }} />
+            )}
+            <span style={{
+              fontSize: '13px', lineHeight: 1,
+              filter: shadowMode ? 'drop-shadow(0 0 4px rgba(255,60,60,0.9))' : 'drop-shadow(0 0 3px rgba(220,20,50,0.7))',
+            }}>🌑</span>
+            <span style={{
+              fontSize: '12px', fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase',
+              color: shadowMode ? '#ff5555' : '#cc2233',
+              textShadow: shadowMode ? '0 0 6px rgba(255,60,60,0.8)' : '0 0 5px rgba(200,20,50,0.6)',
+            }}>{shadowMode ? 'Resume' : 'Shadow'}</span>
+          </button>
+
+          {/* BETA refresh reminder */}
+          <div
+            className="flex items-center justify-center gap-1.5 w-full px-2.5 py-1 rounded border"
+            style={{
+              background: 'rgba(180,0,40,0.13)',
+              borderColor: 'rgba(239,68,68,0.58)',
+              boxShadow: '0 0 8px rgba(239,68,68,0.2)',
+            }}
+          >
+            <span style={{ fontSize: '13px', lineHeight: 1 }}>🔄</span>
+            <span style={{ fontSize: '12px', fontWeight: 900, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#ff6080', textShadow: '0 0 6px rgba(255,60,80,0.5)' }}>BETA</span>
+            <span style={{ fontSize: '11px', fontWeight: 600, color: '#f87171' }}>Refresh!</span>
+          </div>
+
+          {/* Cloud save status */}
+          <div className="flex items-center justify-center">
+            <CloudSaveStatus />
+          </div>
         </div>
 
         {/* Dev tools — pinned to bottom, only visible to dev accounts */}
