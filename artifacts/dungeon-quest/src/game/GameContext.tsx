@@ -819,14 +819,20 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       );
       const { nodeFindMult: _gearNodeFindMult, tierBonus: _gearTierBonus } = computeGatheringBonuses(state.gatheringEquipment ?? {});
       if (!state.pitMode && !state.enemy.isBoss) {
-        const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? ['quarry'];
+        const zoneTypes = ZONE_NODE_TYPES[state.zone.zoneId] ?? [{ type: 'quarry', weight: 1 }];
         const isMeadowZone = state.zone.zoneId === 12;
         // Zone 12 (Meadow): guaranteed 100% spawn for every node type on each kill.
-        // Other zones: single random-chance spawn of one random type.
+        // Other zones: single weighted-random-chance spawn using ZONE_NODE_TYPES weights.
+        const pickWeightedType = (): string => {
+          const total = zoneTypes.reduce((s, e) => s + e.weight, 0);
+          let r = Math.random() * total;
+          for (const e of zoneTypes) { r -= e.weight; if (r <= 0) return e.type; }
+          return zoneTypes[zoneTypes.length - 1].type;
+        };
         const typesToSpawn: string[] = isMeadowZone
-          ? zoneTypes.filter(t => !fieldNodes.some(n => n.type === t)) // one of each type not already present
+          ? zoneTypes.map(e => e.type).filter(t => !fieldNodes.some(n => n.type === t)) // one of each not already present
           : (fieldNodes.length < 8 && Math.random() < (0.0025 + 0.001 * nodeLureLv + nodeSpawnBonus) * _gearNodeFindMult)
-            ? [zoneTypes[Math.floor(Math.random() * zoneTypes.length)]]
+            ? [pickWeightedType()]
             : [];
         for (const type of typesToSpawn) {
           if (fieldNodes.length >= 8) break;
@@ -835,7 +841,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           const tierDef = FIELD_NODE_TIERS[tier - 1];
           const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
           const levelBonus = Math.floor(gatherLevel / 10);
-          const attempts = Math.min(100, Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2)) + nodeFortBonus;
+          const attempts = Math.min(175, Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2)) + nodeFortBonus;
           const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
           fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
           const nInfo = GATHER_NODE_INFO[type];

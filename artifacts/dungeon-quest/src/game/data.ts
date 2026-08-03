@@ -2006,16 +2006,16 @@ export const GATHER_NODE_INFO: Record<GatherNodeKey, { label: string; resource: 
 };
 
 export const FIELD_NODE_TIERS = [
-  { tier: 1,  min: 2,  max: 4,  label: 'Crude',     color: '#94a3b8' },
-  { tier: 2,  min: 4,  max: 8,  label: 'Rough',     color: '#4ade80' },
-  { tier: 3,  min: 6,  max: 11, label: 'Common',    color: '#60a5fa' },
-  { tier: 4,  min: 8,  max: 14, label: 'Sturdy',    color: '#a78bfa' },
-  { tier: 5,  min: 11, max: 18, label: 'Fine',      color: '#f59e0b' },
-  { tier: 6,  min: 14, max: 23, label: 'Rich',      color: '#fb923c' },
-  { tier: 7,  min: 18, max: 30, label: 'Prime',     color: '#e879f9' },
-  { tier: 8,  min: 24, max: 40, label: 'Legendary', color: '#fde047' },
-  { tier: 9,  min: 32, max: 55, label: 'Ancient',   color: '#fde047' },
-  { tier: 10, min: 45, max: 75, label: 'Mythic',    color: '#f1f5f9' },
+  { tier: 1,  min:  3,  max:   7, label: 'Crude',     color: '#94a3b8' },
+  { tier: 2,  min:  6,  max:  13, label: 'Rough',     color: '#4ade80' },
+  { tier: 3,  min: 10,  max:  18, label: 'Common',    color: '#60a5fa' },
+  { tier: 4,  min: 13,  max:  23, label: 'Sturdy',    color: '#a78bfa' },
+  { tier: 5,  min: 18,  max:  29, label: 'Fine',      color: '#f59e0b' },
+  { tier: 6,  min: 23,  max:  37, label: 'Rich',      color: '#fb923c' },
+  { tier: 7,  min: 29,  max:  49, label: 'Prime',     color: '#e879f9' },
+  { tier: 8,  min: 39,  max:  65, label: 'Legendary', color: '#fde047' },
+  { tier: 9,  min: 52,  max:  90, label: 'Ancient',   color: '#fde047' },
+  { tier: 10, min: 73,  max: 122, label: 'Mythic',    color: '#f1f5f9' },
 ];
 
 export function rollFieldNodeTier(gatherLevel: number = 1, rarityBonus: number = 0): number {
@@ -2593,59 +2593,63 @@ export const MEADOW_POTION_ITEM_BY_KEY: Record<string, {
   }])
 );
 
-// Each zone has 1–3 node types. Only Meadow (zone 13, zoneId 12) has all 4.
-export const ZONE_NODE_TYPES: Record<number, GatherNodeKey[]> = {
-  0:  ['forest'],                          // Whispering Woods
-  1:  ['quarry', 'mountain'],              // Cave
-  2:  ['quarry'],                          // Castle
-  3:  ['quarry', 'mountain'],              // Demon
-  4:  ['mountain', 'fishing'],             // Tundra — frozen peaks & ice lakes
-  5:  ['mountain', 'quarry'],              // Volcanic — lava rock & obsidian
-  6:  ['fishing', 'quarry'],               // Sunken — underwater ruins & shellstone
-  7:  ['fishing', 'forest'],               // Swamp — murky water & swamp trees
-  8:  ['forest', 'quarry'],               // Shadow — shadow-wood & dark stone
-  9:  ['quarry', 'mountain'],              // Crystal — gem mines & crystal peaks
-  10: ['mountain', 'forest'],              // Sky — cloud peaks & sky-canopy
-  11: ['forest', 'mountain', 'quarry', 'fishing'], // Sky Fortress — all biomes
-  12: ['forest', 'mountain', 'quarry', 'fishing'], // Meadow — ALL 4 types
-  13: ['quarry', 'mountain'],              // Abyss — dark stone depths
-  14: ['forest', 'fishing'],               // Plague — diseased woods & plague swamps
-  15: ['quarry', 'mountain'],              // Temple — ancient stonework
-  16: ['quarry'],                          // Void — void-stone
-  17: ['mountain', 'quarry'],              // Celestial — divine peaks
-  18: ['quarry', 'mountain'],              // Chaos — crumbling earth & chaos-rock
-  19: ['mountain', 'quarry'],              // Infernal — hellstone mountains
-  20: ['quarry', 'mountain'],              // Astral — astral-stone
-  21: ['quarry', 'fishing'],               // Blood — bloodstone & crimson rivers
-  22: ['quarry', 'mountain'],              // Nexus — nexus-stone
-  23: ['mountain', 'quarry'],              // Iron — iron mines & ore veins
-  24: ['mountain', 'quarry'],              // Purgatory — purgatory rock
-  25: ['mountain', 'fishing'],             // Eternalfrost — frozen peaks & ice fishing
-  26: ['forest', 'quarry'],                // Ghostrealm — spirit-wood & haunted stone
-  27: ['quarry', 'forest'],               // Necropolis — bone quarry & dead trees
-  28: ['mountain', 'quarry'],              // Lavathrone — volcanic mountain
-  29: ['mountain', 'quarry'],              // Stormcitadel — storm peaks & stone
-  30: ['forest', 'fishing'],               // Jungle — dense jungle & jungle rivers
-  31: ['forest', 'mountain'],              // Dread — dread peaks & withered forest
-  32: ['quarry', 'mountain'],              // Shattered — shattered rock & broken peaks
-  33: ['quarry'],                          // Twilight Abyss — abyss-stone
-  34: ['quarry', 'mountain'],              // Underworld Gate — underworld stone
-  35: ['quarry', 'mountain', 'forest'],    // Empire — mixed empire resources
-  36: ['quarry'],                          // Warprift — rift-stone
-  37: ['mountain', 'quarry'],              // Titans — titan peaks
-  38: ['mountain', 'forest', 'quarry'],    // God's Domain — divine mountain & sacred grove
-  39: ['quarry'],                          // Omega Waste — waste-stone
-  40: ['mountain', 'quarry'],              // Soulforge — forge-metal peaks
-  41: ['mountain', 'quarry'],              // Demon Lord — demon domain rock
-  42: ['quarry', 'mountain'],              // Void Lord — void-stone peaks
-  43: ['quarry'],                          // Dimbreak — dim-stone
-  44: ['mountain', 'quarry', 'forest'],    // Eternity — eternal mixed terrain
-  45: ['quarry'],                          // Absolute Void — void-stone
-  46: ['forest', 'mountain', 'quarry'],    // Creation — primordial mixed terrain
-  47: ['quarry', 'mountain'],              // Final Abyss — deep stone
-  48: ['mountain', 'quarry'],              // Singular — singular peak
-  49: ['mountain', 'quarry', 'forest'],    // Origin — origin of all things
-  50: ['mountain', 'quarry'],              // (Overflow / endgame)
+// Weighted node spawn table.
+// Dominant node cycles Forest→Mountain→Quarry→Fishing every 4 zones at 90% weight.
+// 1–2 supporting nodes fill the remaining 10% (weights 7/3 or 10).
+// Zone 12 (Meadow) uses equal weights — all 4 types guaranteed via separate logic.
+export type ZoneNodeEntry = { type: GatherNodeKey; weight: number };
+export const ZONE_NODE_TYPES: Record<number, ZoneNodeEntry[]> = {
+  0:  [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Dark Woods
+  1:  [{ type: 'mountain', weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'forest',  weight:  3 }], // Dark Cave
+  2:  [{ type: 'quarry',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'forest',  weight:  3 }], // Graveyard
+  3:  [{ type: 'fishing',  weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'quarry',  weight:  3 }], // Haunted Castle
+  4:  [{ type: 'forest',   weight: 90 }, { type: 'fishing',  weight:  7 }, { type: 'mountain',weight:  3 }], // Demon Realm
+  5:  [{ type: 'mountain', weight: 90 }, { type: 'fishing',  weight:  7 }, { type: 'quarry',  weight:  3 }], // Frozen Tundra
+  6:  [{ type: 'quarry',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'fishing', weight:  3 }], // Volcanic Crater
+  7:  [{ type: 'fishing',  weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'forest',  weight:  3 }], // Sunken Ruins
+  8:  [{ type: 'forest',   weight: 90 }, { type: 'fishing',  weight:  7 }, { type: 'quarry',  weight:  3 }], // Cursed Swamp
+  9:  [{ type: 'mountain', weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'quarry',  weight:  3 }], // Shadow Realm
+  10: [{ type: 'quarry',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'fishing', weight:  3 }], // Crystal Cavern
+  11: [{ type: 'fishing',  weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'mountain',weight:  3 }], // Sky Fortress
+  12: [{ type: 'forest',   weight: 25 }, { type: 'mountain', weight: 25 }, { type: 'quarry',  weight: 25 }, { type: 'fishing', weight: 25 }], // Meadow — ALL 4 equal
+  13: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Dragon's Lair
+  14: [{ type: 'mountain', weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'fishing', weight:  3 }], // Abyssal Depths
+  15: [{ type: 'quarry',   weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'fishing', weight:  3 }], // Plague Wastes
+  16: [{ type: 'fishing',  weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'mountain',weight:  3 }], // Ancient Temple
+  17: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Void Rift
+  18: [{ type: 'mountain', weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'forest',  weight:  3 }], // Celestial Spire
+  19: [{ type: 'quarry',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'fishing', weight:  3 }], // Chaos Realm
+  20: [{ type: 'fishing',  weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'quarry',  weight:  3 }], // Infernal Core
+  21: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Astral Wastes
+  22: [{ type: 'mountain', weight: 90 }, { type: 'fishing',  weight:  7 }, { type: 'quarry',  weight:  3 }], // Blood Ocean
+  23: [{ type: 'quarry',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'forest',  weight:  3 }], // Forsaken Nexus
+  24: [{ type: 'fishing',  weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Iron Kingdom
+  25: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Burning Purgatory
+  26: [{ type: 'mountain', weight: 90 }, { type: 'fishing',  weight:  7 }, { type: 'forest',  weight:  3 }], // Eternal Frost
+  27: [{ type: 'quarry',   weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'mountain',weight:  3 }], // Ghost Realm
+  28: [{ type: 'fishing',  weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'forest',  weight:  3 }], // Necropolis
+  29: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Lava Throne
+  30: [{ type: 'mountain', weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'quarry',  weight:  3 }], // Storm Citadel
+  31: [{ type: 'quarry',   weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'fishing', weight:  3 }], // Jungle Ruins
+  32: [{ type: 'fishing',  weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'mountain',weight:  3 }], // Kingdom of Dread
+  33: [{ type: 'forest',   weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'mountain',weight:  3 }], // Shattered World
+  34: [{ type: 'mountain', weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'fishing', weight:  3 }], // Twilight Abyss
+  35: [{ type: 'quarry',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'forest',  weight:  3 }], // Underworld Gate
+  36: [{ type: 'fishing',  weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'mountain',weight:  3 }], // Volcanic Empire
+  37: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Warp Rift
+  38: [{ type: 'mountain', weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'quarry',  weight:  3 }], // Titan's Throne
+  39: [{ type: 'quarry',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'forest',  weight:  3 }], // God's Domain
+  40: [{ type: 'fishing',  weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Omega Wasteland
+  41: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Soul Forges
+  42: [{ type: 'mountain', weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'forest',  weight:  3 }], // Demon Emperor's Keep
+  43: [{ type: 'quarry',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'fishing', weight:  3 }], // Void Emperor's Domain
+  44: [{ type: 'fishing',  weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'quarry',  weight:  3 }], // Dimension Break
+  45: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // Eternity's End
+  46: [{ type: 'mountain', weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'forest',  weight:  3 }], // Absolute Void
+  47: [{ type: 'quarry',   weight: 90 }, { type: 'forest',   weight:  7 }, { type: 'mountain',weight:  3 }], // Creation's Edge
+  48: [{ type: 'fishing',  weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'mountain',weight:  3 }], // Final Abyss
+  49: [{ type: 'forest',   weight: 90 }, { type: 'mountain', weight:  7 }, { type: 'quarry',  weight:  3 }], // The Singularity
+  50: [{ type: 'mountain', weight: 90 }, { type: 'quarry',   weight:  7 }, { type: 'forest',  weight:  3 }], // Origin of All / overflow
 };
 
 /* ── Zone Tower upgrades ─────────────────────────────────────── */

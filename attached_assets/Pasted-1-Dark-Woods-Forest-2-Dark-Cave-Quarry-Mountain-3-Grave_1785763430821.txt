@@ -1,0 +1,51 @@
+1	Dark Woods	🌲 Forest
+2	Dark Cave	🪨 Quarry · ⛰️ Mountain
+3	Graveyard	🪨 Quarry
+4	Haunted Castle	🪨 Quarry · ⛰️ Mountain
+5	Demon Realm	⛰️ Mountain · 🐟 Fishing
+6	Frozen Tundra	⛰️ Mountain · 🪨 Quarry
+7	Volcanic Crater	🐟 Fishing · 🪨 Quarry
+8	Sunken Ruins	🐟 Fishing · 🌲 Forest
+9	Cursed Swamp	🌲 Forest · 🪨 Quarry
+10	Shadow Realm	🪨 Quarry · ⛰️ Mountain
+11	Crystal Cavern	⛰️ Mountain · 🌲 Forest
+12	Sky Fortress	🌲🏔️🪨🐟 ALL 4
+13	Meadow	🌲🏔️🪨🐟 ALL 4
+14	Dragon's Lair	🪨 Quarry · ⛰️ Mountain
+15	Abyssal Depths	🌲 Forest · 🐟 Fishing
+16	Plague Wastes	🪨 Quarry · ⛰️ Mountain
+17	Ancient Temple	🪨 Quarry
+18	Void Rift	⛰️ Mountain · 🪨 Quarry
+19	Celestial Spire	🪨 Quarry · ⛰️ Mountain
+20	Chaos Realm	⛰️ Mountain · 🪨 Quarry
+21	Infernal Core	🪨 Quarry · ⛰️ Mountain
+22	Astral Wastes	🪨 Quarry · 🐟 Fishing
+23	Blood Ocean	🪨 Quarry · ⛰️ Mountain
+24	Forsaken Nexus	⛰️ Mountain · 🪨 Quarry
+25	Iron Kingdom	⛰️ Mountain · 🪨 Quarry
+26	Burning Purgatory	⛰️ Mountain · 🐟 Fishing
+27	Eternal Frost	🌲 Forest · 🪨 Quarry
+28	Ghost Realm	🪨 Quarry · 🌲 Forest
+29	Necropolis	⛰️ Mountain · 🪨 Quarry
+30	Lava Throne	⛰️ Mountain · 🪨 Quarry
+31	Storm Citadel	🌲 Forest · 🐟 Fishing
+32	Jungle Ruins	🌲 Forest · ⛰️ Mountain
+33	Kingdom of Dread	🪨 Quarry · ⛰️ Mountain
+34	Shattered World	🪨 Quarry
+35	Twilight Abyss	🪨 Quarry · ⛰️ Mountain
+36	Underworld Gate	🪨 Quarry · ⛰️ Mountain · 🌲 Forest
+37	Volcanic Empire	🪨 Quarry
+38	Warp Rift	⛰️ Mountain · 🪨 Quarry
+39	Titan's Throne	⛰️ Mountain · 🌲 Forest · 🪨 Quarry
+40	God's Domain	🪨 Quarry
+41	Omega Wasteland	⛰️ Mountain · 🪨 Quarry
+42	Soul Forges	⛰️ Mountain · 🪨 Quarry
+43	Demon Emperor's Keep	🪨 Quarry · ⛰️ Mountain
+44	Void Emperor's Domain	🪨 Quarry
+45	Dimension Break	⛰️ Mountain · 🪨 Quarry · 🌲 Forest
+46	Eternity's End	🪨 Quarry
+47	Absolute Void	🌲 Forest · ⛰️ Mountain · 🪨 Quarry
+48	Creation's Edge	🪨 Quarry · ⛰️ Mountain
+49	Final Abyss	⛰️ Mountain · 🪨 Quarry
+50	The Singularity	⛰️ Mountain · 🪨 Quarry · 🌲 Forest
+51	Origin of All	⛰️ Mountain · 🪨 Quarry
