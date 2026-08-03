@@ -1284,6 +1284,7 @@ function applyRarity(enemy: EnemyStats): EnemyStats {
   }
   const tier = RARITY_TIERS[tierIdx];
   const hp = Math.round(enemy.maxHp * tier.hpMult);
+  const shieldAmt = tierIdx >= 8 ? Math.round(hp * 0.25) : undefined;
   return {
     ...enemy,
     hp,
@@ -1292,6 +1293,13 @@ function applyRarity(enemy: EnemyStats): EnemyStats {
     defense: Math.round(enemy.defense * tier.defMult),
     rarityTier: tierIdx,
     rewardMult: tier.rewardMult,
+    // Special abilities — cumulative by tier
+    deflectChance: 0.15,                             // Tier 0+  Hardened: 15% deflect per hit
+    canEnrage:     tierIdx >= 2 ? true : undefined,  // Tier 2+  Enrage: ×1.5 atk at ≤50% HP
+    counterChance: tierIdx >= 4 ? 0.30 : undefined,  // Tier 4+  Counterattack: 30% riposte
+    armorPierce:   tierIdx >= 6 ? 0.50 : undefined,  // Tier 6+  Armor Pierce: bypass 50% defense
+    shield:        shieldAmt,                         // Tier 8+  Fortified Shield: absorbs 25% maxHp
+    maxShield:     shieldAmt,
   };
 }
 
@@ -1317,11 +1325,20 @@ function hpLevelMult(level: number): number {
 }
 
 function zoneAtkMult(zoneId: number): number {
-  if (zoneId <= 0)  return 2.5;
-  if (zoneId <= 2)  return 3.5;
-  if (zoneId <= 5)  return 4.0;
-  if (zoneId <= 10) return 4.5;
-  return 5.0;
+  if (zoneId <= 0)  return 3.5;
+  if (zoneId <= 2)  return 5.0;
+  if (zoneId <= 5)  return 7.0;
+  if (zoneId <= 10) return 9.5;
+  return 13.0;
+}
+
+/** Zone HP multiplier — makes enemies progressively tankier so fights last multiple hits */
+function zoneHpMult(zoneId: number): number {
+  if (zoneId <= 0)  return 1.0;
+  if (zoneId <= 2)  return 1.8;
+  if (zoneId <= 5)  return 3.0;
+  if (zoneId <= 10) return 5.0;
+  return 8.0;
 }
 
 const VOID_SHADE_NAME = 'Void Shade of DracSinisteR';
@@ -1365,7 +1382,7 @@ export function spawnEnemyByName(name: string, killCounts: Record<string, number
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
   const level = zoneBaseLevel(zoneId) + template.baseLevel + variance + killBonus;
-  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
+  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level) * zoneHpMult(zoneId));
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,
@@ -1790,11 +1807,11 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     const template = pool[Math.floor(Math.random() * pool.length)];
     const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
     const level = zoneBaseLevel(0) + template.baseLevel + Math.floor(Math.random() * (template.levelVariance + 1)) + killBonus;
-    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
+    const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level) * zoneHpMult(0));
     return applyRarity({
       name: template.name, emoji: template.emoji, category: template.category, level,
       hp, maxHp: hp,
-      attack: Math.round((6 + level * 3) * 2.5),
+      attack: Math.round((6 + level * 3) * zoneAtkMult(0)),
       defense: Math.round(2 + level * 0.6),
     });
   }
@@ -1845,7 +1862,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
   const variance = Math.floor(Math.random() * (template.levelVariance + 1));
   const killBonus = Math.floor((killCounts[template.name] ?? 0) / 500);
   const level = levelOverride ?? (zoneBaseLevel(zoneId) + template.baseLevel + variance + killBonus);
-  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level));
+  const hp = Math.round((15 + level * 5 + Math.random() * 5) * 1.05 * 3 * hpLevelMult(level) * zoneHpMult(zoneId));
   return applyRarity({
     name: template.name, emoji: template.emoji, category: template.category, level,
     hp, maxHp: hp,

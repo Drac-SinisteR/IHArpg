@@ -65,6 +65,14 @@ export interface EnemyStats {
   isBoss?: boolean;
   bossLabel?: string;
   noAttack?: boolean;
+  // Special abilities (set by applyRarity)
+  deflectChance?: number;  // Hardened — chance to fully deflect a player hit
+  canEnrage?: boolean;     // Enrage — boosts attack ×1.5 when HP drops to ≤50%
+  enraged?: boolean;       // Whether enrage has already triggered
+  counterChance?: number;  // Counterattack — bonus hit back after surviving a player strike
+  armorPierce?: number;    // Armor Pierce — fraction of player defense bypassed (0–1)
+  shield?: number;         // Fortified Shield — remaining absorb pool
+  maxShield?: number;      // Fortified Shield — starting absorb pool (for display)
 }
 
 export interface ZoneData {
@@ -374,8 +382,8 @@ export interface GearSet {
 // GameState field: gearSets?: (GearSet | null)[]
 
 export type GameAction =
-  | { type: 'PLAYER_ATTACK'; payload: { damage: number; newEnemyHp: number; isCrit: boolean } }
-  | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean; isDodge?: boolean } }
+  | { type: 'PLAYER_ATTACK'; payload: { damage: number; newEnemyHp: number; isCrit: boolean; isDeflect?: boolean; shieldAbsorbed?: number; shieldRemaining?: number } }
+  | { type: 'ENEMY_ATTACK'; payload: { damage: number; newPlayerHp: number; isCrit: boolean; isDodge?: boolean; isArmorPierce?: boolean } }
   | { type: 'ENEMY_DIED'; payload: { xpGain: number; goldGain: number; goblinBloodKey?: string; demonBloodKey?: string; oculusKey?: string } }
   | { type: 'SPAWN_NEXT_ENEMY'; payload: { enemy: EnemyStats; advanceZone: boolean; lockedLoop?: boolean; overflowOverkill?: number } }
   | { type: 'TOGGLE_GEAR_LOCK'; payload: { slot: CraftedGearSlot; typeId: string; tier: number; plusLevel?: number } }

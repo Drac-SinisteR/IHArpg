@@ -615,20 +615,62 @@ function bondTitle(state: GameState, titleId: string): GameState {
 function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'PLAYER_ATTACK': {
-      const { damage, newEnemyHp, isCrit } = action.payload;
-      let s: GameState = { ...state, enemy: { ...state.enemy, hp: newEnemyHp }, playerJustCritted: isCrit };
-      s = addLog(s, `You strike ${state.enemy.name} for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}`, 'player-hit');
-      s = addFloat(s, damage, false, isCrit);
-      return { ...s, phase: 'player-attacking' };
+      const { damage, newEnemyHp, isCrit, isDeflect, shieldAbsorbed, shieldRemaining } = action.payload;
+      let enemy = { ...state.enemy };
+      let player = { ...state.player };
+      let s: GameState = { ...state };
+
+      // ── Hardened: deflect ───────────────────────────────────────────────
+      if (isDeflect) {
+        s = addLog(s, `⚔️ ${enemy.name}'s Hardened Shell deflects your attack!`, 'system');
+        s = addFloat(s, 0, false, false);
+        return { ...s, enemy, playerJustCritted: false, phase: 'player-attacking' };
+      }
+
+      // ── Fortified Shield: update remaining shield ───────────────────────
+      if (shieldRemaining !== undefined) {
+        if (shieldAbsorbed && shieldAbsorbed > 0) {
+          enemy = { ...enemy, shield: shieldRemaining };
+          if (shieldRemaining <= 0) {
+            s = addLog(s, `🛡️ ${enemy.name}'s Fortified Shield shatters!`, 'system');
+          } else {
+            s = addLog(s, `🛡️ Shield absorbs ${shieldAbsorbed}! (${shieldRemaining} remaining)`, 'system');
+          }
+        }
+      }
+
+      // ── Apply damage ────────────────────────────────────────────────────
+      enemy = { ...enemy, hp: newEnemyHp };
+      if (damage > 0) {
+        s = addLog(s, `You strike ${enemy.name} for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}`, 'player-hit');
+        s = addFloat(s, damage, false, isCrit);
+      }
+
+      // ── Enrage: trigger at ≤50% HP ──────────────────────────────────────
+      if (enemy.canEnrage && !enemy.enraged && newEnemyHp > 0 && newEnemyHp <= enemy.maxHp / 2) {
+        enemy = { ...enemy, attack: Math.round(enemy.attack * 1.5), enraged: true };
+        s = addLog(s, `🔥 ${enemy.name} ENRAGES! Its attack surges!`, 'system');
+      }
+
+      // ── Counterattack: bonus hit back ───────────────────────────────────
+      if (enemy.counterChance && newEnemyHp > 0 && Math.random() < enemy.counterChance) {
+        const counterDmg = Math.max(1, Math.round(enemy.attack * 0.6));
+        player = { ...player, hp: Math.max(0, player.hp - counterDmg) };
+        s = addLog(s, `⚡ ${enemy.name} COUNTERATTACKS for ${counterDmg} damage!`, 'enemy-hit');
+        s = addFloat(s, counterDmg, true, false);
+      }
+
+      return { ...s, enemy, player, playerJustCritted: isCrit, phase: 'player-attacking' };
     }
     case 'ENEMY_ATTACK': {
-      const { damage, newPlayerHp, isCrit, isDodge } = action.payload;
+      const { damage, newPlayerHp, isCrit, isDodge, isArmorPierce } = action.payload;
       if (isDodge) {
         return addLog({ ...state, phase: 'enemy-attacking' }, `You dodge ${state.enemy.name}'s attack!`, 'dodge');
       }
       const pitMaxDamage = state.pitMode ? Math.max(state.pitMaxDamage, damage) : state.pitMaxDamage;
       let s: GameState = { ...state, player: { ...state.player, hp: newPlayerHp }, pitMaxDamage };
-      s = addLog(s, `${state.enemy.name} hits you for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}`, 'enemy-hit');
+      const pierceNote = isArmorPierce ? ' [ARMOR PIERCE]' : '';
+      s = addLog(s, `${state.enemy.name} hits you for ${damage} damage!${isCrit ? ' [CRITICAL!]' : ''}${pierceNote}`, 'enemy-hit');
       s = addFloat(s, damage, true, isCrit);
       return { ...s, phase: 'enemy-attacking' };
     }
@@ -3156,10 +3198,35 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     const effectiveCritDmg = state.player.critDamage * gemCritDmgMult;
     const effectiveCritChance = Math.min(0.99, state.player.critChance + _cCrit);
     const playerHit = calculateDamage(totalAttack, state.enemy.defense, effectiveCritChance, effectiveCritDmg + _cCritDmg);
-    const rawEnemyHpAfter = state.enemy.hp - playerHit.damage;
+
+    // ── Ability: Hardened (deflect) — resolve before committing newEnemyHp ──
+    let effectiveHitDmg = playerHit.damage;
+    let isDeflect = false;
+    if (state.enemy.deflectChance && Math.random() < state.enemy.deflectChance) {
+      isDeflect = true;
+      effectiveHitDmg = 0;
+    }
+
+    // ── Ability: Fortified Shield — absorb from shield pool before HP ────────
+    let shieldAbsorbed = 0;
+    let shieldRemaining: number | undefined = state.enemy.shield;
+    if (!isDeflect && shieldRemaining !== undefined && shieldRemaining > 0) {
+      shieldAbsorbed = Math.min(shieldRemaining, effectiveHitDmg);
+      effectiveHitDmg -= shieldAbsorbed;
+      shieldRemaining -= shieldAbsorbed;
+    }
+
+    const rawEnemyHpAfter = state.enemy.hp - effectiveHitDmg;
     const newEnemyHp = Math.max(0, rawEnemyHpAfter);
 
-    dispatch({ type: 'PLAYER_ATTACK', payload: { damage: playerHit.damage, newEnemyHp, isCrit: playerHit.isCrit } });
+    dispatch({ type: 'PLAYER_ATTACK', payload: {
+      damage: effectiveHitDmg,
+      newEnemyHp,
+      isCrit: playerHit.isCrit && !isDeflect,
+      isDeflect: isDeflect || undefined,
+      shieldAbsorbed: shieldAbsorbed > 0 ? shieldAbsorbed : undefined,
+      shieldRemaining: state.enemy.shield !== undefined ? shieldRemaining : undefined,
+    } });
 
     // Combat Blitz potion — extra rapid strikes per tick
     const blitzPotActive = state.combatBlitzPotionExpiry && Date.now() < state.combatBlitzPotionExpiry;
@@ -3283,9 +3350,14 @@ export function GameProvider({ userId, children }: { userId: string; children: R
         const burstDodgeMult = burstActive ? (1 + (5 + (burstLvl - 1) * 0.1) / 100) : 1;
         const effectiveDodge = Math.min(0.80, state.player.dodge * burstDodgeMult);
         const dodged = Math.random() < effectiveDodge;
-        const enemyHit = dodged ? { damage: 0, isCrit: false } : calculateDamage(state.enemy.attack, totalDefense);
+        // ── Ability: Armor Pierce — bypass a fraction of player defense ────
+        const piercedDefense = (!dodged && state.enemy.armorPierce)
+          ? Math.max(0, Math.round(totalDefense * (1 - state.enemy.armorPierce)))
+          : totalDefense;
+        const isArmorPierce = !dodged && !!state.enemy.armorPierce;
+        const enemyHit = dodged ? { damage: 0, isCrit: false } : calculateDamage(state.enemy.attack, piercedDefense);
         const newPlayerHp = dodged ? state.player.hp : Math.max(0, state.player.hp - enemyHit.damage);
-        dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged } });
+        dispatch({ type: 'ENEMY_ATTACK', payload: { damage: enemyHit.damage, newPlayerHp, isCrit: enemyHit.isCrit, isDodge: dodged, isArmorPierce: isArmorPierce || undefined } });
         if (newPlayerHp <= 0) {
           const hasShield = (state.masteryShieldCount ?? 0) > 0;
           wSetTimeout(() => {
