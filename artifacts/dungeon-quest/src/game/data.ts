@@ -2006,16 +2006,16 @@ export const GATHER_NODE_INFO: Record<GatherNodeKey, { label: string; resource: 
 };
 
 export const FIELD_NODE_TIERS = [
-  { tier: 1,  min:  3,  max:   7, label: 'Crude',     color: '#94a3b8' },
-  { tier: 2,  min:  6,  max:  13, label: 'Rough',     color: '#4ade80' },
-  { tier: 3,  min: 10,  max:  18, label: 'Common',    color: '#60a5fa' },
-  { tier: 4,  min: 13,  max:  23, label: 'Sturdy',    color: '#a78bfa' },
-  { tier: 5,  min: 18,  max:  29, label: 'Fine',      color: '#f59e0b' },
-  { tier: 6,  min: 23,  max:  37, label: 'Rich',      color: '#fb923c' },
-  { tier: 7,  min: 29,  max:  49, label: 'Prime',     color: '#e879f9' },
-  { tier: 8,  min: 39,  max:  65, label: 'Legendary', color: '#fde047' },
-  { tier: 9,  min: 52,  max:  90, label: 'Ancient',   color: '#fde047' },
-  { tier: 10, min: 73,  max: 122, label: 'Mythic',    color: '#f1f5f9' },
+  { tier: 1,  min:   5, max:  11, label: 'Crude',     color: '#94a3b8' },
+  { tier: 2,  min:  10, max:  21, label: 'Rough',     color: '#4ade80' },
+  { tier: 3,  min:  16, max:  29, label: 'Common',    color: '#60a5fa' },
+  { tier: 4,  min:  21, max:  37, label: 'Sturdy',    color: '#a78bfa' },
+  { tier: 5,  min:  29, max:  46, label: 'Fine',      color: '#f59e0b' },
+  { tier: 6,  min:  37, max:  59, label: 'Rich',      color: '#fb923c' },
+  { tier: 7,  min:  46, max:  78, label: 'Prime',     color: '#e879f9' },
+  { tier: 8,  min:  62, max: 104, label: 'Legendary', color: '#fde047' },
+  { tier: 9,  min:  83, max: 144, label: 'Ancient',   color: '#fde047' },
+  { tier: 10, min: 117, max: 195, label: 'Mythic',    color: '#f1f5f9' },
 ];
 
 export function rollFieldNodeTier(gatherLevel: number = 1, rarityBonus: number = 0): number {
