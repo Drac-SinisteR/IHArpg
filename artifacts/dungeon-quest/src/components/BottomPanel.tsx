@@ -5916,11 +5916,19 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
           const usingCrystal = freeRunsLeft === 0 && pitCrystals > 0;
           const killedNames = Object.keys(state.enemyKillCounts).filter(n => (state.enemyKillCounts[n] ?? 0) > 0);
 
-          function handleEnterPit() {
+          function handleEnterPit(startWave = 1) {
             if (!canEnter || killedNames.length === 0) return;
-            const firstEnemy = spawnPitEnemy(1, killedNames);
-            dispatch({ type: 'PIT_START', payload: { enemy: firstEnemy, today } });
+            const skippedSouls = Math.max(0, startWave - 1);
+            const firstEnemy = spawnPitEnemy(startWave, killedNames);
+            dispatch({ type: 'PIT_START', payload: { enemy: firstEnemy, today, startWave, skippedSouls } });
           }
+
+          // Milestone floors unlocked by pitBestWave
+          const skipMilestones: number[] = pitBestWave >= 6302
+            ? [1000, 2000, 3000, 4000, 5000, 6000]
+            : pitBestWave >= 1124
+            ? [1000]
+            : [];
 
           return (
             <div className="flex flex-col gap-0">
@@ -5949,26 +5957,49 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     ⚔ Pit run in progress — Wave {pitWave}. Fight in the battle area above.
                   </div>
                 ) : (
-                  <div className="flex items-center gap-3 flex-wrap">
-                    <button onClick={handleEnterPit} disabled={!canEnter || killedNames.length === 0}
-                      className="text-sm font-black px-4 py-1.5 rounded border transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
-                      style={usingCrystal
-                        ? { background: 'rgba(74,98,120,0.25)', borderColor: 'rgba(100,130,165,0.6)', color: G.bright }
-                        : { background: 'rgba(139,92,246,0.18)', borderColor: 'rgba(139,92,246,0.5)', color: '#c4b5fd' }}>
-                      {usingCrystal ? '💎 Use Crystal & Enter Pit' : '💀 Enter the Pit'}
-                    </button>
-                    {/* run pips */}
-                    <div className="flex items-center gap-1.5">
-                      {[0,1,2].map(i => (
-                        <div key={i} className="w-3.5 h-3.5 rounded-sm border"
-                          style={i < (3 - freeRunsLeft)
-                            ? { background: 'rgba(139,92,246,0.5)', borderColor: 'rgba(139,92,246,0.6)' }
-                            : { borderColor: 'rgba(50,65,85,0.5)' }} />
-                      ))}
-                      <span className="text-sm" style={{ color: G.boneDim }}>{freeRunsLeft} left</span>
+                  <div className="flex flex-col gap-2 w-full">
+                    {/* Primary enter button row */}
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <button onClick={() => handleEnterPit(1)} disabled={!canEnter || killedNames.length === 0}
+                        className="text-sm font-black px-4 py-1.5 rounded border transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                        style={usingCrystal
+                          ? { background: 'rgba(74,98,120,0.25)', borderColor: 'rgba(100,130,165,0.6)', color: G.bright }
+                          : { background: 'rgba(139,92,246,0.18)', borderColor: 'rgba(139,92,246,0.5)', color: '#c4b5fd' }}>
+                        {usingCrystal ? '💎 Use Crystal & Enter Pit' : '💀 Enter the Pit (Wave 1)'}
+                      </button>
+                      {/* run pips */}
+                      <div className="flex items-center gap-1.5">
+                        {[0,1,2].map(i => (
+                          <div key={i} className="w-3.5 h-3.5 rounded-sm border"
+                            style={i < (3 - freeRunsLeft)
+                              ? { background: 'rgba(139,92,246,0.5)', borderColor: 'rgba(139,92,246,0.6)' }
+                              : { borderColor: 'rgba(50,65,85,0.5)' }} />
+                        ))}
+                        <span className="text-sm" style={{ color: G.boneDim }}>{freeRunsLeft} left</span>
+                      </div>
+                      {killedNames.length === 0 && <span className="text-sm italic" style={{ color: G.boneDim }}>defeat enemies first</span>}
+                      {freeRunsLeft === 0 && pitCrystals === 0 && <span className="text-sm italic" style={{ color: G.boneDim }}>resets tomorrow</span>}
                     </div>
-                    {killedNames.length === 0 && <span className="text-sm italic" style={{ color: G.boneDim }}>defeat enemies first</span>}
-                    {freeRunsLeft === 0 && pitCrystals === 0 && <span className="text-sm italic" style={{ color: G.boneDim }}>resets tomorrow</span>}
+
+                    {/* Skip-to milestone buttons (unlocked by pitBestWave) */}
+                    {skipMilestones.length > 0 && (
+                      <div className="flex flex-col gap-1">
+                        <span className="text-xs font-bold" style={{ color: '#fbbf24' }}>
+                          ⚡ Skip to floor — earn souls for bypassed waves, no XP/gold:
+                        </span>
+                        <div className="flex flex-wrap gap-2">
+                          {skipMilestones.map(wave => (
+                            <button key={wave} onClick={() => handleEnterPit(wave)}
+                              disabled={!canEnter || killedNames.length === 0}
+                              className="text-xs font-black px-3 py-1 rounded border transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                              style={{ background: 'rgba(251,191,36,0.12)', borderColor: 'rgba(251,191,36,0.45)', color: '#fbbf24' }}>
+                              ⚡ Wave {wave.toLocaleString()}
+                              <span className="ml-1 font-normal opacity-75">(+{(wave - 1).toLocaleString()}💀)</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
                 <p className="text-sm mt-2 leading-relaxed" style={{ color: G.boneDim }}>

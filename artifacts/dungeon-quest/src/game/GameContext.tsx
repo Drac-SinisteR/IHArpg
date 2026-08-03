@@ -2796,17 +2796,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...s, player: p, justLeveledUp: levelResult.leveled || state.justLeveledUp, newLevel: levelResult.leveled ? levelResult.newLevel : state.newLevel, levelUpPopupOpen: levelResult.leveled ? true : state.levelUpPopupOpen };
     }
     case 'PIT_START': {
-      const { enemy, today } = action.payload;
+      const { enemy, today, startWave = 1, skippedSouls = 0 } = action.payload;
       const resetDay = today !== state.pitLastResetDate;
       const freeRunsUsed = resetDay ? 0 : state.pitUsesToday;
       const usingCrystal = freeRunsUsed >= 3;
       const pitUsesToday = usingCrystal ? (resetDay ? 0 : freeRunsUsed) : freeRunsUsed + 1;
       const pitCrystals = usingCrystal ? Math.max(0, (state.pitCrystals ?? 0) - 1) : (state.pitCrystals ?? 0);
+      const skipMsg = skippedSouls > 0 ? ` Skipped to wave ${startWave} — +${skippedSouls} 💀 souls for bypassed floors (no XP/gold).` : '';
       let s = addLog(state, usingCrystal ? '💎 A Pit Run Crystal shatters — you descend into the Pit!' : '⚔ You descend into the Pit! Face enemies until you fall...', 'zone');
-      s = addLog(s, `Wave 1 — ${enemy.name} (Lv.1) emerges from the darkness!`, 'system');
+      if (skipMsg) s = addLog(s, skipMsg, 'system');
+      s = addLog(s, `Wave ${startWave} — ${enemy.name} (Lv.${startWave}) emerges from the darkness!`, 'system');
       // Leave Meadow zone if currently there so combat renders correctly
       const pitZone = state.zone.zoneId === 12 ? { zoneId: 0, killsInZone: 0 } : state.zone;
-      return { ...s, zone: pitZone, enemy, phase: 'idle', pitMode: true, pitWave: 1, pitSoulsThisRun: 0, pitMaxDamage: 0, pitUsesToday, pitLastResetDate: today, pitCrystals, justLeveledUp: false, playerJustCritted: false };
+      return { ...s, zone: pitZone, enemy, phase: 'idle', pitMode: true, pitWave: startWave, pitSoulsThisRun: skippedSouls, pitMaxDamage: 0, pitUsesToday, pitLastResetDate: today, pitCrystals, justLeveledUp: false, playerJustCritted: false };
     }
     case 'PIT_NEXT_WAVE': {
       const { nextEnemy } = action.payload;

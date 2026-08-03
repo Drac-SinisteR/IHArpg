@@ -408,7 +408,7 @@ export type GameAction =
   | { type: 'RESTART' }
   | { type: 'CLEAR_ATK_BONUS' }
   | { type: 'CRIT_BONUS'; payload: { xp: number; gold: number } }
-  | { type: 'PIT_START'; payload: { enemy: EnemyStats; today: string } }
+  | { type: 'PIT_START'; payload: { enemy: EnemyStats; today: string; startWave?: number; skippedSouls?: number } }
   | { type: 'PIT_NEXT_WAVE'; payload: { nextEnemy: EnemyStats } }
   | { type: 'PIT_PLAYER_DIED'; payload: { damage: number } }
   | { type: 'PIT_ESCAPE' }
