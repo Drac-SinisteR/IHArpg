@@ -3856,10 +3856,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Stats ── */}
                 <div id="guide-stats"><SectionTitle icon="📊" color="text-green-300">Stats &amp; Scaling</SectionTitle></div>
                 <div className="grid grid-cols-2 gap-1.5 mb-2">
-                  <StatRow label="Crit Chance" value="5% + 0.2% / level"    sub="Cap: 60%" />
-                  <StatRow label="Crit Damage" value="1.5× + 0.005× / level" sub="Cap: 3.0×" />
-                  <StatRow label="Dodge"        value="3% + 0.1% / level"    sub="Cap: 40%" />
-                  <StatRow label="Agility"      value="Starts 3, +1 / 8 lvls" sub="Reduces incoming damage" />
+                  <StatRow label="Crit Chance" value="5% + 0.015% / level"    sub="Cap: 60%" />
+                  <StatRow label="Crit Damage" value="1.5× + 0.00375× / level" sub="Cap: 8.0×" />
+                  <StatRow label="Dodge"        value="3% + 0.075% / level"    sub="Cap: 40%" />
+                  <StatRow label="Agility"      value="Starts 3, +1 / 14 lvls" sub="Reduces incoming damage" />
                 </div>
                 <div className="p-3 rounded-xl border border-indigo-500/25 bg-indigo-500/8 mb-2">
                   <p className="text-xs font-bold text-indigo-300 mb-1">☠ Kill Bonus System</p>
@@ -3867,6 +3867,39 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     Every <span className="text-amber-300 font-bold">500 kills</span> of the same enemy type → that enemy permanently gains <span className="text-green-300 font-bold">+1 level</span> (scaling HP, ATK, DEF, XP, and gold). Every <span className="text-amber-300 font-bold">50,000 kills</span> of the same enemy → gain a permanent <span className="text-amber-300 font-bold">⚜ Mastery Shield</span> (absorbs one hit). Track both in the 🏹 Hunter's DB.
                   </p>
                 </div>
+
+                {/* ── Combat Skills ── */}
+                <div id="guide-skills"><SectionTitle icon="⚡" color="text-sky-300">Combat Skills</SectionTitle></div>
+                <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
+                  Four active skills live in the <span className="font-semibold" style={{ color: G.bright }}>Skills panel</span> on the right sidebar. Level them up by spending Skill Points. Keep all three toggle skills active at the same time — that’s the requirement to trigger Overflow.
+                </p>
+                <div className="grid grid-cols-2 gap-2 mb-2">
+                  {([
+                    { icon: '🔥', name: 'Rage',     color: 'text-red-300',    border: 'border-red-700/40',    bg: 'bg-red-900/10',    desc: 'Boosts ATK by 5% at Lv 1, +0.1% per additional level. Duration 600 s at Lv 1, +10 s per level. Stacks with gear and gem ATK bonuses.' },
+                    { icon: '🛡️', name: 'Ironskin', color: 'text-sky-300',    border: 'border-sky-700/40',    bg: 'bg-sky-900/10',    desc: 'Boosts DEF by 5% at Lv 1, +0.1% per additional level. Same duration formula as Rage. Reduces all incoming damage while active.' },
+                    { icon: '💨', name: 'Burst',    color: 'text-green-300',  border: 'border-green-700/40',  bg: 'bg-green-900/10',  desc: 'Boosts Dodge by 5% at Lv 1, +0.1% per level. Stacks with Dodge gear to push toward the 40% cap faster.' },
+                    { icon: '🌀', name: 'Overflow', color: 'text-violet-300', border: 'border-violet-700/40', bg: 'bg-violet-900/10', desc: 'While all three skills are active, a 0.5% (+0.1%/lv) chance fires every 60 s — carrying overkill damage into the next enemy (+1% bonus per level). Duration: 10 min per trigger.' },
+                  ] as const).map(s => (
+                    <div key={s.name} className={`p-2.5 rounded-xl border ${s.border} ${s.bg}`}>
+                      <p className={`text-xs font-black ${s.color} mb-1`}>{s.icon} {s.name}</p>
+                      <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>{s.desc}</p>
+                    </div>
+                  ))}
+                </div>
+                <div className="p-2.5 rounded-xl border border-violet-700/30 bg-violet-950/15 mb-2">
+                  <p className="text-xs font-black text-violet-300 mb-1">📐 Skill Formulas</p>
+                  <div className="grid grid-cols-2 gap-x-4 text-xs" style={{ color: G.boneDim }}>
+                    <div className="flex flex-col gap-0.5">
+                      <p><span className="font-semibold" style={{ color: G.bright }}>Rage / Ironskin / Burst</span> = 5% + (lv − 1) × 0.1%</p>
+                      <p><span className="font-semibold" style={{ color: G.bright }}>Duration</span> = 600 s + (lv − 1) × 10 s</p>
+                    </div>
+                    <div className="flex flex-col gap-0.5">
+                      <p><span className="font-semibold" style={{ color: G.bright }}>Overflow chance</span> = 0.5% + (lv − 1) × 0.1% every 60 s</p>
+                      <p><span className="font-semibold" style={{ color: G.bright }}>Overflow dmg bonus</span> = overkill × (1 + (lv − 1) × 1%)</p>
+                    </div>
+                  </div>
+                </div>
+                <Tip>Keep Rage + Ironskin + Burst all active at all times — they unlock Overflow, and a high-level Overflow proc can delete tough enemies in one shot.</Tip>
 
                 {/* ── Bosses ── */}
                 <div id="guide-bosses"><SectionTitle icon="💀" color="text-red-400">Zone Bosses</SectionTitle></div>
@@ -4621,12 +4654,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 </p>
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-purple-600/40 bg-purple-950/30">
-                    <p className="text-xs font-black text-purple-300 mb-1">💰 Getting Gems</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Purchase directly in the Premium tab: <span className="text-purple-200 font-semibold">10 Gems for $1</span> or <span className="text-purple-200 font-semibold">120 Gems for $10</span>. Gems can also drop rarely during gameplay — keep grinding!</p>
+                    <p className="text-xs font-black text-purple-300 mb-1">💰 Premium Gems</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Purchase directly in the Premium tab: <span className="text-purple-200 font-semibold">10 Gems for $1</span> or <span className="text-purple-200 font-semibold">120 Gems for $10</span>. Spend on any of the 16 permanent bonuses below.</p>
                   </div>
-                  <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-950/30">
-                    <p className="text-xs font-black text-purple-300 mb-1">⚙ How Bonuses Work</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Each bonus costs <span className="text-purple-200 font-semibold">10 gems per +1%</span>. Upgrades are permanent and server-side — they persist across sessions and deaths. Maximum <span className="text-purple-200 font-semibold">+200% per bonus</span> (2,000 gems).</p>
+                  <div className="p-2.5 rounded-xl border border-violet-700/40 bg-violet-950/30">
+                    <p className="text-xs font-black text-violet-300 mb-1">🔮 Bound Gems (Free-to-Play)</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}><span className="text-violet-200 font-semibold">Bound Gems 🔮</span> are earned in-game: rare drops from combat kills, field node gathering, and Meadow gathering. They spend on the same 16 bonuses as Premium Gems — F2P players can reach the same caps, just more slowly.</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-3 gap-1.5 mb-2">
@@ -5321,6 +5354,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
               <div className="px-1 pt-2">
+
+                <Entry date="Aug 3 2026" title="Guide Audit · Stats Corrected · Skills Section · Bound Gems" tag="Update" tagColor="#38bdf8">
+                  <Li><Hi>Stats &amp; Scaling corrected</Hi> — Crit Chance scales <Hi>+0.015%/level</Hi> (was +0.2%), Crit Damage scales <Hi>+0.00375×/level</Hi> with cap <Hi>8.0×</Hi> (was +0.005×/cap 3.0×), Dodge is <Hi>+0.075%/level</Hi> (was +0.1%), Agility gains <Hi>+1 every 14 levels</Hi> (was every 8). All corrected to match true engine values.</Li>
+                  <Li><Hi>Combat Skills section added to Guide</Hi> — new ⚡ Combat Skills section documents Rage, Ironskin, Burst, and Overflow with exact formulas: bonus %, duration, Overflow trigger chance and overkill carry mechanics.</Li>
+                  <Li><Hi>Bound Gems 🔮 documented in Guide</Hi> — Premium section now explains Bound Gems as the free-to-play earning path: drops from combat kills, field nodes, and Meadow gathering, spendable on the same 16 permanent bonuses as Premium Gems.</Li>
+                  <Li><Hi>Bound Gem drop rates reduced ×10</Hi> — combat kill: <Hi>0.0001% → 0.00001%</Hi>; field-node gather and Meadow gather: each reduced by 10× to better balance the F2P progression curve.</Li>
+                </Entry>
 
                 <Entry date="Aug 1 2026" title="DB Lock · Hunter Badge · Popup Controls · Layout" tag="Update" tagColor="#34d399">
                   <Li><Hi>🔒 DB Lock button</Hi> added to the combat area (right of kill count) — tap to lock combat onto the current enemy so every respawn stays on the same target. Glows neon green when active; tap again to unlock.</Li>
