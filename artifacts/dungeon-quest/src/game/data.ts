@@ -1325,11 +1325,11 @@ function hpLevelMult(level: number): number {
 }
 
 function zoneAtkMult(zoneId: number): number {
-  if (zoneId <= 0)  return 3.5;
-  if (zoneId <= 2)  return 5.0;
-  if (zoneId <= 5)  return 7.0;
-  if (zoneId <= 10) return 9.5;
-  return 13.0;
+  if (zoneId <= 0)  return 3.85;
+  if (zoneId <= 2)  return 5.5;
+  if (zoneId <= 5)  return 7.7;
+  if (zoneId <= 10) return 10.45;
+  return 14.3;
 }
 
 /** Zone HP multiplier — makes enemies progressively tankier so fights last multiple hits */
@@ -1352,7 +1352,7 @@ function spawnVoidShade(): EnemyStats {
     category: 'humanoid',
     level,
     hp, maxHp: hp,
-    attack:  Math.round((6 + level * 3) * 2.5),
+    attack:  Math.round((6 + level * 3) * 2.75),
     defense: Math.round(2 + level * 0.6),
     rewardMult: 100,
   };
