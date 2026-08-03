@@ -1328,8 +1328,8 @@ function zoneAtkMult(zoneId: number): number {
   if (zoneId <= 0)  return 3.85;
   if (zoneId <= 2)  return 5.5;
   if (zoneId <= 5)  return 7.7;
-  if (zoneId <= 10) return 10.45;
-  return 14.3;
+  if (zoneId <= 10) return 11.5;
+  return 15.73;
 }
 
 /** Zone HP multiplier — makes enemies progressively tankier so fights last multiple hits */
