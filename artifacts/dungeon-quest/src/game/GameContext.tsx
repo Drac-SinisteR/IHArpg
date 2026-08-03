@@ -722,6 +722,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         s = addDrop(s, resEmojis[picked], resLabels[picked], amount, state.enemy.name, 'common', '#94a3b8');
       }
 
+      // Soul drop: non-common (rarityTier defined) enemies have a 20% chance to drop 1–4 souls on kill
+      let souls = state.souls ?? 0;
+      if (state.enemy.rarityTier !== undefined && Math.random() < 0.20) {
+        const soulAmt = 1 + Math.floor(Math.random() * 4); // 1–4
+        souls += soulAmt;
+        const tierName = RARITY_TIERS[state.enemy.rarityTier].name;
+        s = addLog(s, `💀 ${tierName} enemy dropped ${soulAmt} soul${soulAmt !== 1 ? 's' : ''}!`, 'system');
+        s = addDrop(s, '💀', `Soul${soulAmt !== 1 ? 's' : ''}`, soulAmt, state.enemy.name, 'uncommon', '#a78bfa');
+      }
+
       // Guardians of the Meadows: always drop 1–4 resources of their gathering type on kill
       {
         const _guardianTypes: Array<[string, 'forest' | 'mountain' | 'quarry' | 'fishing']> = [
@@ -869,7 +879,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           if (next > prev) lastCombatDrop = { matId: entry.materialId, ts: Date.now() };
         }
       }
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, boundGems, gemDropToast, lastCombatDrop });
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, boundGems, gemDropToast, lastCombatDrop, souls });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
