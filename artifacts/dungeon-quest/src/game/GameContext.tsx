@@ -3039,7 +3039,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       if ((overflowExpiry && now < overflowExpiry) || (exhaustionExpiry && now < exhaustionExpiry)) return;
       const inCombat = phase === 'player-attacking' || phase === 'enemy-attacking' || phase === 'idle';
       const allSkillsOn = rageExpiry && now < rageExpiry && ironskinExpiry && now < ironskinExpiry && burstExpiry && now < burstExpiry;
-      const triggerChance = 0.0005 + (overflowLevel - 1) * 0.0001;
+      const triggerChance = 0.005 + (overflowLevel - 1) * 0.001;
       if (inCombat && allSkillsOn && Math.random() < triggerChance) {
         dispatch({ type: 'TRIGGER_OVERFLOW', payload: { enemyName } });
         // Broadcast to world chat
