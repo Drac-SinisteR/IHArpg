@@ -138,9 +138,11 @@ router.post("/spend", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
-  const { bonusKey, amount } = req.body as { bonusKey?: string; amount?: number };
+  const { bonusKey, amount, boundAmount = 0 } = req.body as { bonusKey?: string; amount?: number; boundAmount?: number };
   if (!bonusKey || !amount || amount <= 0) { res.status(400).json({ error: "bonusKey and amount required" }); return; }
   if (amount % 10 !== 0) { res.status(400).json({ error: "amount must be a multiple of 10" }); return; }
+  if (boundAmount < 0 || boundAmount > amount) { res.status(400).json({ error: "Invalid boundAmount" }); return; }
+  const premiumAmount = amount - boundAmount;
 
   const VALID_KEYS = new Set([
     "atk","def","hp","gold","xp",
@@ -152,16 +154,6 @@ router.post("/spend", async (req, res): Promise<void> => {
 
   await pool.query("BEGIN");
   try {
-    const balRow = await pool.query(
-      `SELECT gems FROM gem_balances WHERE user_id = $1 FOR UPDATE`,
-      [auth.userId],
-    );
-    const currentGems = balRow.rows[0]?.gems ?? 0;
-    if (currentGems < amount) {
-      await pool.query("ROLLBACK");
-      res.status(402).json({ error: "Insufficient gems" }); return;
-    }
-
     const existingRow = await pool.query(
       `SELECT gems_spent FROM gem_bonus_allocations WHERE user_id = $1 AND bonus_key = $2 FOR UPDATE`,
       [auth.userId, bonusKey],
@@ -173,10 +165,23 @@ router.post("/spend", async (req, res): Promise<void> => {
       res.status(400).json({ error: "Max bonus reached (200%)" }); return;
     }
 
-    await pool.query(
-      `UPDATE gem_balances SET gems = gems - $1 WHERE user_id = $2`,
-      [amount, auth.userId],
-    );
+    // Only deduct premium gems from the server balance; bound gems are client-tracked
+    if (premiumAmount > 0) {
+      const balRow = await pool.query(
+        `SELECT gems FROM gem_balances WHERE user_id = $1 FOR UPDATE`,
+        [auth.userId],
+      );
+      const currentGems = balRow.rows[0]?.gems ?? 0;
+      if (currentGems < premiumAmount) {
+        await pool.query("ROLLBACK");
+        res.status(402).json({ error: "Insufficient premium gems" }); return;
+      }
+      await pool.query(
+        `UPDATE gem_balances SET gems = gems - $1 WHERE user_id = $2`,
+        [premiumAmount, auth.userId],
+      );
+    }
+
     await pool.query(
       `INSERT INTO gem_bonus_allocations (user_id, bonus_key, gems_spent)
        VALUES ($1, $2, $3)

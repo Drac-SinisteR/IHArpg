@@ -343,6 +343,7 @@ function migrateSave(saved: GameState): GameState {
   saved.gatherLevelUpToast = null;
   saved.lastCombatDrop     = null;
   if (saved.gems       == null) saved.gems       = 0;
+  if (saved.boundGems  == null) saved.boundGems  = 0;
   if (!saved.gemBonuses)        saved.gemBonuses = {};
   if (!saved.craftedEquipment)             saved.craftedEquipment = {};
   if (!saved.craftedBag)                   saved.craftedBag = [];
@@ -826,16 +827,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         }
       }
 
-      // Gem drop: rare chance per enemy kill; 12-hour cooldown between drops
-      let gems = state.gems ?? 0;
+      // Bound Gem drop: rare chance per enemy kill; 12-hour cooldown between drops
+      let boundGems = state.boundGems ?? 0;
       let gemDropToast = false;
       const lastGemDropTime = state.lastGemDropTime ?? 0;
       const gemCooldownMs = 12 * 60 * 60 * 1000;
-      if (Date.now() - lastGemDropTime > gemCooldownMs && Math.random() < 0.001) {
-        gems += 1;
+      if (Date.now() - lastGemDropTime > gemCooldownMs && Math.random() < 0.0001) {
+        boundGems += 1;
         gemDropToast = true;
-        s = addLog(s, `💎 A Gem dropped! Rare premium currency found!`, 'system');
-        s = addDrop(s, '💎', 'Gem', 1, state.enemy.name, 'legendary', '#a78bfa');
+        s = addLog(s, `🔮 A Bound Gem dropped!`, 'system');
+        s = addDrop(s, '🔮', 'Bound Gem', 1, state.enemy.name, 'legendary', '#a78bfa');
         s = { ...s, lastGemDropTime: Date.now() };
       }
 
@@ -852,7 +853,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           if (next > prev) lastCombatDrop = { matId: entry.materialId, ts: Date.now() };
         }
       }
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, gems, gemDropToast, lastCombatDrop });
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, boundGems, gemDropToast, lastCombatDrop });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -1760,12 +1761,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         _drops.push({ emoji: dropped.emoji, label: dropped.name, qty: 1, source: fn.type + ' node', rarity: dropped.rarity, color: dropped.color });
       }
       let s = state;
-      // Gem drop chance on gather: 0.0001%
-      let gatherGems = state.gems ?? 0;
-      if (Math.random() < 0.000001) {
-        gatherGems += 1;
-        s = addLog(s, `💎 A Gem appeared while gathering! Rare premium currency found!`, 'system');
-        _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: fn.type + ' node', rarity: 'legendary', color: '#a78bfa' });
+      // Bound Gem drop chance on gather
+      let gatherBoundGems = state.boundGems ?? 0;
+      if (Math.random() < 0.0000001) {
+        gatherBoundGems += 1;
+        s = addLog(s, `🔮 A Bound Gem appeared while gathering!`, 'system');
+        _drops.push({ emoji: '🔮', label: 'Bound Gem', qty: 1, source: fn.type + ' node', rarity: 'legendary', color: '#a78bfa' });
       }
       for (const d of _drops) s = addDrop(s, d.emoji, d.label, d.qty, d.source, d.rarity, d.color, d.outcome);
       s = addDrop(s, '⭐', `+${xpThisTick.toFixed(3).replace(/\.?0+$/, '')} ${gType.charAt(0).toUpperCase() + gType.slice(1)} Gather XP`, 1, fn.type + ' node', 'common', '#a3e635');
@@ -1775,9 +1776,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag };
+        return { ...s, boundGems: gatherBoundGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag };
       }
-      return { ...s, gems: gatherGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag };
+      return { ...s, boundGems: gatherBoundGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
@@ -2170,17 +2171,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         else gatheringBag.push({ id: dropped.id, qty: 1, plusLevel: 0 });
         _drops.push({ emoji: dropped.emoji, label: dropped.name, qty: 1, source: node + ' meadow', rarity: dropped.rarity, color: dropped.color });
       }
-      // Gem drop chance on meadow gather: 0.0001%
-      let meadowGems = state.gems ?? 0;
-      if (Math.random() < 0.000001) {
-        meadowGems += 1;
-        _drops.push({ emoji: '💎', label: 'Gem', qty: 1, source: node + ' meadow', rarity: 'legendary', color: '#a78bfa' });
+      // Bound Gem drop chance on meadow gather
+      let meadowBoundGems = state.boundGems ?? 0;
+      if (Math.random() < 0.0000001) {
+        meadowBoundGems += 1;
+        _drops.push({ emoji: '🔮', label: 'Bound Gem', qty: 1, source: node + ' meadow', rarity: 'legendary', color: '#a78bfa' });
       }
       const logMsg = `🌿 +${finalAmount.toFixed(3).replace(/\.?0+$/, '')} ${rNames[node]}${twinMsg}${meadowRareDrop.rarity !== 'common' ? ` ✦ Rare: ${meadowRareDrop.emoji} ${meadowRareDrop.label}!` : ''} ⭐ +${xpThisTick2.toFixed(3).replace(/\.?0+$/, '')} XP${lvlMsg}`;
       const gatherLevelUpToast: GameState['gatherLevelUpToast'] = newLevel > level
         ? { nodeType: node, newLevel }
         : (state.gatherLevelUpToast ?? null);
-      let _base: GameState = { ...state, gems: meadowGems, meadowActiveNode: null, meadowGatherStart: null,
+      let _base: GameState = { ...state, boundGems: meadowBoundGems, meadowActiveNode: null, meadowGatherStart: null,
         meadowResources: resources, meadowNodeLevel: nodeLevel, meadowNodeXp: nodeXp,
         fieldMaterials, discoveredMaterials, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatheringBag,
         gatherRagePotionTicksLeft: cgNextRageTicks, gatherRagePotionMult: cgNextRageTicks <= 0 ? 1 : state.gatherRagePotionMult,
@@ -2660,6 +2661,8 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       return { ...state, gems: action.payload.gems, gemBonuses: action.payload.bonuses };
     case 'ADD_GEMS':
       return { ...state, gems: (state.gems ?? 0) + action.payload.amount };
+    case 'ADD_BOUND_GEMS':
+      return { ...state, boundGems: Math.max(0, (state.boundGems ?? 0) + action.payload.amount) };
 
     case 'DISMISS_FLOAT':
       return { ...state, floatingNumbers: state.floatingNumbers.filter(f => f.id !== action.payload.id) };

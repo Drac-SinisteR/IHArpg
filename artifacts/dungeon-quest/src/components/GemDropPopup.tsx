@@ -60,7 +60,7 @@ export function GemDropPopup() {
           }}
         >
           <div style={{ fontSize: '52px', flexShrink: 0, animation: 'gemSpin 1.4s ease-in-out', filter: 'drop-shadow(0 0 16px #c084fc) drop-shadow(0 0 32px #a855f7)' }}>
-            💎
+            🔮
           </div>
 
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -73,13 +73,13 @@ export function GemDropPopup() {
               marginBottom: '3px',
               textShadow: '0 0 12px #a855f7',
             }}>
-              ✦ Rare Gem Drop! ✦
+              ✦ Bound Gem Drop! ✦
             </div>
             <div style={{ fontSize: '17px', fontWeight: 900, color: '#b8c8d8', marginBottom: '4px', letterSpacing: '-0.01em' }}>
-              💎 You found a Gem!
+              🔮 You found a Bound Gem!
             </div>
             <div style={{ fontSize: '12px', color: '#c084fc', fontWeight: 600 }}>
-              Spend it in the <span style={{ color: '#e9d5ff', fontWeight: 800 }}>Premium tab</span> on permanent stat bonuses.
+              Spend it in the <span style={{ color: '#e9d5ff', fontWeight: 800 }}>Premium tab</span> — same upgrades as Premium Gems.
             </div>
           </div>
 

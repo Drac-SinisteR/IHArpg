@@ -1953,6 +1953,8 @@ const MAX_GEMS_PER_BONUS = 2000;
 function PremiumTab() {
   const { state, dispatch } = useGame();
   const gems = state.gems ?? 0;
+  const boundGems = state.boundGems ?? 0;
+  const totalGems = gems + boundGems;
   const gemBonuses = state.gemBonuses ?? {};
 
   const [loading, setLoading]         = useState(false);
@@ -2034,9 +2036,13 @@ function PremiumTab() {
   async function handleSpend(bonusKey: string) {
     const amount = spendAmt[bonusKey] ?? 10;
     if (amount <= 0 || amount % 10 !== 0) { setError('Amount must be a multiple of 10.'); return; }
-    if (amount > gems) { setError('Not enough gems.'); return; }
+    if (amount > totalGems) { setError('Not enough gems.'); return; }
     const current = gemBonuses[bonusKey] ?? 0;
     if (current + amount > MAX_GEMS_PER_BONUS) { setError(`Max bonus reached (200%) for this stat.`); return; }
+    // Use bound gems first, then premium gems
+    const boundToUse = Math.min(amount, boundGems);
+    const premiumToUse = amount - boundToUse;
+    if (premiumToUse > gems) { setError('Not enough premium gems for the remainder.'); return; }
     setSpending(bonusKey);
     setError(null);
     try {
@@ -2044,11 +2050,12 @@ function PremiumTab() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ bonusKey, amount }),
+        body: JSON.stringify({ bonusKey, amount, boundAmount: boundToUse }),
       });
       const data = await r.json();
       if (data.ok) {
         dispatch({ type: 'SET_GEM_BONUSES', payload: { gems: data.gems, bonuses: data.bonuses ?? {} } });
+        if (boundToUse > 0) dispatch({ type: 'ADD_BOUND_GEMS', payload: { amount: -boundToUse } });
       } else {
         setError(data.error ?? 'Could not spend gems.');
       }
@@ -2064,14 +2071,26 @@ function PremiumTab() {
 
   return (
     <div className="p-3 space-y-4">
-      {/* ── Gem Balance ── */}
-      <div className="flex items-center gap-3 rounded-xl px-4 py-3" style={{ background: G.rowBg, border: G.sectionBdr }}>
-        <div className="text-3xl">💎</div>
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wider" style={{ color: G.accent }}>Gem Balance</div>
-          <div className="text-2xl font-bold" style={{ color: G.bright }}>
-            {gems.toLocaleString()} <span className="text-sm font-normal" style={{ color: G.boneDim }}>gems</span>
+      {/* ── Gem Balances ── */}
+      <div className="rounded-xl px-4 py-3 space-y-2" style={{ background: G.rowBg, border: G.sectionBdr }}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">💎</span>
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: G.accent }}>Premium Gems</div>
+              <div className="text-xl font-bold" style={{ color: G.bright }}>{gems.toLocaleString()}</div>
+            </div>
           </div>
+          <div className="flex items-center gap-2">
+            <span className="text-2xl">🔮</span>
+            <div>
+              <div className="text-[10px] font-semibold uppercase tracking-wider" style={{ color: '#a78bfa' }}>Bound Gems</div>
+              <div className="text-xl font-bold" style={{ color: G.bright }}>{boundGems.toLocaleString()}</div>
+            </div>
+          </div>
+        </div>
+        <div className="text-[10px] pt-0.5" style={{ color: G.boneDim }}>
+          Bound Gems drop in-game and are used first when spending. Total available: <span style={{ color: G.bone, fontWeight: 600 }}>{totalGems.toLocaleString()}</span>
         </div>
       </div>
 
@@ -2151,7 +2170,7 @@ function PremiumTab() {
                     <input
                       type="number"
                       min={10}
-                      max={Math.min(MAX_GEMS_PER_BONUS - spent, gems)}
+                      max={Math.min(MAX_GEMS_PER_BONUS - spent, totalGems)}
                       step={10}
                       value={inputAmt}
                       onChange={e => setSpendAmt(prev => ({ ...prev, [b.key]: Math.max(10, Number(e.target.value)) }))}
@@ -2161,7 +2180,7 @@ function PremiumTab() {
                     <span className="text-[12px]" style={{ color: G.boneDim }}>gems</span>
                     <button
                       onClick={() => handleSpend(b.key)}
-                      disabled={spending === b.key || gems < inputAmt}
+                      disabled={spending === b.key || totalGems < inputAmt}
                       className="ml-auto text-xs font-semibold px-2 py-0.5 rounded transition-all active:scale-95 disabled:opacity-40"
                       style={{ background: G.ash, color: G.bright, border: G.rowBdrHot }}
                     >

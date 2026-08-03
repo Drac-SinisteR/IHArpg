@@ -248,6 +248,7 @@ export interface GameState {
   zoneUpgrades?: Record<number, Record<string, number>>;
   rareDropToast?: { key: string; emoji: string; label: string; rarity: string; color: string; qty: number; xpBonus: number } | null;
   gems?: number;
+  boundGems?: number;
   gemBonuses?: Record<string, number>;
   gemDropToast?: boolean;
   lastGemDropTime?: number;
