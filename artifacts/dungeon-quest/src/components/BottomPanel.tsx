@@ -6213,6 +6213,57 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                           </div>
                         </div>
                       )}
+
+                      {/* ── Kills by Rarity Tier ── */}
+                      {(() => {
+                        const tkc = state.tierKillCounts ?? [];
+                        const tierRows = RARITY_TIERS.map((rt, i) => ({ name: rt.name, emoji: rt.emoji, count: tkc[i] ?? 0 })).filter(r => r.count > 0);
+                        const TIER_HEX = ['#cbd5e1','#60a5fa','#4ade80','#2dd4bf','#67e8f9','#c084fc','#fb923c','#f472b6','#fbbf24','#fef08a','#fca5a5','#a5b4fc','#6ee7b7','#fef9c3','#c4b5fd','#fda4af','#bae6fd','#d9f99d','#f5d0fe','#fecdd3'];
+                        if (!tierRows.length) return null;
+                        return (
+                          <div>
+                            <div className="text-xs uppercase tracking-widest font-bold mb-1.5" style={{ color: G.boneDim }}>☠ Rare Enemy Kills (by Tier)</div>
+                            <div className="grid grid-cols-2 gap-1">
+                              {tierRows.map((r, i) => (
+                                <div key={r.name} className="flex items-center justify-between px-2.5 py-1 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
+                                  <span className="text-xs font-semibold" style={{ color: TIER_HEX[i] ?? G.boneDim }}>{r.emoji} {r.name}</span>
+                                  <span className="text-sm font-black tabular-nums" style={{ color: TIER_HEX[i] ?? G.boneDim }}>{fmtN(r.count)}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })()}
+
+                      {/* ── Gather Actions by Type ── */}
+                      {(() => {
+                        const gac = state.gatherActionCounts ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+                        const total = gac.forest + gac.mountain + gac.quarry + gac.fishing;
+                        if (!total) return null;
+                        const rows = [
+                          { icon: '🌲', label: 'Forest',   count: gac.forest,   color: '#4ade80' },
+                          { icon: '⛰️', label: 'Mountain', count: gac.mountain, color: '#94a3b8' },
+                          { icon: '🪨', label: 'Quarry',   count: gac.quarry,   color: '#fb923c' },
+                          { icon: '🎣', label: 'Fishing',  count: gac.fishing,  color: '#60a5fa' },
+                        ];
+                        return (
+                          <div>
+                            <div className="text-xs uppercase tracking-widest font-bold mb-1.5" style={{ color: G.boneDim }}>⛏ Gathering Actions (by Type)</div>
+                            <div className="grid grid-cols-2 gap-1">
+                              {rows.map(r => (
+                                <div key={r.label} className="flex items-center justify-between px-2.5 py-1 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
+                                  <span className="text-xs font-semibold" style={{ color: r.color }}>{r.icon} {r.label}</span>
+                                  <span className="text-sm font-black tabular-nums" style={{ color: r.color }}>{fmtN(r.count)}</span>
+                                </div>
+                              ))}
+                              <div className="flex items-center justify-between px-2.5 py-1 rounded-lg col-span-2" style={{ background: G.rowBg, border: G.rowBdr }}>
+                                <span className="text-xs font-semibold" style={{ color: G.bone }}>📊 Total</span>
+                                <span className="text-sm font-black tabular-nums" style={{ color: G.bone }}>{fmtN(total)}</span>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </>
                   );
                 })()}

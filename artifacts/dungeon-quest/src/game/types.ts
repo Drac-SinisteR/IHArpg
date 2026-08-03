@@ -180,6 +180,8 @@ export interface GameState {
   newLevel: number;
   enemyKillCounts: Record<string, number>;
   rarityKillCounts: Record<string, Record<number, number>>;
+  tierKillCounts?: number[];
+  gatherActionCounts?: { forest: number; mountain: number; quarry: number; fishing: number };
   deathLog: DeathLogEntry[];
   dropLog: DropLogEntry[];
   craftLog: CraftLogEntry[];

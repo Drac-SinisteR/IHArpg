@@ -114,6 +114,8 @@ function createInitialState(): GameState {
     newLevel: 1,
     enemyKillCounts: {},
     rarityKillCounts: {},
+    tierKillCounts: [],
+    gatherActionCounts: { forest: 0, mountain: 0, quarry: 0, fishing: 0 },
     deathLog: [],
     dropLog: [],
     maxZoneReached: 0,
@@ -225,6 +227,8 @@ function migrateSave(saved: GameState): GameState {
   if (saved.targetEnemyName === undefined) saved.targetEnemyName = null;
   if (!saved.enemyKillCounts) saved.enemyKillCounts = {};
   if (!saved.rarityKillCounts) saved.rarityKillCounts = {};
+  if (!saved.tierKillCounts) saved.tierKillCounts = [];
+  if (!saved.gatherActionCounts) saved.gatherActionCounts = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
   if (!saved.deathLog) saved.deathLog = [];
   if (!saved.dropLog)  saved.dropLog  = [];
   // Reset transient combat phase + restore dead enemy HP
@@ -927,7 +931,16 @@ function gameReducer(state: GameState, action: GameAction): GameState {
           if (next > prev) lastCombatDrop = { matId: entry.materialId, ts: Date.now() };
         }
       }
-      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, boundGems, gemDropToast, lastCombatDrop, souls });
+      const tierKillCounts = (() => {
+        const arr = [...(state.tierKillCounts ?? [])];
+        if (state.enemy.rarityTier !== undefined) {
+          const t = state.enemy.rarityTier;
+          while (arr.length <= t) arr.push(0);
+          arr[t] += 1;
+        }
+        return arr;
+      })();
+      return grantNewTitles({ ...s, player: p, phase: 'enemy-dead', justLeveledUp, newLevel, levelUpPopupOpen: justLeveledUp ? true : state.levelUpPopupOpen, enemyKillCounts, rarityKillCounts, tierKillCounts, masteryShields, masteryMarkPools, skyFortressMaterials, meadowResources, fieldNodes, fieldMaterials, discoveredMaterials, boundGems, gemDropToast, lastCombatDrop, souls });
     }
     case 'SPAWN_NEXT_ENEMY': {
       const { enemy, advanceZone } = action.payload;
@@ -1712,6 +1725,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (!fn) return state;
       const nInfo = GATHER_NODE_INFO[fn.type];
       const gType = fn.type as 'forest' | 'mountain' | 'quarry' | 'fishing';
+      const gatherActionCounts = {
+        forest: 0, mountain: 0, quarry: 0, fishing: 0,
+        ...(state.gatherActionCounts ?? {}),
+        [gType]: ((state.gatherActionCounts ?? {})[gType] ?? 0) + 1,
+      };
       const _drops: { emoji: string; label: string; qty: number; source: string; rarity: string; color: string; outcome?: 'normal' | 'crit' | 'omega' }[] = [];
       // Apply Meadow Tower gathering bonuses — global effect on all gathering of this resource type
       const meadowUpg = (state.zoneUpgrades ?? {})[12] ?? {};
@@ -1852,9 +1870,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       if (newLeft <= 0) {
         const tierDef = FIELD_NODE_TIERS[fn.tier - 1];
         s = addLog(s, `${nInfo.emoji} The ${tierDef.label} node is exhausted! Total: ${newGathered} ${nInfo.resource}.`, 'system');
-        return { ...s, boundGems: gatherBoundGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag };
+        return { ...s, boundGems: gatherBoundGems, fieldNodes: (state.fieldNodes ?? []).filter(n => n.id !== fn.id), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag, gatherActionCounts };
       }
-      return { ...s, boundGems: gatherBoundGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag };
+      return { ...s, boundGems: gatherBoundGems, fieldNodes: (state.fieldNodes ?? []).map(n => n.id === fn.id ? { ...n, attemptsLeft: newLeft, gathered: newGathered } : n), meadowResources, fieldMaterials, discoveredMaterials, meadowNodeXp: nodeXp, meadowNodeLevel: nodeLevel, rareDropToast, gatherLevelUpToast, meadowRushUntil, gatherPotionTicksLeft: nextPotTicks, gatherPotionMult: nextPotTicks <= 0 ? 1 : state.gatherPotionMult, gatherRagePotionTicksLeft: nextRageTicks, gatherRagePotionMult: nextRageTicks <= 0 ? 1 : state.gatherRagePotionMult, gatherBlitzPotionTicksLeft: nextBlitzTicks, gatherBlitzPotionRolls: nextBlitzTicks <= 0 ? 0 : state.gatherBlitzPotionRolls, gatheringBag, gatherActionCounts };
     }
     case 'FIELD_NODE_LEAVE':
       return { ...state, fieldNodes: (state.fieldNodes ?? []).map(n => ({ ...n, active: false })) };
