@@ -315,6 +315,22 @@ function migrateSave(saved: GameState): GameState {
   if (saved.meadowGatherCount == null) saved.meadowGatherCount = 0;
   if (!saved.fieldMaterials) saved.fieldMaterials = {};
   if (!saved.discoveredMaterials) saved.discoveredMaterials = [];
+  // Migration: T1 base resources were previously double-written to both fieldMaterials and
+  // meadowResources. Drain any accumulated fieldMaterials amounts into meadowResources
+  // and zero them out so the sidebar/market/inventorium no longer double-count.
+  {
+    const BASE_RES_KEYS: Record<string, 'forest'|'mountain'|'quarry'|'fishing'> = {
+      rough_lumber: 'forest', iron_chunk: 'mountain', common_stone: 'quarry', river_fish: 'fishing',
+    };
+    if (!saved.meadowResources) saved.meadowResources = { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
+    for (const [fmKey, meadowKey] of Object.entries(BASE_RES_KEYS)) {
+      const fmAmt = (saved.fieldMaterials[fmKey] as number) ?? 0;
+      if (fmAmt > 0) {
+        saved.meadowResources[meadowKey] = (saved.meadowResources[meadowKey] ?? 0) + fmAmt;
+        saved.fieldMaterials[fmKey] = 0;
+      }
+    }
+  }
   // Reconcile: any item that exists in fieldMaterials (qty > 0) is considered discovered.
   for (const [key, qty] of Object.entries(saved.fieldMaterials)) {
     if ((qty as number) > 0 && !saved.discoveredMaterials.includes(key)) {
@@ -1670,7 +1686,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const baseKey = FIELD_NODE_DROPS[gType][0].key;
       if (action.payload.materialKey === baseKey) meadowResources[gType] += finalAmount;
       const fieldMaterials = { ...(state.fieldMaterials ?? {}) };
-      if (finalAmount > 0)
+      // T1 base resources are tracked exclusively in meadowResources (see BASE_RES_TO_MEADOW).
+      // Do NOT also write them to fieldMaterials or the sidebar/market/inventorium will double-count.
+      if (finalAmount > 0 && !BASE_RES_TO_MEADOW[action.payload.materialKey])
         fieldMaterials[action.payload.materialKey] = (fieldMaterials[action.payload.materialKey] ?? 0) + finalAmount;
       // Grant XP to gather skill (tier amount per gather)
       const nodeXp    = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowNodeXp    ?? {}) };
