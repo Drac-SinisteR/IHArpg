@@ -3851,7 +3851,29 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                     </div>
                   ))}
                 </div>
-                <Tip>Never retreat from rare enemies — their rewards far outpace normal kills and accelerate your progression.</Tip>
+                <div className="p-3 rounded-xl border border-purple-500/25 bg-purple-500/8 mb-2">
+                  <p className="text-xs font-black text-purple-300 mb-2">⚔ Enemy Special Abilities (Uncommon and above)</p>
+                  <div className="flex flex-col gap-1.5">
+                    {([
+                      { tier: 'Uncommon+',  icon: '⚔️', name: 'Hardened Shell',   color: 'text-zinc-300',   desc: '15% chance to fully deflect any player hit — deals 0 damage.' },
+                      { tier: 'Elite+',     icon: '🔥', name: 'Enrage',           color: 'text-red-300',    desc: 'When HP drops to ≤50%, ATK permanently increases by ×1.5 for the rest of the fight.' },
+                      { tier: 'Heroic+',    icon: '⚡', name: 'Counterattack',     color: 'text-cyan-300',   desc: '30% chance per player hit to riposte for 60% of its ATK as bonus damage.' },
+                      { tier: 'Legendary+', icon: '🔩', name: 'Armor Pierce',      color: 'text-orange-300', desc: 'All attacks bypass 50% of your defense. Combat log marks these hits [ARMOR PIERCE].' },
+                      { tier: 'Ancient+',   icon: '🛡️', name: 'Fortified Shield', color: 'text-amber-300',  desc: 'Spawns with a shield pool equal to 25% of max HP. The shield must be depleted before HP takes any damage.' },
+                    ] as const).map(a => (
+                      <div key={a.name} className="flex items-start gap-2">
+                        <span className="text-xs font-black w-20 flex-shrink-0 tabular-nums" style={{ color: '#c084fc' }}>{a.tier}</span>
+                        <span className="text-xs">{a.icon}</span>
+                        <span className={`text-xs font-bold flex-shrink-0 w-32 ${a.color}`}>{a.name}</span>
+                        <span className="text-xs leading-relaxed" style={{ color: G.boneDim }}>{a.desc}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
+                  Rare enemies (Uncommon and above) also have a <span className="font-semibold" style={{ color: '#c4b5fd' }}>20% chance to drop 1–4 extra souls</span> on kill anywhere in the world — not just in the Pit.
+                </p>
+                <Tip>Never retreat from rare enemies — their rewards far outpace normal kills and accelerate your progression. Higher-tier enemies stack all lower abilities on top of new ones.</Tip>
 
                 {/* ── Stats ── */}
                 <div id="guide-stats"><SectionTitle icon="📊" color="text-green-300">Stats &amp; Scaling</SectionTitle></div>
@@ -4524,7 +4546,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <div className="p-2.5 rounded-xl border border-purple-700/40 bg-purple-900/15">
                     <p className="text-xs font-black text-purple-300 mb-1">💀 Souls</p>
-                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Earned 1 per wave in the Pit. Never lost on death. Accumulate to show your true endurance.</p>
+                    <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Earned 1 per wave in the Pit. Never lost on death. Also drops from rare enemies outside the Pit (20% chance, 1–4 souls).</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-fuchsia-700/40 bg-fuchsia-900/15">
                     <p className="text-xs font-black text-fuchsia-300 mb-1">⏱ 3 Runs / Day</p>
@@ -4533,6 +4555,22 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                   <div className="p-2.5 rounded-xl border border-amber-700/40 bg-amber-900/15">
                     <p className="text-xs font-black text-amber-300 mb-1">💡 Strategy</p>
                     <p className="text-xs leading-relaxed" style={{ color: G.boneDim }}>Max your gear and ATK Surge before entering. The Pit scales infinitely — no zone bonuses apply inside.</p>
+                  </div>
+                </div>
+                <div className="p-3 rounded-xl border border-yellow-500/25 bg-yellow-500/8 mb-2">
+                  <p className="text-xs font-black text-yellow-300 mb-1.5">⚡ Skip-to-Floor (Veteran Reward)</p>
+                  <p className="text-xs leading-relaxed mb-2" style={{ color: G.boneDim }}>
+                    Once you have proven yourself in the Pit, skip buttons appear next to the Enter button. Choosing a skip floor teleports you there immediately and credits <span className="font-semibold" style={{ color: '#fbbf24' }}>all souls for bypassed waves</span> — no XP or gold though; those still require killing enemies wave by wave.
+                  </p>
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-start gap-2 text-xs">
+                      <span className="font-black w-24 flex-shrink-0" style={{ color: '#fbbf24' }}>Best: Wave 1,124</span>
+                      <span style={{ color: G.boneDim }}>Unlocks ⚡ Wave 1,000 skip (+999 💀 souls credited at run start)</span>
+                    </div>
+                    <div className="flex items-start gap-2 text-xs">
+                      <span className="font-black w-24 flex-shrink-0" style={{ color: '#fbbf24' }}>Best: Wave 6,302</span>
+                      <span style={{ color: G.boneDim }}>Unlocks ⚡ Wave 1k / 2k / 3k / 4k / 5k / 6k skip buttons — credit up to 5,999 💀 souls instantly</span>
+                    </div>
                   </div>
                 </div>
                 <Tip>Unlock the 💀 Souls tab by reaching Zone 4. The Pit pulls from enemies you have already killed — a bigger Hunter's DB means tougher (and more varied) waves.</Tip>
@@ -5354,6 +5392,13 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
               <div className="px-1 pt-2">
+
+                <Entry date="Aug 3 2026" title="Enemy Abilities · Zone Scaling · Soul Drops · Pit Skip Floors" tag="Feature" tagColor="#c084fc">
+                  <Li><Hi>Enemy special abilities</Hi> — all non-common rarity enemies now fight back with unique mechanics. <Hi>Uncommon+: ⚔️ Hardened Shell</Hi> (15% deflect any hit). <Hi>Elite+: 🔥 Enrage</Hi> (×1.5 ATK when HP drops to ≤50%). <Hi>Heroic+: ⚡ Counterattack</Hi> (30% chance to deal a bonus 60%-ATK hit back). <Hi>Legendary+: 🔩 Armor Pierce</Hi> (bypasses 50% of your defense, logged as [ARMOR PIERCE]). <Hi>Ancient+: 🛡️ Fortified Shield</Hi> (spawns with a shield pool = 25% of max HP that must be broken before HP takes damage). Abilities are cumulative — higher tiers have all lower abilities too.</Li>
+                  <Li><Hi>Steeper zone scaling</Hi> — enemies in higher zones are now substantially tougher. ATK multipliers increased: Zone 0 <Hi>2.5× → 3.5×</Hi>, Zones 1–2 <Hi>3.5× → 5×</Hi>, Zones 3–5 <Hi>4× → 7×</Hi>, Zones 6–10 <Hi>4.5× → 9.5×</Hi>, Zone 11+ <Hi>5× → 13×</Hi>. New HP multipliers added so enemies survive multiple hits: Zone 0 <Hi>1×</Hi>, Zones 1–2 <Hi>1.8×</Hi>, Zones 3–5 <Hi>3×</Hi>, Zones 6–10 <Hi>5×</Hi>, Zone 11+ <Hi>8×</Hi>.</Li>
+                  <Li><Hi>Soul drops from rare enemies</Hi> — non-common enemies (Uncommon and above) now have a <Hi>20% chance to drop 1–4 souls</Hi> on kill outside of the Pit, adding a steady side income of souls for players fighting tougher variants.</Li>
+                  <Li><Hi>Pit skip-to-floor buttons</Hi> — veteran Pit players can now teleport to milestone floors at the start of a run. Reach <Hi>Wave 1,124</Hi> for a ⚡ Wave 1,000 skip button. Reach <Hi>Wave 6,302</Hi> for skip buttons at Waves 1,000 / 2,000 / 3,000 / 4,000 / 5,000 / 6,000. Skipping credits souls for all bypassed floors instantly — no XP or gold; those still require killing enemies wave by wave.</Li>
+                </Entry>
 
                 <Entry date="Aug 3 2026" title="Guide Audit · Stats Corrected · Skills Section · Bound Gems" tag="Update" tagColor="#38bdf8">
                   <Li><Hi>Stats &amp; Scaling corrected</Hi> — Crit Chance scales <Hi>+0.015%/level</Hi> (was +0.2%), Crit Damage scales <Hi>+0.00375×/level</Hi> with cap <Hi>8.0×</Hi> (was +0.005×/cap 3.0×), Dodge is <Hi>+0.075%/level</Hi> (was +0.1%), Agility gains <Hi>+1 every 14 levels</Hi> (was every 8). All corrected to match true engine values.</Li>
