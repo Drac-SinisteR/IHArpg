@@ -826,14 +826,17 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         }
       }
 
-      // Gem drop: 0.0001% chance per enemy kill
+      // Gem drop: rare chance per enemy kill; 12-hour cooldown between drops
       let gems = state.gems ?? 0;
       let gemDropToast = false;
-      if (Math.random() < 0.000001) {
+      const lastGemDropTime = state.lastGemDropTime ?? 0;
+      const gemCooldownMs = 12 * 60 * 60 * 1000;
+      if (Date.now() - lastGemDropTime > gemCooldownMs && Math.random() < 0.001) {
         gems += 1;
         gemDropToast = true;
         s = addLog(s, `💎 A Gem dropped! Rare premium currency found!`, 'system');
         s = addDrop(s, '💎', 'Gem', 1, state.enemy.name, 'legendary', '#a78bfa');
+        s = { ...s, lastGemDropTime: Date.now() };
       }
 
       // Track the last combat mat that dropped for the combat-area drop card
@@ -3028,7 +3031,7 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     };
   });
 
-  // OVERFLOW: once per 60s, base 0.05% chance + 0.01% per overflow level if all 3 skills active and in combat
+  // OVERFLOW: once per 60s, base 0.5% chance + 0.01% per overflow level if all 3 skills active and in combat
   useEffect(() => {
     const id = setInterval(() => {
       const { rageExpiry, ironskinExpiry, burstExpiry, overflowExpiry, exhaustionExpiry, phase, overflowLevel, enemyName } = overflowCheckRef.current;

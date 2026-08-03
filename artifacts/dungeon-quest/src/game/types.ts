@@ -250,6 +250,7 @@ export interface GameState {
   gems?: number;
   gemBonuses?: Record<string, number>;
   gemDropToast?: boolean;
+  lastGemDropTime?: number;
   gatherLevelUpToast?: { nodeType: 'forest' | 'mountain' | 'quarry' | 'fishing'; newLevel: number } | null;
   // Crafted gear system
   craftedEquipment?: CraftedEquipment;
