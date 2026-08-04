@@ -38,6 +38,24 @@ function fmtC(n: number): string {
   return n.toLocaleString();
 }
 
+// Zone background images — zones 0–13 have art; others fall back to the CSS class gradient.
+const ZONE_BG_IMAGES: Record<number, string> = {
+  0:  '/enemies/dark woods.jpg',
+  1:  '/enemies/dark caves.jpg',
+  2:  '/enemies/graveyard.jpg',
+  3:  '/enemies/haunted castle.jpg',
+  4:  '/enemies/demon realm.jpg',
+  5:  '/enemies/frozen tundra.jpg',
+  6:  '/enemies/volcanic crater.jpg',
+  7:  '/enemies/sunken ruins.jpg',
+  8:  '/enemies/cursed swamp.jpg',
+  9:  '/enemies/shadow realm.jpg',
+  10: '/enemies/crystal cavern.jpg',
+  11: '/enemies/sky fortress.jpg',
+  12: '/enemies/meadow.jpg',
+  13: '/enemies/dragons den.jpg',
+};
+
 const ZONE_BG_CLASSES = [
   'zone-forest','zone-cave','zone-castle','zone-demon',
   'zone-tundra','zone-volcanic','zone-sunken','zone-swamp',
@@ -170,6 +188,8 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
   }, [state.combatBlitzPotionExpiry]);
+
+  const [bgMode, setBgMode] = useState(false);
 
   const [_nodeTick, setNodeTick] = useState(0);
   const [fieldAutoGather, setFieldAutoGather] = useState(false);
@@ -1352,6 +1372,19 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             >
               {autoAttack ? '⚡ ON' : 'AUTO'}
             </button>
+            <button
+              onClick={() => setBgMode(b => !b)}
+              className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
+              title={bgMode ? 'BG Mode ON — showing zone landscape, enemy hidden' : 'BG Mode — replace enemy with zone background (reduces flashing)'}
+              style={{
+                background: bgMode ? 'rgba(99,102,241,0.25)' : 'rgba(255,255,255,0.04)',
+                color: bgMode ? '#a5b4fc' : '#64748b',
+                border: bgMode ? '1px solid rgba(99,102,241,0.5)' : '1px solid rgba(255,255,255,0.08)',
+                boxShadow: bgMode ? '0 0 8px rgba(99,102,241,0.3)' : 'none',
+              }}
+            >
+              BG
+            </button>
             {overflowSecsLeft > 0 && (
               <div className="py-0.5 px-1 rounded text-[12px] font-black text-center animate-pulse"
                 style={{ background: 'rgba(250,204,21,0.2)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.5)' }}>
@@ -1482,6 +1515,19 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
             >
               {autoAttack ? '⚡ ON' : 'AUTO'}
             </button>
+            <button
+              onClick={() => setBgMode(b => !b)}
+              className="py-1.5 px-2 rounded text-[12px] font-bold transition-all active:scale-95"
+              title={bgMode ? 'BG Mode ON — showing zone landscape, enemy hidden' : 'BG Mode — replace enemy with zone background (reduces flashing)'}
+              style={{
+                background: bgMode ? 'rgba(99,102,241,0.25)' : 'rgba(255,255,255,0.04)',
+                color: bgMode ? '#a5b4fc' : '#64748b',
+                border: bgMode ? '1px solid rgba(99,102,241,0.5)' : '1px solid rgba(255,255,255,0.08)',
+                boxShadow: bgMode ? '0 0 8px rgba(99,102,241,0.3)' : 'none',
+              }}
+            >
+              BG
+            </button>
             {overflowSecsLeft > 0 && (
               <div className="py-0.5 px-1 rounded text-[12px] font-black text-center animate-pulse"
                 style={{ background: 'rgba(250,204,21,0.2)', color: '#fbbf24', border: '1px solid rgba(250,204,21,0.5)' }}>
@@ -1511,7 +1557,23 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
               😴 EXHAUSTED — Skills locked {Math.floor(exhaustSecsLeft/60)}:{String(exhaustSecsLeft%60).padStart(2,'0')}
             </div>
           )}
-          {ENEMY_IMAGES[enemy.name] ? (
+          {/* BG mode: show zone landscape instead of enemy (reduces flashing) */}
+          {bgMode ? (
+            ZONE_BG_IMAGES[zone.zoneId] ? (
+              <img
+                src={ZONE_BG_IMAGES[zone.zoneId]}
+                alt={`Zone ${zone.zoneId + 1} background`}
+                className="absolute inset-0 w-full h-full object-cover select-none"
+              />
+            ) : (
+              <div className="absolute inset-0 flex items-center justify-center select-none"
+                style={{ background: 'rgba(4,6,12,0.95)' }}>
+                <span style={{ fontSize: '11px', color: 'rgba(148,163,184,0.35)', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+                  No BG art for this zone
+                </span>
+              </div>
+            )
+          ) : ENEMY_IMAGES[enemy.name] ? (
             <img
               src={ENEMY_IMAGES[enemy.name]}
               alt={enemy.name}

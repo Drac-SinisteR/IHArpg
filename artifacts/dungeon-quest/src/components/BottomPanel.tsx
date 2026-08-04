@@ -4641,6 +4641,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 {/* ── Shadow Mode ── */}
                 {/* ── Options & Display ── */}
                 <div id="guide-options"><SectionTitle icon="⚙" color="text-slate-300">Options &amp; Display Settings</SectionTitle></div>
+                <Tip>🖼 <span className="font-semibold" style={{ color: G.bone }}>BG Mode</span> — the <span className="font-semibold" style={{ color: G.bone }}>BG</span> button in the combat panel replaces the flashing enemy image with a still zone landscape. Combat continues unaffected. Use this if rapid image transitions cause discomfort. Available for Zones 1–14; higher zones show a plain backdrop.</Tip>
                 <p className="text-xs mb-2 leading-relaxed" style={{ color: G.boneDim }}>
                   Open the <span className="font-semibold" style={{ color: G.bone }}>⚙ gear icon</span> in the top-right (or the Settings entry at the bottom of the sidebar) to access all display and combat UI toggles. Every setting is saved to your browser and persists between sessions.
                 </p>
@@ -5392,6 +5393,12 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
               <div className="px-1 pt-2">
+
+                <Entry date="Aug 3 2026" title="Zone Background Mode · Reduced Flashing · BG Button" tag="Feature" tagColor="#34d399">
+                  <Li><Hi>🖼 BG Mode button</Hi> added to the combat panel — a small <Hi>BG</Hi> button sits beside the AUTO button. Click it to replace the flashing enemy image with a still, full-screen painting of the current zone's landscape. Combat continues normally in the background; click BG again to return to the enemy view.</Li>
+                  <Li><Hi>Zone art available for zones 1–14</Hi> (Dark Woods through Dragon's Den). Zones beyond that show a plain backdrop when BG mode is on.</Li>
+                  <Li><Hi>Accessibility</Hi> — BG mode was added specifically to reduce the rapid light-flashing effect caused by enemy images cycling during combat. Recommended for players sensitive to flashing or strobing visuals.</Li>
+                </Entry>
 
                 <Entry date="Aug 3 2026" title="Enemy Abilities · Zone Scaling · Soul Drops · Pit Skip Floors" tag="Feature" tagColor="#c084fc">
                   <Li><Hi>Enemy special abilities</Hi> — all non-common rarity enemies now fight back with unique mechanics. <Hi>Uncommon+: ⚔️ Hardened Shell</Hi> (15% deflect any hit). <Hi>Elite+: 🔥 Enrage</Hi> (×1.5 ATK when HP drops to ≤50%). <Hi>Heroic+: ⚡ Counterattack</Hi> (30% chance to deal a bonus 60%-ATK hit back). <Hi>Legendary+: 🔩 Armor Pierce</Hi> (bypasses 50% of your defense, logged as [ARMOR PIERCE]). <Hi>Ancient+: 🛡️ Fortified Shield</Hi> (spawns with a shield pool = 25% of max HP that must be broken before HP takes damage). Abilities are cumulative — higher tiers have all lower abilities too.</Li>
