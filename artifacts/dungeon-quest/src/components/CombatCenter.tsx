@@ -1596,13 +1596,14 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
           const pendingNodes = (state.fieldNodes ?? []).filter(n => !n.active);
           const showNodes = showCombatNodes && !gatheringActive && pendingNodes.length > 0;
 
-          // Recent combat drops — exclude gathering-node sources and potions, show last 12 newest-first
+          // Recent combat drops — exclude gathering-node sources, potions, and souls; show last 12 newest-first
           const combatDrops = showCombatDrop
             ? [...(state.dropLog ?? [])]
                 .filter(e =>
                   !e.source.includes(' node') &&
                   !e.source.includes('meadow') &&
-                  e.emoji !== '🧪'
+                  e.emoji !== '🧪' &&
+                  e.emoji !== '💀'
                 )
                 .slice(-12)
                 .reverse()

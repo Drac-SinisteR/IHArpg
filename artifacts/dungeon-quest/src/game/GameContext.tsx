@@ -892,11 +892,11 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             if (!discoveredMaterials.includes(matId)) discoveredMaterials.push(matId);
             dropsThisKill++;
             const mat = MATERIAL_BY_ID[matId];
-            if (mat && mat.rarity !== 'common') {
+            if (mat) {
               const rarityColors: Record<string, string> = {
-                uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
+                common: '#94a3b8', uncommon: '#4ade80', rare: '#60a5fa', epic: '#a78bfa', legendary: '#f59e0b',
               };
-              s = addDrop(s, mat.emoji, mat.name, 1, state.enemy.name, mat.rarity, rarityColors[mat.rarity] ?? '#94a3b8');
+              s = addDrop(s, mat.emoji, mat.name, dropQty, state.enemy.name, mat.rarity, rarityColors[mat.rarity] ?? '#94a3b8');
               if (mat.rarity === 'epic' || mat.rarity === 'legendary') {
                 s = addLog(s, `${mat.emoji} ${mat.name} dropped from ${state.enemy.name}! [${mat.rarity}]`, 'system');
               }
