@@ -332,7 +332,7 @@ function XpPotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => void; fm: R
               </div>
               <div className="flex flex-wrap gap-2">
                 {pot.recipe.map(ing => (
-                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} mr={mr} />
                 ))}
               </div>
             </div>
@@ -412,7 +412,7 @@ function GatherPotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => void; f
               </div>
               <div className="flex flex-wrap gap-2">
                 {pot.recipe.map(ing => (
-                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} mr={mr} />
                 ))}
               </div>
             </div>
@@ -493,7 +493,7 @@ function CombatRagePotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => voi
               </div>
               <div className="flex flex-wrap gap-2">
                 {pot.recipe.map(ing => (
-                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} mr={mr} />
                 ))}
               </div>
             </div>
@@ -559,7 +559,7 @@ function CombatBlitzPotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => vo
               </div>
               <div className="flex flex-wrap gap-2">
                 {pot.recipe.map(ing => (
-                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} mr={mr} />
                 ))}
               </div>
             </div>
@@ -623,7 +623,7 @@ function GatherRagePotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => voi
               </div>
               <div className="flex flex-wrap gap-2">
                 {pot.recipe.map(ing => (
-                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} mr={mr} />
                 ))}
               </div>
             </div>
@@ -687,7 +687,7 @@ function GatherBlitzPotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => vo
               </div>
               <div className="flex flex-wrap gap-2">
                 {pot.recipe.map(ing => (
-                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+                  <PotIngChip key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} mr={mr} />
                 ))}
               </div>
             </div>
