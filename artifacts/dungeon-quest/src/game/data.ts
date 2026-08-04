@@ -1274,8 +1274,12 @@ export const RARITY_TIERS: RarityTier[] = [
 const RARITY_WEIGHTS = [5000, 2500, 1250, 625, 310, 155, 78, 39, 20, 10, 5, 3, 2, 1, 1, 1, 1, 1, 1];
 const RARITY_WEIGHT_TOTAL = RARITY_WEIGHTS.reduce((a, b) => a + b, 0);
 
-function applyRarity(enemy: EnemyStats): EnemyStats {
-  if (Math.random() >= 0.05) return enemy;          // 5% chance any rarity spawns
+function applyRarity(enemy: EnemyStats, zoneId = 0): EnemyStats {
+  if (Math.random() >= 0.05) {
+    // Common enemy — apply +20% atk bonus past zone 6
+    if (zoneId > 6) return { ...enemy, attack: Math.round(enemy.attack * 1.2) };
+    return enemy;
+  }
   let roll = Math.random() * RARITY_WEIGHT_TOTAL;
   let tierIdx = 0;
   for (let i = 0; i < RARITY_WEIGHTS.length; i++) {
@@ -1388,7 +1392,7 @@ export function spawnEnemyByName(name: string, killCounts: Record<string, number
     hp, maxHp: hp,
     attack: Math.round((6 + level * 3) * zoneAtkMult(zoneId)),
     defense: Math.round(2 + level * 0.6),
-  });
+  }, zoneId);
 }
 
 function spawnHauntedCastleMidBoss(name: 'Lightning Master Mid' | 'Water Summoner Mid'): EnemyStats {
@@ -1813,7 +1817,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       hp, maxHp: hp,
       attack: Math.round((6 + level * 3) * zoneAtkMult(0)),
       defense: Math.round(2 + level * 0.6),
-    });
+    }, 0);
   }
   // Training Ground — Training Dummy
   if (zoneId === TRAINING_DUMMY_ZONE_ID) {
@@ -1841,7 +1845,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       hp, maxHp: hp,
       attack: Math.round((6 + level * 3) * 5.0),
       defense: Math.round(2 + level * 0.6),
-    });
+    }, zoneId);
   }
 
   // Beyond Arena — random fighter, fixed level
@@ -1854,7 +1858,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
       hp, maxHp: hp,
       attack: Math.round((6 + level * 3) * 5.0),
       defense: Math.round(2 + level * 0.6),
-    });
+    }, zoneId);
   }
 
   const templates = ZONE_ENEMIES[zoneId] ?? ZONE_ENEMIES[20];
@@ -1868,7 +1872,7 @@ export function spawnEnemy(zoneId: number, killsInZone: number, killCounts: Reco
     hp, maxHp: hp,
     attack: Math.round((6 + level * 3) * zoneAtkMult(zoneId)),
     defense: Math.round(2 + level * 0.6),
-  });
+  }, zoneId);
 }
 
 /* ── Gear tiers (0–1000) ────────────────────────────────────────── */
