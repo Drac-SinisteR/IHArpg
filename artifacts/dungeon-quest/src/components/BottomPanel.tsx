@@ -2995,7 +2995,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                                       if (!tier) return null;
                                       return (
                                         <div key={tierIdx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px' }}>
-                                          <span style={{ color: G.boneDim }}>{tier.emoji} {tier.name.toUpperCase()}</span>
+                                          <span style={{ color: G.boneDim }}>
+                                            <span style={{ fontSize: '11px', fontWeight: 900, opacity: 0.55 }}>T{Number(tierIdx) + 1}</span>
+                                            {' '}{tier.emoji} {tier.name.toUpperCase()}
+                                          </span>
                                           <span style={{ fontWeight: 700, textShadow: `0 0 6px ${tier.glowColor}` }} className={tier.textColor}>×{fmtN(count)}</span>
                                         </div>
                                       );
@@ -3326,7 +3329,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                 className={`text-xs px-1.5 py-0.5 rounded border font-bold ${tier.bgColor} ${tier.textColor} ${tier.borderColor}`}
                 style={{ textShadow: `0 0 6px ${tier.glowColor}` }}
               >
-                {tier.emoji} {tier.name}
+                <span style={{ fontSize: '10px', opacity: 0.7 }}>T{tierIdx + 1}</span> {tier.emoji} {tier.name}
               </span>
             );
           };
@@ -6224,19 +6227,25 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                       {/* ── Kills by Rarity Tier ── */}
                       {(() => {
                         const tkc = state.tierKillCounts ?? [];
-                        const tierRows = RARITY_TIERS.map((rt, i) => ({ name: rt.name, emoji: rt.emoji, count: tkc[i] ?? 0 })).filter(r => r.count > 0);
+                        const tierRows = RARITY_TIERS.map((rt, i) => ({ name: rt.name, emoji: rt.emoji, count: tkc[i] ?? 0, tierIdx: i })).filter(r => r.count > 0);
                         const TIER_HEX = ['#cbd5e1','#60a5fa','#4ade80','#2dd4bf','#67e8f9','#c084fc','#fb923c','#f472b6','#fbbf24','#fef08a','#fca5a5','#a5b4fc','#6ee7b7','#fef9c3','#c4b5fd','#fda4af','#bae6fd','#d9f99d','#f5d0fe','#fecdd3'];
                         if (!tierRows.length) return null;
                         return (
                           <div>
                             <div className="text-xs uppercase tracking-widest font-bold mb-1.5" style={{ color: G.boneDim }}>☠ Rare Enemy Kills (by Tier)</div>
                             <div className="grid grid-cols-2 gap-1">
-                              {tierRows.map((r, i) => (
-                                <div key={r.name} className="flex items-center justify-between px-2.5 py-1 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
-                                  <span className="text-xs font-semibold" style={{ color: TIER_HEX[i] ?? G.boneDim }}>{r.emoji} {r.name}</span>
-                                  <span className="text-sm font-black tabular-nums" style={{ color: TIER_HEX[i] ?? G.boneDim }}>{fmtN(r.count)}</span>
-                                </div>
-                              ))}
+                              {tierRows.map((r) => {
+                                const hex = TIER_HEX[r.tierIdx] ?? G.boneDim;
+                                return (
+                                  <div key={r.name} className="flex items-center justify-between px-2.5 py-1 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
+                                    <span className="text-xs font-semibold flex items-center gap-1" style={{ color: hex }}>
+                                      <span className="font-black opacity-60" style={{ fontSize: '10px' }}>T{r.tierIdx + 1}</span>
+                                      {r.emoji} {r.name}
+                                    </span>
+                                    <span className="text-sm font-black tabular-nums" style={{ color: hex }}>{fmtN(r.count)}</span>
+                                  </div>
+                                );
+                              })}
                             </div>
                           </div>
                         );
