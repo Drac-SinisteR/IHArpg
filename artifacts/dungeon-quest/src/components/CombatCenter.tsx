@@ -1642,6 +1642,26 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
                       gap: '3px',
                     }}
                   >
+                    {/* Dismiss X — top-right corner */}
+                    <span
+                      role="button"
+                      aria-label="Dismiss node"
+                      title="Dismiss this node so another may spawn"
+                      onClick={e => { e.stopPropagation(); dispatch({ type: 'FIELD_NODE_DISMISS', payload: { id: n.id } }); }}
+                      style={{
+                        position: 'absolute', top: '3px', right: '4px',
+                        fontSize: '10px', fontWeight: 900, lineHeight: 1,
+                        color: 'rgba(148,163,184,0.45)',
+                        cursor: 'pointer',
+                        padding: '2px 3px',
+                        borderRadius: '3px',
+                        transition: 'color 0.15s, background 0.15s',
+                      }}
+                      onMouseEnter={e => { (e.currentTarget as HTMLElement).style.color = '#f87171'; (e.currentTarget as HTMLElement).style.background = 'rgba(239,68,68,0.12)'; }}
+                      onMouseLeave={e => { (e.currentTarget as HTMLElement).style.color = 'rgba(148,163,184,0.45)'; (e.currentTarget as HTMLElement).style.background = 'transparent'; }}
+                    >
+                      ✕
+                    </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                       <span style={{ fontSize: '17px', lineHeight: 1, flexShrink: 0, filter: `drop-shadow(0 0 6px ${accentColor})` }}>
                         {nInfo.emoji}

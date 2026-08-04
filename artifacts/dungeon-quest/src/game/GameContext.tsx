@@ -1712,6 +1712,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         'system'
       );
     }
+    case 'FIELD_NODE_DISMISS': {
+      const remainingNodes = (state.fieldNodes ?? []).filter(n => n.id !== action.payload.id);
+      return { ...state, fieldNodes: remainingNodes };
+    }
     case 'FIELD_NODE_ACTIVATE': {
       const activatedNodes = (state.fieldNodes ?? []).map(n =>
         n.id === action.payload.id
