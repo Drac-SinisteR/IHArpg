@@ -136,8 +136,7 @@ export function PremiumTab() {
       const data = await r.json();
       if (data.ok) {
         dispatch({ type: 'SET_GEM_BONUSES', payload: { gems: data.gems, bonuses: data.bonuses ?? {} } });
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        if (boundToUse > 0) dispatch({ type: 'ADD_BOUND_GEMS', payload: { amount: -boundToUse } } as any);
+        if (boundToUse > 0) dispatch({ type: 'ADD_BOUND_GEMS', payload: { amount: -boundToUse } });
       } else {
         setError(data.error ?? 'Could not spend gems.');
       }

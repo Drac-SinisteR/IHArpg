@@ -498,4 +498,7 @@ export type GameAction =
   | { type: 'ENCHANT_GATHER_GEAR'; payload: { id: string; plusLevel: number } }
   | { type: 'SAVE_GEAR_SET';       payload: { index: number; name: string } }
   | { type: 'LOAD_GEAR_SET';       payload: { index: number } }
-  | { type: 'DELETE_GEAR_SET';     payload: { index: number } };
+  | { type: 'DELETE_GEAR_SET';     payload: { index: number } }
+  | { type: 'FIELD_NODE_DISMISS';  payload: { id: string } }
+  | { type: 'MEADOW_GLOBAL_GOAL_MET' }
+  | { type: 'ADD_BOUND_GEMS';      payload: { amount: number } };

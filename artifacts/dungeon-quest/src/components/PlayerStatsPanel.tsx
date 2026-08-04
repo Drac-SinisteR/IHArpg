@@ -372,7 +372,7 @@ export function PlayerStatsPanel() {
         const gearTierPct  = Math.round(tierBonus * 1000);
 
         const gUpg   = (state.zoneUpgrades ?? {})[12] ?? {};
-        const levels = state.meadowNodeLevel ?? {};
+        const levels = state.meadowNodeLevel ?? { forest: 1, mountain: 1, quarry: 1, fishing: 1 };
         const NODE_TYPES = ['forest','mountain','quarry','fishing'] as const;
         type NT = typeof NODE_TYPES[number];
         const nodeInfo: Record<NT,{emoji:string;color:string;label:string}> = {

@@ -168,6 +168,7 @@ function createInitialState(): GameState {
     titleGoldMult: 0,
     titleXpMult: 0,
     titleGatherXpBonus: 0,
+    titleGatherYieldBonus: 0,
     zoneBossKilled: {},
     skyFortressLevel: 0,
     skyFortressMaterials: 0,
@@ -843,15 +844,15 @@ function gameReducer(state: GameState, action: GameAction): GameState {
             : [];
         for (const type of typesToSpawn) {
           if (fieldNodes.length >= 8) break;
-          const gatherLevel = (state.meadowNodeLevel ?? {})[type] ?? 1;
+          const gatherLevel = (state.meadowNodeLevel ?? { forest: 1, mountain: 1, quarry: 1, fishing: 1 })[type as 'forest' | 'mountain' | 'quarry' | 'fishing'] ?? 1;
           const tier = rollFieldNodeTier(gatherLevel, nodeRarityBonus + _gearTierBonus);
           const tierDef = FIELD_NODE_TIERS[tier - 1];
           const baseAttempts = tierDef.min + Math.floor(Math.random() * (tierDef.max - tierDef.min + 1));
           const levelBonus = Math.floor(gatherLevel / 10);
           const attempts = Math.round((baseAttempts + gatherLevel + levelBonus) * 1.2) + nodeFortBonus;
           const nodeId = Date.now().toString(36) + Math.random().toString(36).slice(2);
-          fieldNodes.push({ id: nodeId, type, tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
-          const nInfo = GATHER_NODE_INFO[type];
+          fieldNodes.push({ id: nodeId, type: type as 'forest' | 'mountain' | 'quarry' | 'fishing', tier, attemptsLeft: attempts, gathered: 0, expiresAt: Date.now() + 10 * 60 * 1000, active: false });
+          const nInfo = GATHER_NODE_INFO[type as 'forest' | 'mountain' | 'quarry' | 'fishing'];
           s = addLog(s, `${nInfo.emoji} A ${tierDef.label} ${nInfo.label} node emerged! [${fieldNodes.length}/8 nodes active]`, 'system');
         }
       }
