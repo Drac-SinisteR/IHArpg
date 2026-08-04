@@ -9,6 +9,7 @@ import { setCraftingNavTarget, popCraftingNavTarget, type CraftingNavTarget } fr
 import { CombatLog } from './CombatLog';
 import { InventoriumTab } from './InventoriumTab';
 import { ChatLogTab } from './ChatLogTab';
+import { HunterDossierModal } from './HunterDossierModal';
 import { fmtN } from '@/lib/utils';
 import { TITLES, TIER_COLORS, TIER_LABEL, checkTitleRequirement, getTotalTitleBonuses, getBondHours, TITLE_FONTS, TITLE_FONT_SIZES } from '@/game/titles';
 import type { TitleTier } from '@/game/titles';
@@ -2219,6 +2220,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
   const [titleTierFilter, setTitleTierFilter] = useState<TitleTier|'all'>('all');
   const [logsSubTab, setLogsSubTab] = useState<'kill' | 'combat' | 'drops' | 'crafting' | 'whispers'>('kill');
   const [guideResetStep, setGuideResetStep] = useState(0);
+  const [hunterTierModal, setHunterTierModal] = useState<number | null>(null);
 
 
   const weapon      = WEAPONS[player.equipment.weaponTier];
@@ -6236,11 +6238,23 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
                             <div className="grid grid-cols-2 gap-1">
                               {tierRows.map((r) => {
                                 const hex = TIER_HEX[r.tierIdx] ?? G.boneDim;
+                                const isElite = r.tierIdx >= 17; // T18 Godlike, T19 Omnipotent, T20 Apocalyptic
                                 return (
-                                  <div key={r.name} className="flex items-center justify-between px-2.5 py-1 rounded-lg" style={{ background: G.rowBg, border: G.rowBdr }}>
+                                  <div
+                                    key={r.name}
+                                    className={`flex items-center justify-between px-2.5 py-1 rounded-lg${isElite ? ' cursor-pointer select-none' : ''}`}
+                                    style={{
+                                      background: isElite ? `${hex}12` : G.rowBg,
+                                      border: isElite ? `1px solid ${hex}55` : G.rowBdr,
+                                      boxShadow: isElite ? `0 0 10px ${hex}22` : 'none',
+                                      transition: 'box-shadow 0.15s',
+                                    }}
+                                    onClick={isElite ? () => setHunterTierModal(r.tierIdx) : undefined}
+                                  >
                                     <span className="text-xs font-semibold flex items-center gap-1" style={{ color: hex }}>
                                       <span className="font-black opacity-60" style={{ fontSize: '10px' }}>T{r.tierIdx + 1}</span>
                                       {r.emoji} {r.name}
+                                      {isElite && <span style={{ fontSize: '9px', fontWeight: 900, letterSpacing: '0.1em', opacity: 0.7, marginLeft: '2px', textTransform: 'uppercase' }}>· view</span>}
                                     </span>
                                     <span className="text-sm font-black tabular-nums" style={{ color: hex }}>{fmtN(r.count)}</span>
                                   </div>
@@ -7585,6 +7599,10 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {activeTab === '💎 Premium' && <PremiumTab />}
 
       </div>
+
+      {hunterTierModal !== null && (
+        <HunterDossierModal tidx={hunterTierModal} onClose={() => setHunterTierModal(null)} />
+      )}
     </div>
   );
 }
