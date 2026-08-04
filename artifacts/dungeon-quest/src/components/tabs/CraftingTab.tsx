@@ -33,6 +33,7 @@ function GearCraftingPane({ slot, typeDefs, initialTypeId }: {
   const [tier, setTier] = useState(1);
 
   const fm = state.fieldMaterials ?? {};
+  const mr = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
   const maxZone = state.maxZoneReached ?? 0;
   const equipped = (state.craftedEquipment ?? {})[slot];
   const def = getGearDef(slot, typeId, tier);
@@ -42,7 +43,7 @@ function GearCraftingPane({ slot, typeDefs, initialTypeId }: {
   const prevTierCount = tier > 1 ? (tierCounts[`${slot}:${typeId}:${tier - 1}`] ?? 0) : 10;
   const tierGateLocked = tier > 1 && prevTierCount < 10;
   const isEquipped = equipped?.typeId === typeId && equipped?.tier === tier && (equipped?.plusLevel ?? 0) === 0;
-  const canCraft = !tierLocked && !tierGateLocked && (def ? def.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty) : false);
+  const canCraft = !tierLocked && !tierGateLocked && (def ? def.recipe.every(ing => getMatHave(ing.materialId, fm, mr) >= ing.qty) : false);
   const equippedTypeDef = typeDefs.find(t => t.id === (equipped?.typeId ?? ''));
   const craftedBag = state.craftedBag ?? [];
   // Count only +0 copies (freshly crafted) in the craft pane
@@ -215,7 +216,7 @@ function GearCraftingPane({ slot, typeDefs, initialTypeId }: {
               Recipe
             </div>
             {def.recipe.map(ing => (
-              <MatIngredientRow key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} />
+              <MatIngredientRow key={ing.materialId} materialId={ing.materialId} qty={ing.qty} fm={fm} mr={mr} />
             ))}
           </div>
 
@@ -276,7 +277,7 @@ function GearCraftingPane({ slot, typeDefs, initialTypeId }: {
 
 // ── XP Potion + Gather Potion panels ────────────────────────────────────────
 
-function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+function XpPotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => void; fm: Record<string, number>; mr: { forest: number; mountain: number; quarry: number; fishing: number } }) {
   const { state } = useGame();
   const now = Date.now();
   const isActive = !!(state.combatXpPotionExpiry && state.combatXpPotionExpiry > now);
@@ -302,7 +303,7 @@ function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Recor
       <div className="flex flex-col gap-3">
         {unlocked.map(pot => {
           const have = fm[pot.key] ?? 0;
-          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          const canCraft = pot.recipe.every(ing => getMatHave(ing.materialId, fm, mr) >= ing.qty);
           return (
             <div key={pot.key} className="rounded-2xl flex flex-col gap-3 p-4"
               style={{ background: G.rowBg, border: G.rowBdr }}>
@@ -358,7 +359,7 @@ function XpPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Recor
   );
 }
 
-function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+function GatherPotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => void; fm: Record<string, number>; mr: { forest: number; mountain: number; quarry: number; fishing: number } }) {
   const { state } = useGame();
   const isActive = (state.gatherPotionTicksLeft ?? 0) > 0;
   const maxZone = state.maxZoneReached ?? 0;
@@ -382,7 +383,7 @@ function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: R
       <div className="flex flex-col gap-3">
         {unlocked.map(pot => {
           const have = fm[pot.key] ?? 0;
-          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          const canCraft = pot.recipe.every(ing => getMatHave(ing.materialId, fm, mr) >= ing.qty);
           return (
             <div key={pot.key} className="rounded-2xl flex flex-col gap-3 p-4"
               style={{ background: G.rowBg, border: G.rowBdr }}>
@@ -438,7 +439,7 @@ function GatherPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: R
 }
 
 // ── Combat Rage Potion Panel ─────────────────────────────────────────────────
-function CombatRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+function CombatRagePotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => void; fm: Record<string, number>; mr: { forest: number; mountain: number; quarry: number; fishing: number } }) {
   const { state } = useGame();
   const now = Date.now();
   const isActive = !!(state.combatRagePotionExpiry && state.combatRagePotionExpiry > now);
@@ -463,7 +464,7 @@ function CombatRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; f
       <div className="flex flex-col gap-3">
         {COMBAT_RAGE_POTION_DEFS.map(pot => {
           const have = fm[pot.key] ?? 0;
-          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          const canCraft = pot.recipe.every(ing => getMatHave(ing.materialId, fm, mr) >= ing.qty);
           return (
             <div key={pot.key} className="rounded-2xl flex flex-col gap-3 p-4"
               style={{ background: G.rowBg, border: G.rowBdr }}>
@@ -504,7 +505,7 @@ function CombatRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; f
 }
 
 // ── Combat Blitz Potion Panel ─────────────────────────────────────────────────
-function CombatBlitzPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+function CombatBlitzPotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => void; fm: Record<string, number>; mr: { forest: number; mountain: number; quarry: number; fishing: number } }) {
   const { state } = useGame();
   const now = Date.now();
   const isActive = !!(state.combatBlitzPotionExpiry && state.combatBlitzPotionExpiry > now);
@@ -529,7 +530,7 @@ function CombatBlitzPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; 
       <div className="flex flex-col gap-3">
         {COMBAT_BLITZ_POTION_DEFS.map(pot => {
           const have = fm[pot.key] ?? 0;
-          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          const canCraft = pot.recipe.every(ing => getMatHave(ing.materialId, fm, mr) >= ing.qty);
           return (
             <div key={pot.key} className="rounded-2xl flex flex-col gap-3 p-4"
               style={{ background: G.rowBg, border: G.rowBdr }}>
@@ -570,7 +571,7 @@ function CombatBlitzPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; 
 }
 
 // ── Gather Rage Tonic Panel ───────────────────────────────────────────────────
-function GatherRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+function GatherRagePotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => void; fm: Record<string, number>; mr: { forest: number; mountain: number; quarry: number; fishing: number } }) {
   const { state } = useGame();
   const isActive = (state.gatherRagePotionTicksLeft ?? 0) > 0;
 
@@ -593,7 +594,7 @@ function GatherRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; f
       <div className="flex flex-col gap-3">
         {GATHER_RAGE_POTION_DEFS.map(pot => {
           const have = fm[pot.key] ?? 0;
-          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          const canCraft = pot.recipe.every(ing => getMatHave(ing.materialId, fm, mr) >= ing.qty);
           return (
             <div key={pot.key} className="rounded-2xl flex flex-col gap-3 p-4"
               style={{ background: G.rowBg, border: G.rowBdr }}>
@@ -634,7 +635,7 @@ function GatherRagePotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; f
 }
 
 // ── Gather Blitz Tonic Panel ──────────────────────────────────────────────────
-function GatherBlitzPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; fm: Record<string, number> }) {
+function GatherBlitzPotionPanel({ dispatch, fm, mr }: { dispatch: (a: any) => void; fm: Record<string, number>; mr: { forest: number; mountain: number; quarry: number; fishing: number } }) {
   const { state } = useGame();
   const isActive = (state.gatherBlitzPotionTicksLeft ?? 0) > 0;
 
@@ -657,7 +658,7 @@ function GatherBlitzPotionPanel({ dispatch, fm }: { dispatch: (a: any) => void; 
       <div className="flex flex-col gap-3">
         {GATHER_BLITZ_POTION_DEFS.map(pot => {
           const have = fm[pot.key] ?? 0;
-          const canCraft = pot.recipe.every(ing => (fm[ing.materialId] ?? 0) >= ing.qty);
+          const canCraft = pot.recipe.every(ing => getMatHave(ing.materialId, fm, mr) >= ing.qty);
           return (
             <div key={pot.key} className="rounded-2xl flex flex-col gap-3 p-4"
               style={{ background: G.rowBg, border: G.rowBdr }}>
@@ -780,6 +781,7 @@ export function CraftingTab() {
   }, []);
 
   const fm = state.fieldMaterials ?? {};
+  const mr = state.meadowResources ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 };
   const discovered = state.discoveredMaterials ?? [];
   const recipe = MEADOW_POTION_RECIPES.find(r => r.tier === selectedTier) ?? MEADOW_POTION_RECIPES[0];
   const potionExpiry = state.meadowPotionExpiry ?? 0;
@@ -787,7 +789,7 @@ export function CraftingTab() {
 
   const ingredientStatus = recipe.ingredients.map(ing => {
     const isDiscovered = discovered.includes(ing.key);
-    const have = fm[ing.key] ?? 0;
+    const have = getMatHave(ing.key, fm, mr);
     const enough = have >= ing.qty;
     return { ...ing, isDiscovered, have, enough };
   });
@@ -872,22 +874,22 @@ export function CraftingTab() {
             )}
 
             {/* XP Elixirs */}
-            <XpPotionPanel dispatch={dispatch} fm={fm} />
+            <XpPotionPanel dispatch={dispatch} fm={fm} mr={mr} />
 
             {/* Gathering Tonics */}
-            <GatherPotionPanel dispatch={dispatch} fm={fm} />
+            <GatherPotionPanel dispatch={dispatch} fm={fm} mr={mr} />
 
             {/* Combat Rage Potions */}
-            <CombatRagePotionPanel dispatch={dispatch} fm={fm} />
+            <CombatRagePotionPanel dispatch={dispatch} fm={fm} mr={mr} />
 
             {/* Combat Blitz Potions */}
-            <CombatBlitzPotionPanel dispatch={dispatch} fm={fm} />
+            <CombatBlitzPotionPanel dispatch={dispatch} fm={fm} mr={mr} />
 
             {/* Gather Yield Tonics */}
-            <GatherRagePotionPanel dispatch={dispatch} fm={fm} />
+            <GatherRagePotionPanel dispatch={dispatch} fm={fm} mr={mr} />
 
             {/* Gather Blitz Tonics */}
-            <GatherBlitzPotionPanel dispatch={dispatch} fm={fm} />
+            <GatherBlitzPotionPanel dispatch={dispatch} fm={fm} mr={mr} />
 
             {/* Meadow Potions */}
             <div>

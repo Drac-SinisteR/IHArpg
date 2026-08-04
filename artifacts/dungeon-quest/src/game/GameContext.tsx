@@ -15,6 +15,34 @@ import { isEventActive, EVENT_XP_MULTIPLIER, EVENT_GOLD_MULTIPLIER } from '@/lib
 const BASE_RES_TO_MEADOW: Record<string, 'forest'|'mountain'|'quarry'|'fishing'> = {
   rough_lumber: 'forest', iron_chunk: 'mountain', common_stone: 'quarry', river_fish: 'fishing',
 };
+type MeadowRes = { forest: number; mountain: number; quarry: number; fishing: number };
+/**
+ * Deduct crafting ingredients from the correct pool.
+ * Base resources (rough_lumber etc.) live in meadowResources; everything else in fieldMaterials.
+ * Returns false if any ingredient is insufficient — call before mutating state.
+ */
+function deductIngredients(
+  recipe: Array<{ materialId: string; qty: number }>,
+  fm: Record<string, number>,
+  mr: MeadowRes,
+): boolean {
+  for (const ing of recipe) {
+    const mk = BASE_RES_TO_MEADOW[ing.materialId];
+    const have = mk ? (fm[ing.materialId] ?? 0) + mr[mk] : (fm[ing.materialId] ?? 0);
+    if (have < ing.qty) return false;
+  }
+  for (const ing of recipe) {
+    const mk = BASE_RES_TO_MEADOW[ing.materialId];
+    if (mk) {
+      const fromFm = Math.min(fm[ing.materialId] ?? 0, ing.qty);
+      fm[ing.materialId] = (fm[ing.materialId] ?? 0) - fromFm;
+      mr[mk] -= (ing.qty - fromFm);
+    } else {
+      fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
+    }
+  }
+  return true;
+}
 import type { TitleBonus } from './titles';
 import { notifyLocalSaved, notifyCloudSaved, notifyCloudSaveStart, notifyCloudSaveFailed } from '@/lib/cloudSaveSignal';
 import { usePlayerBoost, type PlayerBoostState } from '@/hooks/usePlayerBoost';
@@ -1192,11 +1220,9 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const def = getGearDef(slot as any, typeId, tier);
       if (!def) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
-      // Consume ingredients first
-      for (const ing of def.recipe) {
-        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
-        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
-      }
+      const mr: MeadowRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      // Consume ingredients — base resources (rough_lumber etc.) come from meadowResources
+      if (!deductIngredients(def.recipe, fm, mr)) return state;
       // Determine skill for this slot and roll fail/upgrade
       const gearSkill  = slot as CraftSkill;
       const skillLvl   = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS)[gearSkill] ?? 1;
@@ -1210,7 +1236,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         const gearFailXp = Math.max(1, gearSuccessXp * 0.25);
         const { player: fp, leveled: fl, newLevel: fn } = applyCraftSkillXp(state.player, gearSkill, gearFailXp);
         const craftFailToast = { itemName: def.name, itemEmoji: def.emoji, skillName: capSkillLabel(gearSkill), xpGained: gearFailXp, ts: Date.now() };
-        const s0 = addCraftLog({ ...state, player: fp, fieldMaterials: fm, craftFailToast, craftedTierCounts }, {
+        const s0 = addCraftLog({ ...state, player: fp, fieldMaterials: fm, meadowResources: mr, craftFailToast, craftedTierCounts }, {
           result: 'fail', skill: gearSkill, craftType: 'gear',
           itemName: def.name, itemEmoji: def.emoji, tier, actualTier: tier,
           xpGained: gearFailXp, skillLevelBefore: skillLvlBefore, skillLevelAfter: fn,
@@ -1235,7 +1261,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const { player: p, leveled, newLevel } = applyCraftSkillXp(state.player, gearSkill, 5);
       const discoveredMats = [...(state.discoveredMaterials ?? [])];
       const upgradeNote = gotUpgrade ? ` ✨ Bonus tier — got Tier ${actualTier}!` : '';
-      const s1 = addCraftLog({ ...state, player: p, craftedBag: bag, fieldMaterials: fm, discoveredMaterials: discoveredMats, craftedTierCounts }, {
+      const s1 = addCraftLog({ ...state, player: p, craftedBag: bag, fieldMaterials: fm, meadowResources: mr, discoveredMaterials: discoveredMats, craftedTierCounts }, {
         result: gotUpgrade ? 'upgrade' : 'success', skill: gearSkill, craftType: 'gear',
         itemName: actualDef.name, itemEmoji: actualDef.emoji, tier, actualTier,
         xpGained: 5, skillLevelBefore: skillLvlBefore, skillLevelAfter: newLevel,
@@ -1304,14 +1330,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pot = XP_POTION_BY_KEY[key];
       if (!pot) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
-      for (const ing of pot.recipe) {
-        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
-        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
-      }
+      const mr_xp: MeadowRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      if (!deductIngredients(pot.recipe, fm, mr_xp)) return state;
       fm[key] = (fm[key] ?? 0) + 1;
       const xpPotSkillBefore = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
       const { player: pl, leveled: lv, newLevel: nl } = applyCraftSkillXp(state.player, 'alchemy', 10);
-      const sxp = addCraftLog({ ...state, player: pl, fieldMaterials: fm }, {
+      const sxp = addCraftLog({ ...state, player: pl, fieldMaterials: fm, meadowResources: mr_xp }, {
         result: 'success', skill: 'alchemy', craftType: 'xp_potion',
         itemName: pot.name, itemEmoji: pot.emoji,
         xpGained: 10, skillLevelBefore: xpPotSkillBefore, skillLevelAfter: nl,
@@ -1339,14 +1363,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pot = GATHER_POTION_BY_KEY[key];
       if (!pot) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
-      for (const ing of pot.recipe) {
-        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
-        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
-      }
+      const mr_gp: MeadowRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      if (!deductIngredients(pot.recipe, fm, mr_gp)) return state;
       fm[key] = (fm[key] ?? 0) + 1;
       const gathPotSkillBefore = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
       const { player: pl, leveled: lv, newLevel: nl } = applyCraftSkillXp(state.player, 'alchemy', 10);
-      const sgp = addCraftLog({ ...state, player: pl, fieldMaterials: fm }, {
+      const sgp = addCraftLog({ ...state, player: pl, fieldMaterials: fm, meadowResources: mr_gp }, {
         result: 'success', skill: 'alchemy', craftType: 'gather_potion',
         itemName: pot.name, itemEmoji: pot.emoji,
         xpGained: 10, skillLevelBefore: gathPotSkillBefore, skillLevelAfter: nl,
@@ -1369,14 +1391,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pot = COMBAT_RAGE_POTION_BY_KEY[action.payload.key];
       if (!pot) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
-      for (const ing of pot.recipe) {
-        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
-        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
-      }
+      const mr_cr: MeadowRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      if (!deductIngredients(pot.recipe, fm, mr_cr)) return state;
       fm[pot.key] = (fm[pot.key] ?? 0) + 1;
       const skillBefore = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
       const { player: pl, leveled: lv, newLevel: nl } = applyCraftSkillXp(state.player, 'alchemy', 10);
-      const sc = addCraftLog({ ...state, player: pl, fieldMaterials: fm }, { result: 'success', skill: 'alchemy', craftType: 'combat_rage', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore, skillLevelAfter: nl });
+      const sc = addCraftLog({ ...state, player: pl, fieldMaterials: fm, meadowResources: mr_cr }, { result: 'success', skill: 'alchemy', craftType: 'combat_rage', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore, skillLevelAfter: nl });
       return addLog(sc, `${pot.emoji} Crafted ${pot.name}!${lv ? ` ⬆ Alchemy Lv.${nl}!` : ''}`, 'system');
     }
     case 'USE_COMBAT_RAGE': {
@@ -1394,14 +1414,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pot = COMBAT_BLITZ_POTION_BY_KEY[action.payload.key];
       if (!pot) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
-      for (const ing of pot.recipe) {
-        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
-        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
-      }
+      const mr_cb: MeadowRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      if (!deductIngredients(pot.recipe, fm, mr_cb)) return state;
       fm[pot.key] = (fm[pot.key] ?? 0) + 1;
       const skillBefore2 = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
       const { player: pl2, leveled: lv2, newLevel: nl2 } = applyCraftSkillXp(state.player, 'alchemy', 10);
-      const sc2 = addCraftLog({ ...state, player: pl2, fieldMaterials: fm }, { result: 'success', skill: 'alchemy', craftType: 'combat_blitz', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore2, skillLevelAfter: nl2 });
+      const sc2 = addCraftLog({ ...state, player: pl2, fieldMaterials: fm, meadowResources: mr_cb }, { result: 'success', skill: 'alchemy', craftType: 'combat_blitz', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore2, skillLevelAfter: nl2 });
       return addLog(sc2, `${pot.emoji} Crafted ${pot.name}!${lv2 ? ` ⬆ Alchemy Lv.${nl2}!` : ''}`, 'system');
     }
     case 'USE_COMBAT_BLITZ': {
@@ -1419,14 +1437,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pot = GATHER_RAGE_POTION_BY_KEY[action.payload.key];
       if (!pot) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
-      for (const ing of pot.recipe) {
-        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
-        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
-      }
+      const mr_gr: MeadowRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      if (!deductIngredients(pot.recipe, fm, mr_gr)) return state;
       fm[pot.key] = (fm[pot.key] ?? 0) + 1;
       const skillBefore3 = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
       const { player: pl3, leveled: lv3, newLevel: nl3 } = applyCraftSkillXp(state.player, 'alchemy', 10);
-      const sc3 = addCraftLog({ ...state, player: pl3, fieldMaterials: fm }, { result: 'success', skill: 'alchemy', craftType: 'gather_rage', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore3, skillLevelAfter: nl3 });
+      const sc3 = addCraftLog({ ...state, player: pl3, fieldMaterials: fm, meadowResources: mr_gr }, { result: 'success', skill: 'alchemy', craftType: 'gather_rage', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore3, skillLevelAfter: nl3 });
       return addLog(sc3, `${pot.emoji} Crafted ${pot.name}!${lv3 ? ` ⬆ Alchemy Lv.${nl3}!` : ''}`, 'system');
     }
     case 'USE_GATHER_RAGE': {
@@ -1443,14 +1459,12 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       const pot = GATHER_BLITZ_POTION_BY_KEY[action.payload.key];
       if (!pot) return state;
       const fm = { ...(state.fieldMaterials ?? {}) };
-      for (const ing of pot.recipe) {
-        if ((fm[ing.materialId] ?? 0) < ing.qty) return state;
-        fm[ing.materialId] = (fm[ing.materialId] ?? 0) - ing.qty;
-      }
+      const mr_gb: MeadowRes = { forest: 0, mountain: 0, quarry: 0, fishing: 0, ...(state.meadowResources ?? {}) };
+      if (!deductIngredients(pot.recipe, fm, mr_gb)) return state;
       fm[pot.key] = (fm[pot.key] ?? 0) + 1;
       const skillBefore4 = (state.player.craftingSkills ?? DEFAULT_CRAFT_SKILLS).alchemy ?? 1;
       const { player: pl4, leveled: lv4, newLevel: nl4 } = applyCraftSkillXp(state.player, 'alchemy', 10);
-      const sc4 = addCraftLog({ ...state, player: pl4, fieldMaterials: fm }, { result: 'success', skill: 'alchemy', craftType: 'gather_blitz', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore4, skillLevelAfter: nl4 });
+      const sc4 = addCraftLog({ ...state, player: pl4, fieldMaterials: fm, meadowResources: mr_gb }, { result: 'success', skill: 'alchemy', craftType: 'gather_blitz', itemName: pot.name, itemEmoji: pot.emoji, xpGained: 10, skillLevelBefore: skillBefore4, skillLevelAfter: nl4 });
       return addLog(sc4, `${pot.emoji} Crafted ${pot.name}!${lv4 ? ` ⬆ Alchemy Lv.${nl4}!` : ''}`, 'system');
     }
     case 'USE_GATHER_BLITZ': {

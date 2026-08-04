@@ -258,9 +258,9 @@ export function resolveMatInfo(id: string): { name: string; emoji: string; rarit
 
 // ── Material ingredient row ───────────────────────────────────────────────────
 
-export function MatIngredientRow({ materialId, qty, fm }: { materialId: string; qty: number; fm: Record<string, number> }) {
+export function MatIngredientRow({ materialId, qty, fm, mr }: { materialId: string; qty: number; fm: Record<string, number>; mr?: { forest: number; mountain: number; quarry: number; fishing: number } }) {
   const mat = resolveMatInfo(materialId);
-  const have = fm[materialId] ?? 0;
+  const have = getMatHave(materialId, fm, mr ?? { forest: 0, mountain: 0, quarry: 0, fishing: 0 });
   const enough = have >= qty;
   const rarityCol = mat ? (MAT_RARITY_COL[mat.rarity] ?? G.boneDim) : G.boneDim;
 
