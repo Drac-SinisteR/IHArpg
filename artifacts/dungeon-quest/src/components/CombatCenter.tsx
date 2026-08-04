@@ -426,6 +426,14 @@ export function CombatCenter({ autoAttack, setAutoAttack, speedMultiplier = 1, s
     return () => wClearTimer(id);
   }, [autoAttack, locked, playerDead, activeNode, handleAttack, zerkActive, speedMultiplier]);
 
+  // Auto-potion: fires every 1 s whenever auto-potion is enabled; the reducer
+  // decides whether conditions (HP%, alive, has potions) are actually met.
+  useEffect(() => {
+    if (!state.autoPotionEnabled) return;
+    const id = wSetInterval(() => { dispatch({ type: 'USE_POTION_AUTO' }); }, 1000);
+    return () => wClearTimer(id);
+  }, [state.autoPotionEnabled, dispatch]);
+
   const zoneData        = ZONES[zone.zoneId] ?? ZONES[0];
   const zoneBg          = ZONE_BG_CLASSES[zone.zoneId] ?? 'zone-forest';
   const pitMode         = state.pitMode;

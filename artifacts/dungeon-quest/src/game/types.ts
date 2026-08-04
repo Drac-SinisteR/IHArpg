@@ -234,6 +234,9 @@ export interface GameState {
   overflowXp?: number;
   overflowTotalActivations?: number;
   selectedPotionTier: number;
+  autoPotionEnabled?: boolean;
+  autoPotionOrder?: 'highest' | 'lowest';
+  autoPotionThreshold?: 60 | 30;
   pitCrystalBuysToday: number;
   pitCrystalResetDate: string;
   zerkBuysToday: number;
@@ -396,6 +399,10 @@ export type GameAction =
   | { type: 'PLAYER_DIED'; payload: { damage: number } }
   | { type: 'RESPAWN'; payload: { enemy: EnemyStats } }
   | { type: 'USE_POTION' }
+  | { type: 'USE_POTION_AUTO' }
+  | { type: 'SET_AUTO_POTION'; payload: { enabled: boolean } }
+  | { type: 'SET_AUTO_POTION_ORDER'; payload: { order: 'highest' | 'lowest' } }
+  | { type: 'SET_AUTO_POTION_THRESHOLD'; payload: { threshold: 60 | 30 } }
   | { type: 'BUY_WEAPON'; payload: { tier: WeaponTier; cost: number; matCost?: number } }
   | { type: 'BUY_ARMOR'; payload: { tier: ArmorTier; cost: number; matCost?: number } }
   | { type: 'BUY_ACCESSORY'; payload: { tier: AccessoryTier; cost: number; matCost?: number } }

@@ -294,6 +294,9 @@ function migrateSave(saved: GameState): GameState {
   if (saved.overflowXp == null)               saved.overflowXp = 0;
   if (saved.overflowTotalActivations == null) saved.overflowTotalActivations = 0;
   if (saved.selectedPotionTier == null) saved.selectedPotionTier = 0;
+  if (saved.autoPotionEnabled   == null) saved.autoPotionEnabled   = false;
+  if (saved.autoPotionOrder     == null) saved.autoPotionOrder     = 'highest';
+  if (saved.autoPotionThreshold == null) saved.autoPotionThreshold = 60;
   if (saved.totalTimePlayed == null) saved.totalTimePlayed = 0;
   if (!saved.earnedTitles)              saved.earnedTitles = [];
   if (saved.equippedTitleId === undefined) saved.equippedTitleId = null;
@@ -1104,6 +1107,40 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         superPotions: bestTier.tier === 4 ? (pl.superPotions ?? 0) - 1 : (pl.superPotions ?? 0),
       };
       return addLog({ ...state, player: p }, `You drink a ${bestTier.label} and recover ${heal} HP!`, 'heal');
+    }
+    case 'SET_AUTO_POTION':
+      return { ...state, autoPotionEnabled: action.payload.enabled };
+    case 'SET_AUTO_POTION_ORDER':
+      return { ...state, autoPotionOrder: action.payload.order };
+    case 'SET_AUTO_POTION_THRESHOLD':
+      return { ...state, autoPotionThreshold: action.payload.threshold };
+    case 'USE_POTION_AUTO': {
+      const pl = state.player;
+      if (!state.autoPotionEnabled) return state;
+      if (pl.hp <= 0) return state;
+      const threshold = state.autoPotionThreshold ?? 60;
+      if (pl.hp >= pl.maxHp * (threshold / 100)) return state;
+      const order = state.autoPotionOrder ?? 'highest';
+      const bestAuto = order === 'highest'
+        ? ((pl.superPotions ?? 0) > 0 ? POTION_TIERS[3]
+          : (pl.largePotions ?? 0) > 0 ? POTION_TIERS[2]
+          : (pl.midPotions   ?? 0) > 0 ? POTION_TIERS[1]
+          : pl.potions > 0             ? POTION_TIERS[0] : null)
+        : (pl.potions > 0             ? POTION_TIERS[0]
+          : (pl.midPotions   ?? 0) > 0 ? POTION_TIERS[1]
+          : (pl.largePotions ?? 0) > 0 ? POTION_TIERS[2]
+          : (pl.superPotions ?? 0) > 0 ? POTION_TIERS[3] : null);
+      if (!bestAuto) return state;
+      const healAmt = Math.min(bestAuto.restore, pl.maxHp - pl.hp);
+      const pa = {
+        ...pl,
+        hp: pl.hp + healAmt,
+        potions:      bestAuto.tier === 1 ? pl.potions - 1                : pl.potions,
+        midPotions:   bestAuto.tier === 2 ? (pl.midPotions ?? 0) - 1      : (pl.midPotions ?? 0),
+        largePotions: bestAuto.tier === 3 ? (pl.largePotions ?? 0) - 1    : (pl.largePotions ?? 0),
+        superPotions: bestAuto.tier === 4 ? (pl.superPotions ?? 0) - 1    : (pl.superPotions ?? 0),
+      };
+      return addLog({ ...state, player: pa }, `[AUTO] Drank ${bestAuto.label} — +${healAmt} HP`, 'heal');
     }
     case 'BUY_WEAPON': {
       const { tier, cost, matCost } = action.payload;

@@ -6327,6 +6327,141 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
               </div>
 
 
+              {/* ── Auto Potions ── */}
+              {(() => {
+                const autoPotOn   = state.autoPotionEnabled ?? false;
+                const potOrder    = state.autoPotionOrder ?? 'highest';
+                const potThresh   = state.autoPotionThreshold ?? 60;
+                const totalPots   = potionCounts.reduce((a, b) => a + b, 0);
+                const hpPct       = player.maxHp > 0 ? player.hp / player.maxHp : 1;
+                const threshPct   = potThresh / 100;
+                const triggering  = autoPotOn && hpPct < threshPct;
+
+                return (
+                  <div>
+                    <div className="text-xs uppercase tracking-widest font-bold mb-2" style={{ color: G.bone }}>🧪 Auto Potions</div>
+
+                    {/* Main toggle */}
+                    <button
+                      onClick={() => dispatch({ type: 'SET_AUTO_POTION', payload: { enabled: !autoPotOn } })}
+                      className="w-full flex items-center justify-between px-4 py-3 rounded-xl transition-all mb-2"
+                      style={{
+                        background:   autoPotOn ? 'rgba(52,211,153,0.15)' : 'rgba(15,23,42,0.6)',
+                        border:       autoPotOn ? '1px solid rgba(52,211,153,0.55)' : '1px solid rgba(71,85,105,0.4)',
+                        boxShadow:    autoPotOn ? '0 0 16px rgba(52,211,153,0.18)' : 'none',
+                      }}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span style={{ fontSize: '20px' }}>🧪</span>
+                        <div className="text-left">
+                          <div className="text-sm font-black uppercase tracking-widest" style={{ color: autoPotOn ? '#6ee7b7' : G.boneDim }}>
+                            {autoPotOn ? '⚡ AUTO POTIONS ON' : 'AUTO POTIONS OFF'}
+                          </div>
+                          <div className="text-xs" style={{ color: autoPotOn ? '#4ade80' : G.boneDim }}>
+                            {autoPotOn
+                              ? triggering
+                                ? `⚠ Healing now — HP below ${potThresh}%`
+                                : totalPots === 0
+                                  ? 'No potions left to use'
+                                  : `Will heal below ${potThresh}% HP · ${totalPots} potion${totalPots !== 1 ? 's' : ''} ready`
+                              : 'Enable to auto-use potions when HP drops'}
+                          </div>
+                        </div>
+                      </div>
+                      {/* Toggle pill */}
+                      <div
+                        className="relative flex-shrink-0 rounded-full transition-all"
+                        style={{
+                          width: '44px', height: '24px',
+                          background: autoPotOn ? 'rgba(52,211,153,0.7)' : 'rgba(71,85,105,0.4)',
+                        }}
+                      >
+                        <div
+                          className="absolute top-0.5 rounded-full transition-all"
+                          style={{
+                            width: '20px', height: '20px',
+                            background: '#fff',
+                            left: autoPotOn ? '22px' : '2px',
+                            boxShadow: '0 1px 3px rgba(0,0,0,0.4)',
+                          }}
+                        />
+                      </div>
+                    </button>
+
+                    {/* Settings rows — always visible so players know they exist */}
+                    <div className="flex flex-col gap-1.5">
+
+                      {/* Potion Order */}
+                      <div
+                        className="flex items-center justify-between px-3 py-2 rounded-lg"
+                        style={{
+                          background: 'rgba(15,23,42,0.5)',
+                          border: '1px solid rgba(71,85,105,0.35)',
+                          opacity: autoPotOn ? 1 : 0.45,
+                        }}
+                      >
+                        <div>
+                          <div className="text-xs font-bold uppercase tracking-wide" style={{ color: G.bone }}>Potion Order</div>
+                          <div className="text-xs" style={{ color: G.boneDim }}>
+                            {potOrder === 'highest' ? 'Super → Large → Mid → Small' : 'Small → Mid → Large → Super'}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-0 rounded-lg overflow-hidden" style={{ border: '1px solid rgba(71,85,105,0.5)' }}>
+                          {(['highest', 'lowest'] as const).map(opt => (
+                            <button
+                              key={opt}
+                              onClick={() => dispatch({ type: 'SET_AUTO_POTION_ORDER', payload: { order: opt } })}
+                              className="px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition-all"
+                              style={{
+                                background:  potOrder === opt ? 'rgba(99,102,241,0.55)' : 'rgba(15,23,42,0.5)',
+                                color:       potOrder === opt ? '#c7d2fe'               : G.boneDim,
+                                borderRight: opt === 'highest' ? '1px solid rgba(71,85,105,0.5)' : 'none',
+                              }}
+                            >
+                              {opt === 'highest' ? '⬆ High' : '⬇ Low'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* HP Threshold */}
+                      <div
+                        className="flex items-center justify-between px-3 py-2 rounded-lg"
+                        style={{
+                          background: 'rgba(15,23,42,0.5)',
+                          border: '1px solid rgba(71,85,105,0.35)',
+                          opacity: autoPotOn ? 1 : 0.45,
+                        }}
+                      >
+                        <div>
+                          <div className="text-xs font-bold uppercase tracking-wide" style={{ color: G.bone }}>HP Trigger</div>
+                          <div className="text-xs" style={{ color: G.boneDim }}>
+                            Drinks 1 potion/sec when HP drops below threshold
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-0 rounded-lg overflow-hidden" style={{ border: '1px solid rgba(71,85,105,0.5)' }}>
+                          {([60, 30] as const).map(pct => (
+                            <button
+                              key={pct}
+                              onClick={() => dispatch({ type: 'SET_AUTO_POTION_THRESHOLD', payload: { threshold: pct } })}
+                              className="px-2.5 py-1 text-xs font-bold uppercase tracking-wide transition-all"
+                              style={{
+                                background:  potThresh === pct ? 'rgba(245,158,11,0.5)'  : 'rgba(15,23,42,0.5)',
+                                color:       potThresh === pct ? '#fcd34d'                : G.boneDim,
+                                borderRight: pct === 60 ? '1px solid rgba(71,85,105,0.5)' : 'none',
+                              }}
+                            >
+                              {pct}%
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+                );
+              })()}
+
               {/* ── Potion Selector ── */}
               <div>
                 <div className="text-xs uppercase tracking-widest font-bold mb-1.5" style={{ color: G.bone }}>🧪 Potion Selection</div>
