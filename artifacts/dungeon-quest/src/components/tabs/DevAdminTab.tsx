@@ -2,12 +2,23 @@ import { useState, useCallback } from 'react';
 import { G } from './tabUtils';
 
 /* ── Types ───────────────────────────────────────────────────────────────── */
-type PlayerInfo = { username: string; player_level: number; updated_at: string };
-type Snapshot   = { id: number; username: string; player_level: number; zone_id: number; created_at: string };
+type PlayerInfo  = { username: string; player_level: number; updated_at: string };
+type Snapshot    = { id: number; username: string; player_level: number; zone_id: number; created_at: string };
+type PendingGift = { id: number; item_key: string; qty: number; created_at: string };
 
 /* ── Helpers ─────────────────────────────────────────────────────────────── */
 function fmt(iso: string) {
   return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function fmtKey(key: string) {
+  if (key === '_gold')           return '💰 Gold';
+  if (key === '_playerLevel')    return '⬆ Level Grant';
+  if (key === '_setPlayerLevel') return '🎯 Set Level';
+  return key;
+}
+function fmtQty(key: string, qty: number) {
+  if (key === '_gold') return qty.toLocaleString() + ' gold';
+  return String(qty);
 }
 
 function Row({ label, value }: { label: string; value: string | number }) {
@@ -21,11 +32,12 @@ function Row({ label, value }: { label: string; value: string | number }) {
 
 function Btn({
   label, onClick, variant = 'default', disabled = false,
-}: { label: string; onClick: () => void; variant?: 'default' | 'danger' | 'accent'; disabled?: boolean }) {
+}: { label: string; onClick: () => void; variant?: 'default' | 'danger' | 'accent' | 'warn'; disabled?: boolean }) {
   const colors = {
-    default: { bg: G.ash,             color: G.bone,    border: G.rowBdr },
-    accent:  { bg: 'rgba(74,98,128,0.35)', color: G.bright, border: G.rowBdrHot },
-    danger:  { bg: 'rgba(90,30,30,0.5)',   color: '#e87a7a', border: '1px solid rgba(140,60,60,0.55)' },
+    default: { bg: G.ash,                    color: G.bone,    border: G.rowBdr },
+    accent:  { bg: 'rgba(74,98,128,0.35)',   color: G.bright,  border: G.rowBdrHot },
+    danger:  { bg: 'rgba(90,30,30,0.5)',     color: '#e87a7a', border: '1px solid rgba(140,60,60,0.55)' },
+    warn:    { bg: 'rgba(120,80,10,0.45)',   color: '#e8c87a', border: '1px solid rgba(160,110,20,0.6)' },
   }[variant];
 
   return (
@@ -46,8 +58,14 @@ export function DevAdminTab() {
   const [query, setQuery]         = useState('');
   const [player, setPlayer]       = useState<PlayerInfo | null>(null);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
+  const [pendingGifts, setPendingGifts] = useState<PendingGift[]>([]);
   const [lookupErr, setLookupErr] = useState('');
   const [loading, setLoading]     = useState(false);
+
+  /* action busy flags — prevent double-clicks */
+  const [levelBusy,  setLevelBusy]  = useState(false);
+  const [itemBusy,   setItemBusy]   = useState(false);
+  const [cancelBusy, setCancelBusy] = useState(false);
 
   /* give level */
   const [levelInput, setLevelInput] = useState('');
@@ -61,6 +79,19 @@ export function DevAdminTab() {
   /* restore */
   const [restoreMsg, setRestoreMsg] = useState('');
 
+  /* ── fetch pending gifts ── */
+  const fetchPending = useCallback(async (name: string) => {
+    try {
+      const r = await fetch(`/api/save/admin/pending-gifts?username=${encodeURIComponent(name)}`, {
+        credentials: 'include', cache: 'no-store',
+      });
+      if (r.ok) {
+        const d = await r.json();
+        setPendingGifts(d.pendingGifts ?? []);
+      }
+    } catch {}
+  }, []);
+
   /* ── Lookup ── */
   const lookup = useCallback(async () => {
     const name = query.trim();
@@ -69,6 +100,7 @@ export function DevAdminTab() {
     setLookupErr('');
     setPlayer(null);
     setSnapshots([]);
+    setPendingGifts([]);
     setLevelMsg('');
     setItemMsg('');
     setRestoreMsg('');
@@ -81,7 +113,7 @@ export function DevAdminTab() {
       const [pData, sData] = await Promise.all([pRes.json(), sRes.json()]);
 
       if (!pRes.ok) { setLookupErr(pData.error ?? 'Player not found'); }
-      else          { setPlayer(pData.player); }
+      else          { setPlayer(pData.player); await fetchPending(name); }
 
       if (sRes.ok && sData.snapshots) { setSnapshots(sData.snapshots); }
     } catch {
@@ -89,7 +121,7 @@ export function DevAdminTab() {
     } finally {
       setLoading(false);
     }
-  }, [query]);
+  }, [query, fetchPending]);
 
   /* ── Restore ── */
   const restore = useCallback(async (snap: Snapshot) => {
@@ -113,10 +145,11 @@ export function DevAdminTab() {
 
   /* ── Give Level ── */
   const giveLevel = useCallback(async () => {
-    if (!player) return;
+    if (!player || levelBusy) return;
     const lvl = parseInt(levelInput, 10);
     if (!lvl || lvl < 1) { setLevelMsg('❌ Enter a valid level'); return; }
-    setLevelMsg('Applying…');
+    setLevelBusy(true);
+    setLevelMsg('Queuing…');
     try {
       const res = await fetch(`/api/save/admin/set-level`, {
         method: 'POST',
@@ -126,22 +159,26 @@ export function DevAdminTab() {
       });
       const data = await res.json();
       if (res.ok) {
-        setLevelMsg(`✅ ${data.username}: Lv.${data.fromLevel} → Lv.${data.toLevel} queued — takes effect within 60 s`);
+        setLevelMsg(`✅ Lv.${data.fromLevel} → Lv.${data.toLevel} queued — applies on their next save (≤60 s)`);
         setPlayer(p => p ? { ...p, player_level: data.toLevel } : p);
+        await fetchPending(player.username);
       } else {
         setLevelMsg(`❌ ${data.error ?? 'Failed'}`);
       }
     } catch {
       setLevelMsg('❌ Network error');
+    } finally {
+      setLevelBusy(false);
     }
-  }, [player, levelInput]);
+  }, [player, levelInput, levelBusy, fetchPending]);
 
   /* ── Give Item ── */
   const giveItem = useCallback(async () => {
-    if (!player) return;
+    if (!player || itemBusy) return;
     const qty = parseInt(itemQty, 10);
     if (!itemKey.trim() || !qty || qty < 1) { setItemMsg('❌ Enter item key and qty'); return; }
-    setItemMsg('Sending…');
+    setItemBusy(true);
+    setItemMsg('Queuing…');
     try {
       const res = await fetch(`/api/save/admin/give-item`, {
         method: 'POST',
@@ -150,23 +187,55 @@ export function DevAdminTab() {
         body: JSON.stringify({ username: player.username, itemKey: itemKey.trim(), qty }),
       });
       const data = await res.json();
-      if (res.ok) setItemMsg(`✅ Gave ×${qty} ${itemKey.trim()} — ${data.note ?? 'queued'}`);
-      else        setItemMsg(`❌ ${data.error ?? 'Failed'}`);
+      if (res.ok) {
+        setItemMsg(`✅ ×${qty} ${itemKey.trim()} queued — applies on their next save (≤60 s)`);
+        await fetchPending(player.username);
+      } else {
+        setItemMsg(`❌ ${data.error ?? 'Failed'}`);
+      }
     } catch {
       setItemMsg('❌ Network error');
+    } finally {
+      setItemBusy(false);
     }
-  }, [player, itemKey, itemQty]);
+  }, [player, itemKey, itemQty, itemBusy, fetchPending]);
+
+  /* ── Cancel one gift ── */
+  const cancelGift = useCallback(async (giftId: number) => {
+    if (!player || cancelBusy) return;
+    setCancelBusy(true);
+    try {
+      const res = await fetch(`/api/save/admin/pending-gifts`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username: player.username, giftId }),
+      });
+      if (res.ok) await fetchPending(player.username);
+    } catch {} finally { setCancelBusy(false); }
+  }, [player, cancelBusy, fetchPending]);
+
+  /* ── Cancel ALL pending gifts ── */
+  const cancelAllGifts = useCallback(async () => {
+    if (!player || cancelBusy) return;
+    if (!confirm(`Cancel ALL ${pendingGifts.length} pending gift(s) for ${player.username}? This cannot be undone.`)) return;
+    setCancelBusy(true);
+    try {
+      const res = await fetch(`/api/save/admin/pending-gifts`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username: player.username }),
+      });
+      if (res.ok) { await fetchPending(player.username); }
+    } catch {} finally { setCancelBusy(false); }
+  }, [player, pendingGifts.length, cancelBusy, fetchPending]);
 
   /* ── Shared input style ── */
   const inputStyle: React.CSSProperties = {
-    background: G.ashDim,
-    color: G.bone,
-    border: G.rowBdr,
-    borderRadius: 4,
-    padding: '4px 8px',
-    fontSize: 13,
-    outline: 'none',
-    width: '100%',
+    background: G.ashDim, color: G.bone, border: G.rowBdr,
+    borderRadius: 4, padding: '4px 8px', fontSize: 13,
+    outline: 'none', width: '100%',
   };
 
   return (
@@ -180,7 +249,8 @@ export function DevAdminTab() {
           🛠 Dev Admin Panel
         </span>
         <p style={{ color: G.boneDim, fontSize: 12, marginTop: 2 }}>
-          Visible only to DEV_ACCOUNTS. Changes take effect immediately.
+          Gifts are <strong style={{ color: G.bone }}>queued</strong> and apply on the player's next auto-save (within 60 s when online).
+          Check <em>Pending Gifts</em> below before giving again.
         </p>
       </div>
 
@@ -209,9 +279,51 @@ export function DevAdminTab() {
             PLAYER INFO
           </div>
           <div className="flex flex-col gap-1.5">
-            <Row label="Username"   value={player.username} />
-            <Row label="Level"      value={player.player_level} />
-            <Row label="Last Save"  value={fmt(player.updated_at)} />
+            <Row label="Username"  value={player.username} />
+            <Row label="Level"     value={player.player_level} />
+            <Row label="Last Save" value={fmt(player.updated_at)} />
+          </div>
+
+          {/* Pending Gifts */}
+          <div style={{ marginTop: 14, borderTop: G.rowBdr, paddingTop: 12 }}>
+            <div className="flex items-center justify-between" style={{ marginBottom: 6 }}>
+              <div style={{ color: pendingGifts.length > 0 ? '#e8c87a' : G.boneDim, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                ⏳ Pending Gifts ({pendingGifts.length})
+              </div>
+              {pendingGifts.length > 0 && (
+                <Btn
+                  label={cancelBusy ? '…' : `Cancel All (${pendingGifts.length})`}
+                  onClick={cancelAllGifts}
+                  variant="danger"
+                  disabled={cancelBusy}
+                />
+              )}
+            </div>
+            {pendingGifts.length === 0 ? (
+              <p style={{ color: G.boneDim, fontSize: 12 }}>No pending gifts.</p>
+            ) : (
+              <div className="flex flex-col gap-1">
+                {pendingGifts.map(g => (
+                  <div
+                    key={g.id}
+                    className="flex items-center justify-between gap-2 px-2 py-1 rounded text-[12px]"
+                    style={{ background: 'rgba(120,80,10,0.18)', border: '1px solid rgba(160,110,20,0.35)' }}
+                  >
+                    <div className="flex flex-col">
+                      <span style={{ color: '#e8c87a', fontWeight: 600 }}>
+                        {fmtKey(g.item_key)}: {fmtQty(g.item_key, g.qty)}
+                      </span>
+                      <span style={{ color: G.boneDim, fontSize: 11 }}>{fmt(g.created_at)}</span>
+                    </div>
+                    <button
+                      onClick={() => cancelGift(g.id)}
+                      disabled={cancelBusy}
+                      style={{ color: '#e87a7a', fontSize: 11, cursor: 'pointer', background: 'none', border: 'none', padding: '2px 6px', opacity: cancelBusy ? 0.4 : 1 }}
+                    >✕</button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Give Level */}
@@ -227,9 +339,9 @@ export function DevAdminTab() {
                 placeholder="Level"
                 value={levelInput}
                 onChange={e => setLevelInput(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && giveLevel()}
+                onKeyDown={e => e.key === 'Enter' && !levelBusy && giveLevel()}
               />
-              <Btn label="Apply" onClick={giveLevel} variant="accent" />
+              <Btn label={levelBusy ? '…' : 'Apply'} onClick={giveLevel} variant="accent" disabled={levelBusy} />
             </div>
             {levelMsg && <p style={{ color: levelMsg.startsWith('✅') ? G.pos : G.neg, fontSize: 12, marginTop: 4 }}>{levelMsg}</p>}
           </div>
@@ -240,7 +352,8 @@ export function DevAdminTab() {
               Give Item / Resource
             </div>
             <p style={{ color: G.boneDim, fontSize: 11, marginBottom: 6 }}>
-              Use <code style={{ color: G.bright }}>_gold</code> for gold, <code style={{ color: G.bright }}>_playerLevel</code> to set level via gift, or any material key (e.g. <code style={{ color: G.bright }}>iron_chunk</code>).
+              Use <code style={{ color: G.bright }}>_gold</code> for gold,{' '}
+              <code style={{ color: G.bright }}>_setPlayerLevel</code> to force-set level, or any material key (e.g. <code style={{ color: G.bright }}>iron_chunk</code>).
             </p>
             <div className="flex gap-2">
               <input
@@ -257,7 +370,7 @@ export function DevAdminTab() {
                 value={itemQty}
                 onChange={e => setItemQty(e.target.value)}
               />
-              <Btn label="Give" onClick={giveItem} variant="accent" />
+              <Btn label={itemBusy ? '…' : 'Give'} onClick={giveItem} variant="accent" disabled={itemBusy} />
             </div>
             {itemMsg && <p style={{ color: itemMsg.startsWith('✅') ? G.pos : G.neg, fontSize: 12, marginTop: 4 }}>{itemMsg}</p>}
           </div>

@@ -556,11 +556,11 @@ async function pushSaveToServer(state: GameState): Promise<boolean> {
           .then(r => (r.ok ? r.json() : null))
           .then((data: { saveData: GameState } | null) => {
             if (data?.saveData && _giftDispatch) {
-              // Force-load the server save — the overwrite guard fired because the
-              // server has an admin-gifted level higher than the local save.
-              // Using LOAD_SERVER_SAVE_FORCED ensures the player actually receives
-              // the gifted state instead of the local timestamp check winning again.
-              _giftDispatch({ type: 'LOAD_SERVER_SAVE_FORCED', payload: data.saveData });
+              // Use normal LOAD_SERVER_SAVE (timestamp-based) so the overwrite guard
+              // doesn't wipe the player's newer local state with an older server save.
+              // The gift system applies on POST, so the server save at this point
+              // reflects the pre-gift state; forcing it would cause data loss.
+              _giftDispatch({ type: 'LOAD_SERVER_SAVE', payload: data.saveData });
             }
           })
           .catch(() => {});

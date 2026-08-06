@@ -440,6 +440,60 @@ router.delete("/admin/player", async (req, res): Promise<void> => {
   });
 });
 
+// ── Admin: list pending (unapplied) gifts for any player ──────────────────
+router.get("/admin/pending-gifts", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const callerRow = await pool.query(`SELECT username FROM player_stats WHERE user_id = $1`, [auth.userId]);
+  if (!DEV_ACCOUNTS.includes(callerRow.rows[0]?.username ?? "")) {
+    res.status(403).json({ error: "Forbidden" }); return;
+  }
+
+  const { username } = req.query as { username: string };
+  if (!username) { res.status(400).json({ error: "username required" }); return; }
+
+  const result = await pool.query(
+    `SELECT id, item_key, qty, created_at
+     FROM player_gifts
+     WHERE LOWER(username) = LOWER($1) AND applied = FALSE
+     ORDER BY created_at ASC`,
+    [username.trim()],
+  );
+
+  res.json({ pendingGifts: result.rows });
+});
+
+// ── Admin: cancel pending gifts for a player ───────────────────────────────
+// Body: { username, giftId? }  — omit giftId to cancel ALL pending gifts
+router.delete("/admin/pending-gifts", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const callerRow = await pool.query(`SELECT username FROM player_stats WHERE user_id = $1`, [auth.userId]);
+  if (!DEV_ACCOUNTS.includes(callerRow.rows[0]?.username ?? "")) {
+    res.status(403).json({ error: "Forbidden" }); return;
+  }
+
+  const { username, giftId } = req.body as { username: string; giftId?: number };
+  if (!username) { res.status(400).json({ error: "username required" }); return; }
+
+  let result;
+  if (giftId != null) {
+    result = await pool.query(
+      `DELETE FROM player_gifts WHERE id = $1 AND LOWER(username) = LOWER($2) AND applied = FALSE RETURNING id`,
+      [giftId, username.trim()],
+    );
+  } else {
+    result = await pool.query(
+      `DELETE FROM player_gifts WHERE LOWER(username) = LOWER($1) AND applied = FALSE RETURNING id`,
+      [username.trim()],
+    );
+  }
+
+  res.json({ ok: true, cancelled: result.rowCount });
+});
+
 router.post("/admin/give-item", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
