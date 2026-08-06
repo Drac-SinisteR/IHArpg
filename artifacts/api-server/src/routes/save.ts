@@ -167,19 +167,13 @@ router.get("/", async (req, res): Promise<void> => {
 
   if (result.rows.length === 0) { res.status(404).json({ notFound: true }); return; }
 
-  let saveData = result.rows[0].save_data as Record<string, unknown>;
-  const username: string = result.rows[0].username ?? "";
-  const { saveData: mergedSave, giftsApplied } = await applyPendingGifts(username, saveData);
+  const saveData = result.rows[0].save_data as Record<string, unknown>;
 
-  if (giftsApplied.length > 0) {
-    await pool.query(
-      `UPDATE game_saves SET save_data = $1, updated_at = NOW() WHERE user_id = $2`,
-      [JSON.stringify(mergedSave), auth.userId],
-    );
-    saveData = mergedSave;
-  }
-
-  res.json({ saveData, updatedAt: result.rows[0].updated_at, giftsApplied });
+  // Do NOT apply pending gifts here. GET only returns what's already in the DB.
+  // Gifts are applied exclusively in POST /api/save, where the client sends its
+  // current full state — guaranteeing gifts land on top of the player's latest
+  // towers/gathering/inventory instead of an older DB snapshot.
+  res.json({ saveData, updatedAt: result.rows[0].updated_at, giftsApplied: [] });
 });
 
 router.post("/", async (req, res): Promise<void> => {

@@ -556,7 +556,11 @@ async function pushSaveToServer(state: GameState): Promise<boolean> {
           .then(r => (r.ok ? r.json() : null))
           .then((data: { saveData: GameState } | null) => {
             if (data?.saveData && _giftDispatch) {
-              _giftDispatch({ type: 'LOAD_SERVER_SAVE', payload: data.saveData });
+              // Force-load the server save — the overwrite guard fired because the
+              // server has an admin-gifted level higher than the local save.
+              // Using LOAD_SERVER_SAVE_FORCED ensures the player actually receives
+              // the gifted state instead of the local timestamp check winning again.
+              _giftDispatch({ type: 'LOAD_SERVER_SAVE_FORCED', payload: data.saveData });
             }
           })
           .catch(() => {});
@@ -2896,10 +2900,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Fall back to level comparison for legacy saves that predate savedAt.
       const localAt  = localSave?.savedAt  ?? 0;
       const serverAt = serverSave.savedAt  ?? 0;
-      // If the server has a higher level the player must not lose it — admin gifts or
-      // level-grants may have been applied server-side after the last local save.
-      const serverLevelHigher = serverSave.player.level > (localSave?.player.level ?? 0);
-      const useLocal = !serverLevelHigher && localSave && (
+      const useLocal = localSave && (
         localAt > serverAt ||
         (localAt === serverAt && localSave.player.level >= serverSave.player.level)
       );
