@@ -556,11 +556,12 @@ async function pushSaveToServer(state: GameState): Promise<boolean> {
           .then(r => (r.ok ? r.json() : null))
           .then((data: { saveData: GameState } | null) => {
             if (data?.saveData && _giftDispatch) {
-              // Use normal LOAD_SERVER_SAVE (timestamp-based) so the overwrite guard
-              // doesn't wipe the player's newer local state with an older server save.
-              // The gift system applies on POST, so the server save at this point
-              // reflects the pre-gift state; forcing it would cause data loss.
-              _giftDispatch({ type: 'LOAD_SERVER_SAVE', payload: data.saveData });
+              // Force-load the server save to escape the 409 loop.
+              // The 409 fires because the server has a higher-level save than
+              // the local state — LOAD_SERVER_SAVE_FORCED is correct here to
+              // snap the client up to the server's authoritative level so the
+              // next auto-save passes the overwrite guard.
+              _giftDispatch({ type: 'LOAD_SERVER_SAVE_FORCED', payload: data.saveData });
             }
           })
           .catch(() => {});

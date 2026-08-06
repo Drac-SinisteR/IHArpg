@@ -10,6 +10,15 @@ type PendingGift = { id: number; item_key: string; qty: number; created_at: stri
 function fmt(iso: string) {
   return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
+function minutesAgo(iso: string) {
+  return Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+}
+function onlineStatus(lastSaveIso: string): { label: string; color: string } {
+  const mins = minutesAgo(lastSaveIso);
+  if (mins < 3)  return { label: '🟢 Online now',         color: '#6ddb7a' };
+  if (mins < 10) return { label: `🟡 Last seen ${mins}m ago`, color: '#e8c87a' };
+  return { label: `⚫ Offline (${mins < 60 ? mins + 'm' : Math.floor(mins/60) + 'h'} ago)`, color: '#888' };
+}
 function fmtKey(key: string) {
   if (key === '_gold')           return '💰 Gold';
   if (key === '_playerLevel')    return '⬆ Level Grant';
@@ -159,7 +168,8 @@ export function DevAdminTab() {
       });
       const data = await res.json();
       if (res.ok) {
-        setLevelMsg(`✅ Lv.${data.fromLevel} → Lv.${data.toLevel} queued — applies on their next save (≤60 s)`);
+        const offline = minutesAgo(player.updated_at) >= 3;
+        setLevelMsg(`✅ Lv.${data.fromLevel} → Lv.${data.toLevel} queued — ${offline ? '⚫ player is offline, will apply on next login' : '🟢 will apply within 60 s'}`);
         setPlayer(p => p ? { ...p, player_level: data.toLevel } : p);
         await fetchPending(player.username);
       } else {
@@ -188,7 +198,8 @@ export function DevAdminTab() {
       });
       const data = await res.json();
       if (res.ok) {
-        setItemMsg(`✅ ×${qty} ${itemKey.trim()} queued — applies on their next save (≤60 s)`);
+        const offline = minutesAgo(player.updated_at) >= 3;
+        setItemMsg(`✅ ×${qty} ${itemKey.trim()} queued — ${offline ? '⚫ player is offline, will apply on next login' : '🟢 will apply within 60 s'}`);
         await fetchPending(player.username);
       } else {
         setItemMsg(`❌ ${data.error ?? 'Failed'}`);
@@ -283,6 +294,24 @@ export function DevAdminTab() {
             <Row label="Level"     value={player.player_level} />
             <Row label="Last Save" value={fmt(player.updated_at)} />
           </div>
+          {(() => {
+            const s = onlineStatus(player.updated_at);
+            const offline = minutesAgo(player.updated_at) >= 3;
+            return (
+              <div className="mt-2 px-2 py-1.5 rounded text-[12px] font-semibold" style={{
+                background: offline ? 'rgba(50,50,50,0.5)' : 'rgba(30,80,30,0.35)',
+                border: offline ? '1px solid rgba(80,80,80,0.4)' : '1px solid rgba(60,140,60,0.4)',
+                color: s.color,
+              }}>
+                {s.label}
+                {offline && (
+                  <span style={{ color: '#aaa', fontWeight: 400, marginLeft: 6 }}>
+                    — gifts apply on next login
+                  </span>
+                )}
+              </div>
+            );
+          })()}
 
           {/* Pending Gifts */}
           <div style={{ marginTop: 14, borderTop: G.rowBdr, paddingTop: 12 }}>
