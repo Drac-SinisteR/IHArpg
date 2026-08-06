@@ -3,7 +3,7 @@ import { getAuth } from "@clerk/express";
 import { pool } from "../lib/db";
 
 const DEV_ACCOUNTS = ["1ManMonsteR", "DracSinisteR", "SilverDragoN"];
-const MAX_SNAPSHOTS_PER_USER = 20;
+const MAX_SNAPSHOTS_PER_USER = 50;
 
 const router = Router();
 

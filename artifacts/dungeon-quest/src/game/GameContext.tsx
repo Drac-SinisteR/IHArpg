@@ -3072,11 +3072,11 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     };
   }, []);
 
-  // Milestone snapshots — push a server backup every 50 levels
+  // Milestone snapshots — push a server backup every 10 levels
   const lastSnapshotLevelRef = useRef(0);
   useEffect(() => {
     const level = state.player.level;
-    const milestone = Math.floor(level / 50) * 50;
+    const milestone = Math.floor(level / 10) * 10;
     if (milestone > 0 && milestone > lastSnapshotLevelRef.current) {
       lastSnapshotLevelRef.current = milestone;
       pushSnapshotToServer(stateRef.current);
