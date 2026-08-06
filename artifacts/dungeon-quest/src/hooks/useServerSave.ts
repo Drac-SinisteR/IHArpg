@@ -44,9 +44,14 @@ export function useServerSave() {
 
     fetch("/api/save", { credentials: "include" })
       .then(r => (r.ok ? r.json() : null))
-      .then((data: { saveData: GameState; updatedAt: string } | null) => {
+      .then((data: { saveData: GameState; updatedAt: string; giftsApplied?: unknown[] } | null) => {
         if (data?.saveData) {
-          dispatch({ type: "LOAD_SERVER_SAVE", payload: data.saveData });
+          // If the server applied pending gifts, force-load the server save so the
+          // local-save timestamp check cannot silently discard the granted items/levels.
+          const type = (data.giftsApplied?.length ?? 0) > 0
+            ? "LOAD_SERVER_SAVE_FORCED"
+            : "LOAD_SERVER_SAVE";
+          dispatch({ type, payload: data.saveData });
         } else {
           // Logged-in user has no server save — wipe the stale localStorage
           // so we don't show a previous account's character

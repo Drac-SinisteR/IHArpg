@@ -538,7 +538,9 @@ async function pushSaveToServer(state: GameState): Promise<boolean> {
       // If the server applied gifts (e.g. level/gold grants), load the updated save
       const body = await res.json().catch(() => null);
       if (body?.updatedSave && _giftDispatch) {
-        _giftDispatch({ type: 'LOAD_SERVER_SAVE', payload: body.updatedSave });
+        // Server applied gifts — force-load so the local savedAt check cannot
+        // silently discard the newly granted items/levels.
+        _giftDispatch({ type: 'LOAD_SERVER_SAVE_FORCED', payload: body.updatedSave });
       }
       return true;
     }
@@ -2873,6 +2875,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // New account with no server save — clear stale localStorage and start fresh
       localStorage.removeItem(SAVE_KEY);
       return createInitialState();
+    case 'LOAD_SERVER_SAVE_FORCED': {
+      // Server applied gifts/level-grants — always use the server save regardless of
+      // local timestamp. This prevents the local-save timestamp check from silently
+      // discarding items or level changes that the server just merged in.
+      const serverSave: GameState = migrateSave({ ...(action.payload as GameState) });
+      saveState(serverSave);
+      return { ...serverSave, atkBonusExpiry: Date.now() + ATK_BONUS_DURATION };
+    }
     case 'LOAD_SERVER_SAVE': {
       const serverRaw = action.payload as GameState;
       // Apply the full migration suite to the server save — same treatment as local saves.
@@ -2886,7 +2896,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // Fall back to level comparison for legacy saves that predate savedAt.
       const localAt  = localSave?.savedAt  ?? 0;
       const serverAt = serverSave.savedAt  ?? 0;
-      const useLocal = localSave && (
+      // If the server has a higher level the player must not lose it — admin gifts or
+      // level-grants may have been applied server-side after the last local save.
+      const serverLevelHigher = serverSave.player.level > (localSave?.player.level ?? 0);
+      const useLocal = !serverLevelHigher && localSave && (
         localAt > serverAt ||
         (localAt === serverAt && localSave.player.level >= serverSave.player.level)
       );

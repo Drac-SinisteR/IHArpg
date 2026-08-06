@@ -488,6 +488,7 @@ export type GameAction =
   | { type: 'CRAFT_GATHER_BLITZ'; payload: { key: string } }
   | { type: 'USE_GATHER_BLITZ'; payload: { key: string } }
   | { type: 'LOAD_SERVER_SAVE'; payload: GameState }
+  | { type: 'LOAD_SERVER_SAVE_FORCED'; payload: GameState }
   | { type: 'SET_GEM_BONUSES'; payload: { gems: number; bonuses: Record<string, number> } }
   | { type: 'ADD_GEMS'; payload: { amount: number } }
   | { type: 'DISMISS_GEM_TOAST' }

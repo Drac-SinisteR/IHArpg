@@ -129,6 +129,12 @@ async function applyPendingGifts(
     [ids],
   );
 
+  // Stamp savedAt with the current server time so the merged save is always
+  // treated as "newest" by the client's LOAD_SERVER_SAVE timestamp comparison.
+  // Without this, a local save written after the last player-initiated sync
+  // would win the comparison and silently discard the applied gifts.
+  merged = { ...merged, savedAt: Date.now() };
+
   return { saveData: merged, giftsApplied };
 }
 
