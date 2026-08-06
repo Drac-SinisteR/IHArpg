@@ -290,7 +290,7 @@ function CraftedGearSection({ bag, equipped, dispatch, saveGame }: {
                         Equip
                       </button>
                     )}
-                    <button onClick={() => { disarm(key); dispatch({ type: 'TOGGLE_GEAR_LOCK', payload: { slot, typeId, tier, plusLevel: pl } }); }}
+                    <button onClick={() => { disarm(key); dispatch({ type: 'TOGGLE_GEAR_LOCK', payload: { slot, typeId, tier, plusLevel: pl } }); setTimeout(saveGame, 0); }}
                       className="text-[12px] px-1 py-0.5 rounded transition-all active:scale-95"
                       style={locked
                         ? { background: 'rgba(60,40,0,0.4)', color: '#a07030', border: '1px solid rgba(110,70,0,0.5)', cursor: 'pointer' }

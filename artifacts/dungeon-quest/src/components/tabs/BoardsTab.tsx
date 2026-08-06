@@ -13,7 +13,7 @@ export function BoardsTab() {
   const [sortBy, setSortBy]   = useState<BoardSort>('kills');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
   const onlineSet = new Set(onlinePlayers.map(p => p.username));
-  const DEV_ACCOUNTS = new Set(['1ManMonsteR', 'DracSinisteR', 'SilverDragoN']);
+  const DEV_ACCOUNTS = new Set(['1ManMonsteR', 'DracSinisteR', 'SilverDragoN', 'testIHAsolo']);
 
   function handleSort(col: BoardSort) {
     if (col === sortBy) setSortDir(d => d === 'desc' ? 'asc' : 'desc');

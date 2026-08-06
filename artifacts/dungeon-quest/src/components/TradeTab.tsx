@@ -235,7 +235,7 @@ function ReceiptCard({ receipt, onClaim }: { receipt: TradeReceipt; onClaim: (r:
 /* ─────────────────────────── Main Component ─────────────────────────── */
 
 export function TradeTab() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch, saveGame } = useGame();
   const playerName = state.player.name;
   const {
     players, offers, receipts, loading,
@@ -381,6 +381,7 @@ export function TradeTab() {
       setSendMsg(result.error ?? 'Failed to send offer');
     } else {
       dispatch({ type: 'TRADE_DEDUCT_ITEMS', payload: { items: offerBag.map(i => ({ key: i.key, qty: i.qty })) } });
+      setTimeout(saveGame, 0);
       setSendMsg(`✓ Trade offer sent to ${recipient}!`);
       setOfferBag([]);
       setReqBag([]);
@@ -397,9 +398,10 @@ export function TradeTab() {
     if (!result.ok) { flash(result.error ?? 'Failed'); return; }
     if (offer.request_items.length > 0)
       dispatch({ type: 'TRADE_DEDUCT_ITEMS', payload: { items: offer.request_items.map(i => ({ key: i.key, qty: i.qty })) } });
+    setTimeout(saveGame, 0);
     flash(`✓ Trade accepted! Your items are ready in the Claim tab.`);
     refresh();
-  }, [acceptOffer, dispatch, playerName, refresh]);
+  }, [acceptOffer, dispatch, playerName, refresh, saveGame]);
 
   const handleDecline = useCallback(async (offer: TradeOffer) => {
     const result = await declineOffer(offer.id, playerName);
@@ -418,9 +420,10 @@ export function TradeTab() {
     if (!result.ok) { flash(result.error ?? 'Failed'); return; }
     const items = result.items ?? receipt.items;
     dispatch({ type: 'TRADE_RECEIVE_ITEMS', payload: { items: items.map(i => ({ key: i.key, qty: i.qty })), source: receipt.trade_status === 'cancelled' ? 'cancelled trade refund' : `from ${receipt.sender_name}` } });
+    setTimeout(saveGame, 0);
     flash('✓ Items claimed!');
     refresh();
-  }, [claimReceipt, dispatch, playerName, refresh]);
+  }, [claimReceipt, dispatch, playerName, refresh, saveGame]);
 
   /* ── Sub-tab counts ── */
   const inboxCount = offers.inbox.length;

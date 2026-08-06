@@ -75,8 +75,8 @@ export function DevAdminTab() {
 
     try {
       const [pRes, sRes] = await Promise.all([
-        fetch(`/api/save/admin/player?username=${encodeURIComponent(name)}`, { credentials: 'include' }),
-        fetch(`/api/save/admin/snapshots?username=${encodeURIComponent(name)}`, { credentials: 'include' }),
+        fetch(`/api/save/admin/player?username=${encodeURIComponent(name)}`, { credentials: 'include', cache: 'no-store' }),
+        fetch(`/api/save/admin/snapshots?username=${encodeURIComponent(name)}`, { credentials: 'include', cache: 'no-store' }),
       ]);
       const [pData, sData] = await Promise.all([pRes.json(), sRes.json()]);
 

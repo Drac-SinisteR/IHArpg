@@ -32,7 +32,7 @@ const GEM_BONUSES: { key: string; emoji: string; label: string; desc: string }[]
 const MAX_GEMS_PER_BONUS = 2000;
 
 export function PremiumTab() {
-  const { state, dispatch } = useGame();
+  const { state, dispatch, saveGame } = useGame();
   const gems = state.gems ?? 0;
   const boundGems = state.boundGems ?? 0;
   const totalGems = gems + boundGems;
@@ -81,6 +81,7 @@ export function PremiumTab() {
       .then(data => {
         if (data.ok) {
           dispatch({ type: 'SET_GEM_BONUSES', payload: { gems: data.gems, bonuses: data.bonuses ?? {} } });
+          setTimeout(saveGame, 0);
           setVerifyMsg(`💎 ${data.gemsGranted ?? ''} Gems added to your account!`);
         } else {
           setVerifyMsg(data.error ?? 'Payment could not be verified.');
@@ -137,6 +138,7 @@ export function PremiumTab() {
       if (data.ok) {
         dispatch({ type: 'SET_GEM_BONUSES', payload: { gems: data.gems, bonuses: data.bonuses ?? {} } });
         if (boundToUse > 0) dispatch({ type: 'ADD_BOUND_GEMS', payload: { amount: -boundToUse } });
+        setTimeout(saveGame, 0);
       } else {
         setError(data.error ?? 'Could not spend gems.');
       }
