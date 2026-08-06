@@ -174,6 +174,36 @@ router.post("/", async (req, res): Promise<void> => {
     }
   }
 
+  // ── Overwrite guard ──────────────────────────────────────────────────────
+  // Refuse to overwrite an existing save when the incoming player level is
+  // dramatically lower than what the server already holds. This prevents a
+  // fresh-device login from racing the cloud-load fetch and wiping a
+  // high-level save with the initial level-1 state.
+  // Threshold: incoming level < server_level × 0.5, only enforced when the
+  // server save is above level 10 (avoids false-positives for new players).
+  {
+    const existingRow = await pool.query(
+      `SELECT (save_data->'player'->>'level')::int AS player_level FROM game_saves WHERE user_id = $1`,
+      [auth.userId],
+    );
+    if (existingRow.rows.length > 0) {
+      const serverLevel: number = existingRow.rows[0].player_level ?? 1;
+      const incomingLevel: number = ((saveData.player as Record<string, unknown>)?.level as number) ?? 1;
+      if (serverLevel > 10 && incomingLevel < serverLevel * 0.5) {
+        console.warn(
+          `[SAVE GUARD] Blocked overwrite for user=${auth.userId} username="${cleanName}": ` +
+          `incoming_level=${incomingLevel} server_level=${serverLevel}`,
+        );
+        res.status(409).json({
+          error: 'overwrite_blocked',
+          serverLevel,
+          message: 'Incoming save level is dramatically lower than the server save. Refusing to overwrite.',
+        });
+        return;
+      }
+    }
+  }
+
   const { saveData: mergedSave, giftsApplied } = await applyPendingGifts(cleanName, saveData);
 
   await pool.query(

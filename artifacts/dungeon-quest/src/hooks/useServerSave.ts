@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useUser } from "@clerk/react";
 import { useGame } from "@/game/useGame";
+import { markCloudLoadSettled } from "@/game/GameContext";
 import type { GameState } from "@/game/types";
 
 export async function deleteServerSave(): Promise<void> {
@@ -52,6 +53,13 @@ export function useServerSave() {
           dispatch({ type: "RESET_TO_FRESH" });
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        // Allow cloud saves to proceed now that we've confirmed what the
+        // server holds (or confirmed it's unreachable). This prevents the
+        // auto-save / beforeunload flush from overwriting an existing
+        // high-level save before the load fetch has settled.
+        markCloudLoadSettled();
+      });
   }, [isLoaded, user?.id]);
 }

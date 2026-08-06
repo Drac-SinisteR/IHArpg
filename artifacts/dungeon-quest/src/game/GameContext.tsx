@@ -45,6 +45,14 @@ function deductIngredients(
 }
 import type { TitleBonus } from './titles';
 import { notifyLocalSaved, notifyCloudSaved, notifyCloudSaveStart, notifyCloudSaveFailed } from '@/lib/cloudSaveSignal';
+
+// ── Cloud-load settle flag ────────────────────────────────────────────────────
+// Set to true once the initial GET /api/save fetch has resolved (success or
+// failure). All outbound POST /api/save calls are suppressed until this flag
+// is set so a fresh-device login can't race the cloud-load fetch and overwrite
+// an existing high-level save with the initial level-1 state.
+let cloudLoadSettled = false;
+export function markCloudLoadSettled(): void { cloudLoadSettled = true; }
 import { usePlayerBoost, type PlayerBoostState } from '@/hooks/usePlayerBoost';
 import { useOmegaBoost, type OmegaBoostState, EMPTY_OMEGA_BOOST } from '@/hooks/useOmegaBoost';
 import { useGatherEvent, EMPTY_GATHER_EVENT, type GatherEventState } from '@/hooks/useGatherEvent';
@@ -509,6 +517,13 @@ function saveState(state: GameState) {
 let _giftDispatch: ((a: GameAction) => void) | null = null;
 
 async function pushSaveToServer(state: GameState): Promise<boolean> {
+  // Suppress all outbound saves until the initial cloud-load fetch has settled.
+  // This prevents a fresh-device login from overwriting an existing server save
+  // with the initial level-1 state before we've had a chance to fetch it.
+  if (!cloudLoadSettled) {
+    console.log('[SAVE GUARD] Cloud save suppressed — waiting for initial cloud load to settle.');
+    return false;
+  }
   notifyCloudSaveStart();
   try {
     const res = await fetch('/api/save', {
@@ -526,6 +541,24 @@ async function pushSaveToServer(state: GameState): Promise<boolean> {
         _giftDispatch({ type: 'LOAD_SERVER_SAVE', payload: body.updatedSave });
       }
       return true;
+    }
+    // Server refused to overwrite a higher-level save — load the server's version instead
+    if (res.status === 409) {
+      const body = await res.json().catch(() => null);
+      if (body?.error === 'overwrite_blocked') {
+        console.warn(
+          `[SAVE GUARD] Server blocked overwrite (server level: ${body.serverLevel}). ` +
+          'Fetching and loading the server save instead.',
+        );
+        fetch('/api/save', { credentials: 'include' })
+          .then(r => (r.ok ? r.json() : null))
+          .then((data: { saveData: GameState } | null) => {
+            if (data?.saveData && _giftDispatch) {
+              _giftDispatch({ type: 'LOAD_SERVER_SAVE', payload: data.saveData });
+            }
+          })
+          .catch(() => {});
+      }
     }
     notifyCloudSaveFailed();
     return false;
