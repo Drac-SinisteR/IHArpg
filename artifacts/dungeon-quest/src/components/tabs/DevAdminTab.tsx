@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { G, BASE } from './tabUtils';
+import { G } from './tabUtils';
 
 /* ── Types ───────────────────────────────────────────────────────────────── */
 type PlayerInfo = { username: string; player_level: number; updated_at: string };
@@ -75,8 +75,8 @@ export function DevAdminTab() {
 
     try {
       const [pRes, sRes] = await Promise.all([
-        fetch(`${BASE}api/save/admin/player?username=${encodeURIComponent(name)}`, { credentials: 'include' }),
-        fetch(`${BASE}api/save/admin/snapshots?username=${encodeURIComponent(name)}`, { credentials: 'include' }),
+        fetch(`/api/save/admin/player?username=${encodeURIComponent(name)}`, { credentials: 'include' }),
+        fetch(`/api/save/admin/snapshots?username=${encodeURIComponent(name)}`, { credentials: 'include' }),
       ]);
       const [pData, sData] = await Promise.all([pRes.json(), sRes.json()]);
 
@@ -97,7 +97,7 @@ export function DevAdminTab() {
     if (!confirm(`Restore ${player.username} to Lv.${snap.player_level} snapshot from ${fmt(snap.created_at)}?`)) return;
     setRestoreMsg('Restoring…');
     try {
-      const res = await fetch(`${BASE}api/save/admin/restore`, {
+      const res = await fetch(`/api/save/admin/restore`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -118,7 +118,7 @@ export function DevAdminTab() {
     if (!lvl || lvl < 1) { setLevelMsg('❌ Enter a valid level'); return; }
     setLevelMsg('Applying…');
     try {
-      const res = await fetch(`${BASE}api/save/admin/set-level`, {
+      const res = await fetch(`/api/save/admin/set-level`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -143,7 +143,7 @@ export function DevAdminTab() {
     if (!itemKey.trim() || !qty || qty < 1) { setItemMsg('❌ Enter item key and qty'); return; }
     setItemMsg('Sending…');
     try {
-      const res = await fetch(`${BASE}api/save/admin/give-item`, {
+      const res = await fetch(`/api/save/admin/give-item`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
