@@ -1,0 +1,308 @@
+import { useState, useCallback } from 'react';
+import { G, BASE } from './tabUtils';
+
+/* ── Types ───────────────────────────────────────────────────────────────── */
+type PlayerInfo = { username: string; player_level: number; updated_at: string };
+type Snapshot   = { id: number; username: string; player_level: number; zone_id: number; created_at: string };
+
+/* ── Helpers ─────────────────────────────────────────────────────────────── */
+function fmt(iso: string) {
+  return new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function Row({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="flex gap-2 items-baseline text-[13px]">
+      <span style={{ color: G.boneDim, minWidth: 90 }}>{label}</span>
+      <span style={{ color: G.bone, fontWeight: 600 }}>{value}</span>
+    </div>
+  );
+}
+
+function Btn({
+  label, onClick, variant = 'default', disabled = false,
+}: { label: string; onClick: () => void; variant?: 'default' | 'danger' | 'accent'; disabled?: boolean }) {
+  const colors = {
+    default: { bg: G.ash,             color: G.bone,    border: G.rowBdr },
+    accent:  { bg: 'rgba(74,98,128,0.35)', color: G.bright, border: G.rowBdrHot },
+    danger:  { bg: 'rgba(90,30,30,0.5)',   color: '#e87a7a', border: '1px solid rgba(140,60,60,0.55)' },
+  }[variant];
+
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className="px-3 py-1 rounded text-xs font-semibold border transition-all active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed"
+      style={{ background: colors.bg, color: colors.color, border: colors.border }}
+    >
+      {label}
+    </button>
+  );
+}
+
+/* ── Main component ──────────────────────────────────────────────────────── */
+export function DevAdminTab() {
+  /* lookup */
+  const [query, setQuery]         = useState('');
+  const [player, setPlayer]       = useState<PlayerInfo | null>(null);
+  const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
+  const [lookupErr, setLookupErr] = useState('');
+  const [loading, setLoading]     = useState(false);
+
+  /* give level */
+  const [levelInput, setLevelInput] = useState('');
+  const [levelMsg, setLevelMsg]     = useState('');
+
+  /* give item */
+  const [itemKey, setItemKey]   = useState('');
+  const [itemQty, setItemQty]   = useState('1');
+  const [itemMsg, setItemMsg]   = useState('');
+
+  /* restore */
+  const [restoreMsg, setRestoreMsg] = useState('');
+
+  /* ── Lookup ── */
+  const lookup = useCallback(async () => {
+    const name = query.trim();
+    if (!name) return;
+    setLoading(true);
+    setLookupErr('');
+    setPlayer(null);
+    setSnapshots([]);
+    setLevelMsg('');
+    setItemMsg('');
+    setRestoreMsg('');
+
+    try {
+      const [pRes, sRes] = await Promise.all([
+        fetch(`${BASE}api/save/admin/player?username=${encodeURIComponent(name)}`, { credentials: 'include' }),
+        fetch(`${BASE}api/save/admin/snapshots?username=${encodeURIComponent(name)}`, { credentials: 'include' }),
+      ]);
+      const [pData, sData] = await Promise.all([pRes.json(), sRes.json()]);
+
+      if (!pRes.ok) { setLookupErr(pData.error ?? 'Player not found'); }
+      else          { setPlayer(pData.player); }
+
+      if (sRes.ok && sData.snapshots) { setSnapshots(sData.snapshots); }
+    } catch {
+      setLookupErr('Network error');
+    } finally {
+      setLoading(false);
+    }
+  }, [query]);
+
+  /* ── Restore ── */
+  const restore = useCallback(async (snap: Snapshot) => {
+    if (!player) return;
+    if (!confirm(`Restore ${player.username} to Lv.${snap.player_level} snapshot from ${fmt(snap.created_at)}?`)) return;
+    setRestoreMsg('Restoring…');
+    try {
+      const res = await fetch(`${BASE}api/save/admin/restore`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ snapshotId: snap.id, username: snap.username }),
+      });
+      const data = await res.json();
+      if (res.ok) setRestoreMsg(`✅ Restored to Lv.${data.playerLevel} (${fmt(data.restoredTo)})`);
+      else        setRestoreMsg(`❌ ${data.error ?? 'Restore failed'}`);
+    } catch {
+      setRestoreMsg('❌ Network error');
+    }
+  }, [player]);
+
+  /* ── Give Level ── */
+  const giveLevel = useCallback(async () => {
+    if (!player) return;
+    const lvl = parseInt(levelInput, 10);
+    if (!lvl || lvl < 1) { setLevelMsg('❌ Enter a valid level'); return; }
+    setLevelMsg('Applying…');
+    try {
+      const res = await fetch(`${BASE}api/save/admin/set-level`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username: player.username, targetLevel: lvl }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setLevelMsg(`✅ ${data.username}: Lv.${data.fromLevel} → Lv.${data.toLevel}`);
+        setPlayer(p => p ? { ...p, player_level: data.toLevel } : p);
+      } else {
+        setLevelMsg(`❌ ${data.error ?? 'Failed'}`);
+      }
+    } catch {
+      setLevelMsg('❌ Network error');
+    }
+  }, [player, levelInput]);
+
+  /* ── Give Item ── */
+  const giveItem = useCallback(async () => {
+    if (!player) return;
+    const qty = parseInt(itemQty, 10);
+    if (!itemKey.trim() || !qty || qty < 1) { setItemMsg('❌ Enter item key and qty'); return; }
+    setItemMsg('Sending…');
+    try {
+      const res = await fetch(`${BASE}api/save/admin/give-item`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ username: player.username, itemKey: itemKey.trim(), qty }),
+      });
+      const data = await res.json();
+      if (res.ok) setItemMsg(`✅ Gave ×${qty} ${itemKey.trim()} (${data.appliedImmediately ? 'applied now' : 'queued'})`);
+      else        setItemMsg(`❌ ${data.error ?? 'Failed'}`);
+    } catch {
+      setItemMsg('❌ Network error');
+    }
+  }, [player, itemKey, itemQty]);
+
+  /* ── Shared input style ── */
+  const inputStyle: React.CSSProperties = {
+    background: G.ashDim,
+    color: G.bone,
+    border: G.rowBdr,
+    borderRadius: 4,
+    padding: '4px 8px',
+    fontSize: 13,
+    outline: 'none',
+    width: '100%',
+  };
+
+  return (
+    <div
+      className="flex flex-col gap-4 p-4 h-full overflow-y-auto"
+      style={{ scrollbarWidth: 'thin', scrollbarColor: 'rgba(255,255,255,0.08) transparent' }}
+    >
+      {/* Header */}
+      <div style={{ borderBottom: G.rowBdr, paddingBottom: 8 }}>
+        <span style={{ color: G.bright, fontSize: 15, fontWeight: 700, letterSpacing: '0.05em' }}>
+          🛠 Dev Admin Panel
+        </span>
+        <p style={{ color: G.boneDim, fontSize: 12, marginTop: 2 }}>
+          Visible only to DEV_ACCOUNTS. Changes take effect immediately.
+        </p>
+      </div>
+
+      {/* Player Lookup */}
+      <section>
+        <div style={{ color: G.boneDim, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>
+          Player Lookup
+        </div>
+        <div className="flex gap-2">
+          <input
+            style={{ ...inputStyle, flex: 1 }}
+            placeholder="Username…"
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            onKeyDown={e => e.key === 'Enter' && lookup()}
+          />
+          <Btn label={loading ? '…' : 'Search'} onClick={lookup} variant="accent" disabled={loading} />
+        </div>
+        {lookupErr && <p style={{ color: G.neg, fontSize: 12, marginTop: 4 }}>{lookupErr}</p>}
+      </section>
+
+      {/* Player Info */}
+      {player && (
+        <section style={{ background: G.sectionBg, border: G.sectionBdr, borderRadius: 6, padding: '10px 14px' }}>
+          <div style={{ color: G.bright, fontSize: 12, fontWeight: 700, letterSpacing: '0.08em', marginBottom: 8 }}>
+            PLAYER INFO
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Row label="Username"   value={player.username} />
+            <Row label="Level"      value={player.player_level} />
+            <Row label="Last Save"  value={fmt(player.updated_at)} />
+          </div>
+
+          {/* Give Level */}
+          <div style={{ marginTop: 14, borderTop: G.rowBdr, paddingTop: 12 }}>
+            <div style={{ color: G.boneDim, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>
+              Set Level
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="number"
+                min={1}
+                style={{ ...inputStyle, width: 90 }}
+                placeholder="Level"
+                value={levelInput}
+                onChange={e => setLevelInput(e.target.value)}
+                onKeyDown={e => e.key === 'Enter' && giveLevel()}
+              />
+              <Btn label="Apply" onClick={giveLevel} variant="accent" />
+            </div>
+            {levelMsg && <p style={{ color: levelMsg.startsWith('✅') ? G.pos : G.neg, fontSize: 12, marginTop: 4 }}>{levelMsg}</p>}
+          </div>
+
+          {/* Give Item */}
+          <div style={{ marginTop: 14, borderTop: G.rowBdr, paddingTop: 12 }}>
+            <div style={{ color: G.boneDim, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>
+              Give Item / Resource
+            </div>
+            <p style={{ color: G.boneDim, fontSize: 11, marginBottom: 6 }}>
+              Use <code style={{ color: G.bright }}>_gold</code> for gold, <code style={{ color: G.bright }}>_playerLevel</code> to set level via gift, or any material key (e.g. <code style={{ color: G.bright }}>iron_chunk</code>).
+            </p>
+            <div className="flex gap-2">
+              <input
+                style={{ ...inputStyle, flex: 1 }}
+                placeholder="Item key"
+                value={itemKey}
+                onChange={e => setItemKey(e.target.value)}
+              />
+              <input
+                type="number"
+                min={1}
+                style={{ ...inputStyle, width: 70 }}
+                placeholder="Qty"
+                value={itemQty}
+                onChange={e => setItemQty(e.target.value)}
+              />
+              <Btn label="Give" onClick={giveItem} variant="accent" />
+            </div>
+            {itemMsg && <p style={{ color: itemMsg.startsWith('✅') ? G.pos : G.neg, fontSize: 12, marginTop: 4 }}>{itemMsg}</p>}
+          </div>
+        </section>
+      )}
+
+      {/* Snapshots */}
+      {player && (
+        <section>
+          <div style={{ color: G.boneDim, fontSize: 11, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 6 }}>
+            Snapshots ({snapshots.length})
+          </div>
+
+          {restoreMsg && (
+            <p style={{ color: restoreMsg.startsWith('✅') ? G.pos : G.neg, fontSize: 12, marginBottom: 6 }}>
+              {restoreMsg}
+            </p>
+          )}
+
+          {snapshots.length === 0 ? (
+            <p style={{ color: G.boneDim, fontSize: 13 }}>No snapshots found.</p>
+          ) : (
+            <div className="flex flex-col gap-1.5">
+              {snapshots.map(snap => (
+                <div
+                  key={snap.id}
+                  className="flex items-center justify-between gap-3 px-3 py-2 rounded"
+                  style={{ background: G.rowBg, border: G.rowBdr }}
+                >
+                  <div className="flex flex-col gap-0.5">
+                    <span style={{ color: G.bone, fontSize: 13, fontWeight: 600 }}>
+                      Lv.{snap.player_level}
+                      {snap.zone_id > 0 && (
+                        <span style={{ color: G.boneDim, fontWeight: 400, fontSize: 12 }}> · Zone {snap.zone_id}</span>
+                      )}
+                    </span>
+                    <span style={{ color: G.boneDim, fontSize: 11 }}>{fmt(snap.created_at)}</span>
+                  </div>
+                  <Btn label="Restore" onClick={() => restore(snap)} variant="danger" />
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

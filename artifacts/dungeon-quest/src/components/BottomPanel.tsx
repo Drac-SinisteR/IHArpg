@@ -24,6 +24,7 @@ import { CraftingTab }       from './tabs/CraftingTab';
 import { EnchantPane }       from './tabs/EnchantPane';
 import { PremiumTab }        from './tabs/PremiumTab';
 import { BoardsTab }         from './tabs/BoardsTab';
+import { DevAdminTab }       from './tabs/DevAdminTab';
 
 export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabChange: (t: Tab) => void }) {
   return (
@@ -61,6 +62,7 @@ export function BottomPanel({ activeTab, onTabChange }: { activeTab: Tab; onTabC
         {activeTab === '🏅 Boards'           && <BoardsTab />}
         {activeTab === '🏆 Titles'           && <TitlesTab />}
         {activeTab === '💎 Premium'          && <PremiumTab />}
+        {activeTab === '🛠 Dev Admin'        && <DevAdminTab />}
 
       </div>
     </div>

@@ -368,6 +368,7 @@ export const GameHeader = React.memo(function GameHeader({ onOptions, optionsOpe
             })()}
             {TABS.filter(t => t !== '🏰 Sky Fortress').map(tab => {
               if (tab === '💀 Souls' && maxZoneReached < 2) return null;
+              if (tab === '🛠 Dev Admin' && !['1ManMonsteR','DracSinisteR','SilverDragoN'].includes(player.name)) return null;
               const isActive = activeTab === tab;
               return (
                 <button

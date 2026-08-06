@@ -278,6 +278,30 @@ router.get("/snapshots", async (req, res): Promise<void> => {
   res.json({ snapshots: result.rows });
 });
 
+// ── Admin: get current save info for any player ───────────────────────────
+router.get("/admin/player", async (req, res): Promise<void> => {
+  const auth = getAuth(req);
+  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
+
+  const callerRow = await pool.query(`SELECT username FROM player_stats WHERE user_id = $1`, [auth.userId]);
+  if (!DEV_ACCOUNTS.includes(callerRow.rows[0]?.username ?? "")) {
+    res.status(403).json({ error: "Forbidden" }); return;
+  }
+
+  const { username } = req.query as { username: string };
+  if (!username) { res.status(400).json({ error: "username required" }); return; }
+
+  const result = await pool.query(
+    `SELECT username, (save_data->'player'->>'level')::int AS player_level, updated_at
+     FROM game_saves WHERE LOWER(username) = LOWER($1)`,
+    [username.trim()],
+  );
+
+  if (result.rows.length === 0) { res.status(404).json({ error: "Player not found" }); return; }
+
+  res.json({ player: result.rows[0] });
+});
+
 // ── Admin: list snapshots for any player ──────────────────────────────────
 router.get("/admin/snapshots", async (req, res): Promise<void> => {
   const auth = getAuth(req);

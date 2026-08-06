@@ -200,6 +200,11 @@ export const Sidebar = React.memo(function Sidebar({
         <Divider label="Store" />
         <NavBtn icon={<GemIcon />}       label="Premium"      active={activeTab === '💎 Premium'}       onClick={() => nav('💎 Premium')} />
 
+        {['1ManMonsteR', 'DracSinisteR', 'SilverDragoN'].includes(player.name) && (<>
+          <Divider label="Dev" />
+          <NavBtn icon={<DevIcon />}     label="Dev Admin"    active={activeTab === '🛠 Dev Admin'}     onClick={() => nav('🛠 Dev Admin')} />
+        </>)}
+
         <Divider label="" />
         <NavBtn icon={<GearIcon />}      label="Settings"     active={false}                            onClick={onOptions} />
         </div>{/* end py-1 nav buttons wrapper */}
@@ -352,3 +357,4 @@ function CraftIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24"
 function EnchantIcon()  { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"/></svg>; }
 function MarketIcon()   { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-8 2a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg>; }
 function TradeIcon()    { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>; }
+function DevIcon()      { return <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>; }

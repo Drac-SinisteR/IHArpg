@@ -21,6 +21,7 @@ export const TABS = [
   '🤝 Trading',
   '🏰 Zone Tower',
   '💎 Premium',
+  '🛠 Dev Admin',
 ] as const;
 
 export type Tab = typeof TABS[number];

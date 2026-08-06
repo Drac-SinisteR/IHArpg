@@ -481,6 +481,7 @@ function TabsStrip({ activeTab, onTabChange, skyFortressUnlocked, maxZoneReached
   const visibleTabs = TABS.filter(t => {
     if (t === '🏰 Sky Fortress' && !skyFortressUnlocked) return false;
     if (t === '💀 Souls' && maxZoneReached < 2) return false;
+    if (t === '🛠 Dev Admin') return false; // hidden from mobile strip; accessible via sidebar only
     return true;
   });
 
