@@ -4,6 +4,17 @@ import { pool } from "../lib/db";
 
 const DEV_ACCOUNTS = ["DracSinisteR", "SilverDragoN"];
 
+/**
+ * Admin authorization via claimed_names (server-enforced name→user_id binding).
+ * NEVER authorize via player_stats.username — it is client-supplied on
+ * /stats/sync and spoofable by any authenticated user.
+ */
+async function getDevCallerName(userId: string): Promise<string | null> {
+  const r = await pool.query(`SELECT name_lower FROM claimed_names WHERE user_id = $1`, [userId]);
+  const lowers = new Set(r.rows.map((x: { name_lower: string }) => x.name_lower));
+  return DEV_ACCOUNTS.find(n => lowers.has(n.toLowerCase())) ?? null;
+}
+
 const router = Router();
 
 let tableReady = false;
@@ -74,12 +85,8 @@ router.post("/player/grant", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
-  const callerRow = await pool.query(
-    `SELECT username FROM player_stats WHERE user_id = $1`,
-    [auth.userId],
-  );
-  const callerName: string = callerRow.rows[0]?.username ?? "";
-  if (!DEV_ACCOUNTS.includes(callerName)) {
+  const callerName = await getDevCallerName(auth.userId);
+  if (!callerName) {
     res.status(403).json({ error: "Forbidden" }); return;
   }
 
@@ -114,12 +121,8 @@ router.delete("/player/revoke", async (req, res): Promise<void> => {
   const auth = getAuth(req);
   if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
 
-  const callerRow = await pool.query(
-    `SELECT username FROM player_stats WHERE user_id = $1`,
-    [auth.userId],
-  );
-  const callerName: string = callerRow.rows[0]?.username ?? "";
-  if (!DEV_ACCOUNTS.includes(callerName)) {
+  const callerName = await getDevCallerName(auth.userId);
+  if (!callerName) {
     res.status(403).json({ error: "Forbidden" }); return;
   }
 

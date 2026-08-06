@@ -396,6 +396,8 @@ function migrateSave(saved: GameState): GameState {
   }
   // Never persist any toast or transient UI state across sessions
   saved.rareDropToast      = null;
+  // NOTE: giftToast is deliberately NOT reset here — offline gift delivery
+  // stamps it into the server save so the player sees it on next login.
   saved.gemDropToast       = false;
   saved.craftFailToast     = null;
   saved.enchantResultToast = null;
@@ -541,6 +543,14 @@ async function pushSaveToServer(state: GameState): Promise<boolean> {
         // Server applied gifts — force-load so the local savedAt check cannot
         // silently discard the newly granted items/levels.
         _giftDispatch({ type: 'LOAD_SERVER_SAVE_FORCED', payload: body.updatedSave });
+        // Show the player what they received (dispatched after the load so the
+        // toast survives the state replacement).
+        if (Array.isArray(body.giftsApplied) && body.giftsApplied.length > 0) {
+          _giftDispatch({
+            type: 'SHOW_GIFT_TOAST',
+            payload: { items: body.giftsApplied.map((g: { item_key: string; qty: number }) => ({ key: g.item_key, qty: g.qty })) },
+          });
+        }
       }
       return true;
     }
@@ -2382,6 +2392,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'DISMISS_GATHER_LEVEL_UP':
       return { ...state, gatherLevelUpToast: null };
+    case 'SHOW_GIFT_TOAST':
+      return { ...state, giftToast: { items: action.payload.items, ts: Date.now() } };
+    case 'DISMISS_GIFT_TOAST':
+      return { ...state, giftToast: null };
     case 'DISMISS_RARE_TOAST':
       return { ...state, rareDropToast: null };
     case 'DISMISS_CRAFT_FAIL_TOAST':

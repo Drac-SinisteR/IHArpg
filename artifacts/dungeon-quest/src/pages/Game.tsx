@@ -21,6 +21,7 @@ import { useSessionLock } from '@/hooks/useSessionLock';
 import { GameOver } from './GameOver';
 import { RareDropPopup } from '@/components/RareDropPopup';
 import { GemDropPopup } from '@/components/GemDropPopup';
+import { GiftPopup } from '@/components/GiftPopup';
 import { CraftFailPopup } from '@/components/CraftFailPopup';
 import { LevelUpPopup } from '@/components/LevelUpPopup';
 import { GatherLevelUpPopup } from '@/components/GatherLevelUpPopup';
@@ -762,6 +763,7 @@ function GameContent() {
         {showPopups && <GatherLevelUpPopup />}
         {showPopups && <RareDropPopup />}
         {showPopups && <GemDropPopup />}
+        <GiftPopup />
         {showPopups && <CraftFailPopup />}
 
         {/* Zone + Event row */}

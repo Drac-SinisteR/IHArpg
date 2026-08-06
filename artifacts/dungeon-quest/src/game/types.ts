@@ -260,6 +260,8 @@ export interface GameState {
   discoveredMaterials?: string[];
   zoneUpgrades?: Record<number, Record<string, number>>;
   rareDropToast?: { key: string; emoji: string; label: string; rarity: string; color: string; qty: number; xpBonus: number } | null;
+  /** Toast shown when admin gifts are applied to this save (transient, not persisted meaningfully) */
+  giftToast?: { items: Array<{ key: string; qty: number }>; ts: number } | null;
   gems?: number;
   boundGems?: number;
   gemBonuses?: Record<string, number>;
@@ -460,6 +462,8 @@ export type GameAction =
   | { type: 'ZONE_TOWER_UPGRADE'; payload: { zoneId: number; upgradeKey: string } }
   | { type: 'DISMISS_GATHER_LEVEL_UP' }
   | { type: 'DISMISS_RARE_TOAST' }
+  | { type: 'SHOW_GIFT_TOAST'; payload: { items: Array<{ key: string; qty: number }> } }
+  | { type: 'DISMISS_GIFT_TOAST' }
   | { type: 'DISMISS_CRAFT_FAIL_TOAST' }
   | { type: 'MARKET_LIST_ITEM';         payload: { itemKey: string; qty: number } }
   | { type: 'MARKET_BUY_ITEM';          payload: { itemKey: string; qty: number; costGold: number } }
