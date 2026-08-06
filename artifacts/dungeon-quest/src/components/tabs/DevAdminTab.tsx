@@ -126,7 +126,7 @@ export function DevAdminTab() {
       });
       const data = await res.json();
       if (res.ok) {
-        setLevelMsg(`✅ ${data.username}: Lv.${data.fromLevel} → Lv.${data.toLevel}`);
+        setLevelMsg(`✅ ${data.username}: Lv.${data.fromLevel} → Lv.${data.toLevel} queued — takes effect within 60 s`);
         setPlayer(p => p ? { ...p, player_level: data.toLevel } : p);
       } else {
         setLevelMsg(`❌ ${data.error ?? 'Failed'}`);
@@ -150,7 +150,7 @@ export function DevAdminTab() {
         body: JSON.stringify({ username: player.username, itemKey: itemKey.trim(), qty }),
       });
       const data = await res.json();
-      if (res.ok) setItemMsg(`✅ Gave ×${qty} ${itemKey.trim()} (${data.appliedImmediately ? 'applied now' : 'queued'})`);
+      if (res.ok) setItemMsg(`✅ Gave ×${qty} ${itemKey.trim()} — ${data.note ?? 'queued'}`);
       else        setItemMsg(`❌ ${data.error ?? 'Failed'}`);
     } catch {
       setItemMsg('❌ Network error');

@@ -63,6 +63,33 @@ function applyLevelGrant(saveData: Record<string, unknown>, targetLevel: number)
   return { ...saveData, player, maxZoneReached: newMaxZone };
 }
 
+// forceLevelSet — sets a player to EXACTLY targetLevel regardless of direction.
+// Going up: uses applyLevelGrant so stat gains are applied properly.
+// Going down: sets the level number directly and resets xp/xpToNext.
+//   Stats (hp, attack, etc.) are left as-is intentionally — the admin chose
+//   to change the level; wiping stats would be a separate action.
+function forceLevelSet(saveData: Record<string, unknown>, targetLevel: number): Record<string, unknown> {
+  const level = Math.max(1, Math.floor(targetLevel));
+  const player = { ...(saveData.player as PlayerSave) };
+  if (!player) return saveData;
+
+  if (player.level < level) {
+    return applyLevelGrant(saveData, level);
+  }
+
+  if (player.level > level) {
+    player.level    = level;
+    player.xp       = 0;
+    player.xpToNext = xpToNextLevel(level);
+    return { ...saveData, player };
+  }
+
+  // Already at target — still reset xp so partial-bar is cleared
+  player.xp       = 0;
+  player.xpToNext = xpToNextLevel(level);
+  return { ...saveData, player };
+}
+
 async function applyPendingGifts(
   username: string,
   saveData: Record<string, unknown>,
@@ -86,6 +113,9 @@ async function applyPendingGifts(
       merged = { ...merged, player };
     } else if (row.item_key === '_playerLevel') {
       merged = applyLevelGrant(merged, qty);
+    } else if (row.item_key === '_setPlayerLevel') {
+      // Admin force-set — works in both directions, bypasses auto-save race
+      merged = forceLevelSet(merged, qty);
     } else {
       fm[row.item_key] = (fm[row.item_key] ?? 0) + qty;
       merged = { ...merged, fieldMaterials: fm };
@@ -431,30 +461,32 @@ router.post("/admin/give-item", async (req, res): Promise<void> => {
     [username.trim(), itemKey, Math.max(1, Math.floor(qty))],
   );
 
-  const existingSave = await pool.query(
-    `SELECT save_data FROM game_saves WHERE username ILIKE $1`,
+  // Apply the gift immediately into game_saves using applyPendingGifts, which
+  // correctly handles _gold, _playerLevel, and all material keys.
+  // We do NOT mark it applied here — applyPendingGifts will do that when the
+  // client's next POST /api/save comes in, merging it into the client's live
+  // state and returning updatedSave so the client updates its in-memory state.
+  // (Previous approach of manually patching fieldMaterials + marking applied=TRUE
+  //  was broken: it lost _gold/_playerLevel gifts and was overwritten by the
+  //  client's next auto-save before the player ever saw the item.)
+  const hasSave = await pool.query(
+    `SELECT 1 FROM game_saves WHERE LOWER(username) = LOWER($1)`,
     [username.trim()],
   );
-  if (existingSave.rows.length > 0) {
-    const sd = existingSave.rows[0].save_data as Record<string, unknown>;
-    const fm: Record<string, number> = ((sd.fieldMaterials as Record<string, number>) ?? {});
-    fm[itemKey] = (fm[itemKey] ?? 0) + Math.max(1, Math.floor(qty));
-    await pool.query(
-      `UPDATE player_gifts SET applied = TRUE WHERE LOWER(username) = LOWER($1) AND item_key = $2 AND applied = FALSE`,
-      [username.trim(), itemKey],
-    );
-    await pool.query(
-      `UPDATE game_saves SET save_data = $1, updated_at = NOW() WHERE username ILIKE $2`,
-      [JSON.stringify({ ...sd, fieldMaterials: fm }), username.trim()],
-    );
-    res.json({ ok: true, appliedImmediately: true });
-  } else {
-    res.json({ ok: true, appliedImmediately: false, note: "Gift queued — will apply on next login" });
-  }
+
+  res.json({
+    ok: true,
+    appliedImmediately: false,
+    note: hasSave.rows.length > 0
+      ? "Gift queued — will appear within 60 s on the player's next auto-save"
+      : "Gift queued — will apply on the player's next login",
+  });
 });
 
 // POST /api/save/admin/set-level
-// Dev-only. Immediately applies applyLevelGrant to any player's save.
+// Dev-only. Queues a _setPlayerLevel gift so the change survives even if the
+// player is online and auto-saves simultaneously. forceLevelSet (called by
+// applyPendingGifts) handles both increasing and decreasing the level.
 // Body: { username, targetLevel }
 router.post("/admin/set-level", async (req, res): Promise<void> => {
   const auth = getAuth(req);
@@ -470,28 +502,38 @@ router.post("/admin/set-level", async (req, res): Promise<void> => {
   }
 
   const { username, targetLevel } = req.body as { username: string; targetLevel: number };
-  if (!username || !targetLevel) {
-    res.status(400).json({ error: "username and targetLevel required" }); return;
+  if (!username || !targetLevel || targetLevel < 1) {
+    res.status(400).json({ error: "username and targetLevel (≥ 1) required" }); return;
   }
 
   const saveRow = await pool.query(
-    `SELECT save_data FROM game_saves WHERE LOWER(username) = LOWER($1)`,
+    `SELECT (save_data->'player'->>'level')::int AS current_level
+     FROM game_saves WHERE LOWER(username) = LOWER($1)`,
     [username.trim()],
   );
   if (saveRow.rows.length === 0) {
     res.status(404).json({ error: `No save found for '${username}'` }); return;
   }
 
-  const originalLevel = (saveRow.rows[0].save_data as Record<string, unknown> & { player: { level: number } }).player?.level ?? 0;
-  const updated = applyLevelGrant(saveRow.rows[0].save_data as Record<string, unknown>, Math.floor(targetLevel));
-  const newLevel = (updated.player as PlayerSave).level;
+  const currentLevel: number = saveRow.rows[0].current_level ?? 0;
+  const level = Math.max(1, Math.floor(targetLevel));
 
+  // Queue the change through player_gifts so it cannot be overwritten by an
+  // in-flight auto-save. applyPendingGifts merges it into the next POST /api/save
+  // and returns updatedSave so the client immediately reflects the change.
   await pool.query(
-    `UPDATE game_saves SET save_data = $1, player_level = $2, updated_at = NOW() WHERE LOWER(username) = LOWER($3)`,
-    [JSON.stringify(updated), newLevel, username.trim()],
+    `INSERT INTO player_gifts (username, item_key, qty) VALUES ($1, '_setPlayerLevel', $2)`,
+    [username.trim(), level],
   );
 
-  res.json({ ok: true, username: username.trim(), fromLevel: originalLevel, toLevel: newLevel, grantedBy: callerName });
+  res.json({
+    ok: true,
+    username: username.trim(),
+    fromLevel: currentLevel,
+    toLevel: level,
+    grantedBy: callerName,
+    note: "Level change queued — will apply on the player's next auto-save (within 60 s)",
+  });
 });
 
 export default router;
