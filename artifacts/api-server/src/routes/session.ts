@@ -4,6 +4,58 @@ import { pool } from "../lib/db";
 
 const router = Router();
 
+// ── Daily-snapshot throttle ───────────────────────────────────────────────
+// We check at most once per hour per user whether a daily snapshot is due.
+// Kept in-memory; resets on server restart (harmless — will just re-check sooner).
+const lastDailyCheckMs = new Map<string, number>();
+const DAILY_CHECK_INTERVAL_MS  = 60 * 60 * 1000;       // re-check every 1 h
+const DAILY_SNAPSHOT_GAP_MS    = 23 * 60 * 60 * 1000;  // snapshot if gap > 23 h
+const MAX_SNAPSHOTS_PER_USER   = 50;
+
+async function maybeDailySnapshot(userId: string): Promise<void> {
+  const now = Date.now();
+  const last = lastDailyCheckMs.get(userId) ?? 0;
+  if (now - last < DAILY_CHECK_INTERVAL_MS) return;
+  lastDailyCheckMs.set(userId, now);
+
+  // Check when this player last had a snapshot
+  const snapResult = await pool.query(
+    `SELECT MAX(created_at) AS last_snap FROM save_snapshots WHERE user_id = $1`,
+    [userId],
+  );
+  const lastSnap: Date | null = snapResult.rows[0]?.last_snap ?? null;
+  if (lastSnap && now - lastSnap.getTime() < DAILY_SNAPSHOT_GAP_MS) return;
+
+  // Fetch their current save
+  const saveRow = await pool.query(
+    `SELECT username, player_level,
+            COALESCE((save_data->'zone'->>'zoneId')::int, 0) AS zone_id,
+            save_data
+     FROM game_saves WHERE user_id = $1`,
+    [userId],
+  );
+  if (saveRow.rows.length === 0) return;
+
+  const { username, player_level, zone_id, save_data } = saveRow.rows[0] as {
+    username: string; player_level: number; zone_id: number; save_data: unknown;
+  };
+
+  await pool.query(
+    `INSERT INTO save_snapshots (user_id, username, player_level, zone_id, save_data)
+     VALUES ($1, $2, $3, $4, $5)`,
+    [userId, username, player_level, zone_id, JSON.stringify(save_data)],
+  );
+
+  // Prune oldest beyond cap
+  await pool.query(
+    `DELETE FROM save_snapshots WHERE id IN (
+       SELECT id FROM save_snapshots WHERE user_id = $1
+       ORDER BY created_at DESC OFFSET $2
+     )`,
+    [userId, MAX_SNAPSHOTS_PER_USER],
+  );
+}
+
 // Ensure table exists on first use
 async function ensureTable() {
   await pool.query(`
@@ -73,6 +125,9 @@ router.post("/heartbeat", async (req, res): Promise<void> => {
     res.status(409).json({ displaced: true });
     return;
   }
+
+  // Fire-and-forget daily snapshot check (throttled to once per hour)
+  maybeDailySnapshot(auth.userId).catch(() => {});
 
   res.json({ ok: true });
 });

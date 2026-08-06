@@ -3092,14 +3092,21 @@ export function GameProvider({ userId, children }: { userId: string; children: R
       if (document.visibilityState === 'hidden') saveWithTime();
     }
 
-    window.addEventListener('beforeunload', saveWithTime);
-    window.addEventListener('pagehide', saveWithTime);         // mobile / bfcache
+    // On actual page exit (close / navigate away), save AND snapshot so the
+    // last state is always preserved as a named restore point.
+    function onUnload() {
+      saveWithTime();
+      pushSnapshotToServer(stateRef.current);
+    }
+
+    window.addEventListener('beforeunload', onUnload);
+    window.addEventListener('pagehide', onUnload);             // mobile / bfcache
     document.addEventListener('visibilitychange', onHidden);   // tab switch / minimize
 
     const interval = setInterval(guardedSave, 60_000);
     return () => {
-      window.removeEventListener('beforeunload', saveWithTime);
-      window.removeEventListener('pagehide', saveWithTime);
+      window.removeEventListener('beforeunload', onUnload);
+      window.removeEventListener('pagehide', onUnload);
       document.removeEventListener('visibilitychange', onHidden);
       clearInterval(interval);
     };
