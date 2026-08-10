@@ -53,7 +53,7 @@ export function useServerSave() {
         } else {
           // Logged-in user has no server save — wipe the stale localStorage
           // so we don't show a previous account's character
-          dispatch({ type: "RESET_TO_FRESH" });
+            // dispatch({ type: "RESET_TO_FRESH" });
         }
       })
       .catch(() => {})
