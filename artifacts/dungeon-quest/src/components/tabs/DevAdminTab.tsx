@@ -211,34 +211,6 @@ export function DevAdminTab() {
     }
   }, [player, itemKey, itemQty, itemBusy, fetchPending]);
 
-  /* ── Apply gifts now (offline players only) ── */
-  const [applyBusy, setApplyBusy] = useState(false);
-  const [applyMsg, setApplyMsg]   = useState('');
-  const applyNow = useCallback(async () => {
-    if (!player || applyBusy) return;
-    setApplyBusy(true);
-    setApplyMsg('Applying…');
-    try {
-      const res = await fetch(`/api/save/admin/apply-gifts-now`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ username: player.username }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setApplyMsg(`✅ ${data.note ?? 'Applied'}`);
-        await fetchPending(player.username);
-      } else {
-        setApplyMsg(`❌ ${data.message ?? data.error ?? 'Failed'}`);
-      }
-    } catch {
-      setApplyMsg('❌ Network error');
-    } finally {
-      setApplyBusy(false);
-    }
-  }, [player, applyBusy, fetchPending]);
-
   /* ── Cancel one gift ── */
   const cancelGift = useCallback(async (giftId: number) => {
     if (!player || cancelBusy) return;
@@ -348,26 +320,17 @@ export function DevAdminTab() {
                 ⏳ Pending Gifts ({pendingGifts.length})
               </div>
               {pendingGifts.length > 0 && (
-                <div className="flex items-center gap-2">
-                  {minutesAgo(player.updated_at) >= 5 && (
-                    <Btn
-                      label={applyBusy ? 'Applying…' : '⚡ Apply Now'}
-                      onClick={applyNow}
-                      disabled={applyBusy || cancelBusy}
-                    />
-                  )}
-                  <Btn
-                    label={cancelBusy ? '…' : `Cancel All (${pendingGifts.length})`}
-                    onClick={cancelAllGifts}
-                    variant="danger"
-                    disabled={cancelBusy || applyBusy}
-                  />
-                </div>
+                <Btn
+                  label={cancelBusy ? '…' : `Cancel All (${pendingGifts.length})`}
+                  onClick={cancelAllGifts}
+                  variant="danger"
+                  disabled={cancelBusy}
+                />
               )}
             </div>
-            {applyMsg && (
-              <p style={{ color: applyMsg.startsWith('✅') ? '#7ae87a' : '#e8c87a', fontSize: 12, marginBottom: 6 }}>{applyMsg}</p>
-            )}
+            <p style={{ color: G.boneDim, fontSize: 11, marginBottom: 6 }}>
+              Gifts apply automatically within seconds of the player logging in (or within 60 s if already online).
+            </p>
             {pendingGifts.length === 0 ? (
               <p style={{ color: G.boneDim, fontSize: 12 }}>No pending gifts.</p>
             ) : (

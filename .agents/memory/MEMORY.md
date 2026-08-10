@@ -1,4 +1,4 @@
-- [Admin auth & offline gifts](admin-gift-delivery.md) — admin routes must authz via claimed_names (player_stats.username is spoofable); apply-gifts-now is transactional with FOR UPDATE; giftToast dedupe via localStorage.
+- [Admin auth & gift delivery](admin-gift-delivery.md) — admin authz via claimed_names only (player_stats.username spoofable); NEVER write gifts/future savedAt into DB saves — caused live resets; gifts merge only via POST /api/save.
 - [Player-to-player trading](trading-system.md) — trade_offers + trade_receipts tables, /api/trade routes, TRADE_DEDUCT/RECEIVE_ITEMS actions, TradeTab with 4 sub-tabs.
 - [Background-tab timer fix](background-timer-fix.md) — all game timers moved to Web Worker (workerTimer.ts) so combat runs when tab is minimized.
 - [Crafting & drop system](crafting-system.md) — full crafting/drop system: zone 0-11 material drops, 5 gear slots × 20 types × 20 tiers, XP elixirs, gathering tonics, InventoriumTab combat materials section.

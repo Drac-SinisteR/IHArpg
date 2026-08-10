@@ -249,6 +249,8 @@ function UsernameModal() {
     const trimmed = input.trim();
     if (trimmed.length < 2) { setError('Name must be at least 2 characters.'); return; }
     if (trimmed.length > 20) { setError('Name must be 20 characters or fewer.'); return; }
+      renamePlayer(trimmed);
+      return;
     setChecking(true);
     setError('');
     try {

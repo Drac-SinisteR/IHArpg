@@ -2914,7 +2914,10 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       // so it reliably beats a stale server save even when both saves share the same player level.
       // Fall back to level comparison for legacy saves that predate savedAt.
       const localAt  = localSave?.savedAt  ?? 0;
-      const serverAt = serverSave.savedAt  ?? 0;
+      // Clamp future-dated server timestamps to now. A savedAt in the future can
+      // only come from a server-side write bug (e.g. the removed +120s stamp) —
+      // it must never be allowed to defeat genuinely newer local progress.
+      const serverAt = Math.min(serverSave.savedAt ?? 0, Date.now());
       const useLocal = localSave && (
         localAt > serverAt ||
         (localAt === serverAt && localSave.player.level >= serverSave.player.level)
@@ -3133,11 +3136,24 @@ export function GameProvider({ userId, children }: { userId: string; children: R
     document.addEventListener('visibilitychange', onHidden);   // tab switch / minimize
 
     const interval = setInterval(guardedSave, 60_000);
+
+    // Save once shortly after the initial cloud load settles (instead of waiting
+    // up to 60 s) so queued admin gifts apply — and the gift toast shows —
+    // within seconds of login. This is the ONLY gift-delivery path: gifts merge
+    // into the player's own posted state, so nothing else can be overwritten.
+    const earlyGiftSave = setInterval(() => {
+      if (cloudLoadSettled) {
+        clearInterval(earlyGiftSave);
+        guardedSave();
+      }
+    }, 1500);
+
     return () => {
       window.removeEventListener('beforeunload', onUnload);
       window.removeEventListener('pagehide', onUnload);
       document.removeEventListener('visibilitychange', onHidden);
       clearInterval(interval);
+      clearInterval(earlyGiftSave);
     };
   }, []);
 

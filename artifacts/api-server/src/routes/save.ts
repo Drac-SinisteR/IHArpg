@@ -467,116 +467,13 @@ router.get("/admin/pending-gifts", async (req, res): Promise<void> => {
   res.json({ pendingGifts: result.rows });
 });
 
-// ── Admin: apply pending gifts to an OFFLINE player's save immediately ─────
-// Body: { username }. Refuses if the player saved within the last 5 minutes
-// (online players receive gifts through their own auto-save flow — applying
-// directly would race their in-flight state and could lose the gift).
-router.post("/admin/apply-gifts-now", async (req, res): Promise<void> => {
-  const auth = getAuth(req);
-  if (!auth?.userId) { res.status(401).json({ error: "Unauthorized" }); return; }
-
-  if (!(await getDevCallerName(auth.userId))) {
-    res.status(403).json({ error: "Forbidden" }); return;
-  }
-
-  const { username } = req.body as { username: string };
-  if (!username) { res.status(400).json({ error: "username required" }); return; }
-
-  // Everything runs in ONE transaction with the save row locked (FOR UPDATE):
-  // - The freshness check, gift claim, merge, and save update are atomic.
-  // - A concurrent POST /api/save from the player either commits before we
-  //   lock (we then see the fresh updated_at and bail with 409), or waits on
-  //   our lock and lands after our committed merge (its own applyPendingGifts
-  //   then finds the gifts already applied — no double-grant).
-  // - If anything fails, ROLLBACK un-claims the gifts (no lost gifts).
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-
-    const saveRow = await client.query(
-      `SELECT user_id, save_data,
-              EXTRACT(EPOCH FROM (NOW() - updated_at)) AS seconds_since_save
-       FROM game_saves WHERE LOWER(username) = LOWER($1)
-       FOR UPDATE`,
-      [username.trim()],
-    );
-    if (saveRow.rows.length === 0) {
-      await client.query("ROLLBACK");
-      res.status(404).json({ error: `No save found for '${username}'` }); return;
-    }
-
-    const secondsSinceSave = Number(saveRow.rows[0].seconds_since_save ?? 0);
-    if (secondsSinceSave < 300) {
-      await client.query("ROLLBACK");
-      res.status(409).json({
-        error: "player_online",
-        message: "Player is online (saved within the last 5 min) — gifts will apply automatically within 60 s.",
-      });
-      return;
-    }
-
-    // Claim pending gifts atomically (locked rows, marked applied in-tx)
-    const gifts = await client.query(
-      `UPDATE player_gifts SET applied = TRUE
-       WHERE id IN (
-         SELECT id FROM player_gifts
-         WHERE LOWER(username) = LOWER($1) AND applied = FALSE
-         FOR UPDATE
-       )
-       RETURNING item_key, qty`,
-      [username.trim()],
-    );
-
-    if (gifts.rows.length === 0) {
-      await client.query("ROLLBACK");
-      res.json({ ok: true, giftsApplied: [], note: "No pending gifts to apply." });
-      return;
-    }
-
-    let merged = { ...(saveRow.rows[0].save_data as Record<string, unknown>) };
-    const fm: Record<string, number> = ((merged.fieldMaterials as Record<string, number>) ?? {});
-    const giftsApplied: Array<{ item_key: string; qty: number }> = [];
-    for (const row of gifts.rows) {
-      const qty = Number(row.qty);
-      if (row.item_key === '_gold') {
-        const player = { ...(merged.player as PlayerSave) };
-        player.gold = (player.gold ?? 0) + qty;
-        merged = { ...merged, player };
-      } else if (row.item_key === '_playerLevel') {
-        merged = applyLevelGrant(merged, qty);
-      } else if (row.item_key === '_setPlayerLevel') {
-        merged = forceLevelSet(merged, qty);
-      } else {
-        fm[row.item_key] = (fm[row.item_key] ?? 0) + qty;
-        merged = { ...merged, fieldMaterials: fm };
-      }
-      giftsApplied.push({ item_key: row.item_key, qty });
-    }
-
-    // Stamp savedAt 2 minutes into the future so when the player next logs in,
-    // the client's timestamp comparison always prefers this save over any stale
-    // localStorage copy. Also stamp a giftToast so the player sees the
-    // notification on next login (the online path shows it via save-response).
-    const stamped = {
-      ...merged,
-      savedAt: Date.now() + 120_000,
-      giftToast: { items: giftsApplied.map(g => ({ key: g.item_key, qty: g.qty })), ts: Date.now() },
-    };
-
-    await client.query(
-      `UPDATE game_saves SET save_data = $1, updated_at = NOW() WHERE user_id = $2`,
-      [JSON.stringify(stamped), saveRow.rows[0].user_id],
-    );
-
-    await client.query("COMMIT");
-    res.json({ ok: true, giftsApplied, note: "Delivered to offline save — player will receive on next login." });
-  } catch (err) {
-    await client.query("ROLLBACK").catch(() => {});
-    throw err;
-  } finally {
-    client.release();
-  }
-});
+// NOTE: The former POST /admin/apply-gifts-now endpoint was REMOVED (2026-08-06).
+// It wrote gifts directly into the DB save with a future-dated savedAt stamp,
+// which let a stale server snapshot defeat newer progress on the player's
+// device at login — causing data resets. Gifts must ONLY be delivered through
+// applyPendingGifts during POST /api/save (merging into the player's own
+// posted state). The client now saves within seconds of login, so queued
+// gifts land almost immediately anyway.
 
 // ── Admin: cancel pending gifts for a player ───────────────────────────────
 // Body: { username, giftId? }  — omit giftId to cancel ALL pending gifts
